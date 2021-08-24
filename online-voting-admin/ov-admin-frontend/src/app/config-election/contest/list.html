@@ -1,0 +1,45 @@
+<ov-toolbar class="sv-toolbar" id="sv_toolbar" title="{{'Contests'|translate}}">
+
+	<md-menu>
+		<md-button class="md-primary md-raised" id="button_create_contest" ng-click="openMenu($mdMenu, $event)">
+			<span translate>Create</span>
+			<md-icon aria-label="{{'Create'|translate}}" class="md-icon-caret" md-svg-src="assets/icons/caret-down.svg"></md-icon>
+		</md-button>
+		<md-menu-content>
+			<md-menu-item ng-repeat="item in contestFabMenuItems">
+				<md-button id="button_create_{{item.id}}"
+						   ui-sref="contest-edit({ electionEventId: electionEventId, contestType: item.link, contest: 'new' })">
+					<md-icon aria-label="{{item.name | translate}}" md-svg-src="{{item.icon}}"></md-icon>
+					<span>{{item.name | translate}}</span>
+				</md-button>
+			</md-menu-item>
+		</md-menu-content>
+	</md-menu>
+
+</ov-toolbar>
+
+<md-content class="sv-content" id="sv_content" ng-if="!listView.noResults">
+
+	<div class="datatable-controls">
+		<div class="datatable-actions">
+			<div class="datatable-actions-main">
+				<md-button class="md-primary md-raised" id="lock_button" ng-click="lock($event)" ng-disabled="listView.selectedItems.length === 0"
+						   ng-show="filterActive!='Locked'">
+					<md-icon aria-label="{{'Lock'|translate}}" md-svg-src="assets/icons/lock.svg"></md-icon>
+					<span class="hide-xs" translate>Lock</span>
+				</md-button>
+				<md-button class="md-primary md-raised" id="delete_button" ng-click="delete($event)"
+						   ng-disabled="listView.selectedItems.length === 0">
+					<md-icon aria-label="{{'Delete'|translate}}" md-svg-src="assets/icons/delete.svg"></md-icon>
+					<span class="hide-xs" translate>Delete</span>
+				</md-button>
+			</div>
+		</div>
+	</div>
+	<ov-list-view class="datatable-data" ng-model="listView"></ov-list-view>
+
+</md-content>
+
+<empty-list ng-if="listView.noData">
+	<p class="md-title text-center" translate>There are no contests.</p>
+</empty-list>

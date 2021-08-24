@@ -1,0 +1,10 @@
+// collapse
+// ----------------------------------------
+
+.collapse-wrapper {
+  display: block;
+
+  &.is-closed {
+    display: none;
+  }
+}

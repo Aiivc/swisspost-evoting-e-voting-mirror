@@ -1,0 +1,157 @@
+/*
+ * (c) Copyright 2021 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.configuration.core.dataImport.service.impl;
+
+import static org.junit.Assert.assertEquals;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
+import ch.post.it.evoting.backoffice.election.information.authority.service.bean.CreateElectoralAuthorityResponse;
+import ch.post.it.evoting.backoffice.election.information.authority.service.bean.CreateUpdateElectoralAuthorityRequest;
+import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
+import ch.post.it.evoting.configuration.core.authority.service.ElectoralAuthorityProxy;
+import ch.post.it.evoting.configuration.core.dataImport.rest.resource.ElectionEventImport;
+import ch.post.it.evoting.configuration.core.dataImport.rest.resource.ElectoralAuthorityImport;
+
+public class ElectoralAuthorityFullDataImportHandlerTest {
+
+	@InjectMocks
+	private final ElectoralAuthorityFullDataImportHandler classUnderTest = new ElectoralAuthorityFullDataImportHandler();
+
+	@Mock
+	private ElectoralAuthorityDataImportTransformer mockElectoralAuthorityDataImportTransformer;
+
+	@Mock
+	private ElectoralAuthorityProxy mockElectoralAuthorityProxy;
+
+	@Before
+	public void setup() {
+		MockitoAnnotations.initMocks(this);
+	}
+
+	@Test
+	public void testDoElectoralAuthorityCreateHappyPath() {
+
+		/* Preparation */
+		ElectionEventImport electionEventImport = new ElectionEventImport();
+
+		ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
+		electoralAuthorityImport.setEntityId("extId1");
+		electoralAuthorityImport.setAlias("alias");
+		electoralAuthorityImport.setMinimumThreshold("1");
+		electoralAuthorityImport.setTitle("title");
+		electoralAuthorityImport.setDescription("descr");
+		List<ElectoralAuthorityImport> electoralAuthorityImports = new ArrayList<ElectoralAuthorityImport>();
+		electoralAuthorityImports.add(electoralAuthorityImport);
+		electionEventImport.setElectoralAuthorities(electoralAuthorityImports);
+
+		String electionEventId = "1";
+
+		List<ResponseError> errors = new ArrayList<ResponseError>();
+
+		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelation = new HashMap<String, String>();
+		electoralAuthoritiesIdsAndExternalIdsRelation.put("extId1", "id1");
+
+		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
+
+		CreateUpdateElectoralAuthorityRequest createElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
+
+		/* Expectations */
+		Mockito.when(
+				mockElectoralAuthorityDataImportTransformer.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId))
+				.thenReturn(createElectoralAuthorityRequest);
+
+		Mockito.when(mockElectoralAuthorityProxy.createElectoralAuthority(createElectoralAuthorityRequest))
+				.thenReturn(createElectoralAuthorityResponse);
+
+		/* Execution */
+		classUnderTest.doElectoralAuthorityCreate(electionEventImport, electionEventId, electoralAuthoritiesIdsAndExternalIdsRelation, errors);
+
+		/* Verification */
+		Mockito.verify(mockElectoralAuthorityDataImportTransformer)
+				.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId);
+
+		Mockito.verify(mockElectoralAuthorityProxy).createElectoralAuthority(createElectoralAuthorityRequest);
+
+		assertEquals(0, errors.size());
+		assertEquals(1, electoralAuthoritiesIdsAndExternalIdsRelation.size());
+	}
+
+	@Test
+	public void testDoElectoralAuthorityCreateWithErrors() {
+
+		/* Preparation */
+		ElectionEventImport electionEventImport = new ElectionEventImport();
+
+		ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
+		electoralAuthorityImport.setEntityId("extId1");
+		electoralAuthorityImport.setAlias("alias");
+		electoralAuthorityImport.setMinimumThreshold("1");
+		electoralAuthorityImport.setTitle("title");
+		electoralAuthorityImport.setDescription("descr");
+		List<ElectoralAuthorityImport> electoralAuthorityImports = new ArrayList<ElectoralAuthorityImport>();
+		electoralAuthorityImports.add(electoralAuthorityImport);
+		electionEventImport.setElectoralAuthorities(electoralAuthorityImports);
+
+		String electionEventId = "1";
+
+		List<ResponseError> errors = new ArrayList<ResponseError>();
+
+		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelation = new HashMap<String, String>();
+
+		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
+		createElectoralAuthorityResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
+
+		CreateUpdateElectoralAuthorityRequest createElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
+
+		/* Expectations */
+		Mockito.when(
+				mockElectoralAuthorityDataImportTransformer.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId))
+				.thenReturn(createElectoralAuthorityRequest);
+
+		Mockito.when(mockElectoralAuthorityProxy.createElectoralAuthority(createElectoralAuthorityRequest))
+				.thenReturn(createElectoralAuthorityResponse);
+
+		/* Execution */
+		classUnderTest.doElectoralAuthorityCreate(electionEventImport, electionEventId, electoralAuthoritiesIdsAndExternalIdsRelation, errors);
+
+		/* Verification */
+		Mockito.verify(mockElectoralAuthorityDataImportTransformer)
+				.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId);
+
+		Mockito.verify(mockElectoralAuthorityProxy).createElectoralAuthority(createElectoralAuthorityRequest);
+
+		assertEquals(1, errors.size());
+		assertEquals(0, electoralAuthoritiesIdsAndExternalIdsRelation.size());
+	}
+
+	@Test
+	public void testDoElectoralAuthorityCreateNullImport() {
+
+		/* Preparation */
+		ElectionEventImport electionEventImport = new ElectionEventImport();
+		String electionEventId = "1";
+
+		List<ResponseError> errors = new ArrayList<ResponseError>();
+
+		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelation = new HashMap<String, String>();
+
+		/* Execution */
+		classUnderTest.doElectoralAuthorityCreate(electionEventImport, electionEventId, electoralAuthoritiesIdsAndExternalIdsRelation, errors);
+
+		/* Verification */
+		assertEquals(0, errors.size());
+	}
+
+}

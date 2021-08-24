@@ -1,0 +1,46 @@
+<md-dialog aria-label="{{'Candidates'|translate}}" class="dialog-candidates">
+	<form name="candidatesForm" ng-cloak novalidate ov-error-focus>
+
+		<md-toolbar class="md-whiteframe-z1">
+			<div class="md-toolbar-tools">
+				<h2 class="md-title flex" translate>Add Candidate from another list</h2>
+				<div>
+					<md-button class="md-icon-button" id="button_dialog_cancel" ng-click="cancel()">
+						<md-icon aria-label="{{'Close'|translate}}" md-svg-src="assets/icons/close.svg"></md-icon>
+					</md-button>
+				</div>
+			</div>
+		</md-toolbar>
+
+		<md-dialog-content class="flex layout-column">
+			<div class="md-dialog-content">
+
+				<div ng-hide="selectedList.alias === list.alias || list.children.length === 0" ng-repeat="list in lists">
+
+					<h3 class="hd-subsection">{{list.attributeExtraDataValues[0].text}}</h3>
+
+					<ul class="list-related-items">
+						<li ng-if="item.alias != '' && item.attributeExtraDataValues[0].text != ''" ng-repeat="item in list.children">
+							<div class="layout-row layout-align-space-between-center layout-grid layout-wrap">
+								<md-truncate class="flex pvs">{{item.attributeExtraDataValues[0].text}}</md-truncate>
+								<md-truncate class="flex-40 pvs">{{item.alias}}</md-truncate>
+								<div>
+									<md-button class="md-icon-button md-primary md-raised" ng-click="addCandidateAlliance(item, selectedList)">
+										<md-icon aria-label="{{'Add'|translate}}" md-svg-src="assets/icons/add.svg"></md-icon>
+									</md-button>
+								</div>
+							</div>
+						</li>
+					</ul>
+
+				</div>
+
+				<empty-list ng-if="lists.length == 0">
+					<p class="md-title text-center" translate>There are no available candidates to be added</p>
+				</empty-list>
+
+			</div>
+		</md-dialog-content>
+
+	</form>
+</md-dialog>

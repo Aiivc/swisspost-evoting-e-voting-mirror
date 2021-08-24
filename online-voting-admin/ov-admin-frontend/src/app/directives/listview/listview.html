@@ -1,0 +1,68 @@
+<div class="table-wrapper" ng-if="!lv.noData||lv.showEmptyTable">
+
+	<table class="table">
+
+		<thead>
+		<tr>
+			<th class="table-batchselector">
+				<md-checkbox aria-label="{{'Select/unselect all'|translate}}" class="md-primary" ng-change="globalSelect()" ng-cloak
+							 ng-hide="lv.noResults||lv.noData||!dt" ng-model="lv.globalSelection"></md-checkbox>
+			</th>
+			<th class="{{c.classes}}" ng-repeat="c in lv.columns" scope="col">
+				<span ng-if="c.noSorting">{{c.header | translate | uppercase}}</span>
+				<md-button class="md-primary md-flat" ng-click="orderBy(c.name)" ng-if="!c.noSorting">
+					{{c.header | translate}}
+					<md-icon aria-label="{{'Order'|translate}}"
+							 class="caret-icon"
+							 md-svg-src="assets/icons/caret-up.svg"
+							 ng-class="{'order-up':isOrder(c.name,'ASC'),'order-down':isOrder(c.name,'DESC')}"
+							 ng-if="!lv.noData"
+							 ng-show="isOrder(c.name,'ASC') || isOrder(c.name,'DESC')">
+					</md-icon>
+				</md-button>
+			</th>
+		</tr>
+		</thead>
+
+		<tbody>
+		<tr ng-repeat="item in dt.data.get() track by $index">
+			<td class="table-batchselector">
+				<md-checkbox aria-label="{{item[lv.columns[0].name]|translate}}" class="md-primary" ng-click="select(item)"
+							 ng-model="item.selected"></md-checkbox>
+			</td>
+			<td ng-class="{'word-break':$index==0}" ng-repeat="c in lv.columns">
+				<ov-list-view-item column="{{c.name}}" ng-model="item" template="{{c.template}}"></ov-list-view-item>
+			</td>
+		</tr>
+		</tbody>
+
+	</table>
+
+</div>
+
+<div class="datatable-pagination" ng-if="lv.isInitialized && (!lv.noData||lv.showEmptyTable) || !(lv.noResults||lv.noData||!dt)">
+	<!-- <div class="layout-row layout-align-end-center" ng-hide="lv.noResults||lv.noData||!dt"> -->
+	<div class="md-caption" translate>Rows per page:</div>
+	<div class="md-caption mhm">
+		<md-select aria-label="{{'Rows per page:'|translate}}" class="md-primary" ng-change="setPageSize(pageSize)" ng-model="pageSize"
+				   placeholder="dt.data.getSize()">
+			<md-option class="md-primary" ng-repeat="s in pageSizes" ng-selected="s===dt.data.getSize()" ng-value="{{s}}">{{s}}</md-option>
+		</md-select>
+	</div>
+	<div class="md-caption mhm">
+		{{ dt.data.from() }} - {{ dt.data.to() }}
+		<span class="mhs" translate>of</span> {{ dt.data.total() }}
+	</div>
+	<div class="md-caption" ng-show="dt.page.showPagination()">
+		<md-button aria-label="{{'Previous page'|translate}}" class="md-icon-button md-primary" id="btn_page_first" ng-click="prevPage()"
+				   ng-disabled="dt.page.isFirst()">
+			<md-icon aria-label="{{'Previous page'|translate}}" md-svg-src="assets/icons/chevron-left.svg"></md-icon>
+			<span class="sr-only" translate>Previous page</span>
+		</md-button>
+		<md-button aria-label="{{'Next page'|translate}}" class="md-icon-button md-primary" id="btn_page_next" ng-click="nextPage()"
+				   ng-disabled="dt.page.isLast()">
+			<md-icon aria-label="{{'Next page'|translate}}" md-svg-src="assets/icons/chevron-right.svg"></md-icon>
+			<span class="sr-only" translate>Next page</span>
+		</md-button>
+	</div>
+</div>

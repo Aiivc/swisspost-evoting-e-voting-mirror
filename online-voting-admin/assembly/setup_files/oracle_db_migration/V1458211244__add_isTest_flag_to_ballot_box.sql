@@ -1,0 +1,1 @@
+ALTER TABLE ovc_ballot_box ADD is_test SMALLINT DEFAULT 0 NOT NULL;

@@ -1,0 +1,89 @@
+// form-container-group
+// ----------------------------------------
+
+.input-container-group {
+  .input-container-group-label {
+    margin-top: 6px;
+  }
+
+  .input-container-group-tooltip {
+    .md-button {
+      margin: -3px 0 0;
+    }
+  }
+
+  .input-container-group-error {
+    min-height: 24px;
+    margin-bottom: 0;
+  }
+
+  .md-errors-spacer {
+    display: none;
+  }
+}
+
+.select-container-group {
+  .select-container-group-data {
+    md-select {
+      margin-bottom: 0;
+    }
+  }
+
+  .select-container-group-tooltip {
+    .md-button {
+      margin: 15px 0 0;
+    }
+  }
+
+  .select-container-group-error {
+    min-height: 24px;
+    margin-bottom: 0;
+  }
+}
+
+.checkbox-container-group {
+  @include display-flex();
+
+  .checkbox-container-group-tooltip {
+    .md-button {
+      margin: -7px 0 0;
+    }
+  }
+}
+
+md-input-container {
+  &.has-action-end {
+    position: relative;
+
+    input {
+      padding: 2px 40px 1px 2px;
+
+      [dir="rtl"] & {
+        padding: 2px 2px 1px 40px;
+      }
+    }
+
+    .md-button {
+      position: absolute;
+      top: -5px;
+      right: 0;
+      margin: 0;
+
+      [dir="rtl"] & {
+        right: auto;
+        left: 0;
+      }
+    }
+  }
+}
+
+.fieldset-error {
+  color: $input-error;
+  font-size: 12px;
+  line-height: 14px;
+
+  ng-message {
+    display: inline-block;
+    margin: 0 0 $layout-gutter-width;
+  }
+}

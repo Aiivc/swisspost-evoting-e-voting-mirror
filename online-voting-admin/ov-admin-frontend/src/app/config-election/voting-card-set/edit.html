@@ -1,0 +1,166 @@
+<form class="item-form" discard-changes name="aform" ng-submit="save()" novalidate ov-error-focus role="form">
+	<ov-toolbar class="sv-toolbar" list="list" title="{{ (creating && !data.title) ? newVotingCardSetPlaceholder : data.title }}">
+
+		<md-button class="md-secondary md-raised" id="delete_button" ng-click="delete($event)" ng-if="!creating && data.status!=='Locked'">
+			<md-icon aria-label="{{'Delete'|translate}}" md-svg-src="assets/icons/delete.svg"></md-icon>
+			<span class="hide-xs" translate>Delete</span>
+		</md-button>
+		<md-button class="md-secondary md-raised" id="lock_button" ng-click="lock($event)" ng-if="!creating && data.status!=='Locked'">
+			<md-icon aria-label="{{'Lock'|translate}}" md-svg-src="assets/icons/lock.svg"></md-icon>
+			<span class="hide-xs" translate>Lock</span>
+		</md-button>
+		<!--<md-button class="md-secondary md-raised" id="unlock_button" ng-click="unlock($event)" ng-if="!creating && data.status==='Locked'">
+		  <md-icon md-svg-src="assets/icons/unlock.svg" aria-label="{{'Unlock'|translate}}"></md-icon>
+		  <span class="hide-xs" translate>Unlock</span>
+		</md-button>-->
+		<md-button class="md-primary md-raised" id="button_save_voting_card_set" ng-disabled="isLoading" ng-if="data.status!=='Locked'" type="submit">
+			<md-icon aria-label="{{'Save'|translate}}" md-svg-src="assets/icons/save.svg"></md-icon>
+			<span class="hide-xs" translate>Save</span>
+		</md-button>
+
+	</ov-toolbar>
+
+	<md-content class="sv-content" id="sv_content" ng-class="{'item-locked': data.status==='Locked'}">
+
+		<p class="alert alert-lock" ng-if="data.status&&data.status==='Locked'">
+			<md-icon aria-label="{{'Locked'|translate}}" md-svg-src="assets/icons/lock.svg"></md-icon>
+			<span translate>This voting card set is locked.</span>
+		</p>
+
+		<section class="fields fields-common">
+
+			<h2 class="md-headline" translate>Common fields</h2>
+
+			<div class="layout-row layout-grid">
+				<div class="flex flex-gt-sm-60">
+
+					<md-input-container class="md-block"
+										md-is-error="aform.title.$invalid && (aform.title.$dirty || aform.title.$touched || aform.$submitted)">
+						<label>
+							<span translate>Title</span><span class="text-mandatory" translate>mandatory</span></label>
+						<input auto-focus="data.status!=='Locked'" id="input_title" maxlength="100" name="title" ng-disabled="data.status==='Locked'"
+							   ng-model="data.title"
+							   ng-value="data.title" required>
+						<ng-messages aria-live="polite" for="aform.title.$error"
+									 ng-if="aform.title.$dirty || aform.title.$touched || aform.$submitted"
+									 role="alert">
+							<ng-message when="required">
+								<span translate>Please input the title for this voting card set.</span>
+							</ng-message>
+						</ng-messages>
+					</md-input-container>
+
+				</div>
+				<div class="flex flex-gt-sm-40">
+
+					<md-input-container class="md-block">
+						<label translate>Alias</label>
+						<input id="input_alias" maxlength="50" name="alias" ng-disabled="data.status==='Locked'" ng-model="data.alias"
+							   ng-value="data.alias">
+					</md-input-container>
+
+				</div>
+			</div>
+
+			<div class="layout-row">
+				<div class="flex flex-gt-sm-60">
+
+					<md-input-container class="md-block">
+						<label translate>Description</label>
+						<textarea id="input_description" maxlength="200" name="description" ng-disabled="data.status==='Locked'"
+								  ng-model="data.description">{{data.description}}</textarea>
+					</md-input-container>
+
+				</div>
+			</div>
+
+			<div class="layout-row">
+				<div>
+
+					<md-input-container class="md-block"
+										md-is-error="aform.requestedVotingCardNumber.$invalid && (aform.requestedVotingCardNumber.$dirty || aform.requestedVotingCardNumber.$touched || aform.$submitted)">
+						<label>
+							<span translate>Number of Voting Cards</span>
+							<span class="text-mandatory" translate>mandatory</span>
+						</label>
+						<input class="w-100" id="input_vc_number" maxlength="9" name="requestedVotingCardNumber"
+							   ng-disabled="data.status==='Locked'" ng-model="data.requestedVotingCardsNumber" ng-pattern="/^[1-9][0-9]*$/"
+							   ng-value="data.requestedVotingCardsNumber" required type="text">
+						<ng-messages aria-live="polite"
+									 for="aform.requestedVotingCardNumber.$error"
+									 ng-if="aform.requestedVotingCardNumber.$dirty || aform.requestedVotingCardNumber.$touched || aform.$submitted"
+									 role="alert">
+							<ng-message when="required">
+								<span translate>Please input the number of voting cards.</span>
+							</ng-message>
+							<ng-message when="pattern">
+								<span translate>Not a valid value.</span>
+							</ng-message>
+						</ng-messages>
+					</md-input-container>
+
+				</div>
+			</div>
+
+			<div class="layout-row layout-grid" ng-if="!creating">
+				<div class="flex flex-gt-sm-40">
+
+					<md-input-container class="md-input-has-value md-block">
+						<label translate>Status</label>
+						<div class="md-input md-disabled">{{data.status | translate}}</div>
+					</md-input-container>
+
+				</div>
+				<div class="flex flex-gt-sm-60">
+
+					<md-input-container class="md-input-has-value md-block">
+						<label translate>Details</label>
+						<div class="md-input md-disabled">
+							<span translate>Saved at</span> {{data.modificationDate}} (<span translate>Local time</span>)
+						</div>
+					</md-input-container>
+
+				</div>
+			</div>
+
+		</section>
+
+		<section class="fields fields-specific">
+
+			<h2 class="md-headline" translate>Specific fields</h2>
+
+			<hr>
+
+			<h3 class="hd-subsection" translate>Related parent Ballot Box</h3>
+
+			<p class="alert alert-standard" ng-if="creating">
+				<md-icon aria-label="{{'Info'|translate}}" md-svg-src="assets/icons/info.svg"></md-icon>
+				<span translate>You will be able to add a Ballot Box once you save this voting card set.</span>
+			</p>
+
+			<div class="layout-row layout-align-start-center" ng-if="!creating">
+				<div class="flex flex-md-70 flex-lg-50 flex-gt-lg-40">
+
+					<md-autocomplete class="md-block" md-autoselect="ballotBoxAC.autoSelect"
+									 md-input-id="input_boundBallotBox" md-input-name="boundBallotBox"
+									 md-item-text="item.display" md-items="item in searchBallotBox(ballotBoxAC.searchText)"
+									 md-min-length="0" md-no-cache="ballotBoxAC.noCache"
+									 md-search-text="ballotBoxAC.searchText" md-select-on-match="ballotBoxAC.selectOnMatch"
+									 md-selected-item="ballotBoxAC.selectedBallotBox" ng-disabled="ballotBoxAC.isDisabled || data.status==='Locked'"
+									 ng-value="ballotBoxAC.searchText"
+									 placeholder="{{'Select a ballot box'|translate}}">
+						<md-item-template>
+							<span md-highlight-flags="^i" md-highlight-text="ballotBoxAC.searchText">{{item.display}}</span>
+						</md-item-template>
+						<md-not-found>
+							<span translate>No matches found for</span> "{{ballotBoxAC.searchText}}".
+						</md-not-found>
+					</md-autocomplete>
+
+				</div>
+			</div>
+
+		</section>
+
+	</md-content>
+</form>

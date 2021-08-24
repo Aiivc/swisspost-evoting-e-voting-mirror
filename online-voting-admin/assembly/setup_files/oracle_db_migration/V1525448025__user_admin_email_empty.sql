@@ -1,0 +1,1 @@
+UPDATE ovc_user SET email = '' WHERE id = '0000000001';

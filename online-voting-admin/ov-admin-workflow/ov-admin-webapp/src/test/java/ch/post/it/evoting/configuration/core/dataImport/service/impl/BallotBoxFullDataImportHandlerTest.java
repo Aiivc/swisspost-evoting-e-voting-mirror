@@ -1,0 +1,264 @@
+/*
+ * (c) Copyright 2021 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.configuration.core.dataImport.service.impl;
+
+import static org.junit.Assert.assertEquals;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
+import ch.post.it.evoting.backoffice.election.information.ballotBox.service.bean.CreateBallotBoxResponse;
+import ch.post.it.evoting.backoffice.election.information.ballotBox.service.bean.CreateUpdateBallotBoxRequest;
+import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
+import ch.post.it.evoting.configuration.core.ballotBox.rest.resource.BallotBoxListResource;
+import ch.post.it.evoting.configuration.core.ballotBox.service.BallotBoxProxy;
+import ch.post.it.evoting.configuration.core.dataImport.rest.resource.BallotBoxImport;
+import ch.post.it.evoting.configuration.core.dataImport.rest.resource.ElectionEventImport;
+
+/**
+ * The Class BallotBoxFullDataImportHandlerTest.
+ */
+public class BallotBoxFullDataImportHandlerTest {
+
+	/**
+	 * The class under test.
+	 */
+	@InjectMocks
+	private final BallotBoxFullDataImportHandler classUnderTest = new BallotBoxFullDataImportHandler();
+
+	/**
+	 * The mock ballot box data import transformer.
+	 */
+	@Mock
+	private BallotBoxDataImportTransformer mockBallotBoxDataImportTransformer;
+
+	/**
+	 * The mock ballot box proxy.
+	 */
+	@Mock
+	private BallotBoxProxy mockBallotBoxProxy;
+
+	/**
+	 * Setup.
+	 */
+	@Before
+	public void setup() {
+		MockitoAnnotations.initMocks(this);
+	}
+
+	/**
+	 * Test do ballot box create no ballox boxes.
+	 */
+	@Test
+	public void testDoBallotBoxCreateNoBalloxBoxes() {
+
+		/* Preparation */
+		ElectionEventImport electionEventImport = new ElectionEventImport();
+
+		String electionEventId = "1";
+
+		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
+		ballotIdsAndExternalIdsRelations.put("extId1", "id1");
+		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
+		electoralAuthoritiesIdsAndExternalIdsRelations.put("extId1", "id1");
+
+		List<ResponseError> errors = new ArrayList<ResponseError>();
+
+		/* Execution */
+		classUnderTest.doBallotBoxCreate(electionEventImport, electionEventId, ballotBoxIdsAndExternalIdsRelations, ballotIdsAndExternalIdsRelations,
+				electoralAuthoritiesIdsAndExternalIdsRelations, errors);
+
+		/* Verification */
+		assertEquals(0, errors.size());
+	}
+
+	/**
+	 * Test do ballot box create happy path.
+	 */
+	@Test
+	public void testDoBallotBoxCreateHappyPath() {
+
+		/* Preparation */
+		ElectionEventImport electionEventImport = new ElectionEventImport();
+
+		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		ballotBoxImports.add(ballotBoxImport);
+		electionEventImport.setBallotBoxes(ballotBoxImports);
+
+		String electionEventId = "1";
+
+		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
+		ballotIdsAndExternalIdsRelations.put("extId1", "id1");
+		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
+		electoralAuthoritiesIdsAndExternalIdsRelations.put("extId1", "id1");
+
+		List<ResponseError> errors = new ArrayList<ResponseError>();
+
+		CreateUpdateBallotBoxRequest createBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+
+		CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
+		createBallotBoxResponse.setId("id1");
+
+		CreateUpdateBallotBoxRequest updateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+
+		BallotBoxListResource ballotBoxListResource = new BallotBoxListResource();
+
+		/* Expectations */
+		Mockito.when(mockBallotBoxDataImportTransformer.fromImportToBallotBoxCreateRequest(ballotBoxImport, electionEventId))
+				.thenReturn(createBallotBoxRequest);
+
+		Mockito.when(mockBallotBoxProxy.createBallotBox(createBallotBoxRequest)).thenReturn(createBallotBoxResponse);
+
+		Mockito.when(mockBallotBoxDataImportTransformer
+				.fromImportToBallotBoxUpdateRequest(ballotBoxImport, ballotIdsAndExternalIdsRelations, electoralAuthoritiesIdsAndExternalIdsRelations,
+						electionEventId)).thenReturn(updateBallotBoxRequest);
+
+		Mockito.when(mockBallotBoxProxy.updateBallotBoxes(updateBallotBoxRequest, "id", createBallotBoxResponse.getId(), electionEventId))
+				.thenReturn(ballotBoxListResource);
+
+		/* Execution */
+		classUnderTest.doBallotBoxCreate(electionEventImport, electionEventId, ballotBoxIdsAndExternalIdsRelations, ballotIdsAndExternalIdsRelations,
+				electoralAuthoritiesIdsAndExternalIdsRelations, errors);
+
+		/* Verification */
+		Mockito.verify(mockBallotBoxDataImportTransformer).fromImportToBallotBoxCreateRequest(ballotBoxImport, electionEventId);
+
+		Mockito.verify(mockBallotBoxProxy).createBallotBox(createBallotBoxRequest);
+
+		Mockito.verify(mockBallotBoxDataImportTransformer)
+				.fromImportToBallotBoxUpdateRequest(ballotBoxImport, ballotIdsAndExternalIdsRelations, electoralAuthoritiesIdsAndExternalIdsRelations,
+						electionEventId);
+
+		Mockito.verify(mockBallotBoxProxy).updateBallotBoxes(updateBallotBoxRequest, "id", createBallotBoxResponse.getId(), electionEventId);
+
+		assertEquals(0, errors.size());
+		assertEquals(1, ballotBoxIdsAndExternalIdsRelations.size());
+	}
+
+	/**
+	 * Test do ballot box create error1.
+	 */
+	@Test
+	public void testDoBallotBoxCreateError1() {
+
+		/* Preparation */
+		ElectionEventImport electionEventImport = new ElectionEventImport();
+
+		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		ballotBoxImports.add(ballotBoxImport);
+		electionEventImport.setBallotBoxes(ballotBoxImports);
+
+		String electionEventId = "1";
+
+		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
+		ballotIdsAndExternalIdsRelations.put("extId1", "id1");
+		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
+		electoralAuthoritiesIdsAndExternalIdsRelations.put("extId1", "id1");
+
+		List<ResponseError> errors = new ArrayList<ResponseError>();
+
+		CreateUpdateBallotBoxRequest createBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+
+		CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
+		createBallotBoxResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
+
+		/* Expectations */
+		Mockito.when(mockBallotBoxDataImportTransformer.fromImportToBallotBoxCreateRequest(ballotBoxImport, electionEventId))
+				.thenReturn(createBallotBoxRequest);
+
+		Mockito.when(mockBallotBoxProxy.createBallotBox(createBallotBoxRequest)).thenReturn(createBallotBoxResponse);
+
+		/* Execution */
+		classUnderTest.doBallotBoxCreate(electionEventImport, electionEventId, ballotBoxIdsAndExternalIdsRelations, ballotIdsAndExternalIdsRelations,
+				electoralAuthoritiesIdsAndExternalIdsRelations, errors);
+
+		/* Verification */
+		Mockito.verify(mockBallotBoxDataImportTransformer).fromImportToBallotBoxCreateRequest(ballotBoxImport, electionEventId);
+
+		Mockito.verify(mockBallotBoxProxy).createBallotBox(createBallotBoxRequest);
+
+		assertEquals(1, errors.size());
+		assertEquals(0, ballotBoxIdsAndExternalIdsRelations.size());
+	}
+
+	/**
+	 * Test do ballot box create error2.
+	 */
+	@Test
+	public void testDoBallotBoxCreateError2() {
+
+		/* Preparation */
+		ElectionEventImport electionEventImport = new ElectionEventImport();
+
+		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		ballotBoxImports.add(ballotBoxImport);
+		electionEventImport.setBallotBoxes(ballotBoxImports);
+
+		String electionEventId = "1";
+
+		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
+		ballotIdsAndExternalIdsRelations.put("extId1", "id1");
+		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
+		electoralAuthoritiesIdsAndExternalIdsRelations.put("extId1", "id1");
+
+		List<ResponseError> errors = new ArrayList<ResponseError>();
+
+		CreateUpdateBallotBoxRequest createBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+
+		CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
+		createBallotBoxResponse.setId("id1");
+
+		CreateUpdateBallotBoxRequest updateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+
+		BallotBoxListResource ballotBoxListResource = new BallotBoxListResource();
+		ballotBoxListResource.getErrors().add(ResponseError.createError("test", "test", "test"));
+
+		/* Expectations */
+		Mockito.when(mockBallotBoxDataImportTransformer.fromImportToBallotBoxCreateRequest(ballotBoxImport, electionEventId))
+				.thenReturn(createBallotBoxRequest);
+
+		Mockito.when(mockBallotBoxProxy.createBallotBox(createBallotBoxRequest)).thenReturn(createBallotBoxResponse);
+
+		Mockito.when(mockBallotBoxDataImportTransformer
+				.fromImportToBallotBoxUpdateRequest(ballotBoxImport, ballotIdsAndExternalIdsRelations, electoralAuthoritiesIdsAndExternalIdsRelations,
+						electionEventId)).thenReturn(updateBallotBoxRequest);
+
+		Mockito.when(mockBallotBoxProxy.updateBallotBoxes(updateBallotBoxRequest, "id", createBallotBoxResponse.getId(), electionEventId))
+				.thenReturn(ballotBoxListResource);
+
+		/* Execution */
+		classUnderTest.doBallotBoxCreate(electionEventImport, electionEventId, ballotBoxIdsAndExternalIdsRelations, ballotIdsAndExternalIdsRelations,
+				electoralAuthoritiesIdsAndExternalIdsRelations, errors);
+
+		/* Verification */
+		Mockito.verify(mockBallotBoxDataImportTransformer).fromImportToBallotBoxCreateRequest(ballotBoxImport, electionEventId);
+
+		Mockito.verify(mockBallotBoxProxy).createBallotBox(createBallotBoxRequest);
+
+		Mockito.verify(mockBallotBoxDataImportTransformer)
+				.fromImportToBallotBoxUpdateRequest(ballotBoxImport, ballotIdsAndExternalIdsRelations, electoralAuthoritiesIdsAndExternalIdsRelations,
+						electionEventId);
+
+		Mockito.verify(mockBallotBoxProxy).updateBallotBoxes(updateBallotBoxRequest, "id", createBallotBoxResponse.getId(), electionEventId);
+
+		assertEquals(1, errors.size());
+		assertEquals(1, ballotBoxIdsAndExternalIdsRelations.size());
+	}
+}

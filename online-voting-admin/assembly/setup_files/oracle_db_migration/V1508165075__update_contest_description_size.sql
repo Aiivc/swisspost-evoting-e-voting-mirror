@@ -1,0 +1,1 @@
+ALTER TABLE ovc_contest MODIFY (description VARCHAR2(500 CHAR));

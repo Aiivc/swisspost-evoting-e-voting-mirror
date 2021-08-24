@@ -1,0 +1,110 @@
+/*
+ * (c) Copyright 2021 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
+import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
+import ch.post.it.evoting.backoffice.election.information.election.event.service.ElectionEventLockService;
+import ch.post.it.evoting.backoffice.election.information.model.entity.ElectionEvent;
+import ch.post.it.evoting.backoffice.election.information.model.repository.ElectionEventRepository;
+
+/**
+ * The Class ElectionEventLockServiceImplTest.
+ */
+public class ElectionEventLockServiceImplTest {
+
+	/**
+	 * The class under test.
+	 */
+	@InjectMocks
+	private final ElectionEventLockService classUnderTest = new ElectionEventLockServiceImpl();
+
+	/**
+	 * The mock election event repository.
+	 */
+	@Mock
+	private ElectionEventRepository mockElectionEventRepository;
+
+	/**
+	 * Setup.
+	 */
+	@Before
+	public void setup() {
+		MockitoAnnotations.initMocks(this);
+	}
+
+	/**
+	 * Test lock election events happy path.
+	 */
+	@Test
+	public void testLockElectionEventsHappyPath() {
+
+		/* Preparation */
+		List<String> electionEventsToLock = new ArrayList<String>();
+		electionEventsToLock.add("a");
+
+		ElectionEvent electionEvent = new ElectionEvent();
+		electionEvent.setId("1");
+
+		List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
+		electionEvents.add(electionEvent);
+
+		/* Expectations */
+		Mockito.when(mockElectionEventRepository.findAll(electionEventsToLock)).thenReturn(electionEvents);
+
+		/* Execution */
+		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectionEvents(electionEventsToLock);
+
+		/* Verification */
+		Mockito.verify(mockElectionEventRepository).findAll(electionEventsToLock);
+		Mockito.verify(mockElectionEventRepository).save(electionEvent);
+
+		assertNotNull(lockEntitiesResponse);
+		assertEquals(1, lockEntitiesResponse.getNumberOfEntitiesLocked());
+		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesNotFound());
+		assertEquals(0, lockEntitiesResponse.getErrors().size());
+		assertEquals("ElectionEvent", lockEntitiesResponse.getResourceType());
+	}
+
+	public void testLockElectionEventsAlreadyLocked() {
+
+		/* Preparation */
+		List<String> electionEventsToLock = new ArrayList<String>();
+		electionEventsToLock.add("a");
+
+		ElectionEvent electionEvent = new ElectionEvent();
+		electionEvent.setId("1");
+
+		List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
+		electionEvents.add(electionEvent);
+
+		/* Expectations */
+		Mockito.when(mockElectionEventRepository.findAll(electionEventsToLock)).thenReturn(electionEvents);
+
+		/* Execution */
+		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectionEvents(electionEventsToLock);
+
+		/* Verification */
+		Mockito.verify(mockElectionEventRepository).findAll(electionEventsToLock);
+
+		assertNotNull(lockEntitiesResponse);
+		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesLocked());
+		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesNotFound());
+		assertEquals(0, lockEntitiesResponse.getErrors().size());
+		assertEquals("ElectionEvent", lockEntitiesResponse.getResourceType());
+	}
+
+}

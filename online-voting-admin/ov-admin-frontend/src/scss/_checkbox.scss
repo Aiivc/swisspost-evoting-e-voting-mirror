@@ -1,0 +1,40 @@
+// checkbox
+// ----------------------------------------
+
+md-checkbox {
+  &:not([disabled]) {
+    &.md-primary {
+      &:not(.md-checked) {
+        .md-icon {
+          border-color: $checkbox-border-color;
+        }
+      }
+
+      &.md-checked {
+        .md-icon {
+          background-color: $checkbox-primary;
+
+          &:after {
+            border-color: $checkbox-primary-contrast;
+          }
+        }
+      }
+    }
+  }
+
+  &[disabled] {
+    &.md-checked {
+      .md-icon {
+        background-color: $checkbox-disabled-bg;
+
+        &:after {
+          border-color: $checkbox-disabled-text;
+        }
+      }
+
+      .md-label {
+        color: $checkbox-disabled-label;
+      }
+    }
+  }
+}

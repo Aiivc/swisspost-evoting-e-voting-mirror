@@ -1,0 +1,64 @@
+<md-dialog aria-label="{{'Filename upload details'|translate}}" class="flex-80">
+	<form>
+		<md-dialog-content class="sticky-container">
+			<md-subheader class="md-sticky-no-effect"><span class="md-title" translate>Filename upload details</span></md-subheader>
+			<div>
+				<div class="layout-row layout-align-space-between-center">
+					<div>
+						<md-select class="md-block" ng-model="listView.filters.xxx" placeholder="{{'Show'|translate}}">
+							<md-option class="md-block" translate value="1">Show everything</md-option>
+							<md-option class="md-block" translate value="2">Show only errors</md-option>
+						</md-select>
+						135
+						<translate>records</translate>
+					</div>
+					<div>
+						<md-button aria-label="{{'Download (csv)'|translate}}" class="md-block" type="button">
+							<md-icon aria-label="{{'Download'|translate}}" md-svg-src="assets/icons/file-download.svg"></md-icon>
+							<translate>Download (csv)</translate>
+						</md-button>
+						<md-button aria-label="{{'Print'|translate}}" class="md-block" type="button">
+							<md-icon aria-label="{{'Download'|translate}}" md-svg-src="assets/icons/print.svg"></md-icon>
+							<translate>Print</translate>
+						</md-button>
+					</div>
+				</div>
+
+				<table class="table">
+					<thead>
+					<tr>
+						<th scope="col" translate>Record</th>
+						<th scope="col" translate>Status</th>
+						<th scope="col" translate>Details</th>
+					</tr>
+					</thead>
+					<tbody>
+					<tr class="row-error">
+						<td scope="col">1</td>
+						<td scope="col" translate>Error</td>
+						<td scope="col">Lorem ipsum dolor sit amet</td>
+					</tr>
+					<tr class="row-success">
+						<td scope="col">2</td>
+						<td scope="col" translate>Uploaded</td>
+						<td scope="col">Lorem ipsum dolor sit amet</td>
+					</tr>
+					<tr class="row-error">
+						<td scope="col">3</td>
+						<td scope="col" translate>Error</td>
+						<td scope="col">Lorem ipsum dolor sit amet</td>
+					</tr>
+					<tr>
+						<td scope="col">4</td>
+						<td scope="col" translate>Uploading</td>
+						<td scope="col">xx
+							<translate>minutes remaining</translate>
+						</td>
+					</tr>
+					</tbody>
+				</table>
+
+			</div>
+		</md-dialog-content>
+	</form>
+</md-dialog>

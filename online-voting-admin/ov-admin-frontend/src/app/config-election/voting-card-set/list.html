@@ -1,0 +1,40 @@
+<ov-toolbar class="sv-toolbar" id="sv_toolbar" title="{{'Voting Card Sets'|translate}}">
+
+	<md-button class="md-primary md-raised" id="create_votingCardSet_button"
+			   ui-sref="voting-card-set-edit({ electionEventId: electionEventId, votingCardSet:'new' })">
+		<md-icon aria-label="{{'Create Voting Card Set'|translate}}" md-svg-src="assets/icons/add.svg"></md-icon>
+		<span class="hide-xs" translate>Create</span>
+	</md-button>
+
+
+</ov-toolbar>
+
+<md-content class="sv-content" id="sv_content" ng-if="!listView.noResults">
+
+	<div class="datatable-controls">
+		<div class="datatable-actions">
+			<div class="datatable-actions-main">
+				<md-button class="md-primary md-raised" id="lock_button" ng-click="lock($event)" ng-disabled="listView.selectedItems.length === 0"
+						   ng-show="filterActive!='Locked'">
+					<md-icon aria-label="{{'Lock'|translate}}" md-svg-src="assets/icons/lock.svg"></md-icon>
+					<span class="hide-xs" translate>Lock</span>
+				</md-button>
+				<!-- <md-button class="md-primary md-raised" id="lock_button" ng-click="unlock($event)" ng-disabled="listView.selectedItems.length === 0">
+				  <md-icon md-svg-src="assets/icons/lock-open.svg" aria-label="{{'Unlock'|translate}}"></md-icon>
+				  <span class="hide-xs" translate>Unlock</span>
+				</md-button> -->
+				<md-button class="md-primary md-raised" id="delete_button" ng-click="delete($event)"
+						   ng-disabled="listView.selectedItems.length === 0">
+					<md-icon aria-label="{{'Delete'|translate}}" md-svg-src="assets/icons/delete.svg"></md-icon>
+					<span class="hide-xs" translate>Delete</span>
+				</md-button>
+			</div>
+		</div>
+	</div>
+	<ov-list-view class="datatable-data" ng-model="listView"></ov-list-view>
+
+</md-content>
+
+<empty-list ng-if="listView.noData">
+	<p class="md-title text-center" translate>There are no voting card sets.</p>
+</empty-list>

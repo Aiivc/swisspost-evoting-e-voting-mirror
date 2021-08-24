@@ -1,0 +1,3 @@
+ALTER TABLE ovc_attribute ADD alias VARCHAR2(50 CHAR);
+
+ALTER TABLE ovc_option ADD alias VARCHAR2(50 CHAR);

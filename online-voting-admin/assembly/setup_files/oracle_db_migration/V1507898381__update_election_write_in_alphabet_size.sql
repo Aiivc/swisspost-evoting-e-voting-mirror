@@ -1,0 +1,1 @@
+ALTER TABLE ovc_election_event_settings MODIFY (write_in_alphabet VARCHAR2(512) NOT NULL);

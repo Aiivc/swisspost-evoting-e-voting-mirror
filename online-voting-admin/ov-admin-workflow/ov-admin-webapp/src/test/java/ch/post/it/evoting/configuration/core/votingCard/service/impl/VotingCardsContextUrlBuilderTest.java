@@ -1,0 +1,136 @@
+/*
+ * (c) Copyright 2021 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.configuration.core.votingCard.service.impl;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
+import ch.post.it.evoting.backoffice.election.information.election.event.service.ElectionEventService;
+import ch.post.it.evoting.backoffice.election.information.model.entity.GeneralSettings;
+import ch.post.it.evoting.backoffice.election.information.settings.service.GeneralSettingsService;
+import ch.post.it.evoting.backoffice.election.information.settings.service.bean.GeneralSettingsData;
+
+/**
+ * The Class VotingCardsContextUrlBuilderTest.
+ */
+public class VotingCardsContextUrlBuilderTest {
+
+	/**
+	 * The class under test.
+	 */
+	@InjectMocks
+	private final VotingCardsContextUrlBuilder classUnderTest = new VotingCardsContextUrlBuilder();
+
+	/**
+	 * The mock election event service.
+	 */
+	@Mock
+	private ElectionEventService mockElectionEventService;
+
+	/**
+	 * The mock general settings service.
+	 */
+	@Mock
+	private GeneralSettingsService mockGeneralSettingsService;
+
+	/**
+	 * Setup.
+	 */
+	@Before
+	public void setup() {
+		MockitoAnnotations.initMocks(this);
+	}
+
+	/**
+	 * Test build voting cards basic data request url.
+	 */
+	@Test
+	public void testBuildVotingCardsBasicDataRequestUrl() {
+
+		/* Preparation */
+
+		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		GeneralSettings generalSettings = new GeneralSettings();
+		generalSettings.setVoterMaterialContextUrl("http://vm");
+		generalSettings.setVoterMaterialCredentialsPath("/informations");
+		generalSettingsData.setGeneralSettings(generalSettings);
+
+		/* Expectation */
+
+		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
+
+		/* Execution */
+		String url = classUnderTest.getPathVoterMaterialVotes();
+
+		/* Verification */
+
+		Mockito.verify(mockGeneralSettingsService).getGeneralSettings();
+
+		assertNotNull(url);
+		assertEquals("http://vm/informations", url);
+	}
+
+	/**
+	 * Test build voting cards status request url.
+	 */
+	@Test
+	public void testBuildVotingCardsStatusRequestUrl() {
+
+		/* Preparation */
+
+		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		GeneralSettings generalSettings = new GeneralSettings();
+		generalSettings.setVotingWorkflowContextUrl("http://vw");
+		generalSettings.setVotingWorkflowInformationsPath("/votes");
+		generalSettingsData.setGeneralSettings(generalSettings);
+
+		/* Expectation */
+		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
+
+		/* Execution */
+		String url = classUnderTest.getPathVotingWorkflowVotes();
+
+		/* Verification */
+
+		Mockito.verify(mockGeneralSettingsService).getGeneralSettings();
+
+		assertNotNull(url);
+		assertEquals("http://vw/votes", url);
+	}
+
+	/**
+	 * Test download inactive voting cards request url.
+	 */
+	@Test
+	public void testDownloadInactiveVotingCardsRequestUrl() {
+
+		/* Preparation */
+
+		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		GeneralSettings generalSettings = new GeneralSettings();
+		generalSettings.setVotingWorkflowContextUrl("http://vw");
+		generalSettings.setVotingWorkflowInformationsPath("/votes");
+		generalSettingsData.setGeneralSettings(generalSettings);
+
+		/* Expectation */
+
+		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
+
+		/* Execution */
+		String url = classUnderTest.getPathVotingWorkflowVotes();
+
+		/* Verification */
+		Mockito.verify(mockGeneralSettingsService).getGeneralSettings();
+
+		assertNotNull(url);
+		assertEquals("http://vw/votes", url);
+	}
+}

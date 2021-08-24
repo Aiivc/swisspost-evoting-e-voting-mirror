@@ -1,0 +1,1 @@
+UPDATE OVC_ELECTION_EVENT_SETTINGS SET auth_token_expiration_time=3600;

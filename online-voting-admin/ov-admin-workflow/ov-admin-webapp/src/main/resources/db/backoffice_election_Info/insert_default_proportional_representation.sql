@@ -1,0 +1,1 @@
+INSERT INTO ovc_prop_represenation VALUES('PR1',0,'230',0);

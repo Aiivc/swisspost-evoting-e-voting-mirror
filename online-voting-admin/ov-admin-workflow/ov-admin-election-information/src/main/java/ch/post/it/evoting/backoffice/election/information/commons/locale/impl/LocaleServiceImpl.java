@@ -1,0 +1,256 @@
+/*
+ * (c) Copyright 2021 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.backoffice.election.information.commons.locale.impl;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+import javax.servlet.http.HttpSession;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
+import ch.post.it.evoting.backoffice.election.information.commons.locale.SupportedLocale;
+import ch.post.it.evoting.backoffice.election.information.commons.logging.LogUtil;
+import ch.post.it.evoting.backoffice.election.information.settings.service.GeneralSettingsService;
+import ch.post.it.evoting.backoffice.election.information.settings.service.bean.GeneralSettingsData;
+
+/**
+ * The Class LocaleServiceImpl.
+ */
+@Service
+public class LocaleServiceImpl implements LocaleService {
+
+	/**
+	 * The http session.
+	 */
+	@Autowired
+	private HttpSession httpSession;
+
+	/**
+	 * The general settings service.
+	 */
+	@Autowired
+	private GeneralSettingsService generalSettingsService;
+
+	/**
+	 * Gets the current translation locale.
+	 *
+	 * @return the current locale
+	 */
+	@Override
+	public Locale getCurrentTranslationLocale() {
+		Locale locale;
+
+		if (httpSession == null || httpSession.getAttribute("translationLocaleTag") == null) {
+			GeneralSettingsData generalSettingsData = generalSettingsService.getGeneralSettings();
+			locale = Locale.forLanguageTag(generalSettingsData.getGeneralSettings().getDefaultTranslationLocale());
+		} else {
+			String localeTag = (String) httpSession.getAttribute("translationLocaleTag");
+			if (SupportedLocale.isSupported(localeTag)) {
+				locale = Locale.forLanguageTag(localeTag);
+			} else {
+				LogUtil.info(
+						"Translation locale is not supported: " + localeTag + ". Switching back to default: " + SupportedLocale.getDefaultLocale());
+				locale = Locale.forLanguageTag(SupportedLocale.getDefaultLocale());
+			}
+		}
+		return locale;
+	}
+
+	/**
+	 * Gets the default translation locales.
+	 *
+	 * @return the default translation locales
+	 */
+	@Override
+	public List<Locale> getDefaultTranslationLocales() {
+
+		List<Locale> locales = new ArrayList<Locale>();
+
+		if (generalSettingsService.getGeneralSettings().getGeneralSettings().getDefaultSupportedTranslationLocales() == null) {
+			return locales;
+		}
+
+		String[] localeTags = generalSettingsService.getGeneralSettings().getGeneralSettings().getDefaultSupportedTranslationLocales().split(",");
+
+		Locale currentLocale = getCurrentTranslationLocale();
+		locales.add(currentLocale);
+
+		for (String localeTag : localeTags) {
+
+			if (!localeTag.equals(currentLocale.toLanguageTag()) && !locales.contains(Locale.forLanguageTag(localeTag))) {
+
+				locales.add(Locale.forLanguageTag(localeTag));
+			}
+		}
+
+		return locales;
+	}
+
+	/**
+	 * Gets the current user locale.
+	 *
+	 * @return the current user locale
+	 */
+	@Override
+	public Locale getCurrentUserLocale() {
+		Locale locale;
+
+		if (httpSession == null || httpSession.getAttribute("userLocaleTag") == null) {
+			locale = Locale.forLanguageTag(SupportedLocale.getDefaultLocale());
+		} else {
+			String localeTag = (String) httpSession.getAttribute("userLocaleTag");
+
+			if (SupportedLocale.isSupported(localeTag)) {
+				locale = Locale.forLanguageTag(localeTag);
+			} else {
+				LogUtil.info("User locale is not supported: " + localeTag + ". Switching back to default: " + SupportedLocale.getDefaultLocale());
+				locale = Locale.forLanguageTag(SupportedLocale.getDefaultLocale());
+			}
+		}
+		return locale;
+	}
+
+	/**
+	 * Checks if is valid date string.
+	 *
+	 * @param dateStr     the date str
+	 * @param languageTag the language tag
+	 * @return true, if is valid date string
+	 */
+	@Override
+	public boolean isValidDateString(final String dateStr, final String languageTag) {
+
+		if (languageTag.equals(SupportedLocale.EN_GB.getLocale())) {
+			return isValidDateStringEnGB(dateStr);
+		} else if (languageTag.equals(SupportedLocale.FR_CH.getLocale())) {
+			return isValidDateStringFrCH(dateStr);
+		}
+
+		return false;
+	}
+
+	/**
+	 * Checks if is valid date string.
+	 *
+	 * @param dateStr the date str
+	 * @return true, if is valid date string
+	 */
+	private boolean isValidDateStringEnGB(final String dateStr) {
+
+		boolean result;
+		String[] dateParts = dateStr.split("/");
+
+		if (dateParts.length != 3) {
+			return false;
+		}
+
+		String yearsAndTime = dateParts[2];
+		String[] yearsAndTimeParts = yearsAndTime.split(" ");
+
+		if (yearsAndTimeParts.length != 2) {
+			return false;
+		}
+
+		String time = yearsAndTimeParts[1];
+		String[] timeParts = time.split(":");
+
+		if (timeParts.length != 2) {
+			return false;
+		}
+
+		result = validateTotalEnGBFormat(yearsAndTimeParts, dateParts, timeParts);
+
+		return result;
+	}
+
+	/**
+	 * Checks if is valid date string fr ch.
+	 *
+	 * @param dateStr the date str
+	 * @return true, if is valid date string fr ch
+	 */
+	private boolean isValidDateStringFrCH(final String dateStr) {
+
+		boolean result;
+		String[] dateParts = dateStr.split("/");
+
+		if (dateParts.length != 3) {
+			return false;
+		}
+
+		String yearsAndTime = dateParts[2];
+		String[] yearsAndTimeParts = yearsAndTime.split(" ");
+
+		if (yearsAndTimeParts.length != 2) {
+			return false;
+		}
+
+		String time = yearsAndTimeParts[1];
+		String[] timeParts = time.split(":");
+
+		if (timeParts.length != 2) {
+			return false;
+		}
+
+		result = validateTotalFrCHFormat(yearsAndTimeParts, dateParts, timeParts);
+
+		return result;
+	}
+
+	/**
+	 * Validate total uk format.
+	 *
+	 * @param yearsAndTimeParts the years and time parts
+	 * @param dateParts         the date parts
+	 * @param timeParts         the time parts
+	 * @return true, if successful
+	 */
+	private boolean validateTotalEnGBFormat(final String[] yearsAndTimeParts, final String[] dateParts, final String[] timeParts) {
+
+		boolean valid = true;
+
+		String hours = timeParts[0];
+		String minutes = timeParts[1];
+
+		String days = dateParts[0];
+		String months = dateParts[1];
+		String years = yearsAndTimeParts[0];
+
+		if (days.length() > 2 || months.length() > 2 || years.length() != 4 || hours.length() != 2 || minutes.length() != 2) {
+			valid = false;
+		}
+
+		return valid;
+	}
+
+	/**
+	 * Validate total fr ch format.
+	 *
+	 * @param yearsAndTimeParts the years and time parts
+	 * @param dateParts         the date parts
+	 * @param timeParts         the time parts
+	 * @return true, if successful
+	 */
+	private boolean validateTotalFrCHFormat(final String[] yearsAndTimeParts, final String[] dateParts, final String[] timeParts) {
+
+		boolean valid = true;
+
+		String hours = timeParts[0];
+		String minutes = timeParts[1];
+
+		String days = dateParts[0];
+		String months = dateParts[1];
+		String years = yearsAndTimeParts[0];
+
+		if (days.length() > 2 || months.length() > 2 || years.length() != 4 || hours.length() != 2 || minutes.length() != 2) {
+			valid = false;
+		}
+
+		return valid;
+	}
+}

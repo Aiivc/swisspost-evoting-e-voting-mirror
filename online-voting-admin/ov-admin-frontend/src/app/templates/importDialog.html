@@ -1,0 +1,148 @@
+<md-dialog aria-label="{{'Import a file' | translate}}" class="dialog-import">
+	<form ng-cloak>
+
+		<md-toolbar class="md-whiteframe-z1">
+			<div class="md-toolbar-tools">
+				<h2 class="flex" translate>Import a file</h2>
+				<md-button class="md-icon-button" id="button_dialog_cancel" ng-click="close()" ng-disabled="progress > 0">
+					<md-icon aria-label="{{'Close'|translate}}" md-svg-src="assets/icons/close.svg"></md-icon>
+				</md-button>
+			</div>
+		</md-toolbar>
+
+		<md-dialog-content>
+			<div class="md-dialog-content">
+
+				<p class="md-title" translate>Upload</p>
+				<p>
+					<span translate>Please choose a json file from your computer with the right structure. If you do not have it download this template:</span>
+					<a class="md-link " id="button_download_template" ng-click="downloadTemplate()" translate>Download Template</a>
+				</p>
+
+				<div ng-show="progress == 0">
+					<div class="hint" translate>Select election configuration file</div>
+					<div class="input-file" layout="row">
+						<md-input-container class="md-block" flex="70">
+							<input disabled ng-model="jsonFile.name"/>
+						</md-input-container>
+						<label class="md-primary md-button" md-ink-ripple>
+							<md-icon aria-label="{{'Upload'|translate}}"
+									 md-svg-src="assets/icons/file-upload.svg"></md-icon>
+							<input accept=".json" class="hide" id="input_json_file_upload"
+								   ng-model="jsonFile" ngf-max-size="'10MB'"
+								   ngf-pattern="'.json'"
+								   ngf-select="setJsonFile($file, $invalidFiles)"
+								   type="file"/>
+						</label>
+					</div>
+				</div>
+
+				<div ng-show="progress == 0">
+					<div class="hint" translate>Select election configuration file signature</div>
+					<div class="input-file" layout="row">
+						<md-input-container class="md-block" flex="70">
+							<input disabled ng-model="jsonFileSignature.name"/>
+						</md-input-container>
+						<label class="md-primary md-button" md-ink-ripple>
+							<md-icon aria-label="{{'Upload'|translate}}"
+									 md-svg-src="assets/icons/file-upload.svg"></md-icon>
+							<input accept=".p7" class="hide" id="input_json_file_signature_upload"
+								   ng-model="jsonFileSignature" ngf-max-size="'2MB'"
+								   ngf-pattern="'.p7'"
+								   ngf-select="setJsonSignatureFile($file, $invalidFiles)"
+								   type="file"/>
+						</label>
+					</div>
+				</div>
+
+				<div ng-show="progress == 0">
+					<div class="hint" translate>Select encryption parameters file</div>
+					<div class="input-file" layout="row">
+						<md-input-container class="md-block" flex="70">
+							<input disabled ng-model="encryptionParametersJWTFile.name"/>
+						</md-input-container>
+						<label class="md-primary md-button" md-ink-ripple>
+							<md-icon aria-label="{{'Upload'|translate}}"
+									 md-svg-src="assets/icons/file-upload.svg"></md-icon>
+							<input accept=".sign" class="hide" id="input_file_encryption_parameters_upload"
+								   ng-model="encryptionParametersJWTFile" ngf-max-size="'10MB'"
+								   ngf-pattern="'.sign'"
+								   ngf-select="setEncryptionParametersFile($file, $invalidFiles)"
+								   type="file"/>
+						</label>
+					</div>
+				</div>
+
+
+				<div ng-show="progress == 0">
+					<div class="hint" translate>Select Prime Numbers file</div>
+					<div class="input-file" layout="row">
+						<md-input-container class="md-block" flex="70">
+							<input disabled ng-model="representationFile.name">
+						</md-input-container>
+						<label class="md-primary md-button" md-ink-ripple>
+							<md-icon aria-label="{{'Upload'|translate}}"
+									 md-svg-src="assets/icons/file-upload.svg"></md-icon>
+							<input accept=".csv" class="hide" id="input_file_primes_parameters_upload"
+								   ng-model="representationFile" ngf-max-size="'10MB'"
+								   ngf-pattern="'.csv'"
+								   ngf-select="setRepresentationParametersFile($file, $invalidFiles)"
+								   type="file"/>
+						</label>
+					</div>
+				</div>
+
+				<div ng-show="progress == 0">
+					<div class="hint" translate>Select Prime Numbers file signature</div>
+					<div class="input-file" layout="row">
+						<md-input-container class="md-block" flex="70">
+							<input disabled ng-model="representationFileSignature.name">
+						</md-input-container>
+						<label class="md-primary md-button" md-ink-ripple>
+							<md-icon aria-label="{{'Upload'|translate}}"
+									 md-svg-src="assets/icons/file-upload.svg"></md-icon>
+							<input accept=".p7" class="hide" id="input_file_primes_parameters_signature_upload"
+								   ng-model="representationFileSignature" ngf-max-size="'2MB'"
+								   ngf-pattern="'.p7'"
+								   ngf-select="setRepresentationParametersFileSignature($file, $invalidFiles)"
+								   type="file"/>
+						</label>
+					</div>
+				</div>
+
+				<md-button class="md-secondary md-raised" id="upload_files"
+						   ng-click="uploadFiles(jsonFile, encryptionParametersJWTFile, representationFile)"
+						   ng-disabled="!(encryptionParametersJWTFile && jsonFile
+            && jsonFileSignature && representationFile && representationFileSignature)" ng-show="progress == 0">
+					<span translate>Upload</span>
+				</md-button>
+
+				<div class="mtl" ng-show="progress > 0">
+					<p ng-show="progress < 100">
+						<span translate>Uploading</span>:
+						<i>{{jsonFile.name}}, </i>
+						<i>{{jsonFileSignature.name}},</i>
+						<i>{{encryptionParametersJWTFile.name}},</i>
+						<i>{{representationFile.name}},</i>
+						<i>{{representationFileSignature.name}}</i>
+						<md-button class="md-link mhl" ng-click="abort()">
+							<md-icon aria-label="{{'Cancel upload'|translate}}" md-svg-src="assets/icons/clear.svg"></md-icon>
+							<span translate>Cancel upload</span>
+						</md-button>
+					</p>
+					<p ng-show="progress >= 100">
+						<span translate>Processing</span>:
+						<i>{{jsonFile.name}}, </i>
+						<i>{{jsonFileSignature.name}},</i>
+						<i>{{encryptionParametersJWTFile.name}},</i>
+						<i>{{representationFile.name}},</i>
+						<i>{{representationFileSignature.name}}</i>
+					</p>
+					<md-progress-linear md-mode="{{progressBarMode}}" value="{{progress}}"></md-progress-linear>
+				</div>
+
+			</div>
+		</md-dialog-content>
+
+	</form>
+</md-dialog>

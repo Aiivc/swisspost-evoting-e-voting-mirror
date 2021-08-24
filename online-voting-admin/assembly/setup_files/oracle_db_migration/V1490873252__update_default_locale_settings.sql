@@ -1,0 +1,1 @@
+UPDATE OVC_GENERAL_SETTINGS SET default_translation_locale='en-US', def_supported_transl_locales='en-US,fr-FR' WHERE id='0';

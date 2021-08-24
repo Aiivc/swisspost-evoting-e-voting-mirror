@@ -1,0 +1,18 @@
+// tooltip
+// ----------------------------------------
+
+.md-tooltip {
+  max-width: 320px;
+  height: auto;
+  padding: 8px 16px;
+  line-height: 1.2em;
+  white-space: inherit;
+  color: $tooltip-text;
+  background-color: $tooltip-bg;
+  @media (min-width: 960px) {
+    font-size: inherit;
+    height: auto;
+    line-height: 1.2em;
+    padding: 8px 16px;
+  }
+}

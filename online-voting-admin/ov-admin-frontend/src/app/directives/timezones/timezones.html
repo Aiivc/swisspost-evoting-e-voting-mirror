@@ -1,0 +1,13 @@
+<md-input-container class="md-block mtn" md-is-error="aform.timezone.$invalid && (aform.timezone.$dirty || aform.timezone.$touched)">
+	<md-select aria-label="{{'Timezones'|translate}}" id="select_timezone" name="timezone" ng-disabled="data.status=='Locked'"
+			   ng-model="data.timeZone"
+			   placeholder="{{data.timeZone}}" required>
+		<md-option ng-repeat="timezone in timeZones.values" ng-selected="timezone==data.timeZone" ng-value="timezone">
+			{{'UTC' || translate}}{{timezone}}
+		</md-option>
+	</md-select>
+	<ng-messages aria-live="polite" for="aform.timezone.$error" ng-show="aform.timezone.$invalid&&(aform.timezone.$dirty||aform.timezone.$touched)"
+				 role="alert">
+		<ng-message when="required"><span translate>Please fill out the field.</span></ng-message>
+	</ng-messages>
+</md-input-container>

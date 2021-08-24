@@ -1,0 +1,20 @@
+{
+  "contestLanguages": [
+    {
+      "code": "fr-CH",
+      "name": "Français"
+    },
+    {
+      "code": "de-CH",
+      "name": "Deutsch"
+    },
+    {
+      "code": "it-CH",
+      "name": "Italiano"
+    },
+    {
+      "code": "rm-CH",
+      "name": "Rumantsch"
+    }
+  ]
+}

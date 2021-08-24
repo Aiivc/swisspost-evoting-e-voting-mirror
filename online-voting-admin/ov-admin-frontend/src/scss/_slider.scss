@@ -1,0 +1,99 @@
+// slider
+// ----------------------------------------
+
+md-slider {
+  .md-track {
+    background-color: $slider-bg;
+  }
+
+  .md-track-ticks {
+    color: $slider-ticks;
+  }
+
+  &.md-primary {
+    .md-track {
+      &.md-track-fill {
+        background-color: $slider-primary;
+      }
+    }
+
+    .md-thumb:after {
+      border-color: $slider-primary;
+      background-color: $slider-primary;
+    }
+
+    .md-focus-ring {
+      background-color: $slider-focus-ring-primary;
+    }
+
+    .md-sign {
+      background-color: $slider-primary;
+
+      &:after {
+        border-top-color: $slider-primary;
+      }
+    }
+  }
+
+  .md-disabled-thumb {
+    border-color: $slider-disabled;
+    background-color: $slider-disabled;
+  }
+}
+
+// hack to reset the slider icon only for IE10
+_:-ms-lang(x),
+.members-treshold {
+  md-slider .md-thumb {
+    &:after {
+      content: '' !important;
+      position: absolute !important;
+      display: block !important;
+      left: 3px !important;
+      top: 3px !important;
+      width: 32px !important;
+      height: 32px !important;
+      border-radius: 32px !important;
+      border-width: 3px !important;
+      border-style: solid !important;
+      background-color: rgb(48, 79, 254) !important;
+    }
+  }
+
+  md-slider:not([md-discrete]):not([disabled]):focus .md-focus-thumb,
+  md-slider:not([md-discrete]):not([disabled]).md-active .md-focus-thumb,
+  md-slider:not([md-discrete]):not([disabled]):focus .md-focus-ring,
+  md-slider:not([md-discrete]):not([disabled]).md-active .md-focus-ring {
+    display: block !important;
+  }
+}
+
+// hack to reset the slider icon only for IE11
+_:-ms-fullscreen,
+:root .members-treshold {
+  md-slider .md-thumb {
+    &:after {
+      content: '' !important;
+      position: absolute !important;
+      display: block !important;
+      left: 3px !important;
+      top: 3px !important;
+      width: 32px !important;
+      height: 32px !important;
+      border-radius: 32px !important;
+      border-width: 3px !important;
+      border-style: solid !important;
+      background-color: rgb(48, 79, 254) !important;
+    }
+  }
+
+  md-slider:not([md-discrete]):not([disabled]):focus .md-focus-thumb,
+  md-slider:not([md-discrete]):not([disabled]).md-active .md-focus-thumb,
+  md-slider:not([md-discrete]):not([disabled]):focus .md-focus-ring,
+  md-slider:not([md-discrete]):not([disabled]).md-active .md-focus-ring {
+    display: block !important;
+  }
+}
+
+
+

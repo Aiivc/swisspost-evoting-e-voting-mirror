@@ -1,0 +1,78 @@
+// base
+// ----------------------------------------
+
+// box model
+html {
+  box-sizing: border-box;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: inherit;
+}
+
+// body reset
+html {
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+html,
+body {
+  height: 100vh; // use height instead min-height to properly transmit the height heritage
+  //min-width: 456px; // to match with angular material lower queries
+  min-width: 45em;
+  background-color: $color-body-bg;
+  color: $color-body-text;
+  font-family: $font-family;
+}
+
+button,
+select,
+textarea,
+input {
+  font-family: $font-family;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+a {
+  color: $color-interactive;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+pre {
+  background: #f5f5f5;
+  padding: .5em;
+  white-space: pre-wrap;
+  word-break: break-word;
+  word-wrap: break-word;
+  border-radius: 3px;
+  font-size: 1.077em;
+}
+
+code,
+kbd,
+pre,
+samp,
+.text-mono {
+  font-family: $font-family-monospace;
+}
+
+.text-serif {
+  font-family: $font-family-serif;
+}
+
+// reset some angular material styles
+md-bottom-sheet .md-subheader {
+  font-family: $font-family;
+}
+
+.md-chips {
+  font-family: $font-family;
+}

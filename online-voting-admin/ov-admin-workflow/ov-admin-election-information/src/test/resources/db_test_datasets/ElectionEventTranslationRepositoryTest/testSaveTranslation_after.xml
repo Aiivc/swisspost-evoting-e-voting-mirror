@@ -1,0 +1,24 @@
+<dataset>
+	<OVC_TENANT id="100" name="Canton 1"/>
+
+	<OVC_ELECTION_EVENT id="51" tenant_id="100" title="New Event 51" alias="NEWEV 51" description="desss 51" status="1"
+											created_date="2015-12-12" last_modified_date="2015-12-12" grace_period="5555"/>
+	<OVC_ELECTION_EVENT id="52" tenant_id="100" title="New Event 52" alias="NEWEV 52" description="desss 52" status="1"
+											created_date="2015-12-12" last_modified_date="2015-12-12" grace_period="5555"/>
+
+	<OVC_ELECTION_EVENT_TRANSLATION id="1" business_object_id="51" data_key="election.event.title" locale="en-US"
+																	text="title to en-US"/>
+	<OVC_ELECTION_EVENT_TRANSLATION id="2" business_object_id="51" data_key="election.event.description" locale="en-US"
+																	text="description to en-US"/>
+	<OVC_ELECTION_EVENT_TRANSLATION id="3" business_object_id="51" data_key="election.event.title" locale="en-UK"
+																	text="title to en-UK"/>
+	<OVC_ELECTION_EVENT_TRANSLATION id="4" business_object_id="51" data_key="election.event.description" locale="en-UK"
+																	text="description to en-UK"/>
+	<OVC_ELECTION_EVENT_TRANSLATION id="5" business_object_id="52" data_key="election.event.title" locale="en-US"
+																	text="title 52 to en-US"/>
+	<OVC_ELECTION_EVENT_TRANSLATION id="6" business_object_id="52" data_key="election.event.description" locale="en-US"
+																	text="description 52 to en-US"/>
+	<OVC_ELECTION_EVENT_TRANSLATION id="7" business_object_id="52" data_key="election.event.title" locale="el-GR"
+																	text="Στα ελληνικά"/>
+
+</dataset>

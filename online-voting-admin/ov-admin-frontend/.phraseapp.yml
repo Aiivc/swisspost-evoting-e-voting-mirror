@@ -1,0 +1,23 @@
+# To configure the phraseapp client we will use:
+# a jenkins profile in phraseapp access_token
+# and the specific project_id
+
+# We will also use a locale_id for the pull
+# this way we will only get the default en_US PO file
+# Other available locales from phraseapp will be pulled
+# from project packages
+
+phraseapp:
+  access_token: eaf7692438c3368b1eb5ed522bab94b219036f0211cfdb7222fff67e71adca68
+  project_id: 8ae8a1831a109b4825ab3a8d45479c85
+  push:
+    sources:
+      - file: ./po/template.pot
+        params:
+          locale_id: 2f141e69ac36935dfad1d4f1f60625e6 #fr_CH
+          file_format: gettext_template
+  pull:
+    targets:
+      - file: ./po/<locale_name>.po
+        params:
+          file_format: gettext

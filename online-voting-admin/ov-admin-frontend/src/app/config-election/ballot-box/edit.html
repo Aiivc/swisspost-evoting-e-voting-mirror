@@ -1,0 +1,394 @@
+<form class="item-form" discard-changes name="aform" ng-submit="save()" novalidate ov-error-focus role="form">
+	<ov-toolbar class="sv-toolbar" list="list" title="{{ (creating && !data.title) ? newBallotPlaceholder : data.title }}">
+
+		<md-button class="md-secondary md-raised" id="delete_button" ng-click="delete($event)" ng-if="!creating && data.status==='New'">
+			<md-icon aria-label="{{'Delete'|translate}}" md-svg-src="assets/icons/delete.svg"></md-icon>
+			<span class="hide-xs" translate>Delete</span>
+		</md-button>
+		<md-button class="md-secondary md-raised" id="lock_button" ng-click="lock($event)" ng-if="!creating && data.status==='New'">
+			<md-icon aria-label="{{'Lock'|translate}}" md-svg-src="assets/icons/lock.svg"></md-icon>
+			<span class="hide-xs" translate>Lock</span>
+		</md-button>
+		<!--<md-button class="md-secondary md-raised" id="unlock_button" ng-click="unlock($event)" ng-if="!creating && data.status==='Locked'">
+		  <md-icon md-svg-src="assets/icons/unlock.svg" aria-label="{{'Unlock'|translate}}"></md-icon>
+		  <span class="hide-xs" translate>Unlock</span>
+		</md-button>-->
+		<md-button class="md-secondary md-raised" id="close_button" ng-click="mix($event)"
+				   ng-if="data.status==='Closed' || (data.status==='Locked' && data.test)">
+			<md-icon aria-label="{{'Mix'|translate}}" md-svg-src="assets/icons/close.svg"></md-icon>
+			<span translate>Mix</span>
+		</md-button>
+		<md-button class="md-primary md-raised" id="button_save_ballot_box" ng-disabled="isLoading" ng-if="creating || data.status==='New'"
+				   type="submit">
+			<md-icon aria-label="{{'Save'|translate}}" md-svg-src="assets/icons/save.svg"></md-icon>
+			<span class="hide-xs" translate>Save</span>
+		</md-button>
+
+	</ov-toolbar>
+
+	<md-content class="sv-content" id="sv_content" ng-class="{'item-locked': data.status==='Locked'}">
+
+		<p class="alert alert-lock" ng-if="data.status&&data.status==='Locked'">
+			<md-icon aria-label="{{'Locked'|translate}}" md-svg-src="assets/icons/lock.svg"></md-icon>
+			<span translate>This ballot box is locked. You may continue adding Voting Card Sets by creating a new Voting Card Set and selecting this Ballot Box.</span>
+		</p>
+
+		<section class="fields fields-common">
+
+			<h2 class="md-headline" translate>Common fields</h2>
+
+			<div class="layout-row layout-grid">
+				<div class="flex flex-gt-sm-60">
+
+					<md-input-container class="md-block"
+										md-is-error="aform.title.$invalid && (aform.title.$dirty || aform.title.$touched || aform.$submitted)">
+						<label><span translate>Title</span><span class="text-mandatory" translate>mandatory</span></label>
+						<input auto-focus="data.status==='New'" id="input_title" maxlength="100" name="title" ng-disabled="data.status==='Locked'"
+							   ng-model="data.title"
+							   ng-value="data.title" required>
+						<ng-messages aria-live="polite" for="aform.title.$error"
+									 ng-if="aform.title.$dirty || aform.title.$touched || aform.$submitted"
+									 role="alert">
+							<ng-message when="required"><span translate>Please input the title for this ballot box.</span></ng-message>
+						</ng-messages>
+					</md-input-container>
+
+				</div>
+				<div class="flex flex-gt-sm-40">
+
+					<md-input-container class="md-block">
+						<label translate>Alias</label>
+						<input id="input_alias" maxlength="50" name="alias" ng-disabled="data.status==='Locked'" ng-model="data.alias"
+							   ng-value="data.alias">
+					</md-input-container>
+
+				</div>
+			</div>
+
+			<div class="layout-row layout-grid">
+				<div class="flex flex-gt-sm-60">
+
+					<md-input-container class="md-block">
+						<label translate>Description</label>
+						<textarea id="input_description" maxlength="200" name="description" ng-disabled="data.status==='Locked'"
+								  ng-model="data.description">{{data.description}}</textarea>
+					</md-input-container>
+
+				</div>
+			</div>
+
+			<div class="layout-row layout-grid" ng-if="!creating">
+				<div class="flex flex-gt-sm-40">
+
+					<md-input-container class="md-input-has-value md-block">
+						<label translate>Status</label>
+						<div class="md-input md-disabled">{{data.status | translate}}</div>
+					</md-input-container>
+
+				</div>
+				<div class="flex flex-gt-sm-60">
+
+					<md-input-container class="md-input-has-value md-block">
+						<label translate>Details</label>
+						<div class="md-input md-disabled">
+							<span translate>Saved at</span> {{data.modificationDate}} (<span translate>Local time</span>)
+						</div>
+					</md-input-container>
+
+				</div>
+			</div>
+
+		</section>
+
+		<section class="fields fields-specific">
+
+			<h2 class="md-headline" translate>Specific fields</h2>
+
+			<div class="layout-row layout-align-start-center layout-grid">
+				<div>
+					<md-checkbox class="md-primary mvn" id="checkbox_test_{{localeIndex}}" name="test_{{localeIndex}}"
+								 ng-disabled="data.status==='Locked'||localeIndex>0"
+								 ng-model="data.test">
+						<span translate>For testing purposes.</span>
+					</md-checkbox>
+				</div>
+				<md-button class="md-button-tooltip">
+					<md-tooltip md-direction="bottom">
+						<span translate>A Ballot Box marked as "testing" can be downloaded at anytime, not only when the election period has finished.</span>
+					</md-tooltip>
+					<md-icon aria-label="{{'Help'|translate}}" class="mhn" md-svg-src="assets/icons/help.svg"></md-icon>
+				</md-button>
+			</div>
+
+			<hr>
+
+			<h3 class="hd-subsection" ng-if="!creating" translate>Related parent Ballot</h3>
+
+			<div class="layout-row" ng-if="!creating">
+				<div class="flex flex-md-70 flex-lg-50 flex-gt-lg-40">
+
+					<md-autocomplete class="md-block" md-autoselect="ballotAC.autoSelect" md-input-id="input_boundBallot"
+									 md-input-name="boundBallot" md-item-text="item.display" md-items="item in searchBallot(ballotAC.searchText)"
+									 md-min-length="0" md-no-cache="ballotAC.noCache"
+									 md-search-text="ballotAC.searchText" md-select-on-match="ballotAC.selectOnMatch"
+									 md-selected-item="ballotAC.selectedBallot" ng-disabled="ballotAC.isDisabled || data.status==='Locked'"
+									 ng-value="ballotAC.searchText"
+									 placeholder="{{'Select a ballot'|translate}}">
+						<md-item-template>
+							<span md-highlight-flags="^i" md-highlight-text="ballotAC.searchText">{{item.display}}</span>
+						</md-item-template>
+						<md-not-found>
+							<span translate>No matches found for</span> "{{ballotAC.searchText}}".
+						</md-not-found>
+					</md-autocomplete>
+
+				</div>
+			</div>
+
+			<hr>
+
+			<h3 class="hd-subsection" ng-if="!creating" translate>Related parent Electoral Authority</h3>
+
+			<div class="layout-row pbm" ng-if="!creating">
+				<div class="flex flex-md-70 flex-lg-50 flex-gt-lg-40">
+
+					<md-autocomplete class="md-block" md-autoselect="electoralAuthorityAC.autoSelect"
+									 md-input-id="input_boundElectoralAuthority" md-input-name="boundElectoralAuthority"
+									 md-item-text="item.display" md-items="item in searchElectoralAuthority(electoralAuthorityAC.searchText)"
+									 md-min-length="0"
+									 md-no-cache="electoralAuthorityAC.noCache"
+									 md-search-text="electoralAuthorityAC.searchText"
+									 md-select-on-match="electoralAuthorityAC.selectOnMatch"
+									 md-selected-item="electoralAuthorityAC.selectedElectoralAuthority"
+									 ng-disabled="electoralAuthorityAC.isDisabled || data.status==='Locked'"
+									 ng-value="electoralAuthorityAC.searchText"
+									 placeholder="{{'Select an electoral authority'|translate}}">
+						<md-item-template>
+							<span md-highlight-flags="^i" md-highlight-text="electoralAuthorityAC.searchText">{{item.display}}</span>
+						</md-item-template>
+						<md-not-found>
+							<span translate>No matches found for</span> "{{electoralAuthorityAC.searchText}}".
+						</md-not-found>
+						<ng-messages for="aform.boundElectoralAuthority.$error" role="alert">
+							<ng-message when="required">
+								<span translate>This field is required</span>
+							</ng-message>
+						</ng-messages>
+					</md-autocomplete>
+
+				</div>
+			</div>
+
+			<hr>
+
+			<h3 class="hd-subsection">
+				<span translate>Timezone</span>
+				<span class="text-mandatory" translate>mandatory</span>
+			</h3>
+
+			<div class="layout-row">
+				<div class="flex flex-gt-sm-30">
+
+					<timezones ng-model="timeZones"></timezones>
+
+				</div>
+			</div>
+
+			<hr>
+
+			<h3 class="hd-subsection">
+				<span translate>Grace period</span>
+				<span class="text-mandatory" translate>mandatory</span>
+			</h3>
+
+			<div class="layout-row">
+				<div class="flex flex-gt-sm-30">
+
+					<md-input-container class="md-block">
+						<label translate>Grace Period (in seconds)</label>
+						<input id="input_grace_period" maxlength="5" name="gracePeriod" ng-disabled="data.status==='Locked'"
+							   ng-model="data.gracePeriod"
+							   ng-value="data.gracePeriod" ov-valid-number required>
+						<ng-messages aria-live="polite" for="aform.gracePeriod.$error"
+									 ng-if="aform.gracePeriod.$dirty || aform.gracePeriod.$touched || aform.$submitted" role="alert">
+							<ng-message when="required"><span translate>Please input the grace period for this election event.</span></ng-message>
+							<ng-message when="ballotBox.gracePeriod.longerThanElectionEventGracePeriod"><span translate>The grace period must not exceed the grace period of the Election Event</span>
+								({{electionEventGracePeriod}}).
+							</ng-message>
+						</ng-messages>
+					</md-input-container>
+
+				</div>
+			</div>
+
+			<hr>
+
+			<h3 class="hd-subsection" translate>Electronic voting period</h3>
+
+			<p class="text-muted" ng-if="event.dateFromFull && event.dateToFull">({{event.dateFromFull}} - {{event.dateToFull}}).</p>
+
+			<div class="layout-row layout-grid">
+				<div class="flex-35">
+
+					<md-input-container class="md-block"
+										md-is-error="aform.dateFrom.$invalid && (aform.dateFrom.$dirty || aform.dateFrom.$touched || aform.dateFrom.$submitted)">
+						<label>
+							<span translate>Start date</span>
+							<span class="text-muted" translate>Date format dd/mm/yyyy</span>
+						</label>
+						<input id="input_dateFrom" name="dateFrom" ng-disabled="data.status==='Locked'" ng-model="data.dateFrom"
+							   ng-value="data.dateFrom"
+							   ov-date required>
+						<ng-messages aria-live="polite" for="aform.dateFrom.$error" ng-if="aform.dateFrom.$dirty || aform.dateFrom.$touched"
+									 role="alert">
+							<ng-message when="required">
+								<span translate>Please input the start date for this ballot box.</span>
+							</ng-message>
+							<ng-message when="date">
+								<span translate>Invalid date.</span>
+							</ng-message>
+							<ng-message when="electionEventDateFrom">
+								<span translate>Start Date cannot be before the Election Event's Start Date.</span>
+							</ng-message>
+							<ng-message when="electionEventDateTo">
+								<span translate>Start Date cannot be after the Election Event's End Date.</span>
+							</ng-message>
+						</ng-messages>
+					</md-input-container>
+
+				</div>
+				<div class="flex-20">
+
+					<md-input-container class="md-block" md-is-error="aform.timeFrom.$invalid && (aform.timeFrom.$dirty || aform.timeFrom.$touched)">
+						<label>
+							<span translate>Time</span>
+							<span class="text-muted" translate>HH:MM</span>
+						</label>
+						<input id="input_timeFrom" name="timeFrom" ng-disabled="data.status==='Locked'" ng-model="data.timeFrom"
+							   ng-value="data.timeFrom"
+							   ov-time required>
+						<ng-messages aria-live="polite" for="aform.timeFrom.$error" ng-if="aform.timeFrom.$dirty || aform.timeFrom.$touched"
+									 role="alert">
+							<ng-message when="required">
+								<span translate>Please input the start time.</span>
+							</ng-message>
+							<ng-message when="time">
+								<span translate>Invalid time.</span>
+							</ng-message>
+							<ng-message when="electionEventDateFrom">
+								<span translate>Start Time cannot be before the Election Event's Start Time.</span>
+							</ng-message>
+							<ng-message when="electionEventDateTo">
+								<span translate>Start Time cannot be after the Election Event's End Time.</span>
+							</ng-message>
+						</ng-messages>
+					</md-input-container>
+
+				</div>
+				<div class="flex-20">
+
+					<local-time date="data.dateFrom" time="data.timeFrom" time-zone="data.timeZone"></local-time>
+
+				</div>
+			</div>
+
+			<div class="layout-row layout-align-start layout-grid">
+				<div class="flex-35">
+
+					<md-input-container class="md-block" md-is-error="aform.dateTo.$invalid && (aform.dateTo.$dirty || aform.dateTo.$touched)">
+						<label>
+							<span translate>End date</span> <span class="text-muted" translate>Date format dd/mm/yyyy</span>
+						</label>
+						<input id="input_dateTo" name="dateTo" ng-disabled="data.status==='Locked'" ng-model="data.dateTo" ng-value="data.dateTo"
+							   ov-date required>
+						<ng-messages aria-live="polite" for="aform.dateTo.$error" ng-if="aform.dateTo.$dirty || aform.dateTo.$touched" role="alert">
+							<ng-message when="required">
+								<span translate>Please input the end date for this ballot box.</span>
+							</ng-message>
+							<ng-message when="date">
+								<span translate>Invalid date.</span>
+							</ng-message>
+							<ng-message when="electionEventDateFrom">
+								<span translate>End Date cannot be before the Election Event's Start Date.</span>
+							</ng-message>
+							<ng-message when="ballotBox.dateTo.after.election.dateTo">
+								<span><span translate>The end date must not exceed the end date of the Election Event</span> ({{electionEventDateTo}}).</span>
+							</ng-message>
+						</ng-messages>
+					</md-input-container>
+
+				</div>
+				<div class="flex-20">
+
+					<md-input-container class="md-block" md-is-error="aform.timeTo.$invalid && (aform.timeTo.$dirty || aform.timeTo.$touched)">
+						<label>
+							<span translate>Time</span> <span class="text-muted" translate>HH:MM</span>
+						</label>
+						<input id="input_timeTo" name="timeTo" ng-disabled="data.status==='Locked'" ng-model="data.timeTo" ng-value="data.timeTo"
+							   ov-time required>
+						<ng-messages aria-live="polite" for="aform.timeTo.$error" ng-if="aform.timeTo.$dirty || aform.timeTo.$touched" role="alert">
+							<ng-message when="required">
+								<span translate>Please input the end time.</span>
+							</ng-message>
+							<ng-message when="time">
+								<span translate>Invalid time.</span>
+							</ng-message>
+							<ng-message when="electionEventDateFrom">
+								<span translate>End Time cannot be before the Election Event's Start Time.</span>
+							</ng-message>
+							<ng-message when="electionEventDateTo">
+								<span translate>End Time cannot be after the Election Event's End Time.</span>
+							</ng-message>
+						</ng-messages>
+					</md-input-container>
+
+				</div>
+				<div class="flex-20">
+
+					<local-time date="data.dateTo" time="data.timeTo" time-zone="data.timeZone"></local-time>
+
+				</div>
+			</div>
+		</section>
+
+		<section class="fields fields-relationships">
+
+			<h2 class="md-headline" translate>Related Voting Card Set</h2>
+
+			<p class="alert alert-standard" ng-if="creating">
+				<md-icon aria-label="{{'Info'|translate}}" md-svg-src="assets/icons/info.svg"></md-icon>
+				<span translate>You will be able to add Voting Card Sets once you save this ballot box.</span>
+			</p>
+
+			<p ng-if="!creating" translate>Select one or several Voting Card Sets.</p>
+
+			<p class="actions-row" ng-if="!creating">
+				<md-button class="md-primary md-raised" ng-click="votingCardSetAddFromTheList()"
+						   ng-disabled="!votingCardSetAddFromListButtonEnabled || data.status==='Locked'" ng-if="!creating">
+					<md-icon aria-label="{{'List'|translate}}" md-svg-src="assets/icons/list.svg"></md-icon>
+					<span translate>Add from list</span>
+				</md-button>
+			</p>
+
+			<ul class="list-related-items" ng-if="!creating">
+				<li ng-repeat="c in data.boundVotingCardSets | orderBy: 'title' track by $index">
+					<div class="layout-row layout-align-space-between-center layout-grid layout-wrap">
+						<div class="flex flex-gt-sm-40 pvs">
+							{{c.title}}
+						</div>
+						<div class="flex-gt-sm-20 hide-sm">{{c.alias}}</div>
+						<div class="flex-gt-sm-20 hide-sm">{{c.status | translate}}</div>
+						<div>
+							<md-button class="md-icon-button md-primary md-raised" ng-click="removeVotingCardSet(c)"
+									   ng-disabled="data.status==='Locked' || c.status==='Locked'">
+								<md-icon aria-label="{{'Unlink'|translate}}" md-svg-src="assets/icons/unlink.svg"></md-icon>
+							</md-button>
+						</div>
+					</div>
+				</li>
+			</ul>
+
+		</section>
+
+	</md-content>
+</form>

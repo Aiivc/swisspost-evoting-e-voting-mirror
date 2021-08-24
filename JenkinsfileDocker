@@ -1,0 +1,191 @@
+#!groovy
+/*
+ * Copyright 2021 by Swiss Post, Information Technology Services
+*
+*/
+
+@Library('pipeline-library@master')_
+
+def BUILD_INFO = Artifactory.newBuildInfo()
+def PROJECT_NAME = 'evoting'
+def GIT_END_URL = 'gitit.post.ch/scm/evotingecosystem/evoting.git'
+def MAVEN_RELEASE_REPO = 'libs-release-evoting-local'
+def MAVEN_SNAPSHOT_REPO = 'libs-snapshot-evoting-local'
+def MAVEN_RESOLVE_REPO = 'maven-evoting-virtual'
+def MAVEN_PARAMS = '-U --settings .mvn/settings.xml -DskipTests'
+
+// Tools
+def MAVEN = 'maven-3.8.2'
+
+pipeline {
+
+	agent {
+		label 'apps-slaves-evoting'
+	}
+
+	options {
+		disableConcurrentBuilds()
+		buildDiscarder(logRotator(numToKeepStr: '10'))
+		ansiColor('xterm')
+		timestamps()
+	}
+
+	stages {
+
+		stage('Informations') {
+			steps {
+				step([$class: 'StashNotifier'])
+				echo "--------------------------------- Build Information : ---------------------------------"
+				echo "Build information : ${BUILD_INFO}"
+				echo "Build name : ${BUILD_INFO.name}"
+				echo "Build number : ${BUILD_INFO.number}"
+				echo "Build starting date : ${BUILD_INFO.startDate}"
+				echo "Maven version :"
+				sh "mvn -v"
+				echo "Java version :"
+				sh "java -version"
+				echo "Nodejs version :"
+				sh "node -v"
+				echo ""
+				echo "---------------------------------------------------------------------------------------"
+			}
+		}
+
+		stage('Cleaning workspace') {
+			steps {
+				cleanWs()
+			}
+		}
+
+		stage('Checkout') {
+			steps {
+				withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 's-cicd-evoting', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS']]) {
+					sh "git clone https://${GIT_USER}:${GIT_PASS}@${GIT_END_URL} ."
+					sh "git checkout ${BRANCH_NAME} || git checkout develop || exit"
+				}
+			}
+		}
+
+		stage('Build') {
+			steps {
+				withEnv(["EVOTING_HOME=${env.WORKSPACE}"]) {
+					mvnBuild(buildInfo: BUILD_INFO, mavenTool: MAVEN, mavenParams: MAVEN_PARAMS, releaseRepo: MAVEN_RELEASE_REPO, snapshotRepo: MAVEN_SNAPSHOT_REPO, resolveRepo: MAVEN_RESOLVE_REPO, deployArtifacts: 'false')
+				}
+			}
+		}
+
+		stage('Build and push - services') {
+
+			steps {
+				withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 's-cicd-evoting', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS']]) {
+					sh "docker login -u ${DOCKER_USER} -p ${DOCKER_PASS} docker.tools.post.ch"
+
+					//ONLINE-VOTING-ADMIN
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/admin-portal:0.11.0 -f online-voting-admin/Dockerfile ./online-voting-admin/"
+					sh "docker push docker.tools.post.ch/ev/admin-portal:0.11.0"
+
+					//API-GATEWAY
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/api-gateway:0.11.0 -f voting-server/api-gateway/Dockerfile ./voting-server/api-gateway/"
+					sh "docker push docker.tools.post.ch/ev/api-gateway:0.11.0"
+
+					//AUTHENTICATION
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/authentication:0.11.0 -f voting-server/authentication/Dockerfile ./voting-server/authentication/"
+					sh "docker push docker.tools.post.ch/ev/authentication:0.11.0"
+
+					//CERTIFICATE-REGISTRY
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/certificate-registry:0.11.0 -f voting-server/certificate-registry/Dockerfile ./voting-server/certificate-registry/"
+					sh "docker push docker.tools.post.ch/ev/certificate-registry:0.11.0"
+
+					//ELECTION-INFORMATION
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/election-information:0.11.0 -f voting-server/election-information/Dockerfile ./voting-server/election-information/"
+					sh "docker push docker.tools.post.ch/ev/election-information:0.11.0"
+
+					//EXTENDED-AUTHENTICATION
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/extended-authentication:0.11.0 -f voting-server/extended-authentication/Dockerfile ./voting-server/extended-authentication/"
+					sh "docker push docker.tools.post.ch/ev/extended-authentication:0.11.0"
+
+					//VOTE-VERIFICATION
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/vote-verification:0.11.0 -f voting-server/vote-verification/Dockerfile ./voting-server/vote-verification/"
+					sh "docker push docker.tools.post.ch/ev/vote-verification:0.11.0"
+
+					//VOTER-MATERIAL
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voter-material:0.11.0 -f voting-server/voter-material/Dockerfile ./voting-server/voter-material/"
+					sh "docker push docker.tools.post.ch/ev/voter-material:0.11.0"
+
+					//VOTING-WORKFLOW
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voting-workflow:0.11.0 -f voting-server/voting-workflow/Dockerfile ./voting-server/voting-workflow/"
+					sh "docker push docker.tools.post.ch/ev/voting-workflow:0.11.0"
+
+					//ORCHESTRATOR
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/orchestrator:0.11.0 -f voting-server/orchestrator/Dockerfile ./voting-server/orchestrator/"
+					sh "docker push docker.tools.post.ch/ev/orchestrator:0.11.0"
+
+					//VOTER-PORTAL-FRONTEND
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/vp-frontend:0.11.0 -f voter-portal/Dockerfile ./voter-portal/"
+					sh "docker push docker.tools.post.ch/ev/vp-frontend:0.11.0"
+
+					//CONFIG-TOOLS
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/config-tools:0.11.0 -f tools/Dockerfile ./tools/"
+					sh "docker push docker.tools.post.ch/ev/config-tools:0.11.0"
+
+					//SDM-CRYPTO
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/sdm-crypto:0.11.0 -f secure-data-manager/config-generator/config-webapp/Dockerfile ./secure-data-manager/config-generator/config-webapp/"
+					sh "docker push docker.tools.post.ch/ev/sdm-crypto:0.11.0"
+
+					//SDM-REST
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/sdm-rest:0.11.0 -f secure-data-manager/secure-data-manager-backend/web-services/Dockerfile ./secure-data-manager/secure-data-manager-backend/web-services/"
+					sh "docker push docker.tools.post.ch/ev/sdm-rest:0.11.0"
+
+					//RETURN-CODES
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/return-codes:0.11.0 -f control-components/return-codes-service/Dockerfile ./control-components/return-codes-service/"
+					sh "docker push docker.tools.post.ch/ev/return-codes:0.11.0"
+
+					//DISTRIBUTED-MIXING
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/distributed-mixing:0.11.0 -f control-components/distributed-mixing-service/Dockerfile ./control-components/distributed-mixing-service/"
+					sh "docker push docker.tools.post.ch/ev/distributed-mixing:0.11.0"
+
+					//H2
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:0.11.0 -f database/h2.dockerfile ./database/"
+					sh "docker push docker.tools.post.ch/ev/h2:0.11.0"
+				}
+			}
+		}
+
+		stage('Dockerize - Gatling') {
+			environment {
+				EVOTING_HOME = "${env.WORKSPACE}"
+			}
+
+			steps {
+				withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 's-cicd-evoting', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS']]) {
+					sh "docker login -u ${DOCKER_USER} -p ${DOCKER_PASS} docker.tools.post.ch"
+
+					//GATLING
+					sh "cd end-to-end && mvn -s ${EVOTING_HOME}/.mvn/settings.xml install -Dmaven.test.skip=true dependency:copy-dependencies"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/gatling:0.11.0 -f end-to-end/Dockerfile ./end-to-end/"
+					sh "docker push docker.tools.post.ch/ev/gatling:0.11.0"
+				}
+			}
+		}
+
+		stage('Removal of .m2 directory on feature jobs') {
+			when {
+				not {
+					anyOf {
+						branch 'master'
+						branch 'develop'
+					}
+				}
+			}
+			steps {
+				sh "rm -rf .m2"
+			}
+		}
+	}
+
+	post {
+		failure {
+			sendBuildMail(projectName: PROJECT_NAME, message: 'Hi, the docker services build has failed!!', onError: true, toCommitters: true)
+		}
+	}
+}

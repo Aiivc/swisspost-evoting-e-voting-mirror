@@ -1,0 +1,1 @@
+UPDATE ovc_user SET PASSWORD='GWGnv0pAtwznmsjYU5YqOw==' WHERE USERNAME='admin';

@@ -1,0 +1,40 @@
+// switch
+// ----------------------------------------
+
+md-switch {
+
+  margin: ($layout-gutter-width / 2) 0 $layout-gutter-width;
+
+  // unchecked
+  .md-bar {
+    background-color: $switch-disabled-bar;
+  }
+
+  .md-thumb {
+    background-color: $switch-disabled-thumb;
+  }
+
+  // checked
+  &.md-checked {
+    .md-bar {
+      background-color: $switch-checked-bar;
+    }
+
+    .md-thumb {
+      background-color: $switch-checked-thumb;
+    }
+  }
+
+  // focused
+  &.md-focused:not([disabled]):not(.md-checked) .md-thumb:before {
+    background-color: $switch-disabled-halo;
+  }
+
+  &.md-checked.md-focused .md-thumb:before {
+    background-color: $switch-checked-halo;
+  }
+
+}
+
+
+

@@ -1,0 +1,295 @@
+<h2 class="md-headline" translate>Configuration</h2>
+
+<div class="layout-row layout-grid">
+	<div class="flex flex-gt-sm-40">
+
+		<md-input-container class="md-block select-container-group"
+							md-is-error="aform.select.$invalid && (aform.select.$dirty || aform.select.$touched || aform.$submitted)">
+
+			<div class="layout-row layout-grid">
+				<div class="select-container-group-data">
+
+					<md-select aria-label="select"
+							   md-no-asterisk
+							   name="select"
+							   ng-disabled="!creating || (data[0].status==='Locked' || idiom > 0)"
+							   ng-model="localData.selectedMode" placeholder="{{'Voting sections' | translate}}"
+							   required>
+						<md-option aria-label="mode"
+								   ng-repeat="mode in localData.modeContest track by $index"
+								   ng-value="mode.type">
+							{{ mode.name | translate}}
+						</md-option>
+					</md-select>
+
+				</div>
+
+				<div class="select-container-group-tooltip">
+
+					<md-button class="md-button-tooltip">
+						<md-tooltip md-direction="bottom">
+							<span translate>It will enable the voter to choose lists, candidates or both during the voting process. Please note that this cannot be changed once the contest is saved for the first time.</span>
+						</md-tooltip>
+						<md-icon aria-label="{{'Help'|translate}}" class="mhn" md-svg-src="assets/icons/help.svg"></md-icon>
+					</md-button>
+
+				</div>
+
+			</div>
+
+			<p class="select-container-group-error" ng-messages="aform.select.$error" role="alert">
+				<span class="mtn" ng-message="required" translate>Please select one option</span>
+			</p>
+
+		</md-input-container>
+
+	</div>
+</div>
+
+<div ng-if="localData.selectedMode === contestConstants.MODE_LIST_ONLY || localData.selectedMode === contestConstants.MODE_LC">
+
+	<hr>
+
+	<h3 class="hd-subsection" translate>Rules for lists</h3>
+
+	<div class="layout-row">
+		<div class="flex flex-gt-sm-80">
+
+			<config-input class="config-input-number"
+						  disabled="data[0].status==='Locked' || idiom > 0"
+						  form="aform"
+						  label="{{'Minimum choices required' | translate }}"
+						  name="config_list_min"
+						  ng-init="creating ? localData.questionsRefs[0][contestConstants.TEXT_LIST_ONLY].min=0 : ''"
+						  ng-model="localData.questionsRefs[0][contestConstants.TEXT_LIST_ONLY].min">
+				<span translate>It is the minimum number of choices that the voter will be required to make when voting. Please introduce a value between 0 and the <i>Maximum choices allowed</i>.</span>
+			</config-input>
+
+		</div>
+	</div>
+
+	<div class="layout-row">
+		<div class="flex flex-gt-sm-80">
+
+			<config-input class="config-input-number"
+						  disabled="data[0].status==='Locked' || idiom > 0"
+						  form="aform"
+						  label="{{'Maximum choices allowed' | translate }}"
+						  min="1"
+						  name="config_list_max"
+						  ng-init="creating ? localData.questionsRefs[0][contestConstants.TEXT_LIST_ONLY].max=1 : ''"
+						  ng-model="localData.questionsRefs[0][contestConstants.TEXT_LIST_ONLY].max">
+				<span translate>It is the maximum number of choices that the voter will be allowed to make when voting. Please introduce a value between 1 and 99.</span>
+			</config-input>
+
+		</div>
+	</div>
+
+	<div class="layout-row">
+		<div class="flex flex-gt-sm-80">
+
+			<md-input-container class="md-block input-container-group"
+								md-is-error="aform.custom_blank_lists.$invalid && (aform.custom_blank_lists.$dirty || aform.custom_blank_lists.$touched || aform.$submitted)"
+								md-no-float
+								ng-if="localData.selectedMode !==  contestConstants.MODE_CANDIDATE_ONLY">
+
+				<div class="layout-row layout-grid">
+					<div class="input-container-group-data">
+
+						<input id="custom_blank_lists" maxlength="2000" name="custom_blank_lists"
+							   ng-disabled="data[0].status==='Locked'"
+							   ng-init="creating ? localData.questionsRefs[idiom][contestConstants.TEXT_LIST_ONLY].blankText='Blank' : ''"
+							   ng-model="localData.questionsRefs[idiom][contestConstants.TEXT_LIST_ONLY].blankText"
+							   ng-required="idiom == 0"
+							   type="text">
+
+					</div>
+
+					<div class="input-container-group-label" translate>Text when no choice</div>
+
+					<div class="input-container-group-tooltip">
+
+						<md-button class="md-button-tooltip">
+							<md-tooltip md-direction="bottom">
+								<span translate>It is the text shown to the voter when no choice has been made for an element of the section.</span>
+							</md-tooltip>
+							<md-icon aria-label="{{'Help'|translate}}" class="mhn" md-svg-src="assets/icons/help.svg"></md-icon>
+						</md-button>
+
+					</div>
+				</div>
+
+				<p class="input-container-group-error" ng-messages="aform.custom_blank_lists.$error" role="alert">
+					<span ng-message="required" translate>The value is required.</span>
+				</p>
+
+			</md-input-container>
+
+		</div>
+	</div>
+
+</div>
+
+<div ng-if="localData.selectedMode === contestConstants.MODE_CANDIDATE_ONLY || localData.selectedMode === contestConstants.MODE_LC">
+
+	<hr>
+
+	<h3 class="hd-subsection" translate>Rules for candidates</h3>
+
+	<div class="layout-row">
+		<div class="flex flex-gt-sm-80">
+
+			<config-input class="config-input-number"
+						  disabled="data[0].status==='Locked' || idiom > 0"
+						  form="aform"
+						  label="{{'Minimum choices required' |translate }}"
+						  name="config_candidate_min"
+						  ng-init="creating ? localData.questionsRefs[0][contestConstants.TEXT_CANDIDATE_ONLY].min=0 : ''"
+						  ng-model="localData.questionsRefs[0][contestConstants.TEXT_CANDIDATE_ONLY].min">
+				<span translate>It is the minimum number of choices that the voter will be required to make when voting. Please introduce a value between 0 and the <i>Maximum choices allowed</i>.</span>
+			</config-input>
+
+		</div>
+	</div>
+
+	<div class="layout-row">
+		<div class="flex flex-gt-sm-80">
+
+			<config-input class="config-input-number"
+						  disabled="data[0].status==='Locked' || idiom > 0"
+						  form="aform"
+						  label="{{'Maximum choices allowed' |translate }}"
+						  min="1"
+						  name="config_candidate_max"
+						  ng-init="creating ? localData.questionsRefs[0][contestConstants.TEXT_CANDIDATE_ONLY].max=1 : ''"
+						  ng-model="localData.questionsRefs[0][contestConstants.TEXT_CANDIDATE_ONLY].max">
+				<span translate>It is the maximum number of choices that the voter will be allowed to make when voting. Please introduce a value between 1 and 99.</span>
+			</config-input>
+
+		</div>
+	</div>
+
+	<div class="layout-row">
+		<div class="flex flex-gt-sm-80">
+
+			<config-input class="config-input-number"
+						  disabled="data[0].status==='Locked' || idiom > 0"
+						  form="aform"
+						  label="{{ 'Maximum number of times that the same candidate can be chosen' |translate }}"
+						  min="1"
+						  name="config_candidate_accumulation"
+						  ng-init="creating ? localData.questionsRefs[0][contestConstants.TEXT_CANDIDATE_ONLY].accumulation=1 : ''"
+						  ng-model="localData.questionsRefs[0][contestConstants.TEXT_CANDIDATE_ONLY].accumulation">
+				<span translate>It is the maximum number of times that the voter will be allowed to select the same candidate when voting. Please introduce a value between 1 and the <i>Maximum choices allowed</i>.</span>
+			</config-input>
+
+		</div>
+	</div>
+
+	<div class="layout-row">
+		<div class="flex flex-gt-sm-80">
+
+			<md-input-container class="md-block input-container-group"
+								md-is-error="aform.custom_blank_candidates.$invalid && (aform.custom_blank_candidates.$dirty || aform.custom_blank_candidates.$touched || aform.$submitted)"
+								md-no-float
+								ng-if="localData.selectedMode !== contestConstants.MODE_LIST_ONLY">
+
+				<div class="layout-row layout-grid">
+					<div class="input-container-group-data">
+
+						<input id="custom_blank_candidates" maxlength="2000" name="custom_blank_candidates"
+							   ng-disabled="data[0].status==='Locked'"
+							   ng-init="creating ? localData.questionsRefs[idiom][contestConstants.TEXT_CANDIDATE_ONLY].blankText='Blank' : ''"
+							   ng-model="localData.questionsRefs[idiom][contestConstants.TEXT_CANDIDATE_ONLY].blankText"
+							   ng-required="idiom == 0"
+							   type="text">
+
+					</div>
+
+					<div class="input-container-group-label" translate>Text when no choice</div>
+
+					<div class="input-container-group-tooltip">
+
+						<md-button class="md-button-tooltip">
+							<md-tooltip md-direction="bottom">
+								<span translate>It is the text shown to the voter when no choice has been made for an element of the section.</span>
+							</md-tooltip>
+							<md-icon aria-label="{{'Help'|translate}}" class="mhn" md-svg-src="assets/icons/help.svg"></md-icon>
+						</md-button>
+
+					</div>
+				</div>
+
+				<p class="input-container-group-error" ng-messages="aform.custom_blank_candidates.$error" role="alert">
+					<span ng-message="required" translate>The value is required.</span>
+				</p>
+
+			</md-input-container>
+
+		</div>
+	</div>
+
+	<div class="checkbox-container-group">
+
+		<div class="checkbox-container-group-tooltip">
+
+			<md-checkbox aria-label="No Ink Effects" class="md-primary"
+						 id="'config_candidate_writein"
+						 md-no-ink
+						 name="config_candidate_writein"
+						 ng-disabled="data[0].status==='Locked' || idiom > 0" ng-if="localData.selectedMode !== contestConstants.MODE_LIST_ONLY"
+						 ng-model="localData.questionsRefs[0][contestConstants.TEXT_CANDIDATE_ONLY].writeIn">
+				<span translate>Enable write-ins</span>
+			</md-checkbox>
+
+		</div>
+
+		<div class="checkbox-container-group-tooltip">
+
+			<md-button class="md-button-tooltip">
+				<md-tooltip md-direction="bottom">
+					<span translate>It will enable the voter to type their choice for the candidate.</span>
+				</md-tooltip>
+				<md-icon aria-label="{{'Help'|translate}}" class="mhn" md-svg-src="assets/icons/help.svg"></md-icon>
+			</md-button>
+
+		</div>
+
+	</div>
+
+</div>
+
+<div>
+
+	<hr>
+
+	<h3 class="hd-subsection" translate>Global rules</h3>
+
+	<div class="checkbox-container-group mtl">
+
+		<div class="checkbox-container-group-tooltip">
+
+			<md-checkbox aria-label="No Ink Effects" class="md-primary"
+						 id="'config_contest_blank"
+						 md-no-ink
+						 name="config_contest_blank" ng-disabled="data[0].status==='Locked' || idiom > 0"
+						 ng-model="data[0].fullBlank">
+				<span translate>Allow blank vote</span>
+			</md-checkbox>
+
+		</div>
+
+		<div class="checkbox-container-group-tooltip">
+
+			<md-button class="md-button-tooltip">
+				<md-tooltip md-direction="bottom">
+					<span translate>It will enable the voter to cast a vote without making any choice at all for the contest, regardless of the <i>Minimum choices</i> values established in any of its sections.</span>
+				</md-tooltip>
+				<md-icon aria-label="{{'Help'|translate}}" class="mhn" md-svg-src="assets/icons/help.svg"></md-icon>
+			</md-button>
+
+		</div>
+
+	</div>
+
+</div>

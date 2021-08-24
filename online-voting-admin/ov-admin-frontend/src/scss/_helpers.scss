@@ -1,0 +1,196 @@
+// helpers
+// ----------------------------------------
+
+// spaces
+.ptn, .pvn, .pan {
+  padding-top: 0;
+}
+
+.pts, .pvs, .pas {
+  padding-top: ($layout-gutter-width / 2);
+}
+
+.ptm, .pvm, .pam {
+  padding-top: $layout-gutter-width;
+}
+
+.ptl, .pvl, .pal {
+  padding-top: ($layout-gutter-width * 2);
+}
+
+.prn, .phn, .pan {
+  padding-right: 0;
+}
+
+.prs, .phs, .pas {
+  padding-right: ($layout-gutter-width / 2);
+}
+
+.prm, .phm, .pam {
+  padding-right: $layout-gutter-width;
+}
+
+.prl, .phl, .pal {
+  padding-right: ($layout-gutter-width * 2);
+}
+
+.pbn, .pvn, .pan {
+  padding-bottom: 0;
+}
+
+.pbs, .pvs, .pas {
+  padding-bottom: ($layout-gutter-width / 2);
+}
+
+.pbm, .pvm, .pam {
+  padding-bottom: $layout-gutter-width;
+}
+
+.pbl, .pvl, .pal {
+  padding-bottom: ($layout-gutter-width * 2);
+}
+
+.pln, .phn, .pan {
+  padding-left: 0;
+}
+
+.pls, .phs, .pas {
+  padding-left: ($layout-gutter-width / 2);
+}
+
+.plm, .phm, .pam {
+  padding-left: $layout-gutter-width;
+}
+
+.pll, .phl, .pal {
+  padding-left: ($layout-gutter-width * 2);
+}
+
+.mtn, .mvn, .man {
+  margin-top: 0;
+}
+
+.mts, .mvs, .mas {
+  margin-top: ($layout-gutter-width / 2);
+}
+
+.mtm, .mvm, .mam {
+  margin-top: $layout-gutter-width;
+}
+
+.mtl, .mvl, .mal {
+  margin-top: ($layout-gutter-width * 2);
+}
+
+.mrn, .mhn, .man {
+  margin-right: 0;
+}
+
+.mrs, .mhs, .mas {
+  margin-right: ($layout-gutter-width / 2);
+}
+
+.mrm, .mhm, .mam {
+  margin-right: $layout-gutter-width;
+}
+
+.mrl, .mhl, .mal {
+  margin-right: ($layout-gutter-width * 2);
+}
+
+.mbn, .mvn, .man {
+  margin-bottom: 0;
+}
+
+.mbs, .mvs, .mas {
+  margin-bottom: ($layout-gutter-width / 2);
+}
+
+.mbm, .mvm, .mam {
+  margin-bottom: $layout-gutter-width;
+}
+
+.mbl, .mvl, .mal {
+  margin-bottom: ($layout-gutter-width * 2);
+}
+
+.mln, .mhn, .man {
+  margin-left: 0;
+}
+
+.mls, .mhs, .mas {
+  margin-left: ($layout-gutter-width / 2);
+}
+
+.mlm, .mhm, .mam {
+  margin-left: $layout-gutter-width;
+}
+
+.mll, .mhl, .mal {
+  margin-left: ($layout-gutter-width * 2);
+}
+
+// text
+.text-center {
+  text-align: center;
+}
+
+.text-muted {
+  opacity: 0.6;
+}
+
+.text-mandatory {
+  padding: 0 0 0 1em;
+  opacity: .6;
+  font-size: .875rem;
+
+  [dir="rtl"] & {
+    padding: 0 1em 0 0;
+  }
+}
+
+.text-success {
+  color: #2b882f;
+}
+
+.text-error {
+  color: #cc0c24;
+}
+
+// screen readers
+.sr-only {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.truncate {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.no-wrap {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: inline-block;
+  word-break: normal;
+  white-space: nowrap;
+}
+
+.static-label {
+  font-size: .75em;
+  color: $color-body-text-light;
+}
+
+.static-text {
+  display: inline-block;
+  margin-top: 0.875em;
+}

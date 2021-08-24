@@ -1,0 +1,34 @@
+<dataset>
+	<OVC_TENANT id="100" name="Canton 1"/>
+
+	<OVC_ELECTION_EVENT id="51" tenant_id="100" title="New Event 51" alias="NEWEV 51" description="desc 51"
+											date_from="2015-12-12" date_to="2015-12-12" status="1" created_date="2015-12-12"
+											last_modified_date="2015-12-12" time_zone="+00:00" grace_period="5555"/>
+	<OVC_ELECTION_EVENT id="52" tenant_id="100" title="New Event 52" alias="NEWEV 52" description="desc 52"
+											date_from="2015-12-12" date_to="2015-12-12" status="1" created_date="2015-12-12"
+											last_modified_date="2015-12-12" time_zone="+00:00" grace_period="5555"/>
+
+	<OVC_BALLOT id="1" election_event_id="51" title="New Ballot 1" alias="BAL 1" description="desc 1"
+							created_date="2015-12-12" last_modified_date="2015-12-12" status="1"/>
+
+	<OVC_BALLOT_BOX id="111" election_event_id="51" time_zone="ath" ballot_id="1" title="New Ballot Box 1"
+									alias="BAL Box 1" description="desc 1" date_from="2015-12-12" date_to="2015-12-12"
+									created_date="2015-12-12" last_modified_date="2015-12-12" status="1" grace_period="4444"/>
+
+	<OVC_VOTING_CARD_SET id="1" election_event_id="51" ballot_box_id="111" title="New Voting Card Set 1"
+											 alias="Vot Card Set 1" description="desc 1" requested_voting_cards_number="5000"
+											 created_date="2015-12-12" last_modified_date="2015-12-12" status="1"/>
+	<OVC_VOTING_CARD_SET id="2" election_event_id="51" ballot_box_id="111" title="New Voting Card Set 2"
+											 alias="Vot Card Set 2" description="desc 2" requested_voting_cards_number="5000"
+											 created_date="2015-12-12" last_modified_date="2015-12-12" status="1"/>
+	<OVC_VOTING_CARD_SET id="3" election_event_id="51" ballot_box_id="111" title="New Voting Card Set 3"
+											 alias="Vot Card Set 3" description="desc 3" requested_voting_cards_number="5000"
+											 created_date="2015-12-12" last_modified_date="2015-12-12" status="1"/>
+	<OVC_VOTING_CARD_SET id="4" election_event_id="52" ballot_box_id="111" title="New Voting Card Set 4"
+											 alias="Vot Card Set 4" description="desc 4" requested_voting_cards_number="5000"
+											 created_date="2015-12-12" last_modified_date="2015-12-12" status="1"/>
+	<OVC_VOTING_CARD_SET id="5" election_event_id="51" ballot_box_id="111" title="New Voting Card Set 5"
+											 alias="Vot Card Set 5" description="desc 5" requested_voting_cards_number="5000"
+											 created_date="2015-12-12" last_modified_date="2015-12-12" status="1"/>
+
+</dataset>

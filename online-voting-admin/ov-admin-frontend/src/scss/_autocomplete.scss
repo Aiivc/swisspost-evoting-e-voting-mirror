@@ -1,0 +1,19 @@
+// autocomplete
+// ----------------------------------------
+
+md-autocomplete {
+  background-color: $autocomplete-bg;
+}
+
+.md-autocomplete-suggestions-container {
+  background-color: $autocomplete-bg;
+
+  li {
+    color: $autocomplete-text;
+
+    &:hover,
+    &.selected {
+      background-color: $autocomplete-active;
+    }
+  }
+}

@@ -1,0 +1,221 @@
+<form class="item-form" discard-changes name="aform" ng-submit="save()" novalidate ov-error-focus role="form">
+	<ov-toolbar class="sv-toolbar" id="sv_toolbar" list="list" title="{{ (creating && !data.title) ? newAdminAuthorityPlaceholder : data.title }}">
+
+		<md-button class="md-secondary md-raised" id="delete_button" ng-click="delete($event)" ng-if="data.status!=='Locked'">
+			<md-icon aria-label="{{'Delete'|translate}}" md-svg-src="assets/icons/delete.svg"></md-icon>
+			<span class="hide-xs" translate>Delete</span>
+		</md-button>
+		<md-button class="md-secondary md-raised" id="lock_button" ng-click="lock($event)" ng-if="data.status!=='Locked'">
+			<md-icon aria-label="{{'Lock'|translate}}" md-svg-src="assets/icons/lock.svg"></md-icon>
+			<span class="hide-xs" translate>Lock</span>
+		</md-button>
+		<md-button class="md-primary md-raised" id="button_save_admin_authority" ng-disabled="isLoading" ng-if="data.status!=='Locked'" type="submit">
+			<md-icon aria-label="{{'Save'|translate}}" md-svg-src="assets/icons/save.svg"></md-icon>
+			<span class="hide-xs" translate>Save</span>
+		</md-button>
+
+	</ov-toolbar>
+
+	<md-content class="sv-content" id="sv_content">
+
+		<div class="alert alert-lock" ng-if="data.status&&data.status==='Locked'">
+			<md-icon aria-label="{{'Locked'|translate}}" md-svg-src="assets/icons/lock.svg"></md-icon>
+			<span translate>This administration board is locked. You may continue adding election events by creating a new election event and selecting this administration board.</span>
+		</div>
+
+		<section class="fields fields-common">
+
+			<h2 class="md-headline" translate>Common fields</h2>
+
+			<div class="layout-row layout-grid">
+				<div class="flex flex-gt-sm-60">
+
+					<md-input-container class="md-block"
+										md-is-error="aform.title.$invalid && (aform.title.$dirty || aform.title.$touched || aform.$submitted)">
+						<label>
+							<span translate>Title</span><span class="text-mandatory" translate>mandatory</span></label>
+						<input auto-focus="data.status!=='Locked'" id="input_title" maxlength="100" name="title" ng-disabled="data.status==='Locked'"
+							   ng-model="data.title"
+							   ng-value="data.title" required>
+						<ng-messages aria-live="polite" for="aform.title.$error"
+									 ng-if="aform.title.$dirty || aform.title.$touched || aform.$submitted"
+									 role="alert">
+							<ng-message when="required">
+								<span translate>Please input the title for this administration board.</span>
+							</ng-message>
+						</ng-messages>
+					</md-input-container>
+
+				</div>
+				<div class="flex flex-gt-sm-40">
+
+					<md-input-container class="md-block">
+						<label translate>Alias</label>
+						<input id="input_alias" maxlength="50" name="alias" ng-disabled="data.status==='Locked'" ng-model="data.alias"
+							   ng-value="data.alias">
+					</md-input-container>
+
+				</div>
+			</div>
+
+			<div class="layout-row layout-grid">
+				<div class="flex flex-gt-sm-60">
+
+					<md-input-container class="md-block">
+						<label translate>Description</label>
+						<textarea id="input_description" maxlength="200" name="description" ng-disabled="data.status==='Locked'"
+								  ng-model="data.description">{{data.description}}</textarea>
+					</md-input-container>
+
+				</div>
+			</div>
+
+			<div class="layout-row layout-grid" ng-if="!creating">
+				<div class="flex flex-gt-sm-40">
+
+					<md-input-container class="md-input-has-value md-block">
+						<label translate>Status</label>
+						<div class="md-input md-disabled">{{data.status | translate}}</div>
+					</md-input-container>
+
+				</div>
+				<div class="flex flex-gt-sm-60">
+
+					<md-input-container class="md-input-has-value md-block">
+						<label translate>Details</label>
+						<div class="md-input md-disabled">
+							<span translate>Saved at</span> {{data.modificationDate}} (<span translate>Local time</span>)
+						</div>
+					</md-input-container>
+
+				</div>
+			</div>
+
+		</section>
+
+		<section class="fields fields-specific">
+
+			<h2 class="md-headline" translate>Specific fields</h2>
+
+			<h3 class="hd-subsection" translate>Members</h3>
+
+			<p translate>Introduce the members of the Administration Board</p>
+
+			<div ng-form="membersList" ov-error-focus>
+
+				<div class="layout-row" ng-repeat="m in data.administrationBoardMembers | orderBy: 'order' track by m.order">
+					<div class="flex flex-md-70 flex-lg-50 flex-gt-lg-40">
+
+						<md-input-container class="md-block"
+											md-is-error="membersList['member' + ($index + 1)].$invalid && (membersList['member' + ($index + 1)].$dirty || membersList['member' + ($index + 1)].$touched)">
+							<label class="sr-only">{{m.memberName}}</label>
+							<input id="input_aa_member{{$index+1}}" maxlength="100" name="member{{$index+1}}" ng-disabled="data.status==='Locked'"
+								   ng-model="m.memberName" ng-value="m.memberName" required>
+							<ng-messages aria-live="polite"
+										 for="membersList['member' + ($index + 1)].$error"
+										 ng-show="membersList['member' + ($index + 1)].$invalid && (membersList['member' + ($index + 1)].$dirty || membersList['member' + ($index + 1)].$touched)"
+										 role="alert">
+								<ng-message when="required">
+									<span translate>Please fill in a member name.</span>
+								</ng-message>
+							</ng-messages>
+						</md-input-container>
+
+					</div>
+					<div>
+
+						<md-button class="md-icon-button md-primary md-raised" id="button_removeMember{{$index+1}}"
+								   ng-click="removeMember(m,data.administrationBoardMembers,$event)"
+								   ng-disabled="data.administrationBoardMembers.length <= 2 || data.status==='Locked'"
+								   title="{{'Delete'|translate}}">
+							<md-icon aria-label="{{'Delete'|translate}}" md-svg-src="assets/icons/delete.svg"></md-icon>
+						</md-button>
+
+					</div>
+				</div>
+
+				<p class="actions-row">
+					<md-button class="md-primary md-raised" id="button_addMember"
+							   ng-click="addMember(data.administrationBoardMembers)"
+							   ng-disabled="data.administrationBoardMembers.length >= 99 || data.status==='Locked'">
+						<md-icon aria-label="{{'Add member'|translate}}" md-svg-src="assets/icons/add.svg"></md-icon>
+						<span translate>Add member</span>
+					</md-button>
+				</p>
+
+			</div>
+
+			<hr>
+
+			<h3 class="hd-subsection" translate>Minimum members required to activate the Administration Board key</h3>
+
+			<div class="layout-row mtm">
+				<div class="flex flex-md-70 flex-lg-50 flex-gt-lg-40">
+
+					<div class="layout-row layout-grid members-treshold">
+						<div class="flex">
+
+							<md-slider aria-label="{{'Minimum members required'|translate}}" class="flex md-primary" id="members-threshold"
+									   max="{{data.administrationBoardMembers.length}}" min="1" ng-model="data.minimumThreshold"
+									   ng-show="data.status!=='Locked'">
+							</md-slider>
+
+						</div>
+						<div>
+
+							<input aria-controls="members-threshold" aria-label="{{'Minimum members required'|translate}}" id="input_min_threshold"
+								   max="{{data.administrationBoardMembers.length}}" min="1"
+								   name="threshold" ng-disabled="data.status==='Locked'"
+								   ng-model="data.minimumThreshold" required type="number">
+
+						</div>
+					</div>
+
+				</div>
+			</div>
+
+		</section>
+
+		<section class="fields fields-relationships">
+
+			<h2 class="md-headline" translate>Related Election Event</h2>
+
+			<p class="alert alert-standard" ng-if="creating">
+				<md-icon aria-label="{{'Info'|translate}}" md-svg-src="assets/icons/info.svg"></md-icon>
+				<span translate>You will be able to add Election Events once you save this Administration Board.</span>
+			</p>
+
+			<p ng-if="!creating" translate>Select one or several Election Events.</p>
+
+			<div ng-if="!creating">
+
+				<p class="actions-row">
+					<md-button class="md-primary md-raised" ng-click="electionEventAddFromTheList()"
+							   ng-disabled="!electionEventAddFromListButtonEnabled || data.status==='Locked'">
+						<md-icon aria-label="{{'List'|translate}}" md-svg-src="assets/icons/list.svg"></md-icon>
+						<span translate>Add from list</span>
+					</md-button>
+				</p>
+
+				<ul class="list-related-items">
+					<li ng-repeat="c in data.boundElectionEvents | orderBy: 'title' track by $index">
+						<div class="layout-row layout-align-space-between-center layout-grid layout-wrap">
+							<md-truncate class="flex flex-gt-sm-40 pvs">{{c.title}}</md-truncate>
+							<md-truncate class="flex-gt-sm-20 hide-sm">{{c.alias}}</md-truncate>
+							<md-truncate class="flex-gt-sm-20 hide-sm">{{c.status | translate}}</md-truncate>
+							<div>
+								<md-button class="md-icon-button md-primary md-raised" ng-click="removeElectionEvent(c)"
+										   ng-disabled="data.status==='Locked' || c.status==='Locked'">
+									<md-icon aria-label="{{'Unlink'|translate}}" md-svg-src="assets/icons/unlink.svg"></md-icon>
+								</md-button>
+							</div>
+						</div>
+					</li>
+				</ul>
+
+			</div>
+
+		</section>
+
+	</md-content>
+</form>

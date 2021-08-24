@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+	<Appenders>
+		<Console name="ConsoleAppender" target="SYSTEM_OUT">
+			<EscapingLogLayout>
+				<PatternLayout pattern="%-5p: [%d{yyyy-MMM-dd HH:mm:ss,SSS}] | %m%n"/>
+			</EscapingLogLayout>
+		</Console>
+	</Appenders>
+	<Loggers>
+		<Logger name="ch.post.it.evoting.configuration.core.commons.logging.LogUtil" level="INFO">
+			<AppenderRef ref="ConsoleAppender"/>
+		</Logger>
+		<Root level="INFO">
+			<AppenderRef ref="ConsoleAppender"/>
+		</Root>
+	</Loggers>
+</Configuration>

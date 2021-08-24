@@ -1,0 +1,20 @@
+// progress
+// ----------------------------------------
+
+// circular
+md-progress-circular {
+  path {
+    stroke: $progress-bar-complete;
+  }
+}
+
+// linear
+md-progress-linear {
+  .md-container {
+    background-color: $progress-bar-bg;
+  }
+
+  .md-bar {
+    background-color: $progress-bar-complete;
+  }
+}

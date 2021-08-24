@@ -1,0 +1,25 @@
+<md-dialog aria-label="{{'Generating inactive voting cards csv file...'|translate}}">
+	<form>
+
+		<md-toolbar class="md-whiteframe-z1">
+			<div class="md-toolbar-tools">
+				<h2 class="md-title flex" translate>Generating inactive voting cards csv file...</h2>
+				<div>
+					<md-button class="md-primary md-raised" id="button_dialog_cancel" ng-click="cancelDownload()">
+						<md-icon aria-label="{{'Close'|translate}}" md-svg-src="assets/icons/close.svg"></md-icon>
+						<span translate>Cancel</span>
+					</md-button>
+				</div>
+			</div>
+		</md-toolbar>
+
+		<md-dialog-content class="flex layout-column">
+			<div class="md-dialog-content">
+
+				<md-progress-linear class="mtl" md-mode="indeterminate" style="min-width: 35.714em;"></md-progress-linear>
+
+			</div>
+		</md-dialog-content>
+
+	</form>
+</md-dialog>

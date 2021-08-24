@@ -1,0 +1,63 @@
+<assembly
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xmlns="http://maven.apache.org/plugins/maven-assembly-plugin/assembly/1.1.2"
+		xsi:schemaLocation="http://maven.apache.org/plugins/maven-assembly-plugin/assembly/1.1.2 http://maven.apache.org/xsd/assembly-1.1.2.xsd">
+
+	<id>files</id>
+	<formats>
+		<format>zip</format>
+	</formats>
+	<includeBaseDirectory>false</includeBaseDirectory>
+	<fileSets>
+		<fileSet>
+			<directory>${project.build.directory}/install/webapps</directory>
+			<includes>
+				<include>*.war</include>
+			</includes>
+			<outputDirectory>webapps</outputDirectory>
+		</fileSet>
+		<fileSet>
+			<directory>${project.build.directory}/lib</directory>
+			<includes>
+				<include>*</include>
+			</includes>
+			<outputDirectory>lib</outputDirectory>
+		</fileSet>
+		<fileSet>
+			<directory>${project.basedir}/setup_files/oracle_db_migration</directory>
+			<includes>
+				<include>*.sql</include>
+			</includes>
+			<outputDirectory>oracle</outputDirectory>
+		</fileSet>
+		<fileSet>
+			<directory>${project.basedir}/setup_files</directory>
+			<includes>
+				<include>swagger-ui.js</include>
+			</includes>
+			<outputDirectory>api</outputDirectory>
+		</fileSet>
+		<fileSet>
+			<directory>${project.basedir}/setup_files</directory>
+			<includes>
+				<include>config.properties*</include>
+			</includes>
+			<outputDirectory>properties</outputDirectory>
+		</fileSet>
+		<fileSet>
+			<directory>${project.basedir}/setup_files</directory>
+			<includes>
+				<include>README_FIRST.txt</include>
+			</includes>
+			<outputDirectory/>
+		</fileSet>
+		<fileSet>
+			<directory>${project.build.directory}/install/lib</directory>
+			<includes>
+				<include>*.jar</include>
+			</includes>
+			<outputDirectory>lib</outputDirectory>
+		</fileSet>
+	</fileSets>
+
+</assembly>

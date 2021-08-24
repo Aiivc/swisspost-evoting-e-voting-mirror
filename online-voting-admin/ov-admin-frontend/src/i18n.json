@@ -1,0 +1,21 @@
+{
+  "languages": [
+    {
+      "code": "fr_CH",
+      "name": "Français"
+    },
+    {
+      "code": "de_CH",
+      "name": "Deutsch"
+    },
+    {
+      "code": "en_US",
+      "name": "English"
+    },
+    {
+      "code": "it_CH",
+      "name": "Italiano"
+    }
+  ],
+  "default": "fr_CH"
+}

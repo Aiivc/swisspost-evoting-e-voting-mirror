@@ -1,0 +1,123 @@
+/*
+ * (c) Copyright 2021 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
+
+import java.util.Calendar;
+import java.util.Date;
+
+import org.junit.Before;
+import org.junit.Test;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoAnnotations;
+
+import ch.post.it.evoting.backoffice.election.information.commons.data.BallotBoxDefaultDataBuilder;
+import ch.post.it.evoting.backoffice.election.information.commons.data.BallotDefaultDataBuilder;
+import ch.post.it.evoting.backoffice.election.information.commons.data.ElectoralAuthorityDefaultDataBuilder;
+import ch.post.it.evoting.backoffice.election.information.commons.data.VotingCardSetDefaultDataBuilder;
+import ch.post.it.evoting.backoffice.election.information.election.event.service.DefaultDataService;
+import ch.post.it.evoting.backoffice.election.information.election.event.service.ElectionEventCountersService;
+import ch.post.it.evoting.backoffice.election.information.model.entity.ElectionEvent;
+import ch.post.it.evoting.backoffice.election.information.model.entity.ElectionEventCounters;
+import ch.post.it.evoting.backoffice.election.information.model.entity.Tenant;
+import ch.post.it.evoting.backoffice.election.information.model.repository.ElectionEventRepository;
+
+/**
+ * The Class DefaultDataServiceImplTest.
+ */
+public class DefaultDataServiceImplTest {
+
+	/**
+	 * The class under test.
+	 */
+	@InjectMocks
+	private final DefaultDataService classUnderTest = new DefaultDataServiceImpl();
+
+	/**
+	 * The election event repository.
+	 */
+	@Mock
+	private ElectionEventRepository mockElectionEventRepository;
+
+	/**
+	 * The electoral authority default data builder.
+	 */
+	@Mock
+	private ElectoralAuthorityDefaultDataBuilder mockElectoralAuthorityDefaultDataBuilder;
+
+	/**
+	 * The ballot default data builder.
+	 */
+	@Mock
+	private BallotDefaultDataBuilder mockBallotDefaultDataBuilder;
+
+	/**
+	 * The ballot box default data builder.
+	 */
+	@Mock
+	private BallotBoxDefaultDataBuilder mockBallotBoxDefaultDataBuilder;
+
+	/**
+	 * The voting card set default data builder.
+	 */
+	@Mock
+	private VotingCardSetDefaultDataBuilder mockVotingCardSetDefaultDataBuilder;
+
+	/**
+	 * The election event counters service.
+	 */
+	@Mock
+	private ElectionEventCountersService mockElectionEventCountersService;
+
+	/**
+	 * The mock default data saver.
+	 */
+	@Mock
+	private DefaultDataSaver mockDefaultDataSaver;
+
+	/**
+	 * Setup.
+	 */
+	@Before
+	public void setup() {
+		MockitoAnnotations.initMocks(this);
+	}
+
+	/**
+	 * Test create default data for election event.
+	 */
+	@Test
+	public void testCreateDefaultDataForElectionEvent() {
+
+		/* Preparation */
+		Calendar now = Calendar.getInstance();
+		Date currentDate = now.getTime();
+
+		Tenant tenant = new Tenant();
+		tenant.setId("T1");
+		tenant.setName("Nikos");
+
+		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+
+		ElectionEvent electionEvent = new ElectionEvent();
+		electionEvent.setId("1");
+		electionEvent.setTitle("eet");
+		electionEvent.setAlias("eea");
+		electionEvent.setDescription("eed");
+		electionEvent.setCreated(currentDate);
+		electionEvent.setLastModified(currentDate);
+		electionEvent.setDateFrom(currentDate);
+		electionEvent.setDateTo(currentDate);
+		electionEvent.setTenant(tenant);
+		electionEvent.setElectionEventCounters(electionEventCounters);
+		electionEvent.setGracePeriod(5555);
+		/* Expectation */
+		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
+
+		classUnderTest.createDefaultDataForElectionEvent("1");
+
+	}
+
+}

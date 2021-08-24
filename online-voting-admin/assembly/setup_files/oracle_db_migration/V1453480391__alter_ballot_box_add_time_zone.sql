@@ -1,0 +1,1 @@
+ALTER TABLE ovc_ballot_box ADD time_zone VARCHAR2(50 CHAR) DEFAULT '+00:00' NOT NULL;

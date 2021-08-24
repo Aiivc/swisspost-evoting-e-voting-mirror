@@ -1,0 +1,30 @@
+<ov-toolbar class="sv-toolbar" id="sv_toolbar" title="{{'Voting Cards'|translate}}"></ov-toolbar>
+
+<md-content class="sv-content" id="sv_content">
+
+	<div class="datatable-controls">
+
+		<ov-list-view-filter ng-model="listView" search-placeholder="searchPlaceholder"></ov-list-view-filter>
+
+		<div class="datatable-actions">
+			<div class="datatable-actions-main">
+				<!-- <md-button class="md-primary md-raised" id="button_activate" ng-click="activate($event)" ng-disabled="true||listView.selectedItems.length===0">
+				  <md-icon md-svg-src="assets/icons/check.svg" aria-label="{{'Activate'|translate}}"></md-icon>
+				  <span class="hide-xs" translate>Activate</span>
+				</md-button> -->
+				<md-button class="md-primary md-raised" id="button_block" ng-click="block($event)" ng-disabled="listView.selectedItems.length===0">
+					<md-icon aria-label="{{'Block'|translate}}" md-svg-src="assets/icons/block.svg"></md-icon>
+					<span class="hide-xs" translate>Block</span>
+				</md-button>
+				<md-button class="md-primary md-raised" id="button_download_inactive" ng-click="downloadInactive($event)">
+					<md-icon aria-label="{{'Download inactive voting cards'|translate}}" md-svg-src="assets/icons/file-download.svg"></md-icon>
+					<span class="hide-xs" translate>Download inactive voting cards</span>
+				</md-button>
+			</div>
+		</div>
+
+	</div>
+
+	<ov-list-view class="datatable-data" ng-model="listView"></ov-list-view>
+
+</md-content>

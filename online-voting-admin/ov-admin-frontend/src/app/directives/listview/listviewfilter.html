@@ -1,0 +1,48 @@
+<div class="datatable-filters">
+
+	<div class="searchbox">
+		<md-input-container class="searchbox-input">
+			<label ng-bind="(searchPlaceholder | translate)"></label>
+			<input auto-focus id="input_search" ng-model="lv.filter.search" ng-model-options="{debounce: 1000}" ng-trim="false" ov-enter="search()">
+		</md-input-container>
+		<md-button aria-label="{{searchPlaceholder | translate}}" class="md-icon-button md-primary md-raised searchbox-btn" id="button_search"
+				   ng-click="search()" ng-disabled="!lv.filter.search || lv.isTableLoading">
+			<md-icon aria-label="{{searchPlaceholder | translate}}" md-svg-src="assets/icons/search.svg"></md-icon>
+		</md-button>
+	</div>
+
+	<!-- <div class="filtersdropdown" ng-if="false">
+	  <md-button class="md-icon-button md-block" ng-click="data.filterOpen=!data.filterOpen">
+		<md-icon md-svg-src="assets/icons/filter.svg" aria-label="{{'Filters'|translate}}"></md-icon>
+	  </md-button>
+	  <ov-collapse class="md-whiteframe-z1" ng-class="{'is-open' : data.filterOpen}">
+		<ng-transclude></ng-transclude>
+		<div class="layout-row">
+		  <md-button ng-click="search()" class="md-block">
+			<translate>Apply</translate>
+		  </md-button>
+		  <md-button class="md-block">
+			<translate>Cancel</translate>
+		  </md-button>
+		</div>
+	  </ov-collapse>
+	</div> -->
+
+	<!-- <div ng-if="false">
+	  <span class="filterchip" ng-repeat="f in lv.filtersApplied">
+		{{f.description}}
+		<md-button ng-click="removeFilter(f.name)" class="md-icon-button">
+		  <md-icon md-svg-src="assets/icons/close.svg" aria-label="{{'Remove this filter' | translate}}'|translate}}"></md-icon>
+		</md-button>
+	  </span>
+	</div>
+	<div ng-if="false&&!lv.isTableLoading">
+	  <span ng-if="!lv.noResults">
+		<translate>Results</translate>: {{lv.dt.data.total()}}
+	  </span>
+	  <span ng-if="lv.noResults" translate>
+		No results
+	  </span>
+	</div> -->
+
+</div>

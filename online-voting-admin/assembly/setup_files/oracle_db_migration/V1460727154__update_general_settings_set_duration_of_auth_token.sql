@@ -1,0 +1,1 @@
+UPDATE OVC_GENERAL_SETTINGS SET default_auth_token_exp_time=3600;

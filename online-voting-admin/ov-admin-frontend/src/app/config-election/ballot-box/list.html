@@ -1,0 +1,53 @@
+<ov-toolbar class="sv-toolbar" id="sv_toolbar" title="{{ 'Ballot Boxes' | translate}}">
+
+	<md-button class="md-primary md-raised" id="create_ballotBox_button"
+			   ui-sref="ballot-box-edit({ electionEventId: electionEventId, ballotBox:'new' })">
+		<md-icon aria-label="{{'Create Ballot Box'|translate}}" md-svg-src="assets/icons/add.svg"></md-icon>
+		<span class="hide-xs" translate>Create</span>
+	</md-button>
+
+</ov-toolbar>
+
+<md-content class="sv-content" id="sv_content">
+
+	<tab-bar class="filter-status" filter-active="filterActive" filter-tabs="filterTabs"
+			 on-tab-selected="onTabSelected"></tab-bar>
+
+	<div class="datatable-controls">
+		<div class="datatable-actions">
+			<div class="datatable-actions-main">
+				<md-button class="md-primary md-raised" id="lock_button" ng-click="lock($event)"
+						   ng-disabled="listView.selectedItems.length === 0"
+						   ng-show="filterActive=='New' && !listView.noResults">
+					<md-icon aria-label="{{'Lock'|translate}}" md-svg-src="assets/icons/lock.svg"></md-icon>
+					<span class="hide-xs" translate>Lock</span>
+				</md-button>
+				<md-button class="md-primary md-raised" id="delete_button" ng-click="delete($event)"
+						   ng-disabled="listView.selectedItems.length === 0"
+						   ng-show="filterActive=='New' && !listView.noResults">
+					<md-icon aria-label="{{'Delete'|translate}}" md-svg-src="assets/icons/delete.svg"></md-icon>
+					<span class="hide-xs" translate>Delete</span>
+				</md-button>
+				<md-button class="md-primary md-raised" id="mix_button" ng-click="mix($event)"
+						   ng-disabled="listView.selectedItems.length === 0"
+						   ng-show="((filterActive=='Locked' && filterActiveType=='Test') || filterActive=='Closed') && !listView.noResults">
+					<md-icon aria-label="{{'Mix'|translate}}" md-svg-src="assets/icons/shuffle.svg"></md-icon>
+					<span translate>Mix</span>
+				</md-button>
+			</div>
+			<div class="datatable-actions-auxiliary">
+				<div class="layout-row layout-align-start-center mbs">
+					<span class="md-caption hide-xs" translate>Ballot Boxes type:</span>
+					<tab-bar class="filter-test" filter-active="filterActiveType" filter-tabs="filterTypes"
+							 on-tab-selected="onTypeSelected"></tab-bar>
+				</div>
+			</div>
+		</div>
+	</div>
+	<ov-list-view class="datatable-data" ng-if="!listView.noResults" ng-model="listView"></ov-list-view>
+
+	<empty-list ng-if="listView.noData">
+		<p class="md-title text-center" translate>There are no ballot boxes.</p>
+	</empty-list>
+
+</md-content>

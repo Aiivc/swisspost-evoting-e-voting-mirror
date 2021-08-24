@@ -1,0 +1,116 @@
+// table
+// ----------------------------------------
+
+.table {
+  width: 100%;
+  text-align: left;
+  border-collapse: collapse;
+  font-size: 0.875em;
+
+  thead {
+    background-color: $table-thead-bg;
+    color: $table-thead-text;
+    transition: box-shadow .5s ease-in-out;
+
+    &.has-shadow {
+      box-shadow: 0 2px 5px 0 rgba(0, 0, 0, 0.26);
+    }
+
+    .caret-icon {
+      margin: 0 0 0 ($layout-gutter-width / 2);
+
+      [dir="rtl"] & {
+        margin: 0 ($layout-gutter-width / 2) 0 0;
+      }
+
+      &.order-down {
+        transform: rotate(180deg);
+      }
+    }
+
+    th,
+    td {
+      padding: .5em 1em;
+
+      md-checkbox,
+      md-radio-button {
+        margin: 2px 0;
+      }
+
+      .md-button {
+        text-transform: none;
+      }
+    }
+  }
+
+  tbody {
+    tr {
+      border-bottom: 1px solid $table-border-color;
+
+      &:hover {
+        background-color: $table-row-hover;
+      }
+    }
+
+    th,
+    td {
+      padding: 1.071em 1em 1em;
+    }
+  }
+
+  .table-batchselector {
+    width: 3em;
+    padding-right: 0;
+    text-align: center;
+
+    md-checkbox,
+    md-radio-button {
+      margin: 0;
+
+      .md-label {
+        display: none;
+      }
+    }
+  }
+
+  .link {
+    white-space: normal;
+    text-align: left;
+  }
+
+  // flex it :)
+  thead {
+    display: block;
+    position: relative;
+    z-index: $z-index-table-thead;
+  }
+
+  tr {
+    @include display-flex();
+
+    th,
+    td {
+      @include flex-grow(1);
+      @include flex-basis(0);
+      word-break: break-word; //only for webkit
+      overflow: hidden;
+
+      &.table-batchselector {
+        @include flex-grow(0);
+        @include flex-basis(3em);
+      }
+
+      &.table-action {
+        @include flex-grow(0);
+        @include flex-basis(6.429em);
+      }
+    }
+  }
+
+  @for $i from 2 through 5 {
+    .grow-#{$i} {
+      @include flex-grow($i);
+    }
+  }
+
+}

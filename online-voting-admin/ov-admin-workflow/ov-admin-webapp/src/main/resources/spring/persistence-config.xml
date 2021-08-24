@@ -1,0 +1,25 @@
+<beans xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+			 xmlns:tx="http://www.springframework.org/schema/tx"
+			 xmlns:jpa="http://www.springframework.org/schema/data/jpa"
+			 xmlns="http://www.springframework.org/schema/beans"
+			 xsi:schemaLocation="http://www.springframework.org/schema/beans
+        http://www.springframework.org/schema/beans/spring-beans.xsd
+
+
+        http://www.springframework.org/schema/tx
+        http://www.springframework.org/schema/tx/spring-tx.xsd
+        http://www.springframework.org/schema/data/jpa
+        http://www.springframework.org/schema/data/jpa/spring-jpa.xsd">
+
+	<!-- Local Repositories. -->
+	<jpa:repositories base-package="ch.post.it.evoting.configuration.model.repository"/>
+
+	<!-- Repositories into BackOffice Election Info Jar. -->
+	<jpa:repositories
+			base-package="ch.post.it.evoting.backoffice.election.information.model.repository"/>
+
+	<tx:annotation-driven/>
+
+	<!-- Transaction Manager -->
+	<bean id="transactionManager" class="org.springframework.orm.jpa.JpaTransactionManager"/>
+</beans>

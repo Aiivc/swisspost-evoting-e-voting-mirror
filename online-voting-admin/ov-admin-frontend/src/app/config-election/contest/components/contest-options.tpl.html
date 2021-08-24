@@ -1,0 +1,206 @@
+<h2 class="md-headline" translate>Questions</h2>
+
+<div class="option-item" ng-class="$even ? 'odd' : 'even'" ng-repeat="attribute in data[idiom].attributes">
+
+	<div class="layout-row layout-wrap layout-grid question-row">
+		<div>
+
+			<md-input-container class="md-block"
+								md-is-error="aform['input_attribute_0_'+($index+1)+'_column_1'].$invalid && (aform['input_attribute_0_'+($index+1)+'_column_1'].$dirty || aform['input_attribute_0_'+($index+1)+'_column_1'].$touched || aform.$submitted)"
+								md-no-float>
+        <textarea id="input_attribute_0_{{$index+1}}_column_1"
+				  maxlength="2000"
+				  name="input_attribute_0_{{$index+1}}_column_1"
+				  ng-disabled="data[0].status==='Locked'"
+				  ng-model="attribute.attributeExtraDataValues[0].text"
+				  ng-required="idiom == 0"
+				  placeholder="{{localData.parentColumns[idiom][0].name | translate}}"></textarea>
+				<div ng-messages="aform['input_attribute_0_'+($index+1)+'_column_1'].$error" role="alert">
+					<p ng-message="required">{{'This field is required' | translate}}</p>
+				</div>
+			</md-input-container>
+
+		</div>
+		<div>
+
+			<md-input-container class="md-block"
+								md-is-error="aform['input_alias_check_0_'+($index+1)].$invalid && (aform['input_alias_check_0_'+($index+1)].$dirty || aform['input_alias_check_0_'+($index+1)].$touched || aform.$submitted)"
+								md-no-float>
+				<input id="input_alias_check_0_{{$index+1}}"
+					   maxlength="50"
+					   name="input_alias_check_0_{{$index+1}}"
+					   ng-blur="checkAlias(data[0].attributes[$index], aform['input_alias_check_0_'+($index+1)])"
+					   ng-disabled="data[0].status==='Locked'"
+					   ng-model="data[0].attributes[$index].alias"
+					   ng-required="idiom == 0"
+					   placeholder="{{'Add Alias'|translate}}">
+				<div ng-messages="aform['input_alias_check_0_'+($index+1)].$error" role="alert">
+					<p ng-message="required">{{contestStrings['contest.missing.attribute.alias.error'] | translate}}</p>
+					<p ng-message="validationAliasError">{{contestStrings['contest.unique.alias.error'] | translate}}</p>
+				</div>
+			</md-input-container>
+
+		</div>
+		<div ng-repeat="column in localData.parentColumns[idiom].slice(1)">
+
+			<md-input-container class="md-block" md-no-float>
+				<input id="input_attribute_0_{{$parent.$index+1}}_column_{{$index+2}}"
+					   maxlength="2000"
+					   name="input_attribute_0_{{$parent.$index+1}}_column_{{$index+2}}"
+					   ng-disabled="data[0].status==='Locked'"
+					   ng-model="$parent.attribute.attributeExtraDataValues[$index + 1].text"
+					   ng-required="false"
+					   placeholder="{{column.name | translate}}">
+			</md-input-container>
+
+		</div>
+		<div class="row-action">
+
+			<md-button class="md-icon-button md-primary md-raised"
+					   id="button_remove_attribute_0_{{$index}}"
+					   ng-click="removeParent(attribute)"
+					   ng-disabled="data[0].status==='Locked' || idiom > 0">
+				<md-icon aria-label="{{'Delete'|translate}}" md-svg-src="assets/icons/delete.svg"></md-icon>
+			</md-button>
+
+		</div>
+	</div>
+
+	<p class="answer-row mbm"><strong translate>Answers choices</strong></p>
+
+	<div class="layout-row layout-wrap answer-row" ng-repeat="child in attribute.children">
+		<div>
+
+			<md-input-container class="md-block"
+								md-is-error="aform['input_attribute'+($parent.$index+1)+'_child'+($index+1)+'_column_1'].$invalid && (aform['input_attribute'+($parent.$index+1)+'_child'+($index+1)+'_column_1'].$dirty || aform['input_attribute'+($parent.$index+1)+'_child'+($index+1)+'_column_1'].$touched || aform.$submitted)"
+								md-no-float>
+        <textarea id="input_attribute{{$parent.$index+1}}_child{{$index+1}}_column_1"
+				  maxlength="2000"
+				  name="input_attribute{{$parent.$index+1}}_child{{$index+1}}_column_1"
+				  ng-disabled="data[0].status==='Locked'"
+				  ng-model="child.attributeExtraDataValues[0].text"
+				  ng-required="idiom == 0"
+				  placeholder="{{localData.childrenColumns[idiom][0].name | translate}}"></textarea>
+				<div ng-messages="aform['input_attribute'+($parent.$index+1)+'_child'+($index+1)+'_column_1'].$error" role="alert">
+					<p ng-message="required">{{'This field is required' | translate}}</p>
+				</div>
+			</md-input-container>
+
+		</div>
+		<div>
+
+			<md-input-container class="md-primary pbn"
+								md-is-error="aform['input_alias_check'+($parent.$index+1)+'_child'+($index+1)].$invalid && (aform['input_alias_check'+($parent.$index+1)+'_child'+($index+1)].$dirty || aform['input_alias_check'+($parent.$index+1)+'_child'+($index+1)].$touched || aform.$submitted)"
+								md-no-float>
+				<input id="input_alias_check{{$parent.$index+1}}_child{{$index+1}}"
+					   maxlength="50"
+					   name="input_alias_check{{$parent.$index+1}}_child{{$index+1}}"
+					   ng-blur="checkAlias(data[0].attributes[$parent.$index].children[$index], aform['input_alias_check'+($parent.$index+1)+'_child'+($index+1)])"
+					   ng-class="{'default-translation': idiom == 1}"
+					   ng-disabled="data[0].status==='Locked' || idiom > 0"
+					   ng-model="data[0].attributes[$parent.$index].children[$index].alias"
+					   ng-required="idiom == 0"
+					   placeholder="{{'Add Alias'|translate}}">
+				<div ng-messages="aform['input_alias_check'+($parent.$index+1)+'_child'+($index+1)].$error" role="alert">
+					<p ng-message="required">{{contestStrings['contest.missing.child.alias.error'] | translate}}</p>
+					<p ng-message="validationAliasError">{{contestStrings['contest.unique.alias.error'] | translate}}</p>
+				</div>
+			</md-input-container>
+
+		</div>
+		<div ng-repeat="column in localData.childrenColumns[idiom].slice(1)">
+
+			<md-input-container class="md-primary pbn" md-no-float>
+				<input id="input_attribute{{$parent.$index+1}}_child{{$index+1}}_column_{{$index+2}}"
+					   maxlength="2000"
+					   name="input_attribute{{$parent.$index+1}}_child{{$index+1}}_column_{{$index+2}}"
+					   ng-class="{'default-translation': idiom == 1}"
+					   ng-disabled="data[0].status==='Locked'"
+					   ng-model="child.attributeExtraDataValues[$index + 1].text"
+					   ng-required="false"
+					   placeholder="{{column.name | translate}}">
+			</md-input-container>
+
+		</div>
+		<div class="row-action">
+
+			<md-button aria-label="{{'Delete'|translate}}"
+					   class="md-icon-button md-primary md-raised"
+					   id="button_remove_attribute_0_{{$index}}" ng-click="removeChildren(child, attribute)"
+					   ng-disabled="data[0].status==='Locked' || idiom > 0"
+					   type="button">
+				<md-icon aria-label="{{'Delete'|translate}}" md-svg-src="assets/icons/delete.svg"></md-icon>
+			</md-button>
+
+		</div>
+	</div>
+
+	<p class="answer-actions-row">
+		<md-button class="md-primary md-raised" id="button_add_answer_0_{{$index}}" ng-click="addChildren(attribute)"
+				   ng-disabled="data[0].status==='Locked' || idiom > 0">
+			<md-icon aria-label="{{'Add choice'|translate}}" md-svg-src="assets/icons/answer.svg"></md-icon>
+			<span translate>Add choice</span>
+		</md-button>
+	</p>
+
+	<div class="answer-row mtl">
+		<md-checkbox aria-label="{{'Allow the voter to leave this question unanswered'|translate}}" class="md-primary"
+					 id="checkbox_implicit_0_{{$index}}"
+					 name="checkbox_implicit_0_{{$index}}"
+					 ng-disabled="data[0].status==='Locked' || idiom > 0"
+					 ng-model="localData.questionsRefs[0][attribute.alias].allowImplicit">
+			<span translate>Allow the voter to leave this question unanswered.</span>
+		</md-checkbox>
+	</div>
+
+	<div class="layout-row answer-row">
+		<div class="flex flex-gt-sm-80">
+
+			<md-input-container class="md-block input-container-group"
+								md-is-error="aform['input_implicit_0_' + ($index + 1)].$invalid && (aform['input_implicit_0_' + ($index + 1)].$dirty || aform['input_implicit_0_' + ($index + 1)].$touched)"
+								ng-hide="!localData.questionsRefs[0][attribute.alias].allowImplicit">
+
+				<div class="layout-row layout-grid">
+					<div class="input-container-group-data flex">
+
+            <textarea aria-label="{{'Implicit Text'|translate}}"
+					  id="input_implicit_0_{{($index + 1)}}"
+					  maxlength="2000"
+					  name="input_implicit_0_{{($index + 1)}}"
+					  ng-disabled="data[0].status==='Locked' || !localData.questionsRefs[0][attribute.alias].allowImplicit"
+					  ng-model="localData.questionsRefs[idiom][attribute.alias].blankText"
+					  ng-required="localData.questionsRefs[0][attribute.alias].allowImplicit && idiom ==0"></textarea>
+
+					</div>
+
+					<div class="input-container-group-label" translate>Text when no choice</div>
+
+					<div class="input-container-group-tooltip">
+
+						<md-button class="md-button-tooltip">
+							<md-tooltip md-direction="bottom">
+								<span translate>It is the text shown to the voter when no choice has been made for an element of the section.</span>
+							</md-tooltip>
+							<md-icon aria-label="{{'Help'|translate}}" class="mhn" md-svg-src="assets/icons/help.svg"></md-icon>
+						</md-button>
+
+					</div>
+				</div>
+
+				<ng-messages for="aform['input_implicit_0_' + ($index + 1)].$error">
+					<ng-message when="required"><span translate>Please fill out the field.</span></ng-message>
+				</ng-messages>
+
+			</md-input-container>
+
+		</div>
+	</div>
+
+</div>
+
+<p class="actions-row mtm">
+	<md-button class="md-primary md-raised" id="button_add_question_0" ng-click="addParent()" ng-disabled="data[0].status==='Locked' || idiom > 0">
+		<md-icon aria-label="{{'List'|translate}}" md-svg-src="assets/icons/question.svg"></md-icon>
+		<span translate>Add question</span>
+	</md-button>
+</p>

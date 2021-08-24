@@ -1,0 +1,27 @@
+// config-input
+// ----------------------------------------
+
+config-input {
+  .input-container-group-data {
+    width: 6.25em;
+  }
+
+  .input-container-group-label {
+    margin-top: 6px;
+  }
+
+  .input-container-group-tooltip {
+    .md-button {
+      margin: -3px 0 0;
+    }
+  }
+
+  .input-container-group-error {
+    min-height: 24px;
+    margin-bottom: 0;
+  }
+
+  .md-errors-spacer {
+    display: none;
+  }
+}

@@ -1,0 +1,36 @@
+<md-dialog aria-label="{{entity.bindingTitle}} list" class="dialog-list">
+	<form ng-cloak>
+
+		<md-toolbar class="md-whiteframe-z1">
+			<div class="md-toolbar-tools">
+				<h2 class="md-title flex">
+					<span translate>Select</span>
+					{{entity.bindingTitle | translate}}
+				</h2>
+				<div>
+					<md-button class="md-secondary md-raised" id="button_dialog_cancel" ng-click="cancel()">
+						<md-icon aria-label="{{'Cancel'|translate}}" md-svg-src="assets/icons/close.svg"></md-icon>
+						<span translate>Cancel</span>
+					</md-button>
+					<md-button class="md-primary md-raised" id="button_add" ng-click="add(listView.selectedItems)" ng-disabled="listView.noData">
+						<md-icon aria-label="{{'Add'|translate}}" md-svg-src="assets/icons/add.svg"></md-icon>
+						<span translate>Add</span>
+					</md-button>
+				</div>
+			</div>
+		</md-toolbar>
+
+		<md-dialog-content class="flex layout-column">
+			<div class="md-dialog-content">
+
+				<ov-list-view ng-model="listView"></ov-list-view>
+
+				<empty-list ng-if="listView.noData">
+					<p class="md-title text-center" translate>There are no items available.</p>
+				</empty-list>
+
+			</div>
+		</md-dialog-content>
+
+	</form>
+</md-dialog>

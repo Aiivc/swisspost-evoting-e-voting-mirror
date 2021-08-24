@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!-- 
+    ***CAUTION***: This file is used only to SCAN entities in external jars. It shouldn't be
+                   used for anything else. The entity scanning which are part of the configuration 
+                   core is performed in the business-config.xml 
+-->
+<persistence xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+						 version="2.0" xmlns="http://java.sun.com/xml/ns/persistence"
+						 xsi:schemaLocation="http://java.sun.com/xml/ns/persistence
+       http://java.sun.com/xml/ns/persistence/persistence_2_0.xsd">
+
+	<persistence-unit name="default" transaction-type="RESOURCE_LOCAL">
+
+		<provider>org.hibernate.ejb.HibernatePersistence</provider>
+
+		<!-- Back Office Election Information Jar Entities -->
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ElectionEvent</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ElectionEventTranslation</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ElectionEventCounters</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.Contest</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.Ballot</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.BallotBox</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.Option</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.Attribute</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.AttributeData</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ContestsBallots</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.VotingCardSet</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ElectoralAuthority</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ElectoralBoardMember</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.Tenant</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ElectionEventSettings</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.GeneralSettings</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.AdministrationAuthority</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.AdministrationBoardMember</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ContestTranslation</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.Import</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.Representation</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ElectionRepresentation</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.ExtraDataTypeValue</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.Question</class>
+		<class>ch.post.it.evoting.backoffice.election.information.model.entity.EncryptionParameters</class>
+	</persistence-unit>
+
+</persistence>

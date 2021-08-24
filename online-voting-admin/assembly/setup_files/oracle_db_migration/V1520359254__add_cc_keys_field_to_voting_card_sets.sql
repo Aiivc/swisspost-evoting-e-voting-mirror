@@ -1,0 +1,2 @@
+ALTER TABLE ovc_voting_card_set ADD choice_codes_generation_key CLOB;
+ALTER TABLE ovc_voting_card_set ADD choice_codes_decryption_key CLOB;

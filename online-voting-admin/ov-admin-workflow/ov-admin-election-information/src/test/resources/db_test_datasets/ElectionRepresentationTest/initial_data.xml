@@ -1,0 +1,165 @@
+<dataset>
+	<OVC_TENANT id="100" name="Canton 1"/>
+
+	<OVC_ENCRYPTION_PARAMETERS
+			id="1"
+			encryption_parameter_p="16370518994319586760319791526293535327576438646782139419846004180837103527129035954742043590609421369665944746587885814920851694546456891767644945459124422553763416586515339978014154452159687109161090635367600349264934924141746082060353483306855352192358"
+			encryption_parameter_q="81852594971597933801598957631467676637882193233910697099230020904185517635645179773710217953047106848329723732939429074604258472732284458838224727295622112768817082932576699890070772260798435545805453176838001746324674620708730410301767416534276760961793"
+			encryption_parameter_g="2"
+	/>
+	<OVC_ENCRYPTION_PARAMETERS
+			id="2"
+			encryption_parameter_p="16370518994319586760319791526293535327576438646782139419846004180837103527129035954742043590609421369665944746587885814920851694546456891767644945459124422553763416586515339978014154452159687109161090635367600349264934924141746082060353483306855352192358"
+			encryption_parameter_q="81852594971597933801598957631467676637882193233910697099230020904185517635645179773710217953047106848329723732939429074604258472732284458838224727295622112768817082932576699890070772260798435545805453176838001746324674620708730410301767416534276760961793"
+			encryption_parameter_g="11"
+	/>
+
+	<OVC_ELECTION_EVENT_SETTINGS
+			id="51"
+			certificates_validity_period="1"
+			challenge_length="16"
+			challenge_resp_expiration_time="2000"
+			auth_token_expiration_time="3600"
+			number_votes_per_voting_card="1"
+			number_votes_per_auth_token="1"
+			maximum_number_of_attempts="5"
+			supported_transl_locales="fr-CH,de-CH,it-CH,rm-CH"
+			write_in_alphabet="IyAnKCksLS4vMDEyMzQ1Njc4OUFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXrCoMKixaDFocW9xb7FksWTxbjDgMOBw4LDg8OEw4XDhsOHw4jDicOKw4vDjMONw47Dj8OQw5HDksOTw5TDlcOWw5jDmcOaw5vDnMOdw57Dn8Ogw6HDosOjw6TDpcOmw6fDqMOpw6rDq8Osw63DrsOvw7DDscOyw7"/>
+
+	<OVC_ELECTION_EVENT_SETTINGS
+			id="52"
+			certificates_validity_period="1"
+			challenge_length="16"
+			challenge_resp_expiration_time="2000"
+			auth_token_expiration_time="3600"
+			number_votes_per_voting_card="1"
+			number_votes_per_auth_token="1"
+			maximum_number_of_attempts="5"
+			supported_transl_locales="fr-CH,de-CH,it-CH,rm-CH"
+			write_in_alphabet="IyAnKCksLS4vMDEyMzQ1Njc4OUFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXrCoMKixaDFocW9xb7FksWTxbjDgMOBw4LDg8OEw4XDhsOHw4jDicOKw4vDjMONw47Dj8OQw5HDksOTw5TDlcOWw5jDmcOaw5vDnMOdw57Dn8Ogw6HDosOjw6TDpcOmw6fDqMOpw6rDq8Osw63DrsOvw7DDscOyw7"/>
+
+	<OVC_ELECTION_EVENT id="51" tenant_id="100" title="New Event 51" alias="NEWEV 51" description="desss 51"
+											date_from="2015-12-12" date_to="2015-12-12" status="1" created_date="2015-12-12"
+											last_modified_date="2015-12-12" time_zone="+00:00" grace_period="5555"
+											settings_id="51" encryption_parameters_id="1"/>
+	<OVC_ELECTION_EVENT id="52" tenant_id="100" title="New Event 52" alias="NEWEV 52" description="desss 52"
+											date_from="2015-12-12" date_to="2015-12-12" status="1" created_date="2015-12-12"
+											last_modified_date="2015-12-12" time_zone="+00:00" grace_period="5555"
+											settings_id="52" encryption_parameters_id="2"/>
+
+	<OVC_REPRESENTATION id="2" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="3" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="5" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="11" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="13" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="17" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="23" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="29" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="37" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="53" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="59" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="67" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="73" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="83" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="89" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="107" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="109" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="113" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="127" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="139" encryption_parameters_id="2"/>
+	<OVC_REPRESENTATION id="149" encryption_parameters_id="1"/>
+	<OVC_REPRESENTATION id="151" encryption_parameters_id="1"/>
+	<OVC_REPRESENTATION id="163" encryption_parameters_id="1"/>
+	<OVC_REPRESENTATION id="173" encryption_parameters_id="1"/>
+	<OVC_REPRESENTATION id="197" encryption_parameters_id="1"/>
+	<OVC_REPRESENTATION id="211" encryption_parameters_id="1"/>
+	<OVC_REPRESENTATION id="223" encryption_parameters_id="1"/>
+	<OVC_REPRESENTATION id="229" encryption_parameters_id="1"/>
+
+
+	<OVC_CONTEST id="1" election_event_id="51" title="New Contest 51"
+							 alias="VOT 51" description="desss 51" created_date="2015-12-12"
+							 last_modified_date="2015-12-12" status="1"/>
+	<OVC_CONTEST id="2" election_event_id="51" title="New Contest 52"
+							 alias="VOT 52" description="desss 52" created_date="2015-12-12"
+							 last_modified_date="2015-12-12" status="1"/>
+	<OVC_CONTEST id="3" election_event_id="51" title="New Contest 53"
+							 alias="VOT 53" description="desss 53" created_date="2015-12-12"
+							 last_modified_date="2015-12-12" status="1"/>
+
+	<OVC_ATTRIBUTE id="1000" alias="LIST1" position_order="0"
+								 created_date="2015-12-12" last_modified_date="2015-12-12"
+								 extra_data_type="typeList" contest_id="1"/>
+	<OVC_ATTRIBUTE id="2000" alias="CANDIDATE1"
+								 position_order="0" created_date="2015-12-12" last_modified_date="2015-12-12"
+								 extra_data_type="typeCandidate" contest_id="1"/>
+	<OVC_ATTRIBUTE id="3000" alias="CANDIDATE2"
+								 position_order="1" created_date="2015-12-12" last_modified_date="2015-12-12"
+								 extra_data_type="typeCandidate" contest_id="1"/>
+	<OVC_ATTRIBUTE id="4000" alias="ATTRIBUTEFORLISTQUESTION"
+								 position_order="-1" created_date="2015-12-12" last_modified_date="2015-12-12"
+								 extra_data_type="NONE" contest_id="1"/>
+	<OVC_ATTRIBUTE id="5000" alias="ATTRIBUTEFORCANDIDATESQUESTION"
+								 position_order="-1" created_date="2015-12-12" last_modified_date="2015-12-12"
+								 extra_data_type="NONE" contest_id="1"/>
+	<OVC_ATTRIBUTE id="6000" alias="BLANKATTRIBUTE1"
+								 position_order="-1" created_date="2015-12-12" last_modified_date="2015-12-12"
+								 extra_data_type="BLANK" contest_id="1"/>
+	<OVC_ATTRIBUTE id="7000" alias="BLANKATTRIBUTE2"
+								 position_order="-1" created_date="2015-12-12" last_modified_date="2015-12-12"
+								 extra_data_type="BLANK" contest_id="1"/>
+	<OVC_ATTRIBUTE id="8000" alias="WRITEINATTRIBUTE1"
+								 position_order="-1" created_date="2015-12-12" last_modified_date="2015-12-12"
+								 extra_data_type="NONE" contest_id="1"/>
+	<OVC_ATTRIBUTE id="9000" alias="WRITEINATTRIBUTE2"
+								 position_order="-1" created_date="2015-12-12" last_modified_date="2015-12-12"
+								 extra_data_type="NONE" contest_id="1"/>
+
+	<OVC_EXTRA_DATA_TYPE_VALUE id="100" type="typeList"
+														 position_order="0" value="LIST_NAME" key="NAME" contest_id="1"/>
+	<OVC_EXTRA_DATA_TYPE_VALUE id="200" type="typeList"
+														 position_order="1" value="LIST_ADDRESS" key="ADDRESS"
+														 contest_id="1"/>
+
+	<OVC_EXTRA_DATA_TYPE_VALUE id="300" type="typeCandidate"
+														 position_order="0" value="C1_NAME" key="NAME"
+														 contest_id="1"/>
+	<OVC_EXTRA_DATA_TYPE_VALUE id="400" type="typeCandidate"
+														 position_order="1" value="C2" key="ATTRIBUTE2"
+														 contest_id="1"/>
+
+	<OVC_ATTRIBUTE_DATA id="3333" value="PARTITPOPULAR"
+											extraDataTypeValue_id="100"/>
+
+	<OVC_QUESTION id="listQuestionId" min="1" max="2"
+								accumulation="1" write_in="0" blank_attribute_id="6000"
+								write_in_attribute_id="8000" attribute_id="4000" contest_id="1"/>
+	<OVC_QUESTION id="candidatesQuestionId" min="1" max="2"
+								accumulation="1" write_in="0" blank_attribute_id="7000"
+								write_in_attribute_id="9000" attribute_id="5000" contest_id="1"/>
+
+	<OVC_OPTION id="listOptionId" created_date="2015-12-12"
+							last_modified_date="2015-12-12" attribute_id="1000" question_id="listQuestionId"/>
+	<OVC_OPTION id="candidate" created_date="2015-12-12"
+							last_modified_date="2015-12-12" attribute_id="2000" question_id="candidatesQuestionId"/>
+	<OVC_OPTION id="candidate1" created_date="2015-12-12"
+							last_modified_date="2015-12-12" attribute_id="2000" question_id="candidatesQuestionId"/>
+	<OVC_OPTION id="candidate2" created_date="2015-12-12"
+							last_modified_date="2015-12-12" attribute_id="2000" question_id="candidatesQuestionId"/>
+	<OVC_OPTION id="candidate3" created_date="2015-12-12"
+							last_modified_date="2015-12-12" attribute_id="2000" question_id="candidatesQuestionId"/>
+
+
+	<OVC_ELECTION_REPRESENTATION ELECTION_EVENT_ID="51" REPRESENTATION_ID="149" OPTION_ID="listOptionId"
+															 ENCRYPTION_PARAMETERS_ID="1"/>
+	<OVC_ELECTION_REPRESENTATION ELECTION_EVENT_ID="51" REPRESENTATION_ID="151" OPTION_ID="candidate"
+															 ENCRYPTION_PARAMETERS_ID="1"/>
+	<OVC_ELECTION_REPRESENTATION ELECTION_EVENT_ID="51" REPRESENTATION_ID="163" OPTION_ID="candidate1"
+															 ENCRYPTION_PARAMETERS_ID="1"/>
+	<OVC_ELECTION_REPRESENTATION ELECTION_EVENT_ID="51" REPRESENTATION_ID="173" OPTION_ID="candidate2"
+															 ENCRYPTION_PARAMETERS_ID="1"/>
+	<OVC_ELECTION_REPRESENTATION ELECTION_EVENT_ID="52" REPRESENTATION_ID="13" OPTION_ID="candidate"
+															 ENCRYPTION_PARAMETERS_ID="2"/>
+	<OVC_ELECTION_REPRESENTATION ELECTION_EVENT_ID="52" REPRESENTATION_ID="17" OPTION_ID="candidate3"
+															 ENCRYPTION_PARAMETERS_ID="2"/>
+</dataset>

@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test;
 import com.orientechnologies.common.exception.OException;
 
 import ch.post.it.evoting.sdm.application.exception.DatabaseException;
+import ch.post.it.evoting.sdm.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.sdm.domain.model.ballot.BallotRepository;
 import ch.post.it.evoting.sdm.domain.model.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.sdm.infrastructure.DatabaseFixture;
@@ -35,6 +36,12 @@ import ch.post.it.evoting.sdm.utils.JsonUtils;
  * Tests of {@link VotingCardSetRepositoryImpl}.
  */
 class VotingCardSetRepositoryImplTest {
+
+	private static final String VOTING_CARD_SET_ID = "1d9bf23fecd24f899c30b11fe1a6cb5f";
+	private static final String BALLOT_BOX_ID = "268872255b9b44f39c5404f3ebd85c07";
+	private static final String ELECTION_EVENT_ID = "101549c5a4a04c7b88a0cb9be8ab3df6";
+	private static final String INVALID_VOTING_CARD_SET_ID = "1d9";
+	private static final int NUMBER_OF_VOTING_CARDS = 3;
 
 	private DatabaseFixture fixture;
 	private BallotBoxRepository ballotBoxRepository;
@@ -63,7 +70,7 @@ class VotingCardSetRepositoryImplTest {
 
 	@Test
 	void testGetBallotBoxId() {
-		assertEquals("268872255b9b44f39c5404f3ebd85c07", repository.getBallotBoxId("1d9bf23fecd24f899c30b11fe1a6cb5f"));
+		assertEquals(BALLOT_BOX_ID, repository.getBallotBoxId(VOTING_CARD_SET_ID));
 	}
 
 	@Test
@@ -75,11 +82,11 @@ class VotingCardSetRepositoryImplTest {
 	void testUpdateRelatedBallot() {
 		JsonObject ballotBox = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotBoxAlias")
 				.add(JsonConstants.BALLOT, Json.createObjectBuilder().add(JsonConstants.ID, "ballotId")).build();
-		when(ballotBoxRepository.find("268872255b9b44f39c5404f3ebd85c07")).thenReturn(ballotBox.toString());
+		when(ballotBoxRepository.find(BALLOT_BOX_ID)).thenReturn(ballotBox.toString());
 		JsonObject ballot = Json.createObjectBuilder().add(JsonConstants.ALIAS, "ballotAlias").build();
 		when(ballotRepository.find("ballotId")).thenReturn(ballot.toString());
-		repository.updateRelatedBallot(singletonList("1d9bf23fecd24f899c30b11fe1a6cb5f"));
-		String json = repository.find("1d9bf23fecd24f899c30b11fe1a6cb5f");
+		repository.updateRelatedBallot(singletonList(VOTING_CARD_SET_ID));
+		String json = repository.find(VOTING_CARD_SET_ID);
 		JsonObject object = JsonUtils.getJsonObject(json);
 		assertEquals("ballotBoxAlias", object.getString(JsonConstants.BALLOT_BOX_ALIAS));
 		assertEquals("ballotAlias", object.getString(JsonConstants.BALLOT_ALIAS));
@@ -87,8 +94,8 @@ class VotingCardSetRepositoryImplTest {
 
 	@Test
 	void testUpdateRelatedVerificationCardSet() {
-		repository.updateRelatedVerificationCardSet("1d9bf23fecd24f899c30b11fe1a6cb5f", "verificationCardSetId");
-		String json = repository.find("1d9bf23fecd24f899c30b11fe1a6cb5f");
+		repository.updateRelatedVerificationCardSet(VOTING_CARD_SET_ID, "verificationCardSetId");
+		String json = repository.find(VOTING_CARD_SET_ID);
 		assertEquals("verificationCardSetId", JsonUtils.getJsonObject(json).getString(JsonConstants.VERIFICATION_CARD_SET_ID));
 	}
 
@@ -99,11 +106,11 @@ class VotingCardSetRepositoryImplTest {
 
 	@Test
 	void testListByElectionEvent() {
-		String json = repository.listByElectionEvent("101549c5a4a04c7b88a0cb9be8ab3df6");
+		String json = repository.listByElectionEvent(ELECTION_EVENT_ID);
 		JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(1, array.size());
 		JsonObject object = array.getJsonObject(0);
-		assertEquals("1d9bf23fecd24f899c30b11fe1a6cb5f", object.getString(JsonConstants.ID));
+		assertEquals(VOTING_CARD_SET_ID, object.getString(JsonConstants.ID));
 
 	}
 
@@ -116,14 +123,25 @@ class VotingCardSetRepositoryImplTest {
 
 	@Test
 	void testGetVotingCardSetAlias() {
-		final String alias = repository.getVotingCardSetAlias("1d9bf23fecd24f899c30b11fe1a6cb5f");
+		final String alias = repository.getVotingCardSetAlias(VOTING_CARD_SET_ID);
 		assertEquals("vcs_133", alias);
 	}
 
 	@Test
 	void testGetVotingCardSetAliasWithNullAndInvalidParameter() {
 		assertThrows(NullPointerException.class, () -> repository.getVotingCardSetAlias(null));
-		assertThrows(IllegalArgumentException.class, () -> repository.getVotingCardSetAlias("1d9"));
+		assertThrows(IllegalArgumentException.class, () -> repository.getVotingCardSetAlias(INVALID_VOTING_CARD_SET_ID));
 	}
 
+	@Test
+	void testGetNumberOfVotingCards() throws ResourceNotFoundException {
+		int numberOfVotingCards = repository.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID);
+		assertEquals(NUMBER_OF_VOTING_CARDS, numberOfVotingCards);
+	}
+
+	@Test
+	void testGetNumberOfVotingCardsWithInvalidParameters() {
+		assertThrows(ResourceNotFoundException.class, () -> repository.getNumberOfVotingCards("", VOTING_CARD_SET_ID));
+		assertThrows(ResourceNotFoundException.class, () -> repository.getNumberOfVotingCards(ELECTION_EVENT_ID, ""));
+	}
 }

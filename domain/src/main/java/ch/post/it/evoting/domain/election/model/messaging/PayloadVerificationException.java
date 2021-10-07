@@ -13,4 +13,8 @@ public class PayloadVerificationException extends Exception {
 	public PayloadVerificationException(Throwable cause) {
 		super("The payload signature could not be verified", cause);
 	}
+
+	public PayloadVerificationException(String cause) {
+		super(cause);
+	}
 }

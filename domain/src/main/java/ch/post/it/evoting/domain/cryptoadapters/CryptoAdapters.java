@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperations;
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -179,7 +179,7 @@ public final class CryptoAdapters {
 
 	private static BigInteger findGroupGenerator(final BigInteger p, final BigInteger q) {
 		return IntStream.rangeClosed(MIN_GENERATOR, MAX_GENERATOR).mapToObj(BigInteger::valueOf)
-				.filter(value -> BigIntegerOperations.modExponentiate(value, q, p).compareTo(BigInteger.ONE) == 0).findFirst()
+				.filter(value -> BigIntegerOperationsService.modExponentiate(value, q, p).compareTo(BigInteger.ONE) == 0).findFirst()
 				.orElse(null); // If 2 and 3 are not generators, 4 will always be one so null is never returned.
 	}
 }

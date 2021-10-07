@@ -12,6 +12,10 @@ public final class KeyAlreadyExistsException extends KeyManagementException {
 
 	private static final long serialVersionUID = 1L;
 
+	public KeyAlreadyExistsException(final String message, final Throwable cause) {
+		super(message, cause);
+	}
+
 	public KeyAlreadyExistsException(final String message) {
 		super(message);
 	}

@@ -184,7 +184,7 @@ class MixDecryptMessageConsumerTest {
 	void onMessageWithPayloadContainingNullObjects() throws IOException, KeyManagementException, PayloadSignatureException, NoSuchAlgorithmException {
 		final List<ElGamalMultiRecipientCiphertext> otherEncryptedVotes = new ArrayList<>(elGamalGenerator.genRandomCiphertextVector(2, 1));
 		final MixnetInitialPayload otherPayload = new MixnetInitialPayload(gqGroup, otherEncryptedVotes, null, null);
-		final byte[] payloadHash = new HashService(MessageDigest.getInstance("SHA-256"))
+		final byte[] payloadHash = new HashService()
 				.recursiveHash(otherPayload.getEncryptionGroup(), HashableList.from(otherPayload.getEncryptedVotes()));
 		X509Certificate[] certificateChain = new X509Certificate[1];
 		certificateChain[0] = keysManager.getPlatformCACertificate();

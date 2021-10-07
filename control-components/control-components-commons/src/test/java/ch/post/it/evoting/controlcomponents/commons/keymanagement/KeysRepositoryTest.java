@@ -4,13 +4,15 @@
 package ch.post.it.evoting.controlcomponents.commons.keymanagement;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.security.KeyManagementException;
@@ -18,26 +20,22 @@ import java.security.KeyStore.PasswordProtection;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.cert.X509Certificate;
-import java.util.Optional;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.sql.Statement;
+
+import javax.sql.DataSource;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponents.commons.keymanagement.exception.KeyAlreadyExistsException;
 import ch.post.it.evoting.controlcomponents.commons.keymanagement.exception.KeyNotFoundException;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.CcmjElectionKeysEntity;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.CcmjElectionKeysEntityPrimaryKey;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.CcmjElectionKeysEntityRepository;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.CcrjReturnCodesKeysEntity;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.CcrjReturnCodesKeysEntityPrimaryKey;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.CcrjReturnCodesKeysEntityRepository;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.ElectionSigningKeysEntity;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.ElectionSigningKeysEntityPrimaryKey;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.ElectionSigningKeysEntityRepository;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.NodeKeysEntity;
-import ch.post.it.evoting.controlcomponents.commons.keymanagement.persistence.NodeKeysEntityRepository;
+import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
@@ -60,463 +58,706 @@ class KeysRepositoryTest {
 			+ "+45PvJ1rz4aaMY67eCDyNnUDQgZnGtvzMUoCudc+jCgmwqhGalQ1S+q+qUHYnIHqCHe6++SF/Af5tN9/Jc7pjpT0is/M+PALQbMN0JGTJQYM+MWqSAYrQ==\","
 			+ "\"g\":\"Aw==\"}}";
 
-	private static ElGamalPrivateKey ELGAMAL_PRIVATE_KEY;
-	private static ElGamalPublicKey ELGAMAL_PUBLIC_KEY;
+	private static ElGamalPrivateKey elGamalPrivateKey;
+	private static ElGamalPublicKey elGamalPublicKey;
 
 	private final PasswordProtection password = new PasswordProtection("password".toCharArray());
 	private final Codec codec = mock(Codec.class);
 	private final Generator generator = mock(Generator.class);
 	private final PrivateKey encryptionPrivateKey = mock(PrivateKey.class);
 	private final PublicKey encryptionPublicKey = mock(PublicKey.class);
-	private final NodeKeysEntityRepository nodeKeysEntityRepository = mock(NodeKeysEntityRepository.class);
-	private final ElectionSigningKeysEntityRepository electionSigningKeysEntityRepository = mock(ElectionSigningKeysEntityRepository.class);
-	private final CcmjElectionKeysEntityRepository ccmjElectionKeysEntityRepository = mock(CcmjElectionKeysEntityRepository.class);
-	private final CcrjReturnCodesKeysEntityRepository ccrjReturnCodesKeysEntityRepository = mock(CcrjReturnCodesKeysEntityRepository.class);
 
+	private ResultSet resultSet;
+	private PreparedStatement preparedStatement;
+	private Connection connection;
 	private KeysRepository keysRepository;
 
 	@BeforeAll
 	public static void beforeClass() throws GeneralCryptoLibException {
-		final ElGamalKeyPair pair = new ElGamalService().generateKeyPair(ElGamalEncryptionParameters.fromJson(ENCRYPTION_PARAMETERS_JSON), 1);
-		ELGAMAL_PRIVATE_KEY = pair.getPrivateKeys();
-		ELGAMAL_PUBLIC_KEY = pair.getPublicKeys();
+		ElGamalServiceAPI elGamalService = new ElGamalService();
+		ElGamalEncryptionParameters parameters = ElGamalEncryptionParameters.fromJson(ENCRYPTION_PARAMETERS_JSON);
+		ElGamalKeyPair pair = elGamalService.generateKeyPair(parameters, 1);
+		elGamalPrivateKey = pair.getPrivateKeys();
+		elGamalPublicKey = pair.getPublicKeys();
 	}
 
 	@BeforeEach
-	public void setUp() throws KeyManagementException {
+	public void setUp() throws KeyManagementException, SQLException {
 		when(generator.generatePassword()).thenReturn(password);
 
-		keysRepository = new KeysRepository(codec, generator, nodeKeysEntityRepository, electionSigningKeysEntityRepository,
-				ccmjElectionKeysEntityRepository, ccrjReturnCodesKeysEntityRepository, NODE_ID);
+		resultSet = mock(ResultSet.class);
+		when(resultSet.next()).thenReturn(true);
+		when(resultSet.getInt(1)).thenReturn(0);
+
+		preparedStatement = mock(PreparedStatement.class);
+		when(preparedStatement.executeQuery()).thenReturn(resultSet);
+
+		connection = mock(Connection.class);
+		when(connection.createStatement()).thenReturn(mock(Statement.class));
+		when(connection.prepareStatement(anyString())).thenReturn(preparedStatement);
+
+		DataSource dataSource = mock(DataSource.class);
+		when(dataSource.getConnection()).thenReturn(connection);
+
+		when(generator.generatePassword()).thenReturn(password);
+
+		keysRepository = new KeysRepository(dataSource, codec, generator, NODE_ID);
+
 		keysRepository.setEncryptionKeys(encryptionPrivateKey, encryptionPublicKey);
 	}
 
-	@Nested
-	class NodeKeysTests {
+	@Test
+	void testLoadCcrjReturnCodesKeys() throws KeyManagementException, SQLException {
+		byte[] publicKeySignature = { 1, 2, 3 };
 
-		@Test
-		void testSaveNodeKeys() throws KeyManagementException {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
-			final NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
-					.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
+		byte[] generationPrivateKeyBytes = { 1 };
+		byte[] generationPublicKeyBytes = { 2 };
+		byte[] decryptionPrivateKeyBytes = { 3 };
+		byte[] decryptionPublicKeyBytes = { 4 };
 
-			final byte[] keysBytes = { 1, 2, 3 };
+		when(resultSet.getBytes("CCRJ_RETURN_CODES_GENERATION_SECRET_KEY")).thenReturn(generationPrivateKeyBytes);
+		when(resultSet.getBytes("CCRJ_RETURN_CODES_GENERATION_PUBLIC_KEY")).thenReturn(generationPublicKeyBytes);
+		when(resultSet.getBytes("CCRJ_RETURN_CODES_GENERATION_PUBLIC_KEY_SIGNATURE")).thenReturn(publicKeySignature);
 
-			when(codec.encodeNodeKeys(nodeKeys, password)).thenReturn(keysBytes);
-			when(nodeKeysEntityRepository.existsById(NODE_ID)).thenReturn(false);
+		when(resultSet.getBytes("CCRJ_CHOICE_RETURN_CODES_ENCRYPTION_SECRET_KEY")).thenReturn(decryptionPrivateKeyBytes);
+		when(resultSet.getBytes("CCRJ_CHOICE_RETURN_CODES_ENCRYPTION_PUBLIC_KEY")).thenReturn(decryptionPublicKeyBytes);
+		when(resultSet.getBytes("CCRJ_CHOICE_RETURN_CODES_ENCRYPTION_PUBLIC_KEY_SIGNATURE")).thenReturn(publicKeySignature);
 
-			assertDoesNotThrow(() -> keysRepository.saveNodeKeys(nodeKeys, password));
-		}
+		when(codec.decodeElGamalPrivateKey(generationPrivateKeyBytes, encryptionPrivateKey)).thenReturn(elGamalPrivateKey);
+		when(codec.decodeElGamalPublicKey(generationPublicKeyBytes)).thenReturn(elGamalPublicKey);
+		when(codec.decodeElGamalPrivateKey(decryptionPrivateKeyBytes, encryptionPrivateKey)).thenReturn(elGamalPrivateKey);
+		when(codec.decodeElGamalPublicKey(decryptionPublicKeyBytes)).thenReturn(elGamalPublicKey);
 
-		@Test
-		void testSaveNodeKeysAlreadyExist() {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
-			final NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
-					.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
+		CcrjReturnCodesKeys ccrjReturnCodesKeys = keysRepository.loadCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-			when(nodeKeysEntityRepository.existsById(NODE_ID)).thenReturn(true);
+		assertEquals(elGamalPrivateKey, ccrjReturnCodesKeys.getCcrjReturnCodesGenerationSecretKey());
+		assertEquals(elGamalPublicKey, ccrjReturnCodesKeys.getCcrjReturnCodesGenerationPublicKey());
+		assertArrayEquals(publicKeySignature, ccrjReturnCodesKeys.getCcrjReturnCodesGenerationPublicKeySignature());
+		assertEquals(elGamalPrivateKey, ccrjReturnCodesKeys.getCcrjChoiceReturnCodesEncryptionSecretKey());
+		assertEquals(elGamalPublicKey, ccrjReturnCodesKeys.getCcrjChoiceReturnCodesEncryptionPublicKey());
+		assertArrayEquals(publicKeySignature, ccrjReturnCodesKeys.getCcrjChoiceReturnCodesEncryptionPublicKeySignature());
 
-			final KeyAlreadyExistsException keyAlreadyExistsException = assertThrows(KeyAlreadyExistsException.class,
-					() -> keysRepository.saveNodeKeys(nodeKeys, password));
-			assertEquals(String.format("Node keys already exist for node id %s.", NODE_ID), keyAlreadyExistsException.getMessage());
-		}
-
-		@Test
-		void testSaveNodeKeysCodecException() throws KeyManagementException {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
-			final NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
-					.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
-
-			final String exceptionMessage = "exceptionMessage";
-
-			when(codec.encodeNodeKeys(nodeKeys, password)).thenThrow(new KeyManagementException(exceptionMessage));
-			when(nodeKeysEntityRepository.existsById(NODE_ID)).thenReturn(false);
-
-			final KeyManagementException keyManagementException = assertThrows(KeyManagementException.class,
-					() -> keysRepository.saveNodeKeys(nodeKeys, password));
-			assertEquals(exceptionMessage, keyManagementException.getMessage());
-		}
-
-		@Test
-		void testLoadNodeKeys() throws KeyManagementException {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
-			final NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
-					.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
-
-			final byte[] keysBytes = { 1, 2, 3 };
-			when(nodeKeysEntityRepository.findById(NODE_ID)).thenReturn(Optional.of(new NodeKeysEntity(NODE_ID, keysBytes)));
-			when(codec.decodeNodeKeys(keysBytes, password)).thenReturn(nodeKeys);
-
-			assertEquals(nodeKeys, keysRepository.loadNodeKeys(password));
-		}
-
-		@Test
-		void testLoadNodeKeysCodecException() throws KeyManagementException {
-			when(nodeKeysEntityRepository.findById(NODE_ID)).thenReturn(Optional.of(new NodeKeysEntity(NODE_ID, new byte[0])));
-
-			final String exceptionMessage = "exceptionMessage";
-			when(codec.decodeNodeKeys(any(byte[].class), eq(password))).thenThrow(new KeyManagementException(exceptionMessage));
-
-			final KeyManagementException keyManagementException = assertThrows(KeyManagementException.class,
-					() -> keysRepository.loadNodeKeys(password));
-			assertEquals(exceptionMessage, keyManagementException.getMessage());
-		}
-
-		@Test
-		void testLoadNodeKeysNotFound() {
-			when(nodeKeysEntityRepository.findById(NODE_ID)).thenReturn(Optional.empty());
-
-			final KeyNotFoundException keyNotFoundException = assertThrows(KeyNotFoundException.class, () -> keysRepository.loadNodeKeys(password));
-			assertEquals(String.format("Node keys not found for node id %s.", NODE_ID), keyNotFoundException.getMessage());
-		}
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+		verify(preparedStatement).setString(1, NODE_ID);
+		verify(preparedStatement).setString(2, ELECTION_EVENT_ID);
+		verify(preparedStatement).setString(3, VERIFICATION_CARD_SET_ID);
 	}
 
-	@Nested
-	class ElectionSigningKeysTests {
-		@Test
-		void testLoadElectionSigningKeys() throws KeyManagementException {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+	@Test
+	void testLoadCcrjReturnCodesKeysCodecException() throws KeyManagementException, SQLException {
+		when(resultSet.getBytes(anyString())).thenReturn(new byte[0]);
+		when(codec.decodeElGamalPrivateKey(any(byte[].class), eq(encryptionPrivateKey))).thenThrow(new KeyManagementException("test"));
 
-			final ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
-
-			final byte[] keysBytes = { 1, 2, 3 };
-			final byte[] passwordBytes = { 4, 5, 6 };
-
-			when(codec.decodePassword(passwordBytes, encryptionPrivateKey)).thenReturn(password);
-			when(codec.decodeElectionSigningKeys(keysBytes, password)).thenReturn(electionSigningKeys);
-
-			when(electionSigningKeysEntityRepository.findById(new ElectionSigningKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID)))
-					.thenReturn(Optional.of(new ElectionSigningKeysEntity(NODE_ID, ELECTION_EVENT_ID, keysBytes, passwordBytes)));
-
-			assertEquals(electionSigningKeys, keysRepository.loadElectionSigningKeys(ELECTION_EVENT_ID));
-			assertTrue(password.isDestroyed());
-		}
-
-		@Test
-		void testLoadElectionSigningKeysCodecException() throws KeyManagementException {
-			final String exceptionMessage = "exceptionMessage";
-			when(codec.decodePassword(any(byte[].class), eq(encryptionPrivateKey))).thenThrow(new KeyManagementException(exceptionMessage));
-
-			when(electionSigningKeysEntityRepository.findById(new ElectionSigningKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID)))
-					.thenReturn(Optional.of(new ElectionSigningKeysEntity(NODE_ID, ELECTION_EVENT_ID, new byte[0], new byte[0])));
-
-			final KeyManagementException keyManagementException = assertThrows(KeyManagementException.class,
-					() -> keysRepository.loadElectionSigningKeys(ELECTION_EVENT_ID));
-
-			assertEquals(exceptionMessage, keyManagementException.getMessage());
-		}
-
-		@Test
-		void testLoadElectionSigningKeysNotFound() {
-			when(electionSigningKeysEntityRepository.findById(new ElectionSigningKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID)))
-					.thenReturn(Optional.empty());
-
-			final KeyNotFoundException keyNotFoundException = assertThrows(KeyNotFoundException.class,
-					() -> keysRepository.loadElectionSigningKeys(ELECTION_EVENT_ID));
-
-			assertEquals(String.format("Election signing keys not found for node id %s and election event id %s.", NODE_ID, ELECTION_EVENT_ID),
-					keyNotFoundException.getMessage());
-		}
-
-		@Test
-		void testSaveElectionSigningKeys() throws KeyManagementException {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
-			final ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
-
-			final byte[] passwordBytes = { 1 };
-			final byte[] keysBytes = { 2 };
-			when(codec.encodePassword(password, encryptionPublicKey)).thenReturn(passwordBytes);
-			when(codec.encodeElectionSigningKeys(electionSigningKeys, password)).thenReturn(keysBytes);
-
-			when(electionSigningKeysEntityRepository.existsById(new ElectionSigningKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID)))
-					.thenReturn(false);
-
-			assertDoesNotThrow(() -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
-			assertTrue(password.isDestroyed());
-		}
-
-		@Test
-		void testSaveElectionSigningKeysAlreadyExists() {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
-			final ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
-
-			when(electionSigningKeysEntityRepository.existsById(new ElectionSigningKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID)))
-					.thenReturn(true);
-
-			final KeyAlreadyExistsException keyAlreadyExistsException = assertThrows(KeyAlreadyExistsException.class,
-					() -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
-
-			assertEquals(String.format("Election signing keys already exist for node id %s and election event id %s.", NODE_ID, ELECTION_EVENT_ID),
-					keyAlreadyExistsException.getMessage());
-		}
-
-		@Test
-		void testSaveElectionSigningKeysCodecException() throws KeyManagementException {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
-			final ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
-
-			final byte[] passwordBytes = { 1 };
-			when(codec.encodePassword(password, encryptionPublicKey)).thenReturn(passwordBytes);
-
-			final String exceptionMessage = "exceptionMessage";
-			when(codec.encodeElectionSigningKeys(electionSigningKeys, password)).thenThrow(new KeyManagementException(exceptionMessage));
-
-			when(electionSigningKeysEntityRepository.existsById(new ElectionSigningKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID)))
-					.thenReturn(false);
-
-			final KeyManagementException keyManagementException = assertThrows(KeyManagementException.class,
-					() -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
-
-			assertEquals(exceptionMessage, keyManagementException.getMessage());
-			assertTrue(password.isDestroyed());
-		}
-
-		@Test
-		void testSaveElectionSigningKeysDuplicates() {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
-			final ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
-
-			when(electionSigningKeysEntityRepository.existsById(new ElectionSigningKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID)))
-					.thenReturn(true);
-
-			final KeyAlreadyExistsException keyAlreadyExistsException = assertThrows(KeyAlreadyExistsException.class,
-					() -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
-			assertEquals(String.format("Election signing keys already exist for node id %s and election event id %s.", NODE_ID, ELECTION_EVENT_ID),
-					keyAlreadyExistsException.getMessage());
-		}
-
-		@Test
-		void testSaveElectionSigningKeysGeneratorException() throws KeyManagementException {
-			final PrivateKey privateKey = mock(PrivateKey.class);
-			final X509Certificate[] certificateChain = { mock(X509Certificate.class) };
-			final ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
-
-			final String exceptionMessage = "exceptionMessage";
-			when(generator.generatePassword()).thenThrow(new KeyManagementException(exceptionMessage));
-
-			final KeyManagementException keyManagementException = assertThrows(KeyManagementException.class,
-					() -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
-			assertEquals(exceptionMessage, keyManagementException.getMessage());
-		}
+		assertThrows(KeyManagementException.class, () -> keysRepository.loadCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 	}
 
-	@Nested
-	class CcmjElectionKeysTests {
+	@Test
+	void testLoadCcrjReturnCodesKeysNotFound() throws SQLException {
+		when(resultSet.next()).thenReturn(false);
 
-		@Test
-		void testLoadCcmjElectionKeys() throws KeyManagementException {
-			final byte[] ccmjElectionSecretKey = { 1 };
-			final byte[] ccmjElectionPublicKey = { 2 };
-			final byte[] ccmjElectionPublicKeySignature = { 1, 2, 3 };
+		assertThrows(KeyNotFoundException.class, () -> keysRepository.loadCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 
-			when(codec.decodeElGamalPrivateKey(ccmjElectionSecretKey, encryptionPrivateKey)).thenReturn(ELGAMAL_PRIVATE_KEY);
-			when(codec.decodeElGamalPublicKey(ccmjElectionPublicKey)).thenReturn(ELGAMAL_PUBLIC_KEY);
-
-			when(ccmjElectionKeysEntityRepository.findById(new CcmjElectionKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID))).thenReturn(Optional.of(
-					new CcmjElectionKeysEntity(NODE_ID, ELECTION_EVENT_ID, ccmjElectionSecretKey, ccmjElectionPublicKey,
-							ccmjElectionPublicKeySignature)));
-
-			final CcmjElectionKeys ccmjElectionKeys = keysRepository.loadCcmjElectionKeys(ELECTION_EVENT_ID);
-
-			assertEquals(ELGAMAL_PRIVATE_KEY, ccmjElectionKeys.getCcmjElectionSecretKey());
-			assertEquals(ELGAMAL_PUBLIC_KEY, ccmjElectionKeys.getCcmjElectionPublicKey());
-			assertArrayEquals(ccmjElectionPublicKeySignature, ccmjElectionKeys.getCcmjElectionPublicKeySignature());
-		}
-
-		@Test
-		void testLoadCcmjElectionKeysCodecException() throws KeyManagementException {
-			final byte[] ccmjElectionSecretKey = new byte[0];
-			final byte[] ccmjElectionPublicKey = new byte[0];
-			final byte[] ccmjElectionPublicKeySignature = new byte[0];
-
-			final String exceptionMessage = "exceptionMessage";
-			when(codec.decodeElGamalPrivateKey(any(byte[].class), eq(encryptionPrivateKey))).thenThrow(new KeyManagementException(exceptionMessage));
-
-			when(ccmjElectionKeysEntityRepository.findById(new CcmjElectionKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID))).thenReturn(Optional.of(
-					new CcmjElectionKeysEntity(NODE_ID, ELECTION_EVENT_ID, ccmjElectionSecretKey, ccmjElectionPublicKey,
-							ccmjElectionPublicKeySignature)));
-
-			final KeyManagementException keyManagementException = assertThrows(KeyManagementException.class,
-					() -> keysRepository.loadCcmjElectionKeys(ELECTION_EVENT_ID));
-			assertEquals(exceptionMessage, keyManagementException.getMessage());
-		}
-
-		@Test
-		void testLoadCcmjElectionKeysNotFound() {
-			when(ccmjElectionKeysEntityRepository.findById(new CcmjElectionKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID)))
-					.thenReturn(Optional.empty());
-
-			final KeyNotFoundException keyNotFoundException = assertThrows(KeyNotFoundException.class,
-					() -> keysRepository.loadCcmjElectionKeys(ELECTION_EVENT_ID));
-			assertEquals(String.format("CCM_j Election keys not found for node id %s and election event id %s.", NODE_ID, ELECTION_EVENT_ID),
-					keyNotFoundException.getMessage());
-		}
-
-		@Test
-		void testSaveCcmjElectionKeys() throws KeyManagementException {
-			final CcmjElectionKeys ccmjElectionKeys = new CcmjElectionKeys(ELGAMAL_PRIVATE_KEY, ELGAMAL_PUBLIC_KEY, new byte[] { 1, 2, 3 });
-			final byte[] privateKeyBytes = { 1 };
-			final byte[] publicKeyBytes = { 2 };
-
-			when(codec.encodeElGamalPrivateKey(ELGAMAL_PRIVATE_KEY, encryptionPublicKey)).thenReturn(privateKeyBytes, privateKeyBytes);
-			when(codec.encodeElGamalPublicKey(ELGAMAL_PUBLIC_KEY)).thenReturn(publicKeyBytes, publicKeyBytes);
-
-			when(ccmjElectionKeysEntityRepository.existsById(new CcmjElectionKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID))).thenReturn(false);
-
-			assertDoesNotThrow(() -> keysRepository.saveCcmjElectionKeys(ELECTION_EVENT_ID, ccmjElectionKeys));
-		}
-
-		@Test
-		void testSaveCcmjElectionKeysAlreadyExist() {
-			final CcmjElectionKeys ccmjElectionKeys = new CcmjElectionKeys(ELGAMAL_PRIVATE_KEY, ELGAMAL_PUBLIC_KEY, new byte[] { 1, 2, 3 });
-
-			when(ccmjElectionKeysEntityRepository.existsById(new CcmjElectionKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID))).thenReturn(true);
-
-			final KeyAlreadyExistsException keyAlreadyExistsException = assertThrows(KeyAlreadyExistsException.class,
-					() -> keysRepository.saveCcmjElectionKeys(ELECTION_EVENT_ID, ccmjElectionKeys));
-
-			assertEquals(String.format("CCM_j election keys already exist for node id %s and election event id %s.", NODE_ID, ELECTION_EVENT_ID),
-					keyAlreadyExistsException.getMessage());
-		}
-
-		@Test
-		void testSaveCcmjElectionKeysCodecException() throws KeyManagementException {
-			final CcmjElectionKeys ccmjElectionKeys = new CcmjElectionKeys(ELGAMAL_PRIVATE_KEY, ELGAMAL_PUBLIC_KEY, new byte[] { 1, 2, 3 });
-
-			final String exceptionMessage = "exceptionMessage";
-			when(codec.encodeElGamalPrivateKey(ELGAMAL_PRIVATE_KEY, encryptionPublicKey)).thenThrow(new KeyManagementException(exceptionMessage));
-
-			when(ccmjElectionKeysEntityRepository.existsById(new CcmjElectionKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID))).thenReturn(false);
-
-			final KeyManagementException keyManagementException = assertThrows(KeyManagementException.class,
-					() -> keysRepository.saveCcmjElectionKeys(ELECTION_EVENT_ID, ccmjElectionKeys));
-			assertEquals(exceptionMessage, keyManagementException.getMessage());
-		}
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
 	}
 
-	@Nested
-	class CcrjReturnCodesKeysTests {
-		@Test
-		void testLoadCcrjReturnCodesKeys() throws KeyManagementException {
-			final byte[] ccrjReturnCodesGenerationSecretKey = { 1 };
-			final byte[] ccrjReturnCodesGenerationPublicKey = { 2 };
-			final byte[] ccrjReturnCodesGenerationPublicKeySignature = { 1, 2, 3 };
+	@Test
+	void testLoadCcrjReturnCodesKeysSQLException() throws SQLException {
+		when(resultSet.next()).thenThrow(new SQLException("test"));
 
-			final byte[] ccrjChoiceReturnCodesEncryptionSecretKey = { 3 };
-			final byte[] ccrjChoiceReturnCodesEncryptionPublicKey = { 4 };
-			final byte[] ccrjChoiceReturnCodesEncryptionPublicKeySignature = { 4, 5, 6 };
+		assertThrows(KeyManagementException.class, () -> keysRepository.loadCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 
-			when(codec.decodeElGamalPrivateKey(ccrjReturnCodesGenerationSecretKey, encryptionPrivateKey)).thenReturn(ELGAMAL_PRIVATE_KEY);
-			when(codec.decodeElGamalPublicKey(ccrjReturnCodesGenerationPublicKey)).thenReturn(ELGAMAL_PUBLIC_KEY);
-			when(codec.decodeElGamalPrivateKey(ccrjChoiceReturnCodesEncryptionSecretKey, encryptionPrivateKey)).thenReturn(ELGAMAL_PRIVATE_KEY);
-			when(codec.decodeElGamalPublicKey(ccrjChoiceReturnCodesEncryptionPublicKey)).thenReturn(ELGAMAL_PUBLIC_KEY);
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
 
-			when(ccrjReturnCodesKeysEntityRepository
-					.findById(new CcrjReturnCodesKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID))).thenReturn(Optional.of(
-					new CcrjReturnCodesKeysEntity(NODE_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ccrjReturnCodesGenerationSecretKey,
-							ccrjReturnCodesGenerationPublicKey, ccrjReturnCodesGenerationPublicKeySignature, ccrjChoiceReturnCodesEncryptionSecretKey,
-							ccrjChoiceReturnCodesEncryptionPublicKey, ccrjChoiceReturnCodesEncryptionPublicKeySignature)));
+	@Test
+	void testLoadElectionSigningKeys() throws SQLException, KeyManagementException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
 
-			final CcrjReturnCodesKeys ccrjReturnCodesKeys = keysRepository.loadCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
+		ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
 
-			assertEquals(ELGAMAL_PRIVATE_KEY, ccrjReturnCodesKeys.getCcrjReturnCodesGenerationSecretKey());
-			assertEquals(ELGAMAL_PUBLIC_KEY, ccrjReturnCodesKeys.getCcrjReturnCodesGenerationPublicKey());
-			assertArrayEquals(ccrjReturnCodesGenerationPublicKeySignature, ccrjReturnCodesKeys.getCcrjReturnCodesGenerationPublicKeySignature());
+		byte[] keysBytes = { 1, 2, 3 };
+		byte[] passwordBytes = { 4, 5, 6 };
 
-			assertEquals(ELGAMAL_PRIVATE_KEY, ccrjReturnCodesKeys.getCcrjChoiceReturnCodesEncryptionSecretKey());
-			assertEquals(ELGAMAL_PUBLIC_KEY, ccrjReturnCodesKeys.getCcrjChoiceReturnCodesEncryptionPublicKey());
-			assertArrayEquals(ccrjChoiceReturnCodesEncryptionPublicKeySignature,
-					ccrjReturnCodesKeys.getCcrjChoiceReturnCodesEncryptionPublicKeySignature());
-		}
+		when(resultSet.getBytes("keys")).thenReturn(keysBytes);
+		when(resultSet.getBytes("password")).thenReturn(passwordBytes);
 
-		@Test
-		void testLoadCcrjReturnCodesKeysCodecException() throws KeyManagementException {
-			final String exceptionMessage = "exceptionMessage";
-			when(codec.decodeElGamalPrivateKey(any(byte[].class), eq(encryptionPrivateKey))).thenThrow(new KeyManagementException(exceptionMessage));
+		when(codec.decodePassword(passwordBytes, encryptionPrivateKey)).thenReturn(password);
+		when(codec.decodeElectionSigningKeys(keysBytes, password)).thenReturn(electionSigningKeys);
 
-			when(ccrjReturnCodesKeysEntityRepository
-					.findById(new CcrjReturnCodesKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID))).thenReturn(Optional.of(
-					new CcrjReturnCodesKeysEntity(NODE_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, new byte[0], new byte[0], new byte[0],
-							new byte[0], new byte[0], new byte[0])));
+		assertEquals(electionSigningKeys, keysRepository.loadElectionSigningKeys(ELECTION_EVENT_ID));
 
-			final KeyManagementException keyManagementException = assertThrows(KeyManagementException.class,
-					() -> keysRepository.loadCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-			assertEquals(exceptionMessage, keyManagementException.getMessage());
-		}
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+		verify(preparedStatement).setString(1, NODE_ID);
+		verify(preparedStatement).setString(2, ELECTION_EVENT_ID);
+		assertTrue(password.isDestroyed());
+	}
 
-		@Test
-		void testLoadCcrjReturnCodesKeysNotFound() {
-			when(ccrjReturnCodesKeysEntityRepository
-					.findById(new CcrjReturnCodesKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)))
-					.thenReturn(Optional.empty());
+	@Test
+	void testLoadElectionSigningKeysCodecException() throws SQLException, KeyManagementException {
+		when(resultSet.getBytes("keys")).thenReturn(new byte[0]);
+		when(resultSet.getBytes("password")).thenReturn(new byte[0]);
+		when(codec.decodePassword(any(byte[].class), eq(encryptionPrivateKey))).thenThrow(new KeyManagementException("test"));
 
-			final KeyNotFoundException keyNotFoundException = assertThrows(KeyNotFoundException.class,
-					() -> keysRepository.loadCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
+		assertThrows(KeyManagementException.class, () -> keysRepository.loadElectionSigningKeys(ELECTION_EVENT_ID));
 
-			assertEquals(
-					String.format("CCR_j Return Codes keys not found for node id %s, election event id %s and verification card set id %s.", NODE_ID,
-							ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID), keyNotFoundException.getMessage());
-		}
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
 
-		@Test
-		void testSaveCcrjReturnCodesKeys() throws KeyManagementException {
-			final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys.Builder()
-					.setCcrjReturnCodesGenerationKeys(ELGAMAL_PRIVATE_KEY, ELGAMAL_PUBLIC_KEY, new byte[] { 1, 2, 3 })
-					.setCcrjChoiceReturnCodesEncryptionKeys(ELGAMAL_PRIVATE_KEY, ELGAMAL_PUBLIC_KEY, new byte[] { 4, 5, 6 }).build();
-			final byte[] ccrjReturnCodesGenerationSecretKey = { 1 };
-			final byte[] ccrjReturnCodesGenerationPublicKey = { 2 };
-			final byte[] ccrjChoiceReturnCodesEncryptionSecretKey = { 3 };
-			final byte[] ccrjChoiceReturnCodesEncryptionPublicKey = { 4 };
+	@Test
+	void testLoadElectionSigningKeysNotFound() throws SQLException {
+		when(resultSet.next()).thenReturn(false);
 
-			when(codec.encodeElGamalPrivateKey(ELGAMAL_PRIVATE_KEY, encryptionPublicKey))
-					.thenReturn(ccrjReturnCodesGenerationSecretKey, ccrjChoiceReturnCodesEncryptionSecretKey);
-			when(codec.encodeElGamalPublicKey(ELGAMAL_PUBLIC_KEY))
-					.thenReturn(ccrjReturnCodesGenerationPublicKey, ccrjChoiceReturnCodesEncryptionPublicKey);
+		assertThrows(KeyNotFoundException.class, () -> keysRepository.loadElectionSigningKeys(ELECTION_EVENT_ID));
 
-			when(ccrjReturnCodesKeysEntityRepository
-					.existsById(new CcrjReturnCodesKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID))).thenReturn(false);
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
 
-			assertDoesNotThrow(() -> keysRepository.saveCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ccrjReturnCodesKeys));
-		}
+	@Test
+	void testLoadElectionSigningKeysSQLException() throws SQLException {
+		when(resultSet.next()).thenThrow(new SQLException("test"));
 
-		@Test
-		void testSaveCcrjReturnCodesKeysAlreadyExist() {
-			final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys.Builder()
-					.setCcrjReturnCodesGenerationKeys(ELGAMAL_PRIVATE_KEY, ELGAMAL_PUBLIC_KEY, new byte[] { 1, 2, 3 })
-					.setCcrjChoiceReturnCodesEncryptionKeys(ELGAMAL_PRIVATE_KEY, ELGAMAL_PUBLIC_KEY, new byte[] { 4, 5, 6 }).build();
+		assertThrows(KeyManagementException.class, () -> keysRepository.loadElectionSigningKeys(ELECTION_EVENT_ID));
 
-			when(ccrjReturnCodesKeysEntityRepository
-					.existsById(new CcrjReturnCodesKeysEntityPrimaryKey(NODE_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID))).thenReturn(true);
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
 
-			final KeyAlreadyExistsException keyAlreadyExistsException = assertThrows(KeyAlreadyExistsException.class,
-					() -> keysRepository.saveCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ccrjReturnCodesKeys));
-			assertEquals(String.format("CCR_j Return Codes Keys already exist for node id %s, election event id %s and verification card set id %s.",
-					NODE_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID), keyAlreadyExistsException.getMessage());
-		}
+	@Test
+	void testLoadCcmjElectionKeys() throws SQLException, KeyManagementException {
+		byte[] ccmjElectionPublicKeySignature = { 1, 2, 3 };
 
-		@Test
-		void testSaveCcrjReturnCodesKeysCodecException() throws KeyManagementException {
-			final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys.Builder()
-					.setCcrjReturnCodesGenerationKeys(ELGAMAL_PRIVATE_KEY, ELGAMAL_PUBLIC_KEY, new byte[] { 1, 2, 3 })
-					.setCcrjChoiceReturnCodesEncryptionKeys(ELGAMAL_PRIVATE_KEY, ELGAMAL_PUBLIC_KEY, new byte[] { 4, 5, 6 }).build();
+		byte[] ccmjElectionSecretKey = { 1 };
+		byte[] ccmjElectionPublicKey = { 2 };
 
-			final String exceptionMessage = "exceptionMessage";
-			when(codec.encodeElGamalPrivateKey(ELGAMAL_PRIVATE_KEY, encryptionPublicKey)).thenThrow(new KeyManagementException(exceptionMessage));
+		when(resultSet.getBytes("CCMJ_ELECTION_SECRET_KEY")).thenReturn(ccmjElectionSecretKey);
+		when(resultSet.getBytes("CCMJ_ELECTION_PUBLIC_KEY")).thenReturn(ccmjElectionPublicKey);
+		when(resultSet.getBytes("CCMJ_ELECTION_PUBLIC_KEY_SIGNATURE")).thenReturn(ccmjElectionPublicKeySignature);
 
-			final KeyManagementException keyManagementException = assertThrows(KeyManagementException.class,
-					() -> keysRepository.saveCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ccrjReturnCodesKeys));
-			assertEquals(exceptionMessage, keyManagementException.getMessage());
-		}
+		when(codec.decodeElGamalPrivateKey(ccmjElectionSecretKey, encryptionPrivateKey)).thenReturn(elGamalPrivateKey);
+		when(codec.decodeElGamalPublicKey(ccmjElectionPublicKey)).thenReturn(elGamalPublicKey);
 
+		CcmjElectionKeys ccmjElectionKeys = keysRepository.loadCcmjElectionKeys(ELECTION_EVENT_ID);
+
+		assertEquals(elGamalPrivateKey, ccmjElectionKeys.getCcmjElectionSecretKey());
+		assertEquals(elGamalPublicKey, ccmjElectionKeys.getCcmjElectionPublicKey());
+		assertArrayEquals(ccmjElectionPublicKeySignature, ccmjElectionKeys.getCcmjElectionPublicKeySignature());
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+		verify(preparedStatement).setString(1, NODE_ID);
+		verify(preparedStatement).setString(2, ELECTION_EVENT_ID);
+	}
+
+	@Test
+	void testLoadCcmjElectionKeysCodecException() throws SQLException, KeyManagementException {
+		when(resultSet.getBytes("CCMJ_ELECTION_SECRET_KEY")).thenReturn(new byte[0]);
+		when(resultSet.getBytes("CCMJ_ELECTION_PUBLIC_KEY")).thenReturn(new byte[0]);
+		when(resultSet.getBytes("CCMJ_ELECTION_PUBLIC_KEY_SIGNATURE")).thenReturn(new byte[0]);
+
+		when(codec.decodeElGamalPrivateKey(any(byte[].class), eq(encryptionPrivateKey))).thenThrow(new KeyManagementException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.loadCcmjElectionKeys(ELECTION_EVENT_ID));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testLoadCcmjElectionKeysNotFound() throws SQLException {
+		when(resultSet.next()).thenReturn(false);
+
+		assertThrows(KeyNotFoundException.class, () -> keysRepository.loadCcmjElectionKeys(ELECTION_EVENT_ID));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testLoadCcmjElectionKeysSQLException() throws SQLException {
+		when(resultSet.next()).thenThrow(new SQLException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.loadCcmjElectionKeys(ELECTION_EVENT_ID));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testLoadNodeKeys() throws SQLException, KeyManagementException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
+				.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
+
+		byte[] keysBytes = { 1, 2, 3 };
+		when(resultSet.getBytes("keys")).thenReturn(keysBytes);
+		when(codec.decodeNodeKeys(keysBytes, password)).thenReturn(nodeKeys);
+
+		assertEquals(nodeKeys, keysRepository.loadNodeKeys(password));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+		verify(preparedStatement).setString(1, NODE_ID);
+	}
+
+	@Test
+	void testLoadNodeKeysCodecException() throws SQLException, KeyManagementException {
+		when(resultSet.getBytes("keys")).thenReturn(new byte[0]);
+		when(codec.decodeNodeKeys(any(byte[].class), eq(password))).thenThrow(new KeyManagementException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.loadNodeKeys(password));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testLoadNodeKeysNotFound() throws SQLException {
+		when(resultSet.next()).thenReturn(false);
+
+		assertThrows(KeyNotFoundException.class, () -> keysRepository.loadNodeKeys(password));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testLoadNodeKeysSQLException() throws SQLException {
+		when(resultSet.next()).thenThrow(new SQLException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.loadNodeKeys(password));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveCcrjReturnCodesKeys() throws KeyManagementException, SQLException {
+		byte[] generationSignature = { 1, 2, 3 };
+		byte[] decryptionSignature = { 4, 5, 6 };
+		CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys.Builder()
+				.setCcrjReturnCodesGenerationKeys(elGamalPrivateKey, elGamalPublicKey, generationSignature)
+				.setCcrjChoiceReturnCodesEncryptionKeys(elGamalPrivateKey, elGamalPublicKey, decryptionSignature).build();
+		byte[] generationPrivateKeyBytes = { 1 };
+		byte[] generationPublicKeyBytes = { 2 };
+		byte[] decryptionPrivateKeyBytes = { 3 };
+		byte[] decryptionPublicKeyBytes = { 4 };
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenReturn(generationPrivateKeyBytes, decryptionPrivateKeyBytes);
+		when(codec.encodeElGamalPublicKey(elGamalPublicKey)).thenReturn(generationPublicKeyBytes, decryptionPublicKeyBytes);
+		keysRepository.saveCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ccrjReturnCodesKeys);
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+		verify(preparedStatement, times(2)).setString(1, NODE_ID);
+		verify(preparedStatement, times(2)).setString(2, ELECTION_EVENT_ID);
+		verify(preparedStatement, times(2)).setString(3, VERIFICATION_CARD_SET_ID);
+		verify(preparedStatement).setBytes(4, generationPrivateKeyBytes);
+		verify(preparedStatement).setBytes(5, generationPublicKeyBytes);
+		verify(preparedStatement).setBytes(6, generationSignature);
+		verify(preparedStatement).setBytes(7, decryptionPrivateKeyBytes);
+		verify(preparedStatement).setBytes(8, decryptionPublicKeyBytes);
+		verify(preparedStatement).setBytes(9, decryptionSignature);
+		verify(preparedStatement).executeUpdate();
+	}
+
+	@Test
+	void testSaveCcrjReturnCodesKeysAlreadyExist() throws KeyManagementException, SQLException {
+		byte[] generationSignature = { 1, 2, 3 };
+		byte[] decryptionSignature = { 4, 5, 6 };
+		CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys.Builder()
+				.setCcrjReturnCodesGenerationKeys(elGamalPrivateKey, elGamalPublicKey, generationSignature)
+				.setCcrjChoiceReturnCodesEncryptionKeys(elGamalPrivateKey, elGamalPublicKey, decryptionSignature).build();
+		byte[] generationPrivateKeyBytes = { 1 };
+		byte[] generationPublicKeyBytes = { 2 };
+		byte[] decryptionPrivateKeyBytes = { 3 };
+		byte[] decryptionPublicKeyBytes = { 4 };
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenReturn(generationPrivateKeyBytes, decryptionPrivateKeyBytes);
+		when(codec.encodeElGamalPublicKey(elGamalPublicKey)).thenReturn(generationPublicKeyBytes, decryptionPublicKeyBytes);
+
+		when(resultSet.getInt(1)).thenReturn(1);
+
+		assertThrows(KeyAlreadyExistsException.class,
+				() -> keysRepository.saveCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ccrjReturnCodesKeys));
+	}
+
+	@Test
+	void testSaveCcrjReturnCodesKeysCodecException() throws KeyManagementException {
+		byte[] generationSignature = { 1, 2, 3 };
+		byte[] decryptionSignature = { 4, 5, 6 };
+		CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys.Builder()
+				.setCcrjReturnCodesGenerationKeys(elGamalPrivateKey, elGamalPublicKey, generationSignature)
+				.setCcrjChoiceReturnCodesEncryptionKeys(elGamalPrivateKey, elGamalPublicKey, decryptionSignature).build();
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenThrow(new KeyManagementException("test"));
+		assertThrows(KeyManagementException.class, () -> keysRepository.saveCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ccrjReturnCodesKeys));
+	}
+
+	@Test
+	void testSaveCcrjReturnCodesKeysDuplicates() throws KeyManagementException, SQLException {
+		byte[] generationSignature = { 1, 2, 3 };
+		byte[] decryptionSignature = { 4, 5, 6 };
+		CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys.Builder()
+				.setCcrjReturnCodesGenerationKeys(elGamalPrivateKey, elGamalPublicKey, generationSignature)
+				.setCcrjChoiceReturnCodesEncryptionKeys(elGamalPrivateKey, elGamalPublicKey, decryptionSignature).build();
+		byte[] generationPrivateKeyBytes = { 1 };
+		byte[] generationPublicKeyBytes = { 2 };
+		byte[] decryptionPrivateKeyBytes = { 3 };
+		byte[] decryptionPublicKeyBytes = { 4 };
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenReturn(generationPrivateKeyBytes, decryptionPrivateKeyBytes);
+		when(codec.encodeElGamalPublicKey(elGamalPublicKey)).thenReturn(generationPublicKeyBytes, decryptionPublicKeyBytes);
+		when(preparedStatement.executeUpdate()).thenThrow(new SQLIntegrityConstraintViolationException("test"));
+
+		assertThrows(KeyAlreadyExistsException.class, () -> keysRepository.saveCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ccrjReturnCodesKeys));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveCcrjReturnCodesKeysSQLException() throws KeyManagementException, SQLException {
+		byte[] generationSignature = { 1, 2, 3 };
+		byte[] decryptionSignature = { 4, 5, 6 };
+		CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys.Builder()
+				.setCcrjReturnCodesGenerationKeys(elGamalPrivateKey, elGamalPublicKey, generationSignature)
+				.setCcrjChoiceReturnCodesEncryptionKeys(elGamalPrivateKey, elGamalPublicKey, decryptionSignature).build();
+		byte[] generationPrivateKeyBytes = { 1 };
+		byte[] generationPublicKeyBytes = { 2 };
+		byte[] decryptionPrivateKeyBytes = { 3 };
+		byte[] decryptionPublicKeyBytes = { 4 };
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenReturn(generationPrivateKeyBytes, decryptionPrivateKeyBytes);
+		when(codec.encodeElGamalPublicKey(elGamalPublicKey)).thenReturn(generationPublicKeyBytes, decryptionPublicKeyBytes);
+		when(preparedStatement.executeUpdate()).thenThrow(new SQLException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.saveCcrjReturnCodesKeys(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, ccrjReturnCodesKeys));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveElectionSigningKeys() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
+
+		byte[] passwordBytes = { 1 };
+		byte[] keysBytes = { 2 };
+		when(codec.encodePassword(password, encryptionPublicKey)).thenReturn(passwordBytes);
+		when(codec.encodeElectionSigningKeys(electionSigningKeys, password)).thenReturn(keysBytes);
+
+		keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys);
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+		verify(preparedStatement, times(2)).setString(1, NODE_ID);
+		verify(preparedStatement, times(2)).setString(2, ELECTION_EVENT_ID);
+		verify(preparedStatement).setBytes(3, keysBytes);
+		verify(preparedStatement).setBytes(4, passwordBytes);
+		verify(preparedStatement).executeUpdate();
+		assertTrue(password.isDestroyed());
+	}
+
+	@Test
+	void testSaveElectionSigningKeysAlreadyExists() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
+
+		byte[] passwordBytes = { 1 };
+		byte[] keysBytes = { 2 };
+		when(codec.encodePassword(password, encryptionPublicKey)).thenReturn(passwordBytes);
+		when(codec.encodeElectionSigningKeys(electionSigningKeys, password)).thenReturn(keysBytes);
+		when(resultSet.getInt(1)).thenReturn(1);
+
+		assertThrows(KeyAlreadyExistsException.class, () -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveElectionSigningKeysCodecException() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
+
+		byte[] passwordBytes = { 1 };
+		when(codec.encodePassword(password, encryptionPublicKey)).thenReturn(passwordBytes);
+		when(codec.encodeElectionSigningKeys(electionSigningKeys, password)).thenThrow(new KeyManagementException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+		assertTrue(password.isDestroyed());
+	}
+
+	@Test
+	void testSaveElectionSigningKeysDuplicates() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
+
+		byte[] passwordBytes = { 1 };
+		byte[] keysBytes = { 2 };
+		when(codec.encodePassword(password, encryptionPublicKey)).thenReturn(passwordBytes);
+		when(codec.encodeElectionSigningKeys(electionSigningKeys, password)).thenReturn(keysBytes);
+		when(preparedStatement.executeUpdate()).thenThrow(new SQLIntegrityConstraintViolationException("test"));
+
+		assertThrows(KeyAlreadyExistsException.class, () -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+		assertTrue(password.isDestroyed());
+	}
+
+	@Test
+	void testSaveElectionSigningKeysGeneratorException() throws KeyManagementException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
+
+		when(generator.generatePassword()).thenThrow(new KeyManagementException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
+	}
+
+	@Test
+	void testSaveElectionSigningKeysSQLException() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(privateKey, certificateChain);
+
+		byte[] passwordBytes = { 1 };
+		byte[] keysBytes = { 2 };
+		when(codec.encodePassword(password, encryptionPublicKey)).thenReturn(passwordBytes);
+		when(codec.encodeElectionSigningKeys(electionSigningKeys, password)).thenReturn(keysBytes);
+		when(preparedStatement.executeUpdate()).thenThrow(new SQLException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.saveElectionSigningKeys(ELECTION_EVENT_ID, electionSigningKeys));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+		assertTrue(password.isDestroyed());
+	}
+
+	@Test
+	void testSaveCcmjElectionKeys() throws KeyManagementException, SQLException {
+		byte[] publicKeySignature = { 1, 2, 3 };
+		CcmjElectionKeys ccmjElectionKeys = new CcmjElectionKeys(elGamalPrivateKey, elGamalPublicKey, publicKeySignature);
+		byte[] privateKeyBytes = { 1 };
+		byte[] publicKeyBytes = { 2 };
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenReturn(privateKeyBytes, privateKeyBytes);
+		when(codec.encodeElGamalPublicKey(elGamalPublicKey)).thenReturn(publicKeyBytes, publicKeyBytes);
+
+		keysRepository.saveCcmjElectionKeys(ELECTION_EVENT_ID, ccmjElectionKeys);
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+		verify(preparedStatement, times(2)).setString(1, NODE_ID);
+		verify(preparedStatement, times(2)).setString(2, ELECTION_EVENT_ID);
+		verify(preparedStatement).setBytes(3, privateKeyBytes);
+		verify(preparedStatement).setBytes(4, publicKeyBytes);
+		verify(preparedStatement).setBytes(5, publicKeySignature);
+		verify(preparedStatement).executeUpdate();
+	}
+
+	@Test
+	void testSaveCcmjElectionKeysAlreadyExist() throws KeyManagementException, SQLException {
+		byte[] publicKeySignature = { 1, 2, 3 };
+		CcmjElectionKeys ccmjElectionKeys = new CcmjElectionKeys(elGamalPrivateKey, elGamalPublicKey, publicKeySignature);
+		byte[] privateKeyBytes = { 1 };
+		byte[] publicKeyBytes = { 2 };
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenReturn(privateKeyBytes, privateKeyBytes);
+		when(codec.encodeElGamalPublicKey(elGamalPublicKey)).thenReturn(publicKeyBytes, publicKeyBytes);
+		when(resultSet.getInt(1)).thenReturn(1);
+
+		assertThrows(KeyAlreadyExistsException.class, () -> keysRepository.saveCcmjElectionKeys(ELECTION_EVENT_ID, ccmjElectionKeys));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveCcmjElectionKeysCodecException() throws KeyManagementException, SQLException {
+		byte[] publicKeySignature = { 1, 2, 3 };
+		CcmjElectionKeys ccmjElectionKeys = new CcmjElectionKeys(elGamalPrivateKey, elGamalPublicKey, publicKeySignature);
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenThrow(new KeyManagementException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.saveCcmjElectionKeys(ELECTION_EVENT_ID, ccmjElectionKeys));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveCcmjElectionKeysDuplicates() throws KeyManagementException, SQLException {
+		byte[] publicKeySignature = { 1, 2, 3 };
+		CcmjElectionKeys ccmjElectionKeys = new CcmjElectionKeys(elGamalPrivateKey, elGamalPublicKey, publicKeySignature);
+		byte[] privateKeyBytes = { 1 };
+		byte[] publicKeyBytes = { 2 };
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenReturn(privateKeyBytes, privateKeyBytes);
+		when(codec.encodeElGamalPublicKey(elGamalPublicKey)).thenReturn(publicKeyBytes, publicKeyBytes);
+		when(preparedStatement.executeUpdate()).thenThrow(new SQLIntegrityConstraintViolationException("test"));
+
+		assertThrows(KeyAlreadyExistsException.class, () -> keysRepository.saveCcmjElectionKeys(ELECTION_EVENT_ID, ccmjElectionKeys));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveCcmjElectionKeysSQLException() throws KeyManagementException, SQLException {
+		byte[] publicKeySignature = { 1, 2, 3 };
+		CcmjElectionKeys ccmjElectionKeys = new CcmjElectionKeys(elGamalPrivateKey, elGamalPublicKey, publicKeySignature);
+		byte[] privateKeyBytes = { 1 };
+		byte[] publicKeyBytes = { 2 };
+
+		when(codec.encodeElGamalPrivateKey(elGamalPrivateKey, encryptionPublicKey)).thenReturn(privateKeyBytes, privateKeyBytes);
+		when(codec.encodeElGamalPublicKey(elGamalPublicKey)).thenReturn(publicKeyBytes, publicKeyBytes);
+		when(preparedStatement.executeUpdate()).thenThrow(new SQLException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.saveCcmjElectionKeys(ELECTION_EVENT_ID, ccmjElectionKeys));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveNodeKeys() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
+				.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
+
+		byte[] keysBytes = { 1, 2, 3 };
+
+		when(codec.encodeNodeKeys(nodeKeys, password)).thenReturn(keysBytes);
+
+		keysRepository.saveNodeKeys(nodeKeys, password);
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+		verify(preparedStatement, times(2)).setString(1, NODE_ID);
+		verify(preparedStatement).setBytes(2, keysBytes);
+		verify(preparedStatement).executeUpdate();
+	}
+
+	@Test
+	void testSaveNodeKeysAlreadyExist() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
+				.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
+
+		byte[] keysBytes = { 1, 2, 3 };
+
+		when(codec.encodeNodeKeys(nodeKeys, password)).thenReturn(keysBytes);
+		when(resultSet.getInt(1)).thenReturn(1);
+
+		assertThrows(KeyAlreadyExistsException.class, () -> keysRepository.saveNodeKeys(nodeKeys, password));
+
+		verify(connection).close();
+		verify(preparedStatement).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveNodeKeysCodecException() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
+				.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
+
+		when(codec.encodeNodeKeys(nodeKeys, password)).thenThrow(new KeyManagementException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.saveNodeKeys(nodeKeys, password));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveNodeKeysDuplicates() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
+				.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
+
+		byte[] keysBytes = { 1, 2, 3 };
+
+		when(codec.encodeNodeKeys(nodeKeys, password)).thenReturn(keysBytes);
+		when(preparedStatement.executeUpdate()).thenThrow(new SQLIntegrityConstraintViolationException("test"));
+
+		assertThrows(KeyAlreadyExistsException.class, () -> keysRepository.saveNodeKeys(nodeKeys, password));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
+	}
+
+	@Test
+	void testSaveNodeKeysSQLException() throws KeyManagementException, SQLException {
+		PrivateKey privateKey = mock(PrivateKey.class);
+		X509Certificate[] certificateChain = { mock(X509Certificate.class) };
+		NodeKeys nodeKeys = new NodeKeys.Builder().setCAKeys(privateKey, certificateChain).setEncryptionKeys(privateKey, certificateChain)
+				.setLogSigningKeys(privateKey, certificateChain).setLogEncryptionKeys(privateKey, certificateChain).build();
+
+		byte[] keysBytes = { 1, 2, 3 };
+
+		when(codec.encodeNodeKeys(nodeKeys, password)).thenReturn(keysBytes);
+		when(preparedStatement.executeUpdate()).thenThrow(new SQLException("test"));
+
+		assertThrows(KeyManagementException.class, () -> keysRepository.saveNodeKeys(nodeKeys, password));
+
+		verify(connection).close();
+		verify(preparedStatement, times(2)).close();
+		verify(resultSet).close();
 	}
 
 }

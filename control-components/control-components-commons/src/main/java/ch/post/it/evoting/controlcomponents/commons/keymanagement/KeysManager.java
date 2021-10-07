@@ -479,11 +479,11 @@ public class KeysManager {
 		return nodeKeys.get().caCertificateChain()[nodeKeys.get().caCertificateChain().length - 1];
 	}
 
-	public boolean hasCcrjReturnCodesKeys(final String electionEventId, final String verificationCardSetId) {
+	public boolean hasCcrjReturnCodesKeys(final String electionEventId, final String verificationCardSetId) throws KeyManagementException {
 		return keysRepository.hasCcrjReturnCodesKeys(electionEventId, verificationCardSetId);
 	}
 
-	public boolean hasCcmjElectionKeys(final String electionEventId) {
+	public boolean hasCcmjElectionKeys(final String electionEventId) throws KeyManagementException {
 		return keysRepository.hasCcmjElectionKeys(electionEventId);
 	}
 

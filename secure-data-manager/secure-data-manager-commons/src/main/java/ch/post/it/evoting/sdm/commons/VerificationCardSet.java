@@ -14,8 +14,7 @@ public class VerificationCardSet {
 	private final String verificationCardSetId;
 	private final String votingCardSetId;
 
-	public VerificationCardSet(String adminBoardId, String ballotBoxId, String electionEventId, String verificationCardSetId,
-			String votingCardSetId) {
+	public VerificationCardSet(String electionEventId, String ballotBoxId, String votingCardSetId, String verificationCardSetId, String adminBoardId) {
 		this.adminBoardId = adminBoardId;
 		this.ballotBoxId = ballotBoxId;
 		this.electionEventId = electionEventId;

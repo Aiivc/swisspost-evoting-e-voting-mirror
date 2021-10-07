@@ -59,6 +59,7 @@ public interface VotingCardSetRepository extends EntityRepository {
 	/**
 	 * Returns the specified voting card set in JSON form
 	 *
+	 * @param electionEventId the election event identifier
 	 * @param votingCardSetId identifies the voting card set where to search.
 	 * @return the verification card set id
 	 */
@@ -71,4 +72,13 @@ public interface VotingCardSetRepository extends EntityRepository {
 	 * @return the voting card set alias
 	 */
 	String getVotingCardSetAlias(final String votingCardSetId);
+
+	/**
+	 * Returns the number of voting cards in the specified voting card set for an election event id.
+	 *
+	 * @param electionEventId the election event identifier
+	 * @param votingCardSetId identifies the voting card set where to search.
+	 * @return the number of voting cards in the set
+	 */
+	int getNumberOfVotingCards(final String electionEventId, final String votingCardSetId) throws ResourceNotFoundException;
 }

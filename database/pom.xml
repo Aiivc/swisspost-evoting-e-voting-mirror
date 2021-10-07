@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.11.3.0</version>
+		<version>0.11.4.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
@@ -18,6 +18,7 @@
 
 	<properties>
 		<jacoco.skip>true</jacoco.skip>
+		<database.version>0.11.4.0-SNAPSHOT</database.version>
 	</properties>
 
 	<build>
@@ -39,9 +40,26 @@
 							<goal>single</goal>
 						</goals>
 					</execution>
+					<execution>
+						<id>create_database_schema_package_zip</id>
+						<phase>package</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+						<configuration>
+							<descriptors>
+								<descriptor>database_schema_package.xml</descriptor>
+							</descriptors>
+							<finalName>database-schema-package-${database.version}</finalName>
+							<outputDirectory>${project.build.directory}/</outputDirectory>
+							<appendAssemblyId>false</appendAssemblyId>
+							<attach>false</attach>
+						</configuration>
+					</execution>
 				</executions>
 			</plugin>
 		</plugins>
 	</build>
+
 </project>
     

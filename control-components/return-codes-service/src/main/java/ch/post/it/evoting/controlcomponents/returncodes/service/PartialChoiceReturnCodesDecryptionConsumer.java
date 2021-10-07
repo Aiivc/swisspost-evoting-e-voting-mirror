@@ -14,7 +14,6 @@ import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -32,17 +31,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponents.commons.keymanagement.KeysManager;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationExtended;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationExtendedRepository;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationRepository;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ComputedVerificationCard;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.ComputedVerificationCardRepository;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.ComputedVerificationCardsRepository;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ControlComponentContext;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.PartialDecryptPccExponentiationProof;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ReturnCodesMessage;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ReturnCodesMessageFactory;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.primarykey.CombinedCorrectnessInformationExtendedPrimaryKey;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.primarykey.ComputedVerificationCardPrimaryKey;
-import ch.post.it.evoting.controlcomponents.returncodes.service.exception.MissingCombinedCorrectnessInformationExtendedException;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.exception.ComputedVerificationCardExistsException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.proofs.ProofsServiceAPI;
 import ch.post.it.evoting.cryptolib.certificates.utils.CertificateChainValidationException;
@@ -104,9 +100,9 @@ public class PartialChoiceReturnCodesDecryptionConsumer {
 	private final GroupElementsCompressor<ZpGroupElement> groupElementsCompressor;
 	private final ProofsServiceAPI proofsService;
 	private final PayloadSigningCertificateValidator certificateValidator;
-	private final ComputedVerificationCardRepository computedVerificationCardRepository;
+	private final ComputedVerificationCardsRepository computedVerificationCardsRepository;
 	private final PayloadSigner payloadSigner;
-	private final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationExtendedRepository;
+	private final CombinedCorrectnessInformationRepository combinedCorrectnessInformationRepository;
 	private final VotingClientProofsValidator votingClientProofsValidator;
 	private final KeysManager keysManager;
 	private final RabbitTemplate rabbitTemplate;
@@ -120,8 +116,9 @@ public class PartialChoiceReturnCodesDecryptionConsumer {
 	public PartialChoiceReturnCodesDecryptionConsumer(final ReturnCodesKeyRepository returnCodesKeyRepository,
 			final GroupElementsCompressor<ZpGroupElement> groupElementsCompressor, final ProofsServiceAPI proofsService,
 			final PayloadSigningCertificateValidator certificateValidator,
-			final ComputedVerificationCardRepository computedVerificationCardRepository, final PayloadSigner payloadSigner,
-			final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationExtendedRepository,
+			final ComputedVerificationCardsRepository computedVerificationCardsRepository,
+			final PayloadSigner payloadSigner,
+			final CombinedCorrectnessInformationRepository combinedCorrectnessInformationRepository,
 			final VotingClientProofsValidator votingClientProofsValidator, final KeysManager keysManager, final RabbitTemplate rabbitTemplate,
 			@Value("${keys.nodeId:defCcxId}")
 			final String controlComponentId,
@@ -132,9 +129,9 @@ public class PartialChoiceReturnCodesDecryptionConsumer {
 		this.groupElementsCompressor = groupElementsCompressor;
 		this.proofsService = proofsService;
 		this.certificateValidator = certificateValidator;
-		this.computedVerificationCardRepository = computedVerificationCardRepository;
+		this.computedVerificationCardsRepository = computedVerificationCardsRepository;
 		this.payloadSigner = payloadSigner;
-		this.combinedCorrectnessInformationExtendedRepository = combinedCorrectnessInformationExtendedRepository;
+		this.combinedCorrectnessInformationRepository = combinedCorrectnessInformationRepository;
 		this.votingClientProofsValidator = votingClientProofsValidator;
 		this.keysManager = keysManager;
 		this.rabbitTemplate = rabbitTemplate;
@@ -259,7 +256,7 @@ public class PartialChoiceReturnCodesDecryptionConsumer {
 		}
 
 		// We abort the process if the control component already decrypted the partial Choice Return Codes for this verificationCardId
-		if (computedVerificationCardRepository.existsById(new ComputedVerificationCardPrimaryKey(electionEventId, verificationCardId))) {
+		if (computedVerificationCardsRepository.existsById(electionEventId, verificationCardId)) {
 			LOGGER.error("Verification card has already been computed for electionEventId {} and verificationCardId {}", data.getElectionEventId(),
 					data.getVerificationCardId());
 			return false;
@@ -377,17 +374,7 @@ public class PartialChoiceReturnCodesDecryptionConsumer {
 	}
 
 	private CombinedCorrectnessInformation getCombinedCorrectnessInformation(final String electionEventId, final String verificationCardSetId) {
-		final CombinedCorrectnessInformationExtendedPrimaryKey combinedCorrectnessInformationExtendedPrimaryKey = new CombinedCorrectnessInformationExtendedPrimaryKey(
-				electionEventId, verificationCardSetId);
-
-		final Optional<CombinedCorrectnessInformationExtended> optionalCombinedCorrectnessExtendedInformation = combinedCorrectnessInformationExtendedRepository
-				.findById(combinedCorrectnessInformationExtendedPrimaryKey);
-
-		if (!optionalCombinedCorrectnessExtendedInformation.isPresent()) {
-			throw new MissingCombinedCorrectnessInformationExtendedException(electionEventId, verificationCardSetId);
-		}
-
-		return optionalCombinedCorrectnessExtendedInformation.get().getCombinedCorrectnessInformation();
+		return combinedCorrectnessInformationRepository.findByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId);
 	}
 
 	private PublicKey verifyChainAndGetAdminBoardPublicKey(final String certificates)
@@ -485,7 +472,12 @@ public class PartialChoiceReturnCodesDecryptionConsumer {
 		}
 
 		// Add the verification card id to the list of partial decrypted PCC
-		computedVerificationCardRepository.save(new ComputedVerificationCard(electionEventId, verificationCardId));
+		try {
+			computedVerificationCardsRepository.saveComputedVerificationCard(new ComputedVerificationCard(electionEventId, verificationCardId));
+		} catch (ComputedVerificationCardExistsException e) {
+			LOGGER.error("Verification card has already been computed for electionEventId {} and verificationCardId {}", data.getElectionEventId(),
+					data.getVerificationCardId());
+		}
 
 		final ChoiceCodesVerificationDecryptResPayload resultPayload = new ChoiceCodesVerificationDecryptResPayload();
 

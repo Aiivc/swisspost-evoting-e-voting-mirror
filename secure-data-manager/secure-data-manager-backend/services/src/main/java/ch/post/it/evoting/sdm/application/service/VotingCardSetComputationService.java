@@ -75,15 +75,15 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 			return;
 		}
 
-		try {
-			LOGGER.info("Starting computation of voting card set {}...", votingCardSetId);
+		LOGGER.info("Starting computation of voting card set {}...", votingCardSetId);
 
-			final Status fromStatus = Status.PRECOMPUTED;
-			final Status toStatus = Status.COMPUTING;
+		try {
 
 			validateUUID(votingCardSetId);
 			validateUUID(electionEventId);
 
+			final Status fromStatus = Status.PRECOMPUTED;
+			final Status toStatus = Status.COMPUTING;
 			checkVotingCardSetStatusTransition(electionEventId, votingCardSetId, fromStatus, toStatus);
 
 			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
@@ -108,17 +108,19 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 						.verify(payload.getSignature(), platformRootCACertificate, requestPayloadHash);
 
 				if (isSignatureValid) {
-					// The signature is valid, send for processing.
+					// The signature is valid, send chunk for processing.
 					votingCardSetChoiceCodesService.sendToCompute(payload);
-					LOGGER.info("Chunk {} of {} from voting card set {} was sent", i, chunkCount, votingCardSetId);
+					LOGGER.info("Chunk {}/{} from voting card set {} was sent", i + 1, chunkCount, votingCardSetId);
 				} else {
 					// The signature is not valid: do not send.
-					LOGGER.error("Chunk {} of {} from voting card set {} was NOT sent: signature is not valid", i, chunkCount, votingCardSetId);
+					final String cause = String
+							.format("Chunk %s/%s from voting card set %s was NOT sent: signature is not valid", i + 1, chunkCount, votingCardSetId);
+					throw new PayloadVerificationException(cause);
 				}
 			}
 
+			// All chunks have been sent, update status.
 			configurationEntityStatusService.update(toStatus.name(), votingCardSetId, votingCardSetRepository);
-
 			LOGGER.info("Computation of voting card set {} started", votingCardSetId);
 
 		} finally {

@@ -142,6 +142,7 @@ public class VotingCardSetRepositoryImpl extends AbstractEntityRepository implem
 	// get voting card set in json object format. This method assumes that there
 	// is just one element as result of the
 	// search.
+	@Override
 	public JsonObject getVotingCardSetJson(final String electionEventId, final String votingCardSetId) throws ResourceNotFoundException {
 		JsonObject votingCardSet;
 		Map<String, Object> attributeValueMap = new HashMap<>();
@@ -178,6 +179,13 @@ public class VotingCardSetRepositoryImpl extends AbstractEntityRepository implem
 			throw new DatabaseException("Failed to get voting card set alias.", e);
 		}
 		return documents.isEmpty() ? "" : documents.get(0).field("alias", String.class);
+	}
+
+	@Override
+	public int getNumberOfVotingCards(final String electionEventId, final String votingCardSetId) throws ResourceNotFoundException {
+		final JsonObject votingCardSet = this.getVotingCardSetJson(electionEventId, votingCardSetId);
+		// Extract the number of voting cards in the set, which corresponds to the number of eligible voters for that voting card set.
+		return votingCardSet.getInt(JsonConstants.NUMBER_OF_VOTING_CARDS_TO_GENERATE);
 	}
 
 }

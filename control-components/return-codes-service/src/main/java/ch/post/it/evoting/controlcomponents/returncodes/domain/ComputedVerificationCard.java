@@ -5,34 +5,13 @@ package ch.post.it.evoting.controlcomponents.returncodes.domain;
 
 import static ch.post.it.evoting.domain.Validations.validateUUID;
 
-import javax.persistence.Convert;
-import javax.persistence.Entity;
-import javax.persistence.Id;
-import javax.persistence.IdClass;
-import javax.persistence.Table;
 
-import ch.post.it.evoting.controlcomponents.returncodes.domain.converter.BooleanConverter;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.primarykey.ComputedVerificationCardPrimaryKey;
-
-@Entity
-@Table(name = "COMPUTED_VERIFICATION_CARDS")
-@IdClass(ComputedVerificationCardPrimaryKey.class)
 public class ComputedVerificationCard {
 
-	@Id
 	private String electionEventId;
-
-	@Id
 	private String verificationCardId;
-
 	private Integer confirmationAttempts = 0;
-
-	@Convert(converter = BooleanConverter.class)
 	private boolean exponentiationComputed = false;
-
-	public ComputedVerificationCard() {
-		// Needed by the repository.
-	}
 
 	public ComputedVerificationCard(final String electionEventId, final String verificationCardId) {
 		validateUUID(electionEventId);
@@ -40,6 +19,14 @@ public class ComputedVerificationCard {
 
 		this.electionEventId = electionEventId;
 		this.verificationCardId = verificationCardId;
+	}
+
+	public String getElectionEventId() {
+		return electionEventId;
+	}
+
+	public String getVerificationCardId() {
+		return verificationCardId;
 	}
 
 	public Integer getConfirmationAttempts() {

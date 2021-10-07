@@ -81,72 +81,72 @@ pipeline {
 					sh "docker login -u ${DOCKER_USER} -p ${DOCKER_PASS} docker.tools.post.ch"
 
 					//ONLINE-VOTING-ADMIN
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/admin-portal:0.11.0 -f online-voting-admin/Dockerfile ./online-voting-admin/"
-					sh "docker push docker.tools.post.ch/ev/admin-portal:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/admin-portal:${BUILD_INFO.version} -f online-voting-admin/Dockerfile ./online-voting-admin/"
+					sh "docker push docker.tools.post.ch/ev/admin-portal:${BUILD_INFO.version}"
 
 					//API-GATEWAY
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/api-gateway:0.11.0 -f voting-server/api-gateway/Dockerfile ./voting-server/api-gateway/"
-					sh "docker push docker.tools.post.ch/ev/api-gateway:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/api-gateway:${BUILD_INFO.version} -f voting-server/api-gateway/Dockerfile ./voting-server/api-gateway/"
+					sh "docker push docker.tools.post.ch/ev/api-gateway:${BUILD_INFO.version}"
 
 					//AUTHENTICATION
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/authentication:0.11.0 -f voting-server/authentication/Dockerfile ./voting-server/authentication/"
-					sh "docker push docker.tools.post.ch/ev/authentication:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/authentication:${BUILD_INFO.version} -f voting-server/authentication/Dockerfile ./voting-server/authentication/"
+					sh "docker push docker.tools.post.ch/ev/authentication:${BUILD_INFO.version}"
 
 					//CERTIFICATE-REGISTRY
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/certificate-registry:0.11.0 -f voting-server/certificate-registry/Dockerfile ./voting-server/certificate-registry/"
-					sh "docker push docker.tools.post.ch/ev/certificate-registry:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/certificate-registry:${BUILD_INFO.version} -f voting-server/certificate-registry/Dockerfile ./voting-server/certificate-registry/"
+					sh "docker push docker.tools.post.ch/ev/certificate-registry:${BUILD_INFO.version}"
 
 					//ELECTION-INFORMATION
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/election-information:0.11.0 -f voting-server/election-information/Dockerfile ./voting-server/election-information/"
-					sh "docker push docker.tools.post.ch/ev/election-information:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/election-information:${BUILD_INFO.version} -f voting-server/election-information/Dockerfile ./voting-server/election-information/"
+					sh "docker push docker.tools.post.ch/ev/election-information:${BUILD_INFO.version}"
 
 					//EXTENDED-AUTHENTICATION
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/extended-authentication:0.11.0 -f voting-server/extended-authentication/Dockerfile ./voting-server/extended-authentication/"
-					sh "docker push docker.tools.post.ch/ev/extended-authentication:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/extended-authentication:${BUILD_INFO.version} -f voting-server/extended-authentication/Dockerfile ./voting-server/extended-authentication/"
+					sh "docker push docker.tools.post.ch/ev/extended-authentication:${BUILD_INFO.version}"
 
 					//VOTE-VERIFICATION
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/vote-verification:0.11.0 -f voting-server/vote-verification/Dockerfile ./voting-server/vote-verification/"
-					sh "docker push docker.tools.post.ch/ev/vote-verification:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/vote-verification:${BUILD_INFO.version} -f voting-server/vote-verification/Dockerfile ./voting-server/vote-verification/"
+					sh "docker push docker.tools.post.ch/ev/vote-verification:${BUILD_INFO.version}"
 
 					//VOTER-MATERIAL
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voter-material:0.11.0 -f voting-server/voter-material/Dockerfile ./voting-server/voter-material/"
-					sh "docker push docker.tools.post.ch/ev/voter-material:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voter-material:${BUILD_INFO.version} -f voting-server/voter-material/Dockerfile ./voting-server/voter-material/"
+					sh "docker push docker.tools.post.ch/ev/voter-material:${BUILD_INFO.version}"
 
 					//VOTING-WORKFLOW
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voting-workflow:0.11.0 -f voting-server/voting-workflow/Dockerfile ./voting-server/voting-workflow/"
-					sh "docker push docker.tools.post.ch/ev/voting-workflow:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voting-workflow:${BUILD_INFO.version} -f voting-server/voting-workflow/Dockerfile ./voting-server/voting-workflow/"
+					sh "docker push docker.tools.post.ch/ev/voting-workflow:${BUILD_INFO.version}"
 
 					//ORCHESTRATOR
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/orchestrator:0.11.0 -f voting-server/orchestrator/Dockerfile ./voting-server/orchestrator/"
-					sh "docker push docker.tools.post.ch/ev/orchestrator:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/orchestrator:${BUILD_INFO.version} -f voting-server/orchestrator/Dockerfile ./voting-server/orchestrator/"
+					sh "docker push docker.tools.post.ch/ev/orchestrator:${BUILD_INFO.version}"
 
 					//VOTER-PORTAL-FRONTEND
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/vp-frontend:0.11.0 -f voter-portal/Dockerfile ./voter-portal/"
-					sh "docker push docker.tools.post.ch/ev/vp-frontend:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/vp-frontend:${BUILD_INFO.version} -f voter-portal/Dockerfile ./voter-portal/"
+					sh "docker push docker.tools.post.ch/ev/vp-frontend:${BUILD_INFO.version}"
 
 					//CONFIG-TOOLS
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/config-tools:0.11.0 -f tools/Dockerfile ./tools/"
-					sh "docker push docker.tools.post.ch/ev/config-tools:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/config-tools:${BUILD_INFO.version} -f tools/Dockerfile ./tools/"
+					sh "docker push docker.tools.post.ch/ev/config-tools:${BUILD_INFO.version}"
 
 					//SDM-CRYPTO
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/sdm-crypto:0.11.0 -f secure-data-manager/config-generator/config-webapp/Dockerfile ./secure-data-manager/config-generator/config-webapp/"
-					sh "docker push docker.tools.post.ch/ev/sdm-crypto:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/sdm-crypto:${BUILD_INFO.version} -f secure-data-manager/config-generator/config-webapp/Dockerfile ./secure-data-manager/config-generator/config-webapp/"
+					sh "docker push docker.tools.post.ch/ev/sdm-crypto:${BUILD_INFO.version}"
 
 					//SDM-REST
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/sdm-rest:0.11.0 -f secure-data-manager/secure-data-manager-backend/web-services/Dockerfile ./secure-data-manager/secure-data-manager-backend/web-services/"
-					sh "docker push docker.tools.post.ch/ev/sdm-rest:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg VERSION=${BUILD_INFO.version} -t docker.tools.post.ch/ev/sdm-rest:${BUILD_INFO.version} -f secure-data-manager/secure-data-manager-backend/web-services/Dockerfile ./secure-data-manager/secure-data-manager-backend/web-services/"
+					sh "docker push docker.tools.post.ch/ev/sdm-rest:${BUILD_INFO.version}"
 
 					//RETURN-CODES
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/return-codes:0.11.0 -f control-components/return-codes-service/Dockerfile ./control-components/return-codes-service/"
-					sh "docker push docker.tools.post.ch/ev/return-codes:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/return-codes:${BUILD_INFO.version} -f control-components/return-codes-service/Dockerfile ./control-components/return-codes-service/"
+					sh "docker push docker.tools.post.ch/ev/return-codes:${BUILD_INFO.version}"
 
 					//DISTRIBUTED-MIXING
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/distributed-mixing:0.11.0 -f control-components/distributed-mixing-service/Dockerfile ./control-components/distributed-mixing-service/"
-					sh "docker push docker.tools.post.ch/ev/distributed-mixing:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/distributed-mixing:${BUILD_INFO.version} -f control-components/distributed-mixing-service/Dockerfile ./control-components/distributed-mixing-service/"
+					sh "docker push docker.tools.post.ch/ev/distributed-mixing:${BUILD_INFO.version}"
 
 					//H2
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:0.11.0 -f database/h2.dockerfile ./database/"
-					sh "docker push docker.tools.post.ch/ev/h2:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${BUILD_INFO.version} -f database/h2.dockerfile ./database/"
+					sh "docker push docker.tools.post.ch/ev/h2:${BUILD_INFO.version}"
 				}
 			}
 		}
@@ -162,8 +162,8 @@ pipeline {
 
 					//GATLING
 					sh "cd end-to-end && mvn -s ${EVOTING_HOME}/.mvn/settings.xml install -Dmaven.test.skip=true dependency:copy-dependencies"
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/gatling:0.11.0 -f end-to-end/Dockerfile ./end-to-end/"
-					sh "docker push docker.tools.post.ch/ev/gatling:0.11.0"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/gatling:${BUILD_INFO.version} -f end-to-end/Dockerfile ./end-to-end/"
+					sh "docker push docker.tools.post.ch/ev/gatling:${BUILD_INFO.version}"
 				}
 			}
 		}

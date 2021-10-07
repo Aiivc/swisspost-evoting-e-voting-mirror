@@ -77,6 +77,7 @@ import ch.post.it.evoting.sdm.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.sdm.commons.PathResolver;
+import ch.post.it.evoting.sdm.commons.VerificationCardSet;
 import ch.post.it.evoting.sdm.domain.model.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.sdm.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.sdm.domain.model.status.Status;
@@ -176,7 +177,6 @@ class GenerateVerificationDataTest extends VotingCardSetServiceTestBase {
 	void beforeEachTest() {
 		ReflectionTestUtils.setField(generateVerificationData, "chunkSize", CHUNK_SIZE);
 		ReflectionTestUtils.setField(generateVerificationData, "tenantId", "100");
-		ReflectionTestUtils.setField(generateVerificationData, "electionEventId", ELECTION_EVENT_ID);
 	}
 
 	@Test
@@ -271,7 +271,9 @@ class GenerateVerificationDataTest extends VotingCardSetServiceTestBase {
 
 		final GenVerDatOutput genVerDatOutput = new GenVerDatOutput(verificationCardIds, keyPairs, ballotCastingKeys, returnCodes, confirmationKey);
 
-		assertDoesNotThrow(() -> generateVerificationData.persistBallotCastingKeys("verificationCardSetId", genVerDatOutput));
+		VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, "", VOTING_CARD_SET_ID, "verificationCardSetId",
+				ADMIN_BOARD_ID);
+		assertDoesNotThrow(() -> generateVerificationData.persistBallotCastingKeys(precomputeContext, genVerDatOutput));
 
 		final Stream<Path> streamedFiles = Files.list(tempDir.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_OFFLINE)
 				.resolve(Constants.CONFIG_BALLOT_CASTING_KEYS_DIRECTORY).resolve("verificationCardSetId"));
@@ -293,8 +295,9 @@ class GenerateVerificationDataTest extends VotingCardSetServiceTestBase {
 		ballotBoxQueryMap.put(JsonConstants.ID, BALLOT_BOX_ID);
 
 		when(pathResolverMock.resolve(any())).thenReturn(getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH)));
-		when(ballotBoxRepositoryMock.find(ballotBoxQueryMap)).thenReturn(getBallotBoxWithStatus(Status.READY));
+		when(ballotBoxRepositoryMock.getBallotId(any())).thenReturn(BALLOT_ID);
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
+		when(votingCardSetRepositoryMock.getNumberOfVotingCards(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(10);
 		when(voterCodesServiceMock.generateBallotCastingKey()).thenReturn("4");
 		Ballot ballot = objectMapper.readValue(BALLOT_JSON, Ballot.class);
 		when(ballotService.getBallot(ELECTION_EVENT_ID, BALLOT_ID)).thenReturn(ballot);

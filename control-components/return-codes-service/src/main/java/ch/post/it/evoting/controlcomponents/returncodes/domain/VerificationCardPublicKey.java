@@ -8,14 +8,14 @@ import static org.msgpack.core.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 
-public class VerificationCardPublicKeyExtended {
+public class VerificationCardPublicKey {
 
 	private final String electionEventId;
 	private final String verificationCardId;
 	private final String verificationCardSetId;
 	private final ElGamalMultiRecipientPublicKey verificationCardPublicKey;
 
-	public VerificationCardPublicKeyExtended(final String electionEventId, final String verificationCardId, final String verificationCardSetId,
+	public VerificationCardPublicKey(final String electionEventId, final String verificationCardId, final String verificationCardSetId,
 			final ElGamalMultiRecipientPublicKey verificationCardPublicKey) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardId);

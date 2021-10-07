@@ -3,9 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponents.mixing.service;
 
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -24,13 +21,6 @@ public class TestConfig {
 
 	@Bean
 	HashService hashService() {
-		final MessageDigest messageDigest;
-		try {
-			messageDigest = MessageDigest.getInstance("SHA-256");
-		} catch (NoSuchAlgorithmException e) {
-			throw new IllegalStateException("Failed to create message digest for the HashService.");
-		}
-
-		return new HashService(messageDigest);
+		return new HashService();
 	}
 }

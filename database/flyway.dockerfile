@@ -3,7 +3,6 @@ FROM $DOCKER_REGISTRY/ev/java:1.8
 
 # Versions
 ENV DELIVERY_DATE=20200406 \
-    DEV_VERSION=0.11.0 \
     BUILD="PostBuild" \
     BUILD_RESOURCES="./resources" \
     RESOURCES_DIR="/home/evote/resources" \

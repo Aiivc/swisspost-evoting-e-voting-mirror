@@ -15,7 +15,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.apache.logging.log4j.LogManager;
@@ -30,19 +29,16 @@ import org.springframework.messaging.MessagingException;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponents.commons.keymanagement.KeysManager;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationExtended;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationExtendedRepository;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationRepository;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ComputedVerificationCard;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.ComputedVerificationCardRepository;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.ComputedVerificationCardsRepository;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ControlComponentContext;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.LongChoiceReturnCodesShareExponentiationProof;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.LongVoteCastReturnCodesShareExponentiationProof;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ReturnCodesMessage;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ReturnCodesMessageFactory;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.primarykey.CombinedCorrectnessInformationExtendedPrimaryKey;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.primarykey.ComputedVerificationCardPrimaryKey;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.exception.ComputedVerificationCardNotFoundException;
 import ch.post.it.evoting.controlcomponents.returncodes.service.exception.AlreadyExponentiatedComputeVerificationCardException;
-import ch.post.it.evoting.controlcomponents.returncodes.service.exception.MissingCombinedCorrectnessInformationExtendedException;
 import ch.post.it.evoting.controlcomponents.returncodes.service.exception.MissingComputeVerificationCardException;
 import ch.post.it.evoting.controlcomponents.returncodes.service.exception.NotExponentiatedComputeVerificationCardException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
@@ -82,8 +78,8 @@ public class ReturnCodesExponentiationConsumer {
 	private final PayloadSigner payloadSigner;
 	private final KeysManager keysManager;
 	private final HashService hashService;
-	private final ComputedVerificationCardRepository computedVerificationCardRepository;
-	private final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationExtendedRepository;
+	private final ComputedVerificationCardsRepository computedVerificationCardsRepository;
+	private final CombinedCorrectnessInformationRepository combinedCorrectnessInformationRepository;
 
 	private final String controlComponentId;
 	private final String computationOutputQueue;
@@ -95,8 +91,8 @@ public class ReturnCodesExponentiationConsumer {
 			final VoterReturnCodeGenerationKeyDerivationService voterReturnCodeGenerationKeyDerivationService,
 			final ReturnCodesKeyRepository returnCodesKeyRepository,
 			final PayloadSigner payloadSigner, final KeysManager keysManager, final HashService hashService,
-			final ComputedVerificationCardRepository computedVerificationCardRepository,
-			final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationExtendedRepository,
+			final ComputedVerificationCardsRepository computedVerificationCardsRepository,
+			final CombinedCorrectnessInformationRepository combinedCorrectnessInformationRepository,
 			@Value("${keys.nodeId:defCcxId}")
 			final String controlComponentId,
 			@Value("${verification.computation.response.queue}")
@@ -109,8 +105,8 @@ public class ReturnCodesExponentiationConsumer {
 		this.payloadSigner = payloadSigner;
 		this.keysManager = keysManager;
 		this.hashService = hashService;
-		this.computedVerificationCardRepository = computedVerificationCardRepository;
-		this.combinedCorrectnessInformationExtendedRepository = combinedCorrectnessInformationExtendedRepository;
+		this.computedVerificationCardsRepository = computedVerificationCardsRepository;
+		this.combinedCorrectnessInformationRepository = combinedCorrectnessInformationRepository;
 
 		this.controlComponentId = controlComponentId;
 		this.computationOutputQueue = computationOutputQueue;
@@ -285,17 +281,7 @@ public class ReturnCodesExponentiationConsumer {
 	}
 
 	private CombinedCorrectnessInformation getCombinedCorrectnessInformation(final String electionEventId, final String verificationCardSetId) {
-		final CombinedCorrectnessInformationExtendedPrimaryKey combinedCorrectnessInformationExtendedPrimaryKey = new CombinedCorrectnessInformationExtendedPrimaryKey(
-				electionEventId, verificationCardSetId);
-
-		final Optional<CombinedCorrectnessInformationExtended> optionalCombinedCorrectnessExtendedInformation = combinedCorrectnessInformationExtendedRepository
-				.findById(combinedCorrectnessInformationExtendedPrimaryKey);
-
-		if (!optionalCombinedCorrectnessExtendedInformation.isPresent()) {
-			throw new MissingCombinedCorrectnessInformationExtendedException(electionEventId, verificationCardSetId);
-		}
-
-		return optionalCombinedCorrectnessExtendedInformation.get().getCombinedCorrectnessInformation();
+		return combinedCorrectnessInformationRepository.findByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId);
 	}
 
 	private boolean checkConfirmationAttempts(final ReturnCodeComputationDTO<ReturnCodesInput> data) {
@@ -310,16 +296,16 @@ public class ReturnCodesExponentiationConsumer {
 	}
 
 	private ComputedVerificationCard getComputedVerificationCard(final ReturnCodeComputationDTO<ReturnCodesInput> data) {
-		final Optional<ComputedVerificationCard> optionalComputedVerificationCard = computedVerificationCardRepository
-				.findById(new ComputedVerificationCardPrimaryKey(data.getElectionEventId(), data.getVerificationCardId()));
 
-		if (!optionalComputedVerificationCard.isPresent()) {
+		try {
+			return computedVerificationCardsRepository
+					.findByElectionEventIdAndVerificationCardId(data.getElectionEventId(), data.getVerificationCardId());
+		} catch (ComputedVerificationCardNotFoundException e) {
 			LOGGER.error(
 					"Cannot generate CCR_j long Choice Return Code shares for this verification card ID since the CCR_j did not register a corresponding partial decryption of the partial Choice Return Codes for electionEventId {}, verificationCardSetId {} and verificationCardId {}",
 					data.getElectionEventId(), data.getVerificationCardSetId(), data.getVerificationCardId());
 			throw new MissingComputeVerificationCardException(data.getElectionEventId(), data.getVerificationCardId());
 		}
-		return optionalComputedVerificationCard.get();
 	}
 
 	private Integer getConfirmationAttempts(final ReturnCodeComputationDTO<ReturnCodesInput> data) {
@@ -327,10 +313,11 @@ public class ReturnCodesExponentiationConsumer {
 		return computedVerificationCard.getConfirmationAttempts();
 	}
 
-	private void incrementConfirmationAttempts(final ReturnCodeComputationDTO<ReturnCodesInput> data) {
+	private void incrementConfirmationAttempts(final ReturnCodeComputationDTO<ReturnCodesInput> data)
+			throws ComputedVerificationCardNotFoundException {
 		final ComputedVerificationCard computedVerificationCard = getComputedVerificationCard(data);
 		computedVerificationCard.setConfirmationAttempts(computedVerificationCard.getConfirmationAttempts() + 1);
-		computedVerificationCardRepository.save(computedVerificationCard);
+		computedVerificationCardsRepository.updateComputedVerificationCard(computedVerificationCard);
 	}
 
 	/**
@@ -424,7 +411,7 @@ public class ReturnCodesExponentiationConsumer {
 				// The control component stores the fact that it created the Long Choice Return Codes share for this specific verification card id.
 				final ComputedVerificationCard computedVerificationCard = getComputedVerificationCard(data);
 				computedVerificationCard.setExponentiationComputed(true);
-				computedVerificationCardRepository.save(computedVerificationCard);
+				computedVerificationCardsRepository.updateComputedVerificationCard(computedVerificationCard);
 
 				final ReturnCodesMessage message = returnCodesMessageFactory
 						.buildLongChoiceReturnCodesShareExponentiationProofLogMessage(context, exponentiationProof);
@@ -453,7 +440,7 @@ public class ReturnCodesExponentiationConsumer {
 				incrementConfirmationAttempts(data);
 				sendResponse(data, longVoteCastReturnCodeShareAndProof, null, voterVoteCastReturnCodeGenerationPublicKey);
 			}
-		} catch (GeneralCryptoLibException | KeyManagementException | MessagingException | PayloadSignatureException e) {
+		} catch (GeneralCryptoLibException | KeyManagementException | MessagingException | PayloadSignatureException | ComputedVerificationCardNotFoundException e) {
 			LOGGER.error("Failed to handle Return Codes Exponentiation request.", e);
 		}
 	}

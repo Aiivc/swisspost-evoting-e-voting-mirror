@@ -11,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -20,9 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponents.returncodes.domain.VerificationCardPublicKeyExtended;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.VerificationCardPublicKeyExtendedRepository;
-import ch.post.it.evoting.controlcomponents.returncodes.service.exception.MissingVerificationCardPublicKeyExtendedException;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.VerificationCardPublicKeyRepository;
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.proofs.ProofsServiceAPI;
@@ -38,6 +35,7 @@ import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 import ch.post.it.evoting.cryptolib.proofs.maurer.factory.ZpSubgroupProofVerifier;
 import ch.post.it.evoting.cryptolib.proofs.proof.Proof;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.domain.ObjectMappers;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.domain.election.ElectionPublicKey;
@@ -63,17 +61,17 @@ public class VotingClientProofsValidator {
 	private final GroupElementsCompressor<ZpGroupElement> compressor = new GroupElementsCompressor<>();
 	private final ProofsServiceAPI proofsService;
 	private final AsymmetricServiceAPI asymmetricService;
-	private final VerificationCardPublicKeyExtendedRepository verificationCardPublicKeyExtendedRepository;
+	private final VerificationCardPublicKeyRepository verificationCardPublicKeyRepository;
 
 	@Value("${keys.nodeId:defCcxId}")
 	private String controlComponentId;
 
 	@Autowired
 	public VotingClientProofsValidator(final ProofsServiceAPI proofsService, final AsymmetricServiceAPI asymmetricService,
-			final VerificationCardPublicKeyExtendedRepository verificationCardPublicKeyExtendedRepository) {
+			final VerificationCardPublicKeyRepository verificationCardPublicKeyRepository) {
 		this.proofsService = proofsService;
 		this.asymmetricService = asymmetricService;
-		this.verificationCardPublicKeyExtendedRepository = verificationCardPublicKeyExtendedRepository;
+		this.verificationCardPublicKeyRepository = verificationCardPublicKeyRepository;
 	}
 
 	public static String[] getCiphertextElementsFromEncryptedOptions(String encryptedOptions) {
@@ -159,18 +157,11 @@ public class VotingClientProofsValidator {
 				groupElements.add(groupElement);
 			}
 
-			// create a list of exponentiated elements consisting of the verification card public key and the exponentiated ciphertexts.
-
-			final String verificationCardId = vote.getVerificationCardId();
-			final Optional<VerificationCardPublicKeyExtended> optionalVerificationCardPublicKeyExtended = verificationCardPublicKeyExtendedRepository
-					.findById(verificationCardId);
-
-			if (!optionalVerificationCardPublicKeyExtended.isPresent()) {
-				throw new MissingVerificationCardPublicKeyExtendedException(verificationCardId);
-			}
-
-			final ElGamalPublicKey verificationCardPublicKey = CryptoAdapters
-					.convert(optionalVerificationCardPublicKeyExtended.get().getVerificationCardPublicKey());
+			// Get the verification card public key
+			final ElGamalMultiRecipientPublicKey elGamalMultiRecipientPublicKey = verificationCardPublicKeyRepository
+					.findByIds(vote.getElectionEventId(),
+							vote.getVerificationCardSetId(), vote.getVerificationCardId());
+			final ElGamalPublicKey verificationCardPublicKey = CryptoAdapters.convert(elGamalMultiRecipientPublicKey);
 
 			// There must be only one exponent in the verification card public key.
 			List<ZpGroupElement> verificationCardPublicKeyList = verificationCardPublicKey.getKeys();
@@ -179,6 +170,7 @@ public class VotingClientProofsValidator {
 						String.format("Unexpected number of keys: found %s but should be 1.", verificationCardPublicKeyList.size()));
 			}
 
+			// create a list of exponentiated elements consisting of the verification card public key and the exponentiated ciphertexts.
 			List<ZpGroupElement> exponentiatedElements = new ArrayList<>();
 			ZpGroupElement verificationCardPublicKeySingleElement = verificationCardPublicKeyList.get(0);
 			exponentiatedElements.add(verificationCardPublicKeySingleElement);

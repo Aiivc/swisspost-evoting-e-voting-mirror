@@ -1,5 +1,6 @@
 ARG DOCKER_REGISTRY
-FROM ev/config-tools:0.11.0 as config-tools
+ARG VERSION
+FROM ev/config-tools:$VERSION as config-tools
 FROM $DOCKER_REGISTRY/ev/java:1.8
 
 COPY ./resources/ /home/evote

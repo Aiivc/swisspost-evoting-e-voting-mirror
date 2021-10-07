@@ -2,7 +2,7 @@
  * (c) Copyright 2021 Swiss Post Ltd.
  */
 
-package ch.post.it.evoting.controlcomponents.returncodes.service.exception;
+package ch.post.it.evoting.controlcomponents.returncodes.domain.exception;
 
 public class VerificationCardPublicKeyRepositoryException extends RuntimeException {
 
@@ -10,6 +10,10 @@ public class VerificationCardPublicKeyRepositoryException extends RuntimeExcepti
 
 	public VerificationCardPublicKeyRepositoryException(final String message, final Throwable cause) {
 		super(message, cause);
+	}
+
+	public VerificationCardPublicKeyRepositoryException(final String message) {
+		super(message);
 	}
 
 }

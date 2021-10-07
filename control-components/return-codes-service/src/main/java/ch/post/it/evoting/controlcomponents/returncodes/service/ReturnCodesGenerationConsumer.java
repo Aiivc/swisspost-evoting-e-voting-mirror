@@ -33,14 +33,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.commons.keymanagement.KeysManager;
 import ch.post.it.evoting.controlcomponents.commons.payloadsignature.CryptolibPayloadSignatureService;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationExtended;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationExtendedRepository;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationRepository;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ControlComponentContext;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ReturnCodesMessage;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.ReturnCodesMessageFactory;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.VerificationCardPublicKeyExtended;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.VerificationCardPublicKeyExtendedRepository;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.primarykey.CombinedCorrectnessInformationExtendedPrimaryKey;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.VerificationCardPublicKey;
+import ch.post.it.evoting.controlcomponents.returncodes.domain.VerificationCardPublicKeyRepository;
 import ch.post.it.evoting.controlcomponents.returncodes.service.exception.MissingSignatureException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
@@ -56,7 +54,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
-import ch.post.it.evoting.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.InvalidSignatureException;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
@@ -81,12 +78,12 @@ public class ReturnCodesGenerationConsumer {
 	private final VoterReturnCodeGenerationKeyDerivationService voterReturnCodeGenerationKeyDerivationService;
 	private final ReturnCodesKeyRepository returnCodesKeyRepository;
 	private final KeysManager keysManager;
-	private final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationExtendedRepository;
+	private final CombinedCorrectnessInformationRepository combinedCorrectnessInformationRepository;
 	private final CryptolibPayloadSignatureService payloadSignatureService;
 	private final HashService hashService;
 	private final ZeroKnowledgeProof zeroKnowledgeProofService;
 	private final ObjectMapper objectMapper;
-	private final VerificationCardPublicKeyExtendedRepository verificationCardPublicKeyExtendedRepository;
+	private final VerificationCardPublicKeyRepository verificationCardPublicKeyRepository;
 
 	private final String computationOutputQueue;
 	private final String controlComponentId;
@@ -100,10 +97,10 @@ public class ReturnCodesGenerationConsumer {
 	public ReturnCodesGenerationConsumer(final RabbitTemplate rabbitTemplate,
 			final VoterReturnCodeGenerationKeyDerivationService voterReturnCodeGenerationKeyDerivationService,
 			final ReturnCodesKeyRepository returnCodesKeyRepository, final KeysManager keysManager,
-			final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationExtendedRepository,
+			final CombinedCorrectnessInformationRepository combinedCorrectnessInformationRepository,
 			final CryptolibPayloadSignatureService payloadSignatureService, final HashService hashService, final ObjectMapper objectMapper,
 			final ZeroKnowledgeProof zeroKnowledgeProofService,
-			final VerificationCardPublicKeyExtendedRepository verificationCardPublicKeyExtendedRepository,
+			final VerificationCardPublicKeyRepository verificationCardPublicKeyRepository,
 			@Value("${generation.computation.response.queue}")
 			final String computationOutputQueue,
 			@Value("${keys.nodeId:defCcxId}")
@@ -115,12 +112,12 @@ public class ReturnCodesGenerationConsumer {
 		this.voterReturnCodeGenerationKeyDerivationService = voterReturnCodeGenerationKeyDerivationService;
 		this.returnCodesKeyRepository = returnCodesKeyRepository;
 		this.keysManager = keysManager;
-		this.combinedCorrectnessInformationExtendedRepository = combinedCorrectnessInformationExtendedRepository;
+		this.combinedCorrectnessInformationRepository = combinedCorrectnessInformationRepository;
 		this.payloadSignatureService = payloadSignatureService;
 		this.hashService = hashService;
 		this.objectMapper = objectMapper;
 		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
-		this.verificationCardPublicKeyExtendedRepository = verificationCardPublicKeyExtendedRepository;
+		this.verificationCardPublicKeyRepository = verificationCardPublicKeyRepository;
 
 		this.computationOutputQueue = computationOutputQueue;
 		this.controlComponentId = controlComponentId;
@@ -154,12 +151,9 @@ public class ReturnCodesGenerationConsumer {
 					payload.getReturnCodeGenerationInputs());
 
 			// When chunking occurs, we save the combined correctness information only once, since it is identical for all chunks of a given (eeid, vcsid) tuple.
-			if (!combinedCorrectnessInformationExtendedRepository
-					.existsById(new CombinedCorrectnessInformationExtendedPrimaryKey(electionEventId, verificationCardSetId))) {
-
-				final CombinedCorrectnessInformation combinedCorrectnessInformation = payload.getCombinedCorrectnessInformation();
-				combinedCorrectnessInformationExtendedRepository
-						.save(new CombinedCorrectnessInformationExtended(electionEventId, verificationCardSetId, combinedCorrectnessInformation));
+			if (!combinedCorrectnessInformationRepository.existsByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId)) {
+				combinedCorrectnessInformationRepository
+						.saveCombinedCorrectnessInformation(electionEventId, verificationCardSetId, payload.getCombinedCorrectnessInformation());
 			}
 
 			sendResponse(choiceCodeGenerationDTO, returnCodeGenerationOutputs);
@@ -242,9 +236,9 @@ public class ReturnCodesGenerationConsumer {
 			logEncryptedConfirmationKeySuccessfullyExponentiated(verificationCardSetId, vc_id);
 			logEncryptedPartialChoiceCodesSuccessfullyExponentiated(verificationCardSetId, vc_id);
 
-			verificationCardPublicKeyExtendedRepository.save(new VerificationCardPublicKeyExtended(ee, vc_id, verificationCardSetId,
-					returnCodeGenerationInput.getVerificationCardPublicKey()));
-
+			VerificationCardPublicKey verificationCardPublicKey = new VerificationCardPublicKey(ee, vc_id,
+					verificationCardSetId, returnCodeGenerationInput.getVerificationCardPublicKey());
+			verificationCardPublicKeyRepository.saveVerificationCardPublicKey(verificationCardPublicKey);
 		}
 
 		return returnCodeGenerationOutputs;

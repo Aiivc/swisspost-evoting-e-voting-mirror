@@ -5,13 +5,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.11.3.0</version>
+		<version>0.11.4.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.controlcomponents</groupId>
 	<artifactId>control-components</artifactId>
-	<version>0.11.3.0</version>
+	<version>0.11.4.0</version>
 	<packaging>pom</packaging>
 	<name>Control Components</name>
 

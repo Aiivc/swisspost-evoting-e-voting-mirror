@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.voteverification</groupId>
 		<artifactId>vote-verification</artifactId>
-		<version>0.11.3.0</version>
+		<version>0.11.4.0</version>
 	</parent>
 
 	<artifactId>vote-verification-assembly</artifactId>

@@ -1,0 +1,69 @@
+<assembly
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xmlns="http://maven.apache.org/plugins/maven-assembly-plugin/assembly/1.1.2"
+		xsi:schemaLocation="http://maven.apache.org/plugins/maven-assembly-plugin/assembly/1.1.2 http://maven.apache.org/xsd/assembly-1.1.2.xsd">
+	<id>database-schema</id>
+	<formats>
+		<format>zip</format>
+	</formats>
+	<includeBaseDirectory>false</includeBaseDirectory>
+	<fileSets>
+		<!-- Admin Portal -->
+		<fileSet>
+			<directory>${project.basedir}/../online-voting-admin/ov-admin-workflow/ov-admin-webapp/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+
+		<!-- Control Components - Distributed mixing -->
+		<fileSet>
+			<directory>${project.basedir}/../control-components/distributed-mixing-service/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+		<!-- Control Components - Return codes -->
+		<fileSet>
+			<directory>${project.basedir}/../control-components/return-codes-service/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+
+		<!-- Voting server - Authentication -->
+		<fileSet>
+			<directory>${project.basedir}/../voting-server/authentication/authentication-main/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+		<!-- Voting server - Certificate registry -->
+		<fileSet>
+			<directory>${project.basedir}/../voting-server/certificate-registry/certificate-registry-main/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+		<!-- Voting server - Election information -->
+		<fileSet>
+			<directory>${project.basedir}/../voting-server/election-information/election-information-main/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+		<!-- Voting server - Extended authentication -->
+		<fileSet>
+			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+		<!-- Voting server - Orchestrator -->
+		<fileSet>
+			<directory>${project.basedir}/../voting-server/orchestrator/orchestrator-main/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+		<!-- Voting server - Vote verification -->
+		<fileSet>
+			<directory>${project.basedir}/../voting-server/vote-verification/vote-verification-main/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+		<!-- Voting server - Voter material -->
+		<fileSet>
+			<directory>${project.basedir}/../voting-server/voter-material/voter-material-services/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+		<!-- Voting server - Voting workflow -->
+		<fileSet>
+			<directory>${project.basedir}/../voting-server/voting-workflow/voting-workflow-main/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+	</fileSets>
+</assembly>

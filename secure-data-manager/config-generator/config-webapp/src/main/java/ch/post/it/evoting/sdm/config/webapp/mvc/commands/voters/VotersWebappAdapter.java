@@ -17,7 +17,7 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.RequestBody;
 
-import ch.post.it.evoting.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.sdm.commons.domain.CreateVotingCardSetInput;
 import ch.post.it.evoting.sdm.config.commands.voters.VotersParametersHolder;
 import ch.post.it.evoting.sdm.utils.ConfigObjectMapper;

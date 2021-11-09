@@ -48,15 +48,15 @@ import ch.post.it.evoting.cryptolib.returncode.CodesMappingTableEntry;
 import ch.post.it.evoting.cryptolib.returncode.VoterCodesService;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
-import ch.post.it.evoting.domain.election.Ballot;
 import ch.post.it.evoting.domain.election.helpers.ReplacementsHolder;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
 import ch.post.it.evoting.logging.api.domain.Level;
 import ch.post.it.evoting.logging.api.domain.LogContent;
 import ch.post.it.evoting.logging.api.factory.LoggingFactory;
@@ -95,7 +95,7 @@ class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCodesGenera
 
 	private final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
 	private final ElGamalService cryptoPrimitivesElGamalService = new ElGamalService();
-	private final ObjectMapper mapper = ObjectMapperMixnetConfig.getNewInstance();
+	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private final VotingCardGenerationJobExecutionContext jobExecutionContext;
 	private final String verificationCardSetId;
 	private final String votingCardSetId;

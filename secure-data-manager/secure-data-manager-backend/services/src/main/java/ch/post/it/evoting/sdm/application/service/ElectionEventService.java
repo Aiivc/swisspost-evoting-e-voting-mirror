@@ -78,7 +78,7 @@ public class ElectionEventService {
 		final BigInteger g = new BigInteger(encryptionParameters.getG());
 		final GqGroup group = new GqGroup(p, q, g);
 
-		// Create the setup key pair. Implements the GenEncryptionKeysPO algorithm.
+		// Create the setup key pair. Implements the GenSetupEncryptionKeys algorithm.
 		final ElGamalMultiRecipientKeyPair setUpKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, OMEGA, new RandomService());
 
 		// Persist the setup key pair.

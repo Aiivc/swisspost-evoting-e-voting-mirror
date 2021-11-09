@@ -119,16 +119,6 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 	@Autowired
 	private ReturnCodeGenerationRequestPayloadRepository returnCodeGenerationRequestPayloadRepository;
 
-	@BeforeAll
-	static void setup() {
-		Security.addProvider(new BouncyCastleProvider());
-	}
-
-	@AfterAll
-	static void tearDown() {
-		Security.removeProvider(BouncyCastleProvider.PROVIDER_NAME);
-	}
-
 	@Test
 	void sign() throws IOException, GeneralCryptoLibException, ResourceNotFoundException {
 		setStatusForVotingCardSetFromRepository("GENERATED", votingCardSetRepositoryMock);

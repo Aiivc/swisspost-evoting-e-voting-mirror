@@ -48,9 +48,9 @@
 			<directory>${project.basedir}/resources/tomcat</directory>
 			<outputDirectory>win64/apache-tomcat-${apache-tomcat.version}/conf</outputDirectory>
 		</fileSet>
-		<!-- AdoptJDK jre -->
+		<!-- OpenJDK jre -->
 		<fileSet>
-			<directory>${project.build.directory}/install/AdoptOpenJDK-win64</directory>
+			<directory>${project.build.directory}/install/OpenJDK-win64</directory>
 			<outputDirectory>win64</outputDirectory>
 		</fileSet>
 	</fileSets>

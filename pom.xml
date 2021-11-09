@@ -6,7 +6,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>0.11.4.0</version>
+	<version>0.12.0.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -22,11 +22,10 @@
 		<maven-javadoc-plugin.version>3.2.0</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.0-M4</maven-release-plugin.version>
 
-		<project.build.outputTimestamp>2021-04-28T00:00:00Z</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2021-11-09T12:13:20+02:00</project.build.outputTimestamp>
 
 		<!-- Sonar -->
 		<sonar.scm.disabled>true</sonar.scm.disabled>
-		<sonar.host.url>https://sonar.tools.pnet.ch</sonar.host.url>
 		<sonar.skipDesign>true</sonar.skipDesign>
 		<sonar.coverage.jacoco.xmlReportPaths>${project.basedir}/target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
 		<sonar.junit.reportPaths>${project.basedir}/target/surefire-reports/</sonar.junit.reportPaths>

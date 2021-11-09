@@ -27,17 +27,17 @@
 
 		<!-- Voting server - Authentication -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/authentication/authentication-main/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../voting-server/authentication/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 		<!-- Voting server - Certificate registry -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/certificate-registry/certificate-registry-main/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../voting-server/certificate-registry/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 		<!-- Voting server - Election information -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/election-information/election-information-main/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../voting-server/election-information/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 		<!-- Voting server - Extended authentication -->
@@ -52,7 +52,7 @@
 		</fileSet>
 		<!-- Voting server - Vote verification -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/vote-verification/vote-verification-main/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../voting-server/vote-verification/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 		<!-- Voting server - Voter material -->
@@ -62,7 +62,7 @@
 		</fileSet>
 		<!-- Voting server - Voting workflow -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/voting-workflow/voting-workflow-main/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../voting-server/voting-workflow/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 	</fileSets>

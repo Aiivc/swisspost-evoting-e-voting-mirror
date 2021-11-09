@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.services;
 
 import java.io.IOException;
-import java.util.concurrent.TimeoutException;
 
 import javax.inject.Inject;
 
@@ -12,13 +11,13 @@ import org.slf4j.Logger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.mixnet.BallotBoxDetails;
-import ch.post.it.evoting.domain.mixnet.MixnetState;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.BallotBoxDetails;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetState;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.messaging.MessageListener;
-import ch.post.it.evoting.votingserver.orchestrator.mixdec.infrastructure.persistence.MixDecNodeOutputRepository;
-import ch.post.it.evoting.votingserver.orchestrator.mixdec.infrastructure.persistence.MixDecNodeOutputRepositoryException;
+import ch.post.it.evoting.votingserver.orchestrator.mixdec.infrastructure.persistence.MixDecPayloadRepository;
+import ch.post.it.evoting.votingserver.orchestrator.mixdec.infrastructure.persistence.MixDecPayloadRepositoryException;
 
 public class MixDecMixingDecryptionConsumer implements MessageListener {
 
@@ -26,7 +25,7 @@ public class MixDecMixingDecryptionConsumer implements MessageListener {
 	private Logger logger;
 
 	@Inject
-	private MixDecNodeOutputRepository mixDecNodeOutputRepository;
+	private MixDecPayloadRepository mixDecPayloadRepository;
 
 	@Inject
 	private MixDecBallotBoxService mixDecBallotBoxService;
@@ -75,11 +74,9 @@ public class MixDecMixingDecryptionConsumer implements MessageListener {
 					mixnetState.incrementNodeToVisit();
 					mixDecBallotBoxService.sendMessage(mixnetState);
 				}
-			} catch (TimeoutException e) {
-				logger.error("Mixing payload of ballot box {} delivery timed out.", ballotBoxDetails, e);
 			} catch (ApplicationException e) {
 				logger.error("Error mixing payload of ballot box {}.", ballotBoxDetails, e);
-			} catch (MixDecNodeOutputRepositoryException e) {
+			} catch (MixDecPayloadRepositoryException e) {
 				logger.error("Mixing payload of ballot box {} could not be stored properly.", ballotBoxDetails, e);
 			}
 		} else {
@@ -96,8 +93,6 @@ public class MixDecMixingDecryptionConsumer implements MessageListener {
 					logger.error("Processing payload of ballot box {} will not be further attempted: {}", ballotBoxDetails,
 							mixnetState.getMixnetError());
 				}
-			} catch (TimeoutException e) {
-				logger.error("Mixing payload of ballot box {} delivery timed out.", ballotBoxDetails, e);
 			} catch (ApplicationException e) {
 				logger.error("Error mixing payload of ballot box {}.", ballotBoxDetails, e);
 			}
@@ -110,13 +105,13 @@ public class MixDecMixingDecryptionConsumer implements MessageListener {
 	 *
 	 * @param mixnetState the data as coming out from an online mixing node.
 	 */
-	private void persistPartialResults(final MixnetState mixnetState) throws MixDecNodeOutputRepositoryException {
+	private void persistPartialResults(final MixnetState mixnetState) throws MixDecPayloadRepositoryException {
 		final BallotBoxDetails ballotBoxDetails = mixnetState.getBallotBoxDetails();
 		final int nodeToVisit = mixnetState.getNodeToVisit();
 
 		logger.debug("Storing mixing and decryption results for ballot box {} from node {}...", ballotBoxDetails, nodeToVisit);
 		try {
-			mixDecNodeOutputRepository.save(mixnetState);
+			mixDecPayloadRepository.save(mixnetState, false);
 			logger.info("Mixing and decryption results for ballot box {} from node {} have been stored", ballotBoxDetails, nodeToVisit);
 		} catch (DuplicateEntryException e) {
 			logger.warn("Node {} output for ballot box {} is already stored", nodeToVisit, ballotBoxDetails);

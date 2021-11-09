@@ -19,13 +19,21 @@ import java.security.KeyStore;
 import java.security.KeyStore.PasswordProtection;
 import java.security.KeyStoreException;
 import java.security.PrivateKey;
+import java.security.Security;
 import java.security.cert.Certificate;
 import java.security.cert.X509Certificate;
 import java.util.Arrays;
+import java.util.stream.Stream;
 
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -70,6 +78,11 @@ class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTests {
 	@Mock
 	private SymmetricAuthenticatedCipher cryptoSymmetricAuthenticatedCipher;
 
+	@BeforeAll
+	static void setupAll() {
+		Security.addProvider(new BouncyCastleProvider());
+	}
+
 	@BeforeEach
 	void setup() throws GeneralSecurityException, IOException, NoSuchFieldException, IllegalAccessException {
 
@@ -112,27 +125,22 @@ class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTests {
 		assertDoesNotThrow(() -> target.setPrivateKeyEntry(okAliasWithUnderscore, okPrivateKey, okPassword.getPassword(), okChain));
 	}
 
-	@Test
-	void setKeyEntryShortAliasTest() {
-		final String alias = "";
+	private static Stream<Arguments> getAliases() {
+		return Stream.of(
+				Arguments.of(""),
+				Arguments.of("sfkjasdhfkjashfjasfhksjfhsjkafhkawhfkweufhskufhkuefhksufhukefhksauhfkashefukhaskefhaskuefhsk"),
+				Arguments.of("sfkjasdhfkj!ahfkashefukhaskefhaskuefhsk"));
+	}
+
+	@ParameterizedTest
+	@MethodSource("getAliases")
+	void setKeyEntryAliasTest(final String alias) {
 		assertThrows(GeneralCryptoLibException.class, () -> target.setPrivateKeyEntry(alias, okPrivateKey, okPassword.getPassword(), okChain));
 	}
 
 	@Test
 	void setKeyEntryNullAliasTest() {
 		assertThrows(GeneralCryptoLibException.class, () -> target.setPrivateKeyEntry(null, okPrivateKey, okPassword.getPassword(), okChain));
-	}
-
-	@Test
-	void setKeyEntryLongAliasTest() {
-		final String alias = "sfkjasdhfkjashfjasfhksjfhsjkafhkawhfkweufhskufhkuefhksufhukefhksauhfkashefukhaskefhaskuefhsk";
-		assertThrows(GeneralCryptoLibException.class, () -> target.setPrivateKeyEntry(alias, okPrivateKey, okPassword.getPassword(), okChain));
-	}
-
-	@Test
-	void setKeyEntryInvalidAlphabetAliasTest() {
-		final String alias = "sfkjasdhfkj!ahfkashefukhaskefhaskuefhsk";
-		assertThrows(GeneralCryptoLibException.class, () -> target.setPrivateKeyEntry(alias, okPrivateKey, okPassword.getPassword(), okChain));
 	}
 
 	@Test

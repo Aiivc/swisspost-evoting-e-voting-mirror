@@ -49,7 +49,7 @@ class FileSignerServiceTest {
 	private final static String PUBLIC_KEY_EXPONENT = "65537";
 
 	private final AsymmetricService asymmetricService = new AsymmetricService();
-	private final HashService hashService = new HashService();
+	private final HashService hashService = HashService.getInstance();
 
 	private PrivateKey privateKey;
 	private PublicKey publicKey;

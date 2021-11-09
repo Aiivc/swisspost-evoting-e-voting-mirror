@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationToken;
 import ch.post.it.evoting.domain.election.model.authentication.ExtendedAuthenticationUpdate;
 import ch.post.it.evoting.domain.election.model.authentication.ExtendedAuthenticationUpdateRequest;
@@ -169,7 +169,7 @@ public class ExtendedAuthenticationResource {
 		try {
 			trackIdInstance.setTrackId(trackId);
 
-			final AuthenticationToken token = ObjectMappers.fromJson(authenticationToken, AuthenticationToken.class);
+			final AuthenticationToken token = DomainObjectMapper.getNewInstance().readValue(authenticationToken, AuthenticationToken.class);
 
 			ExtendedAuthenticationUpdate extendedAuthenticationUpdate = validateExtendedAuthUpdateAction
 					.validate(tenantId, electionEvent, token, extendedAuthenticationUpdateRequest);

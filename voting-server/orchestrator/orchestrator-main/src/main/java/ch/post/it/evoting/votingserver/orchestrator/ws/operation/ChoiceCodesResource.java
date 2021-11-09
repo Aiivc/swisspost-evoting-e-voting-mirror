@@ -3,9 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.ws.operation;
 
-import java.io.IOException;
-import java.io.ObjectOutputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.time.ZonedDateTime;
 import java.util.Base64;
@@ -35,9 +32,9 @@ import org.slf4j.Logger;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.domain.returncodes.ChoiceCodesVerificationDecryptResPayload;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.domain.returncodes.ReturnCodesExponentiationResponsePayload;
+import ch.post.it.evoting.domain.returncodes.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.returncodes.ReturnCodesInput;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
@@ -103,37 +100,13 @@ public class ChoiceCodesResource {
 	@Inject
 	private ChoiceCodesKeyGenerationService choiceCodesKeyGenerationService;
 
-	private static void toOutputStream(List<ReturnCodesExponentiationResponsePayload> body, OutputStream outputStream) throws IOException {
-		ObjectOutputStream objectOutputStream = new ObjectOutputStream(outputStream);
-		objectOutputStream.writeObject(body);
-		objectOutputStream.flush();
-	}
-
-	private static ElGamalEncryptionParameters recoverEncryptionParameters(String encodedEncryptionParameters) throws GeneralCryptoLibException {
-
-		String encryptionParamsAsJson = new String(Base64.getDecoder().decode(encodedEncryptionParameters), StandardCharsets.UTF_8);
-		return ElGamalEncryptionParameters.fromJson(encryptionParamsAsJson);
-	}
-
-	private static void validateTenantIDAndElectionEventID(final String tenantId, final String electionEventId) throws ApplicationException {
-		if (tenantId == null || tenantId.isEmpty()) {
-			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_PATH,
-					ErrorCodes.MISSING_QUERY_PARAMETER, PATH_PARAMETER_TENANT_ID);
-		}
-
-		if (electionEventId == null || electionEventId.isEmpty()) {
-			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_PATH,
-					ErrorCodes.MISSING_QUERY_PARAMETER, PATH_PARAMETER_ELECTION_EVENT_ID);
-		}
-	}
-
 	@POST
 	@Path(PATH_COMPUTE_VOTING_CONTRIBUTIONS)
 	@Consumes(MediaType.APPLICATION_JSON)
-	@Produces(MediaType.APPLICATION_OCTET_STREAM)
+	@Produces(MediaType.APPLICATION_JSON)
 	public Response getChoiceCodeNodesComputeForVotingContributions(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@PathParam(PATH_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
@@ -143,7 +116,7 @@ public class ChoiceCodesResource {
 			@PathParam(PATH_PARAMETER_VERIFICATION_CARD_ID)
 			final String verificationCardId,
 			@NotNull
-					ReturnCodesInput partialCodes,
+			final ReturnCodesInput partialCodes,
 			@Context
 			final HttpServletRequest request) throws ApplicationException, ResourceNotFoundException {
 
@@ -154,12 +127,10 @@ public class ChoiceCodesResource {
 		logger.info("Requesting collection of the choice codes voting phase compute contributions for tenant {} electionEventId {} "
 				+ "verificationCardSetId {} and verificationCardId {}", tenantId, electionEventId, verificationCardSetId, verificationCardId);
 
-		List<ReturnCodesExponentiationResponsePayload> result = choiceCodesVerificationContributionsService
+		final List<LongReturnCodesSharePayload> result = choiceCodesVerificationContributionsService
 				.request(trackingId, electionEventId, verificationCardSetId, verificationCardId, partialCodes);
 
-		StreamingOutput entity = stream -> toOutputStream(result, stream);
-
-		return Response.ok().entity(entity).build();
+		return Response.ok().entity(result).build();
 	}
 
 	@POST
@@ -168,18 +139,18 @@ public class ChoiceCodesResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getChoiceCodeNodesComputeForGenerationContributions(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@NotNull
-					ReturnCodeGenerationRequestPayload payload,
+			final ReturnCodeGenerationRequestPayload payload,
 			@Context
 			final HttpServletRequest request) throws ApplicationException, DuplicateEntryException, ResourceNotFoundException {
 
 		trackIdInstance.setTrackId(trackingId);
 
-		String tenantId = payload.getTenantId();
-		String electionEventId = payload.getElectionEventId();
-		String verificationCardSetId = payload.getVerificationCardSetId();
-		int chunkId = payload.getChunkId();
+		final String tenantId = payload.getTenantId();
+		final String electionEventId = payload.getElectionEventId();
+		final String verificationCardSetId = payload.getVerificationCardSetId();
+		final int chunkId = payload.getChunkId();
 
 		validateParameters(tenantId, electionEventId, verificationCardSetId);
 
@@ -197,7 +168,7 @@ public class ChoiceCodesResource {
 	@Produces(MediaType.APPLICATION_OCTET_STREAM)
 	public Response getChoiceCodeNodesComputeForGenerationContributions(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@PathParam(PATH_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
@@ -216,12 +187,12 @@ public class ChoiceCodesResource {
 		logger.info("Retrieving collection of the choice codes generation phase compute contributions for tenant {} electionEventId {} "
 				+ "and verificationCardSetId {}", tenantId, electionEventId, verificationCardSetId);
 
-		ChoiceCodesComputationStatus contributionsStatus = choiceCodesGenerationContributionsService
+		final ChoiceCodesComputationStatus contributionsStatus = choiceCodesGenerationContributionsService
 				.getComputedValuesStatus(electionEventId, tenantId, verificationCardSetId, chunkId);
 
 		if (ChoiceCodesComputationStatus.COMPUTED.equals(contributionsStatus)) {
 
-			StreamingOutput entity = stream -> {
+			final StreamingOutput entity = stream -> {
 				try {
 					choiceCodesGenerationContributionsService.writeToStream(stream, tenantId, electionEventId, verificationCardSetId, chunkId);
 				} catch (ResourceNotFoundException e) {
@@ -241,7 +212,7 @@ public class ChoiceCodesResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getChoiceCodesGenerationComputationStatus(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@PathParam(PATH_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
@@ -261,9 +232,10 @@ public class ChoiceCodesResource {
 				+ "and verificationCardSetId {}", tenantId, electionEventId, verificationCardSetId);
 
 		try {
-			ChoiceCodesComputationStatus contributionsStatus = choiceCodesGenerationContributionsService
+			final ChoiceCodesComputationStatus contributionsStatus = choiceCodesGenerationContributionsService
 					.getCompositeComputedValuesStatus(electionEventId, tenantId, verificationCardSetId, chunkCount);
-			String result = Json.createObjectBuilder().add("status", contributionsStatus.name()).build().toString();
+			final String result = Json.createObjectBuilder().add("status", contributionsStatus.name()).build().toString();
+
 			return Response.ok().entity(result).build();
 
 		} catch (ResourceNotFoundException e) {
@@ -278,7 +250,7 @@ public class ChoiceCodesResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getChoiceCodeNodesDecryptContributions(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@PathParam(PATH_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
@@ -299,11 +271,11 @@ public class ChoiceCodesResource {
 		logger.info("Requesting collection of the choice codes decrypt contributions for tenant {} electionEventId {} " + "and verificationCardId {}",
 				tenantId, electionEventId, verificationCardId);
 
-		List<ChoiceCodesVerificationDecryptResPayload> result = choiceCodesDecryptionContributionsService
+		final List<ChoiceCodesVerificationDecryptResPayload> result = choiceCodesDecryptionContributionsService
 				.requestChoiceCodesDecryptionContributionsSync(trackingId, tenantId, electionEventId, verificationCardSetId, verificationCardId,
 						partialCodes);
-		return Response.ok().entity(result).build();
 
+		return Response.ok().entity(result).build();
 	}
 
 	@POST
@@ -312,7 +284,7 @@ public class ChoiceCodesResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response generateKeys(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@PathParam(PATH_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
@@ -326,15 +298,15 @@ public class ChoiceCodesResource {
 
 		validateTenantIDAndElectionEventID(tenantId, electionEventId);
 
-		List<String> verificationCardSetIds = keyGenerationRequestParameters.getResourceIds();
-		ZonedDateTime keysDateFrom = ZonedDateTime.parse(keyGenerationRequestParameters.getKeysDateFrom());
-		ZonedDateTime keysDateTo = ZonedDateTime.parse(keyGenerationRequestParameters.getKeysDateTo());
-		ElGamalEncryptionParameters elGamalEncryptionParameters = recoverEncryptionParameters(
+		final List<String> verificationCardSetIds = keyGenerationRequestParameters.getResourceIds();
+		final ZonedDateTime keysDateFrom = ZonedDateTime.parse(keyGenerationRequestParameters.getKeysDateFrom());
+		final ZonedDateTime keysDateTo = ZonedDateTime.parse(keyGenerationRequestParameters.getKeysDateTo());
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = recoverEncryptionParameters(
 				keyGenerationRequestParameters.getElGamalEncryptionParameters());
 
 		logger.info("Requesting Choice Codes key generation for tenant {} electionEventId {}", tenantId, electionEventId);
 
-		ChoiceCodesKeysResponse choiceCodesKeyResponse = choiceCodesKeyGenerationService
+		final ChoiceCodesKeysResponse choiceCodesKeyResponse = choiceCodesKeyGenerationService
 				.requestChoiceCodesKeyGenerationSync(trackingId, tenantId, electionEventId, verificationCardSetIds, keysDateFrom, keysDateTo,
 						elGamalEncryptionParameters);
 
@@ -349,6 +321,26 @@ public class ChoiceCodesResource {
 		if (verificationCardSetId == null || verificationCardSetId.isEmpty()) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_PATH,
 					ErrorCodes.MISSING_QUERY_PARAMETER, PATH_PARAMETER_VERIFICATION_CARD_ID);
+		}
+	}
+
+	private static ElGamalEncryptionParameters recoverEncryptionParameters(final String encodedEncryptionParameters)
+			throws GeneralCryptoLibException {
+
+		final String encryptionParamsAsJson = new String(Base64.getDecoder().decode(encodedEncryptionParameters), StandardCharsets.UTF_8);
+
+		return ElGamalEncryptionParameters.fromJson(encryptionParamsAsJson);
+	}
+
+	private static void validateTenantIDAndElectionEventID(final String tenantId, final String electionEventId) throws ApplicationException {
+		if (tenantId == null || tenantId.isEmpty()) {
+			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_PATH,
+					ErrorCodes.MISSING_QUERY_PARAMETER, PATH_PARAMETER_TENANT_ID);
+		}
+
+		if (electionEventId == null || electionEventId.isEmpty()) {
+			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_PATH,
+					ErrorCodes.MISSING_QUERY_PARAMETER, PATH_PARAMETER_ELECTION_EVENT_ID);
 		}
 	}
 }

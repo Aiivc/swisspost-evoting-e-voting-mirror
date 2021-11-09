@@ -49,10 +49,10 @@ import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificate
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.elgamal.codec.ElGamalCiphertextCodec;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.domain.election.payload.verify.CryptolibPayloadVerifier;
 import ch.post.it.evoting.domain.election.payload.verify.PayloadVerifier;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.sdm.commons.PathResolver;
@@ -549,7 +549,7 @@ public class ConfigJobConfig {
 
 	@Bean
 	HashService hashService() {
-		return new HashService();
+		return HashService.getInstance();
 	}
 
 	@Bean
@@ -559,7 +559,7 @@ public class ConfigJobConfig {
 
 	@Bean
 	public ObjectMapper objectMapper() {
-		return ObjectMapperMixnetConfig.getNewInstance();
+		return DomainObjectMapper.getNewInstance();
 	}
 
 	@Bean

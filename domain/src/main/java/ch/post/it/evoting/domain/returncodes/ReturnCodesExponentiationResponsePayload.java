@@ -28,12 +28,9 @@ import java.util.concurrent.Executors;
 import org.msgpack.core.MessagePacker;
 import org.msgpack.core.MessageUnpacker;
 
-import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.Payload;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.SafeStreamDeserializationException;
 import ch.post.it.evoting.domain.election.model.messaging.StreamSerializableClassType;
 
@@ -52,8 +49,7 @@ public class ReturnCodesExponentiationResponsePayload implements Payload, Serial
 
 	private String voterVoteCastReturnCodeGenerationPublicKeyJson;
 
-	@JsonDeserialize(as = CryptolibPayloadSignature.class)
-	private PayloadSignature signature;
+	private CryptoPrimitivesPayloadSignature signature;
 
 	public Map<BigInteger, BigInteger> getPccOrCkToLongReturnCodeShare() {
 		return pccOrCkToLongReturnCodeShare;
@@ -143,7 +139,7 @@ public class ReturnCodesExponentiationResponsePayload implements Payload, Serial
 				int signatureLength = unpacker.unpackBinaryHeader();
 				byte[] signatureContents = unpacker.readPayload(signatureLength);
 
-				this.signature = new CryptolibPayloadSignature(signatureContents, certs);
+				this.signature = new CryptoPrimitivesPayloadSignature(signatureContents, certs);
 			}
 		} catch (IOException e) {
 			throw new SafeStreamDeserializationException(e);
@@ -185,12 +181,12 @@ public class ReturnCodesExponentiationResponsePayload implements Payload, Serial
 	}
 
 	@Override
-	public PayloadSignature getSignature() {
+	public CryptoPrimitivesPayloadSignature getSignature() {
 		return signature;
 	}
 
 	@Override
-	public void setSignature(PayloadSignature signature) {
+	public void setSignature(CryptoPrimitivesPayloadSignature signature) {
 		this.signature = signature;
 	}
 

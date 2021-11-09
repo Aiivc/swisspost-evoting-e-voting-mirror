@@ -7,7 +7,7 @@ import org.junit.jupiter.api.BeforeAll;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 
 public class MapperSetUp {
 
@@ -15,6 +15,6 @@ public class MapperSetUp {
 
 	@BeforeAll
 	static void setUpMapper() {
-		mapper = ObjectMapperMixnetConfig.getNewInstance();
+		mapper = DomainObjectMapper.getNewInstance();
 	}
 }

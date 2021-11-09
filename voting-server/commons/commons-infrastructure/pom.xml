@@ -7,7 +7,7 @@
 	<parent>
 		<artifactId>commons</artifactId>
 		<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 	</parent>
 
 	<artifactId>commons-infrastructure</artifactId>
@@ -15,6 +15,12 @@
 
 	<properties>
 		<httpclient.version>4.5.13</httpclient.version>
+		<surefire.extra.args>
+			@{argLine}
+			-Xmx2048m
+			-XX:CompileCommand="dontinline,java/lang/System.currentTimeMillis"
+			-javaagent:"${settings.localRepository}/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar"
+		</surefire.extra.args>
 	</properties>
 
 	<dependencyManagement>
@@ -140,6 +146,7 @@
 					<environmentVariables>
 						<keystore_location>${project.basedir}/src/test/resources/keystore</keystore_location>
 					</environmentVariables>
+					<argLine>${surefire.extra.args}</argLine>
 				</configuration>
 			</plugin>
 			<plugin>

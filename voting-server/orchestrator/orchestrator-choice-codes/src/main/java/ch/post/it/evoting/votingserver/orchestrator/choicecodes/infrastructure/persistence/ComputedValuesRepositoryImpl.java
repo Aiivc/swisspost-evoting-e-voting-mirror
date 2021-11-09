@@ -28,9 +28,9 @@ import org.hibernate.Session;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
-import ch.post.it.evoting.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImpl;
@@ -180,7 +180,7 @@ public class ComputedValuesRepositoryImpl extends BaseRepositoryImpl<ComputedVal
 
 		try (PipedInputStream in = new PipedInputStream(); PipedOutputStream out = new PipedOutputStream(in)) {
 
-			final ObjectMapper mapper = ObjectMapperMixnetConfig.getNewInstance();
+			final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 			final Runnable writeJsonToPipeCommand = () -> {
 				try {
 					mapper.writeValue(out, computationResults);

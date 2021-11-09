@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.security.GeneralSecurityException;
 import java.security.KeyStore;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.Security;
+import java.util.AbstractMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -20,13 +22,15 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.commons.keymanagement.KeysManager;
 
@@ -57,36 +61,42 @@ class SecureLogAppenderTest {
 		encryptionPublicKey = encryptionKeyStore.getCertificate("testEncryptKeyPair").getPublicKey();
 	}
 
-	@AfterAll
-	static void tearDown() {
-		Security.removeProvider(BouncyCastleProvider.PROVIDER_NAME);
-	}
-
 	@Test
-	void testConcurrentLoggingLogsTheRightNumberOfLines() throws InterruptedException {
+	void testConcurrentLoggingLogsTheRightNumberOfLines() throws InterruptedException, JsonProcessingException {
 
 		Mockito.when(mockKeysManager.nodeLogSigningPrivateKey()).thenReturn(signingPrivateKey);
 		Mockito.when(mockKeysManager.nodeLogEncryptionPublicKey()).thenReturn(encryptionPublicKey);
+		Mockito.when(mockKeysManager.hasNodeKeysActivated()).thenReturn(true);
 
 		final SecureLogAppender secureLogAppender = SecureLogAppender.getAppender();
 		secureLogAppender.setKeysManager(mockKeysManager);
 		secureLogAppender.logInitialCheckpoint();
 
-		int numberOfThreads = 2;
-		int numberOfIterations = 10;
+		ObjectMapper objectMapper = new ObjectMapper();
+
+		int numberOfThreads = 5;
+		int numberOfIterations = 20;
 		ExecutorService service = Executors.newFixedThreadPool(10);
 		CountDownLatch latch = new CountDownLatch(numberOfThreads);
 		for (int i = 0; i < numberOfThreads; i++) {
 			service.submit(() -> {
 				for (int j = 0; j < numberOfIterations; j++) {
 					final int current = counter.getAndIncrement();
-					LOGGER.error(String.format("increment order is [%03d]", current));
+					try {
+						AbstractMap.SimpleImmutableEntry<String, Integer> entry = new AbstractMap.SimpleImmutableEntry<>("incrementOrder", current);
+						LOGGER.info(objectMapper.writeValueAsString(entry));
+					} catch (JsonProcessingException e) {
+						throw new UncheckedIOException(e);
+					}
 				}
 				latch.countDown();
 			});
 		}
 
 		latch.await();
+
+		secureLogAppender.stop();
 		assertEquals(numberOfThreads * numberOfIterations, counter.get());
+
 	}
 }

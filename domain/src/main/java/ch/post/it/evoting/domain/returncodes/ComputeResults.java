@@ -4,7 +4,8 @@
 package ch.post.it.evoting.domain.returncodes;
 
 /**
- * Class that contains all computation results of choice codes for the vote and the ballot casting key (aka. vote cast code)
+ * Class that contains the computation and the decryption results for generating the Choice Return Codes and the Vote Cast Return Code. For the Vote
+ * Cast Return Code, the decryption results are null.
  */
 public class ComputeResults {
 

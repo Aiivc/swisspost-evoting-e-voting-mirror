@@ -25,7 +25,7 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.PathResolver;
 

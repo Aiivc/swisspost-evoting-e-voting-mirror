@@ -32,12 +32,12 @@ import ch.post.it.evoting.cryptolib.elgamal.codec.ElGamalCiphertextCodecImpl;
 import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.domain.election.payload.sign.CryptolibPayloadSigner;
 import ch.post.it.evoting.domain.election.payload.sign.PayloadSigner;
 import ch.post.it.evoting.domain.election.payload.verify.CryptolibPayloadVerifier;
 import ch.post.it.evoting.domain.election.payload.verify.PayloadVerifier;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
 import ch.post.it.evoting.domain.returncodes.safestream.StreamSerializableObjectWriterImpl;
 import ch.post.it.evoting.logging.api.factory.LoggingFactory;
 import ch.post.it.evoting.logging.api.formatter.MessageFormatter;
@@ -186,7 +186,7 @@ public class SecureDataManagerConfig {
 
 	@Bean
 	public ObjectMapper objectMapper() {
-		return ObjectMapperMixnetConfig.getNewInstance();
+		return DomainObjectMapper.getNewInstance();
 	}
 
 	@Bean

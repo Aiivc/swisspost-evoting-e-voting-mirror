@@ -5,7 +5,7 @@ WORKDIR $CATALINA_HOME
 
 COPY ./resources/server_*.xml ./conf/server.xml
 COPY ./resources/tomee_*.xml ./conf/tomee.xml
-COPY ./api-gateway-main/target/ag-ws-rest.war ./webapps/ag-ws-rest.war
+COPY ./target/ag-ws-rest.war ./webapps/ag-ws-rest.war
 
 ENV TC_HTTP_PORT=8011 \
     DEBUG_PORT=6006 \

@@ -5,7 +5,7 @@ WORKDIR $CATALINA_HOME
 
 COPY ./resources/server_*.xml ./conf/server.xml
 COPY ./resources/tomee_*.xml ./conf/tomee.xml
-COPY ./authentication-main/target/au-ws-rest.war ./webapps/au-ws-rest.war
+COPY ./target/au-ws-rest.war ./webapps/au-ws-rest.war
 
 ENV TC_HTTP_PORT=8000 \
  DEBUG_PORT=6000 \

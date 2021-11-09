@@ -7,7 +7,7 @@
 		<provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 		<jta-data-source>or</jta-data-source>
 		<class>ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.model.computedvalues.ComputedValues</class>
-		<class>ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model.MixDecNodeOutput</class>
+		<class>ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model.MixDecPayload</class>
 		<class>ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model.MixDecBallotBoxStatus</class>
 		<class>ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model.MixedBallotBoxInformation</class>
 		<class>ch.post.it.evoting.votingserver.orchestrator.domain.model.tenant.TenantKeystore</class>

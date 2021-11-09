@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.sdm.application.service.AliasSignatureConstants;
 
 @DisplayName("A FileSignature")
@@ -31,7 +31,7 @@ class FileSignatureTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		mapper = ObjectMapperMixnetConfig.getNewInstance();
+		mapper = DomainObjectMapper.getNewInstance();
 
 		final Map<String, String> fieldsToSign = new LinkedHashMap<>();
 		fieldsToSign.put(AliasSignatureConstants.TIMESTAMP, DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochSecond(1550000001)));

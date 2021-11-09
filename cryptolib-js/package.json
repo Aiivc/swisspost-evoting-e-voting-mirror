@@ -2,7 +2,7 @@
   "name": "cryptolib-js",
   "license": "(c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.",
   "private": true,
-  "version": "0.11.4",
+  "version": "0.12.0",
   "scripts": {
     "compile": "eslint src/**/**.js",
     "test": "karma start test/karma-run-1.conf.js && karma start test/karma-run-2.conf.js",

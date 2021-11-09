@@ -80,4 +80,15 @@ public interface OrchestratorClient {
 					String electionEventId,
 			@Path(Constants.BALLOT_BOX_ID)
 					String ballotBoxId);
+
+	@GET(Constants.BALLOT_BOX_PATH + "/mixnetInitialPayloads")
+	@Headers("Accept:application/json")
+	@Streaming
+	Call<ResponseBody> getMixnetInitialPayloads(
+			@Path(Constants.TENANT_ID)
+					String tenantId,
+			@Path(Constants.ELECTION_EVENT_ID)
+					String electionEventId,
+			@Path(Constants.BALLOT_BOX_ID)
+					String ballotBoxId);
 }

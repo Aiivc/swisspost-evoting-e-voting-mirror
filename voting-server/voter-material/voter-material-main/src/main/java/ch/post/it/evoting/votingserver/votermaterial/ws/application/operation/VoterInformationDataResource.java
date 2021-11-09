@@ -44,7 +44,7 @@ import com.fasterxml.jackson.databind.MappingIterator;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.domain.csv.CsvObjectReader;
 import ch.post.it.evoting.domain.election.model.certificate.CertificateEntity;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
@@ -201,7 +201,7 @@ public class VoterInformationDataResource {
 		String[] columnNames = { "votingCardId", "ballotId", "ballotBoxId", "credentialId", QUERY_PARAMETER_ELECTION_EVENT_ID,
 				QUERY_PARAMETER_VOTING_CARD_SET_ID, "verificationCardId", "verificationCardSetId" };
 		try (Reader reader = newBufferedReader(file, StandardCharsets.UTF_8);
-				MappingIterator<VoterInformation> iterator = ObjectMappers.readCsv(reader, VoterInformation.class, columnNames)) {
+				MappingIterator<VoterInformation> iterator = CsvObjectReader.readCsv(reader, VoterInformation.class, columnNames)) {
 			TransactionalAction<Void> action = context -> saveVoterInformationDataBatch(tenantId, iterator, BATCH_SIZE);
 			while (iterator.hasNext()) {
 				controller.doInNewTransaction(action);

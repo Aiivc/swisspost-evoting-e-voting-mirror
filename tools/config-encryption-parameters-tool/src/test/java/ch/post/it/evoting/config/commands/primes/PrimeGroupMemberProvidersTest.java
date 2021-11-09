@@ -4,14 +4,11 @@
 package ch.post.it.evoting.config.commands.primes;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigInteger;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
-
-import ch.post.it.evoting.cryptolib.mathematical.primes.PrimesUtils;
 
 class PrimeGroupMemberProvidersTest {
 
@@ -30,30 +27,6 @@ class PrimeGroupMemberProvidersTest {
 		final List<BigInteger> primes = primeGroupMembersProvider.generateVotingOptionRepresentations(p, q, g);
 
 		final String errorMsg = "Prime group member didn't have expected value";
-		assertEquals(BigInteger.valueOf(3), primes.get(0), errorMsg);
-	}
-
-	@Test
-	void validateListOfPrimesFailNonPrime() {
-		final List<BigInteger> listOfPrimes = PrimesUtils.getPrimesList();
-
-		// Add a non prime value to the list.
-		listOfPrimes.add(BigInteger.valueOf(104731));
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> primeGroupMembersProvider.validateListOfPrimes(listOfPrimes, p));
-		assertEquals("At least one number of the listOfPrimes is not prime", exception.getMessage());
-	}
-
-	@Test
-	void validateListOfPrimesFailProductNotSmallerThanP() {
-		final List<BigInteger> listOfPrimes = PrimesUtils.getPrimesList();
-
-		// Add a value to make the product bigger than p.
-		listOfPrimes.add(q);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> primeGroupMembersProvider.validateListOfPrimes(listOfPrimes, p));
-		assertEquals("The product of the 120 largest primes must be smaller than the ElGamal encryption parameter p", exception.getMessage());
+		assertEquals(BigInteger.valueOf(5), primes.get(0), errorMsg);
 	}
 }

@@ -6,11 +6,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>0.11.4.0</version>
+	<version>0.12.0.0</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -24,28 +24,28 @@
 				</property>
 			</activation>
 			<properties>
+
 				<!-- nwjs -->
 				<nwjs.win64.name>nwjs-sdk-v0.51.2-win-x64</nwjs.win64.name>
 				<nwjs.win64.sha256>9875397da371e0f9cb68d9d71fdb53cc6937ef064d97d845fdd1ffa47d76bb73</nwjs.win64.sha256>
 				<nwjs.win64.url>https://dl.nwjs.io/v0.51.2/nwjs-sdk-v0.51.2-win-x64.zip</nwjs.win64.url>
 
 				<!-- org.apache.tomcat -->
-				<apache-tomcat.version>8.5.69</apache-tomcat.version>
+				<apache-tomcat.version>8.5.72</apache-tomcat.version>
 				<apache-tomcat.win64.url>
-					https://archive.apache.org/dist/tomcat/tomcat-8/v8.5.69/bin/apache-tomcat-8.5.69-windows-x64.zip
+					https://archive.apache.org/dist/tomcat/tomcat-8/v8.5.72/bin/apache-tomcat-8.5.72-windows-x64.zip
 				</apache-tomcat.win64.url>
 				<apache-tomcat.win64.sha512>
-					4daf793105f28e80f8565f9596bd911afb93ae03e2936e7eb094f6e9020b8bfb6385d32ebe0c7025a40692ca73fb23bccd75a19410df6cc9e9b8f214efb8116c
+					05a732b0787bd1a63fa718ec2f137f1899f1a1630ca65aa2cd4e1afdf0133cc4d3403070888ea6d0172e4f7d61ac132be109f22f78686b0df01d7ffa50e2a984
 				</apache-tomcat.win64.sha512>
 
-				<!-- com.oracle.java.jre AdoptOpenJDK -->
-				<adopt-jre.version>jdk8u282-b08-jre</adopt-jre.version>
-				<adopt-jre.win64.url>
-					https://github.com/AdoptOpenJDK/openjdk8-binaries/releases/download/jdk8u282-b08/OpenJDK8U-jre_x64_windows_hotspot_8u282b08.zip
-				</adopt-jre.win64.url>
-				<adopt-jre.win64.sha256>
-					58f2bbf0e5abc6dee7ee65431fd2fc95cdb2c3d10126045c5882f739dda79c3b
-				</adopt-jre.win64.sha256>
+				<!-- OpenJDK -->
+				<openjdk-jre.version>jdk8u302-b08-jre</openjdk-jre.version>
+				<openjdk-jre.win64.url>
+					https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u302-b08/OpenJDK8U-jre_x64_windows_hotspot_8u302b08.zip
+				</openjdk-jre.win64.url>
+				<openjdk-jre.win64.sha256>4a9943a2c2e929728e3c31a213c80d36b186b085b401a8c6313101bd7a28c046</openjdk-jre.win64.sha256>
+
 			</properties>
 		</profile>
 	</profiles>
@@ -53,43 +53,45 @@
 	<properties>
 		<!-- Internal properties -->
 		<!-- versions -->
-		<config-encryption-parameters-tool.version>0.11.4.0</config-encryption-parameters-tool.version>
-		<config-platformroot.version>0.11.4.0</config-platformroot.version>
-		<config-tenant.version>0.11.4.0</config-tenant.version>
-		<control-components.version>0.11.4.0</control-components.version>
-		<cryptolib.version>0.11.4.0</cryptolib.version>
-		<cryptolib-js.version>0.11.4.0</cryptolib-js.version>
-		<domain.version>0.11.4.0</domain.version>
-		<ech-counter.version>0.11.4.0</ech-counter.version>
-		<ech-file-converter.version>0.11.4.0</ech-file-converter.version>
-		<integration-tools-packager.version>0.11.4.0</integration-tools-packager.version>
-		<logger.version>0.11.4.0</logger.version>
-		<online-voting-admin.version>0.11.4.0</online-voting-admin.version>
-		<secure-data-manager.version>0.11.4.0</secure-data-manager.version>
-		<spf-generator.version>0.11.4.0</spf-generator.version>
-		<tools-commons.version>0.11.4.0</tools-commons.version>
-		<voter-portal.version>0.11.4.0</voter-portal.version>
-		<voting-client-js.version>0.11.4.0</voting-client-js.version>
-		<voting-server.version>0.11.4.0</voting-server.version>
+		<config-encryption-parameters-tool.version>0.12.0.0</config-encryption-parameters-tool.version>
+		<config-platformroot.version>0.12.0.0</config-platformroot.version>
+		<config-tenant.version>0.12.0.0</config-tenant.version>
+		<control-components.version>0.12.0.0</control-components.version>
+		<cryptolib.version>0.12.0.0</cryptolib.version>
+		<cryptolib-js.version>0.12.0.0</cryptolib-js.version>
+		<domain.version>0.12.0.0</domain.version>
+		<ech-counter.version>0.12.0.0</ech-counter.version>
+		<ech-file-converter.version>0.12.0.0</ech-file-converter.version>
+		<integration-tools-packager.version>0.12.0.0</integration-tools-packager.version>
+		<logger.version>0.12.0.0</logger.version>
+		<online-voting-admin.version>0.12.0.0</online-voting-admin.version>
+		<secure-data-manager.version>0.12.0.0</secure-data-manager.version>
+		<spf-generator.version>0.12.0.0</spf-generator.version>
+		<tools-commons.version>0.12.0.0</tools-commons.version>
+		<voter-portal.version>0.12.0.0</voter-portal.version>
+		<voting-client-js.version>0.12.0.0</voting-client-js.version>
+		<voting-server.version>0.12.0.0</voting-server.version>
 
 		<!-- Other properties -->
 		<awaitility.version>4.1.0</awaitility.version>
 		<bouncycastle.version>1.69</bouncycastle.version>
 		<build.version>${project.version}</build.version>
-		<crypto-primitives.version>0.11.3.1</crypto-primitives.version>
+		<crypto-primitives.version>0.12.0.0</crypto-primitives.version>
+		<crypto-primitives-domain.version>0.12.0.1</crypto-primitives-domain.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.4</commons-cli.version>
 		<commons-codec.version>1.15</commons-codec.version>
 		<commons-io.version>2.11.0</commons-io.version>
 		<commons-lang3.version>3.12.0</commons-lang3.version>
 		<commons-pool2.version>2.10.0</commons-pool2.version>
-		<download-maven-plugin.version>1.6.0</download-maven-plugin.version>
+		<download-maven-plugin.version>1.6.7</download-maven-plugin.version>
 		<exec-maven-plugin.version>3.0.0</exec-maven-plugin.version>
-		<guava.version>30.1.1-jre</guava.version>
+		<gson.version>2.8.9</gson.version>
+		<guava.version>31.0.1-jre</guava.version>
 		<h2.version>1.4.200</h2.version>
 		<hamcrest.version>2.2</hamcrest.version>
 		<iaik.version>1.6.2</iaik.version>
-		<jackson.version>2.12.4</jackson.version>
+		<jackson.version>2.12.5</jackson.version>
 		<javaee-api.version>6.0-6</javaee-api.version>
 		<javassist.version>3.28.0-GA</javassist.version>
 		<javax.annotation.version>1.3.2</javax.annotation.version>
@@ -101,24 +103,24 @@
 		<jersey.version>2.34</jersey.version>
 		<jjwt.version>0.9.1</jjwt.version>
 		<jmockit.version>1.49</jmockit.version>
-		<jsoup.version>1.14.1</jsoup.version>
+		<jsoup.version>1.14.3</jsoup.version>
 		<junit.version>4.13.2</junit.version>
-		<junit-jupiter.version>5.7.2</junit-jupiter.version>
+		<junit-jupiter.version>5.8.1</junit-jupiter.version>
 		<log4j.version>2.14.1</log4j.version>
-		<logback.version>1.2.5</logback.version>
+		<logback.version>1.2.6</logback.version>
 		<maven-antrun-plugin.version>3.0.0</maven-antrun-plugin.version>
 		<maven-assembly-plugin.version>3.3.0</maven-assembly-plugin.version>
 		<maven-clean-plugin.version>3.1.0</maven-clean-plugin.version>
 		<maven-compiler-plugin.version>3.8.1</maven-compiler-plugin.version>
+		<maven-dependency-plugin.version>3.2.0</maven-dependency-plugin.version>
 		<maven-failsafe-plugin.version>3.0.0-M5</maven-failsafe-plugin.version>
-		<maven-help-plugin.version>3.2.0</maven-help-plugin.version>
 		<maven-jar-plugin.version>3.2.0</maven-jar-plugin.version>
 		<maven-resources-plugin.version>3.2.0</maven-resources-plugin.version>
 		<maven-scm-plugin.version>1.11.2</maven-scm-plugin.version>
 		<maven-site-plugin.version>3.9.1</maven-site-plugin.version>
 		<maven-surefire-plugin.version>2.20.1</maven-surefire-plugin.version>
 		<maven-war-plugin.version>3.3.1</maven-war-plugin.version>
-		<mockito.version>3.11.2</mockito.version>
+		<mockito.version>3.12.4</mockito.version>
 		<msgpack.version>0.9.0</msgpack.version>
 		<ojdbc8.version>19.11.0.0</ojdbc8.version>
 		<okhttp.version>3.14.9</okhttp.version>
@@ -129,8 +131,8 @@
 		<slf4j.version>1.7.32</slf4j.version>
 		<sonar-maven-plugin.version>3.9.0.2155</sonar-maven-plugin.version>
 		<spring-batch.version>4.3.3</spring-batch.version>
-		<spring-boot.version>2.4.9</spring-boot.version>
-		<spring.version>5.3.9</spring.version>
+		<spring-boot.version>2.4.12</spring-boot.version>
+		<spring.version>5.3.12</spring.version>
 		<swagger-annotations.version>1.6.2</swagger-annotations.version>
 		<versions-maven-plugin.version>2.8.1</versions-maven-plugin.version>
 	</properties>
@@ -225,6 +227,21 @@
 				<scope>test</scope>
 			</dependency>
 
+			<!-- crypto-primitives-domain -->
+			<dependency>
+				<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
+				<artifactId>crypto-primitives-domain</artifactId>
+				<version>${crypto-primitives-domain.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
+				<artifactId>crypto-primitives-domain</artifactId>
+				<version>${crypto-primitives-domain.version}</version>
+				<classifier>tests</classifier>
+				<type>test-jar</type>
+				<scope>test</scope>
+			</dependency>
+
 			<!-- commons -->
 			<dependency>
 				<groupId>commons-beanutils</groupId>
@@ -252,6 +269,11 @@
 				<groupId>com.google.guava</groupId>
 				<artifactId>guava</artifactId>
 				<version>${guava.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.google.code.gson</groupId>
+				<artifactId>gson</artifactId>
+				<version>${gson.version}</version>
 			</dependency>
 
 			<!-- com.fasterxml.jackson -->
@@ -612,6 +634,11 @@
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-dependency-plugin</artifactId>
+					<version>${maven-dependency-plugin.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>${maven-surefire-plugin.version}</version>
 				</plugin>
@@ -696,21 +723,6 @@
 					<groupId>org.codehaus.mojo</groupId>
 					<artifactId>exec-maven-plugin</artifactId>
 					<version>${exec-maven-plugin.version}</version>
-				</plugin>
-				<!-- display active profile in compile phase -->
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-help-plugin</artifactId>
-					<version>${maven-help-plugin.version}</version>
-					<executions>
-						<execution>
-							<id>show-profiles</id>
-							<phase>compile</phase>
-							<goals>
-								<goal>active-profiles</goal>
-							</goals>
-						</execution>
-					</executions>
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>

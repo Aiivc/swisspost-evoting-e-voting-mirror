@@ -6,10 +6,6 @@ package ch.post.it.evoting.cryptolib.mathematical;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
-import java.util.stream.Stream;
-
-import ch.post.it.evoting.cryptolib.mathematical.bigintegers.BigIntegers;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.Exponent;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
@@ -36,23 +32,6 @@ public class MathematicalUtils {
 		} else {
 			return 128;
 		}
-	}
-
-	/**
-	 * Finds which members of a list of numbers belong to the supplied mathematical group.
-	 *
-	 * @param modulus    the modulus (P) of the multiplicative group to test for membership against.
-	 * @param order      the order (Q) of the multiplicative group to test for membership against.
-	 * @param candidates the numbers to test for membership.
-	 * @return the numbers, out of the supplied list, that belong to the group.
-	 * @throws NullPointerException if any input is null.
-	 */
-	public static Stream<BigInteger> findGroupMembers(final BigInteger modulus, final BigInteger order, final Stream<BigInteger> candidates) {
-		checkNotNull(modulus);
-		checkNotNull(order);
-		checkNotNull(candidates);
-
-		return candidates.filter(candidate -> BigInteger.ONE.equals(BigIntegers.modPow(candidate, order, modulus)));
 	}
 
 	/**

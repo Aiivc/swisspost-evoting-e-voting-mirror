@@ -42,7 +42,7 @@ import com.fasterxml.jackson.databind.MappingIterator;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.domain.csv.CsvObjectReader;
 import ch.post.it.evoting.domain.election.model.certificate.CertificateEntity;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
@@ -202,7 +202,7 @@ public class CredentialDataResource {
 
 	private void saveCredentialData(final String tenantId, final String electionEventId, final Path file) throws IOException {
 		try (Reader reader = newBufferedReader(file, StandardCharsets.UTF_8);
-				MappingIterator<Credential> iterator = ObjectMappers.readCsv(reader, Credential.class, "id", "data")) {
+				MappingIterator<Credential> iterator = CsvObjectReader.readCsv(reader, Credential.class, "id", "data")) {
 			TransactionalAction<Void> action = context -> saveCredentialDataBatch(tenantId, electionEventId, iterator, BATCH_SIZE);
 			while (iterator.hasNext()) {
 				controller.doInNewTransaction(action);

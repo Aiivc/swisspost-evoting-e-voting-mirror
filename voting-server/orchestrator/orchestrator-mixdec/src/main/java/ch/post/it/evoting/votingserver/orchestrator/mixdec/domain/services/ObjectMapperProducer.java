@@ -8,14 +8,14 @@ import javax.enterprise.inject.Produces;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 
 @Dependent
 public class ObjectMapperProducer {
 
 	@Produces
 	public ObjectMapper getInstance() {
-		return ObjectMapperMixnetConfig.getNewInstance();
+		return DomainObjectMapper.getNewInstance();
 	}
 
 }

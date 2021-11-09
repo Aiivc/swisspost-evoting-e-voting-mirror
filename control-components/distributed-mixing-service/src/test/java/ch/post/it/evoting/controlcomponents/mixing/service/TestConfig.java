@@ -8,19 +8,19 @@ import org.springframework.context.annotation.Configuration;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
 
 @Configuration
 public class TestConfig {
 
 	@Bean
 	ObjectMapper objectMapper() {
-		return ObjectMapperMixnetConfig.getNewInstance();
+		return DomainObjectMapper.getNewInstance();
 	}
 
 	@Bean
 	HashService hashService() {
-		return new HashService();
+		return HashService.getInstance();
 	}
 }

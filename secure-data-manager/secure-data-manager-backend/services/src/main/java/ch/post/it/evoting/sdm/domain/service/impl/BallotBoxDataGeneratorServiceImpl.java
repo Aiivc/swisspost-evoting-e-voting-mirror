@@ -22,8 +22,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptolib.certificates.bean.CertificateParameters.Type;
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.PathResolver;
 import ch.post.it.evoting.sdm.commons.domain.CreateBallotBoxesInput;
@@ -118,12 +120,13 @@ public class BallotBoxDataGeneratorServiceImpl implements BallotBoxDataGenerator
 		LOGGER.debug("End {}", input.getEnd());
 		LOGGER.debug("------------------------------ End Dates in BB");
 
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		// call the configuration engine with the prepared parameters
 		try {
 
 			WebTarget ballotBoxClient = createWebClient();
 
-			ballotBoxClient.request().post(Entity.entity(ObjectMappers.toJson(input), MediaType.APPLICATION_JSON));
+			ballotBoxClient.request().post(Entity.entity(objectMapper.writeValueAsString(input), MediaType.APPLICATION_JSON));
 
 		} catch (ProcessingException e) {
 			LOGGER.error("Error performing post request", e);

@@ -123,13 +123,10 @@ const notificationTask = (taskName, title, message) => {
  */
 const handleTaskSequenceError = (done) => {
 
-	// return done;
-
 	return (err) => {
 
 		if (err && !getCommandArguments().debug) {
 
-			// return process.exit(2);
 			return done();
 
 		}

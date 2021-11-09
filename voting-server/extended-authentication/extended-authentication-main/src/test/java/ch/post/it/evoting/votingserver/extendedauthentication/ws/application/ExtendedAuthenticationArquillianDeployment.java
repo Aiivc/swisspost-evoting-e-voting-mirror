@@ -21,7 +21,7 @@ import org.jboss.shrinkwrap.api.spec.WebArchive;
 
 import com.sun.net.httpserver.HttpServer;
 
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.model.certificate.CertificateEntity;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.service.RemoteCertificateServiceImpl;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.ApplicationExceptionHandler;
@@ -80,7 +80,7 @@ public class ExtendedAuthenticationArquillianDeployment extends ExtendedAuthenti
 
 				CertificateEntity ce = new CertificateEntity();
 				ce.setCertificateContent(certificateString);
-				final String response = ObjectMappers.toJson(ce);
+				final String response = DomainObjectMapper.getNewInstance().writeValueAsString(ce);
 				crHandler.getResponseHeaders().add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON);
 				crHandler.sendResponseHeaders(Response.Status.OK.getStatusCode(), response.length());
 				final OutputStream os = crHandler.getResponseBody();

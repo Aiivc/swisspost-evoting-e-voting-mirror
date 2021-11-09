@@ -6,7 +6,7 @@
 	<persistence-unit name="persistenceUnitJdbc">
 		<provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 		<class>ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.model.computedvalues.ComputedValues</class>
-		<class>ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model.MixDecNodeOutput</class>
+		<class>ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model.MixDecPayload</class>
 		<class>ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model.MixDecBallotBoxStatus</class>
 		<properties>
 			<property name="hibernate.hbm2ddl.auto" value="create-drop"/>

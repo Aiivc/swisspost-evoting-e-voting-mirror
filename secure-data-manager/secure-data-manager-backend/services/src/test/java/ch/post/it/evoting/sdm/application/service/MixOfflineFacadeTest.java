@@ -20,6 +20,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Locale;
 import java.util.Random;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -33,15 +34,17 @@ import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
 import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.generators.MixnetShufflePayloadGenerator;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.domain.UUIDGenerator;
-import ch.post.it.evoting.domain.election.Ballot;
-import ch.post.it.evoting.domain.mixnet.MixnetShufflePayload;
-import ch.post.it.evoting.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.domain.mixnet.generators.MixnetShufflePayloadGenerator;
+import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.sdm.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.sdm.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.sdm.application.service.writers.VotePrimeFactorsFileRepository;
@@ -55,6 +58,7 @@ import ch.post.it.evoting.sdm.infrastructure.service.ConfigurationEntityStatusSe
 class MixOfflineFacadeTest {
 
 	private static final int NUM_VOTES = 10;
+	private static final int UUID_LENGTH = 32;
 
 	private static String electionEventId;
 	private static String ballotBoxId = "ballotBoxId";
@@ -63,6 +67,7 @@ class MixOfflineFacadeTest {
 	private static String ballotId;
 
 	private final Random random = new SecureRandom();
+	private static final RandomService randomService = new RandomService();
 
 	private MixnetShufflePayload lastMixnetShufflePayload;
 	private BallotBoxService ballotBoxService;
@@ -79,9 +84,9 @@ class MixOfflineFacadeTest {
 
 	@BeforeAll
 	static void setUpSuite() throws IOException {
-		electionEventId = UUIDGenerator.genValidUUID();
-		ballotId = UUIDGenerator.genValidUUID();
-		ballotBoxId = UUIDGenerator.genValidUUID();
+		electionEventId = genValidUUID();
+		ballotId = genValidUUID();
+		ballotBoxId = genValidUUID();
 
 		//Ballot options representation must be valid group elements
 		String ballotJson = readFileContent("src/test/resources/mixing/ballotForMixing.json");
@@ -121,7 +126,7 @@ class MixOfflineFacadeTest {
 
 		mixingKeys = new MixingKeys(administrationBoardPrivateKey, encodedelectoralBoardPrivateKey, "");
 
-		HashService hashService = new HashService();
+		HashService hashService = HashService.getInstance();
 		signatureService = mock(CryptolibPayloadSignatureService.class);
 		AdminBoardService adminBoardService = mock(AdminBoardService.class);
 
@@ -140,7 +145,7 @@ class MixOfflineFacadeTest {
 	}
 
 	@Test
-	void mixDecryptMixesFactorizesAndPersists() throws ResourceNotFoundException {
+	void mixDecryptMixesFactorizesAndPersists() throws ResourceNotFoundException, PayloadSignatureException {
 		when(ballotBoxService.getBallotId(ballotBoxId)).thenReturn(ballotId);
 		when(ballotBoxService.isDownloaded(ballotBoxId)).thenReturn(true);
 		when(ballotBoxService.hasDownloadedBallotBoxConfirmedVotes(electionEventId, ballotId, ballotBoxId)).thenReturn(true);
@@ -149,6 +154,8 @@ class MixOfflineFacadeTest {
 		when(mixDecryptService.mixDecryptOffline(any(), any(), any(), any(), any())).thenReturn(result);
 		when(ballotService.getBallot(electionEventId, ballotId)).thenReturn(ballot);
 		when(mixnetShufflePayloadService.areOnlinePayloadSignaturesValid(any(), any(), any())).thenReturn(true);
+		CryptoPrimitivesPayloadSignature signature = mock(CryptoPrimitivesPayloadSignature.class);
+		when(signatureService.sign(any(), any(), any())).thenReturn(signature);
 
 		assertDoesNotThrow(() -> mixFacade.mixOffline(electionEventId, ballotBoxId, mixingKeys));
 
@@ -167,5 +174,9 @@ class MixOfflineFacadeTest {
 	void mixFacadeThrowsWhenBallotBoxIsNotDownloaded() throws ResourceNotFoundException {
 		when(ballotBoxService.isDownloaded(ballotBoxId)).thenReturn(false);
 		assertThrows(CheckedIllegalStateException.class, () -> mixFacade.mixOffline(electionEventId, ballotBoxId, mixingKeys));
+	}
+
+	private static String genValidUUID() {
+		return randomService.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ROOT);
 	}
 }

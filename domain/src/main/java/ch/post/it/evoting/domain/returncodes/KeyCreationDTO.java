@@ -12,6 +12,7 @@ import java.util.UUID;
 import org.msgpack.core.MessagePacker;
 import org.msgpack.core.MessageUnpacker;
 
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.CorrelatedSupport;
 import ch.post.it.evoting.domain.election.model.messaging.SafeStreamDeserializationException;
 import ch.post.it.evoting.domain.election.model.messaging.StreamSerializable;
 import ch.post.it.evoting.domain.election.model.messaging.StreamSerializableClassType;

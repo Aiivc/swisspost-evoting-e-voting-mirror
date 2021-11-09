@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.sdm.config.spring.batch;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static ch.post.it.evoting.sdm.commons.Constants.NUMBER_CCG;
 import static org.msgpack.core.Preconditions.checkArgument;
 import static org.msgpack.core.Preconditions.checkNotNull;
@@ -18,17 +19,16 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationOutput;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.Validations;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.domain.election.model.messaging.InvalidSignatureException;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
-import ch.post.it.evoting.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationOutput;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationResponsePayload;
 import ch.post.it.evoting.sdm.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.sdm.commons.domain.VcIdCombinedReturnCodesGenerationValues;
 
@@ -72,8 +72,8 @@ public class EncryptedLongReturnCodesCombiner implements ItemProcessor<NodeContr
 		final String verificationCardSetId = nodeContributions.get(0).getPayload().getVerificationCardSetId();
 		final int chunkId = nodeContributions.get(0).getPayload().getChunkId();
 
-		Validations.validateUUID(electionEventId);
-		Validations.validateUUID(verificationCardSetId);
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
 
 		checkArgument(nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ReturnCodeGenerationResponsePayload::getElectionEventId)
 				.allMatch(eeid -> eeid.equals(electionEventId)), "All node contributions must be have the same election event id.");

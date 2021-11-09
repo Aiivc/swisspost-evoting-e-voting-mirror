@@ -89,7 +89,7 @@ public class CommonsConfig {
 
 	@Bean
 	public HashService hashService() {
-		return new HashService();
+		return HashService.getInstance();
 	}
 
 	@Bean

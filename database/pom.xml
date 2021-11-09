@@ -1,24 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
 				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>database</artifactId>
+	<version>0.12.0.0</version>
 	<packaging>pom</packaging>
+
 	<name>Database - Assembly</name>
 	<description>E-Voting components database files assembly</description>
 
 	<properties>
 		<jacoco.skip>true</jacoco.skip>
-		<database.version>0.11.4.0-SNAPSHOT</database.version>
 	</properties>
 
 	<build>
@@ -50,7 +50,7 @@
 							<descriptors>
 								<descriptor>database_schema_package.xml</descriptor>
 							</descriptors>
-							<finalName>database-schema-package-${database.version}</finalName>
+							<finalName>database-schema-package-${project.version}</finalName>
 							<outputDirectory>${project.build.directory}/</outputDirectory>
 							<appendAssemblyId>false</appendAssemblyId>
 							<attach>false</attach>

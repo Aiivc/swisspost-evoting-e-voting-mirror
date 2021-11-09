@@ -56,11 +56,11 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
 import ch.post.it.evoting.sdm.application.sign.FileSignerService;
 import ch.post.it.evoting.sdm.domain.model.mixing.PrimeFactors;
 import ch.post.it.evoting.sdm.infrastructure.PathResolver;
@@ -360,7 +360,7 @@ class VotePrimeFactorsFileRepositoryTest {
 
 		@Bean
 		HashService hashService() {
-			return new HashService();
+			return HashService.getInstance();
 		}
 
 		@Bean
@@ -370,7 +370,7 @@ class VotePrimeFactorsFileRepositoryTest {
 
 		@Bean
 		public ObjectMapper objectMapper() {
-			return ObjectMapperMixnetConfig.getNewInstance();
+			return DomainObjectMapper.getNewInstance();
 		}
 	}
 }

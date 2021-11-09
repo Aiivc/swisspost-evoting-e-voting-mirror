@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>config-generator</artifactId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 	</parent>
 
 	<artifactId>config-commons</artifactId>
@@ -17,6 +17,14 @@
 	</properties>
 
 	<dependencies>
+		<dependency>
+			<groupId>ch.post.it.evoting.domain</groupId>
+			<artifactId>domain</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.securedatamanager</groupId>
+			<artifactId>secure-data-manager-commons</artifactId>
+		</dependency>
 
 		<!-- CryptoLib dependencies -->
 		<dependency>
@@ -34,8 +42,8 @@
 			<artifactId>commons-io</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>commons-codec</groupId>
-			<artifactId>commons-codec</artifactId>
+			<groupId>org.glassfish</groupId>
+			<artifactId>javax.json</artifactId>
 		</dependency>
 
 		<!-- com.fasterxml.com -->
@@ -55,10 +63,6 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.logger</groupId>
 			<artifactId>logger</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.apache.commons</groupId>
-			<artifactId>commons-lang3</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.bouncycastle</groupId>

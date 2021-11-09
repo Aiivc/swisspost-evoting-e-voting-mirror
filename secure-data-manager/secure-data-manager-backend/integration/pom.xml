@@ -7,12 +7,16 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager-backend</artifactId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 	</parent>
 
 	<artifactId>integration</artifactId>
 	<packaging>jar</packaging>
 	<name>Secure Data Manager - Backend - Integration</name>
+
+	<properties>
+		<jaxb2-maven-plugin.version>2.5.0</jaxb2-maven-plugin.version>
+	</properties>
 
 	<build>
 		<plugins>
@@ -42,7 +46,7 @@
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>jaxb2-maven-plugin</artifactId>
-				<version>1.6</version>
+				<version>${jaxb2-maven-plugin.version}</version>
 				<executions>
 					<execution>
 						<id>election</id>
@@ -50,18 +54,18 @@
 						<goals>
 							<goal>xjc</goal>
 						</goals>
-						<configuration>
-							<!-- The schema directory or xsd files. -->
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<!-- The package in which the source files will be generated. -->
-							<packageName>ch.post.it.evoting.sdm.plugin</packageName>
-							<!-- The working directory to create the generated java source files. -->
-							<outputDirectory>${basedir}/target/generated-sources/java</outputDirectory>
-							<clearOutputDir>false</clearOutputDir>
-						</configuration>
 					</execution>
 				</executions>
 				<configuration>
+					<!-- The schema directory or xsd files. -->
+					<sources>
+						<source>${basedir}/src/main/resources/xsd</source>
+					</sources>
+					<!-- The package in which the source files will be generated. -->
+					<packageName>ch.post.it.evoting.sdm.plugin</packageName>
+					<!-- The working directory to create the generated java source files. -->
+					<outputDirectory>${basedir}/target/generated-sources/java</outputDirectory>
+					<clearOutputDir>false</clearOutputDir>
 				</configuration>
 			</plugin>
 		</plugins>

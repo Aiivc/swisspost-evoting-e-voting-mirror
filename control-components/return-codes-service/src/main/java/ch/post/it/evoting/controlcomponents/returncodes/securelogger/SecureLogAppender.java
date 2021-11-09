@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.returncodes.securelogger;
 
-import java.nio.ByteBuffer;
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.security.NoSuchAlgorithmException;
@@ -29,7 +29,6 @@ import org.apache.logging.log4j.core.LogEvent;
 import org.apache.logging.log4j.core.Logger;
 import org.apache.logging.log4j.core.appender.AbstractAppender;
 import org.apache.logging.log4j.core.appender.RollingFileAppender;
-import org.apache.logging.log4j.core.appender.rolling.SizeBasedTriggeringPolicy;
 import org.apache.logging.log4j.core.appender.rolling.TimeBasedTriggeringPolicy;
 import org.apache.logging.log4j.core.config.Property;
 import org.apache.logging.log4j.core.config.plugins.Plugin;
@@ -43,11 +42,20 @@ import org.bouncycastle.crypto.macs.HMac;
 import org.bouncycastle.crypto.params.KeyParameter;
 
 import ch.post.it.evoting.controlcomponents.commons.keymanagement.KeysManager;
+import ch.post.it.evoting.controlcomponents.returncodes.securelogger.events.CheckpointSecureLogEvent;
 import ch.post.it.evoting.controlcomponents.returncodes.securelogger.events.RegularSecureLogEvent;
 import ch.post.it.evoting.controlcomponents.returncodes.securelogger.events.SecureLogEventFactory;
+import ch.post.it.evoting.cryptoprimitives.ConversionService;
 
 @Plugin(name = "SecureLogAppender", category = Core.CATEGORY_NAME, elementType = Appender.ELEMENT_TYPE)
 public class SecureLogAppender extends AbstractAppender {
+	private static final String CHECKPOINT_MESSAGE = "[CHECKPOINT: %s]";
+	private static final String CHECKPOINT_REASON_FIRST_LINE = "First line";
+	private static final String CHECKPOINT_REASON_LAST_LINE = "Last line";
+	private static final String CHECKPOINT_REASON_PRE_ROLLOVER = "Pre rollover";
+	private static final String CHECKPOINT_REASON_POST_ROLLOVER = "Post rollover";
+	private static final String CHECKPOINT_REASON_LINE_COUNTER = "Line counter";
+
 	private final AtomicInteger lineNumber = new AtomicInteger();
 	private final SecureLogLayout layout;
 	private final RollingFileAppender delegate;
@@ -61,8 +69,14 @@ public class SecureLogAppender extends AbstractAppender {
 			int linesBetweenCheckPoints) {
 		super(name, filter, layout, false, new Property[0]);
 
-		delegate = RollingFileAppender.newBuilder().setName("RollingFile").setLayout(layout).withFileName(fileName).withFilePattern(filePattern)
-				.withPolicy(TimeBasedTriggeringPolicy.newBuilder().build()).withPolicy(SizeBasedTriggeringPolicy.createPolicy(sizePolicy)).build();
+		delegate = RollingFileAppender.newBuilder()
+				.setName("RollingFile")
+				.setLayout(layout)
+				.withFileName(fileName)
+				.withFilePattern(filePattern)
+				.withPolicy(TimeBasedTriggeringPolicy.newBuilder().build())
+				.withPolicy(CustomSizeBasedTriggeringPolicy.createPolicy(sizePolicy))
+				.build();
 
 		this.layout = layout;
 		this.linesBetweenCheckPoints = linesBetweenCheckPoints;
@@ -98,7 +112,7 @@ public class SecureLogAppender extends AbstractAppender {
 
 		if (keysManager != null && keysManager.hasNodeKeysActivated()) {
 			try {
-				delegate.append(createCheckpointLogEvent());
+				delegate.append(createCheckpointLogEvent(CHECKPOINT_REASON_LAST_LINE));
 			} catch (GeneralSecurityException e) {
 				getStatusLogger().error(e);
 				getHandler().error("failed to log final checkpoint", e);
@@ -116,10 +130,22 @@ public class SecureLogAppender extends AbstractAppender {
 			throw new IllegalStateException("SecureLogAppender " + getName() + " is not active");
 		}
 
+		if (delegate.getTriggeringPolicy().isTriggeringEvent(event)) {
+			try {
+				delegate.append(createCheckpointLogEvent(CHECKPOINT_REASON_PRE_ROLLOVER));
+				delegate.getManager().rollover();
+				delegate.append(createCheckpointLogEvent(CHECKPOINT_REASON_POST_ROLLOVER));
+			} catch (GeneralSecurityException e) {
+				getHandler().error("Failed to log rollover checkpoint", event, e);
+			}
+			lastCheckpointLine = lineNumber.get();
+		}
+
 		delegate.append(createRegularLogEvent(event));
+
 		if (lineNumber.get() - lastCheckpointLine >= linesBetweenCheckPoints) {
 			try {
-				delegate.append(createCheckpointLogEvent());
+				delegate.append(createCheckpointLogEvent(CHECKPOINT_REASON_LINE_COUNTER));
 			} catch (GeneralSecurityException e) {
 				getHandler().error("Failed to log", event, e);
 			}
@@ -151,8 +177,10 @@ public class SecureLogAppender extends AbstractAppender {
 
 	private byte[] computeHmacForRegularEvent(LogEvent event, String message) {
 		HMac hmacFunction = getHmacFunction();
-		final byte[] timestampBytes = getTimestampBytes(event);
+
+		final byte[] timestampBytes = ConversionService.integerToByteArray(BigInteger.valueOf(event.getTimeMillis()));
 		final byte[] messageBytes = message.getBytes(StandardCharsets.UTF_8);
+
 		hmacFunction.update(previousHmac, 0, previousHmac.length);
 		hmacFunction.update(timestampBytes, 0, timestampBytes.length);
 		hmacFunction.update(messageBytes, 0, messageBytes.length);
@@ -163,8 +191,11 @@ public class SecureLogAppender extends AbstractAppender {
 	}
 
 	private LogEvent createFirstLineLogEvent() throws GeneralSecurityException {
-		LogEvent baseEvent = Log4jLogEvent.newBuilder().setMessage(new SimpleMessage("Initial checkpoint")).setLevel(Level.INFO)
-				.setLoggerName(this.getClass().getSimpleName()).setNanoTime(System.nanoTime()).build();
+		LogEvent baseEvent = Log4jLogEvent.newBuilder()
+				.setMessage(new SimpleMessage(String.format(CHECKPOINT_MESSAGE, CHECKPOINT_REASON_FIRST_LINE)))
+				.setLevel(Level.INFO)
+				.setLoggerName(this.getClass().getSimpleName())
+				.setNanoTime(System.nanoTime()).build();
 
 		updateHmacKey();
 		final byte[] encryptedHmacKey = encryptHmacKey();
@@ -180,10 +211,14 @@ public class SecureLogAppender extends AbstractAppender {
 		return SecureLogEventFactory.firstLineEvent(baseEvent, encryptedHmacKey, linesBetweenCheckPoints, currentHmac, sig);
 	}
 
-	private LogEvent createCheckpointLogEvent() throws GeneralSecurityException {
+	private LogEvent createCheckpointLogEvent(String reason) throws GeneralSecurityException {
 
-		LogEvent baseEvent = Log4jLogEvent.newBuilder().setMessage(new SimpleMessage("Checkpoint event")).setLevel(Level.INFO)
-				.setLoggerName(this.getClass().getSimpleName()).setNanoTime(System.nanoTime()).build();
+		LogEvent baseEvent = Log4jLogEvent.newBuilder()
+				.setMessage(new SimpleMessage(String.format(CHECKPOINT_MESSAGE, reason)))
+				.setLevel(Level.INFO)
+				.setLoggerName(this.getClass().getSimpleName())
+				.setNanoTime(System.nanoTime())
+				.build();
 
 		final byte[] previousHmacKey;
 		if (currentHmacKey != null) {
@@ -192,6 +227,7 @@ public class SecureLogAppender extends AbstractAppender {
 			previousHmacKey = new byte[0];
 		}
 		updateHmacKey();
+
 		final byte[] encryptedHmacKey = encryptHmacKey();
 
 		final String message = layout.innerSerializable(baseEvent);
@@ -200,10 +236,13 @@ public class SecureLogAppender extends AbstractAppender {
 
 		final byte[] signature = signCheckpoint(baseEvent, previousHmacKey, encryptedHmacKey, message, currentHmac);
 
+		final CheckpointSecureLogEvent checkpointSecureLogEvent = SecureLogEventFactory
+				.checkpointEvent(baseEvent, previousHmac, previousHmacKey, encryptedHmacKey, linesBetweenCheckPoints, currentHmac, signature);
+
 		// Prepare for the next event
 		previousHmac = currentHmac.clone();
-		return SecureLogEventFactory
-				.checkpointEvent(baseEvent, previousHmac, previousHmacKey, encryptedHmacKey, linesBetweenCheckPoints, currentHmac, signature);
+
+		return checkpointSecureLogEvent;
 	}
 
 	private void updateHmacKey() throws NoSuchAlgorithmException {
@@ -216,10 +255,9 @@ public class SecureLogAppender extends AbstractAppender {
 
 	private byte[] computeHmacForCheckpoint(LogEvent baseEvent, byte[] previousHmacKey, byte[] encryptedHmacKey, String message) {
 		HMac hmacFunction = getHmacFunction();
-		final ByteBuffer linesBuffer = ByteBuffer.allocate(Integer.BYTES);
-		linesBuffer.putInt(linesBetweenCheckPoints);
-		final byte[] linesBytes = linesBuffer.array();
-		final byte[] timestampBytes = getTimestampBytes(baseEvent);
+
+		final byte[] linesBytes = ConversionService.integerToByteArray(BigInteger.valueOf(linesBetweenCheckPoints));
+		final byte[] timestampBytes = ConversionService.integerToByteArray(BigInteger.valueOf(baseEvent.getTimeMillis()));
 		final byte[] messageBytes = message.getBytes(StandardCharsets.UTF_8);
 
 		hmacFunction.update(previousHmac, 0, previousHmac.length);
@@ -242,14 +280,13 @@ public class SecureLogAppender extends AbstractAppender {
 		final PrivateKey privateKey = keysManager.nodeLogSigningPrivateKey();
 		signature.initSign(privateKey);
 
-		final ByteBuffer linesBytes = ByteBuffer.allocate(Integer.BYTES);
-		linesBytes.putInt(linesBetweenCheckPoints);
-		final byte[] timestampBytes = getTimestampBytes(baseEvent);
+		final byte[] linesBytes = ConversionService.integerToByteArray(BigInteger.valueOf(linesBetweenCheckPoints));
+		final byte[] timestampBytes = ConversionService.integerToByteArray(BigInteger.valueOf(baseEvent.getTimeMillis()));
 
 		signature.update(previousHmac);
 		signature.update(previousHmacKey);
 		signature.update(encryptedHmacKey);
-		signature.update(linesBytes.array());
+		signature.update(linesBytes);
 		signature.update(timestampBytes);
 		signature.update(message.getBytes(StandardCharsets.UTF_8));
 		signature.update(currentHmac);
@@ -270,12 +307,6 @@ public class SecureLogAppender extends AbstractAppender {
 		final KeyParameter keyParameter = new KeyParameter(currentHmacKey);
 		hMac.init(keyParameter);
 		return hMac;
-	}
-
-	private byte[] getTimestampBytes(LogEvent event) {
-		ByteBuffer timestampBuff = ByteBuffer.allocate(Long.BYTES);
-		timestampBuff.putLong(event.getTimeMillis());
-		return timestampBuff.array();
 	}
 
 	public static class Builder<B extends Builder<B>> extends AbstractAppender.Builder<B>

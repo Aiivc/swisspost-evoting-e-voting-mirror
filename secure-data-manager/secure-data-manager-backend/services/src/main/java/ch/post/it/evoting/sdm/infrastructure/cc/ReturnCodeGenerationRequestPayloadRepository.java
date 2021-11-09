@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.sdm.infrastructure.cc;
 
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
 
 /**
  * Manages the storage and retrieval of return code generation (for both choice return codes and vote cast return codes) request payloads.

@@ -18,8 +18,8 @@ import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.messaging.MessageListener;
 import ch.post.it.evoting.votingserver.orchestrator.commons.infrastructure.persistence.Jdbc;

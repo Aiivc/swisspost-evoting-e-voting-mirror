@@ -5,8 +5,8 @@ setlocal
 
 rem Set local environment variables
 set "SDM_HOME=%cd%"
-set "JAVA_HOME=%SDM_HOME%\${adopt-jre.version}"
-set "JRE_HOME=%SDM_HOME%\${adopt-jre.version}"
+set "JAVA_HOME=%SDM_HOME%\${openjdk-jre.version}"
+set "JRE_HOME=%SDM_HOME%\${openjdk-jre.version}"
 set "CATALINA_HOME=%SDM_HOME%\apache-tomcat-${apache-tomcat.version}"
 set "keystore_location=%SDM_HOME%\sdm\config\keystore"
 

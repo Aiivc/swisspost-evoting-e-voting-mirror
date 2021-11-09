@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.returncodes.domain;
 
-import static ch.post.it.evoting.domain.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
 public class EncryptedExponentiationLog implements ReturnCodes {
 

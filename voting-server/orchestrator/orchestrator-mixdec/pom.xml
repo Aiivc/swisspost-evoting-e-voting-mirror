@@ -8,7 +8,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.orchestrator</groupId>
 		<artifactId>orchestrator</artifactId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 	</parent>
 
 	<artifactId>orchestrator-mixdec</artifactId>
@@ -69,6 +69,10 @@
 			<groupId>com.github.stefanbirkner</groupId>
 			<artifactId>system-rules</artifactId>
 			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
+			<artifactId>crypto-primitives-domain</artifactId>
 		</dependency>
 	</dependencies>
 </project>

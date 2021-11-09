@@ -20,11 +20,11 @@ import ch.post.it.evoting.cryptolib.elgamal.exponentiation.ExponentiationService
 import ch.post.it.evoting.cryptolib.elgamal.exponentiation.ExponentiationServiceImpl;
 import ch.post.it.evoting.cryptolib.mathematical.groups.activity.GroupElementsCompressor;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.payload.sign.CryptolibPayloadSigner;
 import ch.post.it.evoting.domain.election.payload.sign.PayloadSigner;
 import ch.post.it.evoting.domain.election.payload.verify.CryptolibPayloadVerifier;
 import ch.post.it.evoting.domain.election.payload.verify.PayloadVerifier;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
 import ch.post.it.evoting.logging.api.formatter.MessageFormatter;
 import ch.post.it.evoting.logging.core.formatter.PipeSeparatedFormatter;
 
@@ -75,7 +75,7 @@ public class ReturnCodesConfig {
 
 	@Bean
 	ObjectMapper objectMapper() {
-		return ObjectMapperMixnetConfig.getNewInstance();
+		return DomainObjectMapper.getNewInstance();
 	}
 
 }

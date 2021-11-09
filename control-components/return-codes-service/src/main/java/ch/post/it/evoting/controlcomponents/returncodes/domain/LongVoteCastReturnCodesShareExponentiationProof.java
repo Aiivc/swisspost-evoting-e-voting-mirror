@@ -3,11 +3,10 @@
  */
 package ch.post.it.evoting.controlcomponents.returncodes.domain;
 
-import static ch.post.it.evoting.domain.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
-import java.math.BigInteger;
-
-import ch.post.it.evoting.cryptolib.proofs.proof.Proof;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
 /**
  * Encapsulates an exponentiation proof for the exponentiation of the hashed and squared confirmation key with the voter vote cast return code
@@ -18,12 +17,13 @@ public class LongVoteCastReturnCodesShareExponentiationProof {
 
 	private String verificationCardId;
 	private int confirmationAttempt;
-	private BigInteger hashedConfirmationKey;
-	private BigInteger ccrjLongVoteCastReturnCodeShare;
-	private Proof exponentiationProof;
+	private GqElement hashedConfirmationKey;
+	private GqElement ccrjLongVoteCastReturnCodeShare;
+	private ExponentiationProof exponentiationProof;
 
-	public LongVoteCastReturnCodesShareExponentiationProof(String verificationCardId, int confirmationAttempt, BigInteger hashedConfirmationKey,
-			BigInteger ccrjLongVoteCastReturnCodeShare, Proof exponentiationProof) {
+	public LongVoteCastReturnCodesShareExponentiationProof(final String verificationCardId, final int confirmationAttempt,
+			final GqElement hashedConfirmationKey, final GqElement ccrjLongVoteCastReturnCodeShare, final ExponentiationProof exponentiationProof) {
+
 		validateUUID(verificationCardId);
 		this.verificationCardId = verificationCardId;
 		this.confirmationAttempt = confirmationAttempt;
@@ -48,27 +48,27 @@ public class LongVoteCastReturnCodesShareExponentiationProof {
 		this.confirmationAttempt = confirmationAttempt;
 	}
 
-	public BigInteger getHashedConfirmationKey() {
+	public GqElement getHashedConfirmationKey() {
 		return hashedConfirmationKey;
 	}
 
-	public void setHashedConfirmationKey(BigInteger hashedConfirmationKey) {
+	public void setHashedConfirmationKey(GqElement hashedConfirmationKey) {
 		this.hashedConfirmationKey = hashedConfirmationKey;
 	}
 
-	public BigInteger getCcrjLongVoteCastReturnCodeShare() {
+	public GqElement getCcrjLongVoteCastReturnCodeShare() {
 		return ccrjLongVoteCastReturnCodeShare;
 	}
 
-	public void setCcrjLongVoteCastReturnCodeShare(BigInteger ccrjLongVoteCastReturnCodeShare) {
+	public void setCcrjLongVoteCastReturnCodeShare(GqElement ccrjLongVoteCastReturnCodeShare) {
 		this.ccrjLongVoteCastReturnCodeShare = ccrjLongVoteCastReturnCodeShare;
 	}
 
-	public Proof getExponentiationProof() {
+	public ExponentiationProof getExponentiationProof() {
 		return exponentiationProof;
 	}
 
-	public void setExponentiationProof(Proof exponentiationProof) {
+	public void setExponentiationProof(ExponentiationProof exponentiationProof) {
 		this.exponentiationProof = exponentiationProof;
 	}
 }

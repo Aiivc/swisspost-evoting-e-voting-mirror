@@ -25,9 +25,9 @@ import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalService;
 import ch.post.it.evoting.cryptolib.mathematical.groups.activity.GroupElementsCompressor;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
-import ch.post.it.evoting.domain.election.Ballot;
-import ch.post.it.evoting.domain.election.Contest;
-import ch.post.it.evoting.domain.election.ElectionOption;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
 
 /**
  * Voting data generator for tests.

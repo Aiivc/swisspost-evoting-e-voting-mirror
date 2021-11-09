@@ -22,7 +22,7 @@ import javax.ws.rs.core.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.domain.Validations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
@@ -79,7 +79,7 @@ public class MixDecBallotBoxesResource {
 					HttpServletRequest request) throws ApplicationException {
 
 		validateParameters(tenantId, electionEventId);
-		ballotBoxIds.forEach(Validations::validateUUID);
+		ballotBoxIds.forEach(UUIDValidations::validateUUID);
 
 		trackIdInstance.setTrackId(trackingId);
 

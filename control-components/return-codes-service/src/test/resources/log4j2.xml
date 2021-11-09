@@ -7,7 +7,7 @@
 		</Console>
 
 		<SecureLogAppender name="SecureLogAppender" linesBetweenCheckpoints="12"
-											 fileName="logs/test_ccr_secure.log" filePattern="logs/$${date:yyyy-MM}/app-%d{MM-dd-yyyy}-%i.log.gz" sizePolicy="250 MB">
+											 fileName="logs/test_ccr_secure.log" filePattern="logs/${date:yyyy-MM}/app-%d{MM-dd-yyyy}-%i.log" sizePolicy="7 KB">
 			<SecureLogLayout>
 				<PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSSXX} %-5p %c{1}:%L - %m"/>
 			</SecureLogLayout>

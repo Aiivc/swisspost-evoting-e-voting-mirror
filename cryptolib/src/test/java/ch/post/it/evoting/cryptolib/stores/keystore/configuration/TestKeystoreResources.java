@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2020 Swiss Post Ltd.
+ * (c) Copyright 2021 Swiss Post Ltd.
  */
 package ch.post.it.evoting.cryptolib.stores.keystore.configuration;
 

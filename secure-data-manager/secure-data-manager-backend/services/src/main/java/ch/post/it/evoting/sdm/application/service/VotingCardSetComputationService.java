@@ -16,9 +16,9 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.sdm.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.sdm.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.sdm.domain.model.status.InvalidStatusTransitionException;

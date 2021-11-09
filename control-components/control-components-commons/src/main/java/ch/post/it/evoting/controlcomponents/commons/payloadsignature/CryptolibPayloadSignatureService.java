@@ -15,7 +15,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 
@@ -29,7 +29,7 @@ public class CryptolibPayloadSignatureService {
 		this.asymmetricService = checkNotNull(asymmetricService);
 	}
 
-	public CryptolibPayloadSignature sign(final byte[] payloadHash, final PrivateKey signingKey, final X509Certificate[] certificateChain)
+	public CryptoPrimitivesPayloadSignature sign(final byte[] payloadHash, final PrivateKey signingKey, final X509Certificate[] certificateChain)
 			throws PayloadSignatureException {
 
 		checkNotNull(payloadHash);
@@ -43,10 +43,10 @@ public class CryptolibPayloadSignatureService {
 			throw new PayloadSignatureException("Failed to sign payload hash: " + e.getMessage());
 		}
 
-		return new CryptolibPayloadSignature(signature, certificateChain);
+		return new CryptoPrimitivesPayloadSignature(signature, certificateChain);
 	}
 
-	public boolean verify(final CryptolibPayloadSignature signature, final X509Certificate platformRootCA, final byte[] payloadHash)
+	public boolean verify(final CryptoPrimitivesPayloadSignature signature, final X509Certificate platformRootCA, final byte[] payloadHash)
 			throws PayloadVerificationException {
 
 		checkNotNull(signature);

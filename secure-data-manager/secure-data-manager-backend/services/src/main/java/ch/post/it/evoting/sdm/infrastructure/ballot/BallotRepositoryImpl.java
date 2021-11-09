@@ -19,8 +19,8 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.sdm.application.exception.DatabaseException;
-import ch.post.it.evoting.sdm.domain.model.ballot.Ballot;
 import ch.post.it.evoting.sdm.domain.model.ballot.BallotRepository;
 import ch.post.it.evoting.sdm.domain.model.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.sdm.infrastructure.AbstractEntityRepository;

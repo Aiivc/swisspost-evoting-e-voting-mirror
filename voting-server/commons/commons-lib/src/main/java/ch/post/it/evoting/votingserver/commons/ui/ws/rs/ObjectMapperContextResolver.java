@@ -11,10 +11,10 @@ import javax.ws.rs.ext.Provider;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 
 /**
- * Provides an ObjectMapper with the needed configuration to serialize/deserialize domain mixnet objects. This mapper will be used in every
+ * Provides an ObjectMapper with the needed configuration to serialize/deserialize domain objects. This mapper will be used in every
  * voting-server endpoints (using javax.ws.rs) that produce or consume json.
  */
 @Provider
@@ -34,7 +34,7 @@ public class ObjectMapperContextResolver implements ContextResolver<ObjectMapper
 	}
 
 	private ObjectMapper createObjectMapper() {
-		return ObjectMapperMixnetConfig.getNewInstance();
+		return DomainObjectMapper.getNewInstance();
 	}
 }
 

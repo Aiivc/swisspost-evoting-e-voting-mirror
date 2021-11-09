@@ -153,7 +153,7 @@ public class SDMConfig {
 	@Bean
 	@Qualifier("cryptoPrimitivesHashService")
 	public HashService cryptoPrimitivesHashService() {
-		return new HashService();
+		return HashService.getInstance();
 	}
 
 	@Bean

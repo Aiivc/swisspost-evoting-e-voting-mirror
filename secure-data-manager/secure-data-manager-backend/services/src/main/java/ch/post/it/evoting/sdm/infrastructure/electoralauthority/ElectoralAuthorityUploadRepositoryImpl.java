@@ -17,7 +17,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
-import ch.post.it.evoting.domain.ObjectMappers;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.sdm.domain.model.electoralauthority.ElectoralAuthorityUploadRepository;
 
@@ -127,10 +129,13 @@ public class ElectoralAuthorityUploadRepositoryImpl implements ElectoralAuthorit
 
 		Response response = target.resolveTemplate(TENANT_ID_PARAM, tenantId).resolveTemplate(ELECTION_EVENT_ID_PARAM, electionEvent)
 				.request(MediaType.APPLICATION_JSON).get();
+
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+
 		if (response.getStatus() == Response.Status.OK.getStatusCode()) {
 			String json = response.readEntity(String.class);
 			try {
-				result = ObjectMappers.fromJson(json, ValidationResult.class).isResult();
+				result = objectMapper.readValue(json, ValidationResult.class).isResult();
 			} catch (IOException e) {
 				LOGGER.error("Error checking if a ballot box is empty", e);
 			}

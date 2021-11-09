@@ -24,12 +24,12 @@ do *not* share confidential data and that the information they write in their in
 During the configuration phase, the Secure Data Manager provides the following functionalities.
 
 - Implements the GenVerCardSetKeys algorithm
-- Implements the GenEncryptionKeysPO algorithm
+- Implements the GenSetupEncryptionKeys algorithm
 - Implements the GenVerDat algorithm
 - Implements the CombineEncLongCodesShares algorithm
 - Implements the GenCMTable algorithm
 - Implements the GenCredDat algorithm
-- Implements the SetupTallyPO algorithm
+- Implements the SetupTallyEB algorithm
 - Splits the electoral board secret key and administration board key and distributes it to the
   board members.
 - Signs the generated data with the administration board secret key.
@@ -56,6 +56,10 @@ For development purposes, you can launch the Secure Data Manager Frontend with t
 * _--expireAB_ {minutes} : Expiration in minutes of the administration board.
 * _--expireEA_ {minutes} : Expiration in minutes of the electoral board
 * _--frontend-only_ : Avoid the automatic launch of the local backend service.
+
+## Run
+
+Certain operations run significantly faster using native optimizations. You can check the [crypto-primitives readme](https://gitlab.com/swisspost-evoting/crypto-primitives/crypto-primitives) for configuring native library support.
 
 ## Attribution
 

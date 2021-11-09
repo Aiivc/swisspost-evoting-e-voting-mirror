@@ -7,14 +7,14 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>config-encryption-parameters-tool</artifactId>
 	<name>Config Encryption Parameter Tool</name>
 	<description>Command Line Tool for generating verifiable encryption parameters and selecting primes to encode voting options</description>
-	<version>0.11.4.0</version>
+	<version>0.12.0.0</version>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>

@@ -13,9 +13,8 @@ import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.Payload;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 
 /**
@@ -37,7 +36,7 @@ public class CryptolibPayloadSigner implements PayloadSigner {
 	}
 
 	@Override
-	public PayloadSignature sign(Payload payload, PrivateKey signingKey, X509Certificate[] certificateChain) throws PayloadSignatureException {
+	public CryptoPrimitivesPayloadSignature sign(Payload payload, PrivateKey signingKey, X509Certificate[] certificateChain) throws PayloadSignatureException {
 		LOGGER.info("Signing payload {}...", payload);
 
 		Objects.requireNonNull(payload, "A payload is required for signing");
@@ -46,7 +45,7 @@ public class CryptolibPayloadSigner implements PayloadSigner {
 
 		try {
 			byte[] signatureContents = asymmetricService.sign(signingKey, payload.getSignableContent());
-			PayloadSignature payloadSignature = new CryptolibPayloadSignature(signatureContents, certificateChain);
+			CryptoPrimitivesPayloadSignature payloadSignature = new CryptoPrimitivesPayloadSignature(signatureContents, certificateChain);
 			LOGGER.info("Payload {} signed successfully", payload);
 
 			return payloadSignature;

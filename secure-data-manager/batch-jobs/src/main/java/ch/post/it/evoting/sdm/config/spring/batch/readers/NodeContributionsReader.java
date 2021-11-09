@@ -12,9 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
 import ch.post.it.evoting.sdm.config.commands.voters.NodeContributionsPath;
 import ch.post.it.evoting.sdm.config.spring.batch.NodeContributions;
 

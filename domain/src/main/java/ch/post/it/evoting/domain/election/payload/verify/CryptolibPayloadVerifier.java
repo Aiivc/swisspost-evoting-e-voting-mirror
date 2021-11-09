@@ -15,8 +15,8 @@ import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.CertificateChainValidationException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificateValidator;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.Payload;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 
 /**
@@ -46,7 +46,7 @@ public class CryptolibPayloadVerifier implements PayloadVerifier {
 		logger.info("Verifying signature for payload {}...", payload);
 
 		// Get the signature and the certificate chain.
-		PayloadSignature signature = payload.getSignature();
+		CryptoPrimitivesPayloadSignature signature = payload.getSignature();
 		X509Certificate[] certificateChain = signature.getCertificateChain();
 
 		boolean isSignatureValid = false;

@@ -9,7 +9,7 @@ import java.time.ZonedDateTime;
 import java.util.List;
 
 import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
-import ch.post.it.evoting.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.sdm.commons.domain.CreateVotingCardSetCertificatePropertiesContainer;
 import ch.post.it.evoting.sdm.config.commands.voters.datapacks.beans.VerificationCardCredentialInputDataPack;

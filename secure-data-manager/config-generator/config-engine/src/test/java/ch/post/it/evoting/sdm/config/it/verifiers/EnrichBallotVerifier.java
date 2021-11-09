@@ -14,9 +14,9 @@ import java.nio.file.Paths;
 
 import org.apache.commons.lang3.StringUtils;
 
-import ch.post.it.evoting.domain.election.Ballot;
-import ch.post.it.evoting.domain.election.Contest;
-import ch.post.it.evoting.domain.election.ElectionOption;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.utils.ConfigObjectMapper;
 

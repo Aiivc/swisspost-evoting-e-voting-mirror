@@ -19,6 +19,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.controlcomponents.returncodes.domain.VerificationCardPublicKeyRepository;
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
@@ -36,7 +38,7 @@ import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 import ch.post.it.evoting.cryptolib.proofs.maurer.factory.ZpSubgroupProofVerifier;
 import ch.post.it.evoting.cryptolib.proofs.proof.Proof;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.domain.election.ElectionPublicKey;
 import ch.post.it.evoting.domain.election.VerificationCardSetData;
@@ -88,8 +90,9 @@ public class VotingClientProofsValidator {
 
 	public boolean validateVoteAndProofs(ZpSubgroup mathematicalGroup,
 			PartialChoiceReturnCodesVerificationInput partialChoiceReturnCodesVerificationInput, PublicKey adminBoardPublicKey) {
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		try {
-			Vote voteObject = ObjectMappers.fromJson(partialChoiceReturnCodesVerificationInput.getVote(), Vote.class);
+			Vote voteObject = objectMapper.readValue(partialChoiceReturnCodesVerificationInput.getVote(), Vote.class);
 
 			ElGamalPublicKey electionPublicKey = verifyAndGetElectionPublicKey(partialChoiceReturnCodesVerificationInput.getElectionPublicKeyJwt(),
 					adminBoardPublicKey);

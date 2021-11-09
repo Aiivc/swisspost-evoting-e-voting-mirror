@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validate
 import static org.apache.commons.lang3.StringUtils.isBlank;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.security.KeyManagementException;
 import java.security.PublicKey;
@@ -18,8 +19,6 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import javax.json.JsonObject;
-
 import org.apache.logging.log4j.LogManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +28,10 @@ import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.commons.keymanagement.KeysManager;
 import ch.post.it.evoting.controlcomponents.returncodes.domain.CombinedCorrectnessInformationRepository;
@@ -54,9 +57,9 @@ import ch.post.it.evoting.cryptolib.mathematical.groups.impl.Exponent;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 import ch.post.it.evoting.cryptolib.proofs.proof.Proof;
-import ch.post.it.evoting.domain.ObjectMappers;
-import ch.post.it.evoting.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.domain.election.model.messaging.SafeStreamDeserializationException;
 import ch.post.it.evoting.domain.election.model.vote.Vote;
@@ -299,8 +302,9 @@ public class PartialChoiceReturnCodesDecryptionConsumer {
 
 		// Contains the voting client's vote object.
 		final Vote vote;
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		try {
-			vote = ObjectMappers.fromJson(data.getPayload().getPartialChoiceReturnCodesVerificationInput().getVote(), Vote.class);
+			vote = objectMapper.readValue(data.getPayload().getPartialChoiceReturnCodesVerificationInput().getVote(), Vote.class);
 		} catch (IOException e) {
 			LOGGER.error("Unexpected error checking the group membership and the vote consistency: ", e);
 			return false;
@@ -379,14 +383,21 @@ public class PartialChoiceReturnCodesDecryptionConsumer {
 
 	private PublicKey verifyChainAndGetAdminBoardPublicKey(final String certificates)
 			throws GeneralCryptoLibException, CertificateChainValidationException {
-		JsonObject jsonCertificates = ObjectMappers.getJsonObject(certificates);
+
+		ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		JsonNode jsonCertificates;
+		try {
+			jsonCertificates = objectMapper.readTree(certificates);
+		} catch (JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to read certificate", e);
+		}
 
 		// get tenant certificate.
-		final String tenantCACert = jsonCertificates.getString(TENANT_CERT_NAME);
+		final String tenantCACert = jsonCertificates.get(TENANT_CERT_NAME).asText();
 		final X509Certificate tenantCA = (X509Certificate) PemUtils.certificateFromPem(tenantCACert);
 
 		// get admin board certificate.
-		final String adminBoardCert = jsonCertificates.getString(AB_CERT_NAME);
+		final String adminBoardCert = jsonCertificates.get(AB_CERT_NAME).asText();
 		final X509Certificate adminBoard = (X509Certificate) PemUtils.certificateFromPem(adminBoardCert);
 
 		final X509Certificate[] chain = { adminBoard, tenantCA };
@@ -491,7 +502,7 @@ public class PartialChoiceReturnCodesDecryptionConsumer {
 		}
 
 		try {
-			final PayloadSignature payloadSignature = payloadSigner.sign(resultPayload, keysManager.getElectionSigningPrivateKey(electionEventId),
+			final CryptoPrimitivesPayloadSignature payloadSignature = payloadSigner.sign(resultPayload, keysManager.getElectionSigningPrivateKey(electionEventId),
 					keysManager.getElectionSigningCertificateChain(electionEventId));
 			resultPayload.setSignature(payloadSignature);
 			LOGGER.info("Partially decrypted partial Choice Return Codes and corresponding proofs correctly signed.");

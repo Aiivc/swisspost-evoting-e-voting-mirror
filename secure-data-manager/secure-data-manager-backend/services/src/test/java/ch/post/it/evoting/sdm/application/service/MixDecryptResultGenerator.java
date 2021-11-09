@@ -5,6 +5,7 @@
 package ch.post.it.evoting.sdm.application.service;
 
 import ch.post.it.evoting.cryptoprimitives.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -13,7 +14,6 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffleGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProofGenerator;
-import ch.post.it.evoting.domain.mixnet.VerifiablePlaintextDecryption;
 
 public class MixDecryptResultGenerator {
 

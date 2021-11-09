@@ -13,10 +13,10 @@ import java.util.stream.Collectors;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
-import ch.post.it.evoting.domain.election.Ballot;
-import ch.post.it.evoting.domain.election.Contest;
-import ch.post.it.evoting.domain.election.ElectionAttributes;
-import ch.post.it.evoting.domain.election.ElectionOption;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributes;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.sdm.config.exceptions.CreateVotingCardSetException;
 

@@ -31,11 +31,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.sdm.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.CryptolibPayloadSignatureService;

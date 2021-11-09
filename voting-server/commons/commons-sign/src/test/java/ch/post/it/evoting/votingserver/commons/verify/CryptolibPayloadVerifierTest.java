@@ -23,8 +23,8 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.CertificateChainValidationException;
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificateValidator;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.Payload;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 import ch.post.it.evoting.domain.election.payload.verify.CryptolibPayloadVerifier;
 import ch.post.it.evoting.votingserver.commons.beans.validation.CertificateValidationResult;
@@ -44,7 +44,7 @@ public class CryptolibPayloadVerifierTest {
 
 	private Payload payload;
 
-	private PayloadSignature payloadSignature;
+	private CryptoPrimitivesPayloadSignature payloadSignature;
 
 	private PayloadSigningCertificateValidator certificateChainValidator;
 
@@ -57,7 +57,7 @@ public class CryptolibPayloadVerifierTest {
 		verificationCertificate = mock(X509Certificate.class);
 		X509Certificate[] certificateChain = new X509Certificate[] { platformCACertificate, verificationCertificate };
 
-		payloadSignature = mock(PayloadSignature.class);
+		payloadSignature = mock(CryptoPrimitivesPayloadSignature.class);
 		when(payloadSignature.getCertificateChain()).thenReturn(certificateChain);
 
 		payload = mock(Payload.class);

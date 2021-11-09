@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 	</parent>
 
 	<artifactId>secure-data-manager-packaging</artifactId>
@@ -43,6 +43,32 @@
 		</dependencies>
 	</dependencyManagement>
 
+	<dependencies>
+		<dependency>
+			<groupId>ch.post.it.evoting.securedatamanager</groupId>
+			<artifactId>web-services</artifactId>
+			<version>${project.version}</version>
+			<type>pom</type>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.securedatamanager</groupId>
+			<artifactId>secure-data-manager-frontend</artifactId>
+			<type>pom</type>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.securedatamanager</groupId>
+			<artifactId>config-webapp</artifactId>
+			<version>${project.version}</version>
+			<type>pom</type>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.securedatamanager</groupId>
+			<artifactId>config-engine</artifactId>
+			<version>${project.version}</version>
+			<type>pom</type>
+		</dependency>
+	</dependencies>
+
 	<build>
 		<plugins>
 			<plugin>
@@ -63,16 +89,16 @@
 						</configuration>
 					</execution>
 					<execution>
-						<id>download-adopt-open-jdk-win64</id>
+						<id>download-openjdk-jre-win64</id>
 						<phase>initialize</phase>
 						<goals>
 							<goal>wget</goal>
 						</goals>
 						<configuration>
-							<url>${adopt-jre.win64.url}</url>
-							<outputDirectory>${project.build.directory}/install/AdoptOpenJDK-win64</outputDirectory>
+							<url>${openjdk-jre.win64.url}</url>
+							<outputDirectory>${project.build.directory}/install/OpenJDK-win64</outputDirectory>
 							<unpack>true</unpack>
-							<sha256>${adopt-jre.win64.sha256}</sha256>
+							<sha256>${openjdk-jre.win64.sha256}</sha256>
 						</configuration>
 					</execution>
 				</executions>
@@ -155,11 +181,6 @@
 						</goals>
 					</execution>
 				</executions>
-			</plugin>
-			<!-- display active profile in compile phase -->
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-help-plugin</artifactId>
 			</plugin>
 		</plugins>
 	</build>

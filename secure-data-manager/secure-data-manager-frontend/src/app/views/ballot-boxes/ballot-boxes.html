@@ -39,7 +39,7 @@
                        class="md-primary md-raised"
                        id="Mix"
                        ng-attr-title="{{getTextByBallotBoxSelected()}}"
-                       ng-click="startMixing($event)"
+                       ng-click="confirmMixing($event)"
                        ng-disabled="isThereNoBallotBoxSelected() || mixingOnGoing"
                        ng-if="tableFilter === 'SIGNED'">
                 <md-icon aria-label="{{'Mix' | translate}}" md-svg-src="assets/icons/ic_shuffle_24px.svg"></md-icon>

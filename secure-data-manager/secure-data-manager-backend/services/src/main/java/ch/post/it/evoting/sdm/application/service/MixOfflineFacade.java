@@ -4,7 +4,7 @@
 package ch.post.it.evoting.sdm.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.GroupVector.toGroupVector;
-import static ch.post.it.evoting.domain.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.collect.ImmutableList.toImmutableList;
@@ -31,6 +31,11 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetFinalPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -39,12 +44,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
-import ch.post.it.evoting.domain.election.Ballot;
-import ch.post.it.evoting.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
-import ch.post.it.evoting.domain.mixnet.MixnetFinalPayload;
-import ch.post.it.evoting.domain.mixnet.MixnetShufflePayload;
 import ch.post.it.evoting.sdm.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.sdm.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.sdm.application.service.writers.VotePrimeFactorsFileRepository;
@@ -225,7 +225,7 @@ public class MixOfflineFacade {
 				mixingResult.getVerifiablePlaintextDecryption(), remainingElectionPublicKey, null);
 
 		final byte[] payloadHash = hashPayload(payload);
-		final CryptolibPayloadSignature signature;
+		final CryptoPrimitivesPayloadSignature signature;
 		try {
 			signature = cryptolibPayloadSignatureService.sign(payloadHash, administrationBoardSigningKey, signingCertificateChain);
 		} catch (PayloadSignatureException e) {

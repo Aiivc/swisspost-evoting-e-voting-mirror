@@ -20,7 +20,6 @@ import javax.annotation.PostConstruct;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -29,7 +28,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 
-import ch.post.it.evoting.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.PathResolver;
 import ch.post.it.evoting.sdm.domain.model.ballotbox.BallotBoxRepository;
@@ -38,6 +38,7 @@ import ch.post.it.evoting.sdm.infrastructure.JsonConstants;
 import ch.post.it.evoting.sdm.infrastructure.RestClientService;
 import ch.post.it.evoting.sdm.infrastructure.clients.ElectionInformationClient;
 import ch.post.it.evoting.sdm.infrastructure.clients.OrchestratorClient;
+import ch.post.it.evoting.sdm.infrastructure.mixnetpayload.MixnetInitialPayloadFileRepository;
 import ch.post.it.evoting.sdm.infrastructure.mixnetpayload.MixnetShufflePayloadFileRepository;
 import ch.post.it.evoting.sdm.infrastructure.service.ConfigurationEntityStatusService;
 
@@ -53,50 +54,55 @@ public class BallotBoxDownloadService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxDownloadService.class);
 
-	@Autowired
-	private BallotBoxRepository ballotBoxRepository;
-
-	@Autowired
-	private ConfigurationEntityStatusService configurationEntityStatusService;
-
-	@Autowired
-	private PathResolver pathResolver;
-
-	@Value("${OR_URL}")
-	private String orchestratorUrl;
-
-	@Value("${EI_URL}")
-	private String electionInformationUrl;
-
-	@Value("${tenantID}")
-	private String tenantId;
-
-	@Autowired
-	private KeyStoreService keystoreService;
+	private final BallotBoxRepository ballotBoxRepository;
+	private final ConfigurationEntityStatusService configurationEntityStatusService;
+	private final PathResolver pathResolver;
+	private final KeyStoreService keystoreService;
+	private final MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository;
+	private final MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository;
+	private final ObjectMapper objectMapper;
+	private final String orchestratorUrl;
+	private final String electionInformationUrl;
+	private final String tenantId;
 
 	private Retrofit orchestratorRestAdapter;
 	private Retrofit electionInformationRestAdapter;
 
-	@Autowired
-	private MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository;
-
-	@Autowired
-	private ObjectMapper objectMapper;
+	public BallotBoxDownloadService(final BallotBoxRepository ballotBoxRepository,
+			final ConfigurationEntityStatusService configurationEntityStatusService, final PathResolver pathResolver,
+			final KeyStoreService keystoreService, final MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository,
+			final MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository, final ObjectMapper objectMapper,
+			@Value("${OR_URL}")
+			final String orchestratorUrl,
+			@Value("${EI_URL}")
+			final String electionInformationUrl,
+			@Value("${tenantID}")
+			final String tenantId) {
+		this.ballotBoxRepository = ballotBoxRepository;
+		this.configurationEntityStatusService = configurationEntityStatusService;
+		this.pathResolver = pathResolver;
+		this.keystoreService = keystoreService;
+		this.mixnetInitialPayloadFileRepository = mixnetInitialPayloadFileRepository;
+		this.mixnetShufflePayloadFileRepository = mixnetShufflePayloadFileRepository;
+		this.objectMapper = objectMapper;
+		this.orchestratorUrl = orchestratorUrl;
+		this.electionInformationUrl = electionInformationUrl;
+		this.tenantId = tenantId;
+	}
 
 	@PostConstruct
 	void configure() {
-		PrivateKey requestSigningKey = keystoreService.getPrivateKey();
+		final PrivateKey requestSigningKey = keystoreService.getPrivateKey();
 
 		orchestratorRestAdapter = RestClientService.getInstance()
 				.getRestClientWithInterceptorAndJacksonConverter(orchestratorUrl, requestSigningKey, "SECURE_DATA_MANAGER");
 
 		electionInformationRestAdapter = RestClientService.getInstance()
 				.getRestClientWithInterceptorAndJacksonConverter(electionInformationUrl, requestSigningKey, "SECURE_DATA_MANAGER");
-
 	}
 
 	/**
-	 * Download a ballot box based on election event id and its id.
+	 * Downloads a ballot box based on the election event id and the ballot box id.
 	 *
 	 * @param electionEventId the election event id.
 	 * @param ballotBoxId     the ballot box id.
@@ -132,8 +138,11 @@ public class BallotBoxDownloadService {
 		String ballotId = ballotBox.get(JsonConstants.BALLOT).get(JsonConstants.ID).textValue();
 
 		// Get payloads, then persist them
-		ResponseBody payloads = getMixingPayloads(electionEventId, ballotBoxId);
-		persistBallotBoxPayloads(electionEventId, ballotId, ballotBoxId, payloads);
+		ResponseBody initialPayload = getInitialPayloads(electionEventId, ballotBoxId);
+		persistBallotBoxInitialPayload(electionEventId, ballotId, ballotBoxId, initialPayload);
+
+		ResponseBody shufflePayloads = getMixingPayloads(electionEventId, ballotBoxId);
+		persistBallotBoxShufflePayloads(electionEventId, ballotId, ballotBoxId, shufflePayloads);
 	}
 
 	/**
@@ -164,6 +173,31 @@ public class BallotBoxDownloadService {
 	}
 
 	/**
+	 * Downloads the initial payload of the mixing process.
+	 *
+	 * @param electionEventId the election event identifier.
+	 * @param ballotBoxId     the ballot box identifier
+	 * @throws BallotBoxDownloadException if the download call fails.
+	 */
+	private ResponseBody getInitialPayloads(String electionEventId, String ballotBoxId) throws BallotBoxDownloadException {
+		LOGGER.info("Requesting to the Orchestrator the initial payload for ballot box {} ", ballotBoxId);
+		final Response<ResponseBody> execute;
+		try {
+			execute = getOrchestratorClient().getMixnetInitialPayloads(tenantId, electionEventId, ballotBoxId).execute();
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to communicate with orchestrator.", e);
+		}
+
+		if (!execute.isSuccessful()) {
+			String errormessage = String
+					.format("Failed to download mixnet initial payload [electionEvent=%s, ballotBox=%s]: %s", electionEventId, ballotBoxId, "500");
+			throw new BallotBoxDownloadException(errormessage);
+		}
+
+		return execute.body();
+	}
+
+	/**
 	 * Downloads the payloads of the online mixing nodes.
 	 *
 	 * @param electionEventId the election event identifier.
@@ -171,7 +205,7 @@ public class BallotBoxDownloadService {
 	 * @throws BallotBoxDownloadException if the download call fails.
 	 */
 	private ResponseBody getMixingPayloads(String electionEventId, String ballotBoxId) throws BallotBoxDownloadException {
-		LOGGER.info("Requesting to the Orchestrator the payloads for ballot box {} ", ballotBoxId);
+		LOGGER.info("Requesting to the Orchestrator the mixnet shuffle payloads for ballot box {} ", ballotBoxId);
 
 		final Response<ResponseBody> response;
 		try {
@@ -188,7 +222,7 @@ public class BallotBoxDownloadService {
 				throw new UncheckedIOException("Failed to convert response body to string.", e);
 			}
 			final String errormessage = String
-					.format("Failed to download the mixing payloads [electionEvent=%s, ballotBox=%s]: %s", electionEventId, ballotBoxId,
+					.format("Failed to download the mixnet shuffle payloads [electionEvent=%s, ballotBox=%s]: %s", electionEventId, ballotBoxId,
 							errorBodyString);
 			throw new BallotBoxDownloadException(errormessage);
 		}
@@ -215,24 +249,48 @@ public class BallotBoxDownloadService {
 	}
 
 	/**
+	 * Stores downloaded initial payload in SDM file system.
+	 *
+	 * @param payloadResponse the payloads in JSON format.
+	 */
+	private void persistBallotBoxInitialPayload(String electionEventId, String ballotId, String ballotBoxId, ResponseBody payloadResponse) {
+		LOGGER.info("Persist locally the mixnet initial payloads for ballot box {} ", ballotBoxId);
+
+		MixnetInitialPayload[] payloads;
+		try {
+			payloads = objectMapper.readValue(payloadResponse.string(), MixnetInitialPayload[].class);
+		} catch (IOException e) {
+			String errorMessage = String.format("The ballot box's initial payload can not be read, ballotBox: %s", ballotBoxId);
+			throw new UncheckedIOException(errorMessage, e);
+		}
+
+		// There is at most 1 mixnet initial payload per ballot box.
+		if (payloads.length == 1) {
+			MixnetInitialPayload payload = payloads[0];
+			mixnetInitialPayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, payload);
+			LOGGER.info("Mixnet initial payload stored for electionEvent:{}, ballot:{}, ballotBox:{}", electionEventId, ballotId, ballotBoxId);
+		}
+	}
+
+	/**
 	 * Stores downloaded mixing payloads in SDM file system.
 	 *
 	 * @param payloadResponse the payloads in JSON format.
 	 */
-	private void persistBallotBoxPayloads(String electionEventId, String ballotId, String ballotBoxId, ResponseBody payloadResponse) {
-		LOGGER.info("Persist locally the payloads for ballot box {} ", ballotBoxId);
+	private void persistBallotBoxShufflePayloads(String electionEventId, String ballotId, String ballotBoxId, ResponseBody payloadResponse) {
+		LOGGER.info("Persist locally the mixnet shuffle payloads for ballot box {} ", ballotBoxId);
 
 		MixnetShufflePayload[] payloads;
 		try {
 			payloads = objectMapper.readValue(payloadResponse.string(), MixnetShufflePayload[].class);
 		} catch (IOException e) {
-			String errorMessage = String.format("The ballot box payloads can not be read, ballotBox: %s", ballotBoxId);
+			String errorMessage = String.format("The ballot box's mixnet shuffle payloads can not be read, ballotBox: %s", ballotBoxId);
 			throw new UncheckedIOException(errorMessage, e);
 		}
 
 		for (MixnetShufflePayload payload : payloads) {
 			mixnetShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, payload);
-			LOGGER.info("Payload stored for electionEvent:{}, ballot:{}, ballotBox:{}", electionEventId, ballotId, ballotBoxId);
+			LOGGER.info("Mixnet shuffle payload stored for electionEvent:{}, ballot:{}, ballotBox:{}", electionEventId, ballotId, ballotBoxId);
 		}
 	}
 
@@ -261,34 +319,27 @@ public class BallotBoxDownloadService {
 	}
 
 	/**
-	 * Check if the ballot box has the proper status to be downloaded.
+	 * Checks if the ballot box has the appropriate status to be downloaded. A ballot box can be downloaded only if it has the status {@link
+	 * Status#MIXED}.
 	 *
-	 * @param ballotBox   the ballotBox json object obtained from DB.
-	 * @param ballotBoxId the ballotBox identifier.
-	 * @throws BallotBoxDownloadException if the ballot box status is not appropiate for downloading.
+	 * @param ballotBoxJsonNode the JSON representation of the ballot box.
+	 * @param ballotBoxId       the ballot box identifier.
+	 * @throws BallotBoxDownloadException if the ballot box has not the status {@link Status#MIXED}.
 	 */
-	private void checkBallotBoxStatusForDownload(JsonNode ballotBox, String ballotBoxId) throws BallotBoxDownloadException {
-		LOGGER.info("Checking whether ballot box {} can be downloaded...", ballotBoxId);
-		Status status = Status.valueOf(ballotBox.get(JsonConstants.STATUS).textValue());
-		boolean isSynchronized = Boolean.parseBoolean(ballotBox.get(JsonConstants.SYNCHRONIZED).textValue());
-		boolean test = Boolean.parseBoolean(ballotBox.get(JsonConstants.TEST).textValue());
+	private static void checkBallotBoxStatusForDownload(final JsonNode ballotBoxJsonNode, final String ballotBoxId)
+			throws BallotBoxDownloadException {
+		LOGGER.info("Checking whether the ballot box {} can be downloaded...", ballotBoxId);
 
-		boolean result = Status.MIXED.equals(status) || (Status.SIGNED.equals(status) && isSynchronized && test);
-
-		if (!result) {
-			String errorMessage;
-			if (!Status.SIGNED.equals(status)) {
-				errorMessage = "Ballot box can not be downloaded because its status is " + status;
-			} else {
-				errorMessage = "Ballot box can not be downloaded because is not synchronized or it is not test";
-			}
-
-			LOGGER.warn(errorMessage);
-
-			throw new BallotBoxDownloadException(errorMessage);
+		final Status appropriateStatus = Status.MIXED;
+		final String ballotBoxStatusName = ballotBoxJsonNode.get(JsonConstants.STATUS).textValue();
+		final Status ballotBoxStatus = Status.valueOf(ballotBoxStatusName);
+		if (!appropriateStatus.equals(ballotBoxStatus)) {
+			throw new BallotBoxDownloadException(
+					String.format("The ballot box %s cannot be downloaded because it has not the appropriate status %s (current status is %s).",
+							ballotBoxId, appropriateStatus.name(), ballotBoxStatusName));
 		}
 
-		LOGGER.info("Ballot box {} can be downloaded.", ballotBoxId);
+		LOGGER.info("The ballot box {} can be downloaded.", ballotBoxId);
 	}
 
 	/**

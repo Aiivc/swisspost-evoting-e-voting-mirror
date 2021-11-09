@@ -14,8 +14,6 @@ import java.io.IOException;
 import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyManagementException;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
@@ -40,19 +38,17 @@ import ch.post.it.evoting.controlcomponents.commons.payloadsignature.CryptolibPa
 import ch.post.it.evoting.controlcomponents.mixing.KeyManagerMockConfig;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.certificates.service.CertificatesService;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.BallotBoxDetails;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetState;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
-import ch.post.it.evoting.domain.mixnet.BallotBoxDetails;
-import ch.post.it.evoting.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.domain.mixnet.MixnetState;
 
 @SpringBootTest(classes = { MixDecryptOnlineService.class, MixDecryptMessageConsumer.class,
 		CcmjKeyRepository.class, AsymmetricService.class, CryptolibPayloadSignatureService.class, CertificatesService.class, MixnetService.class,
@@ -96,7 +92,7 @@ class MixDecryptMessageConsumerTest {
 		final byte[] payloadHash = mixDecryptMessageConsumer.hashPayload(payload);
 		X509Certificate[] certificateChain = new X509Certificate[1];
 		certificateChain[0] = keysManager.getPlatformCACertificate();
-		final CryptolibPayloadSignature signature = cryptolibPayloadSignatureService
+		final CryptoPrimitivesPayloadSignature signature = cryptolibPayloadSignatureService
 				.sign(payloadHash, keysManager.getElectionSigningPrivateKey(ELECTION_EVENT_ID), certificateChain);
 		payload.setSignature(signature);
 	}
@@ -166,7 +162,7 @@ class MixDecryptMessageConsumerTest {
 		final byte[] payloadHash = mixDecryptMessageConsumer.hashPayload(otherPayload);
 		X509Certificate[] certificateChain = new X509Certificate[1];
 		certificateChain[0] = keysManager.getPlatformCACertificate();
-		final CryptolibPayloadSignature signature = cryptolibPayloadSignatureService
+		final CryptoPrimitivesPayloadSignature signature = cryptolibPayloadSignatureService
 				.sign(payloadHash, keysManager.getElectionSigningPrivateKey(ELECTION_EVENT_ID), certificateChain);
 		otherPayload.setSignature(signature);
 
@@ -178,27 +174,6 @@ class MixDecryptMessageConsumerTest {
 		MixnetState outputMixnetState = getOutputMixnetState();
 		assertErrorMessage(mixnetState, outputMixnetState,
 				"Incompatible input arguments: The remaining election public key and the ccm election key must have the same group.");
-	}
-
-	@Test
-	void onMessageWithPayloadContainingNullObjects() throws IOException, KeyManagementException, PayloadSignatureException, NoSuchAlgorithmException {
-		final List<ElGamalMultiRecipientCiphertext> otherEncryptedVotes = new ArrayList<>(elGamalGenerator.genRandomCiphertextVector(2, 1));
-		final MixnetInitialPayload otherPayload = new MixnetInitialPayload(gqGroup, otherEncryptedVotes, null, null);
-		final byte[] payloadHash = new HashService()
-				.recursiveHash(otherPayload.getEncryptionGroup(), HashableList.from(otherPayload.getEncryptedVotes()));
-		X509Certificate[] certificateChain = new X509Certificate[1];
-		certificateChain[0] = keysManager.getPlatformCACertificate();
-		final CryptolibPayloadSignature signature = cryptolibPayloadSignatureService
-				.sign(payloadHash, keysManager.getElectionSigningPrivateKey(ELECTION_EVENT_ID), certificateChain);
-		otherPayload.setSignature(signature);
-
-		final MixnetState mixnetState = new MixnetState(ballotBoxDetails, 1, otherPayload, 5, null);
-		final Message message = createMessage(mixnetState);
-
-		mixDecryptMessageConsumer.onMessage(message);
-
-		MixnetState outputMixnetState = getOutputMixnetState();
-		assertErrorMessage(mixnetState, outputMixnetState, "The following fields present validation errors: [The payload contains null objects.]");
 	}
 
 	// Utility functions

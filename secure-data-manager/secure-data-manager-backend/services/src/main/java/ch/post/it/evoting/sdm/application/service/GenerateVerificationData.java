@@ -44,6 +44,11 @@ import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptolib.returncode.VoterCodesService;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
 import ch.post.it.evoting.cryptoprimitives.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationInput;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -56,13 +61,8 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
-import ch.post.it.evoting.domain.election.Ballot;
-import ch.post.it.evoting.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationInput;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.sdm.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.CryptolibPayloadSignatureService;
@@ -295,7 +295,7 @@ public class GenerateVerificationData extends BaseVotingCardSetService {
 
 		// Hash and sign the payload.
 		final byte[] payloadHash = hashService.recursiveHash(payload);
-		final CryptolibPayloadSignature signature = payloadSignatureService.sign(payloadHash, signingKey, certificateChain);
+		final CryptoPrimitivesPayloadSignature signature = payloadSignatureService.sign(payloadHash, signingKey, certificateChain);
 		payload.setSignature(signature);
 	}
 
@@ -399,13 +399,14 @@ public class GenerateVerificationData extends BaseVotingCardSetService {
 			final ElGamalMultiRecipientKeyPair keyPair = genVerDatOutput.getVerificationCardKeyPairs().get(i);
 			final ElGamalMultiRecipientPublicKey publicKey = keyPair.getPublicKey();
 			final ElGamalMultiRecipientPrivateKey privateKey = keyPair.getPrivateKey();
+			final GqGroup gqGroup = keyPair.getGroup();
 
 			final String verificationCardSecretKey;
 			final String verificationCardPublicKey;
 
 			// Convert keys to cryptolib.
 			final ElGamalPublicKey elGamalPublicKey = CryptoAdapters.convert(publicKey);
-			final ElGamalPrivateKey elGamalPrivateKey = CryptoAdapters.convert(privateKey);
+			final ElGamalPrivateKey elGamalPrivateKey = CryptoAdapters.convert(privateKey, gqGroup);
 			try {
 				verificationCardSecretKey = elGamalPrivateKey.toJson();
 				verificationCardPublicKey = elGamalPublicKey.toJson();

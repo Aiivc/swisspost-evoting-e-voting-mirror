@@ -33,10 +33,10 @@ import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.domain.mixnet.MixnetShufflePayload;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
-import ch.post.it.evoting.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.sdm.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.sdm.infrastructure.mixnetpayload.MixnetShufflePayloadFileRepository;
 
@@ -79,7 +79,7 @@ class MixnetShufflePayloadServiceTest {
 
 		@Bean
 		HashService hashService() {
-			return new HashService();
+			return HashService.getInstance();
 		}
 
 		@Bean
@@ -126,7 +126,7 @@ class MixnetShufflePayloadServiceTest {
 		@DisplayName("with valid inputs behaves as expected.")
 		void happyPathTest() throws URISyntaxException, IOException, CertificateManagementException, GeneralCryptoLibException {
 
-			final ObjectMapper objectMapper = ObjectMapperMixnetConfig.getNewInstance();
+			final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 			when(mixnetShufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, 1))
 					.thenReturn(objectMapper.readValue(loadMixnetShufflePayloadPath(1).toFile(), MixnetShufflePayload.class));

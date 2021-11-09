@@ -7,13 +7,22 @@
 	<parent>
 		<artifactId>commons</artifactId>
 		<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
 	<artifactId>commons-lib-persistence</artifactId>
 	<packaging>jar</packaging>
 	<name>Commons - Persistence</name>
+
+	<properties>
+		<surefire.extra.args>
+			@{argLine}
+			-Xmx2048m
+			-XX:CompileCommand="dontinline,java/lang/System.currentTimeMillis"
+			-javaagent:"${settings.localRepository}/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar"
+		</surefire.extra.args>
+	</properties>
 
 	<dependencies>
 
@@ -81,6 +90,14 @@
 						</goals>
 					</execution>
 				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<version>${surefire.version}</version>
+				<configuration>
+					<argLine>${surefire.extra.args}</argLine>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

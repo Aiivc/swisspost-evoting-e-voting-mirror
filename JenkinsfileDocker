@@ -184,6 +184,12 @@ pipeline {
 	}
 
 	post {
+		cleanup {
+			step([$class: 'StashNotifier'])
+		}
+		always {
+			step([$class: 'StashNotifier'])
+		}
 		failure {
 			sendBuildMail(projectName: PROJECT_NAME, message: 'Hi, the docker services build has failed!!', onError: true, toCommitters: true)
 		}

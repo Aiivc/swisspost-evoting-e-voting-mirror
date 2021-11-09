@@ -27,7 +27,7 @@ import javax.ws.rs.core.UriBuilderException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
@@ -164,7 +164,7 @@ public class CredentialResource {
 		Credential credential = credentialDataService.getCredentialData(tenantId, electionEventId, credentialId);
 
 		// convert to json format
-		String jsonCredential = ObjectMappers.toJson(credential);
+		String jsonCredential = DomainObjectMapper.getNewInstance().writeValueAsString(credential);
 		return Response.ok().entity(jsonCredential).build();
 	}
 

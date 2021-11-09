@@ -4,7 +4,7 @@
 
 package ch.post.it.evoting.controlcomponents.returncodes.domain;
 
-import static ch.post.it.evoting.domain.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.nio.charset.StandardCharsets;
@@ -23,7 +23,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.returncodes.domain.exception.CombinedCorrectnessInformationRepositoryException;
-import ch.post.it.evoting.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 
 @Repository
 public class CombinedCorrectnessInformationRepository {

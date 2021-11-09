@@ -25,7 +25,7 @@ import ch.post.it.evoting.controlcomponents.commons.payloadsignature.CryptolibPa
 import ch.post.it.evoting.controlcomponents.mixing.KeyManagerMockConfig;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 
 class CryptolibPayloadSignatureServiceTest {
@@ -38,7 +38,7 @@ class CryptolibPayloadSignatureServiceTest {
 	private byte[] payloadHash;
 	private PrivateKey signingKey;
 	private X509Certificate[] certificateChain;
-	private CryptolibPayloadSignature signature;
+	private CryptoPrimitivesPayloadSignature signature;
 
 	@BeforeAll
 	static void setupAll() throws GeneralCryptoLibException, KeyManagementException {
@@ -67,7 +67,7 @@ class CryptolibPayloadSignatureServiceTest {
 	@Test
 	@DisplayName("Sign with valid inputs does not throw")
 	void signWithValidInput() {
-		CryptolibPayloadSignature signature = assertDoesNotThrow(() -> signatureService.sign(payloadHash, signingKey, certificateChain));
+		CryptoPrimitivesPayloadSignature signature = assertDoesNotThrow(() -> signatureService.sign(payloadHash, signingKey, certificateChain));
 		assertArrayEquals(certificateChain, signature.getCertificateChain());
 	}
 

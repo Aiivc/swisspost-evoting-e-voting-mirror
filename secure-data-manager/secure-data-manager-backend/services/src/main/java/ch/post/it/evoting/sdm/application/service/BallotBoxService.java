@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.sdm.application.service;
 
-import static ch.post.it.evoting.domain.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.ByteArrayInputStream;

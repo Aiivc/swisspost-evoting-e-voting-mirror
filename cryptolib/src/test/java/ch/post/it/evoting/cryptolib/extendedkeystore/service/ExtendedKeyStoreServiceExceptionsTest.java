@@ -17,11 +17,13 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyStore.PasswordProtection;
 import java.security.PrivateKey;
+import java.security.Security;
 import java.security.cert.Certificate;
 import java.util.stream.Stream;
 
 import javax.crypto.SecretKey;
 
+import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -61,7 +63,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@BeforeAll
 	static void setUp() throws Exception {
-
+		Security.addProvider(new BouncyCastleProvider());
 		alias = SksTestDataGenerator.getAlias();
 		password = SksTestDataGenerator.getPassword();
 		passwordProtection = new PasswordProtection(password);
@@ -158,12 +160,12 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	static Stream<Arguments> getElGamalPrivateKeyFromExtendedKeyStore() {
 
-		return Stream
-				.of(arguments(null, password, "ElGamal private key alias is null."), arguments("", password, "ElGamal private key alias is blank."),
-						arguments(whiteSpaceAlias, password, "ElGamal private key alias is blank."),
-						arguments(alias, null, "ElGamal private key password is null."),
-						arguments(alias, emptyCharArray, "ElGamal private key password is blank."),
-						arguments(alias, whiteSpacePassword, "ElGamal private key password is blank."));
+		return Stream.of(arguments(null, password, "ElGamal private key alias is null."),
+				arguments("", password, "ElGamal private key alias is blank."),
+				arguments(whiteSpaceAlias, password, "ElGamal private key alias is blank."),
+				arguments(alias, null, "ElGamal private key password is null."),
+				arguments(alias, emptyCharArray, "ElGamal private key password is blank."),
+				arguments(alias, whiteSpacePassword, "ElGamal private key password is blank."));
 	}
 
 	static Stream<Arguments> setPrivateKeyEntryInExtendedKeyStore() {

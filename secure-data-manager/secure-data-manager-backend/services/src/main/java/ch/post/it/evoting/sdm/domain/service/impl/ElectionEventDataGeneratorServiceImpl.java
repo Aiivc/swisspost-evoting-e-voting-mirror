@@ -26,8 +26,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptolib.certificates.bean.CertificateParameters.Type;
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.PathResolver;
 import ch.post.it.evoting.sdm.commons.domain.CreateElectionEventCertificatePropertiesContainer;
@@ -149,7 +151,8 @@ public class ElectionEventDataGeneratorServiceImpl implements ElectionEventDataG
 
 			WebTarget electionEventClient = createWebClient();
 
-			final Response response = electionEventClient.request().post(Entity.entity(ObjectMappers.toJson(input), MediaType.APPLICATION_JSON));
+			final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+			final Response response = electionEventClient.request().post(Entity.entity(objectMapper.writeValueAsString(input), MediaType.APPLICATION_JSON));
 
 			result.setSuccessful(Response.Status.Family.SUCCESSFUL.equals(response.getStatusInfo().getFamily()));
 

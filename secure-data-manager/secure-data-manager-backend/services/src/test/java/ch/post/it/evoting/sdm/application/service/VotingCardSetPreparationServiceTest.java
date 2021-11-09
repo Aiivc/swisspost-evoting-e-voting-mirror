@@ -29,8 +29,8 @@ import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
 import ch.post.it.evoting.sdm.application.sign.FileSignerService;
 import ch.post.it.evoting.sdm.domain.model.votingcardset.VotingCardSetRepository;
 import ch.post.it.evoting.sdm.infrastructure.PathResolver;
@@ -122,7 +122,7 @@ class VotingCardSetPreparationServiceTest {
 
 		@Bean
 		HashService hashService() {
-			return new HashService();
+			return HashService.getInstance();
 		}
 
 		@Bean
@@ -132,7 +132,7 @@ class VotingCardSetPreparationServiceTest {
 
 		@Bean
 		public ObjectMapper objectMapper() {
-			return ObjectMapperMixnetConfig.getNewInstance();
+			return DomainObjectMapper.getNewInstance();
 		}
 	}
 }

@@ -47,23 +47,6 @@ import ch.post.it.evoting.cryptolib.certificates.bean.X509DistinguishedName;
 class MultithreadCertificatesServiceIT {
 	private static final int TASK_COUNT = 1000;
 
-	private static PrivateKey privateKey;
-
-	private static PublicKey publicKey;
-
-	@BeforeAll
-	static void setUp() throws GeneralSecurityException, IOException {
-		Security.addProvider(new BouncyCastleProvider());
-
-		privateKey = getPrivateKey();
-		publicKey = getPublicKey();
-	}
-
-	@AfterAll
-	static void tearDown() {
-		Security.removeProvider(BouncyCastleProvider.PROVIDER_NAME);
-	}
-
 	private static void checkResults(Collection<Future<Void>> futures) {
 		for (Future<Void> future : futures) {
 			try {
@@ -103,9 +86,9 @@ class MultithreadCertificatesServiceIT {
 		return certificate.getPublicKey();
 	}
 
-	private static CertificateData newCertificateData(int index) throws GeneralCryptoLibException {
+	private static CertificateData newCertificateData(int index) throws GeneralCryptoLibException, CertificateException, IOException {
 		CertificateData data = new CertificateData();
-		data.setSubjectPublicKey(publicKey);
+		data.setSubjectPublicKey(getPublicKey());
 		data.setIssuerDn(newX509DistinguishedName("issuer" + index));
 		data.setSubjectDn(newX509DistinguishedName("subject" + index));
 		data.setValidityDates(newValidityDates());
@@ -117,11 +100,12 @@ class MultithreadCertificatesServiceIT {
 		return newFixedThreadPool(threadCount);
 	}
 
-	private static Callable<Void> newTask(CertificatesServiceAPI service, int index) throws GeneralCryptoLibException {
+	private static Callable<Void> newTask(CertificatesServiceAPI service, int index)
+			throws GeneralCryptoLibException, CertificateException, IOException {
 		CertificateData data = newCertificateData(index);
 		return () -> {
 			try {
-				service.createEncryptionX509Certificate(data, privateKey);
+				service.createEncryptionX509Certificate(data, getPrivateKey());
 			} catch (GeneralCryptoLibException e) {
 				throw e;
 			} catch (Throwable e) {
@@ -131,7 +115,8 @@ class MultithreadCertificatesServiceIT {
 		};
 	}
 
-	private static Collection<Callable<Void>> newTasks(CertificatesServiceAPI service) throws GeneralCryptoLibException {
+	private static Collection<Callable<Void>> newTasks(CertificatesServiceAPI service)
+			throws GeneralCryptoLibException, CertificateException, IOException {
 		Collection<Callable<Void>> tasks = new ArrayList<>(TASK_COUNT);
 		for (int i = 0; i < TASK_COUNT; i++) {
 			tasks.add(newTask(service, i));
@@ -161,17 +146,17 @@ class MultithreadCertificatesServiceIT {
 		return futures;
 	}
 
-	private static void test(CertificatesServiceAPI service) throws GeneralCryptoLibException {
+	private static void test(CertificatesServiceAPI service) throws GeneralCryptoLibException, CertificateException, IOException {
 		checkResults(runTasks(newTasks(service)));
 	}
 
 	@Test
-	void okWhenThreadSafeServicesUsedDefaultPoolTest() throws GeneralCryptoLibException {
+	void okWhenThreadSafeServicesUsedDefaultPoolTest() throws GeneralCryptoLibException, CertificateException, IOException {
 		test(new PollingCertificatesServiceFactory().create());
 	}
 
 	@Test
-	void okWhenThreadSafeServicesUsedPoolOf1Test() throws GeneralCryptoLibException {
+	void okWhenThreadSafeServicesUsedPoolOf1Test() throws GeneralCryptoLibException, CertificateException, IOException {
 		GenericObjectPoolConfig config = new GenericObjectPoolConfig();
 		config.setMaxTotal(1);
 		test(new PollingCertificatesServiceFactory(config).create());

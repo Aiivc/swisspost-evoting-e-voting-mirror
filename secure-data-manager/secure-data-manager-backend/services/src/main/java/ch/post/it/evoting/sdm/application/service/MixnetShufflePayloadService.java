@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.sdm.application.service;
 
-import static ch.post.it.evoting.domain.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
 import java.math.BigInteger;
 import java.security.cert.X509Certificate;
@@ -15,12 +15,12 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
-import ch.post.it.evoting.domain.mixnet.MixnetShufflePayload;
-import ch.post.it.evoting.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.sdm.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.sdm.infrastructure.mixnetpayload.MixnetShufflePayloadFileRepository;
 
@@ -95,7 +95,7 @@ public class MixnetShufflePayloadService {
 		LOGGER.debug("Verifying the signature of payload for election {}, ballot {}, ballot box {} and control component {} ...", electionEventId,
 				ballotId, ballotBoxId, controlComponentsNodeId);
 
-		final CryptolibPayloadSignature signature = payload.getSignature();
+		final CryptoPrimitivesPayloadSignature signature = payload.getSignature();
 		final byte[] payloadHash = calculateHashPayload(payload);
 
 		final X509Certificate platformRootCertificate;

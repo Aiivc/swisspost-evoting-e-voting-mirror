@@ -18,6 +18,7 @@ const uglify = require('gulp-uglify');
 const htmlhint = require('gulp-htmlhint');
 const runSequence = require('run-sequence');
 const filesize = require('gulp-size');
+const sort = require('gulp-sort');
 
 const paths = require('../paths.json');
 
@@ -92,6 +93,7 @@ gulp.task('views-lint', (done) => {
 gulp.task('build-views', () => {
 
 	return gulp.src([`${paths.views.src}/**/*.html`, `${paths.global.common}/**/*.html`, `!${paths.views.src}/**/index.html`])
+		.pipe(sort())
 		.pipe(htmlMin({
 			empty: true,
 			spare: true,

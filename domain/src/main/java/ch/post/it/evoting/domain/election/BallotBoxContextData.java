@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.domain.election;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEvent;
+
 /**
  * A bean representing the BallotBoxContextData.json file, saved as an output of the Create Ballot Boxes command
  */

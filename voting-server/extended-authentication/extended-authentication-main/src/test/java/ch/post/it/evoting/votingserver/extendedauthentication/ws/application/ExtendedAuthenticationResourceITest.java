@@ -45,7 +45,7 @@ import org.junit.runner.RunWith;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationToken;
 import ch.post.it.evoting.domain.election.model.authentication.ExtendedAuthenticationUpdate;
@@ -80,6 +80,7 @@ public class ExtendedAuthenticationResourceITest extends ExtendedAuthenticationB
 	private static final String EXTENDED_AUTHENTICATION_FILE_EXTENSION = ".csv";
 	private static final String UPDATE_AUTHENTICATION = ExtendedAuthenticationResource.RESOURCE_PATH + ExtendedAuthenticationResource.UPDATE_PATH;
 	private static final String TEST_BALLOT_BOX_ID = "ballotBoxId";
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	@ClassRule
 	public static EnvironmentVariables environmentVariables = new EnvironmentVariables();
 	private static String auValidationsURL =
@@ -198,7 +199,7 @@ public class ExtendedAuthenticationResourceITest extends ExtendedAuthenticationB
 		final AuthenticationToken authenticationToken = createAndSignAuthenticationToken(testVoterInformation, keyPairForSigning.getPrivate());
 		final ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest = buildExtendedAuthenticationUpdateRequest(authenticationToken,
 				oldAuthId, newAuthId, svk);
-		final String authenticationTokenJsonString = ObjectMappers.toJson(authenticationToken);
+		final String authenticationTokenJsonString = objectMapper.writeValueAsString(authenticationToken);
 
 		final Response response = webTarget().path(UPDATE_AUTHENTICATION).resolveTemplate(TENANT_ID, TEST_TENANT_ID)
 				.resolveTemplate(ELECTION_EVENT, electionId).request(MediaType.APPLICATION_JSON_TYPE)
@@ -304,10 +305,9 @@ public class ExtendedAuthenticationResourceITest extends ExtendedAuthenticationB
 	}
 
 	/**
-	 * Builds an ExtendedAuthenticationUpdateRequest instance.The request instance contains the
-	 * signature of ExtendedAuthenticationUpdate params and the certificate associated to the private
-	 * key used for signing. The signature field not only contains the object's signature but also
-	 * includes the content to be sign since is built using JWT format.
+	 * Builds an ExtendedAuthenticationUpdateRequest instance.The request instance contains the signature of ExtendedAuthenticationUpdate params and
+	 * the certificate associated to the private key used for signing. The signature field not only contains the object's signature but also includes
+	 * the content to be sign since is built using JWT format.
 	 */
 	private ExtendedAuthenticationUpdateRequest buildExtendedAuthenticationUpdateRequest(AuthenticationToken authenticationToken, String oldAuthId,
 			String newAuthId, String svk) throws Exception {
@@ -357,7 +357,7 @@ public class ExtendedAuthenticationResourceITest extends ExtendedAuthenticationB
 
 		ExtendedAuthenticationArquillianDeployment.mockHTTPServer.createContext(auValidationsURL, auHandler -> {
 			final ValidationResult validationResult = new ValidationResult(true);
-			final String response = ObjectMappers.toJson(validationResult);
+			final String response = objectMapper.writeValueAsString(validationResult);
 			auHandler.getResponseHeaders().add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON);
 			auHandler.sendResponseHeaders(Response.Status.OK.getStatusCode(), response.length());
 			final OutputStream os = auHandler.getResponseBody();
@@ -367,7 +367,7 @@ public class ExtendedAuthenticationResourceITest extends ExtendedAuthenticationB
 
 		ExtendedAuthenticationArquillianDeployment.mockHTTPServer.createContext(auChainValidationURL, auHandler -> {
 			final ValidationResult validationResult = new ValidationResult(true);
-			final String response = ObjectMappers.toJson(validationResult);
+			final String response = objectMapper.writeValueAsString(validationResult);
 			auHandler.getResponseHeaders().add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON);
 			auHandler.sendResponseHeaders(Response.Status.OK.getStatusCode(), response.length());
 			final OutputStream os = auHandler.getResponseBody();
@@ -377,7 +377,7 @@ public class ExtendedAuthenticationResourceITest extends ExtendedAuthenticationB
 
 		ExtendedAuthenticationArquillianDeployment.mockHTTPServer.createContext(auValidateCertificateChainURL, auHandler -> {
 			final ValidationResult validationResult = new ValidationResult(true);
-			final String response = ObjectMappers.toJson(validationResult);
+			final String response = objectMapper.writeValueAsString(validationResult);
 			auHandler.getResponseHeaders().add(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON);
 			auHandler.sendResponseHeaders(Response.Status.OK.getStatusCode(), response.length());
 			final OutputStream os = auHandler.getResponseBody();
@@ -392,7 +392,7 @@ public class ExtendedAuthenticationResourceITest extends ExtendedAuthenticationB
 	private String signFromMap(PrivateKey privateKey, Object objectToSign) throws Exception {
 		// this method has to be included into JSONSigner class when
 		// creating a client for updating credentials to extended authentication
-		String objectJson = ObjectMappers.toJson(objectToSign);
+		String objectJson = objectMapper.writeValueAsString(objectToSign);
 		@SuppressWarnings("unchecked")
 		Map<String, Object> claimMap = new ObjectMapper().readValue(objectJson, HashMap.class);
 
@@ -400,9 +400,8 @@ public class ExtendedAuthenticationResourceITest extends ExtendedAuthenticationB
 	}
 
 	/**
-	 * Signs the credentials file for upload it. Because CSVSigner is adding the signature to the
-	 * file, is needed to make a temporal copy of it in order for preserving its integrity and reuse
-	 * it in further tests.
+	 * Signs the credentials file for upload it. Because CSVSigner is adding the signature to the file, is needed to make a temporal copy of it in
+	 * order for preserving its integrity and reuse it in further tests.
 	 */
 	private String signCredentialsFile(final Path csvFilePath) throws Exception {
 

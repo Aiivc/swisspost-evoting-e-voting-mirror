@@ -14,3 +14,7 @@ The control components are packaged as standalone SpringBoot applications.
 ```
 mvn clean install
 ```
+
+## Run
+
+Certain operations run significantly faster using native optimizations. You can check the [crypto-primitives readme](https://gitlab.com/swisspost-evoting/crypto-primitives/crypto-primitives) for configuring native library support. 

@@ -34,8 +34,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.PathResolver;
 import ch.post.it.evoting.sdm.domain.model.generator.DataGeneratorResponse;
@@ -50,7 +50,7 @@ import ch.post.it.evoting.sdm.utils.EncryptionParametersLoader;
 class ElectionEventServiceTest {
 
 	@Spy
-	private final ObjectMapper mapper = ObjectMapperMixnetConfig.getNewInstance();
+	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	@InjectMocks
 	private ElectionEventService electionEventService;
 	@Mock

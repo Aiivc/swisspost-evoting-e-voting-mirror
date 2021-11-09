@@ -6,8 +6,8 @@ package ch.post.it.evoting.domain.election.payload.sign;
 import java.security.PrivateKey;
 import java.security.cert.X509Certificate;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.Payload;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 
 /**
@@ -24,6 +24,6 @@ public interface PayloadSigner {
 	 * @return the signature for the supplied set of votes
 	 * @throws PayloadSignatureException if the signature generation could not be performed
 	 */
-	PayloadSignature sign(Payload payload, PrivateKey signingKey, X509Certificate[] certificateChain) throws PayloadSignatureException;
+	CryptoPrimitivesPayloadSignature sign(Payload payload, PrivateKey signingKey, X509Certificate[] certificateChain) throws PayloadSignatureException;
 
 }

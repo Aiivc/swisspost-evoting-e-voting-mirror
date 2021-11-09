@@ -5,7 +5,7 @@ WORKDIR $CATALINA_HOME
 
 COPY ./resources/server_*.xml ./conf/server.xml
 COPY ./resources/tomee_*.xml ./conf/tomee.xml
-COPY ./vote-verification-main/target/vv-ws-rest.war ./webapps/vv-ws-rest.war
+COPY ./target/vv-ws-rest.war ./webapps/vv-ws-rest.war
 
 ENV TC_HTTP_PORT=8003 \
  DEBUG_PORT=6003 \

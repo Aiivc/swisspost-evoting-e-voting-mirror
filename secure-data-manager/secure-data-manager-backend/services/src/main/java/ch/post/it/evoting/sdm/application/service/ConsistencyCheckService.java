@@ -23,9 +23,9 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.mathematical.groups.MathematicalGroup;
-import ch.post.it.evoting.domain.election.Ballot;
-import ch.post.it.evoting.domain.election.Contest;
-import ch.post.it.evoting.domain.election.ElectionOption;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
 import ch.post.it.evoting.sdm.infrastructure.JsonConstants;
 
 /**

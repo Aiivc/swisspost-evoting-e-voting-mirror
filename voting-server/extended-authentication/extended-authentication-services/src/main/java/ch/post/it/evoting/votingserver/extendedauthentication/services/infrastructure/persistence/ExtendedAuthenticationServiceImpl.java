@@ -36,7 +36,7 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.commons.binary.ByteArrays;
 import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesService;
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.domain.csv.CsvObjectReader;
 import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
 import ch.post.it.evoting.domain.election.model.certificate.CertificateEntity;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
@@ -279,7 +279,7 @@ public class ExtendedAuthenticationServiceImpl implements ExtendedAuthentication
 			final String electionEventId, final String adminBoardId) throws IOException {
 		try {
 			try (Reader reader = newBufferedReader(extendedAuthenticationFilePath, StandardCharsets.UTF_8);
-					MappingIterator<ExtendedAuthentication> iterator = ObjectMappers
+					MappingIterator<ExtendedAuthentication> iterator = CsvObjectReader
 							.readCsv(reader, ExtendedAuthentication.class, "authId", "extraParam", "encryptedStartVotingKey", "electionEvent", "salt",
 									"credentialId")) {
 

@@ -22,11 +22,11 @@ import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.generators.MixnetShufflePayloadGenerator;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.domain.mixnet.MixnetShufflePayload;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
-import ch.post.it.evoting.domain.mixnet.generators.MixnetShufflePayloadGenerator;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.infrastructure.PathResolver;
 
@@ -54,7 +54,7 @@ class MixnetShufflePayloadFileRepositoryTest {
 		GqGroup group = GroupTestData.getGqGroup();
 		expectedMixnetPayload = new MixnetShufflePayloadGenerator(group).genPayload(numVotes, voteSize, nodeId);
 		payloadResolver = Mockito.mock(PathResolver.class);
-		mixnetShufflePayloadFileRepository = new MixnetShufflePayloadFileRepository(FILE_PREFIX, ObjectMapperMixnetConfig.getNewInstance(),
+		mixnetShufflePayloadFileRepository = new MixnetShufflePayloadFileRepository(FILE_PREFIX, DomainObjectMapper.getNewInstance(),
 				payloadResolver);
 	}
 

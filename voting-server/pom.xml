@@ -6,13 +6,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver</groupId>
 	<artifactId>voting-server</artifactId>
-	<version>0.11.4.0</version>
+	<version>0.12.0.0</version>
 	<packaging>pom</packaging>
 
 	<name>Voting Server</name>
@@ -28,13 +28,12 @@
 		<module>voter-material</module>
 		<module>vote-verification</module>
 		<module>voting-workflow</module>
-		<module>voting-server-assembly</module>
 	</modules>
 
 	<properties>
 		<com.github.cukespace.version>1.6.7</com.github.cukespace.version>
 		<easymock.version>4.3</easymock.version>
-		<hibernate.version>5.5.6.Final</hibernate.version>
+		<hibernate.version>5.5.8.Final</hibernate.version>
 		<hsqldb.version>2.3.6</hsqldb.version>
 		<info.cukes.version>1.2.5</info.cukes.version>
 		<javac.version>1.8</javac.version>
@@ -52,7 +51,6 @@
 			@{argLine}
 			-Xmx2048m
 			-XX:CompileCommand="dontinline,java/lang/System.currentTimeMillis"
-			-javaagent:"${settings.localRepository}/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar"
 		</surefire.extra.args>
 		<system-rules.version>1.19.0</system-rules.version>
 	</properties>
@@ -120,6 +118,10 @@
 			<artifactId>domain</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
+			<artifactId>crypto-primitives-domain</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>org.junit.jupiter</groupId>
 			<artifactId>junit-jupiter-api</artifactId>
 			<scope>test</scope>
@@ -141,15 +143,6 @@
 	<build>
 		<pluginManagement>
 			<plugins>
-				<plugin>
-					<artifactId>maven-compiler-plugin</artifactId>
-					<configuration>
-						<failOnWarning>false</failOnWarning>
-						<compilerArgs>
-							<arg>-Xlint</arg>
-						</compilerArgs>
-					</configuration>
-				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-compiler-plugin</artifactId>

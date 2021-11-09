@@ -8,6 +8,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
+import java.util.Optional;
 
 import javax.sql.DataSource;
 
@@ -49,22 +50,20 @@ public class ComputedVerificationCardsRepository {
 		}
 	}
 
-	public ComputedVerificationCard findByElectionEventIdAndVerificationCardId(final String electionEventId, final String verificationCardId)
-			throws ComputedVerificationCardNotFoundException {
+	public Optional<ComputedVerificationCard> findByElectionEventIdAndVerificationCardId(final String electionEventId,
+			final String verificationCardId) {
 		String sql = "select confirmation_attempts, exponentiation_computed from computed_verification_cards where election_event_id = ? and verification_card_id = ? ";
 		try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setString(1, electionEventId);
 			statement.setString(2, verificationCardId);
 			try (ResultSet resultSet = statement.executeQuery()) {
-				if (resultSet.next()) {
+				if (resultSet.first()) {
 					ComputedVerificationCard computedVerificationCard = new ComputedVerificationCard(electionEventId, verificationCardId);
 					computedVerificationCard.setConfirmationAttempts(resultSet.getInt(1));
 					computedVerificationCard.setExponentiationComputed(resultSet.getString(2).equals(TRUE));
-					return computedVerificationCard;
+					return Optional.of(computedVerificationCard);
 				} else {
-					throw new ComputedVerificationCardNotFoundException(
-							NO_EXISTING_COMPUTED_VERIFICATION_CARD_ENTRY_WITH + verificationCardIdAndElectionEventIdStr(verificationCardId,
-									electionEventId));
+					return Optional.empty();
 				}
 			}
 		} catch (SQLException e) {

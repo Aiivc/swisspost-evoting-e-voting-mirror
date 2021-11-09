@@ -11,9 +11,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.mathematical.groups.activity.GroupElementsCompressor;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
 
 @Configuration
 public class MixnetConfig {
@@ -30,7 +30,7 @@ public class MixnetConfig {
 
 	@Bean
 	ObjectMapper objectMapper() {
-		return ObjectMapperMixnetConfig.getNewInstance();
+		return DomainObjectMapper.getNewInstance();
 	}
 
 	@Bean

@@ -409,52 +409,6 @@ angular
 			return undefined;
 		};
 
-		$scope.startMixing = function (ev) {
-			// Check if adminboard is activated, if not ask for activation.
-			privateKeyBase64 = null;
-
-			if (sessionService.getSelectedAdminBoard()) {
-				privateKeyBase64 = sessionService.getSelectedAdminBoard().privateKey;
-			}
-
-			if (!$scope.isAdminAuthorityActivated() || !privateKeyBase64) {
-				const p = $mdDialog.show(
-					$mdDialog.customConfirm({
-						locals: {
-							title: gettextCatalog.getString(BALLOT_BOX_MIX_MSG_ID),
-							content: gettextCatalog.getString(ADMIN_BOARD_ACTIVATE_MSG_ID),
-							ok: gettextCatalog.getString(ADMIN_BOARD_ACTIVATE_OK_MSG_ID),
-						},
-					}),
-				);
-				p.then(function () {
-						boardActivation.init('adminBoard');
-						boardActivation.adminBoardActivate().then(function (response) {
-							if (response && response.data && response.data.error !== '') {
-								$mdToast.show(
-									toastCustom.topCenter(
-										gettextCatalog.getString(ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID),
-										'error',
-									),
-								);
-							} else {
-								boardActivation.openBoardAdmin().then(function () {
-									$scope.confirmMixing(ev);
-								});
-							}
-						});
-					},
-					function (error) {
-						//Not possible to open the $mdDialog
-					},
-				);
-
-			} else {
-				// Already activated, mixing can be started.
-				$scope.confirmMixing(ev);
-			}
-		}
-
 		$scope.confirmMixing = function (ev) {
 			$scope.inputMixingConfirmationCode = '';
 

@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.sdm.application.exception.VotingCardSetChoiceCodesServiceException;
 import ch.post.it.evoting.sdm.infrastructure.RestClientService;
 import ch.post.it.evoting.sdm.infrastructure.clients.OrchestratorClient;

@@ -32,6 +32,11 @@ import ch.post.it.evoting.controlcomponents.commons.payloadsignature.CryptolibPa
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.Exponent;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetState;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -42,13 +47,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
-import ch.post.it.evoting.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.domain.mixnet.MixnetPayload;
-import ch.post.it.evoting.domain.mixnet.MixnetShufflePayload;
-import ch.post.it.evoting.domain.mixnet.MixnetState;
 
 @Service
 public class MixDecryptMessageConsumer {
@@ -173,7 +173,7 @@ public class MixDecryptMessageConsumer {
 		final byte[] payloadHash = hashPayload(payload);
 		final PrivateKey ccnSigningKey = ccmjKeyRepository.getSigningKey(electionEventId);
 		final X509Certificate[] ccnCertificateChain = ccmjKeyRepository.getVerificationCertificateChain(electionEventId);
-		final CryptolibPayloadSignature signature = signatureService.sign(payloadHash, ccnSigningKey, ccnCertificateChain);
+		final CryptoPrimitivesPayloadSignature signature = signatureService.sign(payloadHash, ccnSigningKey, ccnCertificateChain);
 
 		payload.setSignature(signature);
 
@@ -209,7 +209,7 @@ public class MixDecryptMessageConsumer {
 			LOGGER.error(errorMessage);
 		} else {
 			LOGGER.info("Verifying signature...");
-			final CryptolibPayloadSignature signature = payload.getSignature();
+			final CryptoPrimitivesPayloadSignature signature = payload.getSignature();
 			final byte[] payloadHash = hashPayload(payload);
 
 			try {

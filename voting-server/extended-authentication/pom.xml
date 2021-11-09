@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.11.4.0</version>
+		<version>0.12.0.0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.extendedauthentication</groupId>
@@ -95,6 +95,5 @@
 	<modules>
 		<module>extended-authentication-services</module>
 		<module>extended-authentication-main</module>
-		<module>extended-authentication-assembly</module>
 	</modules>
 </project>

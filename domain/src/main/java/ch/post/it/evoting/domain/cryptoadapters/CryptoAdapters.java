@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.cryptoadapters;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
@@ -10,7 +11,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalCiphertext;
@@ -23,7 +23,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -33,9 +32,6 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
  * Adapters to convert between the cryptolib and crypto-primitives objects
  */
 public final class CryptoAdapters {
-
-	private static final int MIN_GENERATOR = 2;
-	private static final int MAX_GENERATOR = 4;
 
 	private CryptoAdapters() {
 		//Intentionally left blank
@@ -130,10 +126,14 @@ public final class CryptoAdapters {
 		}
 	}
 
-	public static ElGamalPrivateKey convert(final ElGamalMultiRecipientPrivateKey elGamalMultiRecipientPrivateKey) {
-		final BigInteger q = elGamalMultiRecipientPrivateKey.getGroup().getQ();
-		final BigInteger p = q.shiftLeft(1).add(BigInteger.ONE);
-		final BigInteger g = findGroupGenerator(p, q);
+	public static ElGamalPrivateKey convert(final ElGamalMultiRecipientPrivateKey elGamalMultiRecipientPrivateKey, final GqGroup gqGroup) {
+		checkNotNull(elGamalMultiRecipientPrivateKey);
+		checkNotNull(gqGroup);
+
+		checkArgument(elGamalMultiRecipientPrivateKey.getGroup().hasSameOrderAs(gqGroup));
+		final BigInteger p = gqGroup.getP();
+		final BigInteger q = gqGroup.getQ();
+		final BigInteger g = gqGroup.getGenerator().getValue();
 
 		try {
 			final ZpSubgroup zpSubgroup = new ZpSubgroup(g, p, q);
@@ -173,13 +173,16 @@ public final class CryptoAdapters {
 		}
 	}
 
-	// -----------------------------------------------------------------------------------------------------------------------------------------------
-	// Utilities.
-	// -----------------------------------------------------------------------------------------------------------------------------------------------
+	public static Exponent convert(final ZqElement zqElement) {
+		checkNotNull(zqElement);
 
-	private static BigInteger findGroupGenerator(final BigInteger p, final BigInteger q) {
-		return IntStream.rangeClosed(MIN_GENERATOR, MAX_GENERATOR).mapToObj(BigInteger::valueOf)
-				.filter(value -> BigIntegerOperationsService.modExponentiate(value, q, p).compareTo(BigInteger.ONE) == 0).findFirst()
-				.orElse(null); // If 2 and 3 are not generators, 4 will always be one so null is never returned.
+		final BigInteger q = zqElement.getGroup().getQ();
+		final BigInteger value = zqElement.getValue();
+
+		try {
+			return new Exponent(q, value);
+		} catch (GeneralCryptoLibException e) {
+			throw new IllegalArgumentException("Fauled to convert to ZqElement.", e);
+		}
 	}
 }

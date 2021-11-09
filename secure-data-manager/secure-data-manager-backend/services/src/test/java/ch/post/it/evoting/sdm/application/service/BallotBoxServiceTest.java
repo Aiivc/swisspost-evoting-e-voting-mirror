@@ -38,9 +38,9 @@ import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.domain.election.BallotBox;
 import ch.post.it.evoting.domain.election.BallotBoxContextData;
-import ch.post.it.evoting.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.sdm.application.exception.DatabaseException;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.domain.common.SignedObject;
@@ -74,16 +74,6 @@ class BallotBoxServiceTest {
 	private AsymmetricServiceAPI asymmetricService;
 
 	private ConfigObjectMapper configObjectMapper;
-
-	@BeforeAll
-	static void setup() {
-		Security.addProvider(new BouncyCastleProvider());
-	}
-
-	@AfterAll
-	static void tearDown() {
-		Security.removeProvider(BouncyCastleProvider.PROVIDER_NAME);
-	}
 
 	@BeforeEach
 	void init() {

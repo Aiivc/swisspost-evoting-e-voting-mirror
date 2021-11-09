@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.returncodes.domain;
 
-import static ch.post.it.evoting.domain.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static org.msgpack.core.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;

@@ -3,13 +3,13 @@
  */
 package ch.post.it.evoting.domain.election.model.messaging;
 
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
 import ch.post.it.evoting.domain.returncodes.CCPublicKey;
-import ch.post.it.evoting.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.domain.returncodes.ChoiceCodesVerificationDecryptResPayload;
 import ch.post.it.evoting.domain.returncodes.KeyCreationDTO;
 import ch.post.it.evoting.domain.returncodes.ReturnCodeComputationDTO;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeGenerationResponsePayload;
 import ch.post.it.evoting.domain.returncodes.ReturnCodesExponentiationResponsePayload;
 import ch.post.it.evoting.domain.returncodes.ReturnCodesInput;
 

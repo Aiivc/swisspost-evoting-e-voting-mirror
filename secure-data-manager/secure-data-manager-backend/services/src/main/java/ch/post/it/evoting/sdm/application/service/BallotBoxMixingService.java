@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.sdm.application.service;
 
-import static ch.post.it.evoting.domain.Validations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -23,7 +23,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import ch.post.it.evoting.domain.Validations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
 import ch.post.it.evoting.sdm.application.exception.BallotBoxServiceException;
 import ch.post.it.evoting.sdm.domain.model.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.sdm.domain.model.status.Status;
@@ -70,7 +70,7 @@ public class BallotBoxMixingService {
 		validateUUID(electionEventId);
 		checkNotNull(ballotBoxIds);
 		checkArgument(!ballotBoxIds.isEmpty(), "Ballot box ids to mix must not be empty.");
-		ballotBoxIds.forEach(Validations::validateUUID);
+		ballotBoxIds.forEach(UUIDValidations::validateUUID);
 
 		final Response<ResponseBody> response;
 		try {

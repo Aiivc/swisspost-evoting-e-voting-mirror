@@ -12,7 +12,7 @@ import javax.naming.InvalidNameException;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 
 /**
  * Voting data generator with vote signing.

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.returncodes.securelogger;
 
+import java.io.UncheckedIOException;
 import java.nio.charset.Charset;
 import java.util.SortedMap;
 
@@ -16,16 +17,16 @@ import org.apache.logging.log4j.core.config.plugins.validation.constraints.Requi
 import org.apache.logging.log4j.core.layout.AbstractStringLayout;
 import org.apache.logging.log4j.core.layout.PatternLayout;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.controlcomponents.returncodes.securelogger.events.SecureLogEvent;
 import ch.post.it.evoting.controlcomponents.returncodes.securelogger.events.SecureLogProperty;
 
 @Plugin(name = "SecureLogLayout", category = Core.CATEGORY_NAME, elementType = Layout.ELEMENT_TYPE, printObject = true)
 public class SecureLogLayout extends AbstractStringLayout {
-	private static final String PREFIX = " {*";
-	private static final String ASSIGN = "::";
-	private static final String SEPARATOR = ",";
-	private static final String SUFFIX = "*}";
 	private final PatternLayout innerLayout;
+	private final ObjectMapper objectMapper = new ObjectMapper();
 
 	protected SecureLogLayout(Charset charset, PatternLayout innerLayout) {
 		super(charset);
@@ -45,21 +46,15 @@ public class SecureLogLayout extends AbstractStringLayout {
 		if (event instanceof SecureLogEvent) {
 			SortedMap<SecureLogProperty, String> properties = ((SecureLogEvent) event).getProperties();
 			if (properties.size() > 0) {
-				builder.append(PREFIX);
-				properties.forEach((k, v) -> {
-					builder.append(k.label);
-					builder.append(ASSIGN);
-					builder.append(v);
-					if (properties.lastKey() != k) {
-						builder.append(SEPARATOR);
-					}
-				});
-				builder.append(SUFFIX);
+				try {
+					builder.append(objectMapper.writeValueAsString(properties));
+				} catch (JsonProcessingException e) {
+					throw new UncheckedIOException("Fail to serialized secure log properties", e);
+				}
 			}
 		}
 
 		builder.append(System.lineSeparator());
-
 		return builder.toString();
 	}
 

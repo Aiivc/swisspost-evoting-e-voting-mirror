@@ -18,7 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
-import ch.post.it.evoting.domain.election.ElectionEvent;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEvent;
 import ch.post.it.evoting.sdm.application.exception.DatabaseException;
 import ch.post.it.evoting.sdm.domain.model.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.sdm.infrastructure.AbstractEntityRepository;

@@ -1,5 +1,5 @@
 ARG DOCKER_REGISTRY
-FROM $DOCKER_REGISTRY/ev/tomcat:8.5.69
+FROM $DOCKER_REGISTRY/ev/tomcat:8.5.72
 
 USER root
 COPY --chown=evote:evote ./target/config-generator.war ./webapps/config-generator.war

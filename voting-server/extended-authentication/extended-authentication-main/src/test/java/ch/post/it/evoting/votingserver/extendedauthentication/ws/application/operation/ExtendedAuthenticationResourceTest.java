@@ -15,9 +15,10 @@ import org.junit.Assert;
 import org.junit.Test;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationToken;
 import ch.post.it.evoting.domain.election.model.authentication.ExtendedAuthenticationUpdate;
@@ -36,6 +37,8 @@ import ch.post.it.evoting.votingserver.extendedauthentication.services.infrastru
 import ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.persistence.ExtendedAuthenticationService;
 
 public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationResource {
+
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	public ExtendedAuthenticationResourceTest() {
 		super();
@@ -132,7 +135,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 	@Test
 	public void successfulUpdate() throws JsonProcessingException, ResourceNotFoundException, ApplicationException {
 		AuthenticationToken authenticationTokenObject = createDummyAuthenticationToken();
-		String authenticationToken = ObjectMappers.toJson(authenticationTokenObject);
+		String authenticationToken = objectMapper.writeValueAsString(authenticationTokenObject);
 		ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest = new ExtendedAuthenticationUpdateRequest();
 		ExtendedAuthenticationUpdate updateValidation = prepareUpdateValidationInfo(extendedAuthenticationUpdateRequest);
 		HttpServletRequest request = mock(HttpServletRequest.class);
@@ -159,7 +162,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 	@Test
 	public void updateWithInvalidAuthentication() throws JsonProcessingException, ResourceNotFoundException, ApplicationException {
 		AuthenticationToken authenticationTokenObject = createDummyAuthenticationToken();
-		String authenticationToken = ObjectMappers.toJson(authenticationTokenObject);
+		String authenticationToken = objectMapper.writeValueAsString(authenticationTokenObject);
 		ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest = new ExtendedAuthenticationUpdateRequest();
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		when(validateExtendedAuthUpdateAction.validate(any(), any(), any(), any()))
@@ -172,7 +175,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 	@Test
 	public void updateWithExpiredAuthentication() throws JsonProcessingException, ResourceNotFoundException, ApplicationException {
 		AuthenticationToken authenticationTokenObject = createDummyAuthenticationToken();
-		String authenticationToken = ObjectMappers.toJson(authenticationTokenObject);
+		String authenticationToken = objectMapper.writeValueAsString(authenticationTokenObject);
 		ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest = new ExtendedAuthenticationUpdateRequest();
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		when(validateExtendedAuthUpdateAction.validate(any(), any(), any(), any()))
@@ -185,7 +188,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 	@Test
 	public void updateWithResourceNotFound() throws JsonProcessingException, ResourceNotFoundException, ApplicationException {
 		AuthenticationToken authenticationTokenObject = createDummyAuthenticationToken();
-		String authenticationToken = ObjectMappers.toJson(authenticationTokenObject);
+		String authenticationToken = objectMapper.writeValueAsString(authenticationTokenObject);
 		ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest = new ExtendedAuthenticationUpdateRequest();
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		ExtendedAuthenticationUpdate updateValidation = prepareUpdateValidationInfo(extendedAuthenticationUpdateRequest);
@@ -200,7 +203,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 	@Test
 	public void updateWithInvalidSvk() throws JsonProcessingException, ResourceNotFoundException, ApplicationException {
 		AuthenticationToken authenticationTokenObject = createDummyAuthenticationToken();
-		String authenticationToken = ObjectMappers.toJson(authenticationTokenObject);
+		String authenticationToken = objectMapper.writeValueAsString(authenticationTokenObject);
 		ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest = new ExtendedAuthenticationUpdateRequest();
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		ExtendedAuthenticationUpdate updateValidation = prepareUpdateValidationInfo(extendedAuthenticationUpdateRequest);

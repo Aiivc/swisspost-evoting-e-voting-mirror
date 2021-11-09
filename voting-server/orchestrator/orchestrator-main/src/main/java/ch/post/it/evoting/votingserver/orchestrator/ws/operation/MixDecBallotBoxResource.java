@@ -22,9 +22,9 @@ import javax.ws.rs.core.Response.Status;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetPayload;
 import ch.post.it.evoting.domain.election.model.ballotbox.BallotBoxId;
 import ch.post.it.evoting.domain.election.model.ballotbox.BallotBoxIdImpl;
-import ch.post.it.evoting.domain.mixnet.MixnetPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
@@ -42,6 +42,8 @@ public class MixDecBallotBoxResource {
 	static final String RESOURCE_PATH = "/mixdec/secured/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}";
 
 	static final String PATH_STATUS = "status";
+
+	static final String PATH_MIXNET_INITIAL_PAYLOADS = "mixnetInitialPayloads";
 
 	static final String PATH_MIXNET_SHUFFLE_PAYLOADS = "mixnetShufflePayloads";
 
@@ -118,6 +120,35 @@ public class MixDecBallotBoxResource {
 	 * @throws ApplicationException
 	 */
 	@GET
+	@Path(PATH_MIXNET_INITIAL_PAYLOADS)
+	@Produces(MediaType.APPLICATION_JSON)
+	public Response getMixnetInitialPayloads(
+			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
+					String trackingId,
+			@PathParam(PATH_PARAMETER_TENANT_ID)
+					String tenantId,
+			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
+					String electionEventId,
+			@PathParam(PATH_PARAMETER_BALLOT_BOX_ID)
+					String ballotBoxId,
+			@Context
+					HttpServletRequest request) throws ApplicationException {
+
+		return getMixnetPayloads(trackingId, tenantId, electionEventId, ballotBoxId, true);
+	}
+
+	/**
+	 * Gets the payloads for the specified ballot box.
+	 *
+	 * @param trackingId      an identifier for the current request
+	 * @param tenantId        the tenant that owns the ballot box
+	 * @param electionEventId the election event the ballot box belongs to
+	 * @param ballotBoxId     the identifier of the ballot box
+	 * @param request
+	 * @return a JSON with the payloads
+	 * @throws ApplicationException
+	 */
+	@GET
 	@Path(PATH_MIXNET_SHUFFLE_PAYLOADS)
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getMixnetShufflePayloads(
@@ -132,6 +163,14 @@ public class MixDecBallotBoxResource {
 			@Context
 					HttpServletRequest request) throws ApplicationException {
 
+		return getMixnetPayloads(trackingId, tenantId, electionEventId, ballotBoxId, false);
+	}
+
+	private Response getMixnetPayloads(final String trackingId,
+			final String tenantId,
+			final String electionEventId,
+			final String ballotBoxId,
+			final boolean getInitial) throws ApplicationException {
 		trackIdInstance.setTrackId(trackingId);
 
 		validateParameters(tenantId, electionEventId, ballotBoxId);
@@ -148,7 +187,7 @@ public class MixDecBallotBoxResource {
 		} else {
 			if (MixDecStatus.MIXED.equals(ballotBoxStatuses.get(0).getProcessStatus())) {
 				LOGGER.info("Preparing the payload JSONs for ballot box {}...", bbid);
-				final List<MixnetPayload> ballotBoxPayloadList = mixDecBallotBoxService.getBallotBoxPayloadList(bbid);
+				final List<MixnetPayload> ballotBoxPayloadList = mixDecBallotBoxService.getBallotBoxPayloads(bbid, getInitial);
 				response = Response.ok(ballotBoxPayloadList).build();
 			} else {
 				String errorMessage = ballotBoxStatuses.get(0).getErrorMessage();

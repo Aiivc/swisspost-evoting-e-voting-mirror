@@ -30,10 +30,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.factory.CryptoX509Certificate;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.PathResolver;
@@ -205,8 +207,9 @@ public class AdminBoardUploadService {
 				.request(MediaType.APPLICATION_JSON).get();
 		if (response.getStatus() == Response.Status.OK.getStatusCode()) {
 			String json = response.readEntity(String.class);
+			final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 			try {
-				ValidationResult validationResult = ObjectMappers.fromJson(json, ValidationResult.class);
+				ValidationResult validationResult = objectMapper.readValue(json, ValidationResult.class);
 				// if the certificate exists the result will be
 				// TRUE/SUCCESS so we have to return the inverse
 				// if we want to check if "empty"

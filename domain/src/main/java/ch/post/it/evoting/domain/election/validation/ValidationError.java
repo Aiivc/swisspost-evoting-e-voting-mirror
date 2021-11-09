@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.domain.election.validation;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
 /**
  * A class for storing errors from vote validations.
  */
@@ -10,6 +12,7 @@ public class ValidationError {
 
 	private ValidationErrorType validationErrorType = ValidationErrorType.FAILED;
 
+	@JsonInclude(JsonInclude.Include.NON_EMPTY)
 	private String[] errorArgs;
 
 	public ValidationError(ValidationErrorType validationErrorType) {

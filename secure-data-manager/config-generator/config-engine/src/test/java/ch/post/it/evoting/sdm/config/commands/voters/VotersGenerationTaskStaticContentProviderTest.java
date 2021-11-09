@@ -17,12 +17,12 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.domain.election.Ballot;
-import ch.post.it.evoting.domain.election.Contest;
-import ch.post.it.evoting.domain.election.ElectionAttributes;
-import ch.post.it.evoting.domain.election.ElectionOption;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributes;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Question;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
-import ch.post.it.evoting.domain.election.Question;
 
 class VotersGenerationTaskStaticContentProviderTest {
 

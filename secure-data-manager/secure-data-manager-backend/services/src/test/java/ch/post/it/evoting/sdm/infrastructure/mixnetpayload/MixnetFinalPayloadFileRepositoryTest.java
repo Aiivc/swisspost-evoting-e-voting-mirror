@@ -23,14 +23,14 @@ import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.SecurityLevelConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.SerializationTestData;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetFinalPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecryption;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
-import ch.post.it.evoting.domain.election.model.messaging.CryptolibPayloadSignature;
-import ch.post.it.evoting.domain.mixnet.MixnetFinalPayload;
-import ch.post.it.evoting.domain.mixnet.ObjectMapperMixnetConfig;
-import ch.post.it.evoting.domain.mixnet.SerializationUtils;
-import ch.post.it.evoting.domain.mixnet.VerifiablePlaintextDecryption;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.infrastructure.PathResolver;
 
@@ -52,24 +52,24 @@ class MixnetFinalPayloadFileRepositoryTest {
 	@BeforeAll
 	static void setUpAll() {
 		// Create ciphertexts list.
-		final GqGroup gqGroup = SerializationUtils.getGqGroup();
+		final GqGroup gqGroup = SerializationTestData.getGqGroup();
 		final int nbrMessage = 4;
 
-		final VerifiableShuffle verifiableShuffle = SerializationUtils.getVerifiableShuffle(nbrMessage);
-		final ElGamalMultiRecipientPublicKey previousRemainingPublicKey = SerializationUtils.getPublicKey();
-		final VerifiablePlaintextDecryption verifiablePlaintextDecryption = SerializationUtils.getVerifiablePlaintextDecryption(nbrMessage);
+		final VerifiableShuffle verifiableShuffle = SerializationTestData.getVerifiableShuffle(nbrMessage);
+		final ElGamalMultiRecipientPublicKey previousRemainingPublicKey = SerializationTestData.getPublicKey();
+		final VerifiablePlaintextDecryption verifiablePlaintextDecryption = SerializationTestData.getVerifiablePlaintextDecryption(nbrMessage);
 
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
 		new SecureRandom().nextBytes(randomBytes);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-		final CryptolibPayloadSignature signature = new CryptolibPayloadSignature(randomBytes, new X509Certificate[] { certificate });
+		final X509Certificate certificate = SerializationTestData.generateTestCertificate();
+		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(randomBytes, new X509Certificate[] { certificate });
 
 		expectedMixnetPayload = new MixnetFinalPayload(gqGroup, verifiableShuffle, verifiablePlaintextDecryption, previousRemainingPublicKey,
 				signature);
 
 		payloadResolver = Mockito.mock(PathResolver.class);
-		mixnetFinalPayloadFileRepository = new MixnetFinalPayloadFileRepository(FILE_NAME, ObjectMapperMixnetConfig.getNewInstance(),
+		mixnetFinalPayloadFileRepository = new MixnetFinalPayloadFileRepository(FILE_NAME, DomainObjectMapper.getNewInstance(),
 				payloadResolver);
 	}
 

@@ -29,7 +29,9 @@ import javax.ws.rs.core.UriBuilderException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.domain.ObjectMappers;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.payload.verify.ValidationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
@@ -83,6 +85,8 @@ public class VoterInformationResource {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoterInformationResource.class);
 
+	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+
 	@Inject
 	private TrackIdInstance trackIdInstance;
 
@@ -98,7 +102,7 @@ public class VoterInformationResource {
 	 * @param tenantId        - the tenant identifier.
 	 * @param electionEventId - the election event identifier.
 	 * @param credentialId    - the credential identifier.
-	 * @param trackId         - the track id to be used for logging purposes.
+	 * @param trackingId         - the track id to be used for logging purposes.
 	 * @param request         - the http servlet request.
 	 * @return a voter information object.
 	 * @throws ResourceNotFoundException if resource is not found.
@@ -133,7 +137,7 @@ public class VoterInformationResource {
 		LOGGER.info("Voter information for tenant: {} election event: {} and credential: {} found.", tenantId, electionEventId, credentialId);
 
 		// return voter information in json format
-		String jsonVoterInformation = ObjectMappers.toJson(voterInformation);
+		String jsonVoterInformation = objectMapper.writeValueAsString(voterInformation);
 		return Response.ok().entity(jsonVoterInformation).build();
 	}
 
@@ -143,7 +147,7 @@ public class VoterInformationResource {
 	 * @param tenantId        - the tenant identifier.
 	 * @param electionEventId - the election event identifier.
 	 * @param votingCardId    - the voting card Identifier.
-	 * @param trackId         - the track id to be used for logging purposes.
+	 * @param trackingId         - the track id to be used for logging purposes.
 	 * @param request         - the http servlet request.
 	 * @return a voter information object.
 	 * @throws ResourceNotFoundException if resource is not found.
@@ -178,7 +182,7 @@ public class VoterInformationResource {
 		LOGGER.info("Voter information for tenant: {} election event: {} and voting card: {} found.", tenantId, electionEventId, votingCardId);
 
 		// return voter information in json format
-		String jsonVoterInformation = ObjectMappers.toJson(voterInformation);
+		String jsonVoterInformation = objectMapper.writeValueAsString(voterInformation);
 		return Response.ok().entity(jsonVoterInformation).build();
 	}
 
@@ -186,7 +190,7 @@ public class VoterInformationResource {
 	 * Creates a set of identifiers of voter information.
 	 *
 	 * @param voterInformation The information to be stored.
-	 * @param trackId          The track id to be used for logging purposes.
+	 * @param trackingId          The track id to be used for logging purposes.
 	 * @return The http response of execute the operation. HTTP status code 201 if the request has
 	 * succeed.
 	 * @throws IllegalArgumentException if there location of the resulting created voter information
@@ -276,7 +280,7 @@ public class VoterInformationResource {
 		long countOfTotalVotingCards = voterInformationService.getCountOfVotingCardsForSearchTerms(tenantId, electionEventId, votingcardId);
 
 		// convert to json format
-		String jsonVoterMaterial = ObjectMappers.toJson(copyVotingCardsInfo(voterInformations, offsetAsInt, limitAsInt, countOfTotalVotingCards));
+		String jsonVoterMaterial = objectMapper.writeValueAsString(copyVotingCardsInfo(voterInformations, offsetAsInt, limitAsInt, countOfTotalVotingCards));
 		return Response.ok().entity(jsonVoterMaterial).build();
 	}
 

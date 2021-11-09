@@ -5,7 +5,7 @@ WORKDIR $CATALINA_HOME
 
 COPY ./resources/server_*.xml ./conf/server.xml
 COPY ./resources/tomee_*.xml ./conf/tomee.xml
-COPY ./voting-workflow-main/target/vw-ws-rest.war ./webapps/vw-ws-rest.war
+COPY ./target/vw-ws-rest.war ./webapps/vw-ws-rest.war
 
 ENV TC_HTTP_PORT=8004 \
  DEBUG_PORT=6004 \

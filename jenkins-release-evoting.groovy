@@ -54,7 +54,8 @@ public performRelease(projectName, gitUrl, branchName, autoMerge, mavenGoals, ma
 		//Update pom.xml version
 		commonBuildPipeline.LOGGER('service version', "set new service version ${releaseVersion} in pom.xml!")
 		sh "mvn -s ${EVOTING_HOME}/.mvn/settings.xml ${commonBuildPipeline.MAVEN_POM_NAME} versions:set -DnewVersion=${releaseVersion}"
-		sh "find ./evoting-dependencies/ -type f -name pom.xml -exec sed -i 's/${oldversion}/${releaseVersion}/g' {} +"
+		sh "sed -i 's/${oldversion}/${releaseVersion}/g' evoting-dependencies/pom.xml"
+		sh "sed -i 's/<version>${oldversion}<\\/version>/<version>${releaseVersion}<\\/version>/g' end-to-end/pom.xml"
 
 		//Update package.json version
 		commonBuildPipeline.LOGGER('service version', "set new service version ${releaseVersion} in package.json!")
@@ -68,6 +69,8 @@ public performRelease(projectName, gitUrl, branchName, autoMerge, mavenGoals, ma
 		sh "cd ${EVOTING_HOME}/secure-data-manager/secure-data-manager-frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/server/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/secure-data-manager/secure-data-manager-frontend/src/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
+
+		sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'
 
 		sh "mvn -s ${EVOTING_HOME}/.mvn/settings.xml ${commonBuildPipeline.MAVEN_POM_NAME} versions:commit"
 	}
@@ -188,7 +191,8 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 	//Update pom.xml version
 	commonBuildPipeline.LOGGER('service version', "set snapshot service version ${newSnapshotVersion} in pom.xml!")
 	sh "mvn -s ${EVOTING_HOME}/.mvn/settings.xml ${commonBuildPipeline.MAVEN_POM_NAME} versions:set -DnewVersion=${newSnapshotVersion}"
-	sh "find ./evoting-dependencies/ -type f -name pom.xml -exec sed -i 's/${oldversion}/${newSnapshotVersion}/g' {} +"
+	sh "sed -i 's/${oldversion}/${newSnapshotVersion}/g' evoting-dependencies/pom.xml"
+	sh "sed -i 's/<version>${oldversion}<\\/version>/<version>${newSnapshotVersion}<\\/version>/g' end-to-end/pom.xml"
 
 	//Update package.json version
 	commonBuildPipeline.LOGGER('service version', "set new service version ${newSnapshotVersion} in package.json!")
@@ -200,6 +204,8 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 	sh "cd ${EVOTING_HOME}/secure-data-manager/secure-data-manager-frontend/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/server/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/secure-data-manager/secure-data-manager-frontend/src/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
+
+	sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'
 
 	sh "mvn -s ${EVOTING_HOME}/.mvn/settings.xml ${commonBuildPipeline.MAVEN_POM_NAME} versions:commit"
 

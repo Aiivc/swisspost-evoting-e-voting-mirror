@@ -14,7 +14,9 @@ import ch.post.it.evoting.votingserver.commons.messaging.MessagingException;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesDecryptionContributionsService;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesGenerationContributionsService;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesKeyGenerationService;
-import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesVerificationContributionsService;
+import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesVerification;
+import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesVerificationContributionsConsumer;
+import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.Contributions;
 
 /**
  * Defines any steps to be performed when the ORCHESTRATOR context is first initialized and destroyed.
@@ -29,7 +31,9 @@ public class OrchestratorChoiceCodesQueuesContextListener implements ServletCont
 	ChoiceCodesDecryptionContributionsService choiceCodesDecryptionContributionsService;
 
 	@Inject
-	ChoiceCodesVerificationContributionsService choiceCodesVerificationContributionsService;
+	@Contributions
+	@ChoiceCodesVerification
+	ChoiceCodesVerificationContributionsConsumer choiceCodesVerificationContributionsConsumer;
 
 	@Inject
 	ChoiceCodesGenerationContributionsService choiceCodesGenerationContributionsService;
@@ -44,7 +48,7 @@ public class OrchestratorChoiceCodesQueuesContextListener implements ServletCont
 
 		try {
 			choiceCodesDecryptionContributionsService.startup();
-			choiceCodesVerificationContributionsService.startup();
+			choiceCodesVerificationContributionsConsumer.startup();
 			choiceCodesGenerationContributionsService.startup();
 			choiceCodesKeyGenerationService.startup();
 		} catch (MessagingException e) {
@@ -60,7 +64,7 @@ public class OrchestratorChoiceCodesQueuesContextListener implements ServletCont
 
 		try {
 			choiceCodesDecryptionContributionsService.shutdown();
-			choiceCodesVerificationContributionsService.shutdown();
+			choiceCodesVerificationContributionsConsumer.shutdown();
 			choiceCodesGenerationContributionsService.shutdown();
 			choiceCodesKeyGenerationService.shutdown();
 		} catch (MessagingException e) {

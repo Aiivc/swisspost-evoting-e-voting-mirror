@@ -27,7 +27,7 @@ import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.ObjectMappers;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.commons.PathResolver;
@@ -183,11 +183,12 @@ public class BallotBoxInformationUploadService {
 		Response response = target.resolveTemplate(TENANT_ID_PARAM, tenantId).resolveTemplate(ELECTION_EVENT_ID_PARAM, electionEvent)
 				.resolveTemplate(BALLOT_BOX_ID_PARAM, ballotBoxId).request(MediaType.APPLICATION_JSON).get();
 
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		if (response.getStatus() == Response.Status.OK.getStatusCode()) {
 			String json = response.readEntity(String.class);
 			ValidationResult validationResult = new ValidationResult();
 			try {
-				validationResult = ObjectMappers.fromJson(json, ValidationResult.class);
+				validationResult = objectMapper.readValue(json, ValidationResult.class);
 			} catch (IOException e) {
 				LOGGER.error("Error checking if a ballot box is empty", e);
 			}

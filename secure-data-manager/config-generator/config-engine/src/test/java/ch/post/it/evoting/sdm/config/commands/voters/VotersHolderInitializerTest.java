@@ -27,7 +27,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
-import ch.post.it.evoting.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.sdm.commons.Constants;
 import ch.post.it.evoting.sdm.config.it.utils.KeyPairValidator;
 import ch.post.it.evoting.sdm.readers.ConfigurationInputReader;

@@ -5,13 +5,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.12.0.0</version>
+		<version>0.12.0.1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.cryptolib</groupId>
 	<artifactId>cryptolib-js</artifactId>
-	<version>0.12.0.0</version>
+	<version>0.12.0.1</version>
 	<packaging>pom</packaging>
 	<name>Cryptolib (Javascript library)</name>
 

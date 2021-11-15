@@ -6,11 +6,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>0.12.0.0</version>
+		<version>0.12.0.1</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>0.12.0.0</version>
+	<version>0.12.0.1</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -53,24 +53,24 @@
 	<properties>
 		<!-- Internal properties -->
 		<!-- versions -->
-		<config-encryption-parameters-tool.version>0.12.0.0</config-encryption-parameters-tool.version>
-		<config-platformroot.version>0.12.0.0</config-platformroot.version>
-		<config-tenant.version>0.12.0.0</config-tenant.version>
-		<control-components.version>0.12.0.0</control-components.version>
-		<cryptolib.version>0.12.0.0</cryptolib.version>
-		<cryptolib-js.version>0.12.0.0</cryptolib-js.version>
-		<domain.version>0.12.0.0</domain.version>
-		<ech-counter.version>0.12.0.0</ech-counter.version>
-		<ech-file-converter.version>0.12.0.0</ech-file-converter.version>
-		<integration-tools-packager.version>0.12.0.0</integration-tools-packager.version>
-		<logger.version>0.12.0.0</logger.version>
-		<online-voting-admin.version>0.12.0.0</online-voting-admin.version>
-		<secure-data-manager.version>0.12.0.0</secure-data-manager.version>
-		<spf-generator.version>0.12.0.0</spf-generator.version>
-		<tools-commons.version>0.12.0.0</tools-commons.version>
-		<voter-portal.version>0.12.0.0</voter-portal.version>
-		<voting-client-js.version>0.12.0.0</voting-client-js.version>
-		<voting-server.version>0.12.0.0</voting-server.version>
+		<config-encryption-parameters-tool.version>0.12.0.1</config-encryption-parameters-tool.version>
+		<config-platformroot.version>0.12.0.1</config-platformroot.version>
+		<config-tenant.version>0.12.0.1</config-tenant.version>
+		<control-components.version>0.12.0.1</control-components.version>
+		<cryptolib.version>0.12.0.1</cryptolib.version>
+		<cryptolib-js.version>0.12.0.1</cryptolib-js.version>
+		<domain.version>0.12.0.1</domain.version>
+		<ech-counter.version>0.12.0.1</ech-counter.version>
+		<ech-file-converter.version>0.12.0.1</ech-file-converter.version>
+		<integration-tools-packager.version>0.12.0.1</integration-tools-packager.version>
+		<logger.version>0.12.0.1</logger.version>
+		<online-voting-admin.version>0.12.0.1</online-voting-admin.version>
+		<secure-data-manager.version>0.12.0.1</secure-data-manager.version>
+		<spf-generator.version>0.12.0.1</spf-generator.version>
+		<tools-commons.version>0.12.0.1</tools-commons.version>
+		<voter-portal.version>0.12.0.1</voter-portal.version>
+		<voting-client-js.version>0.12.0.1</voting-client-js.version>
+		<voting-server.version>0.12.0.1</voting-server.version>
 
 		<!-- Other properties -->
 		<awaitility.version>4.1.0</awaitility.version>
@@ -127,6 +127,7 @@
 		<opencsv.version>5.5.1</opencsv.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+		<reproducible-build-maven-plugin.version>0.14</reproducible-build-maven-plugin.version>
 		<retrofit.version>2.9.0</retrofit.version>
 		<slf4j.version>1.7.32</slf4j.version>
 		<sonar-maven-plugin.version>3.9.0.2155</sonar-maven-plugin.version>
@@ -733,6 +734,23 @@
 					<groupId>org.springframework.boot</groupId>
 					<artifactId>spring-boot-maven-plugin</artifactId>
 					<version>${spring-boot.version}</version>
+					<configuration>
+						<layers>
+							<enabled>false</enabled>
+						</layers>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>io.github.zlika</groupId>
+					<artifactId>reproducible-build-maven-plugin</artifactId>
+					<version>${reproducible-build-maven-plugin.version}</version>
+					<executions>
+						<execution>
+							<goals>
+								<goal>strip-jar</goal>
+							</goals>
+						</execution>
+					</executions>
 				</plugin>
 			</plugins>
 		</pluginManagement>

@@ -28,7 +28,7 @@ public class CodesMappingTableWriter extends MultiFileDataWriter<GeneratedVoting
 		final VerificationCardCodesDataPack verificationCardCodesDataPack = item.getVerificationCardCodesDataPack();
 		String mappingAsJSONB64;
 		try {
-			// The map is reordered to ensure the original order is complete lost
+			// The TreeMap reorders the entries by their key to ensure that the original order of insertion is completely lost.
 			mappingAsJSONB64 = Base64.getEncoder().encodeToString(
 					mapper.fromJavaToJSON(new TreeMap<>(verificationCardCodesDataPack.getCodesMappingTable())).getBytes(StandardCharsets.UTF_8));
 		} catch (JsonProcessingException e) {

@@ -4,10 +4,11 @@ FROM $DOCKER_REGISTRY/ev/java:1.8
 ENV WORKPATH /home/evote
 ENV BUILD_RESOURCES=./resources
 
-USER evote
-COPY ${BUILD_RESOURCES}/ ${WORKPATH}
-COPY ./ech-file-converter/target/ech-file-converter-*.jar ${WORKPATH}/file-converter.jar
+COPY --chown=evote:evote ${BUILD_RESOURCES}/ ${WORKPATH}
+RUN chmod +x ${WORKPATH}/healthcheck.sh
+COPY --chown=evote:evote ./ech-file-converter/target/ech-file-converter-*.jar ${WORKPATH}/file-converter.jar
 
+USER evote
 WORKDIR ${WORKPATH}/importAndActivation
 
 CMD /bin/bash

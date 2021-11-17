@@ -11,13 +11,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponents.commons.keymanagement.KeysManager;
 import ch.post.it.evoting.controlcomponents.returncodes.securelogger.SecureLogAppender;
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.api.proofs.ProofsServiceAPI;
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptolibPayloadSigningCertificateValidator;
 import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificateValidator;
 import ch.post.it.evoting.cryptolib.elgamal.codec.ElGamalCiphertextCodec;
 import ch.post.it.evoting.cryptolib.elgamal.codec.ElGamalCiphertextCodecImpl;
-import ch.post.it.evoting.cryptolib.elgamal.exponentiation.ExponentiationService;
-import ch.post.it.evoting.cryptolib.elgamal.exponentiation.ExponentiationServiceImpl;
 import ch.post.it.evoting.cryptolib.mathematical.groups.activity.GroupElementsCompressor;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
@@ -30,11 +27,6 @@ import ch.post.it.evoting.logging.core.formatter.PipeSeparatedFormatter;
 
 @Configuration
 public class ReturnCodesConfig {
-
-	@Bean
-	ExponentiationService exponentiationService(ProofsServiceAPI proofsService) {
-		return new ExponentiationServiceImpl(proofsService);
-	}
 
 	@Bean
 	public SecureLogAppender secureLogAppender(KeysManager manager) {

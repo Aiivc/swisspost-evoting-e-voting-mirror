@@ -57,7 +57,7 @@ public class ComputedVerificationCardsRepository {
 			statement.setString(1, electionEventId);
 			statement.setString(2, verificationCardId);
 			try (ResultSet resultSet = statement.executeQuery()) {
-				if (resultSet.first()) {
+				if (resultSet.next()) {
 					ComputedVerificationCard computedVerificationCard = new ComputedVerificationCard(electionEventId, verificationCardId);
 					computedVerificationCard.setConfirmationAttempts(resultSet.getInt(1));
 					computedVerificationCard.setExponentiationComputed(resultSet.getString(2).equals(TRUE));

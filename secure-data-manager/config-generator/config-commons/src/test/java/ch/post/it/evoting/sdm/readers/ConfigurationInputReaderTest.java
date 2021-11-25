@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.File;
+import java.io.InputStream;
 import java.nio.file.Paths;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -27,10 +28,10 @@ class ConfigurationInputReaderTest {
 	}
 
 	@Test
-	void readGivenFileCorrectly() {
+	void readGivenInputStreamCorrectly() {
 
-		final File file = Paths.get("src/test/resources/keys_config.json").toFile();
-		final ConfigurationInput configurationInput = assertDoesNotThrow(() -> configurationInputReader.fromFileToJava(file));
+		final InputStream inputStream = getClass().getClassLoader().getResourceAsStream("keys_config.json");
+		final ConfigurationInput configurationInput = assertDoesNotThrow(() -> configurationInputReader.fromStreamToJava(inputStream));
 
 		assertEquals("privatekey", configurationInput.getBallotBox().getAlias().get("privateKey"));
 	}
@@ -38,9 +39,9 @@ class ConfigurationInputReaderTest {
 	@Test
 	void throwAnExceptionIfGivenFileIsNotConsistent() {
 
-		final File file = Paths.get("src/test/resources/not_consistent.json").toFile();
+		final InputStream inputStream = getClass().getClassLoader().getResourceAsStream("not_consistent.json");
 
-		assertThrows(UnrecognizedPropertyException.class, () -> configurationInputReader.fromFileToJava(file));
+		assertThrows(UnrecognizedPropertyException.class, () -> configurationInputReader.fromStreamToJava(inputStream));
 	}
 
 }

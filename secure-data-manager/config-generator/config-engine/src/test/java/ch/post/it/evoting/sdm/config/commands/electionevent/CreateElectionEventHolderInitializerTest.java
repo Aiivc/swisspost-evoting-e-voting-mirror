@@ -29,20 +29,6 @@ class CreateElectionEventHolderInitializerTest {
 	CreateElectionEventHolderInitializer sut;
 
 	@Test
-	void setKeysConfigurationFromFile() throws Exception {
-
-		// given
-		CreateElectionEventParametersHolder holder = mock(CreateElectionEventParametersHolder.class);
-		File configFile = mock(File.class);
-
-		// when
-		sut.init(holder, configFile);
-
-		// then
-		verify(holder, times(1)).setConfigurationInput(any());
-	}
-
-	@Test
 	void setKeysConfigurationFromStream() throws Exception {
 
 		// given

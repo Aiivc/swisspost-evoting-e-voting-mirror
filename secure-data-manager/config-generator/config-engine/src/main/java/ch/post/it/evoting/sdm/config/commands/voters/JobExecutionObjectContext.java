@@ -36,7 +36,7 @@ public class JobExecutionObjectContext {
 	public void removeAll(final String jobInstanceId) {
 		Objects.requireNonNull(jobInstanceId, "jobInstanceId cannot be null");
 		final String[] keySet = map.keySet().toArray(new String[0]);
-		Stream.of(keySet).filter(key -> StringUtils.isNotBlank(key)).filter(key -> key.startsWith(jobInstanceId)).forEach(key -> map.remove(key));
+		Stream.of(keySet).filter(StringUtils::isNotBlank).filter(key -> key.startsWith(jobInstanceId)).forEach(map::remove);
 	}
 
 	private String generateKey(String key, String suffix) {

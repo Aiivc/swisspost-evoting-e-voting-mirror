@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.sdm.config.commands.electionevent;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 
@@ -19,12 +18,6 @@ public class CreateElectionEventHolderInitializer {
 	 */
 	public CreateElectionEventHolderInitializer(final ConfigurationInputReader configurationInputReader) {
 		this.configurationInputReader = configurationInputReader;
-	}
-
-	public void init(final CreateElectionEventParametersHolder holder, final File configurationInputFile) throws IOException {
-
-		ConfigurationInput configurationInput = configurationInputReader.fromFileToJava(configurationInputFile);
-		holder.setConfigurationInput(configurationInput);
 	}
 
 	public void init(final CreateElectionEventParametersHolder holder, final InputStream configurationInputStream) throws IOException {

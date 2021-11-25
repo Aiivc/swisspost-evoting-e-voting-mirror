@@ -17,7 +17,7 @@ def MAVEN_PARAMS = '-U --settings .mvn/settings.xml --no-transfer-progress'
 
 // Tools
 def NODEJS = 'node-8.16.2'
-def MAVEN = 'maven-3.8.2'
+def MAVEN = 'maven-3.8.4'
 
 pipeline {
 

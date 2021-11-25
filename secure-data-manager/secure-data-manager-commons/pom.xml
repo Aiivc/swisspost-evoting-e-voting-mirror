@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.12.0.2</version>
+		<version>0.12.0.3</version>
 	</parent>
 
 	<artifactId>secure-data-manager-commons</artifactId>

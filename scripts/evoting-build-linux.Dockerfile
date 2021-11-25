@@ -4,8 +4,8 @@ USER root
 
 RUN yum install glibc.i686 git bzip2 unzip -y
 
-ARG JAVA8_URL=https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u302-b08/OpenJDK8U-jdk_x64_linux_hotspot_8u302b08.tar.gz
-ARG MAVEN_URL=https://archive.apache.org/dist/maven/maven-3/3.8.2/binaries/apache-maven-3.8.2-bin.tar.gz
+ARG JAVA8_URL=https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u312-b07/OpenJDK8U-jdk_x64_linux_hotspot_8u312b07.tar.gz
+ARG MAVEN_URL=https://archive.apache.org/dist/maven/maven-3/3.8.4/binaries/apache-maven-3.8.4-bin.tar.gz
 ARG NODE_URL=https://nodejs.org/dist/v14.17.5/node-v14.17.5-linux-x64.tar.xz
 ARG PHANTOMJS_URL=https://bitbucket.org/ariya/phantomjs/downloads/phantomjs-2.1.1-linux-x86_64.tar.bz2
 ARG CHROMIUM_URL=https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
@@ -13,11 +13,11 @@ ARG WINE_BINARIES_CENTOS7_URL
 
 #JAVA
 RUN mkdir -p /opt/customtools/java && curl -ksSL -o jdk8.tar.gz $JAVA8_URL && tar xvzf jdk8.tar.gz -C /opt/customtools/java && rm jdk8.tar.gz
-ENV JAVA_HOME="/opt/customtools/java/jdk8u302-b08/"
+ENV JAVA_HOME="/opt/customtools/java/jdk8u312-b08/"
 
 #MAVEN
 RUN mkdir -p /opt/customtools/maven && curl -sSL -o maven.tar.gz $MAVEN_URL && tar xvzf maven.tar.gz -C /opt/customtools/maven && rm maven.tar.gz
-ENV MAVEN_HOME="/opt/customtools/maven/apache-maven-3.8.2/"
+ENV MAVEN_HOME="/opt/customtools/maven/apache-maven-3.8.4/"
 
 #NODE
 RUN mkdir -p /opt/customtools/node && curl -sSL -o node.tar.xz $NODE_URL && tar -xf node.tar.xz -C /opt/customtools/node && rm node.tar.xz

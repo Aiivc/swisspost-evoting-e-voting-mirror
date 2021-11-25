@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>config-generator</artifactId>
-		<version>0.12.0.2</version>
+		<version>0.12.0.3</version>
 	</parent>
 
 	<artifactId>config-engine</artifactId>

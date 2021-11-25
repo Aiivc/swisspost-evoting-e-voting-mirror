@@ -134,8 +134,8 @@ class CreateElectionEventSerializerTest {
 		write(electionPath.resolve(Constants.CONFIG_FILE_NAME_TRUSTED_CHAIN_PEM), trustedChainBytes);
 
 		// Read from configuration
-		final URL url = this.getClass().getResource("/keys_config.json");
-		final ConfigurationInput configurationInput = configurationInputReader.fromFileToJava(new File(url.toURI()));
+		final InputStream inputStream = getClass().getClassLoader().getResourceAsStream("keys_config.json");
+		final ConfigurationInput configurationInput = configurationInputReader.fromStreamToJava(inputStream);
 		holder.setConfigurationInput(configurationInput);
 
 		final CreateElectionEventOutput createElectionEventOutput = createElectionEventGenerator.generate(holder);

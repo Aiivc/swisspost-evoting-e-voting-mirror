@@ -15,7 +15,7 @@ def MAVEN_RESOLVE_REPO = 'maven-evoting-virtual'
 def MAVEN_PARAMS = '-U --settings .mvn/settings.xml -DskipTests'
 
 // Tools
-def MAVEN = 'maven-3.8.2'
+def MAVEN = 'maven-3.8.4'
 
 pipeline {
 

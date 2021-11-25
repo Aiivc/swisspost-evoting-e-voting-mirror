@@ -6,11 +6,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>0.12.0.2</version>
+		<version>0.12.0.3</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>0.12.0.2</version>
+	<version>0.12.0.3</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -40,11 +40,11 @@
 				</apache-tomcat.win64.sha512>
 
 				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk8u302-b08-jre</openjdk-jre.version>
+				<openjdk-jre.version>jdk8u312-b07-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u302-b08/OpenJDK8U-jre_x64_windows_hotspot_8u302b08.zip
+					https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u312-b07/OpenJDK8U-jre_x64_windows_hotspot_8u312b07.zip
 				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>4a9943a2c2e929728e3c31a213c80d36b186b085b401a8c6313101bd7a28c046</openjdk-jre.win64.sha256>
+				<openjdk-jre.win64.sha256>a4623365d70e7bc969e84b7f29b6b2eecb6c0686863ed67651506e2b5adf43b0</openjdk-jre.win64.sha256>
 
 			</properties>
 		</profile>
@@ -53,31 +53,31 @@
 	<properties>
 		<!-- Internal properties -->
 		<!-- versions -->
-		<config-encryption-parameters-tool.version>0.12.0.2</config-encryption-parameters-tool.version>
-		<config-platformroot.version>0.12.0.2</config-platformroot.version>
-		<config-tenant.version>0.12.0.2</config-tenant.version>
-		<control-components.version>0.12.0.2</control-components.version>
-		<cryptolib.version>0.12.0.2</cryptolib.version>
-		<cryptolib-js.version>0.12.0.2</cryptolib-js.version>
-		<domain.version>0.12.0.2</domain.version>
-		<ech-counter.version>0.12.0.2</ech-counter.version>
-		<ech-file-converter.version>0.12.0.2</ech-file-converter.version>
-		<integration-tools-packager.version>0.12.0.2</integration-tools-packager.version>
-		<logger.version>0.12.0.2</logger.version>
-		<online-voting-admin.version>0.12.0.2</online-voting-admin.version>
-		<secure-data-manager.version>0.12.0.2</secure-data-manager.version>
-		<spf-generator.version>0.12.0.2</spf-generator.version>
-		<tools-commons.version>0.12.0.2</tools-commons.version>
-		<voter-portal.version>0.12.0.2</voter-portal.version>
-		<voting-client-js.version>0.12.0.2</voting-client-js.version>
-		<voting-server.version>0.12.0.2</voting-server.version>
+		<config-encryption-parameters-tool.version>0.12.0.3</config-encryption-parameters-tool.version>
+		<config-platformroot.version>0.12.0.3</config-platformroot.version>
+		<config-tenant.version>0.12.0.3</config-tenant.version>
+		<control-components.version>0.12.0.3</control-components.version>
+		<cryptolib.version>0.12.0.3</cryptolib.version>
+		<cryptolib-js.version>0.12.0.3</cryptolib-js.version>
+		<domain.version>0.12.0.3</domain.version>
+		<ech-counter.version>0.12.0.3</ech-counter.version>
+		<ech-file-converter.version>0.12.0.3</ech-file-converter.version>
+		<integration-tools-packager.version>0.12.0.3</integration-tools-packager.version>
+		<logger.version>0.12.0.3</logger.version>
+		<online-voting-admin.version>0.12.0.3</online-voting-admin.version>
+		<secure-data-manager.version>0.12.0.3</secure-data-manager.version>
+		<spf-generator.version>0.12.0.3</spf-generator.version>
+		<tools-commons.version>0.12.0.3</tools-commons.version>
+		<voter-portal.version>0.12.0.3</voter-portal.version>
+		<voting-client-js.version>0.12.0.3</voting-client-js.version>
+		<voting-server.version>0.12.0.3</voting-server.version>
 
 		<!-- Other properties -->
 		<awaitility.version>4.1.0</awaitility.version>
 		<bouncycastle.version>1.69</bouncycastle.version>
 		<build.version>${project.version}</build.version>
 		<crypto-primitives.version>0.12.0.0</crypto-primitives.version>
-		<crypto-primitives-domain.version>0.12.0.1</crypto-primitives-domain.version>
+		<crypto-primitives-domain.version>0.12.0.3</crypto-primitives-domain.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.4</commons-cli.version>
 		<commons-codec.version>1.15</commons-codec.version>
@@ -642,6 +642,11 @@
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-surefire-plugin</artifactId>
 					<version>${maven-surefire-plugin.version}</version>
+					<configuration>
+						<systemPropertyVariables>
+							<jna.library.path>${env.JNA_LIBRARY_PATH}</jna.library.path>
+						</systemPropertyVariables>
+					</configuration>
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
@@ -682,6 +687,11 @@
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-failsafe-plugin</artifactId>
 					<version>${maven-failsafe-plugin.version}</version>
+					<configuration>
+						<systemPropertyVariables>
+							<jna.library.path>${env.JNA_LIBRARY_PATH}</jna.library.path>
+						</systemPropertyVariables>
+					</configuration>
 					<executions>
 						<execution>
 							<id>integration-test</id>

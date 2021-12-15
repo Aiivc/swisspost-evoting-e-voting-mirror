@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.orchestrator</groupId>
 		<artifactId>orchestrator</artifactId>
-		<version>0.12.0.3</version>
+		<version>0.12.1.0</version>
 	</parent>
 
 	<artifactId>orchestrator-main</artifactId>

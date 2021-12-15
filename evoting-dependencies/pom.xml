@@ -6,11 +6,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>0.12.0.3</version>
+		<version>0.12.1.0</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>0.12.0.3</version>
+	<version>0.12.1.0</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -53,24 +53,24 @@
 	<properties>
 		<!-- Internal properties -->
 		<!-- versions -->
-		<config-encryption-parameters-tool.version>0.12.0.3</config-encryption-parameters-tool.version>
-		<config-platformroot.version>0.12.0.3</config-platformroot.version>
-		<config-tenant.version>0.12.0.3</config-tenant.version>
-		<control-components.version>0.12.0.3</control-components.version>
-		<cryptolib.version>0.12.0.3</cryptolib.version>
-		<cryptolib-js.version>0.12.0.3</cryptolib-js.version>
-		<domain.version>0.12.0.3</domain.version>
-		<ech-counter.version>0.12.0.3</ech-counter.version>
-		<ech-file-converter.version>0.12.0.3</ech-file-converter.version>
-		<integration-tools-packager.version>0.12.0.3</integration-tools-packager.version>
-		<logger.version>0.12.0.3</logger.version>
-		<online-voting-admin.version>0.12.0.3</online-voting-admin.version>
-		<secure-data-manager.version>0.12.0.3</secure-data-manager.version>
-		<spf-generator.version>0.12.0.3</spf-generator.version>
-		<tools-commons.version>0.12.0.3</tools-commons.version>
-		<voter-portal.version>0.12.0.3</voter-portal.version>
-		<voting-client-js.version>0.12.0.3</voting-client-js.version>
-		<voting-server.version>0.12.0.3</voting-server.version>
+		<config-encryption-parameters-tool.version>0.12.1.0</config-encryption-parameters-tool.version>
+		<config-platformroot.version>0.12.1.0</config-platformroot.version>
+		<config-tenant.version>0.12.1.0</config-tenant.version>
+		<control-components.version>0.12.1.0</control-components.version>
+		<cryptolib.version>0.12.1.0</cryptolib.version>
+		<cryptolib-js.version>0.12.1.0</cryptolib-js.version>
+		<domain.version>0.12.1.0</domain.version>
+		<ech-counter.version>0.12.1.0</ech-counter.version>
+		<ech-file-converter.version>0.12.1.0</ech-file-converter.version>
+		<integration-tools-packager.version>0.12.1.0</integration-tools-packager.version>
+		<logger.version>0.12.1.0</logger.version>
+		<online-voting-admin.version>0.12.1.0</online-voting-admin.version>
+		<secure-data-manager.version>0.12.1.0</secure-data-manager.version>
+		<spf-generator.version>0.12.1.0</spf-generator.version>
+		<tools-commons.version>0.12.1.0</tools-commons.version>
+		<voter-portal.version>0.12.1.0</voter-portal.version>
+		<voting-client-js.version>0.12.1.0</voting-client-js.version>
+		<voting-server.version>0.12.1.0</voting-server.version>
 
 		<!-- Other properties -->
 		<awaitility.version>4.1.0</awaitility.version>
@@ -106,7 +106,7 @@
 		<jsoup.version>1.14.3</jsoup.version>
 		<junit.version>4.13.2</junit.version>
 		<junit-jupiter.version>5.8.1</junit-jupiter.version>
-		<log4j.version>2.14.1</log4j.version>
+		<log4j.version>2.16.0</log4j.version>
 		<logback.version>1.2.6</logback.version>
 		<maven-antrun-plugin.version>3.0.0</maven-antrun-plugin.version>
 		<maven-assembly-plugin.version>3.3.0</maven-assembly-plugin.version>

@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.controlcomponents</groupId>
 		<artifactId>control-components</artifactId>
-		<version>0.12.0.3</version>
+		<version>0.12.1.0</version>
 	</parent>
 
 	<artifactId>control-components-commons</artifactId>

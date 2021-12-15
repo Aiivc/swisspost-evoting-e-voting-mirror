@@ -192,6 +192,9 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 	commonBuildPipeline.LOGGER('service version', "set snapshot service version ${newSnapshotVersion} in pom.xml!")
 	sh "mvn -s ${EVOTING_HOME}/.mvn/settings.xml ${commonBuildPipeline.MAVEN_POM_NAME} versions:set -DnewVersion=${newSnapshotVersion}"
 	sh "sed -i 's/${oldversion}/${newSnapshotVersion}/g' evoting-dependencies/pom.xml"
+	sh "sed -i 's/<crypto-primitives.version>${newSnapshotVersion}<\\/crypto-primitives.version>/<crypto-primitives.version>${oldversion}<\\/crypto-primitives.version>/g' evoting-dependencies/pom.xml"
+	sh "sed -i 's/<crypto-primitives-domain.version>${newSnapshotVersion}<\\/crypto-primitives-domain.version>/<crypto-primitives-domain.version>${oldversion}<\\/crypto-primitives-domain.version>/g' evoting-dependencies/pom.xml"
+
 	sh "sed -i 's/<version>${oldversion}<\\/version>/<version>${newSnapshotVersion}<\\/version>/g' end-to-end/pom.xml"
 
 	//Update package.json version

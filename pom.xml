@@ -6,7 +6,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>0.12.1.0</version>
+	<version>0.12.2.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -22,7 +22,7 @@
 		<maven-javadoc-plugin.version>3.2.0</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.0-M4</maven-release-plugin.version>
 
-		<project.build.outputTimestamp>2021-12-15T14:17:17+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2021-12-20T14:15:41+02:00</project.build.outputTimestamp>
 
 		<!-- Sonar -->
 		<sonar.scm.disabled>true</sonar.scm.disabled>

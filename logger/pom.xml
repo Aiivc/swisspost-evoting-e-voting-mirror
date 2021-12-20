@@ -6,13 +6,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.12.1.0</version>
+		<version>0.12.2.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.logger</groupId>
 	<artifactId>logger</artifactId>
-	<version>0.12.1.0</version>
+	<version>0.12.2.0</version>
 	<packaging>jar</packaging>
 
 	<name>Logging Module</name>

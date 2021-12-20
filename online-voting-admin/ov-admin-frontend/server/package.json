@@ -1,6 +1,6 @@
 {
   "name": "voter-portal-mockserver",
-  "version": "0.12.1",
+  "version": "0.12.2",
   "private": true,
   "dependencies": {
     "body-parser": "^1.12.0",

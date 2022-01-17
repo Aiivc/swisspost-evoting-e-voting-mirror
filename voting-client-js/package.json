@@ -2,7 +2,7 @@
   "name": "voting-client-js",
   "license": "(c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.",
   "private": true,
-  "version": "0.12.2",
+  "version": "0.12.3",
   "scripts": {
     "force-resolutions": "npx npm-force-resolutions",
     "dev": "gulp dev --dev --skip-unit-tests --skip-linting",
@@ -21,13 +21,13 @@
     "src"
   ],
   "dependencies": {
+    "core-js": "3.16.1",
+    "cryptolib-js": "../cryptolib-js",
     "jsrsasign": "10.3.0",
     "lodash": "4.17.21",
-    "node-forge": "0.10.0",
+    "node-forge": "1.2.1",
     "q": "1.5.1",
-    "cryptolib-js": "../cryptolib-js",
-    "xhr2": "0.2.1",
-    "core-js": "3.16.1"
+    "xhr2": "0.2.1"
   },
   "devDependencies": {
     "@babel/core": "7.15.0",
@@ -65,9 +65,11 @@
     "yargs": "17.1.0"
   },
   "resolutions": {
-    "postcss": "8.3.0",
     "glob-parent": "6.0.1",
-    "yargs-parser": "20.2.7",
-    "sanitize-html": "2.3.2"
+    "node-forge": "1.2.1",
+    "postcss": "8.3.0",
+    "sanitize-html": "2.3.2",
+    "shell-quote": "1.7.3",
+    "yargs-parser": "20.2.7"
   }
 }

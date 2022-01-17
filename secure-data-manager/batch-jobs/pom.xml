@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.12.2.0</version>
+		<version>0.12.3.0</version>
 	</parent>
 
 	<artifactId>batch-jobs</artifactId>

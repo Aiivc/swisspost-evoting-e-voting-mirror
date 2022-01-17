@@ -6,12 +6,12 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.12.2.0</version>
+		<version>0.12.3.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>database</artifactId>
-	<version>0.12.2.0</version>
+	<version>0.12.3.0</version>
 	<packaging>pom</packaging>
 
 	<name>Database - Assembly</name>

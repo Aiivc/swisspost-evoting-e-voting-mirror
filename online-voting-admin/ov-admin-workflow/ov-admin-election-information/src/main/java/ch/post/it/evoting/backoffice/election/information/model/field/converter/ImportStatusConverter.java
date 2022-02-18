@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.field.converter;
 
@@ -23,8 +23,7 @@ public class ImportStatusConverter implements AttributeConverter<ImportStatus, I
 	private static final int ONE = 1;
 
 	/**
-	 * Converts the value stored in the entity attribute into the data representation to be stored in
-	 * the database.
+	 * Converts the value stored in the entity attribute into the data representation to be stored in the database.
 	 *
 	 * @param attribute the entity attribute value to be converted
 	 * @return the converted data to be stored in the database column
@@ -42,10 +41,9 @@ public class ImportStatusConverter implements AttributeConverter<ImportStatus, I
 	}
 
 	/**
-	 * Converts the data stored in the database column into the value to be stored in the entity
-	 * attribute. Note that it is the responsibility of the converter writer to specify the correct
-	 * dbData type for the corresponding column for use by the JDBC driver: i.e., persistence
-	 * providers are not expected to do such type conversion.
+	 * Converts the data stored in the database column into the value to be stored in the entity attribute. Note that it is the responsibility of the
+	 * converter writer to specify the correct dbData type for the corresponding column for use by the JDBC driver: i.e., persistence providers are
+	 * not expected to do such type conversion.
 	 *
 	 * @param dbData the data from the database column to be converted
 	 * @return the converted value to be stored in the entity attribute

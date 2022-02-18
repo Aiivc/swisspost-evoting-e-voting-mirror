@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 // handles navigation and state across views, synching with $location
 // service

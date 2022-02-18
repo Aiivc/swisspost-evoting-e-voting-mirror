@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -24,7 +24,7 @@ public class ElectoralBoardMemberSort implements Comparator<ElectoralBoardMember
 	 * @see java.util.Comparator#compare(java.lang.Object, java.lang.Object)
 	 */
 	@Override
-	public int compare(ElectoralBoardMember boardMember1, ElectoralBoardMember boardMember2) {
+	public int compare(final ElectoralBoardMember boardMember1, final ElectoralBoardMember boardMember2) {
 
 		return boardMember1.getOrder().compareTo(boardMember2.getOrder());
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.commons.infrastructure.persistence;
 
@@ -27,13 +27,13 @@ public final class InMemoryPartialResultsRepository<T> implements PartialResults
 	private final ConcurrentMap<UUID, List<T>> resultsMap = new ConcurrentHashMap<>();
 
 	@Override
-	public void deleteAll(UUID correlationId) {
+	public void deleteAll(final UUID correlationId) {
 		resultsMap.remove(correlationId);
 	}
 
 	@Override
-	public List<T> listAll(UUID correlationId) {
-		List<T> results = resultsMap.get(correlationId);
+	public List<T> listAll(final UUID correlationId) {
+		final List<T> results = resultsMap.get(correlationId);
 		if (results == null) {
 			return new ArrayList<>();
 		}
@@ -43,8 +43,8 @@ public final class InMemoryPartialResultsRepository<T> implements PartialResults
 	}
 
 	@Override
-	public Optional<List<T>> listIfHasAll(UUID correlationId, int count) {
-		List<T> results = resultsMap.get(correlationId);
+	public Optional<List<T>> listIfHasAll(final UUID correlationId, final int count) {
+		final List<T> results = resultsMap.get(correlationId);
 		if (results == null) {
 			return Optional.empty();
 		}
@@ -57,7 +57,7 @@ public final class InMemoryPartialResultsRepository<T> implements PartialResults
 	}
 
 	@Override
-	public void save(UUID correlationId, T result) {
+	public void save(final UUID correlationId, final T result) {
 		List<T> results = resultsMap.get(correlationId);
 		if (results == null) {
 			resultsMap.putIfAbsent(correlationId, new ArrayList<>());
@@ -69,8 +69,8 @@ public final class InMemoryPartialResultsRepository<T> implements PartialResults
 	}
 
 	@Override
-	public boolean hasAll(UUID correlationId, int count) {
-		List<T> results = resultsMap.get(correlationId);
+	public boolean hasAll(final UUID correlationId, final int count) {
+		final List<T> results = resultsMap.get(correlationId);
 		if (results == null) {
 			return false;
 		}
@@ -80,8 +80,8 @@ public final class InMemoryPartialResultsRepository<T> implements PartialResults
 	}
 
 	@Override
-	public Optional<List<T>> deleteListIfHasAll(UUID correlationId, int count) {
-		Optional<List<T>> results = listIfHasAll(correlationId, count);
+	public Optional<List<T>> deleteListIfHasAll(final UUID correlationId, final int count) {
+		final Optional<List<T>> results = listIfHasAll(correlationId, count);
 		if (results.isPresent()) {
 			deleteAll(correlationId);
 		}

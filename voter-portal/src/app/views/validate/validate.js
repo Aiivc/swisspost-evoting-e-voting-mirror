@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 const _ = require('lodash');
@@ -143,7 +143,7 @@ module.exports = angular
 			$scope.inputAreDigits(value);
 		});
 
-		$scope.castVote = function () {
+		$scope.confirmVote = function () {
 			$scope.errors = {};
 
 			// basic input validation
@@ -173,7 +173,7 @@ module.exports = angular
 			// request vote confirmation
 
 			$scope.data.processing = true;
-			ovApi.castVote($scope.data.ballotCastingKey).then(
+			ovApi.confirmVote($scope.data.ballotCastingKey).then(
 				function (data) {
 					sessionService.voteCastCode = data.voteCastCode;
 

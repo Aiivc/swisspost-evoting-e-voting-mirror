@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -29,8 +29,8 @@ public enum BallotBoxType {
 	 * @param text
 	 * @return BallotBoxType value
 	 */
-	public static BallotBoxType fromString(String text) {
-		for (BallotBoxType bbType : BallotBoxType.values()) {
+	public static BallotBoxType fromString(final String text) {
+		for (final BallotBoxType bbType : BallotBoxType.values()) {
 			if (bbType.toString().equalsIgnoreCase(text)) {
 				return bbType;
 			}

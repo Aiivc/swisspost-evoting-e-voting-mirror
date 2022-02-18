@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -63,9 +63,9 @@ public class ImportEntityIdsValidator {
 			return;
 		}
 
-		List<String> ballotIds = new ArrayList<String>();
+		final List<String> ballotIds = new ArrayList<String>();
 
-		for (BallotImport ballotImport : electionEventImport.getBallots()) {
+		for (final BallotImport ballotImport : electionEventImport.getBallots()) {
 
 			if (ballotImport.getEntityId() == null || ballotImport.getEntityId().isEmpty()) {
 				errors.rejectValue("entityId", "ballot.entityId.null.or.empty");
@@ -102,12 +102,12 @@ public class ImportEntityIdsValidator {
 		}
 
 		boolean found = false;
-		List<String> contestIds = new ArrayList<String>();
+		final List<String> contestIds = new ArrayList<String>();
 
-		for (ImportedObjectRelation importedObjectRelation : ballotImport.getContests()) {
+		for (final ImportedObjectRelation importedObjectRelation : ballotImport.getContests()) {
 
 			if (contestImports != null) {
-				for (ContestImport contestImport : contestImports) {
+				for (final ContestImport contestImport : contestImports) {
 					if (checkBallotRelatedId(contestImport, importedObjectRelation, contestIds, errors)) {
 						found = true;
 					}
@@ -176,9 +176,9 @@ public class ImportEntityIdsValidator {
 			return;
 		}
 
-		List<String> contestIds = new ArrayList<String>();
+		final List<String> contestIds = new ArrayList<String>();
 
-		for (ContestImport contestImport : electionEventImport.getContests()) {
+		for (final ContestImport contestImport : electionEventImport.getContests()) {
 
 			if (contestImport.getEntityId() == null || contestImport.getEntityId().isEmpty()) {
 				errors.rejectValue("entityId", "contest.entityId.null.or.empty");
@@ -211,8 +211,8 @@ public class ImportEntityIdsValidator {
 			return;
 		}
 
-		List<String> ballotBoxIds = new ArrayList<String>();
-		for (BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
+		final List<String> ballotBoxIds = new ArrayList<String>();
+		for (final BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
 
 			if (ballotBoxImport.getEntityId() == null || ballotBoxImport.getEntityId().isEmpty()) {
 				errors.rejectValue("entityId", "ballotBox.entityId.null.or.empty");
@@ -247,8 +247,8 @@ public class ImportEntityIdsValidator {
 			return;
 		}
 
-		List<String> ballotBoxIds = new ArrayList<String>();
-		for (BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
+		final List<String> ballotBoxIds = new ArrayList<String>();
+		for (final BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
 
 			if (ballotBoxImport.getEntityId() == null || ballotBoxImport.getEntityId().isEmpty()) {
 				errors.rejectValue("entityId", "ballotBox.entityId.null.or.empty");
@@ -298,7 +298,7 @@ public class ImportEntityIdsValidator {
 		if (ballotBoxImport.getBallot() != null) {
 
 			if (ballotImports != null) {
-				for (BallotImport ballotImport : ballotImports) {
+				for (final BallotImport ballotImport : ballotImports) {
 
 					if (ballotBoxImport.getBallot().getEntityId() == null) {
 						continue;
@@ -331,7 +331,7 @@ public class ImportEntityIdsValidator {
 		if (ballotBoxImport.getElectoralAuthority() != null) {
 
 			if (electoralAuthorityImports != null) {
-				for (ElectoralAuthorityImport electoralAuthorityImport : electoralAuthorityImports) {
+				for (final ElectoralAuthorityImport electoralAuthorityImport : electoralAuthorityImports) {
 
 					if (ballotBoxImport.getElectoralAuthority().getEntityId() == null) {
 						continue;
@@ -367,9 +367,9 @@ public class ImportEntityIdsValidator {
 			return;
 		}
 
-		List<String> vcsIds = new ArrayList<String>();
+		final List<String> vcsIds = new ArrayList<String>();
 
-		for (VotingCardSetImport votingCardSetImport : electionEventImport.getVotingCardSets()) {
+		for (final VotingCardSetImport votingCardSetImport : electionEventImport.getVotingCardSets()) {
 
 			if (votingCardSetImport.getEntityId() == null || votingCardSetImport.getEntityId().isEmpty()) {
 				errors.rejectValue("entityId", "votingCardSet.entityId.null.or.empty");
@@ -407,7 +407,7 @@ public class ImportEntityIdsValidator {
 		if (votingCardSetImport.getBallotBox() != null) {
 
 			if (ballotBoxImports != null) {
-				for (BallotBoxImport ballotBoxImport : ballotBoxImports) {
+				for (final BallotBoxImport ballotBoxImport : ballotBoxImports) {
 
 					if (votingCardSetImport.getBallotBox().getEntityId() == null) {
 						continue;
@@ -443,9 +443,9 @@ public class ImportEntityIdsValidator {
 			return;
 		}
 
-		List<String> electoralAuthoritiesIds = new ArrayList<String>();
+		final List<String> electoralAuthoritiesIds = new ArrayList<String>();
 
-		for (ElectoralAuthorityImport electoralAuthorityImport : electionEventImport.getElectoralAuthorities()) {
+		for (final ElectoralAuthorityImport electoralAuthorityImport : electionEventImport.getElectoralAuthorities()) {
 
 			if (electoralAuthorityImport.getEntityId() == null || electoralAuthorityImport.getEntityId().isEmpty()) {
 				errors.rejectValue("entityId", "electoralAuthority.entityId.null.or.empty");

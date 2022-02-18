@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.ballotbox;
 
@@ -23,7 +23,6 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 import java.security.cert.X509Certificate;
 import java.util.Base64;
-import java.util.List;
 import java.util.Scanner;
 import java.util.stream.Stream;
 
@@ -46,18 +45,15 @@ import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
-import ch.post.it.evoting.cryptolib.elgamal.cryptoapi.Ciphertext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.domain.election.model.ballotbox.BallotBoxIdImpl;
-import ch.post.it.evoting.domain.election.model.vote.CiphertextEncryptedVote;
-import ch.post.it.evoting.domain.election.model.vote.EncryptedVote;
 import ch.post.it.evoting.domain.election.payload.sign.PayloadSigner;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.CleansedBallotBoxServiceException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.sign.CryptoTestData;
-import ch.post.it.evoting.votingserver.commons.sign.SignedTestVotingDataService;
 import ch.post.it.evoting.votingserver.commons.sign.TestCertificateGenerator;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxInformation;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxInformationRepository;
@@ -86,6 +82,9 @@ public class CleansedBallotBoxServiceImplIntegrationTest {
 	private static AsymmetricServiceAPI asymmetricService;
 	@Spy
 	private static PayloadSigner payloadSigner;
+	@Spy
+	private static ObjectMapper objectMapper;
+	@Spy
 	@InjectMocks
 	private final CleansedBallotBoxServiceImpl cleansedBallotBoxService = new CleansedBallotBoxServiceImpl();
 	@Mock
@@ -97,6 +96,7 @@ public class CleansedBallotBoxServiceImplIntegrationTest {
 		// Initialise actual services.
 		asymmetricService = new AsymmetricService();
 		testCertificateGenerator = TestCertificateGenerator.createDefault();
+		objectMapper = DomainObjectMapper.getNewInstance();
 
 		// Initialise mocks.
 		setUpEiTenantSystemKeysMock();
@@ -111,7 +111,7 @@ public class CleansedBallotBoxServiceImplIntegrationTest {
 		// Make it accessible.
 		maxSizeField.setAccessible(true);
 		// Make it non-final.
-		Field modifiersField = Field.class.getDeclaredField("modifiers");
+		final Field modifiersField = Field.class.getDeclaredField("modifiers");
 		modifiersField.setAccessible(true);
 		modifiersField.setInt(maxSizeField, maxSizeField.getModifiers() & ~Modifier.FINAL);
 		// Alter its value.
@@ -136,11 +136,11 @@ public class CleansedBallotBoxServiceImplIntegrationTest {
 
 	private static void setUpEiTenantSystemKeysMock() throws InvalidNameException, GeneralCryptoLibException {
 
-		KeyPair signingKeyPair = asymmetricService.getKeyPairForSigning();
-		X509Certificate signingCertificate = testCertificateGenerator.createCACertificate(signingKeyPair, "Signing certificate");
+		final KeyPair signingKeyPair = asymmetricService.getKeyPairForSigning();
+		final X509Certificate signingCertificate = testCertificateGenerator.createCACertificate(signingKeyPair, "Signing certificate");
 
 		// Set up the certificate chain for signing.
-		X509Certificate[] certificateChain = { signingCertificate, testCertificateGenerator.getRootCertificate() };
+		final X509Certificate[] certificateChain = { signingCertificate, testCertificateGenerator.getRootCertificate() };
 		when(eiTenantSystemKeys.getSigningCertificateChain(anyString())).thenReturn(certificateChain);
 
 		// Set up the signing key.
@@ -148,27 +148,27 @@ public class CleansedBallotBoxServiceImplIntegrationTest {
 	}
 
 	private static void setUpBallotBoxInformationRepositoryMock() throws ResourceNotFoundException, IOException {
-		String jsonString;
-		try (InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream("ballot_box_information-empty.json");
-				Scanner scanner = new Scanner(is)) {
+		final String jsonString;
+		try (final InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream("ballot_box_information-empty.json");
+				final Scanner scanner = new Scanner(is)) {
 			assertNotNull(is);
 			jsonString = scanner.useDelimiter("\\A").next();
 			assertFalse(jsonString.isEmpty());
 		}
-		BallotBoxInformation bbi = mock(BallotBoxInformation.class);
+		final BallotBoxInformation bbi = mock(BallotBoxInformation.class);
 		when(bbi.getJson()).thenReturn(jsonString);
 		when(ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString())).thenReturn(bbi);
 	}
 
 	private static void setUpElectoralAuthorityRepositoryMock() throws GeneralCryptoLibException, ResourceNotFoundException {
-		ElGamalKeyPair electoralAuthorityKeyPair = CryptoTestData.generateElGamalKeyPair(1);
+		final ElGamalKeyPair electoralAuthorityKeyPair = CryptoTestData.generateElGamalKeyPair(1);
 
-		String elGamalPublicKeyJson = electoralAuthorityKeyPair.getPublicKeys().toJson();
-		String base64PublicKey = Base64.getEncoder().encodeToString(elGamalPublicKeyJson.getBytes(StandardCharsets.UTF_8));
+		final String elGamalPublicKeyJson = electoralAuthorityKeyPair.getPublicKeys().toJson();
+		final String base64PublicKey = Base64.getEncoder().encodeToString(elGamalPublicKeyJson.getBytes(StandardCharsets.UTF_8));
 
-		JsonObject jsonObject = Json.createObjectBuilder().add("publicKey", base64PublicKey).build();
+		final JsonObject jsonObject = Json.createObjectBuilder().add("publicKey", base64PublicKey).build();
 
-		ElectionPublicKey entity = mock(ElectionPublicKey.class);
+		final ElectionPublicKey entity = mock(ElectionPublicKey.class);
 		when(entity.getJson()).thenReturn(jsonObject.toString());
 		when(ELECTION_PUBLIC_KEY_REPOSITORY.findByTenantIdElectionEventIdElectoralAuthorityId(anyString(), anyString(), anyString()))
 				.thenReturn(entity);
@@ -176,18 +176,13 @@ public class CleansedBallotBoxServiceImplIntegrationTest {
 	}
 
 	@Test
-	public void testPayloadWithValidVoteSet()
-			throws ResourceNotFoundException, GeneralCryptoLibException, IOException, InvalidNameException, CleansedBallotBoxServiceException {
+	public void testPayloadWithValidVoteSet() throws ResourceNotFoundException, CleansedBallotBoxServiceException {
 		assertEquals(TESTING_VOTE_SET_MAX_SIZE, CleansedBallotBox.CHUNK_SIZE);
 
-		SignedTestVotingDataService votingDataService = new SignedTestVotingDataService(getBallotDefinition(), asymmetricService,
-				testCertificateGenerator);
-
-		List<Ciphertext> votes = votingDataService.generateVotes(TESTING_VOTE_SET_MAX_SIZE);
-		Stream<EncryptedVote> voteStream = votes.stream().map(CiphertextEncryptedVote::new);
+		final Stream<String> voteStream = Stream.generate(() -> "{\"gamma\": \"0x4\", \"phis\": [\"0x9\"]}").limit(TESTING_VOTE_SET_MAX_SIZE);
 		when(cleansedBallotBoxRepository.getVoteSet(any(), anyInt(), anyInt())).thenReturn(voteStream);
 
-		byte[] bytes = new byte[]{1,2,3};
+		final byte[] bytes = new byte[] { 1, 2, 3 };
 		when(hashService.recursiveHash(any())).thenReturn(bytes);
 
 		final MixnetInitialPayload mixnetInitialPayload = cleansedBallotBoxService.getMixnetInitialPayload(ballotBoxId);

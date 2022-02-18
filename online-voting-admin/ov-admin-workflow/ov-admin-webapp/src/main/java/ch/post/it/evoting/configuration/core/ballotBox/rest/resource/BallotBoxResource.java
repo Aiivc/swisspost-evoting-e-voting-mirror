@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.rest.resource;
 
@@ -402,7 +402,7 @@ public class BallotBoxResource {
 	 *
 	 * @param gracePeriod New value of gracePeriod.
 	 */
-	public void setGracePeriod(String gracePeriod) {
+	public void setGracePeriod(final String gracePeriod) {
 		this.gracePeriod = gracePeriod;
 	}
 }

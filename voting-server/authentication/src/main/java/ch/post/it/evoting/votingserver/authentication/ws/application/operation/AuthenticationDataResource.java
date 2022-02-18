@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.ws.application.operation;
 
@@ -59,8 +59,8 @@ public class AuthenticationDataResource {
 	 * @param tenantId        - the identifier of the tenant.
 	 * @param electionEventId - the identifier of the election event.
 	 * @param request         - the http servlet request.
-	 * @return If the operation is successfully performed, returns a response with HTTP status code
-	 * 200 and the authentication information in json format.
+	 * @return If the operation is successfully performed, returns a response with HTTP status code 200 and the authentication information in json
+	 * format.
 	 * @throws ApplicationException      if one of the input parameters is not valid.
 	 * @throws ResourceNotFoundException if the resource is not found
 	 * @throws IOException               if there are some error during conversion from object to json format.
@@ -70,23 +70,27 @@ public class AuthenticationDataResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getAuthenticationInformation(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final
+			String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final
+			String electionEventId,
 			@Context
-					HttpServletRequest request) throws ApplicationException, ResourceNotFoundException, IOException {
+			final
+			HttpServletRequest request) throws ApplicationException, ResourceNotFoundException, IOException {
 		trackIdInstance.setTrackId(trackingId);
 
 		validateInput(tenantId, electionEventId);
 
-		AuthenticationContent authenticationContent = authenticationContentService.getAuthenticationContent(tenantId, electionEventId);
+		final AuthenticationContent authenticationContent = authenticationContentService.getAuthenticationContent(tenantId, electionEventId);
 
 		// gets the authentication certificates
-		AuthenticationCerts authenticationCerts = credentialInformationFactory.buildAuthenticationCertificates(tenantId, electionEventId);
+		final AuthenticationCerts authenticationCerts = credentialInformationFactory.buildAuthenticationCertificates(tenantId, electionEventId);
 
-		AuthenticationData result = new AuthenticationData();
+		final AuthenticationData result = new AuthenticationData();
 		result.setAuthenticationContent(authenticationContent);
 		result.setCertificates(authenticationCerts.getJson());
 
@@ -94,7 +98,7 @@ public class AuthenticationDataResource {
 		return Response.ok(objectMapper.writeValueAsString(result)).build();
 	}
 
-	private void validateInput(String tenantId, String electionEventId) throws ApplicationException {
+	private void validateInput(final String tenantId, final String electionEventId) throws ApplicationException {
 		if (tenantId == null || tenantId.isEmpty()) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_TENANT_ID_IS_NULL);
 		}

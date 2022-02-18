@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class BallotTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		Ballot ballot1 = new Ballot();
-		Ballot ballot2 = ballot1;
+		final Ballot ballot1 = new Ballot();
+		final Ballot ballot2 = ballot1;
 
 		/* Execution */
-		boolean result = ballot1.equals(ballot2);
+		final boolean result = ballot1.equals(ballot2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class BallotTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		Ballot ballot1 = new Ballot();
+		final Ballot ballot1 = new Ballot();
 		ballot1.setId("1");
-		Ballot ballot2 = new Ballot();
+		final Ballot ballot2 = new Ballot();
 		ballot2.setId("1");
 
 		/* Execution */
-		boolean result = ballot1.equals(ballot2);
+		final boolean result = ballot1.equals(ballot2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class BallotTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		Ballot ballot1 = new Ballot();
+		final Ballot ballot1 = new Ballot();
 		ballot1.setId("1");
-		Ballot ballot2 = new Ballot();
+		final Ballot ballot2 = new Ballot();
 		ballot2.setId("2");
 
 		/* Execution */
-		boolean result = ballot1.equals(ballot2);
+		final boolean result = ballot1.equals(ballot2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class BallotTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		Ballot ballot1 = new Ballot();
-		Ballot ballot2 = null;
+		final Ballot ballot1 = new Ballot();
+		final Ballot ballot2 = null;
 
 		/* Execution */
-		boolean result = ballot1.equals(ballot2);
+		final boolean result = ballot1.equals(ballot2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class BallotTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		Ballot ballot1 = new Ballot();
+		final Ballot ballot1 = new Ballot();
 		ballot1.setId("1");
-		Ballot ballot2 = new Ballot();
+		final Ballot ballot2 = new Ballot();
 		ballot2.setId("1");
 
 		/* Execution */
-		boolean result = ballot1.hashCode() == ballot2.hashCode();
+		final boolean result = ballot1.hashCode() == ballot2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class BallotTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		Ballot ballot1 = new Ballot();
+		final Ballot ballot1 = new Ballot();
 		ballot1.setId("1");
-		Ballot ballot2 = new Ballot();
+		final Ballot ballot2 = new Ballot();
 		ballot2.setId("2");
 
 		/* Execution */
-		boolean result = ballot1.hashCode() == ballot2.hashCode();
+		final boolean result = ballot1.hashCode() == ballot2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

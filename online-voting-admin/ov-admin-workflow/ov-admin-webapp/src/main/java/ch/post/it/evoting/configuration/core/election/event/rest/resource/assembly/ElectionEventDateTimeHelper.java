@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.rest.resource.assembly;
 
@@ -28,7 +28,7 @@ public class ElectionEventDateTimeHelper {
 	 */
 	public static void buildLastModifiedDateTime(final ElectionEventResource electionEventResource, final Date lastModifiedDate,
 			final Locale locale) {
-		String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(lastModifiedDate);
+		final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(lastModifiedDate);
 		electionEventResource.setModificationDate(formattedDate);
 	}
 
@@ -40,8 +40,8 @@ public class ElectionEventDateTimeHelper {
 	 * @param locale                the locale
 	 */
 	public static void buildDateTimeFrom(final ElectionEventResource electionEventResource, final Date dateFrom, final Locale locale) {
-		String formattedDate = DateTimeHelper.getDateFormatted(dateFrom, locale);
-		String[] dateAndTime = formattedDate.split(SPACE);
+		final String formattedDate = DateTimeHelper.getDateFormatted(dateFrom, locale);
+		final String[] dateAndTime = formattedDate.split(SPACE);
 		electionEventResource.setDateFrom(dateAndTime[0]);
 		electionEventResource.setTimeFrom(dateAndTime[1]);
 	}
@@ -54,8 +54,8 @@ public class ElectionEventDateTimeHelper {
 	 * @param locale                the locale
 	 */
 	public static void buildDateTimeTo(final ElectionEventResource electionEventResource, final Date dateTo, final Locale locale) {
-		String formattedDate = DateTimeHelper.getDateFormatted(dateTo, locale);
-		String[] dateAndTime = formattedDate.split(SPACE);
+		final String formattedDate = DateTimeHelper.getDateFormatted(dateTo, locale);
+		final String[] dateAndTime = formattedDate.split(SPACE);
 		electionEventResource.setDateTo(dateAndTime[0]);
 		electionEventResource.setTimeTo(dateAndTime[1]);
 	}

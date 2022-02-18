@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.cryptolib.certificates.factory;
 
@@ -29,7 +29,7 @@ public class X509CertificateGenerator {
 
 	public CryptoAPIX509Certificate generate(final CertificateParameters certificateParameters, final PublicKey subjectPublicKey,
 			final PrivateKey caPrivateKey) throws GeneralCryptoLibException {
-		CertificateData certificateData = certificateDataBuilder.build(subjectPublicKey, certificateParameters);
+		final CertificateData certificateData = certificateDataBuilder.build(subjectPublicKey, certificateParameters);
 
 		CryptoAPIX509Certificate certificate = null;
 

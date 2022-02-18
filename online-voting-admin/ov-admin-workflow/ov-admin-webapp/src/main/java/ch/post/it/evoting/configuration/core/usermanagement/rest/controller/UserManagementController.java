@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.usermanagement.rest.controller;
 
@@ -61,12 +61,12 @@ public class UserManagementController {
 			@RequestParam(value = "size", required = false)
 			final String size) {
 
-		UserListResourceWithPagination userListResource = userManagementService
+		final UserListResourceWithPagination userListResource = userManagementService
 				.listUsers(new PaginationInfo(offset, size, orderFieldNames, orderDirections));
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
-		List<ResponseError> errors = userListResource.getErrors();
+		final List<ResponseError> errors = userListResource.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
@@ -93,11 +93,11 @@ public class UserManagementController {
 			@PathVariable
 			final String fieldValue) {
 
-		UserListResource userListResource = userManagementService.getUsers(fieldName, fieldValue);
+		final UserListResource userListResource = userManagementService.getUsers(fieldName, fieldValue);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
-		List<ResponseError> errors = userListResource.getErrors();
+		final List<ResponseError> errors = userListResource.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
@@ -120,12 +120,13 @@ public class UserManagementController {
 	@PreAuthorize(value = "hasAnyRole('ADMIN')")
 	public ResponseEntity<UserResourceResponse> createUser(
 			@RequestBody
-					UserResource userResource) {
-		UserResourceResponse userResourceResponse = userManagementService.createUser(userResource);
+			final
+			UserResource userResource) {
+		final UserResourceResponse userResourceResponse = userManagementService.createUser(userResource);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
-		List<ResponseError> errors = userResourceResponse.getErrors();
+		final List<ResponseError> errors = userResourceResponse.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			userResourceResponse.setMessage("Error creating user");
@@ -152,12 +153,13 @@ public class UserManagementController {
 			@PathVariable
 			final String fieldValue,
 			@RequestBody
-					UserResource userResource) {
-		UserResourceResponse userResourceResponse = userManagementService.updateUser(userResource, fieldName, fieldValue);
+			final
+			UserResource userResource) {
+		final UserResourceResponse userResourceResponse = userManagementService.updateUser(userResource, fieldName, fieldValue);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
-		List<ResponseError> errors = userResourceResponse.getErrors();
+		final List<ResponseError> errors = userResourceResponse.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			userResourceResponse.setMessage("Error updating user");
@@ -182,7 +184,7 @@ public class UserManagementController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		RemoveEntitiesResponse response = userManagementService.removeUsers(entitiesToRemove);
+		final RemoveEntitiesResponse response = userManagementService.removeUsers(entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 

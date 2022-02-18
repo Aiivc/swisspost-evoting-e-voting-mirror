@@ -1,12 +1,10 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote;
 
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
 import ch.post.it.evoting.domain.election.model.confirmation.TraceableConfirmationMessage;
-import ch.post.it.evoting.domain.election.model.vote.Vote;
-import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.ShortVoteCastReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
@@ -128,27 +126,4 @@ public interface VerificationClient {
 			@Body
 					TraceableConfirmationMessage confirmationMessage) throws CryptographicOperationException;
 
-	/**
-	 * Validate vote.
-	 *
-	 * @param trackId         the track id for logging purposes
-	 * @param validationPath  the validation path
-	 * @param tenantId        the tenant id
-	 * @param electionEventId the election event id
-	 * @param vote            the vote
-	 * @return the validation result
-	 * @throws ResourceNotFoundException when the webservice fails
-	 */
-	@POST("{validationPath}/tenant/{tenantId}/electionevent/{electionEventId}")
-	Call<ValidationResult> validateVote(
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackId,
-			@Path(Constants.PARAMETER_VALIDATION_PATH)
-					String validationPath,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
-			@Body
-					Vote vote) throws ResourceNotFoundException;
 }

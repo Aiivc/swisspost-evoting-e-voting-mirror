@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.service.impl;
 
@@ -68,12 +68,12 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 
 		LogUtil.debug(ActionOnResource.LOCK, "Locking contests ...");
 
-		List<String> idsNotFound = new ArrayList<String>();
-		List<String> idsNotReady = new ArrayList<String>();
+		final List<String> idsNotFound = new ArrayList<String>();
+		final List<String> idsNotReady = new ArrayList<String>();
 
-		int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
+		final int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 
 		if (!areContestsFromCorrectElectionEvent(electionEventId, lockEntitiesResponse, entitiesToLock, errors)) {
@@ -82,13 +82,13 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 
 		validateLock(entitiesToLock, idsNotFound, idsNotReady, errors);
 
-		List<String> idsToLock = entitiesToLock.getIdsToLock();
+		final List<String> idsToLock = entitiesToLock.getIdsToLock();
 
-		for (String idNotFound : idsNotFound) {
+		for (final String idNotFound : idsNotFound) {
 			idsToLock.remove(idNotFound);
 		}
 
-		for (String idNotReady : idsNotReady) {
+		for (final String idNotReady : idsNotReady) {
 			idsToLock.remove(idNotReady);
 		}
 
@@ -124,9 +124,9 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 	@Transactional
 	public LockEntitiesResponse lockAllContests(final String electionEventId) {
 
-		List<String> idsToLock = contestRepository.findContestIdsForElectionEvent(electionEventId);
+		final List<String> idsToLock = contestRepository.findContestIdsForElectionEvent(electionEventId);
 
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.setIdsToLock(idsToLock);
 		entitiesToLock.setIgnoreDeleted(true);
 		entitiesToLock.setIgnoreMissingFields(true);
@@ -147,7 +147,7 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 	private boolean areContestsFromCorrectElectionEvent(final String electionEventId, final LockEntitiesResponse lockEntitiesResponse,
 			final EntitiesToLock entitiesToLock, final List<ResponseError> errors) {
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -171,7 +171,7 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 	 */
 	private ResponseError electionEventExists(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Invalid election event" + electionEventId);
@@ -195,12 +195,12 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String contestId : contestIds) {
+		for (final String contestId : contestIds) {
 			if (contestId == null) {
 				continue;
 			}
 
-			ContestData contestData = contestService.getContestById(contestId);
+			final ContestData contestData = contestService.getContestById(contestId);
 
 			if (!contestData.getErrors().isEmpty()) {
 				continue;
@@ -232,9 +232,9 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 
 		LogUtil.debug("Ignore deleted flag is " + entitiesToLock.isIgnoreDeleted());
 
-		for (String idToLock : entitiesToLock.getIdsToLock()) {
+		for (final String idToLock : entitiesToLock.getIdsToLock()) {
 
-			ContestData contestData = contestService.getContestById(idToLock);
+			final ContestData contestData = contestService.getContestById(idToLock);
 
 			if (contestData.getErrors().isEmpty()) {
 				validateThatContestHasAtLeastOneQuestion(contestData, idsNotReady, entitiesToLock, errors);
@@ -263,7 +263,7 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 	private void validateThatContestHasAtLeastOneQuestion(final ContestData contestData, final List<String> idsNotReady,
 			final EntitiesToLock entitiesToLock, final List<ResponseError> errors) {
 
-		Contest contest = contestData.getContests().get(0);
+		final Contest contest = contestData.getContests().get(0);
 
 		if (contest.getQuestions().isEmpty()) {
 
@@ -280,11 +280,11 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 	private void validateThatContestQuestionsHaveAtLeastMaxOptions(final ContestData contestData, final List<String> idsNotReady,
 			final EntitiesToLock entitiesToLock, final List<ResponseError> errors) {
 
-		Contest contest = contestData.getContests().get(0);
+		final Contest contest = contestData.getContests().get(0);
 
 		boolean enoughOptions = true;
 
-		for (Question question : contest.getQuestions()) {
+		for (final Question question : contest.getQuestions()) {
 
 			if (question.getOptions().size() < question.getMax()) {
 				enoughOptions = false;
@@ -306,13 +306,13 @@ public class ContestLockProxyImpl implements ContestLockProxy {
 	private void validateThatContestQuestionsHaveEnoughMandatoryOptions(final ContestData contestData, final List<String> idsNotReady,
 			final EntitiesToLock entitiesToLock, final List<ResponseError> errors) {
 
-		Contest contest = contestData.getContests().get(0);
+		final Contest contest = contestData.getContests().get(0);
 
 		boolean enoughOptions = true;
 
-		for (Question question : contest.getQuestions()) {
+		for (final Question question : contest.getQuestions()) {
 
-			long availableOptions = question.getOptions().stream().filter(option -> !option.getAttribute().equals(question.getBlankAttribute()))
+			final long availableOptions = question.getOptions().stream().filter(option -> !option.getAttribute().equals(question.getBlankAttribute()))
 					.count();
 
 			if (availableOptions < question.getMin()) {

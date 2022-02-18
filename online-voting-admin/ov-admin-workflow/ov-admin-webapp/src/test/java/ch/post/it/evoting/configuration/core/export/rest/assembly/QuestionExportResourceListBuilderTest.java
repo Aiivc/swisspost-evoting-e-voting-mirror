@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -27,19 +27,19 @@ public class QuestionExportResourceListBuilderTest {
 	@Test
 	public void testBuildHappyPath() {
 
-		Attribute attributeQuestion = generateAttribute("26d0d77f147c4620b9264977feb868f7", true, 0, "dd-nb", "NONE");
-		Attribute questionBlankAttribute = generateAttribute("00000000000000000000000000000001", false, -1, "Blank Attribute", "NONE");
-		Attribute questionWriteInAttribute = generateAttribute("00000000000000000000000000000002", false, -1, "Write In Attribute", "NONE");
+		final Attribute attributeQuestion = generateAttribute("26d0d77f147c4620b9264977feb868f7", true, 0, "dd-nb", "NONE");
+		final Attribute questionBlankAttribute = generateAttribute("00000000000000000000000000000001", false, -1, "Blank Attribute", "NONE");
+		final Attribute questionWriteInAttribute = generateAttribute("00000000000000000000000000000002", false, -1, "Write In Attribute", "NONE");
 
-		Attribute attributeAnswer1 = generateAttribute("9b9434cd5d5e43bab2b9e064aa0d12e0", false, 0, "dd-nb1", "NONE");
-		Attribute attributeAnswer2 = generateAttribute("cf2a9da6b424478fa5e535b0174c5e26", false, 1, "dd-nb2", "NONE");
+		final Attribute attributeAnswer1 = generateAttribute("9b9434cd5d5e43bab2b9e064aa0d12e0", false, 0, "dd-nb1", "NONE");
+		final Attribute attributeAnswer2 = generateAttribute("cf2a9da6b424478fa5e535b0174c5e26", false, 1, "dd-nb2", "NONE");
 
 		attributeQuestion.getStructureRelations().add(attributeAnswer1);
 		attributeQuestion.getStructureRelations().add(attributeAnswer2);
 
-		Set<Question> questions = new HashSet<>();
+		final Set<Question> questions = new HashSet<>();
 
-		Question question = new Question();
+		final Question question = new Question();
 		question.setId("05c48fc43fe04da79486ba76b5c1663f");
 		question.setMax(1);
 		question.setMin(1);
@@ -50,7 +50,7 @@ public class QuestionExportResourceListBuilderTest {
 		question.setWriteInAttribute(questionWriteInAttribute);
 		question.setFusions("[[\"Alias1\",\"Alias2\"],[\"Alias3\",\"Alias4\"]]");
 
-		List<Option> options = new ArrayList<>();
+		final List<Option> options = new ArrayList<>();
 		options.add(generateOption("d6c1e4e93ad8446f9a1e2e597b00ffdd", attributeAnswer1, question));
 		options.add(generateOption("8bb64eaef5d34da7b142e94eaf93b31f", attributeAnswer2, question));
 
@@ -59,12 +59,12 @@ public class QuestionExportResourceListBuilderTest {
 		/* Preparation */
 
 		/* Execution */
-		List<QuestionExportResource> questionExportResources = classUnderTest.build(questions);
+		final List<QuestionExportResource> questionExportResources = classUnderTest.build(questions);
 
 		/* Verifications */
 		assertEquals(1, questionExportResources.size());
 
-		QuestionExportResource questionExportResource = questionExportResources.get(0);
+		final QuestionExportResource questionExportResource = questionExportResources.get(0);
 
 		assertEquals(question.getId(), questionExportResource.getId());
 		assertEquals("1", questionExportResource.getMax());
@@ -84,7 +84,7 @@ public class QuestionExportResourceListBuilderTest {
 	}
 
 	private Attribute generateAttribute(final String id, final Boolean correctness, final Integer order, final String alias, final String dataType) {
-		Attribute result = new Attribute();
+		final Attribute result = new Attribute();
 		result.setId(id);
 		result.setCorrectness(correctness);
 		result.setOrder(order);
@@ -95,7 +95,7 @@ public class QuestionExportResourceListBuilderTest {
 	}
 
 	private Option generateOption(final String id, final Attribute attribute, final Question question) {
-		Option result = new Option();
+		final Option result = new Option();
 		result.setId(id);
 		result.setAttribute(attribute);
 		return result;

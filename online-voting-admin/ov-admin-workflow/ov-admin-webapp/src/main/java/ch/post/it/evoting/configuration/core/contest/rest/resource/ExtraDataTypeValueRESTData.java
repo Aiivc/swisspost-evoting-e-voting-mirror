@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.rest.resource;
 
@@ -47,7 +47,7 @@ public class ExtraDataTypeValueRESTData {
 	 *
 	 * @param order the order to set
 	 */
-	public void setOrder(int order) {
+	public void setOrder(final int order) {
 		this.order = order;
 	}
 
@@ -91,7 +91,7 @@ public class ExtraDataTypeValueRESTData {
 		return key;
 	}
 
-	public void setKey(String key) {
+	public void setKey(final String key) {
 		this.key = key;
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.model.messaging;
 
@@ -10,11 +10,11 @@ public class PayloadSignatureException extends Exception {
 
 	private static final long serialVersionUID = -6738655844708081827L;
 
-	public PayloadSignatureException(Throwable cause) {
+	public PayloadSignatureException(final Throwable cause) {
 		super("The payload could not be signed", cause);
 	}
 
-	public PayloadSignatureException(String cause) {
+	public PayloadSignatureException(final String cause) {
 		super(cause);
 	}
 }

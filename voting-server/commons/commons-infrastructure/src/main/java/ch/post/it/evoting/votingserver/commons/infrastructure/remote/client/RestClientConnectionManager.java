@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.remote.client;
 
@@ -15,7 +15,7 @@ import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystorePasswo
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReader;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReaderFactory;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
-import ch.post.it.evoting.votingserver.commons.infrastructure.config.InfrastructureConfig;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 
 import okhttp3.OkHttpClient;
 import okhttp3.OkHttpClient.Builder;
@@ -38,7 +38,6 @@ public class RestClientConnectionManager {
 	private static final OkHttpClient okHttpClient = null;
 	private static final OkHttpClient okHttpClientWithInterceptor = null;
 	private static RestClientConnectionManager instance = null;
-	private static InfrastructureConfig infrastructureConfig;
 
 	private RestClientConnectionManager() {
 	}
@@ -48,8 +47,6 @@ public class RestClientConnectionManager {
 	 */
 	public static RestClientConnectionManager getInstance() {
 		if (instance == null) {
-
-			infrastructureConfig = InfrastructureConfig.getInstance();
 
 			instance = new RestClientConnectionManager();
 
@@ -75,8 +72,8 @@ public class RestClientConnectionManager {
 
 	/**
 	 * Returns a HTTP Rest Client initialized with a base URL, which is ready to create a new Retrofit Service. Depending on the configured properties
-	 * and url it will use SSL. It uses Retrofit connection pooling so the same client will be used for every call. All requests will be intercepted in
-	 * order to be signed. It uses a default GSON converter. <b>Should not be used with data streams, as it is inefficient to read the content
+	 * and url it will use SSL. It uses Retrofit connection pooling so the same client will be used for every call. All requests will be intercepted
+	 * in order to be signed. It uses a default GSON converter. <b>Should not be used with data streams, as it is inefficient to read the content
 	 * multiple times. Currently does not support regular input streams as it does not reset the stream automatically</b>.
 	 *
 	 * @param url            - the base url of the endpoint.
@@ -152,9 +149,9 @@ public class RestClientConnectionManager {
 		HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
 		logging.setLevel(Level.NONE);
 		newBuilder.addInterceptor(logging);
-		newBuilder.connectTimeout(infrastructureConfig.getSystemConnectionTimeOut(), TimeUnit.SECONDS);
-		newBuilder.readTimeout(infrastructureConfig.getSystemReadTimeOut(), TimeUnit.SECONDS);
-		newBuilder.writeTimeout(infrastructureConfig.getSystemWriteTimeOut(), TimeUnit.SECONDS);
+		newBuilder.connectTimeout(0, TimeUnit.SECONDS);
+		newBuilder.readTimeout(0, TimeUnit.SECONDS);
+		newBuilder.writeTimeout(0, TimeUnit.SECONDS);
 		String validUrl = url;
 		String retrofit2CompatibleUrlEnding = "/";
 		if (!url.endsWith(retrofit2CompatibleUrlEnding)) {
@@ -162,7 +159,7 @@ public class RestClientConnectionManager {
 		}
 		Factory factory;
 		if (useJacksonConverter) {
-			factory = JacksonConverterFactory.create();
+			factory = JacksonConverterFactory.create(DomainObjectMapper.getNewInstance());
 		} else {
 			factory = GsonConverterFactory.create();
 		}

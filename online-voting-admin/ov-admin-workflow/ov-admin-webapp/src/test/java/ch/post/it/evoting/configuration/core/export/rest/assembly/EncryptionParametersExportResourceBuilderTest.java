@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -28,16 +28,16 @@ public class EncryptionParametersExportResourceBuilderTest {
 	public void testBuild() {
 
 		/* Preparation */
-		EncryptionParameters encryptionParameters = new EncryptionParameters();
+		final EncryptionParameters encryptionParameters = new EncryptionParameters();
 		encryptionParameters.setEncryptionParameterP("encP");
 		encryptionParameters.setEncryptionParameterQ("encQ");
 		encryptionParameters.setEncryptionParameterG("encG");
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setEncryptionParameters(encryptionParameters);
 
 		/* Execution */
-		EncryptionParametersExportResource encryptionParametersExportResource = classUnderTest.build(ee);
+		final EncryptionParametersExportResource encryptionParametersExportResource = classUnderTest.build(ee);
 
 		/* Verifications */
 		assertEquals("encP", encryptionParametersExportResource.getP());

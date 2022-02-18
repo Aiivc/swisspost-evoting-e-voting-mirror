@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -70,7 +70,7 @@ public class ContestQuestionsValidator {
 
 			validateBlankText(question.getBlankText(), errors);
 
-			int maxChoices = validateMaxChoices(question.getMax(), errors);
+			final int maxChoices = validateMaxChoices(question.getMax(), errors);
 
 			validateMinChoices(question.getMin(), maxChoices, errors);
 
@@ -88,12 +88,12 @@ public class ContestQuestionsValidator {
 
 	private void validateQuestionsAliasesUniqueness(final List<QuestionRESTData> questions, final Errors errors) {
 
-		Set<String> uniqueAliases = new HashSet<>();
+		final Set<String> uniqueAliases = new HashSet<>();
 
-		for (QuestionRESTData questionData : questions) {
-			String questionAlias = questionData.getAlias();
+		for (final QuestionRESTData questionData : questions) {
+			final String questionAlias = questionData.getAlias();
 
-			boolean isUnique = uniqueAliases.add(questionAlias);
+			final boolean isUnique = uniqueAliases.add(questionAlias);
 
 			if (!isUnique) {
 				LogUtil.error("Question alias is not unique: " + questionAlias);
@@ -109,7 +109,7 @@ public class ContestQuestionsValidator {
 	 * @param alias  the alias.
 	 * @param errors the errors holder object.
 	 */
-	private void validateAlias(String alias, final Errors errors) {
+	private void validateAlias(final String alias, final Errors errors) {
 
 		if (StringUtils.isEmpty(alias)) {
 			LogUtil.error("Question alias is null or empty.");
@@ -123,7 +123,7 @@ public class ContestQuestionsValidator {
 			return;
 		}
 
-		String trimAlias = alias.trim();
+		final String trimAlias = alias.trim();
 
 		if (trimAlias.length() > ALIAS_MAX_LENGTH) {
 			LogUtil.error("Question alias is too long.");
@@ -143,7 +143,7 @@ public class ContestQuestionsValidator {
 	 * @param blankText the blankText parameter.
 	 * @param errors    the errors holder object.
 	 */
-	private void validateBlankText(String blankText, final Errors errors) {
+	private void validateBlankText(final String blankText, final Errors errors) {
 
 		if (StringUtils.isEmpty(blankText)) {
 			LogUtil.error("Question Blank text is null.");
@@ -157,7 +157,7 @@ public class ContestQuestionsValidator {
 			return;
 		}
 
-		String trimBlankText = blankText.trim();
+		final String trimBlankText = blankText.trim();
 
 		if (trimBlankText.length() > BLANK_TEXT_MAX_LENGTH) {
 			LogUtil.error("Question Blank text is too long.");
@@ -179,14 +179,14 @@ public class ContestQuestionsValidator {
 	 * @param errors the errors holder object.
 	 * @return the validated maxChoices number.
 	 */
-	private int validateMaxChoices(String max, final Errors errors) {
+	private int validateMaxChoices(final String max, final Errors errors) {
 
 		if (max == null) {
 			LogUtil.error("Requested max parameter is null");
 			errors.rejectValue("max", "contest.questions.max.null");
 		} else {
 
-			String trimMax = max.trim();
+			final String trimMax = max.trim();
 
 			if (trimMax.length() == 0) {
 				LogUtil.error("Requested max parameter is empty.");
@@ -197,7 +197,7 @@ public class ContestQuestionsValidator {
 				errors.rejectValue("max", "contest.questions.max.notNumberOrNumberOutOfLimits");
 
 			} else {
-				int maxChoicesNumber = Integer.parseInt(trimMax);
+				final int maxChoicesNumber = Integer.parseInt(trimMax);
 				if (maxChoicesNumber <= 0) {
 					LogUtil.error("Requested max parameter is not positive.");
 					errors.rejectValue("max", "contest.questions.max.notPositive");
@@ -221,7 +221,7 @@ public class ContestQuestionsValidator {
 	 * @param max    the maxChoices validated parameter.
 	 * @param errors the errors holder object.
 	 */
-	private void validateMinChoices(String min, final int max, final Errors errors) {
+	private void validateMinChoices(final String min, final int max, final Errors errors) {
 
 		if (min == null) {
 			LogUtil.error("Requested min parameter is null.");
@@ -229,7 +229,7 @@ public class ContestQuestionsValidator {
 			return;
 		}
 
-		String trimMin = min.trim();
+		final String trimMin = min.trim();
 
 		if (trimMin.length() == 0) {
 			LogUtil.error("Requested min parameter is empty.");
@@ -241,7 +241,7 @@ public class ContestQuestionsValidator {
 
 		} else {
 
-			int minChoicesNumber = Integer.parseInt(trimMin);
+			final int minChoicesNumber = Integer.parseInt(trimMin);
 
 			if (minChoicesNumber < 0) {
 				LogUtil.error("Requested min parameter has a negative value.");
@@ -261,7 +261,7 @@ public class ContestQuestionsValidator {
 	 * @param maxChoices         the maxChoices validated parameter.
 	 * @param errors             the errors holder object.
 	 */
-	private void validateAccumulation(String accumulationString, final int maxChoices, final Errors errors) {
+	private void validateAccumulation(final String accumulationString, final int maxChoices, final Errors errors) {
 
 		if (accumulationString == null) {
 			LogUtil.error("Accumulation parameter is null.");
@@ -269,7 +269,7 @@ public class ContestQuestionsValidator {
 			return;
 		}
 
-		String trimAccumulationString = accumulationString.trim();
+		final String trimAccumulationString = accumulationString.trim();
 
 		if (trimAccumulationString.length() == 0) {
 			LogUtil.error("Requested Accumulation parameter is empty.");
@@ -281,7 +281,7 @@ public class ContestQuestionsValidator {
 
 		} else {
 
-			int accumulation = Integer.parseInt(trimAccumulationString);
+			final int accumulation = Integer.parseInt(trimAccumulationString);
 
 			if (accumulation <= 0) {
 				LogUtil.error("Requested accumulation parameter is not positive.");
@@ -300,7 +300,7 @@ public class ContestQuestionsValidator {
 	 * @param writeIn the writeIn parameter.
 	 * @param errors  the errors holder object.
 	 */
-	private void validateWriteIn(String writeIn, final Errors errors) {
+	private void validateWriteIn(final String writeIn, final Errors errors) {
 
 		if (StringUtils.isEmpty(writeIn)) {
 			LogUtil.error("Requested writeIn parameter is null.");
@@ -308,7 +308,7 @@ public class ContestQuestionsValidator {
 			return;
 		}
 
-		String trimWriteIn = writeIn.trim();
+		final String trimWriteIn = writeIn.trim();
 
 		if (fieldStrictnessValidator.fieldContainsIllegalCharacter(trimWriteIn)) {
 			LogUtil.error("WriteIn parameter contains illegal character.");
@@ -361,10 +361,10 @@ public class ContestQuestionsValidator {
 	}
 
 	private void validateFusions(final List<List<String>> fusions, final List<String> allowedChoices, final Errors errors) {
-		Set<String> aliases = new HashSet<>();
+		final Set<String> aliases = new HashSet<>();
 
-		for (List<String> fusion : fusions) {
-			for (String alias : fusion) {
+		for (final List<String> fusion : fusions) {
+			for (final String alias : fusion) {
 				if (fieldStrictnessValidator.fieldContainsIllegalCharacter(alias)) {
 					LogUtil.error("Fusions field contains illegal character.");
 					errors.rejectValue("alias", "contest.questions.alias.contains.illegal.character");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -19,7 +19,7 @@ public class ValidationIdItem {
 	 * @param id2          the second ID string to be compared.
 	 * @param errorMessage the error message to be displayed in case of the rule fails.
 	 */
-	public ValidationIdItem(String id1, String id2, String errorMessage) {
+	public ValidationIdItem(final String id1, final String id2, final String errorMessage) {
 		super();
 		this.id1 = id1;
 		this.id2 = id2;
@@ -40,7 +40,7 @@ public class ValidationIdItem {
 	 *
 	 * @param id1 The id1 to set.
 	 */
-	public void setId1(String id1) {
+	public void setId1(final String id1) {
 		this.id1 = id1;
 	}
 
@@ -58,7 +58,7 @@ public class ValidationIdItem {
 	 *
 	 * @param id2 The id2 to set.
 	 */
-	public void setId2(String id2) {
+	public void setId2(final String id2) {
 		this.id2 = id2;
 	}
 
@@ -76,7 +76,7 @@ public class ValidationIdItem {
 	 *
 	 * @param errorMessage The errorMessage to set.
 	 */
-	public void setErrorMessage(String errorMessage) {
+	public void setErrorMessage(final String errorMessage) {
 		this.errorMessage = errorMessage;
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.ballotbox;
 
@@ -54,9 +54,9 @@ public class PartitionCalculatorTest {
 		testCalculator(0, 0, 0, 0);
 	}
 
-	private void testCalculator(int totalItems, int minimumRecommendedPartitionSize, int expectedPartitions, int expectedLastPartitionSize) {
-		PartitionCalculator sut = new PartitionCalculator(minimumRecommendedPartitionSize);
-		Map<Integer, PartitionDetails> partitionDetails = sut.getPartitionDetails(totalItems);
+	private void testCalculator(final int totalItems, final int minimumRecommendedPartitionSize, final int expectedPartitions, final int expectedLastPartitionSize) {
+		final PartitionCalculator sut = new PartitionCalculator(minimumRecommendedPartitionSize);
+		final Map<Integer, PartitionDetails> partitionDetails = sut.getPartitionDetails(totalItems);
 		assertEquals(expectedPartitions, partitionDetails.size());
 		if (!partitionDetails.isEmpty()) {
 			assertEquals(expectedLastPartitionSize, partitionDetails.get(partitionDetails.size() - 1).getSize());

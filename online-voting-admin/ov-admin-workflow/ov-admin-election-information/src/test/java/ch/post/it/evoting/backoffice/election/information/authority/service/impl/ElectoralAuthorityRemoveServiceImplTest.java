@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -103,17 +103,17 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 	@Test
 	public void testDeleteElectoralAuthoritiesHappyPath() {
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<String> electoralAuthoritiesToDelete = new ArrayList<String>();
+		final List<String> electoralAuthoritiesToDelete = new ArrayList<String>();
 		electoralAuthoritiesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("100");
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthority.setStatus(Status.NEW);
@@ -124,7 +124,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
 
 		/* Execution */
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = classUnderTest
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = classUnderTest
 				.deleteElectoralAuthorities(electionEventId, electoralAuthoritiesToDelete);
 
 		/* Verification */
@@ -146,17 +146,17 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 	@Test
 	public void testDeleteElectoralAuthoritiesHappyPathWithLocked() {
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<String> electoralAuthoritiesToDelete = new ArrayList<String>();
+		final List<String> electoralAuthoritiesToDelete = new ArrayList<String>();
 		electoralAuthoritiesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("100");
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthority.setStatus(Status.LOCKED);
@@ -182,17 +182,17 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 	public void testDeleteElectoralAuthoritiesNotFound() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<String> electoralAuthoritiesToDelete = new ArrayList<String>();
+		final List<String> electoralAuthoritiesToDelete = new ArrayList<String>();
 		electoralAuthoritiesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("100");
 		electoralAuthority.setElectionEvent(electionEvent);
 
@@ -202,7 +202,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(null);
 
 		/* Execution */
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = classUnderTest
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = classUnderTest
 				.deleteElectoralAuthorities(electionEventId, electoralAuthoritiesToDelete);
 
 		/* Verification */
@@ -223,17 +223,17 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 	public void testDeleteElectoralAuthoritiesElectionEventIdsNotEqual() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("2");
 
-		List<String> electoralAuthoritiesToDelete = new ArrayList<String>();
+		final List<String> electoralAuthoritiesToDelete = new ArrayList<String>();
 		electoralAuthoritiesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("100");
 		electoralAuthority.setElectionEvent(electionEvent);
 
@@ -243,7 +243,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
 
 		/* Execution */
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = classUnderTest
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = classUnderTest
 				.deleteElectoralAuthorities(electionEventId, electoralAuthoritiesToDelete);
 
 		/* Verification */
@@ -269,14 +269,14 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 	public void testHasBindingsHappyPathWithBinding() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		List<String> electoralAuthorityIds = new ArrayList<String>();
+		final List<String> electoralAuthorityIds = new ArrayList<String>();
 		electoralAuthorityIds.add("a");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("100");
 		electoralAuthority.setElectionEvent(electionEvent);
 
@@ -286,7 +286,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
 
 		/* Execution */
-		HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, electoralAuthorityIds);
+		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRepository).findOne("a");
@@ -305,14 +305,14 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 	public void testHasBindingsHappyPathWithoutBinding() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		List<String> electoralAuthorityIds = new ArrayList<String>();
+		final List<String> electoralAuthorityIds = new ArrayList<String>();
 		electoralAuthorityIds.add("a");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("100");
 		electoralAuthority.setElectionEvent(electionEvent);
 
@@ -322,7 +322,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
 
 		/* Execution */
-		HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, electoralAuthorityIds);
+		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRepository).findOne("a");
@@ -339,16 +339,16 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 	public void testHasBindingsHappyPathWithError() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		List<String> electoralAuthorityIds = new ArrayList<String>();
+		final List<String> electoralAuthorityIds = new ArrayList<String>();
 		electoralAuthorityIds.add("a");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("100");
-		ElectionEvent electionEventOther = new ElectionEvent();
+		final ElectionEvent electionEventOther = new ElectionEvent();
 		electionEventOther.setId("otherID");
 		electoralAuthority.setElectionEvent(electionEventOther);
 
@@ -358,7 +358,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
 
 		/* Execution */
-		HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, electoralAuthorityIds);
+		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRepository).findOne("a");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.domain.model.tenant;
 
@@ -65,7 +65,7 @@ public class TenantKeystoreEntity {
 	 *
 	 * @param tenantId New value of tenantId.
 	 */
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -83,7 +83,7 @@ public class TenantKeystoreEntity {
 	 *
 	 * @param platformName New value of platform name.
 	 */
-	public void setPlatformName(String platformName) {
+	public void setPlatformName(final String platformName) {
 		this.platformName = platformName;
 	}
 
@@ -101,7 +101,7 @@ public class TenantKeystoreEntity {
 	 *
 	 * @param keyType New value of keyType.
 	 */
-	public void setKeyType(String keyType) {
+	public void setKeyType(final String keyType) {
 		this.keyType = keyType;
 	}
 
@@ -119,7 +119,7 @@ public class TenantKeystoreEntity {
 	 *
 	 * @param keystoreContent New value of keystoreContent.
 	 */
-	public void setKeystoreContent(String keystoreContent) {
+	public void setKeystoreContent(final String keystoreContent) {
 		this.keystoreContent = keystoreContent;
 	}
 

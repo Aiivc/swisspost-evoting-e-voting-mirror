@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.settings.service.impl;
 
@@ -52,7 +52,7 @@ public class ElectionEventSettingsServiceImplTest {
 	public void testStoreElectionEventSettingsHappyPath1() {
 
 		/* Preparation */
-		ElectionEventSettings electionEventSettings = new ElectionEventSettings();
+		final ElectionEventSettings electionEventSettings = new ElectionEventSettings();
 		electionEventSettings.setId("1");
 		electionEventSettings.setAuthTokenExpirationTime(0);
 		electionEventSettings.setCertificatesValidityPeriod(1);
@@ -79,7 +79,7 @@ public class ElectionEventSettingsServiceImplTest {
 	@Test
 	public void testCreateFromGeneralSettingsHappyPath1() {
 		/* Preparation */
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setId("1");
 		generalSettings.setDefaultAuthTokenExpirationTime(0);
 		generalSettings.setDefaultCertificatesValidityPeriod(1);
@@ -92,7 +92,7 @@ public class ElectionEventSettingsServiceImplTest {
 		generalSettings.setDefaultTranslationLocale("en-US");
 
 		/* Execution */
-		ElectionEventSettings electionEventSettings = classUnderTest.createFromGeneralSettings(generalSettings);
+		final ElectionEventSettings electionEventSettings = classUnderTest.createFromGeneralSettings(generalSettings);
 
 		/* Verification */
 		assertNotNull(electionEventSettings);

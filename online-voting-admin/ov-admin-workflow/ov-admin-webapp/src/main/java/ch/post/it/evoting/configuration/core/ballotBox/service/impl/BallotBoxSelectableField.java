@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -34,7 +34,7 @@ public enum BallotBoxSelectableField {
 	 */
 	public static BallotBoxSelectableField getByFieldName(final String fieldName) {
 
-		for (BallotBoxSelectableField field : BallotBoxSelectableField.values()) {
+		for (final BallotBoxSelectableField field : BallotBoxSelectableField.values()) {
 			if (field.getFieldName().equals(fieldName)) {
 				return field;
 			}

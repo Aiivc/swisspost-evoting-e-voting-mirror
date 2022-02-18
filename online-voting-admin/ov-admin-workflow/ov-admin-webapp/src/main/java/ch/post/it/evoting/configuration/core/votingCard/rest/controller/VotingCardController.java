@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCard.rest.controller;
 
@@ -80,12 +80,12 @@ public class VotingCardController {
 			@RequestParam(value = "size", required = false)
 			final String size) {
 
-		VotingCardListResourceWithPagination votingCardListResource = votingCardProxy
+		final VotingCardListResourceWithPagination votingCardListResource = votingCardProxy
 				.searchVotingCards(electionEventId, idSearchTerm, new PaginationInfo(offset, size));
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
-		List<ResponseError> errors = votingCardListResource.getErrors();
+		final List<ResponseError> errors = votingCardListResource.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
@@ -109,7 +109,7 @@ public class VotingCardController {
 			@PathVariable
 			final String electionEventId) {
 
-		ResponseEntity<InputStreamResource> response = votingCardDownloadProxy.downloadInactiveVotingCards(electionEventId);
+		final ResponseEntity<InputStreamResource> response = votingCardDownloadProxy.downloadInactiveVotingCards(electionEventId);
 
 		LogUtil.info(ActionOnResource.DOWNLOAD, "OUTCOME=" + response.getStatusCode() + "Downloading inactive voting cards.");
 
@@ -132,11 +132,11 @@ public class VotingCardController {
 			@RequestBody
 			final EntitiesToBlock entitiesToBlock) {
 
-		BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(electionEventId, entitiesToBlock);
+		final BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(electionEventId, entitiesToBlock);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
-		List<ResponseError> errors = blockEntitiesResponse.getErrors();
+		final List<ResponseError> errors = blockEntitiesResponse.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);

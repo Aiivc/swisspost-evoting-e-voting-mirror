@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -50,12 +50,12 @@ public class ElectoralAuthorityLockServiceImpl implements ElectoralAuthorityLock
 	@Transactional
 	public LockEntitiesResponse lockElectoralAuthorities(final String electionEventId, final List<String> electoralAuthorityIds) {
 
-		LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
 
 		int numEntitiesNotReady = 0;
 		int numberOfEntitiesLocked = 0;
-		List<String> idsNotReady = new ArrayList<>();
-		List<ResponseError> errors = new ArrayList<>();
+		final List<String> idsNotReady = new ArrayList<>();
+		final List<ResponseError> errors = new ArrayList<>();
 
 		if (hasElectoralAuthorityFromDifferentElectionEvent(electionEventId, electoralAuthorityIds, errors)) {
 			lockedEntitiesResponse.setErrors(errors);
@@ -64,28 +64,28 @@ public class ElectoralAuthorityLockServiceImpl implements ElectoralAuthorityLock
 
 		lockedEntitiesResponse.setResourceType("ElectoralAuthority");
 
-		List<ElectoralAuthority> electoralAuthorities = electoralAuthorityRepository.findAll(electoralAuthorityIds);
+		final List<ElectoralAuthority> electoralAuthorities = electoralAuthorityRepository.findAll(electoralAuthorityIds);
 
 		if (electoralAuthorities == null || electoralAuthorities.isEmpty()) {
 			lockedEntitiesResponse.setNumberOfEntitiesNotFound(electoralAuthorityIds.size());
 			return lockedEntitiesResponse;
 		}
 
-		List<ElectoralAuthority> electoralAuthoritiesReady = electoralAuthorities.stream().filter(ea -> ea.getStatus().equals(Status.NEW))
+		final List<ElectoralAuthority> electoralAuthoritiesReady = electoralAuthorities.stream().filter(ea -> ea.getStatus().equals(Status.NEW))
 				.collect(Collectors.toList());
 
 		if (!electoralAuthoritiesReady.isEmpty()) {
 
-			Map<String, List<String>> electoralAuthorityToMixDecryptKeys = requestMixDecryptKeys(electionEventId, electoralAuthoritiesReady);
+			final Map<String, List<String>> electoralAuthorityToMixDecryptKeys = requestMixDecryptKeys(electionEventId, electoralAuthoritiesReady);
 
-			Gson gson = new GsonBuilder().disableHtmlEscaping().create();
+			final Gson gson = new GsonBuilder().disableHtmlEscaping().create();
 
-			for (ElectoralAuthority electoralAuthority : electoralAuthorities) {
+			for (final ElectoralAuthority electoralAuthority : electoralAuthorities) {
 				if (electoralAuthority.getStatus() != null && electoralAuthority.getStatus().equals(Status.LOCKED)) {
 					LogUtil.info(ActionOnResource.LOCK, "OBJECT_ID=" + electoralAuthority.getId() + " Electoral authority was already locked.");
 
 				} else if (electoralAuthorityToMixDecryptKeys.containsKey(electoralAuthority.getId())) {
-					List<String> mixDecryptKeys = electoralAuthorityToMixDecryptKeys.get(electoralAuthority.getId());
+					final List<String> mixDecryptKeys = electoralAuthorityToMixDecryptKeys.get(electoralAuthority.getId());
 
 					electoralAuthority.setMixDecryptionKey(JsonUtils.unescapeJsonString(gson.toJson(mixDecryptKeys)));
 					electoralAuthority.setStatus(Status.LOCKED);
@@ -111,12 +111,12 @@ public class ElectoralAuthorityLockServiceImpl implements ElectoralAuthorityLock
 		return lockedEntitiesResponse;
 	}
 
-	private Map<String, List<String>> requestMixDecryptKeys(String electionEventId, List<ElectoralAuthority> electoralAuthorities) {
+	private Map<String, List<String>> requestMixDecryptKeys(final String electionEventId, final List<ElectoralAuthority> electoralAuthorities) {
 		LogUtil.debug(ActionOnResource.LOCK, "Requesting mix decrypt keys");
 
-		List<String> eaIds = electoralAuthorities.stream().map(ElectoralAuthority::getId).collect(Collectors.toList());
+		final List<String> eaIds = electoralAuthorities.stream().map(ElectoralAuthority::getId).collect(Collectors.toList());
 
-		MixDecKeysResponse mixDecKeysResponse = mixDecryptKeysService.requestMixDecryptKeys(electionEventId, eaIds);
+		final MixDecKeysResponse mixDecKeysResponse = mixDecryptKeysService.requestMixDecryptKeys(electionEventId, eaIds);
 
 		LogUtil.debug(ActionOnResource.LOCK,
 				"Mix decrypt keys received for electoralAuthority: " + mixDecKeysResponse.getElectoralAuthorityMixDecryptKeys().entrySet());
@@ -138,10 +138,10 @@ public class ElectoralAuthorityLockServiceImpl implements ElectoralAuthorityLock
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String electoralAuthorityId : electoralAuthorityIds) {
+		for (final String electoralAuthorityId : electoralAuthorityIds) {
 			if (electoralAuthorityId != null) {
 
-				ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
+				final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
 
 				if (electoralAuthority != null) {
 

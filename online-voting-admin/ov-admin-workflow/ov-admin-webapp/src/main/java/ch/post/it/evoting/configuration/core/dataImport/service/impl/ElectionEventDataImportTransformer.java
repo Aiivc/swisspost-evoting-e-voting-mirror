@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -30,7 +30,7 @@ class ElectionEventDataImportTransformer {
 			final EncriptionParametersImportRequest encriptionParametersImportRequest, final Stream<String> representations,
 			final byte[] representationsFile, final byte[] representationsFileSignature, final byte[] encryptionParametersJWTFile) {
 
-		CreateUpdateElectionEventRequest createElectionEventRequest = new CreateUpdateElectionEventRequest();
+		final CreateUpdateElectionEventRequest createElectionEventRequest = new CreateUpdateElectionEventRequest();
 		createElectionEventRequest.setTitle(electionEventImport.getTitle());
 		createElectionEventRequest.setAlias(electionEventImport.getAlias());
 		createElectionEventRequest.setDescription(electionEventImport.getDescription());

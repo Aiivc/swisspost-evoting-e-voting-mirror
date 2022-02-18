@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -85,8 +85,8 @@ public class BallotBoxMixDecryptProxyImplTest {
 	private Path tempDirectory;
 
 	private static Path getPathOfFileInResources(final Path path) throws URISyntaxException {
-		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-		URL resource = classLoader.getResource(path.toString());
+		final ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+		final URL resource = classLoader.getResource(path.toString());
 		return Paths.get(resource.toURI());
 	}
 
@@ -97,16 +97,16 @@ public class BallotBoxMixDecryptProxyImplTest {
 
 		Mockito.when(keyStoreService.getPrivateKey()).thenReturn(getPrivateKey());
 
-		Map<String, HttpHandler> httpHandlers = new HashMap<>();
+		final Map<String, HttpHandler> httpHandlers = new HashMap<>();
 		httpHandlers.put("/tenant/" + TENANT_ID + "/electionevent/" + ELECTION_EVENT_ID + "/ballotboxes", myCustomHttpHandler);
-		int httpPort = TestHttpServer.setupHttpServer(httpHandlers);
+		final int httpPort = TestHttpServer.setupHttpServer(httpHandlers);
 		url = "http://localhost:" + httpPort;
 
 	}
 
 	private PrivateKey getPrivateKey() {
-		AsymmetricService asymmetricService = new AsymmetricService();
-		KeyPair keyPair = asymmetricService.getKeyPairForSigning();
+		final AsymmetricService asymmetricService = new AsymmetricService();
+		final KeyPair keyPair = asymmetricService.getKeyPairForSigning();
 		return keyPair.getPrivate();
 	}
 
@@ -114,24 +114,24 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDecryptBallotBoxesHappyPathOneResults() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 		bb1.setBallot(new Ballot());
 		bb1.setElectoralAuthority(new ElectoralAuthority());
 		bb1.setElectionEvent(electionEvent);
 		bb1.setStatus(Status.CLOSED);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		handlerResponse = "[{\"ballotBoxId\":\"bbid1\",\"processStatus\":\"CLOSED\"}]";
@@ -146,7 +146,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
 
 				ballotBoxMixDecryptProxy.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 		/* Verification */
@@ -162,17 +162,17 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDecryptLockedTestBallotBoxHappyPathOneResults() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 		bb1.setBallot(new Ballot());
 		bb1.setElectoralAuthority(new ElectoralAuthority());
@@ -180,7 +180,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		bb1.setStatus(Status.LOCKED);
 		bb1.setTest(true);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		handlerResponse = "[{\"ballotBoxId\":\"bbid1\",\"processStatus\":\"CLOSED\"}]";
@@ -195,7 +195,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
 				.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 
 		/* Verification */
@@ -211,17 +211,17 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDecryptNewTestBallotBoxHappyPathOneResults() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 		bb1.setBallot(new Ballot());
 		bb1.setElectoralAuthority(new ElectoralAuthority());
@@ -229,7 +229,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		bb1.setStatus(Status.NEW);
 		bb1.setTest(true);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		handlerResponse = "[{\"ballotBoxId\":\"bbid1\",\"processStatus\":\"CLOSED\"}]";
@@ -244,7 +244,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
 				.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 
 		/* Verification */
@@ -260,35 +260,35 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDecryptBallotBoxesHappyPathManyResults() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid10");
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 		bb1.setBallot(new Ballot());
 		bb1.setElectoralAuthority(new ElectoralAuthority());
 		bb1.setElectionEvent(electionEvent);
 		bb1.setStatus(Status.CLOSED);
 
-		BallotBoxData ballotBoxData1 = new BallotBoxData();
+		final BallotBoxData ballotBoxData1 = new BallotBoxData();
 		ballotBoxData1.getBallotBoxes().add(bb1);
 
-		BallotBox bb10 = new BallotBox();
+		final BallotBox bb10 = new BallotBox();
 		bb10.setId("bbid10");
 		bb10.setBallot(new Ballot());
 		bb10.setElectoralAuthority(new ElectoralAuthority());
 		bb10.setElectionEvent(electionEvent);
 		bb10.setStatus(Status.CLOSED);
 
-		BallotBoxData ballotBoxData10 = new BallotBoxData();
+		final BallotBoxData ballotBoxData10 = new BallotBoxData();
 		ballotBoxData10.getBallotBoxes().add(bb10);
 
 		handlerResponse = "[{\"ballotBoxId\":\"bbid1\",\"processStatus\":\"CLOSED\"},{\"ballotBoxId\":\"bbid10\",\"processStatus\":\"CLOSED\"}]";
@@ -304,7 +304,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid10")).thenReturn(ballotBoxData10);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
 
 				ballotBoxMixDecryptProxy.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 		/* Verification */
@@ -320,24 +320,24 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDecryptBallotBoxesHappyPathOneResultsNotClosed() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
 		entitiesToMixDecrypt.setIgnoreNotReady(true);
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 		bb1.setBallot(new Ballot());
 		bb1.setElectoralAuthority(new ElectoralAuthority());
 		bb1.setElectionEvent(electionEvent);
 		bb1.setStatus(Status.LOCKED);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		handlerResponse = "[{\"ballotBoxId\":\"bbid1\",\"processStatus\":\"NOT_CLOSED\"}]";
@@ -352,7 +352,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
 				.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 
 		/* Verification */
@@ -368,23 +368,23 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDecryptBallotBoxesHappyPathOneResultsNotFound() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 		bb1.setBallot(new Ballot());
 		bb1.setElectoralAuthority(new ElectoralAuthority());
 		bb1.setElectionEvent(electionEvent);
 		bb1.setStatus(Status.CLOSED);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		handlerResponse = "[{\"ballotBoxId\":\"bbid1\",\"processStatus\":\"NOT_FOUND\"}]";
@@ -399,7 +399,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
 				.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 
 		/* Verification */
@@ -415,17 +415,17 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDecryptBallotBoxesElectionEventErrors() {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(ELECTION_EVENT_ID)).thenReturn(electionEventData);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse = ballotBoxMixDecryptProxy
 				.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 
 		/* Verification */
@@ -438,31 +438,31 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDecryptBallotBoxesDifferentElectionEvent() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		ElectionEvent otherElectionEvent = new ElectionEvent();
+		final ElectionEvent otherElectionEvent = new ElectionEvent();
 		otherElectionEvent.setId("other_eeid");
 		otherElectionEvent.setTenant(tenant);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 		bb1.setBallot(new Ballot());
 		bb1.setElectoralAuthority(new ElectoralAuthority());
 		bb1.setElectionEvent(otherElectionEvent);
 		bb1.setStatus(Status.LOCKED);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		handlerResponse = "[{\"ballotBoxId\":\"bbid1\",\"processStatus\":\"CLOSED\"}]";
@@ -477,7 +477,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
 
 				ballotBoxMixDecryptProxy.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 
@@ -494,24 +494,24 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDescryptBallotBoxesBallotBoxNotLocked() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 		bb1.setBallot(new Ballot());
 		bb1.setElectoralAuthority(new ElectoralAuthority());
 		bb1.setElectionEvent(electionEvent);
 		bb1.setStatus(Status.NEW);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		handlerResponse = "[{\"ballotBoxId\":\"bbid1\",\"processStatus\":\"CLOSED\"}]";
@@ -526,7 +526,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
 
 				ballotBoxMixDecryptProxy.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 		/* Verification */
@@ -542,20 +542,20 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDescryptMultipleBallotBoxesBallotBoxDifferentStatusIgnoresTrue() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid10");
 		entitiesToMixDecrypt.setIgnoreNotFound(true);
 		entitiesToMixDecrypt.setIgnoreNotReady(true);
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 
 		bb1.setBallot(new Ballot());
@@ -563,17 +563,17 @@ public class BallotBoxMixDecryptProxyImplTest {
 		bb1.setElectionEvent(electionEvent);
 		bb1.setStatus(Status.CLOSED);
 
-		BallotBoxData ballotBoxData1 = new BallotBoxData();
+		final BallotBoxData ballotBoxData1 = new BallotBoxData();
 		ballotBoxData1.getBallotBoxes().add(bb1);
 
-		BallotBox bb10 = new BallotBox();
+		final BallotBox bb10 = new BallotBox();
 		bb10.setId("bbid10");
 		bb10.setBallot(new Ballot());
 		bb10.setElectoralAuthority(new ElectoralAuthority());
 		bb10.setElectionEvent(electionEvent);
 		bb10.setStatus(Status.NEW);
 
-		BallotBoxData ballotBoxData10 = new BallotBoxData();
+		final BallotBoxData ballotBoxData10 = new BallotBoxData();
 		ballotBoxData10.getBallotBoxes().add(bb10);
 
 		handlerResponse = "[{\"ballotBoxId\":\"bbid1\",\"processStatus\":\"CLOSED\"}]";
@@ -589,7 +589,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid10")).thenReturn(ballotBoxData10);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
 
 				ballotBoxMixDecryptProxy.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 		/* Verification */
@@ -606,20 +606,20 @@ public class BallotBoxMixDecryptProxyImplTest {
 	public void testMixDescryptMultipleBallotBoxesBallotBoxAllNotReadyIgnoresTrue() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
+		final EntitiesToMixDecrypt entitiesToMixDecrypt = new EntitiesToMixDecrypt();
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid1");
 		entitiesToMixDecrypt.getIdsToMixDecrypt().add("bbid10");
 		entitiesToMixDecrypt.setIgnoreNotFound(true);
 		entitiesToMixDecrypt.setIgnoreNotReady(true);
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bbid1");
 
 		bb1.setBallot(new Ballot());
@@ -627,17 +627,17 @@ public class BallotBoxMixDecryptProxyImplTest {
 		bb1.setElectionEvent(electionEvent);
 		bb1.setStatus(Status.NEW);
 
-		BallotBoxData ballotBoxData1 = new BallotBoxData();
+		final BallotBoxData ballotBoxData1 = new BallotBoxData();
 		ballotBoxData1.getBallotBoxes().add(bb1);
 
-		BallotBox bb10 = new BallotBox();
+		final BallotBox bb10 = new BallotBox();
 		bb10.setId("bbid10");
 		bb10.setBallot(new Ballot());
 		bb10.setElectoralAuthority(new ElectoralAuthority());
 		bb10.setElectionEvent(electionEvent);
 		bb10.setStatus(Status.NEW);
 
-		BallotBoxData ballotBoxData10 = new BallotBoxData();
+		final BallotBoxData ballotBoxData10 = new BallotBoxData();
 		ballotBoxData10.getBallotBoxes().add(bb10);
 
 		copyTestFiles();
@@ -651,7 +651,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid10")).thenReturn(ballotBoxData10);
 
 		/* Execution */
-		MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
+		final MixDecryptEntitiesResponse mixDecrypEntitiesResponse =
 
 				ballotBoxMixDecryptProxy.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 		/* Verification */
@@ -665,18 +665,18 @@ public class BallotBoxMixDecryptProxyImplTest {
 	}
 
 	private void copyTestFiles() throws IOException, URISyntaxException {
-		Path sourceTestFilesPath = getPathOfFileInResources(Paths.get("VotingCardBlockProxyImplTest"));
+		final Path sourceTestFilesPath = getPathOfFileInResources(Paths.get("VotingCardBlockProxyImplTest"));
 		tempDirectory = Files.createTempDirectory("VotingCardBlockProxyImplTest");
 		FileUtils.copyDirectory(sourceTestFilesPath.toFile(), tempDirectory.toFile());
 	}
 
 	public class MyCustomHttpHandler implements HttpHandler {
 		@Override
-		public void handle(HttpExchange t) throws IOException {
+		public void handle(final HttpExchange t) throws IOException {
 			t.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
 			t.getResponseHeaders().add("Content-Type", "application/json");
 			t.sendResponseHeaders(200, handlerResponse.length());
-			OutputStream os = t.getResponseBody();
+			final OutputStream os = t.getResponseBody();
 			os.write(handlerResponse.getBytes(StandardCharsets.UTF_8));
 			os.close();
 		}

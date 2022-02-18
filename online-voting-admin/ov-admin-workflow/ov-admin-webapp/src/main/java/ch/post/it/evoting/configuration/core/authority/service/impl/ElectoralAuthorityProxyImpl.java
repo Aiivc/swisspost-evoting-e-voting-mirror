@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -105,7 +105,7 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 	@Transactional
 	public CreateElectoralAuthorityResponse createElectoralAuthority(final CreateUpdateElectoralAuthorityRequest requestData) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
 
@@ -139,7 +139,7 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 		ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
 
 		requestData.setMode(UPDATE);
-		ElectoralAuthoritySelectableField electoralAuthoritySelectableField = ElectoralAuthoritySelectableField.getByFieldName(fieldName);
+		final ElectoralAuthoritySelectableField electoralAuthoritySelectableField = ElectoralAuthoritySelectableField.getByFieldName(fieldName);
 
 		if (electoralAuthoritySelectableField == null) {
 			electoralAuthorityListResource.getErrors()
@@ -172,10 +172,10 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 			return electoralAuthorityListResource;
 		}
 
-		ElectoralAuthoritySelectableField electoralAuthoritySelectableField = ElectoralAuthoritySelectableField.getByFieldName(fieldName);
+		final ElectoralAuthoritySelectableField electoralAuthoritySelectableField = ElectoralAuthoritySelectableField.getByFieldName(fieldName);
 
 		if (electoralAuthoritySelectableField == null) {
-			ResponseError error = new ResponseError();
+			final ResponseError error = new ResponseError();
 			error.setResource(ELECTORAL_AUTHORITY);
 			error.setField(fieldName);
 			error.setCode("electoralAuthority.field.not.supported");
@@ -184,7 +184,7 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 
 			electoralAuthorityListResource.getErrors().add(error);
 		} else if ("id".equals(electoralAuthoritySelectableField.getFieldName())) {
-			ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(fieldValue);
+			final ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(fieldValue);
 
 			electoralAuthorityListResource = validateGetElectoralAuthorityResponse(electoralAuthorityData, electoralAuthorityListResource);
 		}
@@ -204,7 +204,7 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 	private ElectoralAuthorityListResource validateAndSendUpdateRequest(final CreateUpdateElectoralAuthorityRequest requestData,
 			final ElectoralAuthorityListResource electoralAuthorityListResource, final String electoralAuthorityId, final String electionEventId) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		if (!electionEventExists(electionEventId, electoralAuthorityListResource)) {
 			return electoralAuthorityListResource;
@@ -220,7 +220,7 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 			LogUtil.error("Updating Electoral Authority has errors");
 		} else {
 
-			ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.updateElectoralAuthorityById(requestData, electoralAuthorityId);
+			final ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.updateElectoralAuthorityById(requestData, electoralAuthorityId);
 
 			convertUpdateResponse(electoralAuthorityData, electoralAuthorityListResource, electionEventId);
 
@@ -245,7 +245,7 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 			return electoralAuthoritytListResource;
 		}
 
-		ElectoralAuthorityListResourceAssembly electoralAuthorityListResourceAssembly = new ElectoralAuthorityListResourceAssembly(
+		final ElectoralAuthorityListResourceAssembly electoralAuthorityListResourceAssembly = new ElectoralAuthorityListResourceAssembly(
 				localeService.getCurrentUserLocale(), electoralAuthoritytListResource);
 
 		return electoralAuthorityListResourceAssembly.toResource(electoralAuthorityData);
@@ -266,9 +266,9 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 			return;
 		}
 
-		String returnedElectionEventId = electoralAuthorityData.getElectoralAuthorities().get(0).getElectionEvent().getId();
+		final String returnedElectionEventId = electoralAuthorityData.getElectoralAuthorities().get(0).getElectionEvent().getId();
 
-		String returnedElectionEventTitle = electoralAuthorityData.getElectoralAuthorities().get(0).getElectionEvent().getTitle();
+		final String returnedElectionEventTitle = electoralAuthorityData.getElectoralAuthorities().get(0).getElectionEvent().getTitle();
 
 		if (!isElectionEventIdMatchTheRequested(electionEventId, returnedElectionEventId)) {
 			electoralAuthorityListResource.getErrors()
@@ -289,7 +289,7 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 	 * @param electoralAuthorityPage the electoral authority page
 	 * @return the electoral authority page
 	 */
-	private ElectoralAuthorityPage validateElectoralAuthorities(ElectoralAuthorityPage electoralAuthorityPage) {
+	private ElectoralAuthorityPage validateElectoralAuthorities(final ElectoralAuthorityPage electoralAuthorityPage) {
 
 		ElectoralAuthorityPage electAuthorityPage = electoralAuthorityPage;
 
@@ -308,19 +308,19 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 	 * @return the electoral authority list resource
 	 */
 	private ElectoralAuthorityListResource validateGetElectoralAuthorityResponse(final ElectoralAuthorityData electoralAuthorityData,
-			ElectoralAuthorityListResource electoralAuthorityListResource) {
+			final ElectoralAuthorityListResource electoralAuthorityListResource) {
 
 		if (!electoralAuthorityData.getErrors().isEmpty()) {
-			List<ResponseError> errors = electoralAuthorityListResource.getErrors();
+			final List<ResponseError> errors = electoralAuthorityListResource.getErrors();
 
-			for (ResponseError responseError : electoralAuthorityData.getErrors()) {
+			for (final ResponseError responseError : electoralAuthorityData.getErrors()) {
 				errors.add(responseError);
 			}
 			return electoralAuthorityListResource;
 		} else {
 			ElectoralAuthorityListResource electAuthorityListResource = electoralAuthorityListResource;
 
-			ElectoralAuthorityListResourceAssembly electoralAuthorityListResourceAssembly = new ElectoralAuthorityListResourceAssembly(
+			final ElectoralAuthorityListResourceAssembly electoralAuthorityListResourceAssembly = new ElectoralAuthorityListResourceAssembly(
 					localeService.getCurrentUserLocale(), electAuthorityListResource);
 			electAuthorityListResource = electoralAuthorityListResourceAssembly.toResource(electoralAuthorityData);
 			return electAuthorityListResource;
@@ -368,7 +368,7 @@ public class ElectoralAuthorityProxyImpl implements ElectoralAuthorityProxy {
 	private boolean electionEventExists(final String electionEventId, final ElectoralAuthorityListResource electoralAuthorityListResource) {
 		boolean exists = true;
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			electoralAuthorityListResource.setErrors(electionEventData.getErrors());

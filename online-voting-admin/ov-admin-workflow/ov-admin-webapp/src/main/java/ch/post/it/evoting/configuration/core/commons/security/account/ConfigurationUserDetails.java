@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.account;
 
@@ -46,7 +46,7 @@ public class ConfigurationUserDetails implements UserDetails {
 
 		LogUtil.info("Building Authorities...");
 
-		ArrayList<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>();
+		final ArrayList<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>();
 
 		if (user.getRole() != null) {
 			authorities.add(new RoleGrantedAuthority(user.getRole(), user.isPasswordActivated()));

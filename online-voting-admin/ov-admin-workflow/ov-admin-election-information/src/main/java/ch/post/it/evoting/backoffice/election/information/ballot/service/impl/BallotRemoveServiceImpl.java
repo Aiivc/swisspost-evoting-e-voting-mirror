@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.ballot.service.impl;
 
@@ -78,24 +78,24 @@ public class BallotRemoveServiceImpl implements BallotRemoveService {
 	@Transactional
 	public RemoveEntitiesResponse deleteBallots(final String electionEventId, final List<String> ballotsToDelete) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setResourceType("Ballot");
 
-		ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
+		final ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
 
 		if (hasBallotFromDifferentElectionEvent(electionEventId, ballotsToDelete, errors)) {
 			removeBallotsResponse.setErrors(errors);
 			return removeBallotsResponse;
 		}
 
-		for (String ballotId : ballotsToDelete) {
+		for (final String ballotId : ballotsToDelete) {
 
 			if (ballotId == null) {
 				continue;
 			}
 
-			Ballot ballotToDelete = ballotRepository.findOne(ballotId);
+			final Ballot ballotToDelete = ballotRepository.findOne(ballotId);
 
 			if (ballotToDelete == null) {
 				LogUtil.error("OBJECT_ID=" + ballotId + " Ballot for election event with id " + electionEventId + " not found");
@@ -127,16 +127,16 @@ public class BallotRemoveServiceImpl implements BallotRemoveService {
 	@Override
 	public HasBindingsData hasBindings(final String electionEventId, final List<String> ballotIds) {
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
 		hasBindingsData.setHasBindings(false);
 
-		for (String ballotId : ballotIds) {
+		for (final String ballotId : ballotIds) {
 
 			if (ballotId == null) {
 				continue;
 			}
 
-			Ballot ballot = ballotRepository.findOne(ballotId);
+			final Ballot ballot = ballotRepository.findOne(ballotId);
 
 			if (ballot == null) {
 				LogUtil.error("OBJECT_ID=" + ballotId + " Ballot for election event with id " + electionEventId + " not found");
@@ -169,10 +169,10 @@ public class BallotRemoveServiceImpl implements BallotRemoveService {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String ballotId : ballotIds) {
+		for (final String ballotId : ballotIds) {
 			if (ballotId != null) {
 
-				Ballot ballotToDelete = ballotRepository.findOne(ballotId);
+				final Ballot ballotToDelete = ballotRepository.findOne(ballotId);
 
 				if (ballotToDelete != null) {
 

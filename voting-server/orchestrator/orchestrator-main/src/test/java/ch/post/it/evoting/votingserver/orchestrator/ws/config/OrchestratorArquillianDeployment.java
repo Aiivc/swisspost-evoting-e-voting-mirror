@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.ws.config;
 
@@ -14,7 +14,6 @@ import org.jboss.shrinkwrap.api.spec.WebArchive;
 
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
-import ch.post.it.evoting.cryptolib.proofs.service.ProofsService;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.commons.messaging.MessagingService;
 import ch.post.it.evoting.votingserver.commons.messaging.MessagingServiceImpl;
@@ -41,7 +40,7 @@ public class OrchestratorArquillianDeployment {
 
 		WebArchive webArchive = ShrinkWrap.create(WebArchive.class, "or-ws-rest.war");
 
-		return webArchive.addPackages(true, Filters.exclude(ExtendedKeyStoreService.class, AsymmetricService.class, ProofsService.class),
+		return webArchive.addPackages(true, Filters.exclude(ExtendedKeyStoreService.class, AsymmetricService.class),
 				"ch.post.it.evoting.cryptolib").addPackages(true, "org.h2").addPackages(true, "ch.post.it.evoting.votingserver.orchestrator")
 				.addPackages(true, "ch.post.it.evoting.votingserver.commons.logging.service")
 				.addPackages(true, "ch.post.it.evoting.votingserver.commons.tracking")

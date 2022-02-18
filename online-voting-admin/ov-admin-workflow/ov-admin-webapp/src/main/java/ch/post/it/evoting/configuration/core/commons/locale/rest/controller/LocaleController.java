@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.locale.rest.controller;
 
@@ -44,13 +44,13 @@ public class LocaleController {
 	@PreAuthorize(value = "hasAnyRole('ADMIN', 'ELECTORALOFFICER')")
 	public ResponseEntity<ContentLocaleSettingsResource> getGeneralSettings() {
 
-		HttpStatus httpStatus = HttpStatus.OK;
+		final HttpStatus httpStatus = HttpStatus.OK;
 
-		ContentLocaleSettingsResource contentLocaleGeneralSettingsResource = new ContentLocaleSettingsResource();
+		final ContentLocaleSettingsResource contentLocaleGeneralSettingsResource = new ContentLocaleSettingsResource();
 
 		contentLocaleGeneralSettingsResource.setDefaultContentLocale(localeService.getCurrentTranslationLocale().toLanguageTag());
 
-		for (Locale tranlastionLocales : localeService.getDefaultTranslationLocales()) {
+		for (final Locale tranlastionLocales : localeService.getDefaultTranslationLocales()) {
 			contentLocaleGeneralSettingsResource.getSupportedContentLocales().add(tranlastionLocales.toLanguageTag());
 		}
 

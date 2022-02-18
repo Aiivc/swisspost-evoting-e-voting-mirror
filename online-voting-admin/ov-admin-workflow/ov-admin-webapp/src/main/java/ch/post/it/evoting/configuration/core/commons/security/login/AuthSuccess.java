@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.login;
 
@@ -44,7 +44,7 @@ public class AuthSuccess extends SimpleUrlAuthenticationSuccessHandler {
 	public void onAuthenticationSuccess(final HttpServletRequest request, final HttpServletResponse response, final Authentication authentication)
 			throws IOException, ServletException {
 
-		Object principal = authentication.getPrincipal();
+		final Object principal = authentication.getPrincipal();
 
 		if (!(principal instanceof ConfigurationUserDetails)) {
 
@@ -55,25 +55,25 @@ public class AuthSuccess extends SimpleUrlAuthenticationSuccessHandler {
 
 		LogUtil.info(ActionOnResource.LOGIN, "OUTCOME=200" + "Authentication succeded.");
 
-		ConfigurationUserDetails userDetails = (ConfigurationUserDetails) principal;
+		final ConfigurationUserDetails userDetails = (ConfigurationUserDetails) principal;
 
 		LogUtil.info("Building the authorization profile for username: " + userDetails.getUsername());
 
-		AuthorizationProfile authorizationProfile = buildAuthorizationProfile(userDetails);
+		final AuthorizationProfile authorizationProfile = buildAuthorizationProfile(userDetails);
 
-		HttpSession session = request.getSession();
+		final HttpSession session = request.getSession();
 
 		session.setAttribute("authorizationProfile", authorizationProfile);
 		session.setAttribute("roles", authorizationProfile.getRole());
 
-		String systemVersion = ApplicationVersion.getVersion();
+		final String systemVersion = ApplicationVersion.getVersion();
 		session.setAttribute("systemVersion", systemVersion);
 
-		ObjectMapper objectMapper = new ObjectMapper();
-		String authorizationProfileString = objectMapper.writeValueAsString(authorizationProfile);
+		final ObjectMapper objectMapper = new ObjectMapper();
+		final String authorizationProfileString = objectMapper.writeValueAsString(authorizationProfile);
 
 		response.setContentType("application/json; charset=UTF-8");
-		PrintWriter printout = response.getWriter();
+		final PrintWriter printout = response.getWriter();
 		printout.print(authorizationProfileString);
 		printout.flush();
 
@@ -89,9 +89,9 @@ public class AuthSuccess extends SimpleUrlAuthenticationSuccessHandler {
 	protected AuthorizationProfile buildAuthorizationProfile(final ConfigurationUserDetails userDetails) {
 
 		// CSRF Token Generation
-		String token = CSRFTokenGenerator.generate();
+		final String token = CSRFTokenGenerator.generate();
 
-		AuthorizationProfile authorizationProfile = new AuthorizationProfile();
+		final AuthorizationProfile authorizationProfile = new AuthorizationProfile();
 		authorizationProfile.setUsername(userDetails.getUsername());
 		authorizationProfile.setFirstName(userDetails.getFirstName());
 		authorizationProfile.setLastName(userDetails.getLastName());
@@ -110,9 +110,9 @@ public class AuthSuccess extends SimpleUrlAuthenticationSuccessHandler {
 	 */
 	private String getRoles(final ConfigurationUserDetails userDetails) {
 
-		List<String> roles = new ArrayList<String>();
+		final List<String> roles = new ArrayList<String>();
 
-		for (GrantedAuthority ga : userDetails.getAuthorities()) {
+		for (final GrantedAuthority ga : userDetails.getAuthorities()) {
 			roles.add(ga.getAuthority());
 		}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -26,14 +26,14 @@ class TenantExportResourceBuilder {
 
 		LogUtil.info("Building TenantExportResource...");
 
-		Tenant tenant = exportData.getTenant();
+		final Tenant tenant = exportData.getTenant();
 
 		if (tenant == null) {
 			LogUtil.error("No Tenant found");
 			return null;
 		}
 
-		TenantExportResource tenantExportResource = new TenantExportResource();
+		final TenantExportResource tenantExportResource = new TenantExportResource();
 
 		tenantExportResource.setTenantId(tenant.getId());
 		tenantExportResource.setTenantDefaultName(tenant.getName());

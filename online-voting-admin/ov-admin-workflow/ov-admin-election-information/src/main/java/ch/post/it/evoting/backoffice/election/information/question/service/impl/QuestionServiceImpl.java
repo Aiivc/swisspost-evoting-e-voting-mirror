@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.question.service.impl;
 
@@ -48,45 +48,45 @@ public class QuestionServiceImpl implements QuestionService {
 
 	@Override
 	@Transactional
-	public void deleteNotListedQuestions(Contest contest, Set<Question> newQuestions) {
+	public void deleteNotListedQuestions(final Contest contest, final Set<Question> newQuestions) {
 
-		Set<Question> currentQuestions = contest.getQuestions();
+		final Set<Question> currentQuestions = contest.getQuestions();
 
 		findCommonAndDelete(contest, currentQuestions, newQuestions);
 	}
 
-	private void findCommonAndDelete(Contest contest, Set<Question> currentQuestions, Set<Question> newQuestions) {
+	private void findCommonAndDelete(final Contest contest, final Set<Question> currentQuestions, final Set<Question> newQuestions) {
 
-		Set<Question> questionsToDelete = new HashSet<>(currentQuestions);
+		final Set<Question> questionsToDelete = new HashSet<>(currentQuestions);
 		questionsToDelete.removeAll(newQuestions);
 
-		Set<Option> optionsToDelete = questionsToOptions(currentQuestions);
+		final Set<Option> optionsToDelete = questionsToOptions(currentQuestions);
 		optionsToDelete.removeAll(questionsToOptions(newQuestions));
 
-		Set<Attribute> attributesToDelete = optionsToDelete.stream().map(Option::getAttribute).collect(Collectors.toSet());
+		final Set<Attribute> attributesToDelete = optionsToDelete.stream().map(Option::getAttribute).collect(Collectors.toSet());
 		attributesToDelete.addAll(questionsToDelete.stream().map(Question::getAttribute).collect(Collectors.toSet()));
 
-		Set<AttributeData> attributesDataToDelete = attributesToDelete.stream().map(Attribute::getAttributeData).flatMap(Collection::stream)
+		final Set<AttributeData> attributesDataToDelete = attributesToDelete.stream().map(Attribute::getAttributeData).flatMap(Collection::stream)
 				.collect(Collectors.toSet());
 
 		performDelete(contest, questionsToDelete, optionsToDelete, attributesToDelete, attributesDataToDelete);
 	}
 
-	private Set<Option> questionsToOptions(Set<Question> questions) {
+	private Set<Option> questionsToOptions(final Set<Question> questions) {
 
 		if (questions.isEmpty()) {
 			return Collections.emptySet();
 		}
 
-		Set<Option> options = new HashSet<>();
-		for (Question question : questions) {
+		final Set<Option> options = new HashSet<>();
+		for (final Question question : questions) {
 			options.addAll(question.getOptions());
 		}
 		return options;
 	}
 
-	private void performDelete(Contest contest, Set<Question> questionsToDelete, Set<Option> optionsToDelete, Set<Attribute> attributesToDelete,
-			Set<AttributeData> attributesDataToDelete) {
+	private void performDelete(final Contest contest, final Set<Question> questionsToDelete, final Set<Option> optionsToDelete, final Set<Attribute> attributesToDelete,
+			final Set<AttributeData> attributesDataToDelete) {
 
 		optionRepository.deleteInBatch(optionsToDelete);
 
@@ -101,8 +101,8 @@ public class QuestionServiceImpl implements QuestionService {
 		contestRepository.saveAndFlush(contest);
 	}
 
-	private void removeFromContest(Contest contest, Set<Question> questionsToDelete, Set<Option> optionsToDelete) {
-		for (Question question : contest.getQuestions()) {
+	private void removeFromContest(final Contest contest, final Set<Question> questionsToDelete, final Set<Option> optionsToDelete) {
+		for (final Question question : contest.getQuestions()) {
 			question.getOptions().removeAll(optionsToDelete);
 		}
 		contest.getQuestions().removeAll(questionsToDelete);

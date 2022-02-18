@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
@@ -93,7 +93,7 @@ public class ElectionEventCountersServiceImplTest {
 	public void setup() {
 		MockitoAnnotations.initMocks(this);
 
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
 		electionEvent = new ElectionEvent();
@@ -115,10 +115,10 @@ public class ElectionEventCountersServiceImplTest {
 	public void testInitialize() {
 
 		// Execution
-		ElectionEventCounters electionEventCounters = classUnderTest.initialize(electionEvent);
+		final ElectionEventCounters electionEventCounters = classUnderTest.initialize(electionEvent);
 
 		// Verifications
-		ElectionEvent ee = electionEventCounters.getElectionEvent();
+		final ElectionEvent ee = electionEventCounters.getElectionEvent();
 		assertEquals("1", ee.getId());
 		assertEquals("Alias1", ee.getAlias());
 		assertEquals(Status.NEW, ee.getStatus());
@@ -133,10 +133,10 @@ public class ElectionEventCountersServiceImplTest {
 	public void testUpdateCountContest() {
 
 		// Preparation
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setElectionEvent(electionEvent);
 
-		long newContestCount = 1l;
+		final long newContestCount = 1l;
 
 		// Expectations
 		when(mockContestRepository.countByElectionEvent(electionEvent)).thenReturn(newContestCount);
@@ -156,10 +156,10 @@ public class ElectionEventCountersServiceImplTest {
 	public void testUpdateCountBallot() {
 
 		// Preparation
-		Ballot ballot = new Ballot();
+		final Ballot ballot = new Ballot();
 		ballot.setElectionEvent(electionEvent);
 
-		long newBallotCount = 1l;
+		final long newBallotCount = 1l;
 
 		// Expectations
 		when(mockBallotRepository.countByElectionEvent(electionEvent)).thenReturn(newBallotCount);
@@ -179,10 +179,10 @@ public class ElectionEventCountersServiceImplTest {
 	public void testUpdateCountBallotBox() {
 
 		// Preparation
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setElectionEvent(electionEvent);
 
-		long newBallotBoxCount = 1l;
+		final long newBallotBoxCount = 1l;
 
 		// Expectations
 		when(mockBallotBoxRepository.countByElectionEvent(electionEvent)).thenReturn(newBallotBoxCount);
@@ -202,10 +202,10 @@ public class ElectionEventCountersServiceImplTest {
 	public void testUpdateCountVotingCardSet() {
 
 		// Preparation
-		VotingCardSet votingsCardSet = new VotingCardSet();
+		final VotingCardSet votingsCardSet = new VotingCardSet();
 		votingsCardSet.setElectionEvent(electionEvent);
 
-		long newBallotBoxCount = 1l;
+		final long newBallotBoxCount = 1l;
 
 		// Expectations
 		when(mockVotingCardSetRepository.countByElectionEvent(electionEvent)).thenReturn(newBallotBoxCount);
@@ -225,10 +225,10 @@ public class ElectionEventCountersServiceImplTest {
 	public void testUpdateCountElectoralAuthority() {
 
 		// Preparation
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setElectionEvent(electionEvent);
 
-		long newElectoralAuthorityCount = 1l;
+		final long newElectoralAuthorityCount = 1l;
 
 		// Expectations
 		when(mockElectoralAuthorityRepository.countByElectionEvent(electionEvent)).thenReturn(newElectoralAuthorityCount);

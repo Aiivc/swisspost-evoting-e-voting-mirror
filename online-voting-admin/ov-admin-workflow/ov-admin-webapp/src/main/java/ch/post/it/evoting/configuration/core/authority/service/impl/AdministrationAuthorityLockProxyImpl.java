@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -57,13 +57,13 @@ public class AdministrationAuthorityLockProxyImpl implements AdministrationAutho
 
 		LogUtil.debug(ActionOnResource.LOCK, "Locking administration authorities ...");
 
-		List<String> idsNotFound = new ArrayList<String>();
+		final List<String> idsNotFound = new ArrayList<String>();
 
-		List<ResponseError> errors = validateLock(entitiesToLock, idsNotFound);
+		final List<ResponseError> errors = validateLock(entitiesToLock, idsNotFound);
 
-		List<String> idsToLock = entitiesToLock.getIdsToLock();
+		final List<String> idsToLock = entitiesToLock.getIdsToLock();
 
-		for (String idNotFound : idsNotFound) {
+		for (final String idNotFound : idsNotFound) {
 			idsToLock.remove(idNotFound);
 		}
 
@@ -94,18 +94,18 @@ public class AdministrationAuthorityLockProxyImpl implements AdministrationAutho
 	 */
 	private List<ResponseError> validateLock(final EntitiesToLock entitiesToLock, final List<String> idsNotFound) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		LogUtil.debug("Ignore deleted flag is " + entitiesToLock.isIgnoreDeleted());
 
-		for (String idToLock : entitiesToLock.getIdsToLock()) {
+		for (final String idToLock : entitiesToLock.getIdsToLock()) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(idToLock)) {
 				LogUtil.error("Field contains line change.");
 				errors.add(ResponseError.createError("administrationAuthority", "id", "administrationAuthority.id.contains.illegal.character"));
 			}
 
-			AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService.getAdministrationAuthorityById(idToLock);
+			final AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService.getAdministrationAuthorityById(idToLock);
 
 			if (!administrationAuthorityData.getErrors().isEmpty()) {
 

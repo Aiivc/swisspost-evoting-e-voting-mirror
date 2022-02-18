@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 const _ = require('lodash');
@@ -22,14 +22,6 @@ describe('Candidate Service', () => {
 	beforeEach(inject((_CandidateService_) => {
 
 		CandidateService = _CandidateService_;
-
-		window.ovWorker = {
-			precomputePartialChoiceCode: () => {
-				// Empty function
-			},
-		};
-
-		spyOn(window.ovWorker, 'precomputePartialChoiceCode');
 
 		contest = angular.copy(contestInitialState);
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 module.exports = function (
@@ -9,7 +9,6 @@ module.exports = function (
 	$modal,
 	$window,
 	sessionService,
-	precomputer,
 	gettextCatalog,
 	gettext,
 	detailedProgressService,
@@ -49,10 +48,6 @@ module.exports = function (
 			ovApi.terminate();
 		}
 
-		if (typeof ovWorker !== 'undefined' && ovWorker) {
-			ovWorker.terminate();
-		}
-
 		const ovOk = function () {
 			$rootScope.safeApply(function () {
 				$scope.ovReady = true;
@@ -68,11 +63,10 @@ module.exports = function (
 			});
 		};
 
-		// create our fresh OV instances
+		// create our fresh OvApi instance
 
 		try {
 			window.ovApi = new OvApi(config);
-			window.ovWorker = new OvWorker(config);
 		} catch (e) {
 			ovError();
 		}
@@ -81,12 +75,7 @@ module.exports = function (
 
 		ovApi
 			.init()
-			.then(function () {
-				ovWorker
-					.init()
-					.then(ovOk)
-					.fail(ovError);
-			})
+			.then(ovOk)
 			.fail(ovError);
 	};
 
@@ -163,31 +152,9 @@ module.exports = function (
 				break;
 
 			case 'NOT_SENT':
-				// precomputations
-
-				// get encryption parameters
-				ovApi
-					.getSerializedEncryptionParams()
-					.then(function (serializedEncParams) {
-						sessionService.setEncParams(serializedEncParams);
-
-						// start precomputations
-						precomputer.start(serializedEncParams);
-
-						// get verification secret
-						ovApi
-							.getSerializedVerificationCardSecret()
-							.then(function (serializedVerificationCardSecret) {
-								// got our verification secret, store for later
-								sessionService.setVerificationKey(
-									serializedVerificationCardSecret,
-								);
-								$rootScope.safeApply(detailedProgressService.stopProgress);
-							});
-
-						// ok, go to choose view
-						$state.go('choose');
-					});
+				$rootScope.safeApply(detailedProgressService.stopProgress);
+				// ok, go to choose view
+				$state.go('choose');
 				break;
 
 			case 'BLOCKED':

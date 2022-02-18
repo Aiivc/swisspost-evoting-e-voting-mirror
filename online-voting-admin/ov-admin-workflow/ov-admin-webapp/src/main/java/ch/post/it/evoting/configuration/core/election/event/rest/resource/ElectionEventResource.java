@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.rest.resource;
 
@@ -140,7 +140,7 @@ public class ElectionEventResource {
 	 *
 	 * @param timeZone the timeZone to set
 	 */
-	public void setTimeZone(String timeZone) {
+	public void setTimeZone(final String timeZone) {
 		this.timeZone = timeZone;
 	}
 
@@ -302,7 +302,7 @@ public class ElectionEventResource {
 	 *
 	 * @return Returns the grace period.
 	 */
-	public void setGracePeriod(String gracePeriod) {
+	public void setGracePeriod(final String gracePeriod) {
 		this.gracePeriod = gracePeriod;
 	}
 }

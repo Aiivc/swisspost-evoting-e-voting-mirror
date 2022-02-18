@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.common.csv;
 
@@ -17,7 +17,7 @@ public class SuccessfulVotesItemWriter extends AbstractCSVWriter<SuccessfulVoteI
 	}
 
 	@Override
-	protected String[] extractValues(SuccessfulVoteItem object) {
+	protected String[] extractValues(final SuccessfulVoteItem object) {
 		return new String[] { object.getVotingCardId(), object.getTimestamp().toString() };
 	}
 }

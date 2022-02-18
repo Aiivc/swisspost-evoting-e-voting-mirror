@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.repository;
 
@@ -78,11 +78,11 @@ public class ContestRepositoryTest {
 	public void testStoreContest() {
 
 		/* Prepare data */
-		Calendar lastModifiedCal = Calendar.getInstance(Locale.UK);
+		final Calendar lastModifiedCal = Calendar.getInstance(Locale.UK);
 
-		Contest contest = preparedContest();
+		final Contest contest = preparedContest();
 
-		Contest newContest = classUnderTest.save(contest);
+		final Contest newContest = classUnderTest.save(contest);
 		assertNotNull(newContest);
 		assertEquals("1", contest.getId());
 		assertEquals("New Contest 51", newContest.getTitle());
@@ -104,11 +104,11 @@ public class ContestRepositoryTest {
 	public void testStoreFullContest() {
 
 		/* Prepare data */
-		Calendar lastModifiedCal = Calendar.getInstance(Locale.UK);
+		final Calendar lastModifiedCal = Calendar.getInstance(Locale.UK);
 
-		Contest contest = prepareFullContest();
+		final Contest contest = prepareFullContest();
 
-		Contest newContest = classUnderTest.save(contest);
+		final Contest newContest = classUnderTest.save(contest);
 		assertNotNull(newContest);
 		assertEquals("1", newContest.getId());
 		assertEquals("New Contest 54", newContest.getTitle());
@@ -136,9 +136,9 @@ public class ContestRepositoryTest {
 	public void testFindFullContest() {
 
 		/* Prepare data */
-		Calendar lastModifiedCal = Calendar.getInstance(Locale.UK);
+		final Calendar lastModifiedCal = Calendar.getInstance(Locale.UK);
 
-		Contest newContest = classUnderTest.findOne("1");
+		final Contest newContest = classUnderTest.findOne("1");
 
 		assertNotNull(newContest);
 		assertEquals("1", newContest.getId());
@@ -152,7 +152,7 @@ public class ContestRepositoryTest {
 
 		assertNotNull(newContest.getAttributes());
 
-		for (Attribute attribute : newContest.getAttributes()) {
+		for (final Attribute attribute : newContest.getAttributes()) {
 
 			assertNotNull(attribute.getAlias());
 			assertNotNull(attribute.getContest());
@@ -165,7 +165,7 @@ public class ContestRepositoryTest {
 
 		assertNotNull(newContest.getQuestions());
 
-		for (Question question : newContest.getQuestions()) {
+		for (final Question question : newContest.getQuestions()) {
 
 			assertNotNull(question.getAttribute());
 			assertNotNull(question.getBlankAttribute());
@@ -179,7 +179,7 @@ public class ContestRepositoryTest {
 
 		assertNotNull(newContest.getExtraDataTypeValues());
 
-		for (ExtraDataTypeValue extraDataTypeValue : newContest.getExtraDataTypeValues()) {
+		for (final ExtraDataTypeValue extraDataTypeValue : newContest.getExtraDataTypeValues()) {
 
 			assertNotNull(extraDataTypeValue.getId());
 			assertNotNull(extraDataTypeValue.getType());
@@ -200,15 +200,15 @@ public class ContestRepositoryTest {
 	public void testGetNotBoundToBallotContests() {
 
 		/* Prepare data */
-		String electionEventId = "51";
+		final String electionEventId = "51";
 
-		List<String> excludedContestIds = new ArrayList<String>();
+		final List<String> excludedContestIds = new ArrayList<String>();
 		excludedContestIds.add("3");
 		excludedContestIds.add("5");
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
 
-		Page<Contest> contests = classUnderTest.findNotBoundToBallotContests(electionEventId, excludedContestIds, pageRequest);
+		final Page<Contest> contests = classUnderTest.findNotBoundToBallotContests(electionEventId, excludedContestIds, pageRequest);
 
 		assertNotNull(contests);
 		assertEquals(4, contests.getContent().size());
@@ -228,16 +228,16 @@ public class ContestRepositoryTest {
 	public void testFindBoundToSpecificBallotContests() {
 
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
-		String electionEventId = "51";
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "51";
 		electionEvent.setId(electionEventId);
 
-		Ballot ballot = new Ballot();
-		String ballotId = "2";
+		final Ballot ballot = new Ballot();
+		final String ballotId = "2";
 		ballot.setId(ballotId);
 		ballot.setElectionEvent(electionEvent);
 
-		List<Contest> contests = classUnderTest.findBoundToSpecificBallotContests(ballotId);
+		final List<Contest> contests = classUnderTest.findBoundToSpecificBallotContests(ballotId);
 
 		assertNotNull(contests);
 		assertEquals(3, contests.size());
@@ -256,9 +256,9 @@ public class ContestRepositoryTest {
 	public void testFindContestIdsForElectionEvent() {
 
 		/* Prepare data */
-		String electionEventId = "51";
+		final String electionEventId = "51";
 
-		List<String> contestIds = classUnderTest.findContestIdsForElectionEvent(electionEventId);
+		final List<String> contestIds = classUnderTest.findContestIdsForElectionEvent(electionEventId);
 
 		assertNotNull(contestIds);
 		assertEquals(4, contestIds.size());
@@ -276,8 +276,8 @@ public class ContestRepositoryTest {
 	 * @return the sort
 	 */
 	private Sort buildSortBy(final String field, final String direction) {
-		Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
-		Sort sortingDirections = new Sort(order);
+		final Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
+		final Sort sortingDirections = new Sort(order);
 		return sortingDirections;
 	}
 
@@ -288,12 +288,12 @@ public class ContestRepositoryTest {
 	 */
 	private Contest preparedContest() {
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("51");
-		Calendar dateCal = Calendar.getInstance(Locale.UK);
+		final Calendar dateCal = Calendar.getInstance(Locale.UK);
 		dateCal.set(2015, 0, 12, 12, 12);
 
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setId("1");
 		contest.setTitle("New Contest 51");
 		contest.setAlias("VOT 51");
@@ -312,18 +312,18 @@ public class ContestRepositoryTest {
 	 */
 	private Contest prepareFullContest() {
 
-		Calendar now = Calendar.getInstance();
+		final Calendar now = Calendar.getInstance();
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("51");
 
-		Calendar dateCal = Calendar.getInstance(Locale.UK);
+		final Calendar dateCal = Calendar.getInstance(Locale.UK);
 		dateCal.set(2015, 0, 12, 12, 12);
 
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setId("1");
 
-		Attribute list1Attribute = new Attribute();
+		final Attribute list1Attribute = new Attribute();
 		list1Attribute.setId("1000");
 		list1Attribute.setAlias("LIST1");
 		list1Attribute.setCreated(now.getTime());
@@ -332,7 +332,7 @@ public class ContestRepositoryTest {
 		list1Attribute.setOrder(0);
 		list1Attribute.setContest(contest);
 
-		Attribute candidate1Attribute = new Attribute();
+		final Attribute candidate1Attribute = new Attribute();
 		candidate1Attribute.setId("2000");
 		candidate1Attribute.setAlias("CANDIDATE1");
 		candidate1Attribute.setCreated(now.getTime());
@@ -341,7 +341,7 @@ public class ContestRepositoryTest {
 		candidate1Attribute.setOrder(0);
 		candidate1Attribute.setContest(contest);
 
-		Attribute candidate2Attribute = new Attribute();
+		final Attribute candidate2Attribute = new Attribute();
 		candidate2Attribute.setId("3000");
 		candidate2Attribute.setAlias("CANDIDATE2");
 		candidate2Attribute.setCreated(now.getTime());
@@ -350,7 +350,7 @@ public class ContestRepositoryTest {
 		candidate2Attribute.setOrder(1);
 		candidate2Attribute.setContest(contest);
 
-		Attribute attributeForListQuestion = new Attribute();
+		final Attribute attributeForListQuestion = new Attribute();
 		attributeForListQuestion.setId("4000");
 		attributeForListQuestion.setAlias("AttributeForListQuestion");
 		attributeForListQuestion.setCreated(now.getTime());
@@ -359,7 +359,7 @@ public class ContestRepositoryTest {
 		attributeForListQuestion.setOrder(1);
 		attributeForListQuestion.setContest(contest);
 
-		Attribute attributeForCandidatesQuestion = new Attribute();
+		final Attribute attributeForCandidatesQuestion = new Attribute();
 		attributeForCandidatesQuestion.setId("5000");
 		attributeForCandidatesQuestion.setAlias("AttributeForCandidatesQuestion");
 		attributeForCandidatesQuestion.setCreated(now.getTime());
@@ -368,14 +368,14 @@ public class ContestRepositoryTest {
 		attributeForCandidatesQuestion.setOrder(-1);
 		attributeForCandidatesQuestion.setContest(contest);
 
-		Attribute blankAttributeForQuestion = new Attribute();
+		final Attribute blankAttributeForQuestion = new Attribute();
 		blankAttributeForQuestion.setContest(contest);
 		blankAttributeForQuestion.setExtraDataType("BLANK");
 		blankAttributeForQuestion.setModified(now.getTime());
 		blankAttributeForQuestion.setCreated(now.getTime());
 		blankAttributeForQuestion.setOrder(-1);
 
-		Attribute writeInAttributeForQuestion = new Attribute();
+		final Attribute writeInAttributeForQuestion = new Attribute();
 		writeInAttributeForQuestion.setContest(contest);
 		writeInAttributeForQuestion.setExtraDataType("NONE");
 		writeInAttributeForQuestion.setModified(now.getTime());
@@ -384,12 +384,12 @@ public class ContestRepositoryTest {
 
 		list1Attribute.addStructureRelations(Sets.newSet(candidate1Attribute, attributeForCandidatesQuestion));
 
-		Set<Attribute> contestAttributes = new HashSet<>();
+		final Set<Attribute> contestAttributes = new HashSet<>();
 		contestAttributes.add(list1Attribute);
 		contestAttributes.add(candidate1Attribute);
 		contestAttributes.add(attributeForCandidatesQuestion);
 
-		ExtraDataTypeValue extraDataTypeValueForLists = new ExtraDataTypeValue();
+		final ExtraDataTypeValue extraDataTypeValueForLists = new ExtraDataTypeValue();
 		extraDataTypeValueForLists.setId("1001");
 		extraDataTypeValueForLists.setType("typeList");
 		extraDataTypeValueForLists.setOrder(0);
@@ -397,7 +397,7 @@ public class ContestRepositoryTest {
 		extraDataTypeValueForLists.setKey("NAME");
 		extraDataTypeValueForLists.setContest(contest);
 
-		ExtraDataTypeValue extraDataTypeValueForLists1 = new ExtraDataTypeValue();
+		final ExtraDataTypeValue extraDataTypeValueForLists1 = new ExtraDataTypeValue();
 		extraDataTypeValueForLists1.setId("1002");
 		extraDataTypeValueForLists1.setType("typeList");
 		extraDataTypeValueForLists1.setOrder(1);
@@ -405,12 +405,12 @@ public class ContestRepositoryTest {
 		extraDataTypeValueForLists1.setKey("ADDRESS");
 		extraDataTypeValueForLists1.setContest(contest);
 
-		AttributeData attributeDataForList = new AttributeData();
+		final AttributeData attributeDataForList = new AttributeData();
 		attributeDataForList.setId("111");
 		attributeDataForList.setValue("LIST_INFO");
 		attributeDataForList.setExtraDataTypeValue(extraDataTypeValueForLists);
 
-		ExtraDataTypeValue extraDataTypeValueForCandidates = new ExtraDataTypeValue();
+		final ExtraDataTypeValue extraDataTypeValueForCandidates = new ExtraDataTypeValue();
 		extraDataTypeValueForCandidates.setId("2001");
 		extraDataTypeValueForCandidates.setType("typeCandidates");
 		extraDataTypeValueForCandidates.setOrder(0);
@@ -418,7 +418,7 @@ public class ContestRepositoryTest {
 		extraDataTypeValueForCandidates.setKey("NAME");
 		extraDataTypeValueForCandidates.setContest(contest);
 
-		ExtraDataTypeValue extraDataTypeValueForCandidates2 = new ExtraDataTypeValue();
+		final ExtraDataTypeValue extraDataTypeValueForCandidates2 = new ExtraDataTypeValue();
 		extraDataTypeValueForCandidates2.setId("2002");
 		extraDataTypeValueForCandidates2.setType("typeCandidates");
 		extraDataTypeValueForCandidates2.setOrder(1);
@@ -426,25 +426,25 @@ public class ContestRepositoryTest {
 		extraDataTypeValueForCandidates2.setKey("NAME");
 		extraDataTypeValueForCandidates2.setContest(contest);
 
-		Set<ExtraDataTypeValue> contestExtraDataTypes = new HashSet<>();
+		final Set<ExtraDataTypeValue> contestExtraDataTypes = new HashSet<>();
 		contestExtraDataTypes.add(extraDataTypeValueForLists);
 		contestExtraDataTypes.add(extraDataTypeValueForLists1);
 		contestExtraDataTypes.add(extraDataTypeValueForCandidates);
 		contestExtraDataTypes.add(extraDataTypeValueForCandidates2);
 
-		Option listOption = new Option();
+		final Option listOption = new Option();
 		listOption.setId("option1id");
 		listOption.setModified(now.getTime());
 		listOption.setCreated(now.getTime());
 		listOption.setAttribute(list1Attribute);
 
-		Option candidateOption = new Option();
+		final Option candidateOption = new Option();
 		candidateOption.setId("candidateOptionId");
 		candidateOption.setModified(now.getTime());
 		candidateOption.setCreated(now.getTime());
 		candidateOption.setAttribute(candidate1Attribute);
 
-		Question questionLists = new Question();
+		final Question questionLists = new Question();
 		questionLists.setMin(1);
 		questionLists.setMax(2);
 		questionLists.setAccumulation(1);
@@ -453,7 +453,7 @@ public class ContestRepositoryTest {
 		questionLists.setWriteInAttribute(writeInAttributeForQuestion);
 		questionLists.setAttribute(attributeForListQuestion);
 
-		Question questionCandidates = new Question();
+		final Question questionCandidates = new Question();
 		questionCandidates.setId("questionCandidatesId");
 		questionCandidates.setMin(1);
 		questionCandidates.setMax(2);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -25,7 +25,7 @@ public class VerifySignatureRuleDecorator implements AbstractRule<Vote> {
 	 * @see AbstractRule#execute(Object)
 	 */
 	@Override
-	public ValidationError execute(Vote vote) {
+	public ValidationError execute(final Vote vote) {
 		return verifySignatureRule.execute(vote);
 	}
 

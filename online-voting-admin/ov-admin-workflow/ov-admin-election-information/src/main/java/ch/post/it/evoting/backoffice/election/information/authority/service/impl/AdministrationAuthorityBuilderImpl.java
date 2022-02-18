@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -107,7 +107,7 @@ public class AdministrationAuthorityBuilderImpl implements AuthorityBuilder {
 		validateFields();
 		validateAdministrationMembers();
 
-		Date now = new Date();
+		final Date now = new Date();
 
 		if (administrationAuthority == null) {
 			administrationAuthority = new AdministrationAuthority();
@@ -164,8 +164,8 @@ public class AdministrationAuthorityBuilderImpl implements AuthorityBuilder {
 	 */
 	private void buildMembersList() {
 		administrationAuthority.getAdministrationBoardMembers().clear();
-		for (BoardMember boardMember : boardMembers) {
-			AdministrationBoardMember administrationBoardMember = new AdministrationBoardMember();
+		for (final BoardMember boardMember : boardMembers) {
+			final AdministrationBoardMember administrationBoardMember = new AdministrationBoardMember();
 			administrationBoardMember.setId(PrimaryKeyGenerator.generate());
 			administrationBoardMember.setName(boardMember.getMemberName());
 			administrationBoardMember.setOrder(boardMember.getOrder());

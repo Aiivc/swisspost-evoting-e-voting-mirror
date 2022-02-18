@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -19,7 +19,7 @@ public class MixDecryptKeysContextUrlBuilder {
 	private GeneralSettingsService generalSettingsService;
 
 	public String getPathMixDecryptKeysRequest() {
-		GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
+		final GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
 
 		return generalSettings.getMixDecryptContextUrl() + generalSettings.getMixDecryptProcessPath();
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -107,22 +107,22 @@ public class ElectionEventLockProxyImplTest {
 	public void testLockElectionEventsHappyPath() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("ElectionEvent");
 
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("1");
 
-		AdministrationAuthority aa1 = new AdministrationAuthority();
+		final AdministrationAuthority aa1 = new AdministrationAuthority();
 		aa1.setStatus(Status.LOCKED);
 
-		ElectionEvent ee1 = new ElectionEvent();
+		final ElectionEvent ee1 = new ElectionEvent();
 		ee1.setAdministrationAuthority(aa1);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getElectionEvents().add(ee1);
 
 		/* Expectations */
@@ -133,7 +133,7 @@ public class ElectionEventLockProxyImplTest {
 		Mockito.when(mockElectionEventLockService.lockElectionEvents(entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockElectionEvents(entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockElectionEvents(entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -155,24 +155,24 @@ public class ElectionEventLockProxyImplTest {
 	public void testLockElectionEventsAdministrationAuthorityNotLockedFromForm() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("ElectionEvent");
 
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("1");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		AdministrationAuthority aa1 = new AdministrationAuthority();
+		final AdministrationAuthority aa1 = new AdministrationAuthority();
 		aa1.setStatus(Status.NEW);
 
-		ElectionEvent ee1 = new ElectionEvent();
+		final ElectionEvent ee1 = new ElectionEvent();
 		ee1.setAdministrationAuthority(aa1);
 
-		ElectionEventData ElectionEventData = new ElectionEventData();
+		final ElectionEventData ElectionEventData = new ElectionEventData();
 		ElectionEventData.getElectionEvents().add(ee1);
 
 		/* Expectations */
@@ -181,7 +181,7 @@ public class ElectionEventLockProxyImplTest {
 		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(ElectionEventData);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockElectionEvents(entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockElectionEvents(entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -207,15 +207,15 @@ public class ElectionEventLockProxyImplTest {
 	public void testLockElectionEventsInvalidIdIgnoreTrue() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("ElectionEvent");
 
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("1");
 		entitiesToLock.setIgnoreDeleted(true);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		electionEventData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
@@ -227,7 +227,7 @@ public class ElectionEventLockProxyImplTest {
 		Mockito.when(mockElectionEventLockService.lockElectionEvents(entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockElectionEvents(entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockElectionEvents(entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -249,11 +249,11 @@ public class ElectionEventLockProxyImplTest {
 	public void testLockElectionEventsInvalidElectionEventId() {
 
 		/* Preparations */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("1");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		electionEventData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
@@ -263,7 +263,7 @@ public class ElectionEventLockProxyImplTest {
 		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(electionEventData);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockElectionEvents(entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockElectionEvents(entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -49,23 +49,23 @@ class TranslationExportResourceListBuilder {
 	 */
 	public List<TranslationExportResource> build(final ExportData exportData) {
 
-		List<TranslationExportResource> translationExportResources = new ArrayList<>();
+		final List<TranslationExportResource> translationExportResources = new ArrayList<>();
 
-		List<Translatable> exportDataTranslations = exportData.getTranslations();
+		final List<Translatable> exportDataTranslations = exportData.getTranslations();
 
-		for (Translatable translation : exportDataTranslations) {
+		for (final Translatable translation : exportDataTranslations) {
 
 			if (!(translation instanceof Ballot)) {
 				continue;
 			}
 
-			Ballot ballot = (Ballot) translation;
+			final Ballot ballot = (Ballot) translation;
 
 			if (isExportLockSettingSetAndStatusNotLocked(ballot)) {
 				continue;
 			}
 
-			TranslationExportResource translationExportResource = new TranslationExportResource();
+			final TranslationExportResource translationExportResource = new TranslationExportResource();
 
 			translationExportResource.getBallot().setId(ballot.getId());
 			translationExportResource.setLocale(ballot.getLanguageTag());
@@ -91,9 +91,9 @@ class TranslationExportResourceListBuilder {
 	private void mapTranslationsRelatedToBallot(final Ballot ballot, final List<Translatable> exportDataTranslations,
 			final TranslationExportResource translationExportResource) {
 
-		String ballotId = ballot.getId();
+		final String ballotId = ballot.getId();
 
-		for (Translatable translation : exportDataTranslations) {
+		for (final Translatable translation : exportDataTranslations) {
 
 			if (!translation.getLanguageTag().equals(translationExportResource.getLocale())) {
 				continue;
@@ -101,7 +101,7 @@ class TranslationExportResourceListBuilder {
 
 			if (translation instanceof Ballot) {
 
-				Ballot translatedBallot = (Ballot) translation;
+				final Ballot translatedBallot = (Ballot) translation;
 
 				if (translatedBallot.equals(ballot)) {
 					mapTranslatedBallotBasicFields(translationExportResource, translatedBallot);
@@ -109,9 +109,9 @@ class TranslationExportResourceListBuilder {
 
 			} else if (translation instanceof Contest) {
 
-				Contest translatedContest = (Contest) translation;
+				final Contest translatedContest = (Contest) translation;
 
-				List<String> allBallotIdsRelatedToThisContest = getAllBallotIdsRelatedToContestsBallots(translatedContest.getContestsBallots());
+				final List<String> allBallotIdsRelatedToThisContest = getAllBallotIdsRelatedToContestsBallots(translatedContest.getContestsBallots());
 
 				if (allBallotIdsRelatedToThisContest.contains(ballotId)) {
 					mapTranslatedContestBasicFields(translationExportResource, translatedContest);
@@ -119,36 +119,36 @@ class TranslationExportResourceListBuilder {
 
 			} else if (translation instanceof Attribute) {
 
-				Attribute translatedAttribute = (Attribute) translation;
+				final Attribute translatedAttribute = (Attribute) translation;
 
-				List<String> allBallotIdsRelatedToThisAttribute = getAllBallotIdsRelatedToContestsBallots(
+				final List<String> allBallotIdsRelatedToThisAttribute = getAllBallotIdsRelatedToContestsBallots(
 						translatedAttribute.getContest().getContestsBallots());
 
 				if (allBallotIdsRelatedToThisAttribute.contains(ballotId)) {
-					AttributeFieldTranslationExportResource resource = getAttributeFieldTranslationExportResource(translatedAttribute);
+					final AttributeFieldTranslationExportResource resource = getAttributeFieldTranslationExportResource(translatedAttribute);
 					translationExportResource.getTexts().put(translatedAttribute.getId(), resource);
 				}
 			}
 		}
 	}
 
-	private List<String> getAllBallotIdsRelatedToContestsBallots(Set<ContestsBallots> contestsBallots) {
+	private List<String> getAllBallotIdsRelatedToContestsBallots(final Set<ContestsBallots> contestsBallots) {
 
-		List<String> allBallotIdsRelatedToThisElement = new ArrayList<>();
-		for (ContestsBallots contestBallot : contestsBallots) {
+		final List<String> allBallotIdsRelatedToThisElement = new ArrayList<>();
+		for (final ContestsBallots contestBallot : contestsBallots) {
 			allBallotIdsRelatedToThisElement.add(contestBallot.getPrimaryKey().getBallot().getId());
 		}
 		return allBallotIdsRelatedToThisElement;
 	}
 
-	private AttributeFieldTranslationExportResource getAttributeFieldTranslationExportResource(Attribute translatedAttribute) {
+	private AttributeFieldTranslationExportResource getAttributeFieldTranslationExportResource(final Attribute translatedAttribute) {
 
-		AttributeFieldTranslationExportResource.AttributeFieldTranslationExportResourceBuilder attributeFieldTranslationExportResourceBuilder = new AttributeFieldTranslationExportResource.AttributeFieldTranslationExportResourceBuilder();
+		final AttributeFieldTranslationExportResource.AttributeFieldTranslationExportResourceBuilder attributeFieldTranslationExportResourceBuilder = new AttributeFieldTranslationExportResource.AttributeFieldTranslationExportResourceBuilder();
 
-		for (AttributeData data : translatedAttribute.getAttributeData()) {
-			ExtraDataTypeValue extraTypeValue = data.getExtraDataTypeValue();
-			String translationKey;
-			Integer dataOrder;
+		for (final AttributeData data : translatedAttribute.getAttributeData()) {
+			final ExtraDataTypeValue extraTypeValue = data.getExtraDataTypeValue();
+			final String translationKey;
+			final Integer dataOrder;
 			if (extraTypeValue != null) {
 				dataOrder = extraTypeValue.getOrder();
 				translationKey = buildTranslationKey(extraTypeValue);
@@ -157,14 +157,14 @@ class TranslationExportResourceListBuilder {
 				translationKey = SystemExtraDataTypes.BLANK.getTranslationKeys()[0];
 			}
 
-			String value = data.getValue();
+			final String value = data.getValue();
 			attributeFieldTranslationExportResourceBuilder.append(dataOrder, translationKey, value);
 		}
 
 		return attributeFieldTranslationExportResourceBuilder.createAttributeFieldTranslationExportResource();
 	}
 
-	private String buildTranslationKey(ExtraDataTypeValue extraTypeValue) {
+	private String buildTranslationKey(final ExtraDataTypeValue extraTypeValue) {
 		return new StringBuilder(extraTypeValue.getType()).append(TRANSLATION_KEY_SEPARATOR).append(extraTypeValue.getKey()).toString();
 	}
 
@@ -176,7 +176,7 @@ class TranslationExportResourceListBuilder {
 	 */
 	private void mapTranslatedBallotBasicFields(final TranslationExportResource translationExportResource, final Ballot translatedBallot) {
 
-		BallotFieldTranslationExportResource ballotFieldTranslationExportResource = new BallotFieldTranslationExportResource();
+		final BallotFieldTranslationExportResource ballotFieldTranslationExportResource = new BallotFieldTranslationExportResource();
 
 		ballotFieldTranslationExportResource.setTitle(translatedBallot.getTitle());
 		ballotFieldTranslationExportResource.setDescription(translatedBallot.getDescription());
@@ -192,15 +192,15 @@ class TranslationExportResourceListBuilder {
 	 */
 	private void mapTranslatedContestBasicFields(final TranslationExportResource translationExportResource, final Contest translatedContest) {
 
-		ContestFieldTranslationExportResource contestFieldTranslationExportResource = new ContestFieldTranslationExportResource();
+		final ContestFieldTranslationExportResource contestFieldTranslationExportResource = new ContestFieldTranslationExportResource();
 
 		contestFieldTranslationExportResource.setTitle(translatedContest.getTitle());
 		contestFieldTranslationExportResource.setDescription(translatedContest.getDescription());
 		contestFieldTranslationExportResource.setHowToVote(translatedContest.getExplanationText());
 
-		for (ExtraDataTypeValue translatedExtraDataTypeValue : translatedContest.getExtraDataTypeValues()) {
-			String translationKey = buildTranslationKey(translatedExtraDataTypeValue);
-			String translatedKey = translatedExtraDataTypeValue.getValue();
+		for (final ExtraDataTypeValue translatedExtraDataTypeValue : translatedContest.getExtraDataTypeValues()) {
+			final String translationKey = buildTranslationKey(translatedExtraDataTypeValue);
+			final String translatedKey = translatedExtraDataTypeValue.getValue();
 			contestFieldTranslationExportResource.getAttributeKeys().put(translationKey, translatedKey);
 		}
 

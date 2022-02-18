@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.ballotBox.service.impl;
 
@@ -72,15 +72,15 @@ public class BallotBoxRemoveServiceImpl implements BallotBoxRemoveService {
 	@Transactional
 	public RemoveEntitiesResponse deleteBallotBoxes(final String electionEventId, final List<String> ballotBoxesToDelete) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotBoxesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotBoxesResponse = new RemoveEntitiesResponse();
 		removeBallotBoxesResponse.setResourceType("BallotBox");
 
 		if (ballotBoxesToDelete == null) {
 			return removeBallotBoxesResponse;
 		}
 
-		ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
+		final ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
 
 		if (hasBallotBoxFromDifferentElectionEvent(electionEventId, ballotBoxesToDelete, errors)) {
 			removeBallotBoxesResponse.setErrors(errors);
@@ -102,16 +102,16 @@ public class BallotBoxRemoveServiceImpl implements BallotBoxRemoveService {
 	@Override
 	public HasBindingsData hasBindings(final String electionEventId, final List<String> ballotBoxIds) {
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
 		hasBindingsData.setHasBindings(false);
 
-		for (String ballotBoxId : ballotBoxIds) {
+		for (final String ballotBoxId : ballotBoxIds) {
 
 			if (ballotBoxId == null) {
 				continue;
 			}
 
-			BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
+			final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
 
 			if (ballotBox == null) {
 				LogUtil.error("OBJECT_ID=" + ballotBoxId + " Ballot box for election event with id " + electionEventId + " not found");
@@ -145,10 +145,10 @@ public class BallotBoxRemoveServiceImpl implements BallotBoxRemoveService {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String ballotBoxId : ballotBoxIds) {
+		for (final String ballotBoxId : ballotBoxIds) {
 			if (ballotBoxId != null) {
 
-				BallotBox ballotBoxToDelete = ballotBoxRepository.findOne(ballotBoxId);
+				final BallotBox ballotBoxToDelete = ballotBoxRepository.findOne(ballotBoxId);
 
 				if (ballotBoxToDelete != null) {
 
@@ -177,11 +177,11 @@ public class BallotBoxRemoveServiceImpl implements BallotBoxRemoveService {
 	private void loopIdsAndDeleteThem(final List<String> ballotBoxesToDelete, final String electionEventId,
 			final ElectionEventCounters electionEventCounters) {
 
-		for (String ballotBoxId : ballotBoxesToDelete) {
+		for (final String ballotBoxId : ballotBoxesToDelete) {
 
 			if (ballotBoxId != null) {
 
-				BallotBox ballotBoxToDelete = ballotBoxRepository.findOne(ballotBoxId);
+				final BallotBox ballotBoxToDelete = ballotBoxRepository.findOne(ballotBoxId);
 
 				if (ballotBoxToDelete == null) {
 					LogUtil.error("OBJECT_ID=" + ballotBoxId + " Ballot box for election event with id " + electionEventId + " not found");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.ws.application.operation;
 
@@ -136,7 +136,7 @@ public class CleansedBallotBoxResource {
 				}
 			}
 
-		} catch (ResourceNotFoundException e) {
+		} catch (final ResourceNotFoundException e) {
 			LOGGER.error(String.format("Trying to download unknown ballot box: %s", ballotBoxId), e);
 			return Response.status(Response.Status.NOT_FOUND).build();
 		}
@@ -147,7 +147,7 @@ public class CleansedBallotBoxResource {
 			final MixnetInitialPayload mixnetInitialPayload = cleansedBallotBoxService.getMixnetInitialPayload(bbid);
 
 			return Response.ok().entity(mixnetInitialPayload).build();
-		} catch (ResourceNotFoundException | CleansedBallotBoxServiceException e) {
+		} catch (final ResourceNotFoundException | CleansedBallotBoxServiceException e) {
 			LOGGER.error("Failed to retrieve encrypted votes.", e);
 			return Response.serverError().entity(e).build();
 		}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.ballotBox.service.impl;
 
@@ -43,9 +43,9 @@ public class BallotBoxLockServiceImpl implements BallotBoxLockService {
 	@Transactional
 	public LockEntitiesResponse lockBallotBoxes(final String electionEventId, final List<String> ballotBoxesToLock) {
 
-		LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		if (hasBallotBoxFromDifferentElectionEvent(electionEventId, ballotBoxesToLock, errors)) {
 			lockedEntitiesResponse.setErrors(errors);
@@ -54,10 +54,10 @@ public class BallotBoxLockServiceImpl implements BallotBoxLockService {
 
 		lockedEntitiesResponse.setResourceType("BallotBox");
 
-		List<BallotBox> ballotBoxes = ballotBoxRepository.findAll(ballotBoxesToLock);
+		final List<BallotBox> ballotBoxes = ballotBoxRepository.findAll(ballotBoxesToLock);
 
 		int numberOfEntitiesLocked = 0;
-		for (BallotBox ballotBox : ballotBoxes) {
+		for (final BallotBox ballotBox : ballotBoxes) {
 			if (ballotBox.getStatus() != null && ballotBox.getStatus().equals(Status.LOCKED)) {
 				LogUtil.info(ActionOnResource.LOCK, "OBJECT_ID=" + ballotBox.getId() + " Ballot box was already locked.");
 
@@ -86,20 +86,20 @@ public class BallotBoxLockServiceImpl implements BallotBoxLockService {
 	@Transactional
 	public UnlockEntitiesResponse unlockBallotBoxes(final String electionEventId, final List<String> ballotBoxesToUnlock) {
 
-		UnlockEntitiesResponse unlockedEntitiesResponse = new UnlockEntitiesResponse();
+		final UnlockEntitiesResponse unlockedEntitiesResponse = new UnlockEntitiesResponse();
 
 		unlockedEntitiesResponse.setResourceType("BallotBox");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		if (hasBallotBoxFromDifferentElectionEvent(electionEventId, ballotBoxesToUnlock, errors)) {
 			unlockedEntitiesResponse.setErrors(errors);
 			return unlockedEntitiesResponse;
 		}
 
-		List<BallotBox> ballotBoxes = ballotBoxRepository.findAll(ballotBoxesToUnlock);
+		final List<BallotBox> ballotBoxes = ballotBoxRepository.findAll(ballotBoxesToUnlock);
 
-		for (BallotBox ballotBox : ballotBoxes) {
+		for (final BallotBox ballotBox : ballotBoxes) {
 			ballotBox.setStatus(Status.NEW);
 			ballotBoxRepository.save(ballotBox);
 		}
@@ -121,10 +121,10 @@ public class BallotBoxLockServiceImpl implements BallotBoxLockService {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String ballotBoxId : ballotBoxIds) {
+		for (final String ballotBoxId : ballotBoxIds) {
 			if (ballotBoxId != null) {
 
-				BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
+				final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
 
 				if (ballotBox != null) {
 

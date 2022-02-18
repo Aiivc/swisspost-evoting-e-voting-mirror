@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.ballot.service.impl;
 
@@ -42,9 +42,9 @@ public class BallotLockServiceImpl implements BallotLockService {
 	@Transactional
 	public LockEntitiesResponse lockBallots(final String electionEventId, final List<String> ballotsToLock) {
 
-		LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		if (hasBallotFromDifferentElectionEvent(electionEventId, ballotsToLock, errors)) {
 			lockedEntitiesResponse.setErrors(errors);
@@ -53,10 +53,10 @@ public class BallotLockServiceImpl implements BallotLockService {
 
 		lockedEntitiesResponse.setResourceType("Ballot");
 
-		List<Ballot> ballots = ballotRepository.findAll(ballotsToLock);
+		final List<Ballot> ballots = ballotRepository.findAll(ballotsToLock);
 
 		int numberOfEntitiesLocked = 0;
-		for (Ballot ballot : ballots) {
+		for (final Ballot ballot : ballots) {
 			if (ballot.getStatus() != null && ballot.getStatus().equals(Status.LOCKED)) {
 				LogUtil.info(ActionOnResource.LOCK, "OBJECT_ID=" + ballot.getId() + " Ballot was already locked.");
 
@@ -89,10 +89,10 @@ public class BallotLockServiceImpl implements BallotLockService {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String ballotId : ballotIds) {
+		for (final String ballotId : ballotIds) {
 			if (ballotId != null) {
 
-				Ballot ballot = ballotRepository.findOne(ballotId);
+				final Ballot ballot = ballotRepository.findOne(ballotId);
 
 				if (ballot != null) {
 

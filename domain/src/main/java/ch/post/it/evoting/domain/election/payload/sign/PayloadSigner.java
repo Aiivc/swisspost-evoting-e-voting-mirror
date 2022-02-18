@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.payload.sign;
 
@@ -24,6 +24,7 @@ public interface PayloadSigner {
 	 * @return the signature for the supplied set of votes
 	 * @throws PayloadSignatureException if the signature generation could not be performed
 	 */
-	CryptoPrimitivesPayloadSignature sign(Payload payload, PrivateKey signingKey, X509Certificate[] certificateChain) throws PayloadSignatureException;
+	CryptoPrimitivesPayloadSignature sign(Payload payload, PrivateKey signingKey, X509Certificate[] certificateChain)
+			throws PayloadSignatureException;
 
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.beans.exceptions;
 
@@ -24,7 +24,7 @@ public class ResourceNotFoundException extends Exception {
 	 *
 	 * @param message the detail message.
 	 */
-	public ResourceNotFoundException(String message) {
+	public ResourceNotFoundException(final String message) {
 		super(message);
 	}
 
@@ -34,7 +34,7 @@ public class ResourceNotFoundException extends Exception {
 	 * @param message the detail message.
 	 * @param cause   the cause of the exception.
 	 */
-	public ResourceNotFoundException(String message, Throwable cause) {
+	public ResourceNotFoundException(final String message, final Throwable cause) {
 		super(message, cause);
 	}
 
@@ -45,7 +45,7 @@ public class ResourceNotFoundException extends Exception {
 	 * @param resource  The resource which has provoked the exception.
 	 * @param errorCode The error code of the exception.
 	 */
-	public ResourceNotFoundException(String message, String resource, String errorCode) {
+	public ResourceNotFoundException(final String message, final String resource, final String errorCode) {
 		super(message);
 		this.resource = resource;
 		this.errorCode = errorCode;

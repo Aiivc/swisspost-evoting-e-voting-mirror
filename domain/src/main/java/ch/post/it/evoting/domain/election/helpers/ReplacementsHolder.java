@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.helpers;
 
@@ -45,7 +45,7 @@ public class ReplacementsHolder {
 	public String applyReplacements(final String text) {
 
 		String result = text;
-		for (Map.Entry<String, String> entry : replacements.entrySet()) {
+		for (final Map.Entry<String, String> entry : replacements.entrySet()) {
 			result = result.replaceAll(entry.getKey(), entry.getValue());
 		}
 		return result;

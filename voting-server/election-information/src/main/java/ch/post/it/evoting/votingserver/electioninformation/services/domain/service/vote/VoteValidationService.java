@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.vote;
 
@@ -23,10 +23,8 @@ public interface VoteValidationService {
 	 * @param electionEventId - the election event identifier.
 	 * @param ballotId        - the external identifier of the ballot.
 	 * @return a ValidationResult containing the result and a list of rules that failed, if any.
-	 * @throws ApplicationException      if an exception is thrown by the infrastructure layer or if the
-	 *                                   input parameters are not valid.
-	 * @throws ResourceNotFoundException if the ballot is not found for a given tenant, election event
-	 *                                   and ballot identifiers.
+	 * @throws ApplicationException      if an exception is thrown by the infrastructure layer or if the input parameters are not valid.
+	 * @throws ResourceNotFoundException if the ballot is not found for a given tenant, election event and ballot identifiers.
 	 */
 	ValidationResult validate(Vote vote, String tenantId, String electionEventId, String ballotId)
 			throws ApplicationException, ResourceNotFoundException;

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.account;
 
@@ -46,7 +46,7 @@ public class UserDetailsServiceImpl implements UserDetailsService {
 			}
 
 			LogUtil.info("User found: " + username);
-		} catch (CannotCreateTransactionException e) {
+		} catch (final CannotCreateTransactionException e) {
 			LogUtil.error(e, "Error connecting to DB");
 			throw new UsernameNotFoundException("No user found with username: " + username);
 		}

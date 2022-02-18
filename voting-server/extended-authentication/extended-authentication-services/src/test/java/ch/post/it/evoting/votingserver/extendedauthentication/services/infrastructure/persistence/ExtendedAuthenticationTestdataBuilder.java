@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.persistence;
 
@@ -30,7 +30,7 @@ public class ExtendedAuthenticationTestdataBuilder extends AbstractTestdataBuild
 	public ExtendedAuthenticationTestdataBuilder() {
 	}
 
-	public ExtendedAuthenticationTestdataBuilder(EntityManager entityManager) {
+	public ExtendedAuthenticationTestdataBuilder(final EntityManager entityManager) {
 		super(entityManager);
 	}
 
@@ -38,42 +38,42 @@ public class ExtendedAuthenticationTestdataBuilder extends AbstractTestdataBuild
 		return new ExtendedAuthenticationTestdataBuilder();
 	}
 
-	public ExtendedAuthenticationTestdataBuilder withVotingCardId2(String votingCardId2) {
+	public ExtendedAuthenticationTestdataBuilder withVotingCardId2(final String votingCardId2) {
 		this.authId = votingCardId2;
 		return this;
 	}
 
-	public ExtendedAuthenticationTestdataBuilder withExtraParam(String extraParam) {
+	public ExtendedAuthenticationTestdataBuilder withExtraParam(final String extraParam) {
 		this.extraParam = extraParam;
 		return this;
 	}
 
-	public ExtendedAuthenticationTestdataBuilder withSalt(String salt) {
+	public ExtendedAuthenticationTestdataBuilder withSalt(final String salt) {
 		this.salt = salt;
 		return this;
 	}
 
-	public ExtendedAuthenticationTestdataBuilder withAttempts(Integer attempts) {
+	public ExtendedAuthenticationTestdataBuilder withAttempts(final Integer attempts) {
 		this.attempts = attempts;
 		return this;
 	}
 
-	public ExtendedAuthenticationTestdataBuilder withEncryptedStartVotingKey(String encryptedStartVotingKey) {
+	public ExtendedAuthenticationTestdataBuilder withEncryptedStartVotingKey(final String encryptedStartVotingKey) {
 		this.encryptedStartVotingKey = encryptedStartVotingKey;
 		return this;
 	}
 
-	public ExtendedAuthenticationTestdataBuilder withTenantId(String tenantId) {
+	public ExtendedAuthenticationTestdataBuilder withTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 		return this;
 	}
 
-	public ExtendedAuthenticationTestdataBuilder withElectionEvent(String electionEvent) {
+	public ExtendedAuthenticationTestdataBuilder withElectionEvent(final String electionEvent) {
 		this.electionEvent = electionEvent;
 		return this;
 	}
 
-	public ExtendedAuthenticationTestdataBuilder withCredentialId(String credentialId) {
+	public ExtendedAuthenticationTestdataBuilder withCredentialId(final String credentialId) {
 		this.credentialId = credentialId;
 		return this;
 	}
@@ -86,7 +86,7 @@ public class ExtendedAuthenticationTestdataBuilder extends AbstractTestdataBuild
 
 	@Override
 	public ExtendedAuthentication build() {
-		ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
+		final ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
 		extendedAuthentication.setAuthId(authId);
 		extendedAuthentication.setExtraParam(extraParam);
 		extendedAuthentication.setSalt(salt);

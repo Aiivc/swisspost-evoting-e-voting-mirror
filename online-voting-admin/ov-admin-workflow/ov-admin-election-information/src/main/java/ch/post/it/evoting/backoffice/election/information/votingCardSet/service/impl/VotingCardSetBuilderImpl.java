@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.votingCardSet.service.impl;
 
@@ -95,7 +95,7 @@ public class VotingCardSetBuilderImpl implements VotingCardSetBuilder {
 	public VotingCardSet build() {
 
 		validateFields();
-		Date now = new Date();
+		final Date now = new Date();
 
 		if (votingCardSet == null) {
 			votingCardSet = new VotingCardSet();

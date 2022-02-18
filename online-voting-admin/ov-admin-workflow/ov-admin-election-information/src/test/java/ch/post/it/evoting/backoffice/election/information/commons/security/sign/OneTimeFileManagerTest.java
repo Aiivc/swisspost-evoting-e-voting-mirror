@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.security.sign;
 
@@ -21,8 +21,8 @@ public class OneTimeFileManagerTest {
 	private Path sourceTestFilesPath;
 
 	private static Path getPathOfFileInResources(final Path path) throws URISyntaxException {
-		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-		URL resource = classLoader.getResource(path.toString());
+		final ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+		final URL resource = classLoader.getResource(path.toString());
 		return Paths.get(resource.toURI());
 	}
 
@@ -38,9 +38,9 @@ public class OneTimeFileManagerTest {
 
 		System.setProperty(OneTimeFileManager.ONE_TIME_FILE_DIRECTORY, tempDirectory.toAbsolutePath().toString());
 
-		OneTimeFileManager oneTimeFileManager = OneTimeFileManager.getInstance();
+		final OneTimeFileManager oneTimeFileManager = OneTimeFileManager.getInstance();
 
-		char[] retrievedPassword = oneTimeFileManager.getPassword();
+		final char[] retrievedPassword = oneTimeFileManager.getPassword();
 
 		Assert.assertEquals(expectedPassword, new String(retrievedPassword));
 

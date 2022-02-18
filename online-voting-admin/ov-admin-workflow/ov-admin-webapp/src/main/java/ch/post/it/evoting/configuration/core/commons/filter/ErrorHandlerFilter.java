@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.filter;
 
@@ -43,7 +43,7 @@ public class ErrorHandlerFilter extends OncePerRequestFilter {
 
 		try {
 			filterChain.doFilter(request, response);
-		} catch (NestedServletException e) {
+		} catch (final NestedServletException e) {
 			LogUtil.error(e, e.getMessage());
 			if (e.getCause() instanceof AccessDeniedException) {
 				throw e;

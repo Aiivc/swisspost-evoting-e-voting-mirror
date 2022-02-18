@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -40,17 +40,17 @@ class ElectoralAuthorityExportResourceListBuilder {
 
 		LogUtil.info("Building list of ElectoralAuthorityExportResource...");
 
-		List<ElectoralAuthorityExportResource> electoralAuthorityExportResources = new ArrayList<ElectoralAuthorityExportResource>();
+		final List<ElectoralAuthorityExportResource> electoralAuthorityExportResources = new ArrayList<ElectoralAuthorityExportResource>();
 
-		List<ElectoralAuthority> electoralAuthorities = exportData.getElectoralAuthorities();
+		final List<ElectoralAuthority> electoralAuthorities = exportData.getElectoralAuthorities();
 
-		for (ElectoralAuthority electoralAuthority : electoralAuthorities) {
+		for (final ElectoralAuthority electoralAuthority : electoralAuthorities) {
 
 			if (isExportLockSettingSetAndStatusNotLocked(electoralAuthority)) {
 				continue;
 			}
 
-			ElectoralAuthorityExportResource electoralAuthorityExportResource = new ElectoralAuthorityExportResource();
+			final ElectoralAuthorityExportResource electoralAuthorityExportResource = new ElectoralAuthorityExportResource();
 
 			electoralAuthorityExportResource.setId(electoralAuthority.getId());
 			electoralAuthorityExportResource.setDefaultTitle(electoralAuthority.getTitle());
@@ -61,13 +61,13 @@ class ElectoralAuthorityExportResourceListBuilder {
 			electoralAuthorityExportResource.setStatus(electoralAuthority.getStatus());
 			electoralAuthorityExportResource.setMixDecKey(electoralAuthority.getMixDecryptionKey());
 
-			List<ElectoralBoardMember> electoralBoardMembers = new ArrayList<ElectoralBoardMember>(electoralAuthority.getElectoralBoardMembers());
+			final List<ElectoralBoardMember> electoralBoardMembers = new ArrayList<ElectoralBoardMember>(electoralAuthority.getElectoralBoardMembers());
 
 			Collections.sort(electoralBoardMembers, new ElectoralBoardMemberSort());
 
-			List<String> electoralBoardMemberNames = new ArrayList<String>();
+			final List<String> electoralBoardMemberNames = new ArrayList<String>();
 
-			for (ElectoralBoardMember electoralBoardMember : electoralBoardMembers) {
+			for (final ElectoralBoardMember electoralBoardMember : electoralBoardMembers) {
 				electoralBoardMemberNames.add(electoralBoardMember.getName());
 			}
 

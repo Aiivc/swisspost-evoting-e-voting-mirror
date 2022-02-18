@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.representation.impl;
 
@@ -33,25 +33,25 @@ public class ElectionRepresentationServiceImpl implements ElectionRepresentation
 
 	@Override
 	@Transactional
-	public void assignElectionRepresentations(ElectionEvent electionEvent, Set<Option> options) {
-		for (Option option : options) {
+	public void assignElectionRepresentations(final ElectionEvent electionEvent, final Set<Option> options) {
+		for (final Option option : options) {
 			if (isNull(option.getElectionRepresentation())) {
-				ElectionRepresentation electionRepresentation = buildElectionRepresentation(electionEvent);
+				final ElectionRepresentation electionRepresentation = buildElectionRepresentation(electionEvent);
 				option.setElectionRepresentation(electionRepresentation);
 			}
 		}
 	}
 
 	@Override
-	public void storeElectionRepresentation(Stream<Representation> representations) {
-		Iterable<Representation> representationsIterable = () -> representations.iterator();
+	public void storeElectionRepresentation(final Stream<Representation> representations) {
+		final Iterable<Representation> representationsIterable = () -> representations.iterator();
 		representationRepository.save(representationsIterable);
 	}
 
-	private ElectionRepresentation buildElectionRepresentation(ElectionEvent electionEvent) {
-		Representation firstFreeRepresentation = findFirstAvailableGroupElementRepresentationByElectionEvent(electionEvent);
+	private ElectionRepresentation buildElectionRepresentation(final ElectionEvent electionEvent) {
+		final Representation firstFreeRepresentation = findFirstAvailableGroupElementRepresentationByElectionEvent(electionEvent);
 
-		ElectionRepresentation electionRepresentation = new ElectionRepresentation();
+		final ElectionRepresentation electionRepresentation = new ElectionRepresentation();
 		electionRepresentation.getPrimaryKey().setElectionEvent(electionEvent);
 		electionRepresentation.getPrimaryKey().setRepresentation(firstFreeRepresentation);
 		return electionRepresentation;
@@ -59,12 +59,12 @@ public class ElectionRepresentationServiceImpl implements ElectionRepresentation
 
 	private Representation findFirstAvailableGroupElementRepresentationByElectionEvent(final ElectionEvent electionEvent) {
 
-		BigInteger g = new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG());
+		final BigInteger g = new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG());
 
 		// Request just one element, the lowest prime not used
-		PageRequest pageRequest = new PageRequest(0, 1);
+		final PageRequest pageRequest = new PageRequest(0, 1);
 
-		List<Representation> firstRepresentationAvailable = representationRepository
+		final List<Representation> firstRepresentationAvailable = representationRepository
 				.findLowestAvailableRepresentationByElectionEvent(electionEvent, electionEvent.getEncryptionParameters().getId(), g, pageRequest);
 
 		if (firstRepresentationAvailable != null && !firstRepresentationAvailable.isEmpty()) {

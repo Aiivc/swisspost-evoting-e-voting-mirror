@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -76,20 +76,20 @@ public class AdministrationAuthorityBindingsValidatorTest {
 	public void testCheckIfBoundElectionEventIdsContainLockedEntityHappyPath() {
 
 		/* Preparation */
-		String administrationAuthorityId = "aa1";
-		List<String> boundElectionEventIds = new ArrayList<String>();
+		final String administrationAuthorityId = "aa1";
+		final List<String> boundElectionEventIds = new ArrayList<String>();
 		boundElectionEventIds.add("ee1");
 
-		ElectionEvent ee1 = new ElectionEvent();
+		final ElectionEvent ee1 = new ElectionEvent();
 		ee1.setId("ee1");
 		ee1.setStatus(Status.NEW);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getElectionEvents().add(ee1);
 
-		AdministrationAuthority aa1 = new AdministrationAuthority();
+		final AdministrationAuthority aa1 = new AdministrationAuthority();
 		aa1.setId(administrationAuthorityId);
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 		administrationAuthorityData.getAdministrationAuthorities().add(aa1);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -117,11 +117,11 @@ public class AdministrationAuthorityBindingsValidatorTest {
 	public void testCheckIfBoundElectionEventIdsContainLockedEntityInvalidAdministrationAuthority() {
 
 		/* Preparation */
-		String administrationAuthorityId = "aa1";
-		List<String> boundElectionEventIds = new ArrayList<String>();
+		final String administrationAuthorityId = "aa1";
+		final List<String> boundElectionEventIds = new ArrayList<String>();
 		boundElectionEventIds.add("ee1");
 
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 		administrationAuthorityData.getErrors().add(new ResponseError());
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -149,16 +149,16 @@ public class AdministrationAuthorityBindingsValidatorTest {
 	public void testCheckIfBoundElectionEventIdsContainLockedEntityInvalidElectionEvent() {
 
 		/* Preparation */
-		String administrationAuthorityId = "aa1";
-		List<String> boundElectionEventIds = new ArrayList<String>();
+		final String administrationAuthorityId = "aa1";
+		final List<String> boundElectionEventIds = new ArrayList<String>();
 		boundElectionEventIds.add("ee1");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getErrors().add(new ResponseError());
 
-		AdministrationAuthority aa1 = new AdministrationAuthority();
+		final AdministrationAuthority aa1 = new AdministrationAuthority();
 		aa1.setId(administrationAuthorityId);
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 		administrationAuthorityData.getAdministrationAuthorities().add(aa1);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -187,20 +187,20 @@ public class AdministrationAuthorityBindingsValidatorTest {
 	public void testCheckIfBoundElectionEventIdsContainLockedEntityLockedElectionEvent() {
 
 		/* Preparation */
-		String administrationAuthorityId = "aa1";
-		List<String> boundElectionEventIds = new ArrayList<String>();
+		final String administrationAuthorityId = "aa1";
+		final List<String> boundElectionEventIds = new ArrayList<String>();
 		boundElectionEventIds.add("ee1");
 
-		ElectionEvent ee1 = new ElectionEvent();
+		final ElectionEvent ee1 = new ElectionEvent();
 		ee1.setId("ee1");
 		ee1.setStatus(Status.LOCKED);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getElectionEvents().add(ee1);
 
-		AdministrationAuthority aa1 = new AdministrationAuthority();
+		final AdministrationAuthority aa1 = new AdministrationAuthority();
 		aa1.setId(administrationAuthorityId);
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 		administrationAuthorityData.getAdministrationAuthorities().add(aa1);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");

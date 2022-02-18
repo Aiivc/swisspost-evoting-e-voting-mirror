@@ -1,9 +1,10 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.mixnet.ConversionUtils.bigIntegerToHex;
+import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 
 import java.io.ByteArrayInputStream;
 import java.io.UncheckedIOException;
@@ -35,7 +36,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
@@ -63,6 +64,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ZeroArgument;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 
 public class SerializationUtils extends MapperSetUp {
 
@@ -77,11 +79,11 @@ public class SerializationUtils extends MapperSetUp {
 	private static final BigInteger FIVE = BigInteger.valueOf(5);
 	private static final BigInteger NINE = BigInteger.valueOf(9);
 
-	private static final GqElement gOne = GqElement.create(ONE, gqGroup);
-	private static final GqElement gThree = GqElement.create(THREE, gqGroup);
-	private static final GqElement gFour = GqElement.create(FOUR, gqGroup);
-	private static final GqElement gFive = GqElement.create(FIVE, gqGroup);
-	private static final GqElement gNine = GqElement.create(NINE, gqGroup);
+	private static final GqElement gOne = GqElementFactory.fromValue(ONE, gqGroup);
+	private static final GqElement gThree = GqElementFactory.fromValue(THREE, gqGroup);
+	private static final GqElement gFour = GqElementFactory.fromValue(FOUR, gqGroup);
+	private static final GqElement gFive = GqElementFactory.fromValue(FIVE, gqGroup);
+	private static final GqElement gNine = GqElementFactory.fromValue(NINE, gqGroup);
 
 	private static final ZqElement zZero = ZqElement.create(ZERO, zqGroup);
 	private static final ZqElement zOne = ZqElement.create(ONE, zqGroup);
@@ -106,7 +108,7 @@ public class SerializationUtils extends MapperSetUp {
 
 	static ElGamalMultiRecipientMessage getMessage() {
 		final List<GqElement> messageElements = Arrays
-				.asList(GqElement.create(BigInteger.valueOf(4), gqGroup), GqElement.create(BigInteger.valueOf(5), gqGroup));
+				.asList(GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup), GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup));
 
 		return new ElGamalMultiRecipientMessage(messageElements);
 	}
@@ -116,17 +118,17 @@ public class SerializationUtils extends MapperSetUp {
 	}
 
 	public static List<ElGamalMultiRecipientCiphertext> getCiphertexts(final int nbr) {
-		final GqElement gamma = GqElement.create(BigInteger.valueOf(4), gqGroup);
+		final GqElement gamma = GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup);
 		final List<GqElement> phis = Arrays
-				.asList(GqElement.create(BigInteger.valueOf(5), gqGroup), GqElement.create(BigInteger.valueOf(9), gqGroup));
+				.asList(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup), GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
 		final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.create(gamma, phis);
 
 		return Collections.nCopies(nbr, ciphertext);
 	}
 
 	public static ElGamalMultiRecipientCiphertext getSinglePhiCiphertext() {
-		final GqElement gamma = GqElement.create(BigInteger.valueOf(4), gqGroup);
-		final List<GqElement> phis = Collections.singletonList(GqElement.create(BigInteger.valueOf(5), gqGroup));
+		final GqElement gamma = GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup);
+		final List<GqElement> phis = Collections.singletonList(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup));
 
 		return ElGamalMultiRecipientCiphertext.create(gamma, phis);
 	}
@@ -146,7 +148,7 @@ public class SerializationUtils extends MapperSetUp {
 
 	public static ElGamalMultiRecipientPublicKey getPublicKey() {
 		final List<GqElement> keyElements = Arrays
-				.asList(GqElement.create(BigInteger.valueOf(4), gqGroup), GqElement.create(BigInteger.valueOf(9), gqGroup));
+				.asList(GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup), GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
 		return new ElGamalMultiRecipientPublicKey(keyElements);
 	}
 
@@ -180,6 +182,8 @@ public class SerializationUtils extends MapperSetUp {
 	public static ReturnCodeGenerationRequestPayload getRequestPayload(final Ballot ballot, final String tenantId, final String electionEventId,
 			final String verificationCardSetId, final int chunkId) {
 
+		final List<String> allowList = Arrays.asList("a", "b", "c", "d");
+
 		final List<ElGamalMultiRecipientCiphertext> ciphertexts = getCiphertexts(2);
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = getPublicKey();
 		final List<ReturnCodeGenerationInput> returnCodeGenerationInputs = Arrays
@@ -189,7 +193,7 @@ public class SerializationUtils extends MapperSetUp {
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 
 		final ReturnCodeGenerationRequestPayload requestPayload = new ReturnCodeGenerationRequestPayload(tenantId, electionEventId,
-				verificationCardSetId, chunkId, gqGroup, returnCodeGenerationInputs, combinedCorrectnessInformation);
+				verificationCardSetId, allowList, chunkId, gqGroup, returnCodeGenerationInputs, combinedCorrectnessInformation);
 
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
@@ -346,11 +350,11 @@ public class SerializationUtils extends MapperSetUp {
 		return rootNode;
 	}
 
-	public static ArrayNode createLCCNode(final GroupVector<GqElement, GqGroup> longChoiceCodes) {
-		final ArrayNode lccArrayNode = mapper.createArrayNode();
-		longChoiceCodes.forEach(lcc -> lccArrayNode.add(bigIntegerToHex(lcc.getValue())));
+	public static ArrayNode createGqGroupVectorNode(final GroupVector<GqElement, GqGroup> groupVector) {
+		final ArrayNode arrayNode = mapper.createArrayNode();
+		groupVector.forEach(lcc -> arrayNode.add(bigIntegerToHex(lcc.getValue())));
 
-		return lccArrayNode;
+		return arrayNode;
 	}
 
 	public static JsonNode createLVCCNode(final GqElement longVoteCastCode) {
@@ -365,6 +369,26 @@ public class SerializationUtils extends MapperSetUp {
 		final ObjectNode rootNode = mapper.createObjectNode();
 		rootNode.put("e", bigIntegerToHex(exponentiationProof.get_e().getValue()));
 		rootNode.put("z", bigIntegerToHex(exponentiationProof.get_z().getValue()));
+
+		return rootNode;
+	}
+
+	public static ArrayNode createExponentiationProofsNode(final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs) {
+		final ArrayNode arrayNode = mapper.createArrayNode();
+		exponentiationProofs.forEach(proof -> arrayNode.add(createExponentiationProofNode(proof)));
+
+		return arrayNode;
+	}
+
+	public static ObjectNode createPlaintextEqualityProofNode(final PlaintextEqualityProof plaintextEqualityProof) {
+		final ObjectNode rootNode = mapper.createObjectNode();
+		rootNode.put("e", bigIntegerToHex(plaintextEqualityProof.get_e().getValue()));
+
+		final ArrayNode arrayNode = mapper.createArrayNode();
+		plaintextEqualityProof.get_z()
+				.forEach(el -> arrayNode.add(bigIntegerToHex(el.getValue())));
+
+		rootNode.set("z", arrayNode);
 
 		return rootNode;
 	}

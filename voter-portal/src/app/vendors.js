@@ -1,8 +1,6 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
-
-require('babel-polyfill');
 
 global.angular = require('angular');
 require('angular-ui-router');

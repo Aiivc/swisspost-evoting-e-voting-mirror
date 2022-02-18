@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.service.validation;
 
@@ -32,31 +32,28 @@ public class AuthenticationTokenValidationServiceDecorator implements Authentica
 	private AuthenticationTokenValidationService authenticationTokenValidationService;
 
 	/**
-	 * @see AuthenticationTokenValidationService#validate(String,
-	 * String, String,
-	 * AuthenticationToken)
+	 * @see AuthenticationTokenValidationService#validate(String, String, String, AuthenticationToken)
 	 */
 	@Override
-	public ValidationResult validate(String tenantId, String electionEventId, String votingCardId, AuthenticationToken authenticationToken)
+	public ValidationResult validate(final String tenantId, final String electionEventId, final String votingCardId, final AuthenticationToken authenticationToken)
 			throws ResourceNotFoundException, CertificateException {
 		LOGGER.info(I18N.getMessage("AuthenticationTokenValidationService.validate.start"));
 		try {
-			ValidationResult validationResult = authenticationTokenValidationService
+			final ValidationResult validationResult = authenticationTokenValidationService
 					.validate(tenantId, electionEventId, votingCardId, authenticationToken);
 			LOGGER.info(I18N.getMessage("AuthenticationTokenValidationService.validate.resultOfValidation"), validationResult.isResult());
 			return validationResult;
-		} catch (ResourceNotFoundException | CertificateException e) {
+		} catch (final ResourceNotFoundException | CertificateException e) {
 			LOGGER.info(I18N.getMessage("AuthenticationTokenValidationService.validate.resultOfValidation"), false);
 			throw e;
 		}
 	}
 
 	/**
-	 * @see AuthenticationTokenValidationService#getAuthenticationContent(String,
-	 * String)
+	 * @see AuthenticationTokenValidationService#getAuthenticationContent(String, String)
 	 */
 	@Override
-	public AuthenticationContent getAuthenticationContent(String tenantId, String electionEventId) throws ResourceNotFoundException {
+	public AuthenticationContent getAuthenticationContent(final String tenantId, final String electionEventId) throws ResourceNotFoundException {
 		return authenticationTokenValidationService.getAuthenticationContent(tenantId, electionEventId);
 	}
 }

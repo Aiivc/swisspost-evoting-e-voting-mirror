@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.bean;
 
@@ -173,7 +173,7 @@ public class CreateUpdateElectionEventRequest {
 	 *
 	 * @param timeZone the timeZone to set
 	 */
-	public void setTimeZone(String timeZone) {
+	public void setTimeZone(final String timeZone) {
 		this.timeZone = timeZone;
 	}
 
@@ -227,7 +227,7 @@ public class CreateUpdateElectionEventRequest {
 	 *
 	 * @param gracePeriod The gracePeriod to set.
 	 */
-	public void setGracePeriod(String gracePeriod) {
+	public void setGracePeriod(final String gracePeriod) {
 		this.gracePeriod = gracePeriod;
 	}
 
@@ -235,7 +235,7 @@ public class CreateUpdateElectionEventRequest {
 		return mode;
 	}
 
-	public void setMode(MODE_TYPE mode) {
+	public void setMode(final MODE_TYPE mode) {
 		this.mode = mode;
 	}
 
@@ -315,7 +315,7 @@ public class CreateUpdateElectionEventRequest {
 		return p;
 	}
 
-	public void setP(String p) {
+	public void setP(final String p) {
 		this.p = p;
 	}
 
@@ -323,7 +323,7 @@ public class CreateUpdateElectionEventRequest {
 		return q;
 	}
 
-	public void setQ(String q) {
+	public void setQ(final String q) {
 		this.q = q;
 	}
 
@@ -331,7 +331,7 @@ public class CreateUpdateElectionEventRequest {
 		return g;
 	}
 
-	public void setG(String g) {
+	public void setG(final String g) {
 		this.g = g;
 	}
 
@@ -339,7 +339,7 @@ public class CreateUpdateElectionEventRequest {
 		return seed;
 	}
 
-	public void setSeed(String seed) {
+	public void setSeed(final String seed) {
 		this.seed = seed;
 	}
 
@@ -347,7 +347,7 @@ public class CreateUpdateElectionEventRequest {
 		return representations;
 	}
 
-	public void setRepresentations(Stream<String> representations) {
+	public void setRepresentations(final Stream<String> representations) {
 		this.representations = representations;
 	}
 
@@ -355,7 +355,7 @@ public class CreateUpdateElectionEventRequest {
 		return qCounter;
 	}
 
-	public void setqCounter(long qCounter) {
+	public void setqCounter(final long qCounter) {
 		this.qCounter = qCounter;
 	}
 
@@ -363,7 +363,7 @@ public class CreateUpdateElectionEventRequest {
 		return pCounter;
 	}
 
-	public void setpCounter(long pCounter) {
+	public void setpCounter(final long pCounter) {
 		this.pCounter = pCounter;
 	}
 
@@ -371,7 +371,7 @@ public class CreateUpdateElectionEventRequest {
 		return representationsFile;
 	}
 
-	public void setRepresentationsFile(byte[] representationsFile) {
+	public void setRepresentationsFile(final byte[] representationsFile) {
 		this.representationsFile = representationsFile;
 	}
 
@@ -379,7 +379,7 @@ public class CreateUpdateElectionEventRequest {
 		return representationsFileSignature;
 	}
 
-	public void setRepresentationsFileSignature(byte[] representationsFileSignature) {
+	public void setRepresentationsFileSignature(final byte[] representationsFileSignature) {
 		this.representationsFileSignature = representationsFileSignature;
 	}
 
@@ -387,7 +387,7 @@ public class CreateUpdateElectionEventRequest {
 		return encryptionParametersFile;
 	}
 
-	public void setEncryptionParametersFile(byte[] encryptionParametersFile) {
+	public void setEncryptionParametersFile(final byte[] encryptionParametersFile) {
 		this.encryptionParametersFile = encryptionParametersFile;
 	}
 

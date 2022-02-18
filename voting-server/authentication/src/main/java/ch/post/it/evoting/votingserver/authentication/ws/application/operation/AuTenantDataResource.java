@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.ws.application.operation;
 
@@ -68,19 +68,19 @@ public class AuTenantDataResource {
 
 			LOGGER.info("AU - install tenant request received");
 
-			TenantKeystore tenantKeystoreEntity = new TenantKeystore();
+			final TenantKeystore tenantKeystoreEntity = new TenantKeystore();
 			tenantKeystoreEntity.setKeystoreContent(data.getEncodedData());
 			tenantKeystoreEntity.setTenantId(tenantId);
 			tenantKeystoreEntity.setKeyType(X509CertificateType.ENCRYPT.name());
 			tenantKeystoreRepository.save(tenantKeystoreEntity);
 
-			TenantActivator tenantActivator = new TenantActivator(tenantKeystoreRepository, auTenantSystemKeys, CONTEXT);
+			final TenantActivator tenantActivator = new TenantActivator(tenantKeystoreRepository, auTenantSystemKeys, CONTEXT);
 			tenantActivator.activateUsingReceivedKeystore(tenantId, data.getEncodedData());
 
 			return Response.ok().build();
 
-		} catch (Exception e) {
-			String errorMsg = "AU - error while trying to install a tenant: " + e.getMessage();
+		} catch (final Exception e) {
+			final String errorMsg = "AU - error while trying to install a tenant: " + e.getMessage();
 			LOGGER.error(errorMsg);
 			throw new IllegalStateException(errorMsg, e);
 		}
@@ -103,13 +103,13 @@ public class AuTenantDataResource {
 
 			LOGGER.info("AU - activate tenant request received");
 
-			TenantActivator tenantActivator = new TenantActivator(tenantKeystoreRepository, auTenantSystemKeys, CONTEXT);
+			final TenantActivator tenantActivator = new TenantActivator(tenantKeystoreRepository, auTenantSystemKeys, CONTEXT);
 			tenantActivator.activateFromDB(tenantActivationData);
 
 			return Response.ok().build();
 
-		} catch (Exception e) {
-			String errorMsg = "AU - error while trying to install a tenant: " + e.getMessage();
+		} catch (final Exception e) {
+			final String errorMsg = "AU - error while trying to install a tenant: " + e.getMessage();
 			LOGGER.error(errorMsg);
 			throw new IllegalStateException(errorMsg, e);
 		}
@@ -128,7 +128,7 @@ public class AuTenantDataResource {
 			@PathParam(TENANT_PARAMETER)
 			final String tenantId) {
 
-		ContextValidationResult validations = new ContextValidationResult.Builder().setContextName(CONTEXT)
+		final ContextValidationResult validations = new ContextValidationResult.Builder().setContextName(CONTEXT)
 				.setValidationType(ValidationType.TENANT_ACTIVATION).setResult(auTenantSystemKeys.getInitialized(tenantId)).build();
 		return Response.ok(validations).build();
 	}

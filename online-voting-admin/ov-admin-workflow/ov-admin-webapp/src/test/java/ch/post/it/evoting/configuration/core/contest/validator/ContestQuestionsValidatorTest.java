@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -72,31 +72,31 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void testValidateHappyPath() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<AttributeRESTData> candidateAttributes = getAttributes(2, ContestValidatorsBaseTestCase.ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
+		final List<AttributeRESTData> candidateAttributes = getAttributes(2, ContestValidatorsBaseTestCase.ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
 
-		List<String> listAlias = AttributesUtil.getRESTAttributesAlias(singletonList(listAttribute));
+		final List<String> listAlias = AttributesUtil.getRESTAttributesAlias(singletonList(listAttribute));
 
 		listAttribute.setChildren(candidateAttributes);
 
-		List<String> candidatesAlias = AttributesUtil.getRESTAttributesAlias(candidateAttributes);
+		final List<String> candidatesAlias = AttributesUtil.getRESTAttributesAlias(candidateAttributes);
 
 		listAlias.addAll(candidatesAlias);
 
 		// Question choices is an array with existing attributes alias
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				listAlias);
 
-		QuestionRESTData candidatesQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX,
+		final QuestionRESTData candidatesQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX,
 				DEFAULT_WRITEIN, candidatesAlias);
 
-		List<QuestionRESTData> questions = asList(listQuestion, candidatesQuestion);
+		final List<QuestionRESTData> questions = asList(listQuestion, candidatesQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -117,19 +117,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateNullAliasAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(null, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(null, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -151,19 +151,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateAliasTooLongAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 				DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN, singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -185,21 +185,21 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateAliasDuplicatedAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData firstQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData firstQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
-		QuestionRESTData secondQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData secondQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = Arrays.asList(firstQuestion, secondQuestion);
+		final List<QuestionRESTData> questions = Arrays.asList(firstQuestion, secondQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -221,19 +221,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateAliasContainHtmlTagsAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices("<questionAlias>", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices("<questionAlias>", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX,
 				DEFAULT_WRITEIN, singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -255,19 +255,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateNullMaxAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, null, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, null, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -290,19 +290,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateMaxGreaterThanLimitAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, "101", DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, "101", DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -324,19 +324,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateNegativeMaxAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, "-3", DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, "-3", DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -361,19 +361,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateNullMinAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, null, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, null, DEFAULT_MAX, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -396,19 +396,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateMinGreaterThanMaxAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, "5", "4", DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, "5", "4", DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -430,19 +430,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateNegativeMinAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, "-4", DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, "-4", DEFAULT_MAX, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -464,19 +464,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateNullAccumulationAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, null, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, null, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -498,19 +498,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateEmptyAccumulationAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, "", DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, "", DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -532,19 +532,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateAccumulationBiggerThanMaxAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, "111", DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, "111", DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -566,19 +566,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateAccumulationNotPositiveGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, "-1", DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, "-1", DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -600,19 +600,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateNullWriteInAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, null,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, null,
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -634,19 +634,19 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateInvalidWriteInAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, "writeIn",
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, "writeIn",
 				singletonList(listAttribute.getAlias()));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -668,21 +668,21 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateChoiceNotAllowedAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<String> allowedChoices = singletonList(listAttribute.getAlias());
-		List<String> notAllowedChoices = singletonList("invalidChoice");
+		final List<String> allowedChoices = singletonList(listAttribute.getAlias());
+		final List<String> notAllowedChoices = singletonList("invalidChoice");
 
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				notAllowedChoices);
 		listQuestion.setFusions(Arrays.asList(Arrays.asList(allowedChoices.get(0))));
 
-		List<QuestionRESTData> questions = singletonList(listQuestion);
+		final List<QuestionRESTData> questions = singletonList(listQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -705,32 +705,32 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateFusionsNotAllowedAliasAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<AttributeRESTData> candidateAttributes = getAttributes(2, ContestValidatorsBaseTestCase.ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
+		final List<AttributeRESTData> candidateAttributes = getAttributes(2, ContestValidatorsBaseTestCase.ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
 
-		List<String> listAlias = AttributesUtil.getRESTAttributesAlias(singletonList(listAttribute));
+		final List<String> listAlias = AttributesUtil.getRESTAttributesAlias(singletonList(listAttribute));
 
 		listAttribute.setChildren(candidateAttributes);
 
-		List<String> candidatesAlias = AttributesUtil.getRESTAttributesAlias(candidateAttributes);
+		final List<String> candidatesAlias = AttributesUtil.getRESTAttributesAlias(candidateAttributes);
 
 		listAlias.addAll(candidatesAlias);
 
 		// Question choices is an array with existing attributes alias
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				listAlias);
 
-		QuestionRESTData candidatesQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX,
+		final QuestionRESTData candidatesQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX,
 				DEFAULT_WRITEIN, candidatesAlias);
 		candidatesQuestion.setFusions(Arrays.asList(Arrays.asList("InvalidAlias")));
 
-		List<QuestionRESTData> questions = asList(listQuestion, candidatesQuestion);
+		final List<QuestionRESTData> questions = asList(listQuestion, candidatesQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -752,33 +752,33 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	public void validateFusionsDuplicatedAliasAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
-		AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttribute = getAttribute(ContestValidatorsBaseTestCase.ExtraDataType.TYPE_LIST, extraDataTypes);
 
-		List<AttributeRESTData> candidateAttributes = getAttributes(2, ContestValidatorsBaseTestCase.ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
+		final List<AttributeRESTData> candidateAttributes = getAttributes(2, ContestValidatorsBaseTestCase.ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
 
-		List<String> listAlias = AttributesUtil.getRESTAttributesAlias(singletonList(listAttribute));
+		final List<String> listAlias = AttributesUtil.getRESTAttributesAlias(singletonList(listAttribute));
 
 		listAttribute.setChildren(candidateAttributes);
 
-		List<String> candidatesAlias = AttributesUtil.getRESTAttributesAlias(candidateAttributes);
+		final List<String> candidatesAlias = AttributesUtil.getRESTAttributesAlias(candidateAttributes);
 
 		listAlias.addAll(candidatesAlias);
 
 		// Question choices is an array with existing attributes alias
-		QuestionRESTData listQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
+		final QuestionRESTData listQuestion = getQuestionWithGivenChoices("alias", DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX, DEFAULT_WRITEIN,
 				listAlias);
 
-		QuestionRESTData candidatesQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX,
+		final QuestionRESTData candidatesQuestion = getQuestionWithGivenChoices(DEFAULT_ALIAS, DEFAULT_ACCUMULATION, DEFAULT_MIN, DEFAULT_MAX,
 				DEFAULT_WRITEIN, candidatesAlias);
 		candidatesQuestion.setFusions(
 				Arrays.asList(Arrays.asList(candidateAttributes.get(0).getAlias()), Arrays.asList(candidateAttributes.get(0).getAlias())));
 
-		List<QuestionRESTData> questions = asList(listQuestion, candidatesQuestion);
+		final List<QuestionRESTData> questions = asList(listQuestion, candidatesQuestion);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 

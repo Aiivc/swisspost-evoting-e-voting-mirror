@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.error;
 
@@ -39,8 +39,8 @@ public class ErrorResults {
 	 */
 	public static void buildResponseErrors(final List<ResponseError> responseErrors, final String resourceName, final List<FieldError> fieldErrors) {
 
-		for (FieldError fieldError : fieldErrors) {
-			String errorMessage = fieldError.getDefaultMessage();
+		for (final FieldError fieldError : fieldErrors) {
+			final String errorMessage = fieldError.getDefaultMessage();
 
 			if (errorMessage == null) {
 				responseErrors.add(ResponseError.createError(resourceName, fieldError.getField(), fieldError.getCode()));
@@ -59,8 +59,8 @@ public class ErrorResults {
 	 */
 	public static void buildAllErrors(final List<ResponseError> responseErrors, final String resourceName, final List<ObjectError> objectErrors) {
 
-		for (ObjectError objectError : objectErrors) {
-			String[] codeFields = objectError.getCode().split("\\.");
+		for (final ObjectError objectError : objectErrors) {
+			final String[] codeFields = objectError.getCode().split("\\.");
 			responseErrors.add(ResponseError.createError(resourceName, codeFields[0], objectError.getCode()));
 		}
 	}

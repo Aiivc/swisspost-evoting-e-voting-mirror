@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -63,7 +63,7 @@ public class ElectionEventConfigDataRecordProxyTest {
 	public void testCreateFullElectionEventDataRecordHappyPath() {
 
 		/* Preparation */
-		ElectionEventConfigImportResponse electionEventConfigImportResponse = new ElectionEventConfigImportResponse();
+		final ElectionEventConfigImportResponse electionEventConfigImportResponse = new ElectionEventConfigImportResponse();
 		electionEventConfigImportResponse.setId("xxxxx");
 		electionEventConfigImportResponse.setRecordCreateSet(true);
 
@@ -79,7 +79,7 @@ public class ElectionEventConfigDataRecordProxyTest {
 	public void testCreateFullElectionEventDataRecordWithErrors1() {
 
 		/* Preparation */
-		ElectionEventConfigImportResponse ElectionEventConfigImportResponse = new ElectionEventConfigImportResponse();
+		final ElectionEventConfigImportResponse ElectionEventConfigImportResponse = new ElectionEventConfigImportResponse();
 		ElectionEventConfigImportResponse.setId("xxxxx");
 		ElectionEventConfigImportResponse.setRecordCreateSet(true);
 		ElectionEventConfigImportResponse.getErrors().add(ResponseError.createError("test", "test", "test", "test", "test"));
@@ -96,7 +96,7 @@ public class ElectionEventConfigDataRecordProxyTest {
 	public void testCreateFullElectionEventDataRecordWithErrors2() {
 
 		/* Preparation */
-		ElectionEventConfigImportResponse ElectionEventConfigImportResponse = new ElectionEventConfigImportResponse();
+		final ElectionEventConfigImportResponse ElectionEventConfigImportResponse = new ElectionEventConfigImportResponse();
 		ElectionEventConfigImportResponse.setId("xxxxx");
 		ElectionEventConfigImportResponse.setRecordCreateSet(true);
 		ElectionEventConfigImportResponse.getErrors().add(ResponseError.createError("test", "test", "test", "test", "test"));
@@ -112,7 +112,7 @@ public class ElectionEventConfigDataRecordProxyTest {
 	public void testGetImporRecordsWithPaginationHappyPath() {
 
 		/* Preparation */
-		PaginationInfo paginationInfo = new PaginationInfo("0", "10", "name", "DESC");
+		final PaginationInfo paginationInfo = new PaginationInfo("0", "10", "name", "DESC");
 
 		/* Expectations */
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);

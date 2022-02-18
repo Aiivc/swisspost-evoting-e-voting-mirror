@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -58,8 +58,8 @@ public class ImportEntityIdsValidatorTest {
 	public void testValidateHappyPath() {
 
 		/* Preparation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
-		ElectionEventImport electionEventImport = prepareElectionEventImport();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final ElectionEventImport electionEventImport = prepareElectionEventImport();
 
 		/* Execution */
 		classUnderTest.validate(electionEventImport, errorsHolder);
@@ -75,8 +75,8 @@ public class ImportEntityIdsValidatorTest {
 	public void testValidateBallotsNull() {
 
 		/* Preparation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
-		ElectionEventImport electionEventImport = prepareElectionEventImport();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final ElectionEventImport electionEventImport = prepareElectionEventImport();
 
 		electionEventImport.setBallots(null);
 
@@ -95,8 +95,8 @@ public class ImportEntityIdsValidatorTest {
 	public void testValidateContestsNull() {
 
 		/* Preparation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
-		ElectionEventImport electionEventImport = prepareElectionEventImport();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final ElectionEventImport electionEventImport = prepareElectionEventImport();
 
 		electionEventImport.setContests(null);
 
@@ -115,8 +115,8 @@ public class ImportEntityIdsValidatorTest {
 	public void testValidateBallotBoxNull() {
 
 		/* Preparation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
-		ElectionEventImport electionEventImport = prepareElectionEventImport();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final ElectionEventImport electionEventImport = prepareElectionEventImport();
 
 		electionEventImport.setBallotBoxes(null);
 
@@ -135,8 +135,8 @@ public class ImportEntityIdsValidatorTest {
 	public void testValidateVotingCardSetNull() {
 
 		/* Preparation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
-		ElectionEventImport electionEventImport = prepareElectionEventImport();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final ElectionEventImport electionEventImport = prepareElectionEventImport();
 
 		electionEventImport.setVotingCardSets(null);
 
@@ -154,8 +154,8 @@ public class ImportEntityIdsValidatorTest {
 	public void testValidateIllegalCharacters() {
 
 		/* Preparation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
-		ElectionEventImport electionEventImport = prepareElectionEventImport();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final ElectionEventImport electionEventImport = prepareElectionEventImport();
 
 		/* Expectations */
 		Mockito.when(mockFieldStrictnessValidator.fieldContainsIllegalCharacter(Mockito.anyString())).thenReturn(true);
@@ -179,7 +179,7 @@ public class ImportEntityIdsValidatorTest {
 	 */
 	private ElectionEventImport prepareElectionEventImport() {
 
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 		electionEventImport.setAlias("alias");
 		electionEventImport.setDateFrom("12/12/2012 12:12");
 		electionEventImport.setDateTo("12/12/2013 12:12");
@@ -187,22 +187,22 @@ public class ImportEntityIdsValidatorTest {
 		electionEventImport.setTimeZone("timezone");
 		electionEventImport.setTitle("title");
 
-		List<BallotImport> ballots = new ArrayList<>();
-		BallotImport ballotImport = new BallotImport();
+		final List<BallotImport> ballots = new ArrayList<>();
+		final BallotImport ballotImport = new BallotImport();
 		ballotImport.setAlias("alias");
 		ballotImport.setDescription("description");
 		ballotImport.setEntityId("bid1");
 		ballotImport.setTitle("title");
-		List<ImportedObjectRelation> relC1s = new ArrayList<ImportedObjectRelation>();
-		ImportedObjectRelation c1 = new ImportedObjectRelation();
+		final List<ImportedObjectRelation> relC1s = new ArrayList<ImportedObjectRelation>();
+		final ImportedObjectRelation c1 = new ImportedObjectRelation();
 		c1.setEntityId("vid1");
 		relC1s.add(c1);
 		ballotImport.setContests(relC1s);
 		ballots.add(ballotImport);
 		electionEventImport.setBallots(ballots);
 
-		List<ContestImport> contests = new ArrayList<>();
-		ContestImport contestImport = new ContestImport();
+		final List<ContestImport> contests = new ArrayList<>();
+		final ContestImport contestImport = new ContestImport();
 		contestImport.setAlias("alias");
 		contestImport.setDescription("description");
 		contestImport.setEntityId("vid1");
@@ -211,8 +211,8 @@ public class ImportEntityIdsValidatorTest {
 		contests.add(contestImport);
 		electionEventImport.setContests(contests);
 
-		List<BallotBoxImport> ballotBoxes = new ArrayList<>();
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxes = new ArrayList<>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
 		ballotBoxImport.setAlias("alias");
 		ballotBoxImport.setDateFrom("12/12/2012 12:12");
 		ballotBoxImport.setDateTo("12/12/2013 12:12");
@@ -220,30 +220,30 @@ public class ImportEntityIdsValidatorTest {
 		ballotBoxImport.setEntityId("bbid1");
 		ballotBoxImport.setTimeZone("timezone");
 		ballotBoxImport.setTitle("title");
-		ImportedObjectRelation b1 = new ImportedObjectRelation();
+		final ImportedObjectRelation b1 = new ImportedObjectRelation();
 		b1.setEntityId("bid1");
-		ImportedObjectRelation ea1 = new ImportedObjectRelation();
+		final ImportedObjectRelation ea1 = new ImportedObjectRelation();
 		ea1.setEntityId("eaid1");
 		ballotBoxImport.setBallot(b1);
 		ballotBoxImport.setElectoralAuthority(ea1);
 		ballotBoxes.add(ballotBoxImport);
 		electionEventImport.setBallotBoxes(ballotBoxes);
 
-		List<VotingCardSetImport> votingCardSets = new ArrayList<>();
-		VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
+		final List<VotingCardSetImport> votingCardSets = new ArrayList<>();
+		final VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
 		votingCardSetImport.setAlias("alias");
 		votingCardSetImport.setDescription("description");
 		votingCardSetImport.setEntityId("vcid1");
 		votingCardSetImport.setNumberOfVotingCardsToGenerate("3");
 		votingCardSetImport.setTitle("title");
-		ImportedObjectRelation bb1 = new ImportedObjectRelation();
+		final ImportedObjectRelation bb1 = new ImportedObjectRelation();
 		bb1.setEntityId("bbid1");
 		votingCardSetImport.setBallotBox(bb1);
 		votingCardSets.add(votingCardSetImport);
 		electionEventImport.setVotingCardSets(votingCardSets);
 
-		List<ElectoralAuthorityImport> electoralAuthorities = new ArrayList<>();
-		ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
+		final List<ElectoralAuthorityImport> electoralAuthorities = new ArrayList<>();
+		final ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
 		electoralAuthorityImport.setAlias("alias");
 		electoralAuthorityImport.setDescription("description");
 		electoralAuthorityImport.setEntityId("eaid1");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
@@ -116,16 +116,16 @@ public class DefaultDataSaverTest {
 	public void testSaveEntities() {
 
 		/* Preparation */
-		Calendar now = Calendar.getInstance();
-		Date currentDate = now.getTime();
+		final Calendar now = Calendar.getInstance();
+		final Date currentDate = now.getTime();
 
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId("T1");
 		tenant.setName("Nikos");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 		electionEvent.setTitle("eet");
 		electionEvent.setAlias("eea");

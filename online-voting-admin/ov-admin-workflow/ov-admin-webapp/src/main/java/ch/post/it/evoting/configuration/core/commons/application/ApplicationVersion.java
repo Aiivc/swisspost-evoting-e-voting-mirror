@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.application;
 
@@ -34,12 +34,12 @@ public class ApplicationVersion implements ServletContextAware {
 	 */
 	public static String getVersion() {
 		try {
-			String name = "/META-INF/MANIFEST.MF";
-			Properties props = new Properties();
+			final String name = "/META-INF/MANIFEST.MF";
+			final Properties props = new Properties();
 			props.load(servletContext.getResourceAsStream(name));
 
 			CURRENT_VERSION = (String) props.get("Specification-Version");
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			LogUtil.warn(e, "Error trying to get the version.");
 			CURRENT_VERSION = "N/A";
 		}

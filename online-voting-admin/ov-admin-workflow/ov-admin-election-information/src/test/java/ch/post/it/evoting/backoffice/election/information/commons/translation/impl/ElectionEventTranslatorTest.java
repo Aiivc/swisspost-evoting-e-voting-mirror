@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.translation.impl;
 
@@ -86,7 +86,7 @@ public class ElectionEventTranslatorTest {
 		ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<ElectionEventTranslation> testTraslations = getTestTraslations(electionEvent);
+		final List<ElectionEventTranslation> testTraslations = getTestTraslations(electionEvent);
 
 		/* Expectations */
 		Mockito.when(mockedEvTranslationRepository.findByElectionEventAndLocaleIgnoreCase(electionEvent, Locale.US.toLanguageTag()))
@@ -113,7 +113,7 @@ public class ElectionEventTranslatorTest {
 		ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<ElectionEventTranslation> emptyTraslations = new ArrayList<ElectionEventTranslation>();
+		final List<ElectionEventTranslation> emptyTraslations = new ArrayList<ElectionEventTranslation>();
 
 		/* Expectations */
 		Mockito.when(mockedEvTranslationRepository.findByElectionEventAndLocaleIgnoreCase(electionEvent, Locale.CHINESE.toLanguageTag()))
@@ -138,7 +138,7 @@ public class ElectionEventTranslatorTest {
 		ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<ElectionEventTranslation> emptyTraslations = null;
+		final List<ElectionEventTranslation> emptyTraslations = null;
 
 		/* Expectations */
 		Mockito.when(mockedEvTranslationRepository.findByElectionEventAndLocaleIgnoreCase(electionEvent, Locale.CHINESE.toLanguageTag()))
@@ -160,7 +160,7 @@ public class ElectionEventTranslatorTest {
 	public void testTranslationInvalidInstance() {
 
 		/* Preparation */
-		TestTranslatable wrongTranslatable = new TestTranslatable();
+		final TestTranslatable wrongTranslatable = new TestTranslatable();
 
 		/* Execution */
 		classUnderTest.translate(wrongTranslatable, Locale.US);
@@ -174,16 +174,16 @@ public class ElectionEventTranslatorTest {
 	 * @return the test traslations
 	 */
 	private List<ElectionEventTranslation> getTestTraslations(final ElectionEvent electionEvent) {
-		List<ElectionEventTranslation> electionEventTranslation = new ArrayList<ElectionEventTranslation>();
+		final List<ElectionEventTranslation> electionEventTranslation = new ArrayList<ElectionEventTranslation>();
 
-		ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
 		electionEventTranslation1.setId("1");
 		electionEventTranslation1.setElectionEvent(electionEvent);
 		electionEventTranslation1.setKey("election.event.title");
 		electionEventTranslation1.setLocale("en-US");
 		electionEventTranslation1.setText("Title to en-US");
 
-		ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
 		electionEventTranslation2.setId("1");
 		electionEventTranslation2.setElectionEvent(electionEvent);
 		electionEventTranslation2.setKey("election.event.description");
@@ -219,7 +219,7 @@ public class ElectionEventTranslatorTest {
 		 * setLanguageTag(java.lang.String)
 		 */
 		@Override
-		public void setLanguageTag(String languageTag) {
+		public void setLanguageTag(final String languageTag) {
 			// TODO Auto-generated method stub
 
 		}

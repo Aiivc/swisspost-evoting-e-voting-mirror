@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -16,7 +16,7 @@ public class SuccessfulVotesAccess {
 	@EJB
 	private SuccessfulVotesRepository successfulVotesRepository;
 
-	public SuccessfulVote save(SuccessfulVote successfulVote) throws DuplicateEntryException {
+	public SuccessfulVote save(final SuccessfulVote successfulVote) throws DuplicateEntryException {
 		return successfulVotesRepository.save(successfulVote);
 	}
 }

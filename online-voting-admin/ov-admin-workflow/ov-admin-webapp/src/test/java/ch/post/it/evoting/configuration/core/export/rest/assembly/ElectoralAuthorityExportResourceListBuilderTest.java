@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -56,47 +56,47 @@ public class ElectoralAuthorityExportResourceListBuilderTest {
 	public void testBuild() {
 
 		/* Preparation */
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("bbId");
 		electoralAuthority.setTitle("title");
 		electoralAuthority.setDescription("description");
 		electoralAuthority.setAlias("alias");
 		electoralAuthority.setMinimumThreshold(2);
 		electoralAuthority.setStatus(Status.LOCKED);
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("eeId");
 		electoralAuthority.setElectionEvent(ee);
 
-		ElectoralBoardMember member1 = new ElectoralBoardMember();
+		final ElectoralBoardMember member1 = new ElectoralBoardMember();
 		member1.setName("Panos");
 		member1.setOrder(0);
-		ElectoralBoardMember member2 = new ElectoralBoardMember();
+		final ElectoralBoardMember member2 = new ElectoralBoardMember();
 		member2.setName("Nikos");
 		member2.setOrder(1);
 
 		electoralAuthority.getElectoralBoardMembers().add(member2);
 		electoralAuthority.getElectoralBoardMembers().add(member1);
 
-		List<ElectoralAuthority> administrationAuthorities = new ArrayList<ElectoralAuthority>();
+		final List<ElectoralAuthority> administrationAuthorities = new ArrayList<ElectoralAuthority>();
 
 		administrationAuthorities.add(electoralAuthority);
 
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 		exportData.getElectoralAuthorities().add(electoralAuthority);
 
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setExportOnlyLocked(true);
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
 		/* Expectations */
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		List<ElectoralAuthorityExportResource> electoralAuthorityExportResources = classUnderTest.build(exportData);
+		final List<ElectoralAuthorityExportResource> electoralAuthorityExportResources = classUnderTest.build(exportData);
 
 		/* Verifications */
-		ElectoralAuthorityExportResource electoralAuthorityExportResource = electoralAuthorityExportResources.get(0);
+		final ElectoralAuthorityExportResource electoralAuthorityExportResource = electoralAuthorityExportResources.get(0);
 
 		assertEquals("bbId", electoralAuthorityExportResource.getId());
 		assertEquals("title", electoralAuthorityExportResource.getDefaultTitle());

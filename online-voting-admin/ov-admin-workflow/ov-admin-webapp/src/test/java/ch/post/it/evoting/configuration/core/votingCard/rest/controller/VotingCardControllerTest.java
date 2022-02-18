@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCard.rest.controller;
 
@@ -73,19 +73,19 @@ public class VotingCardControllerTest {
 	public void testGetVotingCardSetListHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String idSearchTerm = "vc";
-		String offset = "0";
-		String size = "10";
+		final String electionEventId = "1";
+		final String idSearchTerm = "vc";
+		final String offset = "0";
+		final String size = "10";
 
-		VotingCardListResourceWithPagination votingCardListResource = new VotingCardListResourceWithPagination();
+		final VotingCardListResourceWithPagination votingCardListResource = new VotingCardListResourceWithPagination();
 
 		/* Expectations */
 		Mockito.when(mockVotingCardProxy.searchVotingCards(Mockito.anyString(), Mockito.anyString(), Mockito.any(PaginationInfo.class)))
 				.thenReturn(votingCardListResource);
 
 		/* Execution */
-		ResponseEntity<VotingCardListResourceWithPagination> result = classUnderTest
+		final ResponseEntity<VotingCardListResourceWithPagination> result = classUnderTest
 				.getVotingCardSetList(electionEventId, idSearchTerm, offset, size);
 
 		/* Verification */
@@ -102,12 +102,12 @@ public class VotingCardControllerTest {
 	public void testGetVotingCardSetListWithErrors() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String idSearchTerm = "vc";
-		String offset = "0";
-		String size = "10";
+		final String electionEventId = "1";
+		final String idSearchTerm = "vc";
+		final String offset = "0";
+		final String size = "10";
 
-		VotingCardListResourceWithPagination votingCardListResource = new VotingCardListResourceWithPagination();
+		final VotingCardListResourceWithPagination votingCardListResource = new VotingCardListResourceWithPagination();
 		votingCardListResource.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
@@ -115,7 +115,7 @@ public class VotingCardControllerTest {
 				.thenReturn(votingCardListResource);
 
 		/* Execution */
-		ResponseEntity<VotingCardListResourceWithPagination> result = classUnderTest
+		final ResponseEntity<VotingCardListResourceWithPagination> result = classUnderTest
 				.getVotingCardSetList(electionEventId, idSearchTerm, offset, size);
 
 		/* Verification */
@@ -132,18 +132,18 @@ public class VotingCardControllerTest {
 	public void testBlockVotingCardsHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
+		final String electionEventId = "1";
+		final EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
 		entitiesToBlock.getIdsToBlock().add("vcid1");
 		entitiesToBlock.getIdsToBlock().add("vcid2");
 		entitiesToBlock.getIdsToBlock().add("vcid3");
 
-		Gson gson = new Gson();
-		String blockVotingCardsJsonString = gson.toJson(entitiesToBlock);
+		final Gson gson = new Gson();
+		final String blockVotingCardsJsonString = gson.toJson(entitiesToBlock);
 
 		System.out.println(blockVotingCardsJsonString);
 
-		BlockEntitiesResponse blockEntitiesResponse = new BlockEntitiesResponse();
+		final BlockEntitiesResponse blockEntitiesResponse = new BlockEntitiesResponse();
 		blockEntitiesResponse.setResourceType("VotingCard");
 		blockEntitiesResponse.setNumberOfEntitiesNotBlocked(0);
 
@@ -151,7 +151,7 @@ public class VotingCardControllerTest {
 		Mockito.when(mockVotingCardBlockProxy.blockVotingCards(electionEventId, entitiesToBlock)).thenReturn(blockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<BlockEntitiesResponse> result = classUnderTest.blockVotingCards(electionEventId, entitiesToBlock);
+		final ResponseEntity<BlockEntitiesResponse> result = classUnderTest.blockVotingCards(electionEventId, entitiesToBlock);
 
 		/* Verification */
 		Mockito.verify(mockVotingCardBlockProxy).blockVotingCards(electionEventId, entitiesToBlock);
@@ -169,18 +169,18 @@ public class VotingCardControllerTest {
 	public void testBlockVotingCardsWithErrors() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
+		final String electionEventId = "1";
+		final EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
 		entitiesToBlock.getIdsToBlock().add("vcid1");
 
-		BlockEntitiesResponse blockEntitiesResponse = new BlockEntitiesResponse();
+		final BlockEntitiesResponse blockEntitiesResponse = new BlockEntitiesResponse();
 		blockEntitiesResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockVotingCardBlockProxy.blockVotingCards(electionEventId, entitiesToBlock)).thenReturn(blockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<BlockEntitiesResponse> result = classUnderTest.blockVotingCards(electionEventId, entitiesToBlock);
+		final ResponseEntity<BlockEntitiesResponse> result = classUnderTest.blockVotingCards(electionEventId, entitiesToBlock);
 
 		/* Verification */
 		Mockito.verify(mockVotingCardBlockProxy).blockVotingCards(electionEventId, entitiesToBlock);
@@ -196,14 +196,14 @@ public class VotingCardControllerTest {
 	@Test
 	public void testDownloadInactiveVotingCards() throws IOException {
 
-		String electionEventId = "1";
-		ResponseEntity<InputStreamResource> expectedResponse = new ResponseEntity<>(HttpStatus.OK);
+		final String electionEventId = "1";
+		final ResponseEntity<InputStreamResource> expectedResponse = new ResponseEntity<>(HttpStatus.OK);
 
 		/* Expectations */
 		Mockito.when(mockVotingCardDownloadProxy.downloadInactiveVotingCards(electionEventId)).thenReturn(expectedResponse);
 
 		/* Execution */
-		ResponseEntity<InputStreamResource> response = classUnderTest.downloadInactiveVotingCards(electionEventId);
+		final ResponseEntity<InputStreamResource> response = classUnderTest.downloadInactiveVotingCards(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockVotingCardDownloadProxy).downloadInactiveVotingCards(electionEventId);

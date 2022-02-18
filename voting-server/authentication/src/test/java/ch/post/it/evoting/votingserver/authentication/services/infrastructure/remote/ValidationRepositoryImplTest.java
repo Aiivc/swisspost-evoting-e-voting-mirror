@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.infrastructure.remote;
 
@@ -58,7 +58,7 @@ public class ValidationRepositoryImplTest {
 	public void validate() throws ResourceNotFoundException, IOException {
 
 		@SuppressWarnings("unchecked")
-		Call<ValidationResult> callMock = (Call<ValidationResult>) Mockito.mock(Call.class);
+		final Call<ValidationResult> callMock = (Call<ValidationResult>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(retrofit2.Response.success(new ValidationResult(true)));
 
 		when(electionInformationClient.validateElectionInDates(anyString(), anyString(), anyString(), anyString(), anyString())).thenReturn(callMock);
@@ -80,7 +80,7 @@ public class ValidationRepositoryImplTest {
 	@Test
 	public void validateThrowsRetrofitError() throws ResourceNotFoundException, IOException {
 		@SuppressWarnings("unchecked")
-		Call<ValidationResult> callMock = (Call<ValidationResult>) Mockito.mock(Call.class);
+		final Call<ValidationResult> callMock = (Call<ValidationResult>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(retrofit2.Response.error(404, ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
 
 		expectedException.expect(RetrofitException.class);

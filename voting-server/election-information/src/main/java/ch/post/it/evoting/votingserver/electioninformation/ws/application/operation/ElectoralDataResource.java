@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.ws.application.operation;
 
@@ -104,19 +104,26 @@ public class ElectoralDataResource {
 	@Consumes(MediaType.APPLICATION_JSON)
 	public Response saveElectoralData(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
-					String tenantId,
+			final
+			String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
-					String electionEventId,
+			final
+			String electionEventId,
 			@PathParam(QUERY_PARAMETER_ELECTORAL_AUTHORITY_ID)
-					String electoralAuthorityId,
+			final
+			String electoralAuthorityId,
 			@PathParam(QUERY_PARAMETER_ADMIN_BOARD_ID)
-					String adminBoardId,
+			final
+			String adminBoardId,
 			@NotNull
-					String inputJson,
+			final
+			String inputJson,
 			@Context
-					HttpServletRequest request) throws ApplicationException, ResourceNotFoundException, IOException {
+			final
+			HttpServletRequest request) throws ApplicationException, ResourceNotFoundException, IOException {
 
 		// set the track id to be logged
 		trackIdInstance.setTrackId(trackingId);
@@ -128,54 +135,54 @@ public class ElectoralDataResource {
 		validateParameters(tenantId, electionEventId, electoralAuthorityId);
 
 		LOGGER.info("Fetching the administration board certificate");
-		String adminBoardCommonName = ADMINISTRATION_BOARD_CN_PREFIX + adminBoardId;
+		final String adminBoardCommonName = ADMINISTRATION_BOARD_CN_PREFIX + adminBoardId;
 
-		CertificateEntity adminBoardCertificateEntity = remoteCertificateService.getAdminBoardCertificate(adminBoardCommonName);
-		String adminBoardCertPEM = adminBoardCertificateEntity.getCertificateContent();
-		Certificate adminBoardCert;
+		final CertificateEntity adminBoardCertificateEntity = remoteCertificateService.getAdminBoardCertificate(adminBoardCommonName);
+		final String adminBoardCertPEM = adminBoardCertificateEntity.getCertificateContent();
+		final Certificate adminBoardCert;
 		try {
 			adminBoardCert = PemUtils.certificateFromPem(adminBoardCertPEM);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			LOGGER.error("An error occurred while fetching the administration board certificate", e);
 			return Response.status(Response.Status.PRECONDITION_FAILED).build();
 		}
-		PublicKey adminBoardPublicKey = adminBoardCert.getPublicKey();
+		final PublicKey adminBoardPublicKey = adminBoardCert.getPublicKey();
 
-		ElectionPublicKey electionPublicKey = new ElectionPublicKey();
+		final ElectionPublicKey electionPublicKey = new ElectionPublicKey();
 		electionPublicKey.setElectionEventId(electionEventId);
 		electionPublicKey.setTenantId(tenantId);
 		electionPublicKey.setElectoralAuthorityId(electoralAuthorityId);
 
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
-		JsonObject inputJsonObject = JsonUtils.getJsonObject(inputJson);
-		String electionPublicKeyJSON = inputJsonObject.getJsonObject(CONSTANT_ELECTION_PUBLIC_KEY).toString();
-		SignedObject signedObject = objectMapper.readValue(electionPublicKeyJSON, SignedObject.class);
-		String signature = signedObject.getSignature();
+		final JsonObject inputJsonObject = JsonUtils.getJsonObject(inputJson);
+		final String electionPublicKeyJSON = inputJsonObject.getJsonObject(CONSTANT_ELECTION_PUBLIC_KEY).toString();
+		final SignedObject signedObject = objectMapper.readValue(electionPublicKeyJSON, SignedObject.class);
+		final String signature = signedObject.getSignature();
 
-		ch.post.it.evoting.domain.election.ElectionPublicKey electionPublicKeyObj;
+		final ch.post.it.evoting.domain.election.ElectionPublicKey electionPublicKeyObj;
 		try {
 			LOGGER.info("Verifying election public key signature");
 			electionPublicKeyObj = JsonSignatureService
 					.verify(adminBoardPublicKey, signature, ch.post.it.evoting.domain.election.ElectionPublicKey.class);
 			LOGGER.info("Election public key signature was successfully verified");
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			LOGGER.error("Election public key signature could not be verified", e);
 			return Response.status(Response.Status.PRECONDITION_FAILED).build();
 		}
 
 		try {
 
-			JsonObjectBuilder electionPublicKeyJSONBuilder = JsonUtils
+			final JsonObjectBuilder electionPublicKeyJSONBuilder = JsonUtils
 					.jsonObjectToBuilder(JsonUtils.getJsonObject(objectMapper.writeValueAsString(electionPublicKeyObj)));
 			electionPublicKeyJSONBuilder.add(CONSTANT_SIGNATURE, signature);
-			String electionPKJSON = electionPublicKeyJSONBuilder.build().toString();
+			final String electionPKJSON = electionPublicKeyJSONBuilder.build().toString();
 			electionPublicKey.setJson(electionPKJSON);
 			electionPublicKeyRepository.save(electionPublicKey);
 
 			LOGGER.info("Election public key information with electoralAuthorityId: {}, electionEventId: {}, and tenantId: {} saved.",
 					electoralAuthorityId, electionEventId, tenantId);
-		} catch (DuplicateEntryException ex) {
+		} catch (final DuplicateEntryException ex) {
 			LOGGER.warn(
 					"Duplicate entry tried to be inserted for election public key with electoralAuthorityId: {}, electionEventId: {}, and tenantId: {}.",
 					electoralAuthorityId, electionEventId, tenantId, ex);
@@ -185,7 +192,7 @@ public class ElectoralDataResource {
 	}
 
 	// Validate parameters.
-	private void validateParameters(String tenantId, String electionEventId, String ballotBoxId) throws ApplicationException {
+	private void validateParameters(final String tenantId, final String electionEventId, final String ballotBoxId) throws ApplicationException {
 		if (tenantId == null || tenantId.isEmpty()) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_NAME,
 					ErrorCodes.MISSING_QUERY_PARAMETER, QUERY_PARAMETER_TENANT_ID);

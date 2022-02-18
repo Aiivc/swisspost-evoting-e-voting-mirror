@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.service.impl;
 
@@ -78,19 +78,19 @@ public class ContestRemoveProxyImpl implements ContestRemoveProxy {
 
 		LogUtil.debug(ActionOnResource.READ, "Checking if the contests have bindings...");
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("Contest");
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			hasBindingsResponse.getErrors().add(error);
 			return hasBindingsResponse;
 		}
 
-		List<String> contestsToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> contestsToRemove = entitiesToRemove.getIdsToRemove();
 
-		HasBindingsData hasBindingsData = contestRemoveService.hasBindings(electionEventId, contestsToRemove);
+		final HasBindingsData hasBindingsData = contestRemoveService.hasBindings(electionEventId, contestsToRemove);
 
 		hasBindingsResponse.setHasBindings(hasBindingsData.getHasBindings());
 		hasBindingsResponse.setErrors(hasBindingsData.getErrors());
@@ -124,15 +124,15 @@ public class ContestRemoveProxyImpl implements ContestRemoveProxy {
 
 		LogUtil.debug(ActionOnResource.DELETE, "Removing contests...");
 
-		List<String> idsLocked = new ArrayList<>();
-		List<String> idsWithLockedChildren = new ArrayList<>();
-		List<String> idsNotDeleted = new ArrayList<>();
+		final List<String> idsLocked = new ArrayList<>();
+		final List<String> idsWithLockedChildren = new ArrayList<>();
+		final List<String> idsNotDeleted = new ArrayList<>();
 
-		int initialNumberOfIdsToRemove = entitiesToRemove.getIdsToRemove().size();
+		final int initialNumberOfIdsToRemove = entitiesToRemove.getIdsToRemove().size();
 
-		List<ResponseError> errors = validateRemove(electionEventId, entitiesToRemove, idsLocked, idsWithLockedChildren);
+		final List<ResponseError> errors = validateRemove(electionEventId, entitiesToRemove, idsLocked, idsWithLockedChildren);
 
-		List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
 
 		idsToRemove.removeAll(idsLocked);
 		idsToRemove.removeAll(idsWithLockedChildren);
@@ -143,16 +143,16 @@ public class ContestRemoveProxyImpl implements ContestRemoveProxy {
 		LogUtil.debug("Number of contests locked when trying to delete: " + idsLocked.size());
 		LogUtil.debug("Number of contests with locked bound ballots when trying to delete: " + idsWithLockedChildren.size());
 
-		RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
 		removeContestsResponse.setResourceType("Contest");
 
 		if (errors.isEmpty()) {
 
-			List<Contest> contestsToDelete = contestRemoveService.getContestsToDelete(electionEventId, idsToRemove);
+			final List<Contest> contestsToDelete = contestRemoveService.getContestsToDelete(electionEventId, idsToRemove);
 
-			Set<Ballot> affectedBallots = new HashSet<>();
+			final Set<Ballot> affectedBallots = new HashSet<>();
 
-			for (Contest contest : contestsToDelete) {
+			for (final Contest contest : contestsToDelete) {
 
 				affectedBallots.addAll(ballotsAndContestsBindingService.getDatabaseBoundBallotsToContest(contest));
 				contestRemoveService.deleteContest(contest);
@@ -194,9 +194,9 @@ public class ContestRemoveProxyImpl implements ContestRemoveProxy {
 	 */
 	private EntitiesToRemove prepareAllEntitiesToRemove(final String electionEventId) {
 
-		List<String> idsToRemove = contestRepository.findContestIdsForElectionEvent(electionEventId);
+		final List<String> idsToRemove = contestRepository.findContestIdsForElectionEvent(electionEventId);
 
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 		entitiesToRemove.setIgnoreLocked(true);
 
@@ -215,9 +215,9 @@ public class ContestRemoveProxyImpl implements ContestRemoveProxy {
 	private List<ResponseError> validateRemove(final String electionEventId, final EntitiesToRemove entitiesToRemove, final List<String> idsLocked,
 			final List<String> idsWithLockedChildren) {
 
-		List<ResponseError> errors = new ArrayList<>();
+		final List<ResponseError> errors = new ArrayList<>();
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -230,15 +230,15 @@ public class ContestRemoveProxyImpl implements ContestRemoveProxy {
 
 		LogUtil.debug("Ignore locked flag is " + entitiesToRemove.isIgnoreLocked());
 
-		for (String idToRemove : entitiesToRemove.getIdsToRemove()) {
+		for (final String idToRemove : entitiesToRemove.getIdsToRemove()) {
 
-			ContestData contestData = contestService.getContestById(idToRemove);
+			final ContestData contestData = contestService.getContestById(idToRemove);
 
 			if (!contestData.getErrors().isEmpty()) {
 				continue;
 			}
 
-			Contest contest = contestData.getContests().get(0);
+			final Contest contest = contestData.getContests().get(0);
 
 			validateLockAndDependencies(contest, idsLocked, idToRemove, entitiesToRemove, idsWithLockedChildren, errors);
 
@@ -289,9 +289,9 @@ public class ContestRemoveProxyImpl implements ContestRemoveProxy {
 	 */
 	private boolean hasContestLockedBoundBallots(final Contest contest) {
 
-		Set<ContestsBallots> contestsBallots = contest.getContestsBallots();
+		final Set<ContestsBallots> contestsBallots = contest.getContestsBallots();
 
-		for (ContestsBallots contestsBallot : contestsBallots) {
+		for (final ContestsBallots contestsBallot : contestsBallots) {
 			if (contestsBallot.getPrimaryKey().getBallot().getStatus().equals(Status.LOCKED)) {
 				return true;
 			}
@@ -308,7 +308,7 @@ public class ContestRemoveProxyImpl implements ContestRemoveProxy {
 	 */
 	private ResponseError electionEventExists(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Invalid election event" + electionEventId);
@@ -318,7 +318,7 @@ public class ContestRemoveProxyImpl implements ContestRemoveProxy {
 		return null;
 	}
 
-	private void validateContestElectionEvent(String electionEventId, Contest contest, List<ResponseError> errors) {
+	private void validateContestElectionEvent(final String electionEventId, final Contest contest, final List<ResponseError> errors) {
 
 		if (!electionEventId.equals(contest.getElectionEvent().getId())) {
 			LogUtil.error("OBJECT_ID=" + contest.getId() + " Contest for election event with id " + electionEventId

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -70,14 +70,14 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 	public void testHasBindingsPositive() {
 
 		/* Preparation */
-		List<String> administrationAuthorityIds = new ArrayList<String>();
+		final List<String> administrationAuthorityIds = new ArrayList<String>();
 		administrationAuthorityIds.add("a");
 
 		/* Expectations */
 		Mockito.when(mockBindingsResolverService.hasTheAdministrationAuthorityBindings("a")).thenReturn(true);
 
 		/* Execution */
-		HasBindingsData hasBindingsData = classUnderTest.hasBindings(administrationAuthorityIds);
+		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(administrationAuthorityIds);
 
 		/* Verification */
 		Mockito.verify(mockBindingsResolverService).hasTheAdministrationAuthorityBindings("a");
@@ -94,14 +94,14 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 	public void testHasBindingsNegative() {
 
 		/* Preparation */
-		List<String> administrationAuthorityIds = new ArrayList<String>();
+		final List<String> administrationAuthorityIds = new ArrayList<String>();
 		administrationAuthorityIds.add("a");
 
 		/* Expectations */
 		Mockito.when(mockBindingsResolverService.hasTheAdministrationAuthorityBindings("a")).thenReturn(false);
 
 		/* Execution */
-		HasBindingsData hasBindingsData = classUnderTest.hasBindings(administrationAuthorityIds);
+		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(administrationAuthorityIds);
 
 		/* Verification */
 		Mockito.verify(mockBindingsResolverService).hasTheAdministrationAuthorityBindings("a");
@@ -118,13 +118,13 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 	public void testDeleteAdministrationAuthoritiesHappyPath() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToDelete = new ArrayList<String>();
+		final List<String> administrationAuthoritiesToDelete = new ArrayList<String>();
 		administrationAuthoritiesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 		administrationAuthority.setId("100");
 		administrationAuthority.setStatus(Status.NEW);
 
@@ -132,7 +132,7 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 		Mockito.when(mockAdministrationAuthorityRepository.findOne("a")).thenReturn(administrationAuthority);
 
 		/* Execution */
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = classUnderTest
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = classUnderTest
 				.deleteAdministrationAuthorities(administrationAuthoritiesToDelete);
 
 		/* Verification */
@@ -150,13 +150,13 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 	public void testDeleteAdministrationAuthoritiesHappyPathWithLocked() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToDelete = new ArrayList<String>();
+		final List<String> administrationAuthoritiesToDelete = new ArrayList<String>();
 		administrationAuthoritiesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 		administrationAuthority.setId("100");
 		administrationAuthority.setStatus(Status.LOCKED);
 
@@ -164,7 +164,7 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 		Mockito.when(mockAdministrationAuthorityRepository.findOne("a")).thenReturn(administrationAuthority);
 
 		/* Execution */
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = classUnderTest
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = classUnderTest
 				.deleteAdministrationAuthorities(administrationAuthoritiesToDelete);
 
 		/* Verification */
@@ -181,17 +181,17 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 	public void testDeleteAdministrationAuthoritiesNotFound() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToDelete = new ArrayList<String>();
+		final List<String> administrationAuthoritiesToDelete = new ArrayList<String>();
 		administrationAuthoritiesToDelete.add("a");
 
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 		administrationAuthority.setId("100");
 
 		/* Expectations */
 		Mockito.when(mockAdministrationAuthorityRepository.findOne("a")).thenReturn(null);
 
 		/* Execution */
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = classUnderTest
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = classUnderTest
 				.deleteAdministrationAuthorities(administrationAuthoritiesToDelete);
 
 		/* Verification */

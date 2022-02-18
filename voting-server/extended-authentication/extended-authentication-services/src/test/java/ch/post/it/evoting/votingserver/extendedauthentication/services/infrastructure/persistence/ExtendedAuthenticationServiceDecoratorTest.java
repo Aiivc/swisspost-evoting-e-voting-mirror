@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.persistence;
 
@@ -84,7 +84,7 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 	@Test
 	public void testRenewExistingExtendedAuthenticationSuccess() throws ResourceNotFoundException, ApplicationException {
 
-		ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
+		final ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
 		extendedAuthentication.setCredentialId("credentialId");
 		extendedAuthentication.setElectionEvent(ELECTION_EVENT_ID);
 
@@ -107,7 +107,7 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 
 	@Test
 	public void testUpdateExistingExtendedAuthenticationSuccess() throws EntryPersistenceException {
-		ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
+		final ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
 		extendedAuthentication.setCredentialId("credentialId");
 		extendedAuthentication.setElectionEvent(ELECTION_EVENT_ID);
 
@@ -119,7 +119,7 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 
 		expectedException.expect(EntryPersistenceException.class);
 
-		ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
+		final ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
 		extendedAuthentication.setCredentialId("credentialId");
 		extendedAuthentication.setElectionEvent(ELECTION_EVENT_ID);
 
@@ -131,7 +131,7 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 	@Test
 	public void testSaveNewExtendedAuthenticationSuccess() throws DuplicateEntryException {
 
-		ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
+		final ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
 		extendedAuthentication.setCredentialId("credentialId");
 		extendedAuthentication.setElectionEvent(ELECTION_EVENT_ID);
 
@@ -143,7 +143,7 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 
 		expectedException.expect(DuplicateEntryException.class);
 
-		ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
+		final ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
 		extendedAuthentication.setCredentialId("credentialId");
 		extendedAuthentication.setElectionEvent(ELECTION_EVENT_ID);
 
@@ -157,7 +157,7 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 			throws ApplicationException, ResourceNotFoundException, AuthenticationException, AllowedAttemptsExceededException,
 			GeneralCryptoLibException {
 
-		EncryptedSVK encryptedStartVotingKey = new EncryptedSVK("encryptedSVK");
+		final EncryptedSVK encryptedStartVotingKey = new EncryptedSVK("encryptedSVK");
 
 		when(extendedAuthenticationService.authenticate(any(), any(), any(), any())).thenReturn(encryptedStartVotingKey);
 

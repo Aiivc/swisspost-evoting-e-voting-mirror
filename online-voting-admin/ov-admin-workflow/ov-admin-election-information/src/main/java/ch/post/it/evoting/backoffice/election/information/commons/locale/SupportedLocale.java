@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.locale;
 
@@ -50,7 +50,7 @@ public enum SupportedLocale {
 
 		String defaultDateFormat = null;
 
-		for (SupportedLocale lt : SupportedLocale.values()) {
+		for (final SupportedLocale lt : SupportedLocale.values()) {
 			if (lt.getLocale().equals(languageTag)) {
 				if (lt.equals(SupportedLocale.EN_GB)) {
 					defaultDateFormat = "dd/MM/yyyy HH:mm";
@@ -75,7 +75,7 @@ public enum SupportedLocale {
 
 		String defaultDateFormat = null;
 
-		for (SupportedLocale lt : SupportedLocale.values()) {
+		for (final SupportedLocale lt : SupportedLocale.values()) {
 			if (lt.getLocale().equals(languageTag)) {
 				if (lt.equals(SupportedLocale.EN_GB)) {
 					defaultDateFormat = "dd/MM/yyyy";
@@ -100,7 +100,7 @@ public enum SupportedLocale {
 
 		String defaultDateFormat = null;
 
-		for (SupportedLocale lt : SupportedLocale.values()) {
+		for (final SupportedLocale lt : SupportedLocale.values()) {
 			if (lt.getLocale().equals(languageTag)) {
 				if (lt.equals(SupportedLocale.EN_GB)) {
 					defaultDateFormat = "HH:mm";
@@ -125,7 +125,7 @@ public enum SupportedLocale {
 
 		boolean supported = false;
 
-		for (SupportedLocale lt : SupportedLocale.values()) {
+		for (final SupportedLocale lt : SupportedLocale.values()) {
 			if (lt.getLocale().equals(languageTag)) {
 
 				if (lt.equals(SupportedLocale.EN_GB)) {

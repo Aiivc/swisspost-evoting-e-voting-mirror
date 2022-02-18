@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.ballotbox;
 
@@ -46,21 +46,21 @@ public class BallotBoxServiceTest {
 	public void emptyBallotBoxes() {
 		when(ballotBoxRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString())).thenReturn(new ArrayList<>());
 
-		String tenantId = "1";
-		String electionEventId = "2";
-		String ballotBoxId = "3";
+		final String tenantId = "1";
+		final String electionEventId = "2";
+		final String ballotBoxId = "3";
 		assertTrue(ballotBoxService.checkIfBallotBoxesAreEmpty(tenantId, electionEventId, ballotBoxId).isResult());
 	}
 
 	@Test
 	public void notEmptyBallotBoxes() {
-		ArrayList<BallotBox> result = new ArrayList<>();
+		final ArrayList<BallotBox> result = new ArrayList<>();
 		result.add(new BallotBox());
 		when(ballotBoxRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString())).thenReturn(result);
 
-		String tenantId = "1";
-		String electionEventId = "2";
-		String ballotBoxId = "3";
+		final String tenantId = "1";
+		final String electionEventId = "2";
+		final String ballotBoxId = "3";
 		assertFalse(ballotBoxService.checkIfBallotBoxesAreEmpty(tenantId, electionEventId, ballotBoxId).isResult());
 		assertEquals(
 				ballotBoxService.checkIfBallotBoxesAreEmpty(tenantId, electionEventId, ballotBoxId).getValidationError().getValidationErrorType(),

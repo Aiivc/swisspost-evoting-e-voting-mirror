@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.service.impl;
 
@@ -103,7 +103,7 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 	@Override
 	public CreateVotingCardSetResponse createVotingCardSet(final CreateUpdateVotingCardSetRequest requestData) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		CreateVotingCardSetResponse createVotingCardSetResponse = new CreateVotingCardSetResponse();
 
@@ -138,17 +138,17 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 			return votingCardSetListResource;
 		}
 
-		VotingCardSetSelectableField votingCardSetSelectableField = VotingCardSetSelectableField.getByFieldName(fieldName);
+		final VotingCardSetSelectableField votingCardSetSelectableField = VotingCardSetSelectableField.getByFieldName(fieldName);
 
 		if (votingCardSetSelectableField == null) {
-			ResponseError error = new ResponseError();
+			final ResponseError error = new ResponseError();
 			error.setResource(VOTING_CARD_SET);
 			error.setField(fieldName);
 			error.setCode("votingCardSet.field.not.supported");
 			votingCardSetListResource.getErrors().add(error);
 			LogUtil.error("votingCardSet.field.not.supported");
 		} else if ("id".equals(votingCardSetSelectableField.getFieldName())) {
-			VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(fieldValue);
+			final VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(fieldValue);
 			votingCardSetListResource = validateGetVotingCardSetsResponse(votingCardSetData, votingCardSetListResource, electionEventId);
 		}
 
@@ -172,7 +172,7 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 		VotingCardSetListResource votingCardSetListResource = new VotingCardSetListResource();
 
 		requestData.setMode(UPDATE);
-		VotingCardSetSelectableField votingCardSetSelectableField = VotingCardSetSelectableField.getByFieldName(fieldName);
+		final VotingCardSetSelectableField votingCardSetSelectableField = VotingCardSetSelectableField.getByFieldName(fieldName);
 
 		if (votingCardSetSelectableField == null) {
 			votingCardSetListResource.getErrors()
@@ -194,22 +194,22 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 	 * @return the voting card set list resource
 	 */
 	private VotingCardSetListResource validateGetVotingCardSetsResponse(final VotingCardSetData votingCardSetData,
-			VotingCardSetListResource votingCardSetListResource, final String electionEventId) {
+			final VotingCardSetListResource votingCardSetListResource, final String electionEventId) {
 
 		if (!votingCardSetData.getErrors().isEmpty()) {
-			List<ResponseError> errors = votingCardSetListResource.getErrors();
+			final List<ResponseError> errors = votingCardSetListResource.getErrors();
 
-			for (ResponseError responseError : votingCardSetData.getErrors()) {
+			for (final ResponseError responseError : votingCardSetData.getErrors()) {
 				errors.add(responseError);
 			}
 			return votingCardSetListResource;
 		}
 
 		VotingCardSetListResource vCardSetListResource = votingCardSetListResource;
-		String returnedElectionEventId = votingCardSetData.getVotingCardSets().get(0).getElectionEvent().getId();
+		final String returnedElectionEventId = votingCardSetData.getVotingCardSets().get(0).getElectionEvent().getId();
 
 		if (isElectionEventIdMatchTheRequested(electionEventId, returnedElectionEventId)) {
-			VotingCardSetListResourceAssembly VotingCardSetListResourceAssembly = new VotingCardSetListResourceAssembly(
+			final VotingCardSetListResourceAssembly VotingCardSetListResourceAssembly = new VotingCardSetListResourceAssembly(
 					localeService.getCurrentUserLocale(), vCardSetListResource);
 			vCardSetListResource = VotingCardSetListResourceAssembly.toResource(votingCardSetData);
 		} else {
@@ -226,7 +226,7 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 	 * @param votingCardSetPage the voting card set page
 	 * @return the voting card set page
 	 */
-	private VotingCardSetPage validateVotingCardSets(VotingCardSetPage votingCardSetPage) {
+	private VotingCardSetPage validateVotingCardSets(final VotingCardSetPage votingCardSetPage) {
 
 		VotingCardSetPage vCardSetPage = votingCardSetPage;
 		if (vCardSetPage == null || vCardSetPage.getVotingCardSets() == null) {
@@ -263,7 +263,7 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 	private VotingCardSetListResource validateAndSendUpdateRequest(final CreateUpdateVotingCardSetRequest requestData,
 			final VotingCardSetListResource votingCardSetListResource, final String votingCardSetId, final String electionEventId) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		if (!electionEventExists(electionEventId, votingCardSetListResource)) {
 			return votingCardSetListResource;
@@ -277,7 +277,7 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 			ErrorResults.buildResponseErrors(votingCardSetListResource.getErrors(), VOTING_CARD_SET, customAbstractBindingResult.getFieldErrors());
 			LogUtil.error("Updating voting card set failed...");
 		} else {
-			VotingCardSetData votingCardSetData = votingCardSetService.updateVotingCardSetById(requestData, votingCardSetId);
+			final VotingCardSetData votingCardSetData = votingCardSetService.updateVotingCardSetById(requestData, votingCardSetId);
 
 			convertUpdateResponse(votingCardSetData, votingCardSetListResource, electionEventId);
 		}
@@ -302,7 +302,7 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 			return votingCardSetListResource;
 		}
 
-		VotingCardSetListResourceAssembly votingCardSetListResourceAssembly = new VotingCardSetListResourceAssembly(
+		final VotingCardSetListResourceAssembly votingCardSetListResourceAssembly = new VotingCardSetListResourceAssembly(
 				localeService.getCurrentUserLocale(), votingCardSetListResource);
 
 		return votingCardSetListResourceAssembly.toResource(votingCardSetData);
@@ -323,9 +323,9 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 			return;
 		}
 
-		String returnedElectionEventId = votingCardSetData.getVotingCardSets().get(0).getElectionEvent().getId();
+		final String returnedElectionEventId = votingCardSetData.getVotingCardSets().get(0).getElectionEvent().getId();
 
-		String returnedElectionEventTitle = votingCardSetData.getVotingCardSets().get(0).getElectionEvent().getTitle();
+		final String returnedElectionEventTitle = votingCardSetData.getVotingCardSets().get(0).getElectionEvent().getTitle();
 
 		if (!isElectionEventIdMatchTheRequested(electionEventId, returnedElectionEventId)) {
 			votingCardSetListResource.getErrors()
@@ -368,7 +368,7 @@ public class VotingCardSetProxyImpl implements VotingCardSetProxy {
 	private boolean electionEventExists(final String electionEventId, final VotingCardSetListResource votingCardSetListResource) {
 		boolean exists = true;
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			votingCardSetListResource.setErrors(electionEventData.getErrors());

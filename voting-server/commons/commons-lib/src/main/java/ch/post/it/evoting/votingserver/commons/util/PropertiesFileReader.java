@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.util;
 
@@ -26,9 +26,9 @@ public enum PropertiesFileReader {
 	PropertiesFileReader() {
 		properties = new Properties();
 		try {
-			InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(FILE_NAME_APPLICATION_PROPERTIES);
+			final InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(FILE_NAME_APPLICATION_PROPERTIES);
 			properties.load(inputStream);
-		} catch (IOException ioE) {
+		} catch (final IOException ioE) {
 			logger.error("Error trying to get resource " + FILE_NAME_APPLICATION_PROPERTIES, ioE);
 		}
 	}
@@ -48,7 +48,7 @@ public enum PropertiesFileReader {
 	 * @param propertyName , name of the property
 	 * @return the value of the property
 	 */
-	public String getPropertyValue(String propertyName) {
+	public String getPropertyValue(final String propertyName) {
 		return properties.getProperty(propertyName);
 	}
 }

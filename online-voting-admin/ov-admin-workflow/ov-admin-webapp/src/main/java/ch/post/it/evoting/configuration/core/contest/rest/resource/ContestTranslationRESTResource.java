@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.rest.resource;
 
@@ -154,7 +154,7 @@ public class ContestTranslationRESTResource {
 	 *
 	 * @param extraDataTypes the extra data types to set.
 	 */
-	public void setExtraDataTypes(Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
+	public void setExtraDataTypes(final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
 		this.extraDataTypes = extraDataTypes;
 	}
 
@@ -172,7 +172,7 @@ public class ContestTranslationRESTResource {
 	 *
 	 * @param attributes the attributes to set.
 	 */
-	public void setAttributes(List<AttributeRESTData> attributes) {
+	public void setAttributes(final List<AttributeRESTData> attributes) {
 		this.attributes = attributes;
 	}
 
@@ -180,7 +180,7 @@ public class ContestTranslationRESTResource {
 		return questions;
 	}
 
-	public void addQuestions(List<QuestionRESTData> questions) {
+	public void addQuestions(final List<QuestionRESTData> questions) {
 		this.questions.addAll(questions);
 	}
 }

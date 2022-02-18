@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.services;
 
@@ -18,7 +18,6 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.BallotBoxDetails;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetState;
@@ -193,14 +192,15 @@ public class MixDecBallotBoxService {
 
 		final Queue partialMixingDecryptQueue = new Queue(queueName);
 
-		LOGGER.info("Sending MixnetState of ballot box {} to queue {} for mixing", mixnetState.getBallotBoxDetails(), partialMixingDecryptQueue);
+		LOGGER.info("Sending MixnetState for mixing... [electionEventId: {}, ballotBoxId: {}, queue {}]",
+				mixnetState.getPayload().getElectionEventId(), mixnetState.getPayload().getBallotBoxId(), partialMixingDecryptQueue);
 		try {
 			final String mixnetStateJson = mapper.writeValueAsString(mixnetState);
 			messagingService.send(partialMixingDecryptQueue, mixnetStateJson.getBytes(StandardCharsets.UTF_8));
 		} catch (Exception e) {
 			throw new ApplicationException(
-					String.format("Failed to send MixnetState of ballot box %s to queue %s.", mixnetState.getBallotBoxDetails().toString(),
-							partialMixingDecryptQueue), e);
+					String.format("Failed to send MixnetState for mixing. [electionEventId: %s, ballotBoxId: %s, queue %s].",
+							mixnetState.getPayload().getElectionEventId(), mixnetState.getPayload().getBallotBoxId(), partialMixingDecryptQueue), e);
 		}
 	}
 
@@ -222,8 +222,7 @@ public class MixDecBallotBoxService {
 			final MixnetInitialPayload mixnetInitialPayload = cleansedBallotBoxRepository.getMixnetInitialPayload(bbid);
 
 			// Wrap payload in the MixnetState.
-			final BallotBoxDetails ballotBoxDetails = new BallotBoxDetails(ballotBoxId, electionEventId);
-			final MixnetState mixnetState = new MixnetState(ballotBoxDetails, mixnetInitialPayload);
+			final MixnetState mixnetState = new MixnetState(mixnetInitialPayload);
 
 			persistMixDecInput(mixnetState);
 
@@ -232,19 +231,20 @@ public class MixDecBallotBoxService {
 			sendMessage(mixnetState);
 		} catch (ApplicationException e) {
 			updateStatus(electionEventId, ballotBoxId, MixDecStatus.ERROR, e.toString());
-			LOGGER.error("Error mixing payload {}-{}.", electionEventId, ballotBoxId, e);
+			LOGGER.error("Error mixing payload. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId, e);
 		}
 	}
 
 	private void persistMixDecInput(MixnetState mixnetState) {
-		final BallotBoxDetails ballotBoxDetails = mixnetState.getBallotBoxDetails();
-		LOGGER.debug("Storing initial payload for ballot box {}...", ballotBoxDetails);
+		final String electionEventId = mixnetState.getPayload().getElectionEventId();
+		final String ballotBoxId = mixnetState.getPayload().getBallotBoxId();
+		LOGGER.debug("Storing initial payload... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		try {
 			nodeOutputRepository.save(mixnetState, true);
-			LOGGER.info("Initial payload for ballot box {} has been stored", ballotBoxDetails);
+			LOGGER.info("Initial payload has been stored. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		} catch (DuplicateEntryException | MixDecPayloadRepositoryException e) {
-			LOGGER.warn("Initial payload for ballot box {} is already stored", ballotBoxDetails);
+			LOGGER.warn("Initial payload is already stored. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		}
 	}
 

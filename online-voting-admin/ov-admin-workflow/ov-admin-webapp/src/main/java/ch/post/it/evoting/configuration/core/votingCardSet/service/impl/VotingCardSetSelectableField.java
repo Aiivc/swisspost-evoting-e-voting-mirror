@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.service.impl;
 
@@ -34,7 +34,7 @@ public enum VotingCardSetSelectableField {
 	 */
 	public static VotingCardSetSelectableField getByFieldName(final String fieldName) {
 
-		for (VotingCardSetSelectableField field : VotingCardSetSelectableField.values()) {
+		for (final VotingCardSetSelectableField field : VotingCardSetSelectableField.values()) {
 			if (field.getFieldName().equals(fieldName)) {
 				return field;
 			}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.ws.application.operation;
 
@@ -76,15 +76,20 @@ public class BallotResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getBallot(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
-					String tenantId,
+			final
+			String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
-					String electionEventId,
+			final
+			String electionEventId,
 			@PathParam(QUERY_PARAMETER_BALLOT_ID)
-					String ballotId,
+			final
+			String ballotId,
 			@Context
-					HttpServletRequest request) throws ApplicationException, IOException, ResourceNotFoundException {
+			final
+			HttpServletRequest request) throws ApplicationException, IOException, ResourceNotFoundException {
 
 		// set the track id to be logged
 		trackIdInstance.setTrackId(trackingId);
@@ -95,22 +100,22 @@ public class BallotResource {
 		validateParameters(tenantId, electionEventId, ballotId);
 
 		// search ballot
-		Ballot ballot = ballotRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId);
+		final Ballot ballot = ballotRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId);
 
 		LOGGER.info("Ballot with ballotId: {}, electionEventId: {}, and tenantId: {} found.", ballotId, electionEventId, tenantId);
 
 		// convert to string
-		JsonObject jsonObject = JsonUtils.getJsonObject(ballot.getJson());
-		JsonObjectBuilder jsonObjectBuilder = JsonUtils.jsonObjectToBuilder(jsonObject);
+		final JsonObject jsonObject = JsonUtils.getJsonObject(ballot.getJson());
+		final JsonObjectBuilder jsonObjectBuilder = JsonUtils.jsonObjectToBuilder(jsonObject);
 		jsonObjectBuilder.add(JSON_PARAMETER_SIGNATURE, ballot.getSignature());
-		String json = gson.toJson(jsonObjectBuilder.build().toString());
+		final String json = gson.toJson(jsonObjectBuilder.build().toString());
 
 		// return the ballot json
 		return Response.ok().entity(json).build();
 	}
 
 	// Validate parameters.
-	private void validateParameters(String tenantId, String electionEventId, String ballotId) throws ApplicationException {
+	private void validateParameters(final String tenantId, final String electionEventId, final String ballotId) throws ApplicationException {
 		if (tenantId == null || tenantId.isEmpty()) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_NAME,
 					ErrorCodes.MISSING_QUERY_PARAMETER, QUERY_PARAMETER_TENANT_ID);

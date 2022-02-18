@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.ws.application.operation;
 
@@ -96,7 +96,8 @@ public class BallotDataResource {
 	@Consumes(MediaType.APPLICATION_JSON)
 	public Response saveBallotData(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
@@ -117,7 +118,7 @@ public class BallotDataResource {
 
 		LOGGER.info("Fetching the administration board certificate");
 		final String adminBoardCommonName = ADMINISTRATION_BOARD_CN_PREFIX + adminBoardId;
-		Certificate adminBoardCert;
+		final Certificate adminBoardCert;
 		try {
 			final CertificateEntity adminBoardCertificateEntity = remoteCertificateService.getAdminBoardCertificate(adminBoardCommonName);
 			final String adminBoardCertPEM = adminBoardCertificateEntity.getCertificateContent();
@@ -136,7 +137,7 @@ public class BallotDataResource {
 			ballot.setTenantId(tenantId);
 
 			final String signedBallot = ballotData.getBallot();
-			String stringBallot;
+			final String stringBallot;
 			try {
 				LOGGER.info("Verifying ballot signature");
 				stringBallot = JsonSignatureService.verify(adminBoardPublicKey, signedBallot, String.class);

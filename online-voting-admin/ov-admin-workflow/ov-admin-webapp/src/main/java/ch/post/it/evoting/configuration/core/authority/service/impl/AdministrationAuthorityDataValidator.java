@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -110,7 +110,7 @@ public class AdministrationAuthorityDataValidator {
 
 		checkIfLocked(id, errors);
 
-		List<String> boundBallotBoxIds = createUpdateAdministrationAuthorityRequest.getBoundElectionEventIds();
+		final List<String> boundBallotBoxIds = createUpdateAdministrationAuthorityRequest.getBoundElectionEventIds();
 		administrationAuthorityBindingsValidator.validateThatBoundAdministrationAuthorityIdsContainLockedEntity(id, boundBallotBoxIds, errors);
 
 		validate(createUpdateAdministrationAuthorityRequest, errors);
@@ -151,7 +151,7 @@ public class AdministrationAuthorityDataValidator {
 			LogUtil.error("Empty administration board members list");
 			errors.rejectValue("members", "administrationAuthority.board.members.list.empty");
 		} else {
-			for (BoardMember boardMember : boardMembers) {
+			for (final BoardMember boardMember : boardMembers) {
 				validateBoardMemberName(boardMember, errors);
 				validateBoardMemberOrder(boardMember, errors);
 			}
@@ -166,7 +166,7 @@ public class AdministrationAuthorityDataValidator {
 	 */
 	private void validateBoardMemberName(final BoardMember boardMember, final Errors errors) {
 
-		String memberName = boardMember.getMemberName();
+		final String memberName = boardMember.getMemberName();
 
 		if (memberName == null || memberName.trim().length() < 1) {
 			LogUtil.error("Administration board member name is empty");
@@ -182,7 +182,7 @@ public class AdministrationAuthorityDataValidator {
 				return;
 			}
 
-			String wihtoutHtmlTags = memberName.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+			final String wihtoutHtmlTags = memberName.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 
 			if (wihtoutHtmlTags.length() != memberName.length()) {
 				LogUtil.error("No html tags allowed: " + memberName);
@@ -216,8 +216,8 @@ public class AdministrationAuthorityDataValidator {
 	 */
 	private void doBoundElectionEventIdsValidation(final List<String> boundElectionEventIds, final Errors errors) {
 
-		for (String boundElectionEventId : boundElectionEventIds) {
-			ElectionEventData electionEventData = electionEventService.getElectionEventById(boundElectionEventId);
+		for (final String boundElectionEventId : boundElectionEventIds) {
+			final ElectionEventData electionEventData = electionEventService.getElectionEventById(boundElectionEventId);
 
 			if (!electionEventData.getErrors().isEmpty()) {
 				LogUtil.error("Error getting election event. Id: " + boundElectionEventId);
@@ -239,13 +239,13 @@ public class AdministrationAuthorityDataValidator {
 			return;
 		}
 
-		AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService.getAdministrationAuthorityById(id);
+		final AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService.getAdministrationAuthorityById(id);
 
 		if (!administrationAuthorityData.getErrors().isEmpty()) {
 			return;
 		}
 
-		AdministrationAuthority administrationAuthority = administrationAuthorityData.getAdministrationAuthorities().get(0);
+		final AdministrationAuthority administrationAuthority = administrationAuthorityData.getAdministrationAuthorities().get(0);
 
 		if (administrationAuthority.getStatus().equals(Status.LOCKED)) {
 			LogUtil.error("Cannot update because administration authority is locked. ID: " + administrationAuthority.getId());
@@ -259,7 +259,7 @@ public class AdministrationAuthorityDataValidator {
 	 * @param title  the title
 	 * @param errors the errors
 	 */
-	protected void validateTitle(String title, final Errors errors) {
+	protected void validateTitle(final String title, final Errors errors) {
 
 		if (title == null) {
 			LogUtil.error("Title is null.");
@@ -273,7 +273,7 @@ public class AdministrationAuthorityDataValidator {
 			return;
 		}
 
-		String trimTitle = title.trim();
+		final String trimTitle = title.trim();
 
 		if (trimTitle.length() == 0) {
 			LogUtil.error("Title is empty.");
@@ -283,7 +283,7 @@ public class AdministrationAuthorityDataValidator {
 			errors.rejectValue("title", "administrationAuthority.title.tooLong");
 		}
 
-		String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (titleWihtoutHtmlTags.length() != trimTitle.length()) {
 			LogUtil.error("No html tags allowed: " + trimTitle);
 			errors.rejectValue("title", "administrationAuthority.title.htmlTags");
@@ -297,7 +297,7 @@ public class AdministrationAuthorityDataValidator {
 	 * @param mode   the mode
 	 * @param errors the errors
 	 */
-	protected void validateAlias(String alias, final String mode, final Errors errors) {
+	protected void validateAlias(final String alias, final String mode, final Errors errors) {
 
 		if (alias == null) {
 			if (mode.equals(UPDATE)) {
@@ -313,14 +313,14 @@ public class AdministrationAuthorityDataValidator {
 			return;
 		}
 
-		String trimAlias = alias.trim();
+		final String trimAlias = alias.trim();
 
 		if (trimAlias.length() > ALIAS_MAX_LENGTH) {
 			LogUtil.error("Alias is too long.");
 			errors.rejectValue("alias", "administrationAuthority.alias.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimAlias.length()) {
 			LogUtil.error("No html tags allowed: " + trimAlias);
 			errors.rejectValue("alias", "administrationAuthority.alias.htmlTags");
@@ -334,7 +334,7 @@ public class AdministrationAuthorityDataValidator {
 	 * @param mode        the mode
 	 * @param errors      the errors
 	 */
-	protected void validateDescription(String description, final String mode, final Errors errors) {
+	protected void validateDescription(final String description, final String mode, final Errors errors) {
 
 		if (description == null) {
 			if (mode.equals(UPDATE)) {
@@ -344,14 +344,14 @@ public class AdministrationAuthorityDataValidator {
 			return;
 		}
 
-		String trimDescription = description.trim();
+		final String trimDescription = description.trim();
 
 		if (trimDescription.length() > DESCRIPTION_MAX_LENGTH) {
 			LogUtil.error("Description is too long.");
 			errors.rejectValue("description", "administrationAuthority.description.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimDescription.length()) {
 			LogUtil.error("No html tags allowed: " + trimDescription);
 			errors.rejectValue("description", "administrationAuthority.description.htmlTags");
@@ -383,7 +383,7 @@ public class AdministrationAuthorityDataValidator {
 			return;
 		}
 
-		int minimumThresholdNumber = Integer.parseInt(minimumThreshold);
+		final int minimumThresholdNumber = Integer.parseInt(minimumThreshold);
 
 		if (minimumThresholdNumber < ONE) {
 			LogUtil.error("Administration Authority minimum threshold is less than 1.");

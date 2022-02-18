@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -28,9 +28,8 @@ public class BallotTextRepositoryImpl extends BaseRepositoryImpl<BallotText, Int
 	private static final String PARAMETER_TENANT_ID = "tenantId";
 
 	/**
-	 * Searches for a ballot texts with the given ballotId, election event and tenant. This
-	 * implementation uses database access by executing a SQL-query to select the data to be
-	 * retrieved.
+	 * Searches for a ballot texts with the given ballotId, election event and tenant. This implementation uses database access by executing a
+	 * SQL-query to select the data to be retrieved.
 	 *
 	 * @param tenantId        - the identifier of the tenant.
 	 * @param electionEventId - the identifier of the election event.
@@ -39,9 +38,9 @@ public class BallotTextRepositoryImpl extends BaseRepositoryImpl<BallotText, Int
 	 * @throws ResourceNotFoundException if ballot text is not found.
 	 */
 	@Override
-	public BallotText findByTenantIdElectionEventIdBallotId(String tenantId, String electionEventId, String ballotId)
+	public BallotText findByTenantIdElectionEventIdBallotId(final String tenantId, final String electionEventId, final String ballotId)
 			throws ResourceNotFoundException {
-		TypedQuery<BallotText> query = entityManager.createQuery(
+		final TypedQuery<BallotText> query = entityManager.createQuery(
 				"SELECT b FROM BallotText b WHERE b.ballotId = :ballotId AND b.electionEventId = :electionEventId AND b.tenantId = :tenantId",
 				BallotText.class);
 		query.setParameter(PARAMETER_BALLOT_ID, ballotId);
@@ -49,7 +48,7 @@ public class BallotTextRepositoryImpl extends BaseRepositoryImpl<BallotText, Int
 		query.setParameter(PARAMETER_TENANT_ID, tenantId);
 		try {
 			return query.getSingleResult();
-		} catch (NoResultException e) {
+		} catch (final NoResultException e) {
 			throw new ResourceNotFoundException("", e);
 		}
 	}

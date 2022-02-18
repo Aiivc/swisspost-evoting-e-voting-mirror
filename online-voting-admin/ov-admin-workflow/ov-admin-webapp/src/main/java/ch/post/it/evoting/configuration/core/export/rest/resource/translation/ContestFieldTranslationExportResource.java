@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.resource.translation;
 
@@ -42,7 +42,7 @@ public class ContestFieldTranslationExportResource implements FieldTranslationEx
 	 *
 	 * @param title the title to set
 	 */
-	public void setTitle(String title) {
+	public void setTitle(final String title) {
 		this.title = title;
 	}
 
@@ -60,7 +60,7 @@ public class ContestFieldTranslationExportResource implements FieldTranslationEx
 	 *
 	 * @param description the description to set
 	 */
-	public void setDescription(String description) {
+	public void setDescription(final String description) {
 		this.description = description;
 	}
 
@@ -78,7 +78,7 @@ public class ContestFieldTranslationExportResource implements FieldTranslationEx
 	 *
 	 * @param howToVote the howToVote to set
 	 */
-	public void setHowToVote(String howToVote) {
+	public void setHowToVote(final String howToVote) {
 		this.howToVote = howToVote;
 	}
 

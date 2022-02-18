@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.dataImport.service.impl;
 
@@ -44,8 +44,7 @@ public class FullElectionEventDataRecordServiceImpl implements FullElectionEvent
 	/**
 	 * Creates the full election event data record.
 	 *
-	 * @param createFullElectionEventDataRecordRequest the create full election event data record
-	 *                                                 request
+	 * @param createFullElectionEventDataRecordRequest the create full election event data record request
 	 * @return the creates the full election event data record response
 	 */
 	@Override
@@ -53,9 +52,9 @@ public class FullElectionEventDataRecordServiceImpl implements FullElectionEvent
 	public CreateFullElectionEventDataRecordResponse createFullElectionEventDataRecord(
 			final CreateFullElectionEventDataRecordRequest createFullElectionEventDataRecordRequest) {
 
-		CreateFullElectionEventDataRecordResponse createFullElectionEventDataRecordResponse = new CreateFullElectionEventDataRecordResponse();
+		final CreateFullElectionEventDataRecordResponse createFullElectionEventDataRecordResponse = new CreateFullElectionEventDataRecordResponse();
 
-		Import importToCreate = buildImportRecordToCreate(createFullElectionEventDataRecordRequest, createFullElectionEventDataRecordResponse);
+		final Import importToCreate = buildImportRecordToCreate(createFullElectionEventDataRecordRequest, createFullElectionEventDataRecordResponse);
 
 		if (importToCreate != null) {
 			importRepository.save(importToCreate);
@@ -86,7 +85,7 @@ public class FullElectionEventDataRecordServiceImpl implements FullElectionEvent
 		try {
 
 			importRecordPage = buildImportRecordPageRequestAndSendIt(pageNumber, pageSize, orderFieldNames, orderDirections);
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.warn(pre, "Error trying to get import records.");
 			importRecordPage = new ImportRecordPage(0, 0L, 0, 0, 0, new ArrayList<Import>());
 			importRecordPage.getErrors().add(ResponseError.createError("Import", "N/A", "property.reference.exception"));
@@ -110,7 +109,7 @@ public class FullElectionEventDataRecordServiceImpl implements FullElectionEvent
 
 		ImportRecordPage importPage = null;
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -121,7 +120,7 @@ public class FullElectionEventDataRecordServiceImpl implements FullElectionEvent
 
 			importPage = buildImportRecordPage(page);
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.warn(pre, "Error trying build the import record page request and send it.");
 			importPage = new ImportRecordPage(0, 0L, 0, 0, 0, new ArrayList<Import>());
 		}
@@ -137,7 +136,7 @@ public class FullElectionEventDataRecordServiceImpl implements FullElectionEvent
 	 */
 	private ImportRecordPage buildImportRecordPage(final Page<Import> page) {
 
-		ImportRecordPage importRecordPage;
+		final ImportRecordPage importRecordPage;
 
 		if (page == null) {
 			importRecordPage = new ImportRecordPage(0, 0L, 0, 0, 0, new ArrayList<Import>());
@@ -152,18 +151,16 @@ public class FullElectionEventDataRecordServiceImpl implements FullElectionEvent
 	/**
 	 * Builds the import record to create.
 	 *
-	 * @param createFullElectionEventDataRecordRequest  the create full election event data record
-	 *                                                  request
-	 * @param createFullElectionEventDataRecordResponse the create full election event data record
-	 *                                                  response
+	 * @param createFullElectionEventDataRecordRequest  the create full election event data record request
+	 * @param createFullElectionEventDataRecordResponse the create full election event data record response
 	 * @return the import
 	 */
 	private Import buildImportRecordToCreate(final CreateFullElectionEventDataRecordRequest createFullElectionEventDataRecordRequest,
 			final CreateFullElectionEventDataRecordResponse createFullElectionEventDataRecordResponse) {
 
-		Import fullJSONimport = new Import();
+		final Import fullJSONimport = new Import();
 
-		String fileName = createFullElectionEventDataRecordRequest.getFilename();
+		final String fileName = createFullElectionEventDataRecordRequest.getFilename();
 
 		if (fileName == null || fileName.isEmpty()) {
 			LogUtil.error("File name is null or empty.");
@@ -175,7 +172,7 @@ public class FullElectionEventDataRecordServiceImpl implements FullElectionEvent
 		fullJSONimport.setId(PrimaryKeyGenerator.generate());
 		fullJSONimport.setElectionEventIds(concatenateElectionEvents(createFullElectionEventDataRecordRequest.getElectionEventIds()));
 		fullJSONimport.setContent(createFullElectionEventDataRecordRequest.getContent());
-		Calendar now = Calendar.getInstance();
+		final Calendar now = Calendar.getInstance();
 		fullJSONimport.setCreated(now.getTime());
 		fullJSONimport.setLastModified(now.getTime());
 		fullJSONimport.setName(fileName);

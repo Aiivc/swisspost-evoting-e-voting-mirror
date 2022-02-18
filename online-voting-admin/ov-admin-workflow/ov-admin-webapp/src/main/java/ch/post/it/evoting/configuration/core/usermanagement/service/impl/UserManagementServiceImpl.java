@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.usermanagement.service.impl;
 
@@ -65,7 +65,7 @@ public class UserManagementServiceImpl implements UserManagementService {
 		LogUtil.info(ActionOnResource.READ,
 				"Listing users pagination offset " + paginationInfo.getFinalOffset() + " and size " + paginationInfo.getFinalLimit());
 
-		UserListResourceWithPagination userListResource = new UserListResourceWithPagination();
+		final UserListResourceWithPagination userListResource = new UserListResourceWithPagination();
 
 		performSearchOfUsersAndHandleResults(paginationInfo, userListResource);
 
@@ -81,15 +81,15 @@ public class UserManagementServiceImpl implements UserManagementService {
 			orderFieldName = "modified";
 		}
 
-		Iterable<User> userList = userRepository
+		final Iterable<User> userList = userRepository
 				.findAll(paginationInfo.getFinalOffset(), paginationInfo.getFinalLimit(), orderFieldName, paginationInfo.getOrderDirections());
 
 		handleUserListResult(userListResource, userList);
 	}
 
-	private void handleUserListResult(final UserListResource userListResource, Iterable<User> userList) {
-		for (User user : userList) {
-			UserResource userResource = new UserResource();
+	private void handleUserListResult(final UserListResource userListResource, final Iterable<User> userList) {
+		for (final User user : userList) {
+			final UserResource userResource = new UserResource();
 			userResource.setId(user.getId());
 			userResource.setUsername(user.getUsername());
 			userResource.setCreated(DateTimeHelper.getDateFormattedToUTCWithISO(user.getCreated()));
@@ -116,19 +116,19 @@ public class UserManagementServiceImpl implements UserManagementService {
 	}
 
 	@Override
-	public UserResourceResponse createUser(UserResource userResource) {
-		UserResourceResponse response = new UserResourceResponse();
+	public UserResourceResponse createUser(final UserResource userResource) {
+		final UserResourceResponse response = new UserResourceResponse();
 
 		try {
 			if (checkUserIfExists(userResource)) {
-				ResponseError error = new ResponseError();
+				final ResponseError error = new ResponseError();
 				error.setMessage("Username already exists");
 				error.setCode("username.exists");
 				response.getErrors().add(error);
 				return response;
 			}
 
-			User user = new User();
+			final User user = new User();
 			user.setId(PrimaryKeyGenerator.generate());
 			user.setCreated(new Date());
 			user.setSalt(DEFAULT_USER_SALT);
@@ -140,8 +140,8 @@ public class UserManagementServiceImpl implements UserManagementService {
 				response.setId(user.getId());
 				response.setCreated(DateTimeHelper.getDateFormattedToUTCWithISO(user.getCreated()));
 			}
-		} catch (JpaSystemException e) {
-			ResponseError error = new ResponseError();
+		} catch (final JpaSystemException e) {
+			final ResponseError error = new ResponseError();
 			error.setMessage(e.getMessage());
 			response.getErrors().add(error);
 
@@ -151,7 +151,7 @@ public class UserManagementServiceImpl implements UserManagementService {
 		return response;
 	}
 
-	private void assignUserFields(UserResource userResource, User user, UserResourceResponse response) {
+	private void assignUserFields(final UserResource userResource, final User user, final UserResourceResponse response) {
 		user.setModified(new Date());
 		user.setUsername(userResource.getUsername());
 		user.setEmail(userResource.getEmail());
@@ -163,12 +163,12 @@ public class UserManagementServiceImpl implements UserManagementService {
 
 		if (!StringUtils.isEmpty(userResource.getPassword())) {
 			try {
-				String encryptedPassword = getDerivedPassword(userResource.getPassword(), user.getSalt());
+				final String encryptedPassword = getDerivedPassword(userResource.getPassword(), user.getSalt());
 				user.setPassword(encryptedPassword);
 				user.setPasswordActivated(false);
-			} catch (GeneralCryptoLibException | NoSuchAlgorithmException ex) {
+			} catch (final GeneralCryptoLibException | NoSuchAlgorithmException ex) {
 				LogUtil.warn(ex, "Error trying to assign user fields.");
-				ResponseError error = new ResponseError();
+				final ResponseError error = new ResponseError();
 				error.setMessage("Error saving user");
 				error.setCode("user.save.error");
 				response.getErrors().add(error);
@@ -177,28 +177,28 @@ public class UserManagementServiceImpl implements UserManagementService {
 	}
 
 	private String getDerivedPassword(final String password, final String salt) throws NoSuchAlgorithmException, GeneralCryptoLibException {
-		byte[] passInMd5 = MessageDigest.getInstance("MD5").digest(password.getBytes(StandardCharsets.UTF_8));
-		String passInHex = Hex.encodeHexString(passInMd5);
+		final byte[] passInMd5 = MessageDigest.getInstance("MD5").digest(password.getBytes(StandardCharsets.UTF_8));
+		final String passInHex = Hex.encodeHexString(passInMd5);
 		final String derivedPassword = pkbdfProxy.createPBKDF(passInHex, salt);
 		return derivedPassword;
 	}
 
-	private boolean checkUserIfExists(UserResource userResource) {
+	private boolean checkUserIfExists(final UserResource userResource) {
 		return checkUserIfExists(userResource, null, null);
 	}
 
-	private boolean checkUserIfExists(UserResource userResource, String ignoreUserWithFieldName, String ignoreUserWithFieldValue) {
-		User user = userRepository.findByUsernameIgnoreCase(userResource.getUsername());
+	private boolean checkUserIfExists(final UserResource userResource, final String ignoreUserWithFieldName, final String ignoreUserWithFieldValue) {
+		final User user = userRepository.findByUsernameIgnoreCase(userResource.getUsername());
 		if (user != null) {
 			if (ignoreUserWithFieldName == null) {
 				return true;
 			} else {
 				try {
-					Field field = User.class.getDeclaredField(ignoreUserWithFieldName);
+					final Field field = User.class.getDeclaredField(ignoreUserWithFieldName);
 					field.setAccessible(true);
-					Object value = field.get(user);
+					final Object value = field.get(user);
 					return value == null || !value.equals(ignoreUserWithFieldValue);
-				} catch (IllegalAccessException | NoSuchFieldException ex) {
+				} catch (final IllegalAccessException | NoSuchFieldException ex) {
 					LogUtil.warn(ex, "Error trying to check user if exists.");
 					return false;
 				}
@@ -208,13 +208,13 @@ public class UserManagementServiceImpl implements UserManagementService {
 		return false;
 	}
 
-	private void assignRole(UserResource userResource, User user, UserResourceResponse response) {
+	private void assignRole(final UserResource userResource, final User user, final UserResourceResponse response) {
 		if (userResource.getRole() != null) {
-			Role role = userRepository.findRoleByName(userResource.getRole());
+			final Role role = userRepository.findRoleByName(userResource.getRole());
 			if (role != null) {
 				user.setRole(role);
 			} else {
-				ResponseError error = new ResponseError();
+				final ResponseError error = new ResponseError();
 				error.setCode("role.notfound");
 				error.setMessage("Role does not exist");
 				response.getErrors().add(error);
@@ -223,35 +223,35 @@ public class UserManagementServiceImpl implements UserManagementService {
 	}
 
 	@Override
-	public UserListResource getUsers(String fieldName, String fieldValue) {
+	public UserListResource getUsers(final String fieldName, final String fieldValue) {
 
 		LogUtil.info(ActionOnResource.READ, "Searching users with " + fieldName + " = " + fieldValue);
 
-		UserListResource userListResource = new UserListResource();
+		final UserListResource userListResource = new UserListResource();
 
 		performSearchOfUsersAndHandleResults(fieldName, fieldValue, userListResource);
 
 		return userListResource;
 	}
 
-	private void performSearchOfUsersAndHandleResults(String fieldName, String fieldValue, UserListResource userListResource) {
+	private void performSearchOfUsersAndHandleResults(final String fieldName, final String fieldValue, final UserListResource userListResource) {
 
-		Iterable<User> userList = userRepository.find(fieldName, fieldValue);
+		final Iterable<User> userList = userRepository.find(fieldName, fieldValue);
 
 		handleUserListResult(userListResource, userList);
 	}
 
 	@Override
-	public UserResourceResponse updateUser(UserResource userResource, String fieldName, String fieldValue) {
+	public UserResourceResponse updateUser(final UserResource userResource, final String fieldName, final String fieldValue) {
 
 		LogUtil.info(ActionOnResource.UPDATE, "Updating user with " + fieldName + " = " + fieldValue);
 
-		UserResourceResponse response = new UserResourceResponse();
+		final UserResourceResponse response = new UserResourceResponse();
 
-		List<User> userList = userRepository.find(fieldName, fieldValue);
+		final List<User> userList = userRepository.find(fieldName, fieldValue);
 
 		if (checkUserIfExists(userResource, fieldName, fieldValue)) {
-			ResponseError error = new ResponseError();
+			final ResponseError error = new ResponseError();
 			error.setMessage("Username already exists");
 			error.setCode("username.exists");
 			response.getErrors().add(error);
@@ -259,14 +259,14 @@ public class UserManagementServiceImpl implements UserManagementService {
 		}
 
 		if (userList.size() != 1) {
-			ResponseError error = new ResponseError();
+			final ResponseError error = new ResponseError();
 			error.setCode("user.unexpectedfound");
 			error.setMessage("Unexpected number of users to update found, expected: 1, found " + userList.size());
 			response.getErrors().add(error);
 			return response;
 		}
 
-		User user = userList.get(0);
+		final User user = userList.get(0);
 		assignUserFields(userResource, user, response);
 		assignRole(userResource, user, response);
 
@@ -278,12 +278,12 @@ public class UserManagementServiceImpl implements UserManagementService {
 	}
 
 	@Override
-	public RemoveEntitiesResponse removeUsers(EntitiesToRemove entitiesToRemove) {
+	public RemoveEntitiesResponse removeUsers(final EntitiesToRemove entitiesToRemove) {
 		LogUtil.info(ActionOnResource.UPDATE, "Remove user(s)");
 
-		RemoveEntitiesResponse response = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse response = new RemoveEntitiesResponse();
 
-		for (String removeEntityId : entitiesToRemove.getIdsToRemove()) {
+		for (final String removeEntityId : entitiesToRemove.getIdsToRemove()) {
 			userRepository.delete(removeEntityId);
 		}
 

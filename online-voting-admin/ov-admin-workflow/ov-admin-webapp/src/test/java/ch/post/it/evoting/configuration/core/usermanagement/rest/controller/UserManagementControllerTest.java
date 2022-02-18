@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.usermanagement.rest.controller;
 
@@ -36,12 +36,12 @@ public class UserManagementControllerTest {
 	public void getUserListSuccessful() {
 
 		/* Preparation */
-		UserListResourceWithPagination userListResource = new UserListResourceWithPagination();
+		final UserListResourceWithPagination userListResource = new UserListResourceWithPagination();
 		userListResource.getEntities().add(new UserResource());
 		Mockito.when(userManagementService.listUsers(Mockito.any())).thenReturn(userListResource);
 
 		/* Execution */
-		ResponseEntity<UserListResourceWithPagination> result = classUnderTest.getUserList("0", null, null, "10");
+		final ResponseEntity<UserListResourceWithPagination> result = classUnderTest.getUserList("0", null, null, "10");
 
 		/* Verification */
 		assertEquals(1, result.getBody().getEntities().size());
@@ -51,14 +51,14 @@ public class UserManagementControllerTest {
 	public void getUserListError() {
 
 		/* Preparation */
-		UserListResourceWithPagination userListResource = new UserListResourceWithPagination();
-		ResponseError err = new ResponseError();
+		final UserListResourceWithPagination userListResource = new UserListResourceWithPagination();
+		final ResponseError err = new ResponseError();
 		err.setCode("test");
 		userListResource.getErrors().add(err);
 		Mockito.when(userManagementService.listUsers(Mockito.any())).thenReturn(userListResource);
 
 		/* Execution */
-		ResponseEntity<UserListResourceWithPagination> result = classUnderTest.getUserList("0", null, null, "10");
+		final ResponseEntity<UserListResourceWithPagination> result = classUnderTest.getUserList("0", null, null, "10");
 
 		/* Verification */
 		assertEquals(0, result.getBody().getEntities().size());
@@ -68,7 +68,7 @@ public class UserManagementControllerTest {
 	@Test
 	public void createUserError() {
 		/* Preparation */
-		UserResource userResource = new UserResource();
+		final UserResource userResource = new UserResource();
 		userResource.setUsername("username");
 		userResource.setFirstName("firstName");
 		userResource.setLastName("lastName");
@@ -76,15 +76,15 @@ public class UserManagementControllerTest {
 		userResource.setPhoneNumber("phoneNumber");
 		userResource.setRole("role");
 
-		UserResourceResponse userResourceResponse = new UserResourceResponse();
-		ResponseError err = new ResponseError();
+		final UserResourceResponse userResourceResponse = new UserResourceResponse();
+		final ResponseError err = new ResponseError();
 		err.setCode("test");
 		userResourceResponse.getErrors().add(err);
 
 		Mockito.when(userManagementService.createUser(userResource)).thenReturn(userResourceResponse);
 
 		/* Execution */
-		ResponseEntity<UserResourceResponse> result = classUnderTest.createUser(userResource);
+		final ResponseEntity<UserResourceResponse> result = classUnderTest.createUser(userResource);
 
 		/* Verification */
 		assertEquals(1, result.getBody().getErrors().size());
@@ -95,7 +95,7 @@ public class UserManagementControllerTest {
 		/* Preparation */
 		final String userId = "aabbcc";
 
-		UserResource userResource = new UserResource();
+		final UserResource userResource = new UserResource();
 		userResource.setUsername("username");
 		userResource.setFirstName("firstName");
 		userResource.setLastName("lastName");
@@ -103,13 +103,13 @@ public class UserManagementControllerTest {
 		userResource.setPhoneNumber("phoneNumber");
 		userResource.setRole("role");
 
-		UserResourceResponse userResourceResponse = new UserResourceResponse();
+		final UserResourceResponse userResourceResponse = new UserResourceResponse();
 		userResourceResponse.setId(userId);
 
 		Mockito.when(userManagementService.createUser(userResource)).thenReturn(userResourceResponse);
 
 		/* Execution */
-		ResponseEntity<UserResourceResponse> result = classUnderTest.createUser(userResource);
+		final ResponseEntity<UserResourceResponse> result = classUnderTest.createUser(userResource);
 
 		/* Verification */
 		assertEquals("aabbcc", result.getBody().getId());
@@ -121,7 +121,7 @@ public class UserManagementControllerTest {
 		final String idKey = "id";
 		final String userId = "aabbcc";
 
-		UserResource userResource = new UserResource();
+		final UserResource userResource = new UserResource();
 		userResource.setUsername("username");
 		userResource.setFirstName("firstName");
 		userResource.setLastName("lastName");
@@ -129,11 +129,11 @@ public class UserManagementControllerTest {
 		userResource.setPhoneNumber("phoneNumber");
 		userResource.setRole("role");
 
-		UserResourceResponse userResourceResponse = new UserResourceResponse();
+		final UserResourceResponse userResourceResponse = new UserResourceResponse();
 		Mockito.when(userManagementService.updateUser(userResource, idKey, userId)).thenReturn(userResourceResponse);
 
 		/* Execution */
-		ResponseEntity<UserResourceResponse> result = classUnderTest.updateUser(idKey, userId, userResource);
+		final ResponseEntity<UserResourceResponse> result = classUnderTest.updateUser(idKey, userId, userResource);
 
 		/* Verification */
 		assertEquals(0, result.getBody().getErrors().size());

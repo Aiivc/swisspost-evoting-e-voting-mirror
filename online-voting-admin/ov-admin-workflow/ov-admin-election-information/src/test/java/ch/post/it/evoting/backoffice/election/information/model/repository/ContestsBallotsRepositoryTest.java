@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.repository;
 
@@ -50,11 +50,11 @@ public class ContestsBallotsRepositoryTest {
 	public void testCountByPrimaryKeyBallot() {
 
 		// Preparation
-		Ballot ballot = new Ballot();
+		final Ballot ballot = new Ballot();
 		ballot.setId("b1");
 
 		// Execution
-		long count = classUnderTest.countByPrimaryKeyBallot(ballot);
+		final long count = classUnderTest.countByPrimaryKeyBallot(ballot);
 
 		// Verifications
 		assertNotNull(count);
@@ -71,11 +71,11 @@ public class ContestsBallotsRepositoryTest {
 	public void testCountByPrimaryKeyContest() {
 
 		// Preparation
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setId("c1");
 
 		// Execution
-		long count = classUnderTest.countByPrimaryKeyContest(contest);
+		final long count = classUnderTest.countByPrimaryKeyContest(contest);
 
 		// Verifications
 		assertNotNull(count);

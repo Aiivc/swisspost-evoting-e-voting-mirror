@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.tenant;
 
@@ -49,7 +49,7 @@ public class TenantKeystore extends TenantKeystoreEntity {
 	 *
 	 * @param id New value of The identifier for this entity..
 	 */
-	public void setId(Long id) {
+	public void setId(final Long id) {
 		this.id = id;
 	}
 }

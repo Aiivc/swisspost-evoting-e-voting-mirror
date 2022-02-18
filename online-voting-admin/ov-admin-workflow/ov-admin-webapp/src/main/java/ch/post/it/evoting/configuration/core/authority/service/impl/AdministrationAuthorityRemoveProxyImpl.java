@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -63,12 +63,12 @@ public class AdministrationAuthorityRemoveProxyImpl implements AdministrationAut
 
 		LogUtil.debug(ActionOnResource.READ, "Checking if the administration authorities have bindings with election events...");
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("AdministrationAuthority");
 
-		List<String> administrationAuthoritiesToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> administrationAuthoritiesToRemove = entitiesToRemove.getIdsToRemove();
 
-		HasBindingsData hasBindingsData = administrationAuthorityRemoveService.hasBindings(administrationAuthoritiesToRemove);
+		final HasBindingsData hasBindingsData = administrationAuthorityRemoveService.hasBindings(administrationAuthoritiesToRemove);
 
 		hasBindingsResponse.setHasBindings(hasBindingsData.getHasBindings());
 		hasBindingsResponse.setErrors(hasBindingsData.getErrors());
@@ -88,20 +88,20 @@ public class AdministrationAuthorityRemoveProxyImpl implements AdministrationAut
 
 		LogUtil.debug(ActionOnResource.DELETE, "Removing administration authorities...");
 
-		List<String> idsLocked = new ArrayList<String>();
-		List<String> idsWithLockedChildren = new ArrayList<String>();
-		List<String> idsNotDeleted = new ArrayList<String>();
+		final List<String> idsLocked = new ArrayList<String>();
+		final List<String> idsWithLockedChildren = new ArrayList<String>();
+		final List<String> idsNotDeleted = new ArrayList<String>();
 
-		List<ResponseError> errors = validateRemove(entitiesToRemove, idsLocked, idsWithLockedChildren);
+		final List<ResponseError> errors = validateRemove(entitiesToRemove, idsLocked, idsWithLockedChildren);
 
-		List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
 
-		for (String idLocked : idsLocked) {
+		for (final String idLocked : idsLocked) {
 			idsToRemove.remove(idLocked);
 			idsNotDeleted.add(idLocked);
 		}
 
-		for (String idWithLockedChildren : idsWithLockedChildren) {
+		for (final String idWithLockedChildren : idsWithLockedChildren) {
 			idsToRemove.remove(idWithLockedChildren);
 			idsNotDeleted.add(idWithLockedChildren);
 		}
@@ -137,7 +137,7 @@ public class AdministrationAuthorityRemoveProxyImpl implements AdministrationAut
 	private List<ResponseError> validateRemove(final EntitiesToRemove entitiesToRemove, final List<String> idsLocked,
 			final List<String> idsWithLockedChildren) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		if (entitiesToRemove.getIdsToRemove() == null || entitiesToRemove.getIdsToRemove().isEmpty()) {
 			return errors;
@@ -145,7 +145,7 @@ public class AdministrationAuthorityRemoveProxyImpl implements AdministrationAut
 
 		LogUtil.debug("Ignore locked flag is " + entitiesToRemove.isIgnoreLocked());
 
-		for (String idToRemove : entitiesToRemove.getIdsToRemove()) {
+		for (final String idToRemove : entitiesToRemove.getIdsToRemove()) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(idToRemove)) {
 				LogUtil.error("Field contains illegal character.");
@@ -153,7 +153,7 @@ public class AdministrationAuthorityRemoveProxyImpl implements AdministrationAut
 				continue;
 			}
 
-			AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService.getAdministrationAuthorityById(idToRemove);
+			final AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService.getAdministrationAuthorityById(idToRemove);
 
 			if (!administrationAuthorityData.getErrors().isEmpty()) {
 				continue;
@@ -177,9 +177,9 @@ public class AdministrationAuthorityRemoveProxyImpl implements AdministrationAut
 	private void validateLocks(final AdministrationAuthorityData administrationAuthorityData, final EntitiesToRemove entitiesToRemove,
 			final List<String> idsLocked, final List<String> idsWithLockedChildren, final List<ResponseError> errors) {
 
-		AdministrationAuthority administrationAuthority = administrationAuthorityData.getAdministrationAuthorities().get(0);
+		final AdministrationAuthority administrationAuthority = administrationAuthorityData.getAdministrationAuthorities().get(0);
 
-		String idToRemove = administrationAuthority.getId();
+		final String idToRemove = administrationAuthority.getId();
 
 		if (administrationAuthority.getStatus().equals(Status.LOCKED)) {
 			idsLocked.add(idToRemove);
@@ -211,9 +211,9 @@ public class AdministrationAuthorityRemoveProxyImpl implements AdministrationAut
 	 */
 	private boolean hasAdministrationAuthorityLockedElectionEvents(final AdministrationAuthority administrationAuthority) {
 
-		Set<ElectionEvent> electionEvents = administrationAuthority.getElectionEvents();
+		final Set<ElectionEvent> electionEvents = administrationAuthority.getElectionEvents();
 
-		for (ElectionEvent electionEvent : electionEvents) {
+		for (final ElectionEvent electionEvent : electionEvents) {
 			if (electionEvent.getStatus().equals(Status.LOCKED)) {
 				return true;
 			}

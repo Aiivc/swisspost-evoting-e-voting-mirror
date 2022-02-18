@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model;
 
@@ -34,7 +34,7 @@ public class MixDecBallotBoxStatus {
 	@Size(max = Constants.COLUMN_LENGTH_150)
 	private String errorMessage;
 
-	public void setId(MixDecBallotBoxStatusId id) {
+	public void setId(final MixDecBallotBoxStatusId id) {
 		this.id = id;
 	}
 
@@ -50,7 +50,7 @@ public class MixDecBallotBoxStatus {
 		return status;
 	}
 
-	public void setStatus(String status) {
+	public void setStatus(final String status) {
 		this.status = status;
 	}
 
@@ -58,7 +58,7 @@ public class MixDecBallotBoxStatus {
 		return errorMessage;
 	}
 
-	public void setErrorMessage(String errorMessage) {
+	public void setErrorMessage(final String errorMessage) {
 		this.errorMessage = errorMessage;
 	}
 

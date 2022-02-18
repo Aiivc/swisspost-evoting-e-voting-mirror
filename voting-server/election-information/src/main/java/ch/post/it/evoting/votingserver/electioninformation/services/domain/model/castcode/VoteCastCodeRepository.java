@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.castcode;
 
@@ -35,8 +35,7 @@ public interface VoteCastCodeRepository extends BaseRepository<VoteCastCode, Int
 	 * @param electionEventId - the identifier of the election event id.
 	 * @param votingCardId    - the voting card id.
 	 * @param voteCastCode    - the vote cast code.
-	 * @throws DuplicateEntryException if the object exists for the given tenant, election event and
-	 *                                 voting card.
+	 * @throws DuplicateEntryException if the object exists for the given tenant, election event and voting card.
 	 */
 	void save(String tenantId, String electionEventId, String votingCardId, VoteCastCode voteCastCode) throws DuplicateEntryException;
 

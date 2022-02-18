@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -93,7 +93,7 @@ public class Attribute implements java.io.Serializable, Translatable, Comparable
 		return alias;
 	}
 
-	public void setAlias(String alias) {
+	public void setAlias(final String alias) {
 		this.alias = alias;
 	}
 
@@ -105,7 +105,7 @@ public class Attribute implements java.io.Serializable, Translatable, Comparable
 		return extraDataType;
 	}
 
-	public void setExtraDataType(String extraDataType) {
+	public void setExtraDataType(final String extraDataType) {
 		this.extraDataType = extraDataType;
 	}
 
@@ -157,7 +157,7 @@ public class Attribute implements java.io.Serializable, Translatable, Comparable
 		return attributeData;
 	}
 
-	public void setAttributeData(Set<AttributeData> attributeData) {
+	public void setAttributeData(final Set<AttributeData> attributeData) {
 		this.attributeData = attributeData;
 	}
 
@@ -165,7 +165,7 @@ public class Attribute implements java.io.Serializable, Translatable, Comparable
 		return structureRelations;
 	}
 
-	public void addStructureRelations(Set<Attribute> structureRelations) {
+	public void addStructureRelations(final Set<Attribute> structureRelations) {
 
 		this.structureRelations.addAll(structureRelations);
 	}
@@ -176,20 +176,20 @@ public class Attribute implements java.io.Serializable, Translatable, Comparable
 	}
 
 	@Override
-	public void setLanguageTag(String languageTag) {
+	public void setLanguageTag(final String languageTag) {
 		this.languageTag = languageTag;
 	}
 
 	@Override
 	public int compareTo(final Attribute other) {
-		Integer otherOrderInt = other.getOrder();
-		Integer thisOrderInt = getOrder();
+		final Integer otherOrderInt = other.getOrder();
+		final Integer thisOrderInt = getOrder();
 		return thisOrderInt.compareTo(otherOrderInt);
 	}
 
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -204,7 +204,7 @@ public class Attribute implements java.io.Serializable, Translatable, Comparable
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			Attribute other = (Attribute) obj;
+			final Attribute other = (Attribute) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;

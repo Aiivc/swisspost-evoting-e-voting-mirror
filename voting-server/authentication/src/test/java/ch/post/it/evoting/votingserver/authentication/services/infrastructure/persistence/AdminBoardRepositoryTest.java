@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.infrastructure.persistence;
 
@@ -53,7 +53,7 @@ public class AdminBoardRepositoryTest {
 	@Test
 	public void findByTenantIdElectionEventId() throws ResourceNotFoundException {
 
-		List<AdminBoard> result = Arrays.asList(new AdminBoard());
+		final List<AdminBoard> result = Arrays.asList(new AdminBoard());
 		when(entityManagerMock.createQuery(anyString(), eq(AdminBoard.class))).thenReturn(typedQueryMock);
 		when(typedQueryMock.getSingleResult()).thenReturn(result.get(0));
 		Assert.assertNotNull(repository.findByTenantIdElectionEventId(TENANT_ID, ELECTION_EVENT_ID));

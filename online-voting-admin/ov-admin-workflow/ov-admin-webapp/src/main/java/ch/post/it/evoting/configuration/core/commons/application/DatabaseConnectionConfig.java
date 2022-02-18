@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.application;
 
@@ -63,13 +63,13 @@ public class DatabaseConnectionConfig extends ConnectionConfigPropertyProvider i
 
 		LogUtil.info("Creating Entity Manager Factory...");
 
-		String dbMode = PropertiesLoader.getProperty(DB_MODE);
+		final String dbMode = PropertiesLoader.getProperty(DB_MODE);
 
-		LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
+		final LocalContainerEntityManagerFactoryBean em = new LocalContainerEntityManagerFactoryBean();
 		em.setDataSource(dataSource());
 		em.setPackagesToScan("org.baeldung.persistence.model");
 
-		JpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
+		final JpaVendorAdapter vendorAdapter = new HibernateJpaVendorAdapter();
 		em.setJpaVendorAdapter(vendorAdapter);
 
 		if (dbMode.equals(DB_MODE_ORACLE)) {
@@ -91,8 +91,8 @@ public class DatabaseConnectionConfig extends ConnectionConfigPropertyProvider i
 
 		LogUtil.info("Loading Datasource...");
 
-		BasicDataSource basicDataSource;
-		String dbMode = PropertiesLoader.getProperty(DB_MODE);
+		final BasicDataSource basicDataSource;
+		final String dbMode = PropertiesLoader.getProperty(DB_MODE);
 
 		if (!isDBModeSupported(dbMode)) {
 			LogUtil.error("DB Mode is not supported: " + dbMode);
@@ -123,7 +123,7 @@ public class DatabaseConnectionConfig extends ConnectionConfigPropertyProvider i
 	@Bean
 	public DataSourceInitializer dataSourceInitializer(final DataSource dataSource) {
 
-		String dbMode = PropertiesLoader.getProperty(DB_MODE);
+		final String dbMode = PropertiesLoader.getProperty(DB_MODE);
 
 		final DataSourceInitializer initializer = new DataSourceInitializer();
 		initializer.setDataSource(dataSource);

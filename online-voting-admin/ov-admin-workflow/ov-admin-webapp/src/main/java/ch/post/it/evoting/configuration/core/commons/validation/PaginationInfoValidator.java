@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.validation;
 
@@ -80,14 +80,14 @@ public class PaginationInfoValidator {
 	 * @see org.springframework.validation.Validator#validate(java.lang.Object, org.springframework.validation.Errors)
 	 */
 	public void validateOffsetLimitAndSortings(final Object target, final Errors errors) {
-		PaginationInfo paginationInfo = (PaginationInfo) target;
+		final PaginationInfo paginationInfo = (PaginationInfo) target;
 
 		paginationInfo.setFinalOffset(validateOffset(paginationInfo.getOffset()));
 		paginationInfo.setFinalLimit(validateLimit(paginationInfo.getLimit()));
 
 		paginationInfo.setOrderFieldNamesStrArray(validateAndExtractOrderFieldNames(paginationInfo.getOrderFieldNames()));
 
-		String[] orderDirectionsStrArray = validateAndExtractOrderDirections(paginationInfo.getOrderDirections());
+		final String[] orderDirectionsStrArray = validateAndExtractOrderDirections(paginationInfo.getOrderDirections());
 		paginationInfo
 				.setOrderDirectionsStrArray(validateAndAlignDirections(paginationInfo.getOrderFieldNamesStrArray().length, orderDirectionsStrArray));
 
@@ -100,7 +100,7 @@ public class PaginationInfoValidator {
 	 * @param errors the errors
 	 */
 	public void validateOffsetAndLimit(final Object target, final Errors errors) {
-		PaginationInfo paginationInfo = (PaginationInfo) target;
+		final PaginationInfo paginationInfo = (PaginationInfo) target;
 
 		paginationInfo.setFinalOffset(validateOffset(paginationInfo.getOffset()));
 		paginationInfo.setFinalLimit(validateLimit(paginationInfo.getLimit()));
@@ -127,7 +127,7 @@ public class PaginationInfoValidator {
 
 			result = Integer.parseInt(offset);
 
-		} catch (NumberFormatException nfe) {
+		} catch (final NumberFormatException nfe) {
 			return result;
 		}
 
@@ -156,7 +156,7 @@ public class PaginationInfoValidator {
 
 			result = Integer.parseInt(limit);
 
-		} catch (NumberFormatException nfe) {
+		} catch (final NumberFormatException nfe) {
 			return result;
 		}
 
@@ -169,7 +169,7 @@ public class PaginationInfoValidator {
 	 * @param orderFieldNames the order field names
 	 * @return the string
 	 */
-	private String[] validateAndExtractOrderFieldNames(String orderFieldNames) {
+	private String[] validateAndExtractOrderFieldNames(final String orderFieldNames) {
 
 		String orderSortFieldNames = orderFieldNames;
 
@@ -177,11 +177,11 @@ public class PaginationInfoValidator {
 			orderSortFieldNames = sortField;
 		}
 
-		String[] orderFieldNamesStrArray = orderSortFieldNames.split(SPLITTER);
+		final String[] orderFieldNamesStrArray = orderSortFieldNames.split(SPLITTER);
 
-		List<String> finalFields = new ArrayList<String>();
+		final List<String> finalFields = new ArrayList<String>();
 
-		for (String field : orderFieldNamesStrArray) {
+		for (final String field : orderFieldNamesStrArray) {
 
 			if (OrderFieldMapper.mapFromClientToBackend(field) != null) {
 				finalFields.add(OrderFieldMapper.mapFromClientToBackend(field));
@@ -209,7 +209,7 @@ public class PaginationInfoValidator {
 			fixedOrdering = orderDirection;
 		}
 
-		String[] orderDirectionsStrArray = fixedOrdering.split(SPLITTER);
+		final String[] orderDirectionsStrArray = fixedOrdering.split(SPLITTER);
 
 		for (int i = 0; i < orderDirectionsStrArray.length; i++) {
 			if (OrderDirection.fromString(orderDirectionsStrArray[i]) == null) {
@@ -228,9 +228,9 @@ public class PaginationInfoValidator {
 	 * @param orderDirectionsStrArray the order directions str array
 	 * @return the string[]
 	 */
-	private String[] validateAndAlignDirections(final int fieldNamesLength, String[] orderDirectionsStrArray) {
+	private String[] validateAndAlignDirections(final int fieldNamesLength, final String[] orderDirectionsStrArray) {
 
-		int initialDirectionLength = orderDirectionsStrArray.length;
+		final int initialDirectionLength = orderDirectionsStrArray.length;
 
 		if (fieldNamesLength == initialDirectionLength) {
 			return orderDirectionsStrArray;
@@ -257,7 +257,7 @@ public class PaginationInfoValidator {
 	 */
 	private String[] increaseOrderArrayToEqualTheFields(final String[] orderDirectionsStrArray, final int fieldNamesLength) {
 
-		String[] newOrderDirectionsStrArray = new String[fieldNamesLength];
+		final String[] newOrderDirectionsStrArray = new String[fieldNamesLength];
 
 		Arrays.copyOf(orderDirectionsStrArray, fieldNamesLength);
 

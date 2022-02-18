@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.repository;
 
@@ -60,12 +60,12 @@ public class BallotRepositoryTest {
 	public void getBallots() {
 
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
 
-		Page<Ballot> ballots = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
+		final Page<Ballot> ballots = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
 		assertNotNull(ballots);
 		assertEquals(3, ballots.getContent().size());
 		assertEquals("BAL 51", ballots.getContent().get(0).getAlias());
@@ -87,12 +87,12 @@ public class BallotRepositoryTest {
 	public void testGetNotBoundToContestBallots() {
 
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 		electionEvent.setGracePeriod(5555);
-		String electionEventId = electionEvent.getId();
+		final String electionEventId = electionEvent.getId();
 
-		List<String> excludedBallotIds = new ArrayList<String>();
+		final List<String> excludedBallotIds = new ArrayList<String>();
 		excludedBallotIds.add("5");
 		excludedBallotIds.add("6");
 		excludedBallotIds.add("7");
@@ -100,7 +100,7 @@ public class BallotRepositoryTest {
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
 
-		Page<Ballot> ballots = classUnderTest.findUnlockedNotBoundToContestBallots(electionEventId, excludedBallotIds, pageRequest);
+		final Page<Ballot> ballots = classUnderTest.findUnlockedNotBoundToContestBallots(electionEventId, excludedBallotIds, pageRequest);
 
 		assertNotNull(ballots);
 		assertEquals(4, ballots.getContent().size());
@@ -120,10 +120,10 @@ public class BallotRepositoryTest {
 	public void testFindByElectionEvent() {
 
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
-		List<Ballot> ballots = classUnderTest.findByElectionEvent(electionEvent);
+		final List<Ballot> ballots = classUnderTest.findByElectionEvent(electionEvent);
 
 		assertNotNull(ballots);
 		assertEquals(3, ballots.size());
@@ -142,9 +142,9 @@ public class BallotRepositoryTest {
 	public void testFindBallotIdsForElectionEvent() {
 
 		/* Prepare data */
-		String electionEventId = "51";
+		final String electionEventId = "51";
 
-		List<String> ballotIds = classUnderTest.findBallotIdsForElectionEvent(electionEventId);
+		final List<String> ballotIds = classUnderTest.findBallotIdsForElectionEvent(electionEventId);
 
 		assertNotNull(ballotIds);
 		assertEquals(4, ballotIds.size());
@@ -190,8 +190,8 @@ public class BallotRepositoryTest {
 	 * @return the sort
 	 */
 	private Sort buildSortBy(final String field, final String direction) {
-		Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
-		Sort sortingDirections = new Sort(order);
+		final Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
+		final Sort sortingDirections = new Sort(order);
 		return sortingDirections;
 	}
 }

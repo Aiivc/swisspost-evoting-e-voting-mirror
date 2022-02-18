@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.dataImport.service;
 
@@ -15,8 +15,7 @@ public interface FullElectionEventDataRecordService {
 	/**
 	 * Creates the full election event data record.
 	 *
-	 * @param createFullElectionEventDataRecordRequest the create full election event data record
-	 *                                                 request
+	 * @param createFullElectionEventDataRecordRequest the create full election event data record request
 	 * @return the creates the full election event data record response
 	 */
 	CreateFullElectionEventDataRecordResponse createFullElectionEventDataRecord(

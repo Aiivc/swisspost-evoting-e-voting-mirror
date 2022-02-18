@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.bean;
 
@@ -57,7 +57,7 @@ public class BusinessObjectCounters {
 	 *
 	 * @param ballotsCount the ballotsCount to set
 	 */
-	public void setBallotsCount(int ballotsCount) {
+	public void setBallotsCount(final int ballotsCount) {
 		this.ballotsCount = ballotsCount;
 	}
 
@@ -75,7 +75,7 @@ public class BusinessObjectCounters {
 	 *
 	 * @param ballotBoxesCount the ballotBoxesCount to set
 	 */
-	public void setBallotBoxesCount(int ballotBoxesCount) {
+	public void setBallotBoxesCount(final int ballotBoxesCount) {
 		this.ballotBoxesCount = ballotBoxesCount;
 	}
 
@@ -93,7 +93,7 @@ public class BusinessObjectCounters {
 	 *
 	 * @param votationsCount the votationsCount to set
 	 */
-	public void setVotationsCount(int votationsCount) {
+	public void setVotationsCount(final int votationsCount) {
 		this.votationsCount = votationsCount;
 	}
 
@@ -111,7 +111,7 @@ public class BusinessObjectCounters {
 	 *
 	 * @param votingCardsSetCount the new voting card sets count
 	 */
-	public void setVotingCardSetsCount(int votingCardSetsCount) {
+	public void setVotingCardSetsCount(final int votingCardSetsCount) {
 		this.votingCardSetsCount = votingCardSetsCount;
 	}
 
@@ -129,7 +129,7 @@ public class BusinessObjectCounters {
 	 *
 	 * @param votingCardsCount the votingCardsCount to set
 	 */
-	public void setVotingCardsCount(int votingCardsCount) {
+	public void setVotingCardsCount(final int votingCardsCount) {
 		this.votingCardsCount = votingCardsCount;
 	}
 
@@ -147,7 +147,7 @@ public class BusinessObjectCounters {
 	 *
 	 * @param electionAuthoritiesCount the electionAuthoritiesCount to set
 	 */
-	public void setElectionAuthoritiesCount(int electionAuthoritiesCount) {
+	public void setElectionAuthoritiesCount(final int electionAuthoritiesCount) {
 		this.electionAuthoritiesCount = electionAuthoritiesCount;
 	}
 
@@ -165,7 +165,7 @@ public class BusinessObjectCounters {
 	 *
 	 * @param reportsCount the reportsCount to set
 	 */
-	public void setReportsCount(int reportsCount) {
+	public void setReportsCount(final int reportsCount) {
 		this.reportsCount = reportsCount;
 	}
 }

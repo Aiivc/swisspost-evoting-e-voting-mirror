@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.rest.controller;
 
@@ -89,13 +89,13 @@ public class ElectoralAuthorityController {
 			@RequestParam(value = "size", required = false)
 			final String size) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
-		ElectoralAuthorityListResourceWithPagination electoralAuthorityListResourceWithPagination = electoralAuthorityProxy
+		final ElectoralAuthorityListResourceWithPagination electoralAuthorityListResourceWithPagination = electoralAuthorityProxy
 				.getElectoralAuthoritiesWithPagination(electionEventId, paginationInfo);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = electoralAuthorityListResourceWithPagination.getErrors();
+		final List<ResponseError> errors = electoralAuthorityListResourceWithPagination.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
@@ -123,7 +123,7 @@ public class ElectoralAuthorityController {
 			final String electionEventId) {
 
 		requestData.setElectionEventId(electionEventId);
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = electoralAuthorityProxy.createElectoralAuthority(requestData);
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = electoralAuthorityProxy.createElectoralAuthority(requestData);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
@@ -173,7 +173,7 @@ public class ElectoralAuthorityController {
 
 			LogUtil.info(ActionOnResource.UPDATE, "OUTCOME=" + httpStatus + "Updating electoral authorities by  " + fieldName + "/" + fieldValue);
 
-		} catch (TransactionSystemException rbe) {
+		} catch (final TransactionSystemException rbe) {
 			LogUtil.warn(rbe, "Error trying to update electoral authorities.");
 			httpStatus = HttpStatus.BAD_REQUEST;
 			electoralAuthorityListResource.getErrors()
@@ -202,7 +202,7 @@ public class ElectoralAuthorityController {
 			@PathVariable
 			final String electionEventId) {
 
-		ElectoralAuthorityListResource electoralAuthorityListResource = electoralAuthorityProxy
+		final ElectoralAuthorityListResource electoralAuthorityListResource = electoralAuthorityProxy
 				.getElectoralAuthorities(fieldName, fieldValue, electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.OK;
@@ -232,7 +232,7 @@ public class ElectoralAuthorityController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = electoralAuthorityRemoveProxy
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = electoralAuthorityRemoveProxy
 				.removeElectoralAuthorities(electionEventId, entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
@@ -262,7 +262,7 @@ public class ElectoralAuthorityController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		HasBindingsResponse hasBindingsResponse = electoralAuthorityRemoveProxy.hasBindings(electionEventId, entitiesToRemove);
+		final HasBindingsResponse hasBindingsResponse = electoralAuthorityRemoveProxy.hasBindings(electionEventId, entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -291,7 +291,7 @@ public class ElectoralAuthorityController {
 			@RequestBody
 			final EntitiesToLock entitiesToLock) {
 
-		LockEntitiesResponse removeElectoralAuthoritiesResponse = electoralAuthorityLockProxy
+		final LockEntitiesResponse removeElectoralAuthoritiesResponse = electoralAuthorityLockProxy
 				.lockElectoralAuthorities(electionEventId, entitiesToLock);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
@@ -318,7 +318,7 @@ public class ElectoralAuthorityController {
 			@PathVariable
 			final String electionEventId) {
 
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = electoralAuthorityRemoveProxy.removeAllElectoralAuthorities(electionEventId);
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = electoralAuthorityRemoveProxy.removeAllElectoralAuthorities(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -344,7 +344,7 @@ public class ElectoralAuthorityController {
 			@PathVariable
 			final String electionEventId) {
 
-		HasBindingsResponse hasBindingsResponse = electoralAuthorityRemoveProxy.hasBindingsAll(electionEventId);
+		final HasBindingsResponse hasBindingsResponse = electoralAuthorityRemoveProxy.hasBindingsAll(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -370,7 +370,7 @@ public class ElectoralAuthorityController {
 			@PathVariable
 			final String electionEventId) {
 
-		LockEntitiesResponse removeElectoralAuthoritiesResponse = electoralAuthorityLockProxy.lockAllElectoralAuthorities(electionEventId);
+		final LockEntitiesResponse removeElectoralAuthoritiesResponse = electoralAuthorityLockProxy.lockAllElectoralAuthorities(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.validation;
 
@@ -15,17 +15,6 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.vote
  */
 @Local
 public interface ValidationRepository {
-
-	/**
-	 * Sends a vote to be validated to the Vote Verification.
-	 *
-	 * @param tenantId        - the tenant id
-	 * @param electionEventId - the election event id
-	 * @param vote            The vote to validate.
-	 * @return the result of the validation containing the response and the rules that failed.
-	 * @throws ResourceNotFoundException when the remote call fails.
-	 */
-	ValidationResult validateVoteInVV(String tenantId, String electionEventId, Vote vote) throws ResourceNotFoundException;
 
 	/**
 	 * Sends a vote to be validated to the Election Information.

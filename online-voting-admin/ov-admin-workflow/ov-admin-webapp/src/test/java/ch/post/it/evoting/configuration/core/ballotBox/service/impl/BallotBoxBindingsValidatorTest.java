@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -76,20 +76,20 @@ public class BallotBoxBindingsValidatorTest {
 	public void testCheckIfBoundVotingCardSetIdsContainLockedEntityHappyPath() {
 
 		/* Preparation */
-		String ballotBoxId = "bb1";
-		List<String> boundVotingCardSetIds = new ArrayList<String>();
+		final String ballotBoxId = "bb1";
+		final List<String> boundVotingCardSetIds = new ArrayList<String>();
 		boundVotingCardSetIds.add("vcs1");
 
-		VotingCardSet vcs1 = new VotingCardSet();
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setId("vcs1");
 		vcs1.setStatus(Status.NEW);
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
 		votingCardSetData.getVotingCardSets().add(vcs1);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId(ballotBoxId);
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -115,11 +115,11 @@ public class BallotBoxBindingsValidatorTest {
 	public void testCheckIfBoundVotingCardSetIdsContainLockedEntityInvalidBallotBox() {
 
 		/* Preparation */
-		String ballotBoxId = "bb1";
-		List<String> boundVotingCardSetIds = new ArrayList<String>();
+		final String ballotBoxId = "bb1";
+		final List<String> boundVotingCardSetIds = new ArrayList<String>();
 		boundVotingCardSetIds.add("vcs1");
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getErrors().add(new ResponseError());
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -145,16 +145,16 @@ public class BallotBoxBindingsValidatorTest {
 	public void testCheckIfBoundVotingCardSetIdsContainLockedEntityInvalidVotingCardSet() {
 
 		/* Preparation */
-		String ballotBoxId = "bb1";
-		List<String> boundVotingCardSetIds = new ArrayList<String>();
+		final String ballotBoxId = "bb1";
+		final List<String> boundVotingCardSetIds = new ArrayList<String>();
 		boundVotingCardSetIds.add("vcs1");
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
 		votingCardSetData.getErrors().add(new ResponseError());
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId(ballotBoxId);
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -181,20 +181,20 @@ public class BallotBoxBindingsValidatorTest {
 	public void testCheckIfBoundVotingCardSetIdsContainLockedEntityLockedVotingCardSet() {
 
 		/* Preparation */
-		String ballotBoxId = "bb1";
-		List<String> boundVotingCardSetIds = new ArrayList<String>();
+		final String ballotBoxId = "bb1";
+		final List<String> boundVotingCardSetIds = new ArrayList<String>();
 		boundVotingCardSetIds.add("vcs1");
 
-		VotingCardSet vcs1 = new VotingCardSet();
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setId("vcs1");
 		vcs1.setStatus(Status.LOCKED);
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
 		votingCardSetData.getVotingCardSets().add(vcs1);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId(ballotBoxId);
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");

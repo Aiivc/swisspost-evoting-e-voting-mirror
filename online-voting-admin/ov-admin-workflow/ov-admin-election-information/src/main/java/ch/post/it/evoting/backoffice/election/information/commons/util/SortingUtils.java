@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.util;
 
@@ -41,17 +41,17 @@ public class SortingUtils {
 	 */
 	public static Sort buildSorting(final String[] orderFieldNames, final String[] orderDirections) {
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 
-		List<String> orderFieldNamesList = Arrays.asList(orderFieldNames);
-		List<String> orderDirectionsList = Arrays.asList(orderDirections);
+		final List<String> orderFieldNamesList = Arrays.asList(orderFieldNames);
+		final List<String> orderDirectionsList = Arrays.asList(orderDirections);
 
 		for (int i = 0; i < orderDirectionsList.size(); i++) {
 
-			String direction = orderDirectionsList.get(i);
-			String fieldName = orderFieldNamesList.get(i);
+			final String direction = orderDirectionsList.get(i);
+			final String fieldName = orderFieldNamesList.get(i);
 
-			Order order = new Order(Direction.fromString(direction), fieldName).ignoreCase();
+			final Order order = new Order(Direction.fromString(direction), fieldName).ignoreCase();
 
 			orders.add(order);
 		}
@@ -71,9 +71,9 @@ public class SortingUtils {
 	private static void appendHelpingFieldIfOnlyOneFieldIsInList(final List<String> orderFieldNamesList, final List<String> orderDirectionsList,
 			final List<Order> orders) {
 
-		String helpingField = SupportedSortingField.ID.getFieldName();
+		final String helpingField = SupportedSortingField.ID.getFieldName();
 		if (orderFieldNamesList.size() == ONE) {
-			Order order = new Order(Direction.fromString(orderDirectionsList.get(ZERO)), helpingField).ignoreCase();
+			final Order order = new Order(Direction.fromString(orderDirectionsList.get(ZERO)), helpingField).ignoreCase();
 
 			orders.add(order);
 		}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.rest.resource.assembly;
 
@@ -68,7 +68,7 @@ public class ContestListResourceWithPaginationAssembly {
 	 */
 	public ContestListRESTResourceWithPagination toResource() {
 
-		ContestListRESTResourceWithPagination contestListResourceWithPagination = buildList();
+		final ContestListRESTResourceWithPagination contestListResourceWithPagination = buildList();
 
 		buildPagination(contestListResourceWithPagination);
 
@@ -82,17 +82,17 @@ public class ContestListResourceWithPaginationAssembly {
 	 */
 	private ContestListRESTResourceWithPagination buildList() {
 
-		List<Contest> contests = contestPage.getContests();
+		final List<Contest> contests = contestPage.getContests();
 
-		ContestListRESTResourceWithPagination contestListResourceWithPagination = new ContestListRESTResourceWithPagination();
+		final ContestListRESTResourceWithPagination contestListResourceWithPagination = new ContestListRESTResourceWithPagination();
 
 		contestListResourceWithPagination.setElectionEventTitle(contestPage.getElectionEventTitle());
 
 		contestListResourceWithPagination.setResourceType(CONTEST);
 
-		for (Contest contest : contests) {
+		for (final Contest contest : contests) {
 
-			ContestRESTResource contestResource = new ContestRESTResource();
+			final ContestRESTResource contestResource = new ContestRESTResource();
 
 			contestResource.setResourceId(contest.getId());
 			contestResource.setTitle(contest.getTitle());
@@ -125,8 +125,8 @@ public class ContestListResourceWithPaginationAssembly {
 
 		contestListResourceWithPagination.getPagination().setCount(contestPage.getTotalElements());
 
-		StringBuilder fields = new StringBuilder();
-		StringBuilder ordering = new StringBuilder();
+		final StringBuilder fields = new StringBuilder();
+		final StringBuilder ordering = new StringBuilder();
 
 		buildFieldAndOrder(fields, ordering);
 
@@ -145,11 +145,11 @@ public class ContestListResourceWithPaginationAssembly {
 		boolean fieldError = false;
 		boolean orderError = false;
 
-		String[] orderFieldNamesStrArray = paginationInfo.getOrderFieldNamesStrArray();
-		String[] orderFieldNames = Arrays.copyOf(orderFieldNamesStrArray, orderFieldNamesStrArray.length);
+		final String[] orderFieldNamesStrArray = paginationInfo.getOrderFieldNamesStrArray();
+		final String[] orderFieldNames = Arrays.copyOf(orderFieldNamesStrArray, orderFieldNamesStrArray.length);
 
-		String[] orderDirectionsStrArray = paginationInfo.getOrderDirectionsStrArray();
-		String[] orderDirections = Arrays.copyOf(orderDirectionsStrArray, orderDirectionsStrArray.length);
+		final String[] orderDirectionsStrArray = paginationInfo.getOrderDirectionsStrArray();
+		final String[] orderDirections = Arrays.copyOf(orderDirectionsStrArray, orderDirectionsStrArray.length);
 
 		for (int i = 0; i < orderFieldNames.length; i++) {
 
@@ -191,7 +191,7 @@ public class ContestListResourceWithPaginationAssembly {
 				field = OrderFieldMapper.mapFromBackendToClient(enumField);
 			}
 			// Locale
-		} catch (IllegalArgumentException iae) {
+		} catch (final IllegalArgumentException iae) {
 			LogUtil.warn(iae, "Error trying to build the field.");
 			return null;
 		}
@@ -208,7 +208,7 @@ public class ContestListResourceWithPaginationAssembly {
 		String order = null;
 		try {
 			order = OrderDirection.valueOf(enumOrder.toUpperCase(locale)).getDirectionName().toUpperCase(locale);
-		} catch (IllegalArgumentException iae) {
+		} catch (final IllegalArgumentException iae) {
 			LogUtil.warn(iae, "Error trying to build the order.");
 			return null;
 		}

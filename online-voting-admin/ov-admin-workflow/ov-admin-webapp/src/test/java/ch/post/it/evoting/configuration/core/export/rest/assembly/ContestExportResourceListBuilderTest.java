@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -74,7 +74,7 @@ public class ContestExportResourceListBuilderTest {
 	public void testBuildHappyPathVotation() {
 
 		/* Preparation */
-		Contest contest1 = new Contest();
+		final Contest contest1 = new Contest();
 		contest1.setId("cID1");
 		contest1.setTitle("title1");
 		contest1.setAlias("alias1");
@@ -84,53 +84,53 @@ public class ContestExportResourceListBuilderTest {
 		contest1.setFullBlank(0);
 		contest1.setTemplate("votation");
 
-		Attribute attribute1 = new Attribute();
+		final Attribute attribute1 = new Attribute();
 		attribute1.setId("AttrId1");
 
-		Option option11 = new Option();
+		final Option option11 = new Option();
 		option11.setId("OptId11");
 
-		Option option12 = new Option();
+		final Option option12 = new Option();
 		option12.setId("OptId12");
 
-		Set<Option> options1 = new HashSet<>();
+		final Set<Option> options1 = new HashSet<>();
 		options1.add(option11);
 		options1.add(option12);
 
-		Question question1 = new Question();
+		final Question question1 = new Question();
 		question1.setId("QuestId1");
 		question1.setMin(1);
 		question1.setMax(3);
 		question1.setAttribute(attribute1);
 		question1.addOptions(options1);
 
-		Attribute attribute2 = new Attribute();
+		final Attribute attribute2 = new Attribute();
 		attribute2.setId("AttrId2");
 
-		Option option21 = new Option();
+		final Option option21 = new Option();
 		option21.setId("OptId21");
 
-		Option option22 = new Option();
+		final Option option22 = new Option();
 		option22.setId("OptId22");
 
-		Set<Option> options2 = new HashSet<>();
+		final Set<Option> options2 = new HashSet<>();
 		options2.add(option21);
 		options2.add(option22);
 
-		Question question2 = new Question();
+		final Question question2 = new Question();
 		question2.setId("QuestId2");
 		question2.setMin(5);
 		question2.setMax(7);
 		question2.setAttribute(attribute2);
 		question2.addOptions(options2);
 
-		Set<Question> questions = new HashSet<>();
+		final Set<Question> questions = new HashSet<>();
 		questions.add(question1);
 		questions.add(question2);
 
 		contest1.setQuestions(questions);
 
-		Contest contest2 = new Contest();
+		final Contest contest2 = new Contest();
 		contest2.setId("cID2");
 		contest2.setTitle("title2");
 		contest2.setAlias("alias2");
@@ -140,55 +140,55 @@ public class ContestExportResourceListBuilderTest {
 		contest2.setFullBlank(1);
 		contest2.setTemplate("ListAndCandidates");
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("eeId");
 		contest1.setElectionEvent(ee);
 		contest2.setElectionEvent(ee);
 
-		ContestBundle contestBundle1 = new ContestBundle();
+		final ContestBundle contestBundle1 = new ContestBundle();
 		contestBundle1.setContest(contest1);
-		ContestBundle contestBundle2 = new ContestBundle();
+		final ContestBundle contestBundle2 = new ContestBundle();
 		contestBundle2.setContest(contest2);
 
-		List<ContestBundle> boundContestBundles = new ArrayList<ContestBundle>();
+		final List<ContestBundle> boundContestBundles = new ArrayList<ContestBundle>();
 		boundContestBundles.add(contestBundle1);
 		boundContestBundles.add(contestBundle2);
 
-		Ballot ballot = new Ballot();
+		final Ballot ballot = new Ballot();
 
-		BallotBundle ballotBundle = new BallotBundle();
+		final BallotBundle ballotBundle = new BallotBundle();
 		ballotBundle.setBallot(ballot);
 		ballotBundle.setBoundContestBundles(boundContestBundles);
 
-		ContestsBallots cb1 = new ContestsBallots();
+		final ContestsBallots cb1 = new ContestsBallots();
 		cb1.setContestOrder(0);
 		cb1.getPrimaryKey().setBallot(ballot);
 		cb1.getPrimaryKey().setContest(contest1);
 
-		ContestsBallots cb2 = new ContestsBallots();
+		final ContestsBallots cb2 = new ContestsBallots();
 		cb2.setContestOrder(1);
 		cb2.getPrimaryKey().setBallot(ballot);
 		cb2.getPrimaryKey().setContest(contest2);
 
-		Set<ContestsBallots> contestsBallots = new HashSet<ContestsBallots>();
+		final Set<ContestsBallots> contestsBallots = new HashSet<ContestsBallots>();
 		contestsBallots.add(cb1);
 		contestsBallots.add(cb2);
 
 		ballot.setContestsBallots(contestsBallots);
 
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setExportOnlyLocked(true);
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
 		/* Expectations */
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		List<ContestExportResource> contestExportResources = classUnderTest.build(ballotBundle);
+		final List<ContestExportResource> contestExportResources = classUnderTest.build(ballotBundle);
 
 		/* Verifications */
-		ContestExportResource contestExportResource1 = contestExportResources.get(0);
+		final ContestExportResource contestExportResource1 = contestExportResources.get(0);
 
 		assertEquals("cID1", contestExportResource1.getId());
 		assertEquals("title1", contestExportResource1.getDefaultTitle());
@@ -196,7 +196,7 @@ public class ContestExportResourceListBuilderTest {
 		assertEquals("description1", contestExportResource1.getDefaultDescription());
 		assertEquals("false", contestExportResource1.getFullBlank());
 
-		ContestExportResource contestExportResource2 = contestExportResources.get(1);
+		final ContestExportResource contestExportResource2 = contestExportResources.get(1);
 
 		assertEquals("cID2", contestExportResource2.getId());
 		assertEquals("title2", contestExportResource2.getDefaultTitle());
@@ -208,7 +208,7 @@ public class ContestExportResourceListBuilderTest {
 
 	private class ContainsQuestions extends ArgumentMatcher<Contest> {
 		@Override
-		public boolean matches(Object object) {
+		public boolean matches(final Object object) {
 			return object != null && ((Contest) object).getQuestions().size() > 0;
 		}
 	}

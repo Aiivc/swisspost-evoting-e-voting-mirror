@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.service.impl;
 
@@ -88,53 +88,53 @@ public class ContestLockProxyImplTest {
 	public void testLockContestsHappyPath() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Contest");
 
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		Ballot b1 = new Ballot();
+		final Ballot b1 = new Ballot();
 		b1.setStatus(Status.LOCKED);
 
-		Attribute blankAttribute = new Attribute();
+		final Attribute blankAttribute = new Attribute();
 		blankAttribute.setId("blank");
-		Attribute nonBlankAttribute = new Attribute();
+		final Attribute nonBlankAttribute = new Attribute();
 		nonBlankAttribute.setId("nonBlank");
-		Attribute questionAttribute = new Attribute();
+		final Attribute questionAttribute = new Attribute();
 		questionAttribute.setId("questionAttribute");
 
-		Option blankOption = new Option();
+		final Option blankOption = new Option();
 		blankOption.setAttribute(blankAttribute);
-		Option nonBlankOption = new Option();
+		final Option nonBlankOption = new Option();
 		nonBlankOption.setAttribute(nonBlankAttribute);
 
-		Set<Option> options = new LinkedHashSet<>();
+		final Set<Option> options = new LinkedHashSet<>();
 		options.add(nonBlankOption);
 		options.add(blankOption);
 
-		Question q1 = new Question();
+		final Question q1 = new Question();
 		q1.setMax(1);
 		q1.setMin(1);
 		q1.setBlankAttribute(blankAttribute);
 		q1.addOptions(options);
 		q1.setAttribute(questionAttribute);
 
-		Contest c1 = new Contest();
+		final Contest c1 = new Contest();
 		c1.setId("a");
 		c1.setStatus(Status.LOCKED);
 		c1.setFullBlank(true);
 		c1.setElectionEvent(electionEvent);
 		c1.setQuestions(Collections.singleton(q1));
 
-		ContestData contestData = new ContestData();
+		final ContestData contestData = new ContestData();
 		contestData.getContests().add(c1);
 
 		/* Expectations */
@@ -145,7 +145,7 @@ public class ContestLockProxyImplTest {
 		Mockito.when(mockContestLockService.lockContests(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockContests(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockContests(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -285,18 +285,18 @@ public class ContestLockProxyImplTest {
 	public void testLockContestsElectionEventDoesNotExist() {
 
 		/* Preparations */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockContests(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockContests(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -317,13 +317,13 @@ public class ContestLockProxyImplTest {
 	public void testLockContestsInvalidContestId() {
 
 		/* Preparations */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		ContestData contestData = new ContestData();
+		final ContestData contestData = new ContestData();
 		contestData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
@@ -332,7 +332,7 @@ public class ContestLockProxyImplTest {
 		Mockito.when(mockContestService.getContestById("a")).thenReturn(contestData);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockContests(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockContests(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -355,17 +355,17 @@ public class ContestLockProxyImplTest {
 	public void testLockContestsInvalidIdIgnoreTrue() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Contest");
 
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 		entitiesToLock.setIgnoreDeleted(true);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		ContestData contestData = new ContestData();
+		final ContestData contestData = new ContestData();
 		contestData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
@@ -376,7 +376,7 @@ public class ContestLockProxyImplTest {
 		Mockito.when(mockContestLockService.lockContests(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockContests(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockContests(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -398,21 +398,21 @@ public class ContestLockProxyImplTest {
 	public void testLockAllContestsHappyPath() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Contest");
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		Ballot b1 = new Ballot();
+		final Ballot b1 = new Ballot();
 		b1.setStatus(Status.LOCKED);
 
-		Contest c1 = new Contest();
+		final Contest c1 = new Contest();
 		c1.setId("a");
 		c1.setStatus(Status.LOCKED);
 		c1.setElectionEvent(electionEvent);
@@ -420,10 +420,10 @@ public class ContestLockProxyImplTest {
 		// OptionsAttributes optionsAttributes = new OptionsAttributes();
 		// c1.getOptionsAttributes().add(optionsAttributes);
 
-		ContestData contestData = new ContestData();
+		final ContestData contestData = new ContestData();
 		contestData.getContests().add(c1);
 
-		List<String> idsToLock = new ArrayList<>();
+		final List<String> idsToLock = new ArrayList<>();
 		idsToLock.add("a");
 
 		/* Expectations */
@@ -435,7 +435,7 @@ public class ContestLockProxyImplTest {
 		Mockito.when(mockContestLockService.lockContests(Mockito.anyString(), Mockito.anyListOf(String.class))).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockAllContests(electionEventId);
+		final LockEntitiesResponse result = classUnderTest.lockAllContests(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);

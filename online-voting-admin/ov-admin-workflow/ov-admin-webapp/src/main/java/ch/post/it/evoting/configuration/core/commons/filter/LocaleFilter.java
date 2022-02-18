@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.filter;
 
@@ -32,7 +32,7 @@ public class LocaleFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response, final FilterChain filterChain)
 			throws ServletException, IOException {
 
-		String locale = request.getHeader("Accept-Language");
+		final String locale = request.getHeader("Accept-Language");
 		if (locale != null) {
 			request.getSession().setAttribute("userLocaleTag", locale);
 		}

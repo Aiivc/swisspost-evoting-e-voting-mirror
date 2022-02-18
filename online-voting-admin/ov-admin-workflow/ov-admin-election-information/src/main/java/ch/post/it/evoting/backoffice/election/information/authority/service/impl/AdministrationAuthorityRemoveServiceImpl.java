@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -53,10 +53,10 @@ public class AdministrationAuthorityRemoveServiceImpl implements AdministrationA
 	@Override
 	public HasBindingsData hasBindings(final List<String> administrationAuthorityIds) {
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
 		hasBindingsData.setHasBindings(false);
 
-		for (String administrationAuthorityId : administrationAuthorityIds) {
+		for (final String administrationAuthorityId : administrationAuthorityIds) {
 
 			if (administrationAuthorityId != null && bindingsResolverService.hasTheAdministrationAuthorityBindings(administrationAuthorityId)) {
 				LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + administrationAuthorityId + " The administration authority has bindings.");
@@ -78,7 +78,7 @@ public class AdministrationAuthorityRemoveServiceImpl implements AdministrationA
 	@Transactional
 	public RemoveEntitiesResponse deleteAdministrationAuthorities(final List<String> administrationAuthoritiesToDelete) {
 
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeElectoralAuthoritiesResponse.setResourceType("AdministrationAuthority");
 
 		if (administrationAuthoritiesToDelete == null) {
@@ -86,11 +86,11 @@ public class AdministrationAuthorityRemoveServiceImpl implements AdministrationA
 			return removeElectoralAuthoritiesResponse;
 		}
 
-		for (String administrationAuthorityId : administrationAuthoritiesToDelete) {
+		for (final String administrationAuthorityId : administrationAuthoritiesToDelete) {
 
 			if (administrationAuthorityId != null) {
 
-				AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
+				final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
 
 				if (administrationAuthority != null) {
 					if (!administrationAuthority.getStatus().equals(Status.LOCKED)) {

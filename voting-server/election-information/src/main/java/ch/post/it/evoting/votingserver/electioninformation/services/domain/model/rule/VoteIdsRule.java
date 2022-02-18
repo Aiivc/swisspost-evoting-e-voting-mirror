@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -53,13 +53,13 @@ public class VoteIdsRule implements AbstractRule<Vote> {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteIdsRule.class);
 
 	@Override
-	public ValidationError execute(Vote vote) {
-		ValidationError result = new ValidationError();
-		AuthenticationToken authToken;
+	public ValidationError execute(final Vote vote) {
+		final ValidationError result = new ValidationError();
+		final AuthenticationToken authToken;
 		try {
 			authToken = DomainObjectMapper.getNewInstance().readValue(vote.getAuthenticationToken(), AuthenticationToken.class);
 			validateAuthToken(authToken);
-		} catch (JsonException | IOException | SyntaxErrorException | SemanticErrorException | IllegalArgumentException | NullPointerException e) {
+		} catch (final JsonException | IOException | SyntaxErrorException | SemanticErrorException | IllegalArgumentException | NullPointerException e) {
 			LOGGER.error(ERROR_CONVERTING_AUTH_TOKEN_JSON_TO_OBJECT, e);
 			result.setErrorArgs(new String[] { ERROR_CONVERTING_AUTH_TOKEN_JSON_TO_OBJECT + ExceptionUtils.getRootCauseMessage(e) });
 			return result;
@@ -67,13 +67,13 @@ public class VoteIdsRule implements AbstractRule<Vote> {
 
 		try {
 			validateInputParams(vote, authToken);
-		} catch (ApplicationException e) {
+		} catch (final ApplicationException e) {
 			LOGGER.error("Error trying to validate input params", e);
 			result.setErrorArgs(new String[] { e.getMessage() });
 			return result;
 		}
 
-		List<ValidationIdItem> validations = buildValidationRules(vote, authToken);
+		final List<ValidationIdItem> validations = buildValidationRules(vote, authToken);
 		return executeValidations(validations);
 	}
 
@@ -84,12 +84,12 @@ public class VoteIdsRule implements AbstractRule<Vote> {
 	 * @throws SyntaxErrorException
 	 * @throws SemanticErrorException
 	 */
-	public void validateAuthToken(AuthenticationToken authToken) throws SyntaxErrorException, SemanticErrorException {
+	public void validateAuthToken(final AuthenticationToken authToken) throws SyntaxErrorException, SemanticErrorException {
 		ValidationUtils.validate(authToken);
 	}
 
 	// validate input params
-	private void validateInputParams(Vote vote, AuthenticationToken authToken) throws ApplicationException {
+	private void validateInputParams(final Vote vote, final AuthenticationToken authToken) throws ApplicationException {
 		if (vote == null) {
 			LOGGER.error(VOTE_IS_NULL);
 			throw new ApplicationException(VOTE_IS_NULL);
@@ -107,10 +107,10 @@ public class VoteIdsRule implements AbstractRule<Vote> {
 	}
 
 	// executes rules
-	private ValidationError executeValidations(List<ValidationIdItem> validations) {
-		ValidationError result = new ValidationError();
+	private ValidationError executeValidations(final List<ValidationIdItem> validations) {
+		final ValidationError result = new ValidationError();
 		result.setValidationErrorType(ValidationErrorType.SUCCESS);
-		for (ValidationIdItem validation : validations) {
+		for (final ValidationIdItem validation : validations) {
 			if (!isValid(validation)) {
 				result.setValidationErrorType(ValidationErrorType.FAILED);
 				result.setErrorArgs(new String[] { validation.getErrorMessage() });
@@ -121,8 +121,8 @@ public class VoteIdsRule implements AbstractRule<Vote> {
 	}
 
 	// builds the validation rule list
-	private List<ValidationIdItem> buildValidationRules(Vote vote, AuthenticationToken authToken) {
-		List<ValidationIdItem> validations = new ArrayList<>();
+	private List<ValidationIdItem> buildValidationRules(final Vote vote, final AuthenticationToken authToken) {
+		final List<ValidationIdItem> validations = new ArrayList<>();
 		validations.add(new ValidationIdItem(vote.getTenantId(), authToken.getVoterInformation().getTenantId(),
 				TENANT_ID_IN_VOTE_AND_AUTH_TOKEN_ARE_DIFFERENT));
 		validations.add(new ValidationIdItem(vote.getElectionEventId(), authToken.getVoterInformation().getElectionEventId(),
@@ -139,7 +139,7 @@ public class VoteIdsRule implements AbstractRule<Vote> {
 	}
 
 	// applies validation rule
-	private boolean isValid(ValidationIdItem validation) {
+	private boolean isValid(final ValidationIdItem validation) {
 		boolean result = false;
 		if (!StringUtils.isBlank(validation.getId1()) && !StringUtils.isBlank(validation.getId2())) {
 			result = validation.getId1().equals(validation.getId2());

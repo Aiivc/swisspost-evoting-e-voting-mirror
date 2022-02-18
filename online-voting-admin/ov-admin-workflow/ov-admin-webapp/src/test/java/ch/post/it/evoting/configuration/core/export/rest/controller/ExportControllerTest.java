@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.controller;
 
@@ -59,13 +59,13 @@ public class ExportControllerTest extends JerseyTest {
 	public void testGetExportOfElectionEventsHappyPath() {
 
 		/* Preparation */
-		SDMTenantExportResource sDMTenantExportResource = new SDMTenantExportResource();
+		final SDMTenantExportResource sDMTenantExportResource = new SDMTenantExportResource();
 
 		/* Expectation */
 		Mockito.when(mockExportProxy.getExportOfElectionEvents("100")).thenReturn(sDMTenantExportResource);
 
 		/* Execution */
-		ResponseEntity<?> result = classUnderTest.getExportOfElectionEvents("100");
+		final ResponseEntity<?> result = classUnderTest.getExportOfElectionEvents("100");
 
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 
@@ -81,7 +81,7 @@ public class ExportControllerTest extends JerseyTest {
 		Mockito.when(mockExportProxy.getExportOfElectionEvents("100")).thenReturn(null);
 
 		/* Execution */
-		ResponseEntity<?> result = classUnderTest.getExportOfElectionEvents("100");
+		final ResponseEntity<?> result = classUnderTest.getExportOfElectionEvents("100");
 
 		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, result.getStatusCode());
 
@@ -102,7 +102,7 @@ public class ExportControllerTest extends JerseyTest {
 
 	@Override
 	protected DeploymentContext configureDeployment() {
-		ResourceConfig config = new ResourceConfig(ExportController.class).register(new AbstractBinder() {
+		final ResourceConfig config = new ResourceConfig(ExportController.class).register(new AbstractBinder() {
 
 			@Override
 			protected void configure() {

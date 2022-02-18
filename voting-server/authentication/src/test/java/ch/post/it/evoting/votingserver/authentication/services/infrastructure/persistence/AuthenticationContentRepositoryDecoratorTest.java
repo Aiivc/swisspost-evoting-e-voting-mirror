@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.infrastructure.persistence;
 
@@ -40,17 +40,17 @@ public class AuthenticationContentRepositoryDecoratorTest {
 	private final AuthenticationContentRepositoryDecorator sut = new AuthenticationContentRepositoryDecorator() {
 
 		@Override
-		public AuthenticationContent findByTenantIdElectionEventId(String tenantId, String electionEventId) throws ResourceNotFoundException {
+		public AuthenticationContent findByTenantIdElectionEventId(final String tenantId, final String electionEventId) throws ResourceNotFoundException {
 			return authenticationContentRepositoryMock.findByTenantIdElectionEventId(tenantId, electionEventId);
 		}
 
 		@Override
-		public AuthenticationContent find(Integer integer) {
+		public AuthenticationContent find(final Integer integer) {
 			return authenticationContentRepositoryMock.find(integer);
 		}
 
 		@Override
-		public AuthenticationContent update(AuthenticationContent entity) throws EntryPersistenceException {
+		public AuthenticationContent update(final AuthenticationContent entity) throws EntryPersistenceException {
 			return authenticationContentRepositoryMock.update(entity);
 		}
 

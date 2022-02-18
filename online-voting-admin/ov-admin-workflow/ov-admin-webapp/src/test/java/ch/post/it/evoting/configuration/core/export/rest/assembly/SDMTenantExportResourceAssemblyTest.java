@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -131,7 +131,7 @@ public class SDMTenantExportResourceAssemblyTest {
 	public void testToResourceAllMethodsCalled() throws Exception {
 
 		/* Preparation */
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 
 		/* Expectations */
 		PowerMockito.whenNew(SDMTenantExportResource.class).withNoArguments().thenReturn(mockSDMTenantExportResource);
@@ -160,26 +160,26 @@ public class SDMTenantExportResourceAssemblyTest {
 	public void testToResource() {
 
 		/* Preparation */
-		Date now = Calendar.getInstance().getTime();
+		final Date now = Calendar.getInstance().getTime();
 
 		/* Entities init */
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId("T1");
 		tenant.setName("TN");
 
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 		administrationAuthority.setId("AdAuth1");
 
-		ElectionEvent electionEvent = getElectionEventWithSettings(tenant, administrationAuthority, now);
+		final ElectionEvent electionEvent = getElectionEventWithSettings(tenant, administrationAuthority, now);
 
-		ExportData exportData = prepareDataNormal(electionEvent, now);
+		final ExportData exportData = prepareDataNormal(electionEvent, now);
 
-		GeneralSettings generalSettings = new GeneralSettings();
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(generalSettings);
 
 		/* Execution */
-		SDMTenantExportResource result = classUnderTest.toResource(exportData);
+		final SDMTenantExportResource result = classUnderTest.toResource(exportData);
 
 		assertNotNull(result);
 	}
@@ -191,30 +191,30 @@ public class SDMTenantExportResourceAssemblyTest {
 	public void testToResourceWithNoSettings() {
 
 		/* Preparation */
-		Date now = Calendar.getInstance().getTime();
+		final Date now = Calendar.getInstance().getTime();
 
 		/* Entities init */
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId("T1");
 		tenant.setName("TN");
 
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 		administrationAuthority.setId("AdAuth1");
 
-		ElectionEvent electionEvent = getElectionEventNOSettings(tenant, administrationAuthority, now);
+		final ElectionEvent electionEvent = getElectionEventNOSettings(tenant, administrationAuthority, now);
 
-		ExportData exportData = prepareDataNormal(electionEvent, now);
+		final ExportData exportData = prepareDataNormal(electionEvent, now);
 
 		SDMTenantExportResource result = null;
 
-		GeneralSettings generalSettings = new GeneralSettings();
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(generalSettings);
 
 		/* Execution */
 		try {
 			result = classUnderTest.toResource(exportData);
-		} catch (SDMExportException e) {
+		} catch (final SDMExportException e) {
 			assertEquals("No election event settings found for election event id: EE1", e.getMessage());
 			assertEquals("export.election.event.settings.not.found", e.getCode());
 			assertNull(result);
@@ -230,9 +230,9 @@ public class SDMTenantExportResourceAssemblyTest {
 	 */
 	private ExportData prepareDataNormal(final ElectionEvent electionEvent, final Date now) {
 
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setId("C1");
 		contest.setAlias("CA");
 		contest.setCreated(now);
@@ -242,14 +242,14 @@ public class SDMTenantExportResourceAssemblyTest {
 		contest.setTitle("CT");
 		contest.setElectionEvent(electionEvent);
 
-		Attribute attribute = new Attribute();
+		final Attribute attribute = new Attribute();
 		attribute.setId("A1");
 		attribute.setCorrectness(false);
 		attribute.setCreated(now);
 		attribute.setModified(now);
 		attribute.setOrder(0);
 
-		Option option1 = new Option();
+		final Option option1 = new Option();
 		option1.setId("O1");
 		option1.setCreated(now);
 		option1.setModified(now);
@@ -258,7 +258,7 @@ public class SDMTenantExportResourceAssemblyTest {
 		// option1.setRepresentation("OR");
 		// option1.setText("OA");
 
-		Option option2 = new Option();
+		final Option option2 = new Option();
 		option2.setId("O2");
 		option2.setCreated(now);
 		option2.setModified(now);
@@ -283,12 +283,12 @@ public class SDMTenantExportResourceAssemblyTest {
 		// optionsAttributes.add(optionsAttribute2);
 		// contest.setOptionsAttributes(optionsAttributes);
 
-		ElectoralBoardMember electoralBoardMember = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember = new ElectoralBoardMember();
 		electoralBoardMember.setId("EBM1");
 		electoralBoardMember.setName("EBMN");
 		electoralBoardMember.setOrder(0);
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("EA1");
 		electoralAuthority.setCreated(now);
 		electoralAuthority.setDescription("EAD");
@@ -298,12 +298,12 @@ public class SDMTenantExportResourceAssemblyTest {
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthority.setMinimumThreshold(1);
 
-		AdministrationBoardMember administrationBoardMember = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember = new AdministrationBoardMember();
 		administrationBoardMember.setId("ABM1");
 		administrationBoardMember.setName("ABMN");
 		administrationBoardMember.setOrder(0);
 
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 		administrationAuthority.setId("AA1");
 		administrationAuthority.setCreated(now);
 		administrationAuthority.setDescription("AAD");
@@ -313,8 +313,8 @@ public class SDMTenantExportResourceAssemblyTest {
 		administrationAuthority.setMinimumThreshold(2);
 		administrationAuthority.setTenant(new Tenant());
 
-		Set<VotingCardSet> votingCardSets = new HashSet<VotingCardSet>();
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final Set<VotingCardSet> votingCardSets = new HashSet<VotingCardSet>();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("VCS1");
 		votingCardSet.setCreated(now);
 		votingCardSet.setDescription("VCSD");
@@ -325,8 +325,8 @@ public class SDMTenantExportResourceAssemblyTest {
 		votingCardSet.setElectionEvent(electionEvent);
 		votingCardSets.add(votingCardSet);
 
-		Set<BallotBox> ballotBoxes = new HashSet<BallotBox>();
-		BallotBox ballotBox = new BallotBox();
+		final Set<BallotBox> ballotBoxes = new HashSet<BallotBox>();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("BB1");
 		ballotBox.setAlias("BBA");
 		ballotBox.setCreated(now);
@@ -345,7 +345,7 @@ public class SDMTenantExportResourceAssemblyTest {
 		votingCardSet.setBallotBox(ballotBox);
 		electoralAuthority.setBallotBoxes(ballotBoxes);
 
-		Ballot ballot1 = new Ballot();
+		final Ballot ballot1 = new Ballot();
 		ballot1.setId("B1");
 		ballot1.setAlias("BA");
 		ballot1.setCreated(now);
@@ -356,7 +356,7 @@ public class SDMTenantExportResourceAssemblyTest {
 		ballot1.setElectionEvent(electionEvent);
 		ballot1.setBallotBoxes(ballotBoxes);
 
-		Ballot ballot2 = new Ballot();
+		final Ballot ballot2 = new Ballot();
 		ballot2.setId("B2");
 		ballot2.setAlias("BA");
 		ballot2.setCreated(now);
@@ -367,11 +367,11 @@ public class SDMTenantExportResourceAssemblyTest {
 		ballot2.setElectionEvent(electionEvent);
 		ballot2.setBallotBoxes(ballotBoxes);
 
-		Set<ContestsBallots> contestsBallots = new HashSet<ContestsBallots>();
-		ContestsBallots contestsBallot1 = new ContestsBallots();
+		final Set<ContestsBallots> contestsBallots = new HashSet<ContestsBallots>();
+		final ContestsBallots contestsBallot1 = new ContestsBallots();
 		contestsBallot1.getPrimaryKey().setBallot(ballot1);
 		contestsBallot1.getPrimaryKey().setContest(contest);
-		ContestsBallots contestsBallot2 = new ContestsBallots();
+		final ContestsBallots contestsBallot2 = new ContestsBallots();
 		contestsBallot2.getPrimaryKey().setBallot(ballot2);
 		contestsBallot2.getPrimaryKey().setContest(contest);
 		contestsBallots.add(contestsBallot1);
@@ -382,38 +382,38 @@ public class SDMTenantExportResourceAssemblyTest {
 		ballot2.setContestsBallots(new HashSet<>(contestsBallots));
 
 		/* Bundles init */
-		ContestBundle contestBundle = new ContestBundle();
-		BallotBundle ballotBundle1 = new BallotBundle();
-		BallotBundle ballotBundle2 = new BallotBundle();
-		OptionBundle optionBundle1 = new OptionBundle();
-		OptionBundle optionBundle2 = new OptionBundle();
+		final ContestBundle contestBundle = new ContestBundle();
+		final BallotBundle ballotBundle1 = new BallotBundle();
+		final BallotBundle ballotBundle2 = new BallotBundle();
+		final OptionBundle optionBundle1 = new OptionBundle();
+		final OptionBundle optionBundle2 = new OptionBundle();
 
 		/* Export Data Relation */
 		ballotBundle1.setBallot(ballot1);
 		ballotBundle2.setBallot(ballot2);
 		contestBundle.setContest(contest);
-		List<Attribute> attributes = new ArrayList<Attribute>();
+		final List<Attribute> attributes = new ArrayList<Attribute>();
 		attributes.add(attribute);
 		// TODO:Add new attributes
 		// contestBundle.setAttributes(attributes);
 		optionBundle1.setOption(option1);
 		optionBundle2.setOption(option2);
 
-		List<String> attributeIds = new ArrayList<String>();
+		final List<String> attributeIds = new ArrayList<String>();
 		attributeIds.add("A1");
 		optionBundle1.setAttributeIds(attributeIds);
 		optionBundle2.setAttributeIds(attributeIds);
 
-		List<OptionBundle> optionBundles = new ArrayList<OptionBundle>();
+		final List<OptionBundle> optionBundles = new ArrayList<OptionBundle>();
 		optionBundles.add(optionBundle1);
 		optionBundles.add(optionBundle2);
 		// contestBundle.setOptionBundles(optionBundles);
-		List<ContestBundle> boundContestBundles = new ArrayList<ContestBundle>();
+		final List<ContestBundle> boundContestBundles = new ArrayList<ContestBundle>();
 		boundContestBundles.add(contestBundle);
 		ballotBundle1.setBoundContestBundles(boundContestBundles);
 		ballotBundle2.setBoundContestBundles(boundContestBundles);
 
-		List<Translatable> translatables = new ArrayList<Translatable>();
+		final List<Translatable> translatables = new ArrayList<Translatable>();
 		translatables.add(ballot1);
 		translatables.add(ballot2);
 		translatables.add(contest);
@@ -443,7 +443,7 @@ public class SDMTenantExportResourceAssemblyTest {
 	 */
 	private ElectionEvent getElectionEventWithSettings(final Tenant tenant, final AdministrationAuthority administrationAuthority, final Date date) {
 
-		ElectionEventSettings electionEventSetting = new ElectionEventSettings();
+		final ElectionEventSettings electionEventSetting = new ElectionEventSettings();
 		electionEventSetting.setId("EES1");
 		electionEventSetting.setAuthTokenExpirationTime(1);
 		electionEventSetting.setCertificatesValidityPeriod(2);
@@ -454,7 +454,7 @@ public class SDMTenantExportResourceAssemblyTest {
 		electionEventSetting.setNumberVotesPerVotingCard(7);
 		electionEventSetting.setWriteInAlphabet(DEFAULT_WRITE_IN_ALPHABET);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("EE1");
 		electionEvent.setCreated(date);
 		electionEvent.setLastModified(date);
@@ -481,7 +481,7 @@ public class SDMTenantExportResourceAssemblyTest {
 	 */
 	private ElectionEvent getElectionEventNOSettings(final Tenant tenant, final AdministrationAuthority administrationAuthority, final Date date) {
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("EE1");
 		electionEvent.setCreated(date);
 		electionEvent.setLastModified(date);

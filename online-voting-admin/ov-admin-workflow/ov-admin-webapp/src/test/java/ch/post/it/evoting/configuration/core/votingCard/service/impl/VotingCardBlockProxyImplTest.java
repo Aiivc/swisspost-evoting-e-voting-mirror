@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /*
  *
@@ -68,8 +68,8 @@ public class VotingCardBlockProxyImplTest {
 	private Path tempDirectory;
 
 	private static Path getPathOfFileInResources(final Path path) throws URISyntaxException {
-		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-		URL resource = classLoader.getResource(path.toString());
+		final ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+		final URL resource = classLoader.getResource(path.toString());
 		return Paths.get(resource.toURI());
 	}
 
@@ -80,16 +80,16 @@ public class VotingCardBlockProxyImplTest {
 
 		Mockito.when(keyStoreService.getPrivateKey()).thenReturn(getPrivateKey());
 
-		Map<String, HttpHandler> httpHandlers = new HashMap<>();
+		final Map<String, HttpHandler> httpHandlers = new HashMap<>();
 		httpHandlers.put("/tenant/" + TENANT_ID + "/electionevent/" + ELECTION_EVENT_ID + "/votingcards/block", new MyCustomHttpHandler());
-		int httpPort = TestHttpServer.setupHttpServer(httpHandlers);
+		final int httpPort = TestHttpServer.setupHttpServer(httpHandlers);
 		url = "http://localhost:" + httpPort;
 
 	}
 
 	private PrivateKey getPrivateKey() {
-		AsymmetricService asymmetricService = new AsymmetricService();
-		KeyPair keyPair = asymmetricService.getKeyPairForSigning();
+		final AsymmetricService asymmetricService = new AsymmetricService();
+		final KeyPair keyPair = asymmetricService.getKeyPairForSigning();
 		return keyPair.getPrivate();
 	}
 
@@ -97,14 +97,14 @@ public class VotingCardBlockProxyImplTest {
 	public void testBlockVotingCardsHappyPathManyResults() throws IOException, URISyntaxException {
 
 		/* Preparation */
-		EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
+		final EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
 		entitiesToBlock.getIdsToBlock().add("vcid1");
 		entitiesToBlock.getIdsToBlock().add("vcid2");
 		entitiesToBlock.getIdsToBlock().add("vcid3");
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -120,7 +120,7 @@ public class VotingCardBlockProxyImplTest {
 		Mockito.when(mockVotingCardsContextUrlBuilder.getPathVotingWorkflowVotes()).thenReturn(url);
 
 		/* Execution */
-		BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(ELECTION_EVENT_ID, entitiesToBlock);
+		final BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(ELECTION_EVENT_ID, entitiesToBlock);
 
 		/* Verification */
 		assertNotNull(blockEntitiesResponse);
@@ -134,12 +134,12 @@ public class VotingCardBlockProxyImplTest {
 	public void testBlockVotingCardsHappyPathOneResults() {
 
 		/* Preparation */
-		EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
+		final EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
 		entitiesToBlock.getIdsToBlock().add("vcid1");
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -152,7 +152,7 @@ public class VotingCardBlockProxyImplTest {
 
 		/* Execution */
 		/// tenant/{tenantId}/electionevent/{electionEventId}/votingcards/block
-		BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(ELECTION_EVENT_ID, entitiesToBlock);
+		final BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(ELECTION_EVENT_ID, entitiesToBlock);
 
 		/* Verification */
 		assertNotNull(blockEntitiesResponse);
@@ -164,12 +164,12 @@ public class VotingCardBlockProxyImplTest {
 	@Test
 	public void testBlockVotingCardsHappyPathOneResultsNotBlocked() {
 
-		EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
+		final EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
 		entitiesToBlock.getIdsToBlock().add("vcid1");
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(ELECTION_EVENT_ID);
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -181,7 +181,7 @@ public class VotingCardBlockProxyImplTest {
 		Mockito.when(mockVotingCardsContextUrlBuilder.getPathVotingWorkflowVotes()).thenReturn(url);
 
 		/* Execution */
-		BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(ELECTION_EVENT_ID, entitiesToBlock);
+		final BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(ELECTION_EVENT_ID, entitiesToBlock);
 
 		/* Verification */
 		assertNotNull(blockEntitiesResponse);
@@ -195,18 +195,18 @@ public class VotingCardBlockProxyImplTest {
 	public void testBlockVotingCardsElectionEventErrors() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
+		final String electionEventId = "1";
+		final EntitiesToBlock entitiesToBlock = new EntitiesToBlock();
 		entitiesToBlock.getIdsToBlock().add("vcid1");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
 		/* Execution */
-		BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(electionEventId, entitiesToBlock);
+		final BlockEntitiesResponse blockEntitiesResponse = votingCardBlockProxy.blockVotingCards(electionEventId, entitiesToBlock);
 
 		/* Verification */
 
@@ -216,18 +216,18 @@ public class VotingCardBlockProxyImplTest {
 	}
 
 	private void copyTestFiles() throws IOException, URISyntaxException {
-		Path sourceTestFilesPath = getPathOfFileInResources(Paths.get("VotingCardBlockProxyImplTest"));
+		final Path sourceTestFilesPath = getPathOfFileInResources(Paths.get("VotingCardBlockProxyImplTest"));
 		tempDirectory = Files.createTempDirectory("VotingCardBlockProxyImplTest");
 		FileUtils.copyDirectory(sourceTestFilesPath.toFile(), tempDirectory.toFile());
 	}
 
 	public class MyCustomHttpHandler implements HttpHandler {
 		@Override
-		public void handle(HttpExchange t) throws IOException {
+		public void handle(final HttpExchange t) throws IOException {
 			t.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
 			t.getResponseHeaders().add("Content-Type", "application/json");
 			t.sendResponseHeaders(200, handlerResponse.length());
-			OutputStream os = t.getResponseBody();
+			final OutputStream os = t.getResponseBody();
 			os.write(handlerResponse.getBytes(StandardCharsets.UTF_8));
 			os.close();
 		}

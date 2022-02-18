@@ -981,11 +981,11 @@ msgid "Vote Cast"
 msgstr "Voté"
 
 #: views/confirm/confirmation.tpl.html:36
-msgid "Vote Cast Code"
+msgid "Vote Cast Return Code"
 msgstr "Code de finalisation"
 
 #: views/modals/help.tpl.html:66
-msgid "Vote Cast Code: you will have to verify this code is the same as the one you have on your Voting Card."
+msgid "Vote Cast Return Code: you will have to verify this code is the same as the one you have on your Voting Card."
 msgstr "Code de finalisation (signalé par une ETOILE): vous devrez vérifier que ce code est le même que celui qui figure sur @@voting_card_1.fr@@. Dans le cas où les codes correspondent vous savez que votre vote a été pris en compte dans l’urne électronique."
 
 #: layout/header.html:6
@@ -1033,7 +1033,7 @@ msgid "What is the Start Voting Key?"
 msgstr "Qu’est-ce que le code d’initialisation?"
 
 #: views/modals/help.tpl.html:179
-msgid "What is the Vote Cast Code?"
+msgid "What is the Vote Cast Return Code?"
 msgstr "Qu’est-ce que le code de finalisation?"
 
 #: views/modals/help.tpl.html:48
@@ -1174,7 +1174,7 @@ msgid "You should contact the Election support team."
 msgstr "Si les codes de finalisation ou de vérification ne correspondent pas, cela indique que les votes n’ont pas été transmis ou reçus correctement. <br/><br/>Si les codes de vérification ne correspondent pas, vous devez arrêter la procédure de vote électronique. Le vote doit alors se faire par correspondance ou par dépôt à l’urne. Veuillez contacter @@support.fr@@.<br/><br/>Si le code de finalisation ne correspond pas, alors contactez immédiatement @@support.fr@@."
 
 #: views/modals/help.tpl.html:191
-msgid "You will have to verify that the displayed code matches the ‘Vote Cast Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
+msgid "You will have to verify that the displayed code matches the ‘Vote Cast Return Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
 msgstr "Le code de finalisation est signalé par une ETOILE sur @@voting_card_1.fr@@. A l’étape 4 « Voté », le code de finalisation vous permet de vérifier que la procédure de vote a été terminée avec succès. Si le code de finalisation correspond au code affiché, votre vote a bien été pris en compte dans l’urne électronique."
 
 #: views/legal/legalTerms.tpl.html:52

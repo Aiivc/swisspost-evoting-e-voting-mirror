@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.login;
 
@@ -69,7 +69,7 @@ public class CustomUsernamePasswordAuthenticationFilterTest {
 	 */
 	@Test
 	public void testObtainUsername() {
-		String str = classUnderTest.obtainUsername(request);
+		final String str = classUnderTest.obtainUsername(request);
 		assertEquals(jsonUsername, str);
 	}
 
@@ -78,7 +78,7 @@ public class CustomUsernamePasswordAuthenticationFilterTest {
 	 */
 	@Test
 	public void testObtainPassword() {
-		String str = classUnderTest.obtainPassword(request);
+		final String str = classUnderTest.obtainPassword(request);
 		assertEquals(jsonPw, str);
 	}
 
@@ -89,7 +89,7 @@ public class CustomUsernamePasswordAuthenticationFilterTest {
 	public void testWrongHeader() {
 		request.setContentType("text/plain");
 
-		Authentication authentication = classUnderTest.attemptAuthentication(request, mockResponse);
+		final Authentication authentication = classUnderTest.attemptAuthentication(request, mockResponse);
 
 		assertNull(authentication);
 	}
@@ -100,12 +100,12 @@ public class CustomUsernamePasswordAuthenticationFilterTest {
 	@Test
 	public void testBuildLoginRequest() {
 
-		String str = "{\"username\":\"panos\",\"password\":\"abc@4\"}";
-		byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
+		final String str = "{\"username\":\"panos\",\"password\":\"abc@4\"}";
+		final byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
 
 		request.setContent(bytes);
 
-		LoginRequest loginRequest = classUnderTest.buildLoginRequest(request);
+		final LoginRequest loginRequest = classUnderTest.buildLoginRequest(request);
 
 		assertEquals("panos", loginRequest.getUsername());
 		assertEquals("abc@4", loginRequest.getPassword());
@@ -117,15 +117,15 @@ public class CustomUsernamePasswordAuthenticationFilterTest {
 	@Test
 	public void testBuildLoginRequestJsonParseException() {
 
-		String str = "{\"username\":\"panos\"12314523,\"password\":\"abc@4\"}";
-		byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
+		final String str = "{\"username\":\"panos\"12314523,\"password\":\"abc@4\"}";
+		final byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
 
 		request.setContent(bytes);
 
 		try {
 			classUnderTest.buildLoginRequest(request);
 			fail("Expected an AuthenticationServiceException to be thrown");
-		} catch (AuthenticationServiceException e) {
+		} catch (final AuthenticationServiceException e) {
 			assertThat(e.getMessage(), containsString("JsonParseException"));
 		}
 	}
@@ -136,15 +136,15 @@ public class CustomUsernamePasswordAuthenticationFilterTest {
 	@Test
 	public void testBuildLoginRequestJsonMappingException() {
 
-		String str = "\"username\":\"panos\",\"password\":\"abc@4\"}";
-		byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
+		final String str = "\"username\":\"panos\",\"password\":\"abc@4\"}";
+		final byte[] bytes = str.getBytes(StandardCharsets.UTF_8);
 
 		request.setContent(bytes);
 
 		try {
 			classUnderTest.buildLoginRequest(request);
 			fail("Expected an AuthenticationServiceException to be thrown");
-		} catch (AuthenticationServiceException e) {
+		} catch (final AuthenticationServiceException e) {
 			assertThat(e.getMessage(), containsString("JsonMappingException"));
 		}
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -25,22 +25,22 @@ public class CryptolibPayloadSigningCertificateValidator implements PayloadSigni
 	 * @param certificate the X509 certificate
 	 * @return the X509-compliant distinguished name
 	 */
-	private static X509DistinguishedName getDNFromX509Certificate(X509Certificate certificate) {
+	private static X509DistinguishedName getDNFromX509Certificate(final X509Certificate certificate) {
 		try {
 			return getCryptoX509Certificate(certificate).getSubjectDn();
-		} catch (CryptographicOperationException e) {
+		} catch (final CryptographicOperationException e) {
 			throw new IllegalArgumentException("The certificate could not be converted", e);
 		}
 	}
 
 	public static CryptoX509Certificate getCryptoX509Certificate(final Certificate certificateToValidate) throws CryptographicOperationException {
 
-		X509Certificate x509Certificate = (X509Certificate) certificateToValidate;
+		final X509Certificate x509Certificate = (X509Certificate) certificateToValidate;
 
-		CryptoX509Certificate cryptoX509Certificate;
+		final CryptoX509Certificate cryptoX509Certificate;
 		try {
 			cryptoX509Certificate = new CryptoX509Certificate(x509Certificate);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptographicOperationException("An error occured while trying to create a CryptoX509Certificate from the received certificate",
 					e);
 		}
@@ -49,7 +49,7 @@ public class CryptolibPayloadSigningCertificateValidator implements PayloadSigni
 	}
 
 	@Override
-	public boolean isValid(X509Certificate[] certificateChain, X509Certificate trustedCertificate) throws CertificateChainValidationException {
+	public boolean isValid(final X509Certificate[] certificateChain, final X509Certificate trustedCertificate) throws CertificateChainValidationException {
 		// Shortcut for obviously wrong certificate chains.
 		if (certificateChain.length == 0) {
 			errors.add("Empty certificate chain");
@@ -58,24 +58,24 @@ public class CryptolibPayloadSigningCertificateValidator implements PayloadSigni
 
 		// Measure the intermediate certificate chain (i.e. minus the leaf
 		// certificate).
-		int intermediateCertificateChainLength = certificateChain.length - 1;
+		final int intermediateCertificateChainLength = certificateChain.length - 1;
 		// Build the intermediate certificate chain.
-		X509Certificate[] intermediateCertificateChain = new X509Certificate[intermediateCertificateChainLength];
+		final X509Certificate[] intermediateCertificateChain = new X509Certificate[intermediateCertificateChainLength];
 		System.arraycopy(certificateChain, 1, intermediateCertificateChain, 0, intermediateCertificateChainLength);
 		// Get the intermediate certificate subject DNs.
-		X509DistinguishedName[] intermediateCertificateSubjectDNs = Stream.of(intermediateCertificateChain)
+		final X509DistinguishedName[] intermediateCertificateSubjectDNs = Stream.of(intermediateCertificateChain)
 				.map(CryptolibPayloadSigningCertificateValidator::getDNFromX509Certificate).toArray(X509DistinguishedName[]::new);
 		// Verify the certificate chain against the root certificate.
-		X509Certificate leafCertificate = certificateChain[0];
+		final X509Certificate leafCertificate = certificateChain[0];
 
-		X509CertificateChainValidator certificateChainValidator;
+		final X509CertificateChainValidator certificateChainValidator;
 		try {
 			certificateChainValidator = new X509CertificateChainValidator(leafCertificate, X509CertificateType.SIGN,
 					getDNFromX509Certificate(leafCertificate), intermediateCertificateChain, intermediateCertificateSubjectDNs, trustedCertificate);
 			errors = certificateChainValidator.validate();
 
 			return errors.isEmpty();
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CertificateChainValidationException(e);
 		}
 	}

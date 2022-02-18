@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -45,7 +45,7 @@ class ContestDataImportTransformer {
 	public CreateUpdateContestRESTRequest fromImportToContestCreateRequest(final ContestImport contestImport, final String electionEventId) {
 
 		// Create Votations
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = new CreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = new CreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setTitle(contestImport.getTitle());
 		createUpdateContestRESTRequest.setAlias(contestImport.getAlias());
 		createUpdateContestRESTRequest.setDescription(contestImport.getDescription());
@@ -62,15 +62,15 @@ class ContestDataImportTransformer {
 	}
 
 	private Map<String, List<ExtraDataTypeValueRESTData>> transformExtraDataTypesImportToExtraDataTypeRequestData(
-			Map<String, List<ExtraDataTypeValueImport>> extraDataTypes) {
+			final Map<String, List<ExtraDataTypeValueImport>> extraDataTypes) {
 
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypesRequestData = new HashMap<>();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypesRequestData = new HashMap<>();
 
-		for (Map.Entry<String, List<ExtraDataTypeValueImport>> entry : extraDataTypes.entrySet()) {
-			List<ExtraDataTypeValueImport> extraDataTypeValues = entry.getValue();
-			List<ExtraDataTypeValueRESTData> extraDataTypeValuesRequestData = new ArrayList<>();
-			for (ExtraDataTypeValueImport extraDataTypeValueImport : extraDataTypeValues) {
-				ExtraDataTypeValueRESTData extraDataTypeValueRequestData = new ExtraDataTypeValueRESTData();
+		for (final Map.Entry<String, List<ExtraDataTypeValueImport>> entry : extraDataTypes.entrySet()) {
+			final List<ExtraDataTypeValueImport> extraDataTypeValues = entry.getValue();
+			final List<ExtraDataTypeValueRESTData> extraDataTypeValuesRequestData = new ArrayList<>();
+			for (final ExtraDataTypeValueImport extraDataTypeValueImport : extraDataTypeValues) {
+				final ExtraDataTypeValueRESTData extraDataTypeValueRequestData = new ExtraDataTypeValueRESTData();
 				extraDataTypeValueRequestData.setName(extraDataTypeValueImport.getName());
 				extraDataTypeValueRequestData.setKey(extraDataTypeValueImport.getKey());
 				extraDataTypeValuesRequestData.add(extraDataTypeValueRequestData);
@@ -81,12 +81,12 @@ class ContestDataImportTransformer {
 		return extraDataTypesRequestData;
 	}
 
-	private List<QuestionRESTData> transformQuestionImportToQuestionRequestData(List<QuestionImport> questions) {
+	private List<QuestionRESTData> transformQuestionImportToQuestionRequestData(final List<QuestionImport> questions) {
 
-		List<QuestionRESTData> questionsRequestData = new ArrayList<>();
+		final List<QuestionRESTData> questionsRequestData = new ArrayList<>();
 
-		for (QuestionImport questionImport : questions) {
-			QuestionRESTData questionRequestData = new QuestionRESTData();
+		for (final QuestionImport questionImport : questions) {
+			final QuestionRESTData questionRequestData = new QuestionRESTData();
 			questionRequestData.setAlias(questionImport.getAlias());
 			questionRequestData.setBlankText(questionImport.getBlankText());
 			questionRequestData.setMax(questionImport.getMax());
@@ -94,8 +94,8 @@ class ContestDataImportTransformer {
 			questionRequestData.setAccumulation(questionImport.getAccumulation());
 			questionRequestData.setFusions(questionImport.getFusions());
 			questionRequestData.setWriteIn(questionImport.getWriteIn());
-			List<String> choices = new ArrayList<>();
-			for (String choiceAlias : questionImport.getChoices()) {
+			final List<String> choices = new ArrayList<>();
+			for (final String choiceAlias : questionImport.getChoices()) {
 				choices.add(choiceAlias);
 			}
 			questionRequestData.setChoices(choices);
@@ -105,22 +105,22 @@ class ContestDataImportTransformer {
 		return questionsRequestData;
 	}
 
-	private List<AttributeRESTData> transformAtrtibuteImportToAttributeRequestData(List<AttributeImport> attributes) {
+	private List<AttributeRESTData> transformAtrtibuteImportToAttributeRequestData(final List<AttributeImport> attributes) {
 
-		List<AttributeRESTData> attributesRequestData = new ArrayList<>();
+		final List<AttributeRESTData> attributesRequestData = new ArrayList<>();
 		if (attributes != null) {
-			for (AttributeImport attributeImport : attributes) {
-				AttributeRESTData attributeRequestData = new AttributeRESTData();
+			for (final AttributeImport attributeImport : attributes) {
+				final AttributeRESTData attributeRequestData = new AttributeRESTData();
 				attributeRequestData.setAlias(attributeImport.getAlias());
 				attributeRequestData.setExtraDataType(attributeImport.getExtraDataType());
-				List<AttributeExtraDataValueRESTData> attributeExtraDataValues = new ArrayList<>();
-				for (ExtraDataValueImport extraDataValueImport : attributeImport.getExtraDataValues()) {
-					AttributeExtraDataValueRESTData attributeExtraDataValueRequest = new AttributeExtraDataValueRESTData();
+				final List<AttributeExtraDataValueRESTData> attributeExtraDataValues = new ArrayList<>();
+				for (final ExtraDataValueImport extraDataValueImport : attributeImport.getExtraDataValues()) {
+					final AttributeExtraDataValueRESTData attributeExtraDataValueRequest = new AttributeExtraDataValueRESTData();
 					attributeExtraDataValueRequest.setText(extraDataValueImport.getText());
 					attributeExtraDataValues.add(attributeExtraDataValueRequest);
 				}
 				attributeRequestData.setAttributeExtraDataValues(attributeExtraDataValues);
-				List<AttributeRESTData> children = transformAtrtibuteImportToAttributeRequestData(attributeImport.getChildren());
+				final List<AttributeRESTData> children = transformAtrtibuteImportToAttributeRequestData(attributeImport.getChildren());
 				attributeRequestData.setChildren(children);
 				attributesRequestData.add(attributeRequestData);
 			}
@@ -139,7 +139,7 @@ class ContestDataImportTransformer {
 	public CreateUpdateContestRESTRequest fromImportToContestUpdateRequest(final ContestImport contestImport, final String electionEventId,
 			final List<TranslationImport> translationImports) {
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = new CreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = new CreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setTitle(contestImport.getTitle());
 		createUpdateContestRESTRequest.setAlias(contestImport.getAlias());
 		createUpdateContestRESTRequest.setDescription(contestImport.getDescription());
@@ -172,17 +172,17 @@ class ContestDataImportTransformer {
 	private void transformTranslation(final ContestImport contestImport, final List<TranslationImport> translationImports,
 			final CreateUpdateContestRESTRequest createUpdateContestRESTRequest) {
 
-		for (TranslationImport translationImport : translationImports) {
+		for (final TranslationImport translationImport : translationImports) {
 
 			if (!translationImport.getEntityId().equals(contestImport.getEntityId())) {
 				continue;
 			}
 
-			ContestTranslationRESTResource contestTranslationResource = new ContestTranslationRESTResource();
+			final ContestTranslationRESTResource contestTranslationResource = new ContestTranslationRESTResource();
 
 			// Basic Fields Translations
 			contestTranslationResource.setLocale(translationImport.getLocale());
-			TranslationTextImport translationTextImport = translationImport.getTexts();
+			final TranslationTextImport translationTextImport = translationImport.getTexts();
 			contestTranslationResource.setTitle(translationTextImport.getTitle());
 			contestTranslationResource.setDescription(translationTextImport.getDescription());
 			contestTranslationResource.setExplanationText(translationTextImport.getExplanationText());
@@ -196,24 +196,24 @@ class ContestDataImportTransformer {
 		}
 	}
 
-	private void transformExtraDataTypeTranslation(Map<String, List<ExtraDataTypeValueImport>> extraDataTypes,
-			Map<String, List<ExtraDataTypeValueImport>> extraDataTypeTranslations, ContestTranslationRESTResource contestTranslationResource) {
+	private void transformExtraDataTypeTranslation(final Map<String, List<ExtraDataTypeValueImport>> extraDataTypes,
+			final Map<String, List<ExtraDataTypeValueImport>> extraDataTypeTranslations, final ContestTranslationRESTResource contestTranslationResource) {
 		if (extraDataTypes != null) {
-			Map<String, List<ExtraDataTypeValueRESTData>> importedExtraDataTypes = new HashMap<>();
+			final Map<String, List<ExtraDataTypeValueRESTData>> importedExtraDataTypes = new HashMap<>();
 			contestTranslationResource.setExtraDataTypes(importedExtraDataTypes);
 
-			Set<String> extraDataTypeKeys = extraDataTypes.keySet();
+			final Set<String> extraDataTypeKeys = extraDataTypes.keySet();
 
-			for (String key : extraDataTypeKeys) {
+			for (final String key : extraDataTypeKeys) {
 
-				List<ExtraDataTypeValueImport> extraDataTypeValueTranslations = extraDataTypeTranslations.get(key);
+				final List<ExtraDataTypeValueImport> extraDataTypeValueTranslations = extraDataTypeTranslations.get(key);
 
 				if (extraDataTypeValueTranslations != null) {
 
-					List<ExtraDataTypeValueRESTData> extraDataTypeValuesRequestData = new ArrayList<>();
+					final List<ExtraDataTypeValueRESTData> extraDataTypeValuesRequestData = new ArrayList<>();
 
-					for (ExtraDataTypeValueImport extraDataTypeValueImport : extraDataTypeValueTranslations) {
-						ExtraDataTypeValueRESTData extraDataTypeValueRequestData = new ExtraDataTypeValueRESTData();
+					for (final ExtraDataTypeValueImport extraDataTypeValueImport : extraDataTypeValueTranslations) {
+						final ExtraDataTypeValueRESTData extraDataTypeValueRequestData = new ExtraDataTypeValueRESTData();
 						extraDataTypeValueRequestData.setName(extraDataTypeValueImport.getName());
 						extraDataTypeValueRequestData.setKey(extraDataTypeValueImport.getKey());
 						extraDataTypeValuesRequestData.add(extraDataTypeValueRequestData);
@@ -229,35 +229,35 @@ class ContestDataImportTransformer {
 		}
 	}
 
-	private void transformAttributeTranslation(List<AttributeImport> attributes, List<AttributeImport> attributesTranslation,
-			ContestTranslationRESTResource contestTranslationResource) {
+	private void transformAttributeTranslation(final List<AttributeImport> attributes, final List<AttributeImport> attributesTranslation,
+			final ContestTranslationRESTResource contestTranslationResource) {
 
-		List<AttributeRESTData> attributesRequestData = new ArrayList<>();
+		final List<AttributeRESTData> attributesRequestData = new ArrayList<>();
 		contestTranslationResource.setAttributes(attributesRequestData);
 
 		transformAttributeTranslationAndAddToParent(attributes, attributesTranslation, contestTranslationResource.getAttributes());
 
 	}
 
-	private void transformAttributeTranslationAndAddToParent(List<AttributeImport> attributes, List<AttributeImport> attributesTranslation,
-			List<AttributeRESTData> parentSet) {
+	private void transformAttributeTranslationAndAddToParent(final List<AttributeImport> attributes, final List<AttributeImport> attributesTranslation,
+			final List<AttributeRESTData> parentSet) {
 		if (attributesTranslation != null) {
 
 			for (int i = 0; i < attributesTranslation.size(); i++) {
 
-				AttributeRESTData attribute = new AttributeRESTData();
+				final AttributeRESTData attribute = new AttributeRESTData();
 				attribute.setAlias(attributes.get(i).getAlias());
 
-				List<AttributeExtraDataValueRESTData> attributeExtraDataValues = new ArrayList<>();
+				final List<AttributeExtraDataValueRESTData> attributeExtraDataValues = new ArrayList<>();
 				attribute.setAttributeExtraDataValues(attributeExtraDataValues);
 
-				for (ExtraDataValueImport extraDataValueImportTranslation : attributesTranslation.get(i).getExtraDataValues()) {
-					AttributeExtraDataValueRESTData attributeExtraDataValueRequest = new AttributeExtraDataValueRESTData();
+				for (final ExtraDataValueImport extraDataValueImportTranslation : attributesTranslation.get(i).getExtraDataValues()) {
+					final AttributeExtraDataValueRESTData attributeExtraDataValueRequest = new AttributeExtraDataValueRESTData();
 					attributeExtraDataValueRequest.setText(extraDataValueImportTranslation.getText());
 					attribute.getAttributeExtraDataValues().add(attributeExtraDataValueRequest);
 				}
 
-				List<AttributeRESTData> childrenAttributeRequestData = new ArrayList<>();
+				final List<AttributeRESTData> childrenAttributeRequestData = new ArrayList<>();
 				attribute.setChildren(childrenAttributeRequestData);
 
 				transformAttributeTranslationAndAddToParent(attributes.get(i).getChildren(), attributesTranslation.get(i).getChildren(),
@@ -280,12 +280,12 @@ class ContestDataImportTransformer {
 			final ContestTranslationRESTResource contestTranslationResource) {
 
 		if (questionTranslations != null) {
-			List<QuestionRESTData> questionsRequestData = new ArrayList<>();
+			final List<QuestionRESTData> questionsRequestData = new ArrayList<>();
 			contestTranslationResource.addQuestions(questionsRequestData);
 
 			for (int i = 0; i < questionTranslations.size(); i++) {
 
-				QuestionRESTData question = new QuestionRESTData();
+				final QuestionRESTData question = new QuestionRESTData();
 				question.setBlankText(questionTranslations.get(i).getBlankText());
 				question.setAlias(questions.get(i).getAlias());
 				contestTranslationResource.getQuestions().add(question);

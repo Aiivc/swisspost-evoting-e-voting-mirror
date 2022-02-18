@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -15,7 +15,7 @@ public class CryptographicOperationException extends Exception {
 	 *
 	 * @param message the exception message.
 	 */
-	public CryptographicOperationException(String message) {
+	public CryptographicOperationException(final String message) {
 		super(message);
 	}
 
@@ -25,7 +25,7 @@ public class CryptographicOperationException extends Exception {
 	 * @param message the exception message.
 	 * @param cause   another throwable that is the cause to launch this exception.
 	 */
-	public CryptographicOperationException(String message, Throwable cause) {
+	public CryptographicOperationException(final String message, final Throwable cause) {
 		super(message, cause);
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -49,7 +49,7 @@ public class AdministrationAuthorityExportResourceListBuilderTest {
 	public void testBuild() {
 
 		/* Preparation */
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 		administrationAuthority.setId("aaID");
 		administrationAuthority.setTitle("title");
 		administrationAuthority.setDescription("description");
@@ -57,36 +57,36 @@ public class AdministrationAuthorityExportResourceListBuilderTest {
 		administrationAuthority.setMinimumThreshold(2);
 		administrationAuthority.setStatus(Status.LOCKED);
 
-		AdministrationBoardMember member1 = new AdministrationBoardMember();
+		final AdministrationBoardMember member1 = new AdministrationBoardMember();
 		member1.setName("Panos");
 		member1.setOrder(0);
-		AdministrationBoardMember member2 = new AdministrationBoardMember();
+		final AdministrationBoardMember member2 = new AdministrationBoardMember();
 		member2.setName("Nikos");
 		member2.setOrder(1);
 
 		administrationAuthority.getAdministrationBoardMembers().add(member2);
 		administrationAuthority.getAdministrationBoardMembers().add(member1);
 
-		List<AdministrationAuthority> administrationAuthorities = new ArrayList<AdministrationAuthority>();
+		final List<AdministrationAuthority> administrationAuthorities = new ArrayList<AdministrationAuthority>();
 
 		administrationAuthorities.add(administrationAuthority);
 
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 		exportData.getAdministrationAuthorities().add(administrationAuthority);
 
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setExportOnlyLocked(true);
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
 		/* Expectations */
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		List<AdministrationAuthorityExportResource> administrationAuthorityExportResources = classUnderTest.build(exportData);
+		final List<AdministrationAuthorityExportResource> administrationAuthorityExportResources = classUnderTest.build(exportData);
 
 		/* Verifications */
-		AdministrationAuthorityExportResource administrationAuthorityExportResource = administrationAuthorityExportResources.get(0);
+		final AdministrationAuthorityExportResource administrationAuthorityExportResource = administrationAuthorityExportResources.get(0);
 
 		assertEquals("aaID", administrationAuthorityExportResource.getId());
 		assertEquals("title", administrationAuthorityExportResource.getDefaultTitle());

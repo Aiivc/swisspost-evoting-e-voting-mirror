@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -61,18 +61,18 @@ public class ElectionEventLockProxyImpl implements ElectionEventLockProxy {
 
 		LogUtil.debug(ActionOnResource.LOCK, "Locking election events ...");
 
-		List<String> idsNotFound = new ArrayList<String>();
-		List<String> idsNotReady = new ArrayList<String>();
+		final List<String> idsNotFound = new ArrayList<String>();
+		final List<String> idsNotReady = new ArrayList<String>();
 
-		List<ResponseError> errors = validateLock(entitiesToLock, idsNotFound, idsNotReady);
+		final List<ResponseError> errors = validateLock(entitiesToLock, idsNotFound, idsNotReady);
 
-		List<String> idsToLock = entitiesToLock.getIdsToLock();
+		final List<String> idsToLock = entitiesToLock.getIdsToLock();
 
-		for (String idNotFound : idsNotFound) {
+		for (final String idNotFound : idsNotFound) {
 			idsToLock.remove(idNotFound);
 		}
 
-		for (String idNotReady : idsNotReady) {
+		for (final String idNotReady : idsNotReady) {
 			idsToLock.remove(idNotReady);
 		}
 
@@ -85,7 +85,7 @@ public class ElectionEventLockProxyImpl implements ElectionEventLockProxy {
 		lockEntitiesResponse.setResourceType("ElectionEvent");
 
 		if (errors.isEmpty()) {
-			List<String> electionEventToLock = entitiesToLock.getIdsToLock();
+			final List<String> electionEventToLock = entitiesToLock.getIdsToLock();
 			lockEntitiesResponse = electionEventLockService.lockElectionEvents(electionEventToLock);
 
 			lockEntitiesResponse.setTotalEntities(entitiesToLock.getIdsToLock().size());
@@ -111,14 +111,14 @@ public class ElectionEventLockProxyImpl implements ElectionEventLockProxy {
 	 */
 	private List<ResponseError> validateLock(final EntitiesToLock entitiesToLock, final List<String> idsNotFound, final List<String> idsNotReady) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		LogUtil.debug("Ignore deleted flag is " + entitiesToLock.isIgnoreDeleted() + "\nIgnore not bound to parents flag is " + entitiesToLock
 				.isIgnoreNotBoundToLockedEntities());
 
-		for (String idToLock : entitiesToLock.getIdsToLock()) {
+		for (final String idToLock : entitiesToLock.getIdsToLock()) {
 
-			ElectionEventData electionEventData = electionEventService.getElectionEventById(idToLock);
+			final ElectionEventData electionEventData = electionEventService.getElectionEventById(idToLock);
 
 			if (electionEventData.getErrors().isEmpty()) {
 
@@ -154,9 +154,9 @@ public class ElectionEventLockProxyImpl implements ElectionEventLockProxy {
 	private void validateThatElectionEventIsBoundToLockedAdministrationBoard(final ElectionEventData electionEventData, final String electionEventId,
 			final EntitiesToLock entitiesToLock, final List<String> idsNotReady, final String idToLock, final List<ResponseError> errors) {
 
-		ElectionEvent electionEvent = electionEventData.getElectionEvents().get(0);
+		final ElectionEvent electionEvent = electionEventData.getElectionEvents().get(0);
 
-		AdministrationAuthority administrationAuthority = electionEvent.getAdministrationAuthority();
+		final AdministrationAuthority administrationAuthority = electionEvent.getAdministrationAuthority();
 
 		if (administrationAuthority == null || !administrationAuthority.getStatus().equals(Status.LOCKED)) {
 

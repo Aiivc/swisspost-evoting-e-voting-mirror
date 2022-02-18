@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service;
 
@@ -24,8 +24,7 @@ public interface FullElectionEventDataImportProxy {
 	 * @param representationsFileSignature
 	 * @param encryptionParametersJWTFile
 	 * @return the full election event import response
-	 * @throws FullElectionEventDataImportProxyException the full election event data import proxy
-	 *                                                   exception
+	 * @throws FullElectionEventDataImportProxyException the full election event data import proxy exception
 	 */
 	FullElectionEventImportResponse storeImportedData(final FullElectionEventDataImportRequest fullElectionEventDataImportRequest,
 			final EncriptionParametersImportRequest encriptionParametersImportRequest, final Stream<String> representations,

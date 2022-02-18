@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -111,7 +111,7 @@ public class ElectionEventProxyImpl implements ElectionEventProxy {
 	@Transactional
 	public CreateElectionEventResponse createElectionEvent(final CreateUpdateElectionEventRequest requestData) {
 
-		CustomAbstractBindingResult customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
+		final CustomAbstractBindingResult customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
 		CreateElectionEventResponse createElectionEventResponse = new CreateElectionEventResponse();
 
@@ -126,7 +126,7 @@ public class ElectionEventProxyImpl implements ElectionEventProxy {
 		} else {
 			createElectionEventResponse = electionEventService.createElectionEvent(requestData, localeService.getCurrentUserLocale().toLanguageTag());
 
-			GeneralSettingsData generalSettingsData = generalSettingsService.getGeneralSettings();
+			final GeneralSettingsData generalSettingsData = generalSettingsService.getGeneralSettings();
 
 			if (createElectionEventResponse.getErrors().isEmpty() && !requestData.isSkipDefaultDataCreationSet()) {
 
@@ -155,7 +155,7 @@ public class ElectionEventProxyImpl implements ElectionEventProxy {
 
 		requestData.setMode(MODE_TYPE.UPDATE);
 
-		ElectionEventSelectableField electionEventSelectableField = ElectionEventSelectableField.getByFieldName(fieldName);
+		final ElectionEventSelectableField electionEventSelectableField = ElectionEventSelectableField.getByFieldName(fieldName);
 
 		if (electionEventSelectableField == null) {
 			electionEventListResource.getErrors().add(ResponseError.createError(ELECTION_EVENT, fieldName, "election.event.id.field.not.supported"));
@@ -180,10 +180,10 @@ public class ElectionEventProxyImpl implements ElectionEventProxy {
 
 		ElectionEventListResource electionEventListResource = new ElectionEventListResource();
 
-		ElectionEventSelectableField electionEventSelectableField = ElectionEventSelectableField.getByFieldName(fieldName);
+		final ElectionEventSelectableField electionEventSelectableField = ElectionEventSelectableField.getByFieldName(fieldName);
 
 		if (electionEventSelectableField == null) {
-			ResponseError error = new ResponseError();
+			final ResponseError error = new ResponseError();
 			error.setResource(ELECTION_EVENT);
 			error.setField(fieldName);
 			error.setCode("election.event.id.field.not.supported");
@@ -192,9 +192,9 @@ public class ElectionEventProxyImpl implements ElectionEventProxy {
 			LogUtil.error("election.event.id.field.not.supported");
 
 		} else if ("id".equals(electionEventSelectableField.getFieldName())) {
-			ElectionEventData electionEventData = electionEventService.getElectionEventById(fieldValue);
+			final ElectionEventData electionEventData = electionEventService.getElectionEventById(fieldValue);
 
-			ElectionEventListResourceAssembly electionEventResourceAssembly = new ElectionEventListResourceAssembly(
+			final ElectionEventListResourceAssembly electionEventResourceAssembly = new ElectionEventListResourceAssembly(
 					localeService.getCurrentUserLocale());
 
 			electionEventListResource = electionEventResourceAssembly.toResource(electionEventData);
@@ -212,9 +212,9 @@ public class ElectionEventProxyImpl implements ElectionEventProxy {
 	@Override
 	public ElectionEventOverview getElectionEventOverview(final String electionEventId) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
-		ElectionEventOverview electionEventOverview = electionEventService.getElectionEventOverview(electionEventId);
+		final ElectionEventOverview electionEventOverview = electionEventService.getElectionEventOverview(electionEventId);
 
 		electionEventOverviewValidator.validate(electionEventOverview, customAbstractBindingResult);
 
@@ -236,7 +236,7 @@ public class ElectionEventProxyImpl implements ElectionEventProxy {
 	 * @param electionEventsPage the election events page
 	 * @return the election event page
 	 */
-	private ElectionEventPage validateElectionEvents(ElectionEventPage electionEventsPage) {
+	private ElectionEventPage validateElectionEvents(final ElectionEventPage electionEventsPage) {
 
 		ElectionEventPage elecEventsPage = electionEventsPage;
 
@@ -256,9 +256,9 @@ public class ElectionEventProxyImpl implements ElectionEventProxy {
 	 * @return the election event list resource
 	 */
 	private ElectionEventListResource validateAndSendUpdateRequest(final CreateUpdateElectionEventRequest requestData,
-			ElectionEventListResource electionEventListResource, final String electionEventId) {
+			final ElectionEventListResource electionEventListResource, final String electionEventId) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		electionEventDataValidator.validateConsideringLocks(requestData, electionEventId, customAbstractBindingResult);
 
@@ -270,10 +270,10 @@ public class ElectionEventProxyImpl implements ElectionEventProxy {
 			LogUtil.error("Invalid election event counters request.");
 		} else {
 
-			ElectionEventData electionEventData = electionEventService
+			final ElectionEventData electionEventData = electionEventService
 					.updateElectionEventById(requestData, electionEventId, localeService.getCurrentUserLocale().toLanguageTag());
 
-			ElectionEventListResourceAssembly electionEventResourceAssembly = new ElectionEventListResourceAssembly(
+			final ElectionEventListResourceAssembly electionEventResourceAssembly = new ElectionEventListResourceAssembly(
 					localeService.getCurrentUserLocale());
 
 			electEventListResource = electionEventResourceAssembly.toResource(electionEventData);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -54,11 +54,11 @@ public class BallotBoxBindingsValidator {
 
 		LogUtil.debug("Checks if the list of bound voting card set ids contains id of locked entity.");
 
-		BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(ballotBoxId);
+		final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(ballotBoxId);
 
 		if (ballotBoxData.getErrors().isEmpty()) {
 
-			for (String votingCardSetId : boundVotingCardSetIds) {
+			for (final String votingCardSetId : boundVotingCardSetIds) {
 
 				if (fieldStrictnessValidator.fieldContainsIllegalCharacter(votingCardSetId)) {
 					LogUtil.error("Field contains illegal character.");
@@ -66,10 +66,10 @@ public class BallotBoxBindingsValidator {
 					continue;
 				}
 
-				VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(votingCardSetId);
+				final VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(votingCardSetId);
 
 				if (votingCardSetData.getErrors().isEmpty()) {
-					VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
+					final VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
 
 					if (votingCardSet.getStatus().equals(Status.LOCKED)) {
 						LogUtil.error("The list of bound voting card set ids contains id of locked entity.");

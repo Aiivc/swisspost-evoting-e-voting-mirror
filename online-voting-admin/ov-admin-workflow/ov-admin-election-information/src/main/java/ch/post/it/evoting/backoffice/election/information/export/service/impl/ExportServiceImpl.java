@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.export.service.impl;
 
@@ -96,9 +96,9 @@ public class ExportServiceImpl implements ExportService {
 
 		LogUtil.debug(ActionOnResource.READ, "Getting export data for election events with tenant id: " + tenantId);
 
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 
-		Tenant tenant = tenantService.getTenantById(tenantId);
+		final Tenant tenant = tenantService.getTenantById(tenantId);
 
 		if (tenant == null) {
 			LogUtil.error("OBJECT_ID=" + tenantId + " No tenant found.");
@@ -131,18 +131,18 @@ public class ExportServiceImpl implements ExportService {
 
 		LogUtil.debug("Mapping administration authority data...");
 
-		Tenant tenant = exportData.getTenant();
+		final Tenant tenant = exportData.getTenant();
 
-		List<AdministrationAuthority> administrationAuthoritiesToExport = exportData.getAdministrationAuthorities();
+		final List<AdministrationAuthority> administrationAuthoritiesToExport = exportData.getAdministrationAuthorities();
 
-		List<AdministrationAuthority> administrationAuthorities = administrationAuthorityRepository.findByTenant(tenant);
+		final List<AdministrationAuthority> administrationAuthorities = administrationAuthorityRepository.findByTenant(tenant);
 
 		if (administrationAuthorities == null) {
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + tenant.getId() + " No administration authorities for tenant were found.");
 			return;
 		}
 
-		for (AdministrationAuthority administrationAuthority : administrationAuthorities) {
+		for (final AdministrationAuthority administrationAuthority : administrationAuthorities) {
 			administrationAuthoritiesToExport.add(administrationAuthority);
 		}
 
@@ -157,9 +157,9 @@ public class ExportServiceImpl implements ExportService {
 
 		LogUtil.debug("Mapping election event data...");
 
-		Tenant tenant = exportData.getTenant();
+		final Tenant tenant = exportData.getTenant();
 
-		List<ElectionEvent> electionEvents = electionEventRepository.findByTenant(tenant);
+		final List<ElectionEvent> electionEvents = electionEventRepository.findByTenant(tenant);
 
 		if (electionEvents == null) {
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + tenant.getId() + " No election events found for tenant.");
@@ -178,21 +178,21 @@ public class ExportServiceImpl implements ExportService {
 
 		LogUtil.debug("Mapping ballot data...");
 
-		List<ElectionEvent> electionEvents = exportData.getElectionEvents();
+		final List<ElectionEvent> electionEvents = exportData.getElectionEvents();
 
-		List<BallotBundle> ballotBundles = exportData.getBallotBundles();
+		final List<BallotBundle> ballotBundles = exportData.getBallotBundles();
 
-		for (ElectionEvent electionEvent : electionEvents) {
+		for (final ElectionEvent electionEvent : electionEvents) {
 
-			List<Ballot> ballots = ballotRepository.findByElectionEvent(electionEvent);
+			final List<Ballot> ballots = ballotRepository.findByElectionEvent(electionEvent);
 
 			if (ballots == null) {
 				LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + electionEvent.getId() + " No ballots found for election event.");
 				continue;
 			}
 
-			for (Ballot ballot : ballots) {
-				BallotBundle ballotBundle = new BallotBundle();
+			for (final Ballot ballot : ballots) {
+				final BallotBundle ballotBundle = new BallotBundle();
 				ballotBundle.setBallot(ballot);
 
 				ballotBundle.setBoundContestBundles(buildContestBundlesForBallot(ballot));
@@ -210,22 +210,22 @@ public class ExportServiceImpl implements ExportService {
 	 */
 	private List<ContestBundle> buildContestBundlesForBallot(final Ballot ballot) {
 
-		String ballotId = ballot.getId();
+		final String ballotId = ballot.getId();
 
 		LogUtil.info("OBJECT_ID=" + ballotId + " Building the contest bundles for ballot.");
 
-		List<Contest> contests = contestRepository.findBoundToSpecificBallotContests(ballotId);
+		final List<Contest> contests = contestRepository.findBoundToSpecificBallotContests(ballotId);
 
 		if (contests == null) {
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + ballotId + " No contests bound to ballot were found.");
 			return Collections.emptyList();
 		}
 
-		List<ContestBundle> contestBundles = new ArrayList<ContestBundle>();
+		final List<ContestBundle> contestBundles = new ArrayList<ContestBundle>();
 
-		for (Contest contest : contests) {
+		for (final Contest contest : contests) {
 
-			ContestBundle contestBundle = new ContestBundle();
+			final ContestBundle contestBundle = new ContestBundle();
 			contestBundle.setContest(contest);
 			contestBundles.add(contestBundle);
 
@@ -243,20 +243,20 @@ public class ExportServiceImpl implements ExportService {
 
 		LogUtil.debug("Mapping ballot box data...");
 
-		List<ElectionEvent> electionEvents = exportData.getElectionEvents();
+		final List<ElectionEvent> electionEvents = exportData.getElectionEvents();
 
-		List<BallotBox> ballotBoxesToExport = exportData.getBallotBoxes();
+		final List<BallotBox> ballotBoxesToExport = exportData.getBallotBoxes();
 
-		for (ElectionEvent electionEvent : electionEvents) {
+		for (final ElectionEvent electionEvent : electionEvents) {
 
-			List<BallotBox> ballotBoxes = ballotBoxRepository.findByElectionEvent(electionEvent);
+			final List<BallotBox> ballotBoxes = ballotBoxRepository.findByElectionEvent(electionEvent);
 
 			if (ballotBoxes == null) {
 				LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + electionEvent.getId() + " No ballot boxes for election event were found.");
 				continue;
 			}
 
-			for (BallotBox ballotBox : ballotBoxes) {
+			for (final BallotBox ballotBox : ballotBoxes) {
 				ballotBoxesToExport.add(ballotBox);
 			}
 		}
@@ -271,20 +271,20 @@ public class ExportServiceImpl implements ExportService {
 
 		LogUtil.debug("Mapping voting card set data...");
 
-		List<ElectionEvent> electionEvents = exportData.getElectionEvents();
+		final List<ElectionEvent> electionEvents = exportData.getElectionEvents();
 
-		List<VotingCardSet> votingCardSetsToExport = exportData.getVotingCardSets();
+		final List<VotingCardSet> votingCardSetsToExport = exportData.getVotingCardSets();
 
-		for (ElectionEvent electionEvent : electionEvents) {
+		for (final ElectionEvent electionEvent : electionEvents) {
 
-			List<VotingCardSet> votingCardSets = votingCardSetRepository.findByElectionEvent(electionEvent);
+			final List<VotingCardSet> votingCardSets = votingCardSetRepository.findByElectionEvent(electionEvent);
 
 			if (votingCardSets == null) {
 				LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + electionEvent.getId() + " No voting card sets for election event were found.");
 				continue;
 			}
 
-			for (VotingCardSet votingCardSet : votingCardSets) {
+			for (final VotingCardSet votingCardSet : votingCardSets) {
 				votingCardSetsToExport.add(votingCardSet);
 			}
 		}
@@ -299,13 +299,13 @@ public class ExportServiceImpl implements ExportService {
 
 		LogUtil.debug("Mapping electoral authority data...");
 
-		List<ElectionEvent> electionEvents = exportData.getElectionEvents();
+		final List<ElectionEvent> electionEvents = exportData.getElectionEvents();
 
-		List<ElectoralAuthority> electoralAuthoritiesToExport = exportData.getElectoralAuthorities();
+		final List<ElectoralAuthority> electoralAuthoritiesToExport = exportData.getElectoralAuthorities();
 
-		for (ElectionEvent electionEvent : electionEvents) {
+		for (final ElectionEvent electionEvent : electionEvents) {
 
-			List<ElectoralAuthority> electoralAuthorities = electoralAuthorityRepository.findByElectionEvent(electionEvent);
+			final List<ElectoralAuthority> electoralAuthorities = electoralAuthorityRepository.findByElectionEvent(electionEvent);
 
 			if (electoralAuthorities == null) {
 				LogUtil.info(ActionOnResource.READ,
@@ -313,7 +313,7 @@ public class ExportServiceImpl implements ExportService {
 				continue;
 			}
 
-			for (ElectoralAuthority electoralAuthority : electoralAuthorities) {
+			for (final ElectoralAuthority electoralAuthority : electoralAuthorities) {
 				electoralAuthoritiesToExport.add(electoralAuthority);
 			}
 		}

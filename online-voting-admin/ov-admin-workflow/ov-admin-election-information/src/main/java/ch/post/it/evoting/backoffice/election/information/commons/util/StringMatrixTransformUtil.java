@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.util;
 
@@ -24,23 +24,23 @@ public class StringMatrixTransformUtil {
 			return Arrays.asList(Arrays.asList());
 		}
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		try {
 			return mapper.readValue(fusions, new TypeReference<List<List<String>>>() {
 			});
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			LogUtil.error("Fusions field was not transformed from String: " + fusions + ". IOException: " + e.getMessage());
 			throw new CryptoLibException("Error trying to transform from String to Matrix.", e);
 		}
 	}
 
 	public static String fromMatrixToString(final List<List<String>> fusions, final String questionId) {
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		try {
-			String json = mapper.writeValueAsString(fusions);
+			final String json = mapper.writeValueAsString(fusions);
 			return json;
 
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			LogUtil.error("Fusion was not set for question id=" + questionId + ". JsonProcessingException: " + e.getMessage());
 			throw new CryptoLibException("Error trying to transform from Matrix to String.", e);
 		}

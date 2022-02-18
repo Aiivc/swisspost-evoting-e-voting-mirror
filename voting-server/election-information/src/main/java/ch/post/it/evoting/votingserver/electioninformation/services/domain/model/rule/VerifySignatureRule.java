@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -50,26 +50,26 @@ public class VerifySignatureRule implements AbstractRule<Vote> {
 	 * AbstractRule#execute(ch.post.it.evoting.votingserver.electioninformation.services .domain.model.vote.Vote
 	 */
 	@Override
-	public ValidationError execute(Vote vote) {
-		ValidationError result = new ValidationError();
+	public ValidationError execute(final Vote vote) {
+		final ValidationError result = new ValidationError();
 
 		try {
 
 			// Obtain certificate
-			InputStream inputStream = new ByteArrayInputStream(vote.getCertificate().getBytes(StandardCharsets.UTF_8));
-			X509Certificate certificate = certificateFactory.generateCertificate(inputStream);
+			final InputStream inputStream = new ByteArrayInputStream(vote.getCertificate().getBytes(StandardCharsets.UTF_8));
+			final X509Certificate certificate = certificateFactory.generateCertificate(inputStream);
 
-			PublicKey publicKey = certificate.getPublicKey();
+			final PublicKey publicKey = certificate.getPublicKey();
 
 			// verify signature on encrypted vote
-			String signature = vote.getSignature();
+			final String signature = vote.getSignature();
 
-			byte[] dataToVerify = StringUtils.join(vote.getFieldsAsStringArray()).getBytes(StandardCharsets.UTF_8);
-			byte[] signatureBytes = Base64.decode(signature);
+			final byte[] dataToVerify = StringUtils.join(vote.getFieldsAsStringArray()).getBytes(StandardCharsets.UTF_8);
+			final byte[] signatureBytes = Base64.decode(signature);
 			if (asymmetricService.verifySignature(signatureBytes, publicKey, dataToVerify)) {
 				result.setValidationErrorType(ValidationErrorType.SUCCESS);
 			}
-		} catch (CertificateException | GeneralCryptoLibException e) {
+		} catch (final CertificateException | GeneralCryptoLibException e) {
 			LOGGER.error("", e);
 		}
 

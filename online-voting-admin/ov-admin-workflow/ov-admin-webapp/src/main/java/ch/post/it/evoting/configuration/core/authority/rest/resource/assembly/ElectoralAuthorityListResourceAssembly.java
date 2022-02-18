@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.rest.resource.assembly;
 
@@ -72,9 +72,9 @@ public class ElectoralAuthorityListResourceAssembly {
 	 */
 	private void buildList(final List<ElectoralAuthority> electoralAuthorities, final ElectoralAuthorityListResource electoralAuthorityListResource) {
 
-		for (ElectoralAuthority electoralAuthority : electoralAuthorities) {
+		for (final ElectoralAuthority electoralAuthority : electoralAuthorities) {
 
-			ElectoralAuthorityResource electoralAuthorityResource = new ElectoralAuthorityResource();
+			final ElectoralAuthorityResource electoralAuthorityResource = new ElectoralAuthorityResource();
 
 			buildBasicFields(electoralAuthorityResource, electoralAuthority);
 			buildBoundBallotBoxes(electoralAuthorityResource, electoralAuthority);
@@ -100,7 +100,7 @@ public class ElectoralAuthorityListResourceAssembly {
 
 		electoralAuthorityResource.setMinimumThreshold(electoralAuthority.getMinimumThreshold());
 
-		String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(electoralAuthority.getLastModified());
+		final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(electoralAuthority.getLastModified());
 		electoralAuthorityResource.setModificationDate(formattedDate);
 
 		buildElectoralBoardMembers(electoralAuthority.getElectoralBoardMembers(), electoralAuthorityResource);
@@ -115,8 +115,8 @@ public class ElectoralAuthorityListResourceAssembly {
 	private void buildElectoralBoardMembers(final Set<ElectoralBoardMember> electoralBoardMembers,
 			final ElectoralAuthorityResource electoralAuthorityResource) {
 
-		for (ElectoralBoardMember electoralBoardMember : electoralBoardMembers) {
-			BoardMember boardMember = new BoardMember();
+		for (final ElectoralBoardMember electoralBoardMember : electoralBoardMembers) {
+			final BoardMember boardMember = new BoardMember();
 			boardMember.setMemberName(electoralBoardMember.getName());
 			boardMember.setOrder(electoralBoardMember.getOrder());
 			electoralAuthorityResource.getElectoralBoardMembers().add(boardMember);
@@ -131,15 +131,15 @@ public class ElectoralAuthorityListResourceAssembly {
 	 */
 	private void buildBoundBallotBoxes(final ElectoralAuthorityResource electoralAuthorityResource, final ElectoralAuthority electoralAuthority) {
 
-		Set<BallotBox> ballotBoxes = electoralAuthority.getBallotBoxes();
+		final Set<BallotBox> ballotBoxes = electoralAuthority.getBallotBoxes();
 
 		if (ballotBoxes == null || ballotBoxes.isEmpty()) {
 			return;
 		}
 
-		for (BallotBox ballotBox : ballotBoxes) {
+		for (final BallotBox ballotBox : ballotBoxes) {
 
-			BallotBoxResource ballotBoxResource = new BallotBoxResource();
+			final BallotBoxResource ballotBoxResource = new BallotBoxResource();
 
 			buildBasicBallotBoxFields(ballotBoxResource, ballotBox);
 			electoralAuthorityResource.getBoundBallotBoxes().add(ballotBoxResource);
@@ -161,7 +161,7 @@ public class ElectoralAuthorityListResourceAssembly {
 		ballotBoxResource.setStatus(ballotBox.getStatus().getStatusKeyWord());
 		ballotBoxResource.setElectionEventId(ballotBox.getElectionEvent().getId());
 
-		String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(ballotBox.getLastModified());
+		final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(ballotBox.getLastModified());
 		ballotBoxResource.setModificationDate(formattedDate);
 
 		BallotBoxDateTimeHelper.buildDateTimeFrom(ballotBoxResource, ballotBox.getDateFrom(), locale);

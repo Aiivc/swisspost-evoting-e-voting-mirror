@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -39,14 +39,14 @@ public class AdministrationAuthorityLockServiceImpl implements AdministrationAut
 	@Transactional
 	public LockEntitiesResponse lockAdministrationAuthorities(final List<String> administrationAuthoritiesToLock) {
 
-		LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
 
 		lockedEntitiesResponse.setResourceType("AdministrationAuthority");
 
-		List<AdministrationAuthority> administrationAuthorities = administrationAuthorityRepository.findAll(administrationAuthoritiesToLock);
+		final List<AdministrationAuthority> administrationAuthorities = administrationAuthorityRepository.findAll(administrationAuthoritiesToLock);
 
 		int numberOfEntitiesLocked = 0;
-		for (AdministrationAuthority administrationAuthority : administrationAuthorities) {
+		for (final AdministrationAuthority administrationAuthority : administrationAuthorities) {
 			if (administrationAuthority.getStatus() != null && administrationAuthority.getStatus().equals(Status.LOCKED)) {
 				LogUtil.info(ActionOnResource.LOCK, "OBJECT_ID=" + administrationAuthority.getId() + " Administration authority was already locked.");
 			} else {

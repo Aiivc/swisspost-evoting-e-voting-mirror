@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.rest.resource;
 
@@ -34,7 +34,7 @@ public class EncriptionParametersImportRequest {
 		return p;
 	}
 
-	public void setP(String p) {
+	public void setP(final String p) {
 		this.p = p;
 	}
 
@@ -42,7 +42,7 @@ public class EncriptionParametersImportRequest {
 		return q;
 	}
 
-	public void setQ(String q) {
+	public void setQ(final String q) {
 		this.q = q;
 	}
 
@@ -50,7 +50,7 @@ public class EncriptionParametersImportRequest {
 		return g;
 	}
 
-	public void setG(String g) {
+	public void setG(final String g) {
 		this.g = g;
 	}
 
@@ -58,7 +58,7 @@ public class EncriptionParametersImportRequest {
 		return seed;
 	}
 
-	public void setSeed(String seed) {
+	public void setSeed(final String seed) {
 		this.seed = seed;
 	}
 
@@ -66,7 +66,7 @@ public class EncriptionParametersImportRequest {
 		return pCounter;
 	}
 
-	public void setpCounter(long pCounter) {
+	public void setpCounter(final long pCounter) {
 		this.pCounter = pCounter;
 	}
 
@@ -74,7 +74,7 @@ public class EncriptionParametersImportRequest {
 		return qCounter;
 	}
 
-	public void setqCounter(long qCounter) {
+	public void setqCounter(final long qCounter) {
 		this.qCounter = qCounter;
 	}
 }

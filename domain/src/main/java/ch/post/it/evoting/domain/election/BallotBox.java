@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election;
 
@@ -36,7 +36,7 @@ public class BallotBox {
 		return test;
 	}
 
-	public void setTest(boolean test) {
+	public void setTest(final boolean test) {
 		this.test = test;
 	}
 
@@ -100,7 +100,7 @@ public class BallotBox {
 		return electoralAuthorityId;
 	}
 
-	public void setElectoralAuthorityId(String electoralAuthorityId) {
+	public void setElectoralAuthorityId(final String electoralAuthorityId) {
 		this.electoralAuthorityId = electoralAuthorityId;
 	}
 
@@ -108,7 +108,7 @@ public class BallotBox {
 		return gracePeriod;
 	}
 
-	public void setGracePeriod(String gracePeriod) {
+	public void setGracePeriod(final String gracePeriod) {
 		this.gracePeriod = gracePeriod;
 	}
 
@@ -116,7 +116,7 @@ public class BallotBox {
 		return alias;
 	}
 
-	public void setAlias(String alias) {
+	public void setAlias(final String alias) {
 		this.alias = alias;
 	}
 
@@ -124,7 +124,7 @@ public class BallotBox {
 		return writeInAlphabet;
 	}
 
-	public void setWriteInAlphabet(String writeInAlphabet) {
+	public void setWriteInAlphabet(final String writeInAlphabet) {
 		this.writeInAlphabet = writeInAlphabet;
 	}
 

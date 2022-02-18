@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 module.exports = function ($rootScope, $q) {
@@ -29,7 +29,6 @@ module.exports = function ($rootScope, $q) {
 		this.verificationKey = null;
 		this.proofValues = null;
 		this.elections = null;
-		this.encrypterValues = null;
 		this.ballotName = '';
 		this.status = null;
 		this.proofsPromise = null;
@@ -83,30 +82,6 @@ module.exports = function ($rootScope, $q) {
 		return this.resumeSentButNotCast;
 	};
 
-	const setEncrypterValues = function (values) {
-		this.encrypterValues = values;
-	};
-
-	const getEncrypterValues = function () {
-		return this.encrypterValues;
-	};
-
-	const setEncParams = function (params) {
-		this.encParams = params;
-	};
-
-	const getEncParams = function () {
-		return this.encParams;
-	};
-
-	const setVerificationKey = function (key) {
-		this.verificationKey = key;
-	};
-
-	const getVerificationKey = function () {
-		return this.verificationKey;
-	};
-
 	const setElectionEventId = function (eeid) {
 		this.eeid = eeid;
 	};
@@ -138,12 +113,6 @@ module.exports = function ($rootScope, $q) {
 		getChoiceCodes: getChoiceCodes,
 		setResumeSentButNotCast: setResumeSentButNotCast,
 		isResumeSentButNotCast: isResumeSentButNotCast,
-		setEncrypterValues: setEncrypterValues,
-		getEncrypterValues: getEncrypterValues,
-		getEncParams: getEncParams,
-		setEncParams: setEncParams,
-		getVerificationKey: getVerificationKey,
-		setVerificationKey: setVerificationKey,
 		getElectionEventId: getElectionEventId,
 		setElectionEventId: setElectionEventId,
 		setProofsPromise: setProofsPromise,

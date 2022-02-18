@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.cryptolib.certificates.factory.builders;
 
@@ -27,7 +27,7 @@ public class CertificateDataBuilder {
 	 */
 	public CertificateData build(final PublicKey publicKey, final CertificateParameters certificateParameters) throws GeneralCryptoLibException {
 
-		CertificateData certificateData = new CertificateData();
+		final CertificateData certificateData = new CertificateData();
 
 		certificateData.setSubjectPublicKey(publicKey);
 		certificateData.setIssuerDn(createUserIssuerDistinguishedName(certificateParameters));
@@ -70,8 +70,8 @@ public class CertificateDataBuilder {
 	 */
 	private ValidityDates createUserValidityDates(final CertificateParameters certificateParameters) throws GeneralCryptoLibException {
 
-		Date userNotBefore = Date.from(certificateParameters.getUserNotBefore().toInstant());
-		Date userNotAfter = Date.from(certificateParameters.getUserNotAfter().toInstant());
+		final Date userNotBefore = Date.from(certificateParameters.getUserNotBefore().toInstant());
+		final Date userNotAfter = Date.from(certificateParameters.getUserNotAfter().toInstant());
 
 		return new ValidityDates(userNotBefore, userNotAfter);
 	}

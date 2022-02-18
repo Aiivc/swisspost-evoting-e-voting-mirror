@@ -7,4 +7,4 @@ release/**
 reports/**
 tasks/doc/**
 docs/**
-src/vendors/**
+src/vendor/**

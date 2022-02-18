@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -28,9 +28,8 @@ public class BallotBoxContentRepositoryImpl extends BaseRepositoryImpl<BallotBox
 	private static final String PARAMETER_ELECTION_EVENT_ID = "electionEventId";
 
 	/**
-	 * Searches for a ballot box content with the given tenant, election event and ballot box id. This
-	 * implementation uses database access by executing a SQL-query to select the data to be
-	 * retrieved.
+	 * Searches for a ballot box content with the given tenant, election event and ballot box id. This implementation uses database access by
+	 * executing a SQL-query to select the data to be retrieved.
 	 *
 	 * @param ballotBoxId     - the external identifier of the ballot box.
 	 * @param tenantId        - the identifier of the tenant.
@@ -38,9 +37,9 @@ public class BallotBoxContentRepositoryImpl extends BaseRepositoryImpl<BallotBox
 	 * @return a entity representing the ballot box content.
 	 */
 	@Override
-	public BallotBoxContent findByTenantIdElectionEventIdBallotBoxId(String tenantId, String electionEventId, String ballotBoxId)
+	public BallotBoxContent findByTenantIdElectionEventIdBallotBoxId(final String tenantId, final String electionEventId, final String ballotBoxId)
 			throws ResourceNotFoundException {
-		TypedQuery<BallotBoxContent> query = entityManager.createQuery(
+		final TypedQuery<BallotBoxContent> query = entityManager.createQuery(
 				"SELECT b FROM BallotBoxContent b WHERE b.tenantId = :tenantId AND b.electionEventId = :electionEventId AND b.ballotBoxId = :ballotBoxId",
 				BallotBoxContent.class);
 		query.setParameter(PARAMETER_TENANT_ID, tenantId);
@@ -48,21 +47,21 @@ public class BallotBoxContentRepositoryImpl extends BaseRepositoryImpl<BallotBox
 		query.setParameter(PARAMETER_BALLOT_BOX_ID, ballotBoxId);
 		try {
 			return query.getSingleResult();
-		} catch (NoResultException e) {
+		} catch (final NoResultException e) {
 			throw new ResourceNotFoundException("", e);
 		}
 	}
 
 	@Override
-	public String findFirstBallotBoxForElection(String tenantId, String electionEventId) throws ResourceNotFoundException {
-		TypedQuery<String> query = entityManager.createQuery(
+	public String findFirstBallotBoxForElection(final String tenantId, final String electionEventId) throws ResourceNotFoundException {
+		final TypedQuery<String> query = entityManager.createQuery(
 				"SELECT b.ballotBoxId FROM BallotBoxContent b WHERE b.tenantId = :tenantId AND b.electionEventId = :electionEventId"
 						+ " AND ROWNUM = 1 order by b.ballotBoxId ASC", String.class);
 		query.setParameter(PARAMETER_TENANT_ID, tenantId);
 		query.setParameter(PARAMETER_ELECTION_EVENT_ID, electionEventId);
 		try {
 			return query.getSingleResult();
-		} catch (NoResultException e) {
+		} catch (final NoResultException e) {
 			throw new ResourceNotFoundException("", e);
 		}
 	}

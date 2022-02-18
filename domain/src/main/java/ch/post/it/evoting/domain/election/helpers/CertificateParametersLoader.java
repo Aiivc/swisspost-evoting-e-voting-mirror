@@ -1,7 +1,16 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.helpers;
+
+import static ch.post.it.evoting.domain.election.helpers.CertificatePropertiesConstants.ISSUER_COMMON_NAME_PROPERTY_NAME;
+import static ch.post.it.evoting.domain.election.helpers.CertificatePropertiesConstants.ISSUER_COUNTRY_PROPERTY_NAME;
+import static ch.post.it.evoting.domain.election.helpers.CertificatePropertiesConstants.ISSUER_ORGANIZATIONAL_UNIT_PROPERTY_NAME;
+import static ch.post.it.evoting.domain.election.helpers.CertificatePropertiesConstants.ISSUER_ORGANIZATION_PROPERTY_NAME;
+import static ch.post.it.evoting.domain.election.helpers.CertificatePropertiesConstants.SUBJECT_COMMON_NAME_PROPERTY_NAME;
+import static ch.post.it.evoting.domain.election.helpers.CertificatePropertiesConstants.SUBJECT_COUNTRY_PROPERTY_NAME;
+import static ch.post.it.evoting.domain.election.helpers.CertificatePropertiesConstants.SUBJECT_ORGANIZATIONAL_UNIT_PROPERTY_NAME;
+import static ch.post.it.evoting.domain.election.helpers.CertificatePropertiesConstants.SUBJECT_ORGANIZATION_PROPERTY_NAME;
 
 import java.util.Properties;
 
@@ -12,22 +21,6 @@ import ch.post.it.evoting.cryptolib.certificates.bean.CertificateParameters;
  */
 public class CertificateParametersLoader {
 
-	private static final String ISSUER_COMMON_NAME_PROPERTY_NAME = "issuer.common.name";
-
-	private static final String ISSUER_ORGANIZATIONAL_UNIT_PROPERTY_NAME = "issuer.organizational.unit";
-
-	private static final String ISSUER_ORGANIZATION_PROPERTY_NAME = "issuer.organization";
-
-	private static final String ISSUER_COUNTRY_PROPERTY_NAME = "issuer.country";
-
-	private static final String SUBJECT_COMMON_NAME_PROPERTY_NAME = "subject.common.name";
-
-	private static final String SUBJECT_ORGANIZATIONAL_UNIT_PROPERTY_NAME = "subject.organizational.unit";
-
-	private static final String SUBJECT_ORGANIZATION_PROPERTY_NAME = "subject.organization";
-
-	private static final String SUBJECT_COUNTRY_PROPERTY_NAME = "subject.country";
-
 	private final ReplacementsHolder replacements;
 
 	public CertificateParametersLoader(final ReplacementsHolder replacements) {
@@ -36,7 +29,7 @@ public class CertificateParametersLoader {
 
 	public CertificateParameters load(final Properties properties, final CertificateParameters.Type type) {
 
-		CertificateParameters certificateParameters = new CertificateParameters();
+		final CertificateParameters certificateParameters = new CertificateParameters();
 
 		certificateParameters.setType(type);
 		certificateParameters.setUserSubjectCn(getProperty(properties, SUBJECT_COMMON_NAME_PROPERTY_NAME));
@@ -53,7 +46,7 @@ public class CertificateParametersLoader {
 	}
 
 	private String getProperty(final Properties properties, final String name) {
-		String value = properties.getProperty(name);
+		final String value = properties.getProperty(name);
 		return replacements.applyReplacements(value);
 	}
 }

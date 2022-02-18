@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.returncodes;
 
@@ -32,7 +32,7 @@ public class CCPublicKey implements StreamSerializable {
 		return publicKey;
 	}
 
-	public void setPublicKey(ElGamalPublicKey publicKey) {
+	public void setPublicKey(final ElGamalPublicKey publicKey) {
 		this.publicKey = publicKey;
 	}
 
@@ -40,7 +40,7 @@ public class CCPublicKey implements StreamSerializable {
 		return keytype;
 	}
 
-	public void setKeytype(KeyType keytype) {
+	public void setKeytype(final KeyType keytype) {
 		this.keytype = keytype;
 	}
 
@@ -48,7 +48,7 @@ public class CCPublicKey implements StreamSerializable {
 		return keySignature;
 	}
 
-	public void setKeySignature(byte[] keySignature) {
+	public void setKeySignature(final byte[] keySignature) {
 		this.keySignature = keySignature;
 	}
 
@@ -56,7 +56,7 @@ public class CCPublicKey implements StreamSerializable {
 		return signerCertificate;
 	}
 
-	public void setSignerCertificate(X509Certificate signerCertificate) {
+	public void setSignerCertificate(final X509Certificate signerCertificate) {
 		this.signerCertificate = signerCertificate;
 	}
 
@@ -64,12 +64,12 @@ public class CCPublicKey implements StreamSerializable {
 		return nodeCACertificate;
 	}
 
-	public void setNodeCACertificate(X509Certificate nodeCACertificate) {
+	public void setNodeCACertificate(final X509Certificate nodeCACertificate) {
 		this.nodeCACertificate = nodeCACertificate;
 	}
 
 	@Override
-	public void serialize(MessagePacker packer) throws IOException {
+	public void serialize(final MessagePacker packer) throws IOException {
 
 		try {
 			StreamSerializableUtil.storeElGamalPublicKeyValueWithNullCheck(packer, publicKey);
@@ -82,26 +82,26 @@ public class CCPublicKey implements StreamSerializable {
 			}
 			StreamSerializableUtil.storeCertificateValueWithNullCheck(packer, signerCertificate);
 			StreamSerializableUtil.storeCertificateValueWithNullCheck(packer, nodeCACertificate);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new IOException(e);
 		}
 
 	}
 
 	@Override
-	public void deserialize(MessageUnpacker unpacker) throws SafeStreamDeserializationException {
+	public void deserialize(final MessageUnpacker unpacker) throws SafeStreamDeserializationException {
 		try {
 			this.publicKey = StreamSerializableUtil.retrieveElGamalPublicKeyValueWithNullCheck(unpacker);
 			this.keytype = KeyType.valueOf(unpacker.unpackString());
 			if (!unpacker.tryUnpackNil()) {
-				int signatureLength = unpacker.unpackBinaryHeader();
+				final int signatureLength = unpacker.unpackBinaryHeader();
 				this.keySignature = unpacker.readPayload(signatureLength);
 			} else {
 				this.keySignature = null;
 			}
 			this.signerCertificate = StreamSerializableUtil.retrieveCertificateValueWithNullCheck(unpacker);
 			this.nodeCACertificate = StreamSerializableUtil.retrieveCertificateValueWithNullCheck(unpacker);
-		} catch (IOException | GeneralCryptoLibException e) {
+		} catch (final IOException | GeneralCryptoLibException e) {
 			throw new SafeStreamDeserializationException(e);
 		}
 	}

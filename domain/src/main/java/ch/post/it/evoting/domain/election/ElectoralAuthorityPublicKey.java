@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election;
 
@@ -19,7 +19,7 @@ public class ElectoralAuthorityPublicKey {
 		return electoralAuthorityId;
 	}
 
-	public void setElectoralAuthorityId(String electoralAuthorityId) {
+	public void setElectoralAuthorityId(final String electoralAuthorityId) {
 		this.electoralAuthorityId = electoralAuthorityId;
 	}
 
@@ -27,7 +27,7 @@ public class ElectoralAuthorityPublicKey {
 		return publicKey;
 	}
 
-	public void setPublicKey(String publicKey) {
+	public void setPublicKey(final String publicKey) {
 		this.publicKey = publicKey;
 	}
 

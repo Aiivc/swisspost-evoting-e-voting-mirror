@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.validation;
 
@@ -77,7 +77,7 @@ public class VoteValidation {
 	 *
 	 * @param id The id to set.
 	 */
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -95,7 +95,7 @@ public class VoteValidation {
 	 *
 	 * @param tenantId The tenantId to set.
 	 */
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -113,7 +113,7 @@ public class VoteValidation {
 	 *
 	 * @param electionEventId The electionEventId to set.
 	 */
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -131,7 +131,7 @@ public class VoteValidation {
 	 *
 	 * @param votingCardId The votingCardId to set.
 	 */
-	public void setVotingCardId(String votingCardId) {
+	public void setVotingCardId(final String votingCardId) {
 		this.votingCardId = votingCardId;
 	}
 
@@ -149,7 +149,7 @@ public class VoteValidation {
 	 *
 	 * @param voteHash The voteHash to set.
 	 */
-	public void setVoteHash(String voteHash) {
+	public void setVoteHash(final String voteHash) {
 		this.voteHash = voteHash;
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -63,17 +63,17 @@ public class BallotBoxFullDataImportHandlerTest {
 	public void testDoBallotBoxCreateNoBalloxBoxes() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
-		Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotIdsAndExternalIdsRelations.put("extId1", "id1");
-		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
 		electoralAuthoritiesIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		/* Execution */
 		classUnderTest.doBallotBoxCreate(electionEventImport, electionEventId, ballotBoxIdsAndExternalIdsRelations, ballotIdsAndExternalIdsRelations,
@@ -90,31 +90,31 @@ public class BallotBoxFullDataImportHandlerTest {
 	public void testDoBallotBoxCreateHappyPath() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
-		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
 		ballotBoxImports.add(ballotBoxImport);
 		electionEventImport.setBallotBoxes(ballotBoxImports);
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
-		Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotIdsAndExternalIdsRelations.put("extId1", "id1");
-		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
 		electoralAuthoritiesIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		CreateUpdateBallotBoxRequest createBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest createBallotBoxRequest = new CreateUpdateBallotBoxRequest();
 
-		CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
+		final CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
 		createBallotBoxResponse.setId("id1");
 
-		CreateUpdateBallotBoxRequest updateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest updateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
 
-		BallotBoxListResource ballotBoxListResource = new BallotBoxListResource();
+		final BallotBoxListResource ballotBoxListResource = new BallotBoxListResource();
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxDataImportTransformer.fromImportToBallotBoxCreateRequest(ballotBoxImport, electionEventId))
@@ -155,26 +155,26 @@ public class BallotBoxFullDataImportHandlerTest {
 	public void testDoBallotBoxCreateError1() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
-		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
 		ballotBoxImports.add(ballotBoxImport);
 		electionEventImport.setBallotBoxes(ballotBoxImports);
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
-		Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotIdsAndExternalIdsRelations.put("extId1", "id1");
-		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
 		electoralAuthoritiesIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		CreateUpdateBallotBoxRequest createBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest createBallotBoxRequest = new CreateUpdateBallotBoxRequest();
 
-		CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
+		final CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
 		createBallotBoxResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
@@ -203,31 +203,31 @@ public class BallotBoxFullDataImportHandlerTest {
 	public void testDoBallotBoxCreateError2() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
-		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
 		ballotBoxImports.add(ballotBoxImport);
 		electionEventImport.setBallotBoxes(ballotBoxImports);
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
-		Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotIdsAndExternalIdsRelations.put("extId1", "id1");
-		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations = new HashMap<String, String>();
 		electoralAuthoritiesIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		CreateUpdateBallotBoxRequest createBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest createBallotBoxRequest = new CreateUpdateBallotBoxRequest();
 
-		CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
+		final CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
 		createBallotBoxResponse.setId("id1");
 
-		CreateUpdateBallotBoxRequest updateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest updateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
 
-		BallotBoxListResource ballotBoxListResource = new BallotBoxListResource();
+		final BallotBoxListResource ballotBoxListResource = new BallotBoxListResource();
 		ballotBoxListResource.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */

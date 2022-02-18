@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.remote.client;
 
@@ -14,11 +14,11 @@ public class RetrofitConsumer {
 
 	}
 
-	public static <T> Response<T> executeCall(Call<T> call) throws RetrofitException {
-		Response<T> execute;
+	public static <T> Response<T> executeCall(final Call<T> call) throws RetrofitException {
+		final Response<T> execute;
 		try {
 			execute = call.execute();
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new RetrofitException(404, e.getMessage(), e);
 		}
 		if (!execute.isSuccessful()) {
@@ -27,8 +27,8 @@ public class RetrofitConsumer {
 		return execute;
 	}
 
-	public static <T> T processResponse(Call<T> call) throws RetrofitException {
-		Response<T> execute = executeCall(call);
+	public static <T> T processResponse(final Call<T> call) throws RetrofitException {
+		final Response<T> execute = executeCall(call);
 		return execute.body();
 	}
 }

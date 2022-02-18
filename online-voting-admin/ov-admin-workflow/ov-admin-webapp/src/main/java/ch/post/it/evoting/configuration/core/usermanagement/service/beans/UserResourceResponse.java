@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.usermanagement.service.beans;
 
@@ -88,7 +88,7 @@ public class UserResourceResponse {
 		return created;
 	}
 
-	public void setCreated(String created) {
+	public void setCreated(final String created) {
 		this.created = created;
 	}
 

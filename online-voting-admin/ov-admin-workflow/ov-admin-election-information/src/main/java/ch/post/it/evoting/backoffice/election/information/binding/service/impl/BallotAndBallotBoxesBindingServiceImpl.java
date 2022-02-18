@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
@@ -61,9 +61,9 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + ballotId + " Getting not bound ballot boxes to ballot.");
 
-		BallotBoxPage emptyBallotBoxPage = new BallotBoxPage(0, 0L, 0, 0, 0, new ArrayList<BallotBox>(), "N/A", "N/A");
+		final BallotBoxPage emptyBallotBoxPage = new BallotBoxPage(0, 0L, 0, 0, 0, new ArrayList<BallotBox>(), "N/A", "N/A");
 
-		Ballot ballot = ballotRepository.findOne(ballotId);
+		final Ballot ballot = ballotRepository.findOne(ballotId);
 
 		if (ballot == null) {
 			return emptyBallotBoxPage;
@@ -73,10 +73,10 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 			return emptyBallotBoxPage;
 		}
 
-		String electionEventId = ballot.getElectionEvent().getId();
-		String electionEventTitle = ballot.getElectionEvent().getTitle();
+		final String electionEventId = ballot.getElectionEvent().getId();
+		final String electionEventTitle = ballot.getElectionEvent().getTitle();
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -93,7 +93,7 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + ballotId + " Got not bound ballot boxes to ballot.");
 			ballotBoxPage = buildBallotBoxPage(page, electionEventId, electionEventTitle);
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.error(pre, "Error trying to get the not bound ballot boxes for ballot.");
 			return emptyBallotBoxPage;
 		}
@@ -114,22 +114,22 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + ballotId + " Binding ballotBoxes to ballot.");
 
-		Ballot ballot = ballotRepository.findOne(ballotId);
+		final Ballot ballot = ballotRepository.findOne(ballotId);
 
 		if (ballot == null) {
 			throw new BallotBoxesBallotsBindingException("Ballot id not found");
 		}
 
-		for (String ballotBoxId : ballotBoxIds) {
+		for (final String ballotBoxId : ballotBoxIds) {
 
-			BallotBox balloBox = ballotBoxRepository.findOne(ballotBoxId);
+			final BallotBox balloBox = ballotBoxRepository.findOne(ballotBoxId);
 
 			if (balloBox == null) {
 				throw new BallotBoxesBallotsBindingException("Ballot Box id not found");
 			}
 
 			// In case a ballotBox belongs to a ballot, unbind it!
-			Ballot bal = balloBox.getBallot();
+			final Ballot bal = balloBox.getBallot();
 
 			if (bal != null) {
 				bal.getBallotBoxes().remove(balloBox);
@@ -157,7 +157,7 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 
 		LogUtil.debug(ActionOnResource.UNBIND, "OBJECT_ID=" + ballotId + " Unbinding ballot boxes from ballot.");
 
-		Ballot ballot = ballotRepository.findOne(ballotId);
+		final Ballot ballot = ballotRepository.findOne(ballotId);
 
 		if (ballot == null) {
 			throw new BallotBoxesBallotsBindingException("Ballot id not found");
@@ -167,7 +167,7 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 			return;
 		}
 
-		for (BallotBox ballotBox : ballot.getBallotBoxes()) {
+		for (final BallotBox ballotBox : ballot.getBallotBoxes()) {
 			ballotBox.setBallot(null);
 			ballotBoxRepository.saveAndFlush(ballotBox);
 
@@ -217,7 +217,7 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 	 */
 	private BallotBoxPage buildBallotBoxPage(final Page<BallotBox> page, final String electionEventId, final String electionEventTitle) {
 
-		BallotBoxPage ballotBoxPage;
+		final BallotBoxPage ballotBoxPage;
 
 		if (page == null) {
 			ballotBoxPage = new BallotBoxPage(0, 0L, 0, 0, 0, new ArrayList<BallotBox>(), "N/A", "N/A");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class ElectoralBoardMemberTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
-		ElectoralBoardMember electoralBoardMember2 = electoralBoardMember1;
+		final ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember2 = electoralBoardMember1;
 
 		/* Execution */
-		boolean result = electoralBoardMember1.equals(electoralBoardMember2);
+		final boolean result = electoralBoardMember1.equals(electoralBoardMember2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class ElectoralBoardMemberTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
 		electoralBoardMember1.setId("1");
-		ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
 		electoralBoardMember2.setId("1");
 
 		/* Execution */
-		boolean result = electoralBoardMember1.equals(electoralBoardMember2);
+		final boolean result = electoralBoardMember1.equals(electoralBoardMember2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class ElectoralBoardMemberTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
 		electoralBoardMember1.setId("1");
-		ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
 		electoralBoardMember2.setId("2");
 
 		/* Execution */
-		boolean result = electoralBoardMember1.equals(electoralBoardMember2);
+		final boolean result = electoralBoardMember1.equals(electoralBoardMember2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class ElectoralBoardMemberTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
-		ElectoralBoardMember electoralBoardMember2 = null;
+		final ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember2 = null;
 
 		/* Execution */
-		boolean result = electoralBoardMember1.equals(electoralBoardMember2);
+		final boolean result = electoralBoardMember1.equals(electoralBoardMember2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class ElectoralBoardMemberTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
 		electoralBoardMember1.setId("1");
-		ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
 		electoralBoardMember2.setId("1");
 
 		/* Execution */
-		boolean result = electoralBoardMember1.hashCode() == electoralBoardMember2.hashCode();
+		final boolean result = electoralBoardMember1.hashCode() == electoralBoardMember2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class ElectoralBoardMemberTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
 		electoralBoardMember1.setId("1");
-		ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
 		electoralBoardMember2.setId("2");
 
 		/* Execution */
-		boolean result = electoralBoardMember1.hashCode() == electoralBoardMember2.hashCode();
+		final boolean result = electoralBoardMember1.hashCode() == electoralBoardMember2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

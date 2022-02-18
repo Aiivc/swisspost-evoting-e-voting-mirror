@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -64,7 +64,7 @@ public class BallotBoxExportResourceListBuilderTest {
 
 		/* Preparation */
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("bbId");
 		ballotBox.setTitle("title");
 		ballotBox.setDescription("description");
@@ -72,38 +72,38 @@ public class BallotBoxExportResourceListBuilderTest {
 		ballotBox.setStatus(Status.LOCKED);
 		ballotBox.setTimeZone("+02:00");
 
-		DateFormat dateTimeFormat = new SimpleDateFormat(SupportedLocale.getDateAndTimeFormatForLanguageTag(Locale.UK.toLanguageTag()), Locale.UK);
+		final DateFormat dateTimeFormat = new SimpleDateFormat(SupportedLocale.getDateAndTimeFormatForLanguageTag(Locale.UK.toLanguageTag()), Locale.UK);
 
-		Date fromDate = dateTimeFormat.parse("22/10/2015 00:00");
-		Date toDate = dateTimeFormat.parse("25/10/2015 01:00");
+		final Date fromDate = dateTimeFormat.parse("22/10/2015 00:00");
+		final Date toDate = dateTimeFormat.parse("25/10/2015 01:00");
 
 		ballotBox.setDateFrom(fromDate);
 		ballotBox.setDateTo(toDate);
 		ballotBox.setGracePeriod(4444);
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("eeId");
 		ballotBox.setElectionEvent(ee);
 
-		List<BallotBox> administrationAuthorities = new ArrayList<BallotBox>();
+		final List<BallotBox> administrationAuthorities = new ArrayList<BallotBox>();
 
 		administrationAuthorities.add(ballotBox);
 
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 		exportData.getBallotBoxes().add(ballotBox);
 
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setExportOnlyLocked(true);
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
 		/* Expectations */
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		List<BallotBoxExportResource> ballotBoxExportResources = classUnderTest.build(exportData);
+		final List<BallotBoxExportResource> ballotBoxExportResources = classUnderTest.build(exportData);
 
 		/* Verifications */
-		BallotBoxExportResource ballotBoxExportResource = ballotBoxExportResources.get(0);
+		final BallotBoxExportResource ballotBoxExportResource = ballotBoxExportResources.get(0);
 
 		assertEquals("bbId", ballotBoxExportResource.getId());
 		assertEquals("title", ballotBoxExportResource.getDefaultTitle());

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
@@ -135,7 +135,7 @@ class ElectionEventBuilderImpl implements ElectionEventBuilder {
 	public ElectionEvent build() {
 
 		validateFields();
-		Date now = new Date();
+		final Date now = new Date();
 
 		if (electionEvent == null) {
 			electionEvent = new ElectionEvent();
@@ -201,18 +201,18 @@ class ElectionEventBuilderImpl implements ElectionEventBuilder {
 	 */
 	private Date getDateForString(final String dateStr, final String languageTag) {
 
-		String dateFormat = SupportedLocale.getDateAndTimeFormatForLanguageTag(languageTag);
+		final String dateFormat = SupportedLocale.getDateAndTimeFormatForLanguageTag(languageTag);
 
 		if (dateFormat == null) {
 			throw new ElectionEventException("Unsupported language tag: " + languageTag);
 		}
 
-		DateFormat df = new SimpleDateFormat(dateFormat, Locale.forLanguageTag(languageTag));
+		final DateFormat df = new SimpleDateFormat(dateFormat, Locale.forLanguageTag(languageTag));
 		Date date = null;
 
 		try {
 			date = df.parse(dateStr);
-		} catch (ParseException e) {
+		} catch (final ParseException e) {
 			throw new ElectionEventException("Parse date exception " + dateStr, e);
 		}
 

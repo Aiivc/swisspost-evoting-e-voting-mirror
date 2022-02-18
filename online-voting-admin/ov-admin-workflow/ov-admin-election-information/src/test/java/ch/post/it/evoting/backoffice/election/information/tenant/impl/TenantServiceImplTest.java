@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.tenant.impl;
 
@@ -43,12 +43,12 @@ public class TenantServiceImplTest {
 
 	@Test
 	public void testExistingTenantId() {
-		Tenant retrievedTenant = new Tenant();
+		final Tenant retrievedTenant = new Tenant();
 		retrievedTenant.setId(existingTenantId);
 
 		when(tenantRepository.findOne(existingTenantId)).thenReturn(retrievedTenant);
 
-		Tenant tenant = tenantService.getTenantById(existingTenantId);
+		final Tenant tenant = tenantService.getTenantById(existingTenantId);
 
 		assertEquals(existingTenantId, tenant.getId());
 	}

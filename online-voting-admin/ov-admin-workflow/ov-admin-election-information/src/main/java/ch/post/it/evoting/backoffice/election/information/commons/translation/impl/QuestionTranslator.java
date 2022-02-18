@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.translation.impl;
 
@@ -21,7 +21,7 @@ public class QuestionTranslator {
 	 * Translates question data.
 	 */
 	public Question translate(final Question question, final Locale locale) {
-		Question translatedQuestion = new Question();
+		final Question translatedQuestion = new Question();
 		translatedQuestion.setId(question.getId());
 		translatedQuestion.setContest(question.getContest());
 		translatedQuestion.setLanguageTag(locale.toLanguageTag());
@@ -30,11 +30,11 @@ public class QuestionTranslator {
 		return translatedQuestion;
 	}
 
-	private void translateQuestionAttributess(final Question translatedQuestion, Question question, Locale locale) {
+	private void translateQuestionAttributess(final Question translatedQuestion, final Question question, final Locale locale) {
 
-		Attribute questionAttribute = new Attribute();
+		final Attribute questionAttribute = new Attribute();
 		questionAttribute.setAlias(question.getAttribute().getAlias());
-		Attribute blankAttribute = attributeTranslator.translate(question.getBlankAttribute(), locale);
+		final Attribute blankAttribute = attributeTranslator.translate(question.getBlankAttribute(), locale);
 
 		translatedQuestion.setAttribute(questionAttribute);
 		translatedQuestion.setBlankAttribute(blankAttribute);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation;
 
@@ -40,10 +40,10 @@ public class ConfirmationMessageCredentialIdValidation implements ConfirmationMe
 	 * @return true, if successfully validated. Otherwise, false.
 	 */
 	@Override
-	public ValidationError execute(String tenantId, String electionEventId, String votingCardId, ConfirmationInformation confirmationInformation,
-			AuthenticationToken authenticationToken) {
+	public ValidationError execute(final String tenantId, final String electionEventId, final String votingCardId, final ConfirmationInformation confirmationInformation,
+			final AuthenticationToken authenticationToken) {
 
-		ValidationError result = new ValidationError();
+		final ValidationError result = new ValidationError();
 		try {
 			// #7213 verify credentialid from authtoken matches credentialid from confirmation info
 			if (!confirmationInformation.getCredentialId().equalsIgnoreCase(authenticationToken.getVoterInformation().getCredentialId())) {
@@ -51,21 +51,21 @@ public class ConfirmationMessageCredentialIdValidation implements ConfirmationMe
 				return result;
 			}
 
-			String certificateString = confirmationInformation.getCertificate();
+			final String certificateString = confirmationInformation.getCertificate();
 
 			// Obtain certificate
-			try (InputStream inputStream = new ByteArrayInputStream(certificateString.getBytes(StandardCharsets.UTF_8))) {
-				CertificateFactory cf = CertificateFactory.getInstance("X.509");
-				X509Certificate certificate = (X509Certificate) cf.generateCertificate(inputStream);
+			try (final InputStream inputStream = new ByteArrayInputStream(certificateString.getBytes(StandardCharsets.UTF_8))) {
+				final CertificateFactory cf = CertificateFactory.getInstance("X.509");
+				final X509Certificate certificate = (X509Certificate) cf.generateCertificate(inputStream);
 
-				CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate(certificate);
-				String credentialToVerify = wrappedCertificate.getSubjectDn().getCommonName();
+				final CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate(certificate);
+				final String credentialToVerify = wrappedCertificate.getSubjectDn().getCommonName();
 
 				if (credentialToVerify.contains(confirmationInformation.getCredentialId())) {
 					result.setValidationErrorType(ValidationErrorType.SUCCESS);
 				}
 			}
-		} catch (IOException | CertificateException | GeneralCryptoLibException e) {
+		} catch (final IOException | CertificateException | GeneralCryptoLibException e) {
 			LOGGER.error("Failed to execute validation", e);
 		}
 

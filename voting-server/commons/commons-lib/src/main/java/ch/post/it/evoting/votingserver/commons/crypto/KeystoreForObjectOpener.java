@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.crypto;
 
@@ -32,8 +32,8 @@ public class KeystoreForObjectOpener {
 	 * @param keystoreRepository a repository used to locate the keystore contents
 	 * @param passwordRepository a repository used to locate the keystore password
 	 */
-	public KeystoreForObjectOpener(KeyStoreService storesService, KeystoreForObjectRepository keystoreRepository,
-			PasswordForObjectRepository passwordRepository) {
+	public KeystoreForObjectOpener(final KeyStoreService storesService, final KeystoreForObjectRepository keystoreRepository,
+			final PasswordForObjectRepository passwordRepository) {
 		this.storesService = storesService;
 		this.keystoreRepository = keystoreRepository;
 		this.passwordRepository = passwordRepository;
@@ -48,20 +48,20 @@ public class KeystoreForObjectOpener {
 	 * @throws CryptographicOperationException if an error occurs during the keystore loading process.
 	 * @throws ResourceNotFoundException       if the keystore for this tenant id and election event id can not be found.
 	 */
-	public CryptoAPIExtendedKeyStore openForTenantEEIDObjectId(String tenantId, String eeId, String objectId)
+	public CryptoAPIExtendedKeyStore openForTenantEEIDObjectId(final String tenantId, final String eeId, final String objectId)
 			throws CryptographicOperationException, ResourceNotFoundException {
 
-		String keystoreJson = keystoreRepository.getJsonByTenantEEIDObjectId(tenantId, eeId, objectId);
-		String password = passwordRepository.getByTenantEEIDObjectId(tenantId, eeId, objectId);
+		final String keystoreJson = keystoreRepository.getJsonByTenantEEIDObjectId(tenantId, eeId, objectId);
+		final String password = passwordRepository.getByTenantEEIDObjectId(tenantId, eeId, objectId);
 
-		try (InputStream inputStream = new ByteArrayInputStream(keystoreJson.getBytes(StandardCharsets.UTF_8))) {
+		try (final InputStream inputStream = new ByteArrayInputStream(keystoreJson.getBytes(StandardCharsets.UTF_8))) {
 
-			char[] passwordAsCharArray = password.toCharArray();
-			KeyStore.PasswordProtection passwordProtection = new KeyStore.PasswordProtection(passwordAsCharArray);
+			final char[] passwordAsCharArray = password.toCharArray();
+			final KeyStore.PasswordProtection passwordProtection = new KeyStore.PasswordProtection(passwordAsCharArray);
 
 			return storesService.loadKeyStoreFromJSON(inputStream, passwordProtection);
 
-		} catch (IOException | GeneralCryptoLibException e) {
+		} catch (final IOException | GeneralCryptoLibException e) {
 			throw new CryptographicOperationException("Error opening a keystore: ", e);
 		}
 	}

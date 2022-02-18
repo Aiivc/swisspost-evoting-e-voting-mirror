@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.bean;
 
@@ -76,7 +76,7 @@ public class CreateElectionEventResponse {
 		return errors;
 	}
 
-	public void setErrors(List<ResponseError> errors) {
+	public void setErrors(final List<ResponseError> errors) {
 		this.errors = errors;
 	}
 

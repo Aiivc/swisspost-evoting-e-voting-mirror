@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -32,7 +32,7 @@ public class ElectionEventOverviewValidator {
 	 */
 	public void validate(final ElectionEventOverview electionEventOverview, final Errors errors) {
 
-		List<ResponseError> listResponseErrors = electionEventOverview.getErrors();
+		final List<ResponseError> listResponseErrors = electionEventOverview.getErrors();
 
 		if (!listResponseErrors.isEmpty() && listResponseErrors.get(0).getCode().equals(ELECTION_EVENT_NOT_FOUND)) {
 			LogUtil.error("Invalid election event id.");
@@ -41,7 +41,7 @@ public class ElectionEventOverviewValidator {
 			return;
 		}
 
-		BusinessObjectCounters businessObjectCounters = electionEventOverview.getCounters();
+		final BusinessObjectCounters businessObjectCounters = electionEventOverview.getCounters();
 
 		validateNonNegative(businessObjectCounters.getBallotsCount(), "ballotsCount", errors);
 		validateNonNegative(businessObjectCounters.getBallotBoxesCount(), "ballotBoxesCount", errors);

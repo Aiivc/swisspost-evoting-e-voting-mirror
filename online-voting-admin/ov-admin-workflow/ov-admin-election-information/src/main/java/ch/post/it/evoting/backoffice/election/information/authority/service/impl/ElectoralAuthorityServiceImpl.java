@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -94,7 +94,7 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 
 		ElectoralAuthorityPage electoralAuthorityPage = null;
 		try {
-			ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+			final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
 
 			if (electionEvent == null) {
 				electoralAuthorityPage = new ElectoralAuthorityPage(0, 0L, 0, 0, 0, new ArrayList<ElectoralAuthority>(), "N/A", "N/A");
@@ -103,7 +103,7 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 				electoralAuthorityPage = buildElectoralAuthorityPageRequestAndSendIt(electionEvent, pageNumber, pageSize, orderFieldNames,
 						orderDirections);
 			}
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.error(pre, "Error trying to get the electoral authorities.");
 			electoralAuthorityPage = new ElectoralAuthorityPage(0, 0L, 0, 0, 0, new ArrayList<ElectoralAuthority>(), "N/A", "N/A");
 			electoralAuthorityPage.getErrors().add(ResponseError.createError("ElectoralAuthority", "N/A", "property.reference.exception"));
@@ -125,23 +125,23 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 
 		LogUtil.debug(ActionOnResource.CREATE, "Creating Electoral Authority...");
 
-		String electionEventId = requestData.getElectionEventId();
+		final String electionEventId = requestData.getElectionEventId();
 
-		ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
 
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
 
 		try {
-			AuthorityBuilder electoralAuthorityBuilder = new ElectoralAuthorityBuilderImpl(requestData, electionEvent);
+			final AuthorityBuilder electoralAuthorityBuilder = new ElectoralAuthorityBuilderImpl(requestData, electionEvent);
 
-			ElectoralAuthority newElectoralAuthority = (ElectoralAuthority) electoralAuthorityBuilder.build();
+			final ElectoralAuthority newElectoralAuthority = (ElectoralAuthority) electoralAuthorityBuilder.build();
 
 			storeNewElectoralAuthority(newElectoralAuthority, createElectoralAuthorityResponse);
 
 			createElectoralAuthorityResponse.setElectionEventId(electionEventId);
 			createElectoralAuthorityResponse.setId(newElectoralAuthority.getId());
 
-		} catch (ElectoralAuthorityException eae) {
+		} catch (final ElectoralAuthorityException eae) {
 			LogUtil.error(eae, "Error trying to create the electoral authority.");
 			createElectoralAuthorityResponse.getErrors()
 					.add(ResponseError.createError("ElectoralAuthority", "N/A", "system.electoralAuthority.could.not.create"));
@@ -163,10 +163,10 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 
 		LogUtil.debug("Updating Electoral Authority...");
 
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
 
 		try {
-			ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(id);
+			final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(id);
 
 			if (electoralAuthority == null || requestData == null) {
 				electoralAuthorityData.getErrors().add(ResponseError.createError("ElectoralAuthority", "N/A", "entity.not.found"));
@@ -179,7 +179,7 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 				electoralAuthorityData.getErrors()
 						.add(ResponseError.createError("ElectoralAuthority", "electionEventId", "electoralAuthority.election.event.id.error"));
 			}
-		} catch (ElectoralAuthorityException eae) {
+		} catch (final ElectoralAuthorityException eae) {
 			LogUtil.error(eae, "Error trying to update electoral authority by id.");
 			electoralAuthorityData.getErrors()
 					.add(ResponseError.createError("ElectoralAuthority", "N/A", "system.electoralAuthority.could.not.update"));
@@ -199,8 +199,8 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + electoralAuthorityId + " Getting electoral authority.");
 
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
-		ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
 
 		if (electoralAuthority == null) {
 			LogUtil.info("OBJECT_ID=" + electoralAuthorityId + " Electoral authority not found");
@@ -230,18 +230,18 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 	 * @param requestData        the request data
 	 * @param electoralAuthority the electoral authority
 	 */
-	private void buildAndSaveElectoralAuthority(final CreateUpdateElectoralAuthorityRequest requestData, ElectoralAuthority electoralAuthority) {
+	private void buildAndSaveElectoralAuthority(final CreateUpdateElectoralAuthorityRequest requestData, final ElectoralAuthority electoralAuthority) {
 
 		electoralAuthorityAndBallotBoxesBindingService.unbindBallotBoxesFromElectoralAuthority(electoralAuthority.getId());
 
 		electoralBoardMemberRepository.delete(electoralAuthority.getElectoralBoardMembers());
 
-		AuthorityBuilder electoralAuthorityBuilder = new ElectoralAuthorityBuilderImpl(electoralAuthority, requestData,
+		final AuthorityBuilder electoralAuthorityBuilder = new ElectoralAuthorityBuilderImpl(electoralAuthority, requestData,
 				electoralAuthority.getElectionEvent());
 
-		ElectoralAuthority electAuthority = (ElectoralAuthority) electoralAuthorityBuilder.build();
+		final ElectoralAuthority electAuthority = (ElectoralAuthority) electoralAuthorityBuilder.build();
 
-		Set<BallotBox> ballotBoxes = electoralAuthorityAndBallotBoxesBindingService
+		final Set<BallotBox> ballotBoxes = electoralAuthorityAndBallotBoxesBindingService
 				.bindBallotBoxesToElectoralAuthority(electAuthority.getId(), requestData.getBoundBallotBoxIds());
 
 		electAuthority.setBallotBoxes(ballotBoxes);
@@ -249,7 +249,7 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 		LogUtil.debug(ActionOnResource.UPDATE,
 				"OBJECT_ID=" + electAuthority.getId() + " Updating electoral authority with title: " + electAuthority.getTitle());
 
-		ElectoralAuthority updatedElectoralAuthority = electoralAuthorityRepository.save(electAuthority);
+		final ElectoralAuthority updatedElectoralAuthority = electoralAuthorityRepository.save(electAuthority);
 		LogUtil.info(ActionOnResource.UPDATE, "OBJECT_ID=" + updatedElectoralAuthority.getId() + " Updated electoral authority.");
 	}
 
@@ -280,7 +280,7 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 
 		ElectoralAuthorityPage electoralAuthorityPage = null;
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -291,7 +291,7 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 
 			electoralAuthorityPage = buildElectoralAuthorityPage(page, electionEvent.getId(), electionEvent.getTitle());
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.error(pre, "Error trying to build electoral authority page request and send it.");
 			electoralAuthorityPage = new ElectoralAuthorityPage(0, 0L, 0, 0, 0, new ArrayList<ElectoralAuthority>(), "N/A", "N/A");
 		}
@@ -309,7 +309,7 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 	private ElectoralAuthorityPage buildElectoralAuthorityPage(final Page<ElectoralAuthority> page, final String electionEventId,
 			final String electionEventTitle) {
 
-		ElectoralAuthorityPage electoralAuthorityPage;
+		final ElectoralAuthorityPage electoralAuthorityPage;
 
 		if (page == null) {
 			electoralAuthorityPage = new ElectoralAuthorityPage(0, 0L, 0, 0, 0, new ArrayList<ElectoralAuthority>(), "N/A", "N/A");
@@ -330,7 +330,7 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 	private void storeNewElectoralAuthority(final ElectoralAuthority newElectoralAuthority,
 			final CreateElectoralAuthorityResponse createElectoralAuthorityResponse) {
 
-		ElectionEventCounters electionEventCounters = electionEventCountersRepository
+		final ElectionEventCounters electionEventCounters = electionEventCountersRepository
 				.findByElectionEventId(newElectoralAuthority.getElectionEvent().getId());
 
 		if (electionEventCounters == null) {

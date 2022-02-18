@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -25,7 +25,7 @@ class BallotBoxDataImportTransformer {
 	 */
 	public CreateUpdateBallotBoxRequest fromImportToBallotBoxCreateRequest(final BallotBoxImport ballotBoxImport, final String electionEventId) {
 
-		CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
 
 		createUpdateBallotBoxRequest.setTitle(ballotBoxImport.getTitle());
 		createUpdateBallotBoxRequest.setAlias(ballotBoxImport.getAlias());
@@ -55,7 +55,7 @@ class BallotBoxDataImportTransformer {
 			final String electionEventId) {
 
 		// Update BallotBox
-		CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest = new CreateUpdateBallotBoxRequest();
 
 		createUpdateBallotBoxRequest.setTitle(ballotBoxImport.getTitle());
 		createUpdateBallotBoxRequest.setAlias(ballotBoxImport.getAlias());
@@ -68,7 +68,7 @@ class BallotBoxDataImportTransformer {
 		createUpdateBallotBoxRequest.setGracePeriod(ballotBoxImport.getGracePeriod());
 		if (ballotBoxImport.getBallot() != null) {
 
-			String boundBallotId = ballotIdsAliasCreated.get(ballotBoxImport.getBallot().getEntityId());
+			final String boundBallotId = ballotIdsAliasCreated.get(ballotBoxImport.getBallot().getEntityId());
 
 			if (boundBallotId != null) {
 				createUpdateBallotBoxRequest.setBoundBallotId(boundBallotId);
@@ -76,7 +76,7 @@ class BallotBoxDataImportTransformer {
 		}
 		if (ballotBoxImport.getElectoralAuthority() != null) {
 
-			String boundElectoralAuthorityId = electoralAuthoritiesIdsAliasCreated.get(ballotBoxImport.getElectoralAuthority().getEntityId());
+			final String boundElectoralAuthorityId = electoralAuthoritiesIdsAliasCreated.get(ballotBoxImport.getElectoralAuthority().getEntityId());
 
 			if (boundElectoralAuthorityId != null) {
 				createUpdateBallotBoxRequest.setBoundElectoralAuthorityId(boundElectoralAuthorityId);
@@ -94,7 +94,7 @@ class BallotBoxDataImportTransformer {
 	 * @return the ballot box test flag
 	 */
 	private String getBallotBoxTestFlag(final BallotBoxImport ballotBoxImport) {
-		String value;
+		final String value;
 		if (ballotBoxImport.getTest() == null) {
 			value = "false";
 		} else {

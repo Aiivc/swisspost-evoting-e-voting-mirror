@@ -1,12 +1,11 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 const {getCompiledDirective} = require('../../helpers');
 
 describe('options-selector component', () => {
 
-	let ContestService;
 	let $rootScope;
 	let scope;
 
@@ -20,9 +19,8 @@ describe('options-selector component', () => {
 	/**
 	 * Inject dependencies
 	 */
-	beforeEach(inject((_$rootScope_, _ContestService_) => {
+	beforeEach(inject((_$rootScope_) => {
 
-		ContestService = _ContestService_;
 		$rootScope = _$rootScope_;
 		scope = $rootScope.$new();
 
@@ -46,25 +44,6 @@ describe('options-selector component', () => {
 
 			expect(scope.question.chosen)
 				.toBe('');
-
-		});
-
-	});
-
-	describe('precompute()', () => {
-
-		it('precomputes partial choice codes for a given option', () => {
-
-			spyOn(ContestService, 'precomputePartialChoiceCode');
-
-			const elementUT = directive(scope);
-			const isolatedScope = elementUT.isolateScope();
-			const option = {};
-
-			isolatedScope.precompute(option);
-
-			expect(ContestService.precomputePartialChoiceCode)
-				.toHaveBeenCalledWith(option);
 
 		});
 

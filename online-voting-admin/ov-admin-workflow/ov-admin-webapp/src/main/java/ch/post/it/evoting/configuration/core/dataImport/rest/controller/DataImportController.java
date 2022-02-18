@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.rest.controller;
 
@@ -90,28 +90,28 @@ public class DataImportController {
 			@RequestParam("representationFileSignature")
 			final MultipartFile representationFileSignature) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 		FullElectionEventImportResponse fullElectionEventImportResponse = new FullElectionEventImportResponse();
 
-		EncriptionParametersImportRequest encriptionParametersImportRequest = extractEncryptionParametersJsonRequestFromFile(
+		final EncriptionParametersImportRequest encriptionParametersImportRequest = extractEncryptionParametersJsonRequestFromFile(
 				encryptionParametersJWTFile, errors);
 
-		FullElectionEventDataImportRequest fullElectionEventDataImportRequest = extractJsonRequestFromFile(jsonFile, jsonFileSignature, errors);
+		final FullElectionEventDataImportRequest fullElectionEventDataImportRequest = extractJsonRequestFromFile(jsonFile, jsonFileSignature, errors);
 
-		Stream<String> representations = extractRepresentationParameterRequestFromFile(representationFile, representationFileSignature, errors);
+		final Stream<String> representations = extractRepresentationParameterRequestFromFile(representationFile, representationFileSignature, errors);
 
 		if (errors.isEmpty()) {
 
-			ImportEntityCounterHolder importEntityCounterHolder = buildImportEntityCounterHolder(fullElectionEventDataImportRequest);
+			final ImportEntityCounterHolder importEntityCounterHolder = buildImportEntityCounterHolder(fullElectionEventDataImportRequest);
 
 			try {
 				fullElectionEventImportResponse = fullElectionEventDataImportProxy
 						.storeImportedData(fullElectionEventDataImportRequest, encriptionParametersImportRequest, representations,
 								representationFile.getBytes(), representationFileSignature.getBytes(), encryptionParametersJWTFile.getBytes());
-			} catch (FullElectionEventDataImportProxyException e) {
+			} catch (final FullElectionEventDataImportProxyException e) {
 				LogUtil.error(e, "Import Failed!");
 				fullElectionEventImportResponse = e.getFullElectionEventImportResponse();
-			} catch (IOException e) {
+			} catch (final IOException e) {
 				LogUtil.error(e, "Import Failed!");
 			}
 
@@ -155,13 +155,13 @@ public class DataImportController {
 			@RequestParam(value = "size", required = false)
 			final String size) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
-		ImportRecordListResourceWithPagination imporRecordListResourceWithPagination = fullElectionEventDataRecordProxy
+		final ImportRecordListResourceWithPagination imporRecordListResourceWithPagination = fullElectionEventDataRecordProxy
 				.getImporRecordsWithPagination(paginationInfo);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = imporRecordListResourceWithPagination.getErrors();
+		final List<ResponseError> errors = imporRecordListResourceWithPagination.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
@@ -186,14 +186,14 @@ public class DataImportController {
 
 			importEntityCounterHolder = new ImportEntityCounterHolder();
 
-			int electionEventsCount = fullElectionEventDataImportRequest.getElectionEvents().size();
+			final int electionEventsCount = fullElectionEventDataImportRequest.getElectionEvents().size();
 			int ballotsCount = 0;
 			int contestsCount = 0;
 			int ballotBoxesCount = 0;
 			int votingCardSetsCount = 0;
 			int electoralAuthoritiesCount = 0;
 
-			for (ElectionEventImport electionEventImport : fullElectionEventDataImportRequest.getElectionEvents()) {
+			for (final ElectionEventImport electionEventImport : fullElectionEventDataImportRequest.getElectionEvents()) {
 
 				if (electionEventImport.getBallots() != null) {
 					ballotsCount += electionEventImport.getBallots().size();
@@ -239,14 +239,14 @@ public class DataImportController {
 
 		try {
 			if (jsonFile != null && jsonFile.getBytes() != null) {
-				CreateFullElectionEventDataRecordResponse createFullElectionEventDataRecordResponse = fullElectionEventDataRecordProxy
+				final CreateFullElectionEventDataRecordResponse createFullElectionEventDataRecordResponse = fullElectionEventDataRecordProxy
 						.createFullElectionEventDataRecord(jsonFile.getOriginalFilename(), new String(jsonFile.getBytes(), StandardCharsets.UTF_8),
 								fullElectionEventImportResponse, importEntityCounterHolder);
 
 				fullElectionEventImportResponse.setId(createFullElectionEventDataRecordResponse.getId());
 				fullElectionEventImportResponse.getErrors().addAll(createFullElectionEventDataRecordResponse.getErrors());
 			}
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			LogUtil.error(e, "Import Failed!");
 			fullElectionEventImportResponse.getErrors().add(ResponseError.createError("import", "N/A", "import.json.invalid.file.structure"));
 		}
@@ -275,15 +275,15 @@ public class DataImportController {
 			return null;
 		}
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 
 		try {
-			byte[] bytes = jsonFile.getBytes();
+			final byte[] bytes = jsonFile.getBytes();
 			return mapper.readValue(bytes, FullElectionEventDataImportRequest.class);
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			if (e instanceof JsonMappingException) {
-				JsonMappingException jme = (JsonMappingException) e;
+				final JsonMappingException jme = (JsonMappingException) e;
 				handleJsonMappingException(jme, errors);
 			} else {
 				errors.add(ResponseError.createError("import", "N/A", "import.json.invalid.file.structure"));
@@ -301,7 +301,7 @@ public class DataImportController {
 	 * @return
 	 */
 	private Stream<String> extractRepresentationParameterRequestFromFile(final MultipartFile representationFile,
-			final MultipartFile representationFileSignature, List<ResponseError> errors) {
+			final MultipartFile representationFileSignature, final List<ResponseError> errors) {
 
 		if (representationFile == null || representationFile.isEmpty()) {
 			LogUtil.error("Import Representation file empty");
@@ -318,7 +318,7 @@ public class DataImportController {
 		Stream<String> representations = null;
 		try {
 			representations = new BufferedReader(new InputStreamReader(representationFile.getInputStream())).lines();
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			LogUtil.error(e, "Import Failed! Error happened processing the Representations file");
 			errors.add(ResponseError.createError("import", "N/A", "import.representation.file.invalid"));
 		}
@@ -342,18 +342,18 @@ public class DataImportController {
 			return null;
 		}
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		try {
 
-			JsonNode signatureNode = mapper.readTree(encryptionParametersJWTFile.getBytes()).path("signature");
-			String jwtPublicDataBase64 = signatureNode.asText().split("\\.")[1];
-			JsonNode objectToSignNode = mapper.readTree(Base64.getDecoder().decode(jwtPublicDataBase64)).path("objectToSign");
+			final JsonNode signatureNode = mapper.readTree(encryptionParametersJWTFile.getBytes()).path("signature");
+			final String jwtPublicDataBase64 = signatureNode.asText().split("\\.")[1];
+			final JsonNode objectToSignNode = mapper.readTree(Base64.getDecoder().decode(jwtPublicDataBase64)).path("objectToSign");
 
 			return mapper.treeToValue(objectToSignNode, EncriptionParametersImportRequest.class);
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			if (e instanceof JsonMappingException) {
-				JsonMappingException jme = (JsonMappingException) e;
+				final JsonMappingException jme = (JsonMappingException) e;
 				handleJsonMappingException(jme, errors);
 			} else {
 				LogUtil.error(e, "Parsing of encryption parameters file failed");

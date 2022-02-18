@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.rest.resource.assembly;
 
@@ -34,10 +34,10 @@ public class ElectionEventListResourceAssemblyTest {
 	public void testToResourceHappyPath1() {
 
 		/* Preparation */
-		ElectionEventData electionEventData = buildNormalElectionEventData();
+		final ElectionEventData electionEventData = buildNormalElectionEventData();
 
 		/* Execution */
-		ElectionEventListResource result = classUnderTest.toResource(electionEventData);
+		final ElectionEventListResource result = classUnderTest.toResource(electionEventData);
 
 		/* Verification */
 		assertNotNull(result);
@@ -60,10 +60,10 @@ public class ElectionEventListResourceAssemblyTest {
 	public void testToResourceWithErrorsTest1() {
 
 		/* Preparation */
-		ElectionEventData electionEventData = buildElectionEventDataWithErrors();
+		final ElectionEventData electionEventData = buildElectionEventDataWithErrors();
 
 		/* Execution */
-		ElectionEventListResource result = classUnderTest.toResource(electionEventData);
+		final ElectionEventListResource result = classUnderTest.toResource(electionEventData);
 
 		/* Verification */
 		assertNotNull(result);
@@ -76,10 +76,10 @@ public class ElectionEventListResourceAssemblyTest {
 	 * @return the election event data
 	 */
 	private ElectionEventData buildNormalElectionEventData() {
-		ElectionEventData electionEventData = new ElectionEventData();
-		Calendar testDate = Calendar.getInstance();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final Calendar testDate = Calendar.getInstance();
 		testDate.set(2015, 0, 15, 15, 22);
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(testDate.getTime());
 		electionEvent.setDateFrom(testDate.getTime());
@@ -100,8 +100,8 @@ public class ElectionEventListResourceAssemblyTest {
 	 * @return the election event data
 	 */
 	private ElectionEventData buildElectionEventDataWithErrors() {
-		ElectionEventData electionEventData = new ElectionEventData();
-		ResponseError responseError = new ResponseError();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ResponseError responseError = new ResponseError();
 		responseError.setResource("ElectionEvent");
 		responseError.setField("errorField");
 		responseError.setCode("election.event.id.field.not.supported");

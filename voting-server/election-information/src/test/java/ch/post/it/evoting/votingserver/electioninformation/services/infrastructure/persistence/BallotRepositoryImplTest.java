@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -51,9 +51,9 @@ public class BallotRepositoryImplTest extends BaseRepositoryImplTest<Ballot, Int
 	public void findByTenantIdElectionEventIdBallotId() throws ResourceNotFoundException {
 		when(queryMock.getSingleResult()).thenReturn(new Ballot());
 
-		String tenantId = "2";
-		String ballotId = "2";
-		String electionEventId = "2";
+		final String tenantId = "2";
+		final String ballotId = "2";
+		final String electionEventId = "2";
 		assertNotNull(ballotRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId));
 	}
 
@@ -63,9 +63,9 @@ public class BallotRepositoryImplTest extends BaseRepositoryImplTest<Ballot, Int
 
 		expectedException.expect(ResourceNotFoundException.class);
 
-		String tenantId = "2";
-		String ballotId = "2";
-		String electionEventId = "2";
+		final String tenantId = "2";
+		final String ballotId = "2";
+		final String electionEventId = "2";
 		ballotRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId);
 	}
 }

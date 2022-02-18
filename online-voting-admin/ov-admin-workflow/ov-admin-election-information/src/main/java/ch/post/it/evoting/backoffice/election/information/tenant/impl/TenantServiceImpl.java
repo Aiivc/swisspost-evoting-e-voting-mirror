@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.tenant.impl;
 
@@ -28,10 +28,10 @@ public class TenantServiceImpl implements TenantService {
 	@Override
 	public Tenant getTenantById(final String tenantId) {
 
-		String validTenantId = Optional.ofNullable(tenantId).filter(s -> !s.isEmpty())
+		final String validTenantId = Optional.ofNullable(tenantId).filter(s -> !s.isEmpty())
 				.orElseThrow(() -> new InvalidParameterException("Tenant ID could NOT be null."));
 
-		Tenant tenant = Optional.ofNullable(tenantRepository.findOne(validTenantId))
+		final Tenant tenant = Optional.ofNullable(tenantRepository.findOne(validTenantId))
 				.orElseThrow(() -> new TenantNotFoundException(String.format("No Tenant found in repository for this ID: %s", tenantId)));
 
 		LogUtil.info(ActionOnResource.READ, "Tenant retrieved successfully: " + tenant.getId());

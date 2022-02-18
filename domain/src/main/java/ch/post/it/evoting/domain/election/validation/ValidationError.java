@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.validation;
 
@@ -15,7 +15,7 @@ public class ValidationError {
 	@JsonInclude(JsonInclude.Include.NON_EMPTY)
 	private String[] errorArgs;
 
-	public ValidationError(ValidationErrorType validationErrorType) {
+	public ValidationError(final ValidationErrorType validationErrorType) {
 		this.validationErrorType = validationErrorType;
 	}
 
@@ -36,7 +36,7 @@ public class ValidationError {
 	 *
 	 * @param validationErrorType The validationErrorType to set.
 	 */
-	public void setValidationErrorType(ValidationErrorType validationErrorType) {
+	public void setValidationErrorType(final ValidationErrorType validationErrorType) {
 		this.validationErrorType = validationErrorType;
 	}
 
@@ -54,7 +54,7 @@ public class ValidationError {
 	 *
 	 * @param errorArgs The errorArgs to set.
 	 */
-	public void setErrorArgs(String[] errorArgs) {
+	public void setErrorArgs(final String[] errorArgs) {
 		this.errorArgs = errorArgs;
 	}
 

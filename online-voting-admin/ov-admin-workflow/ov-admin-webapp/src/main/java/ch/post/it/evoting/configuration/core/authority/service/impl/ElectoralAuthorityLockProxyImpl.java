@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -68,11 +68,11 @@ public class ElectoralAuthorityLockProxyImpl implements ElectoralAuthorityLockPr
 
 		LogUtil.debug(ActionOnResource.LOCK, "Locking electoral authorities ...");
 
-		List<String> idsNotFound = new ArrayList<>();
+		final List<String> idsNotFound = new ArrayList<>();
 
-		int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
+		final int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
 
-		List<ResponseError> errors = new ArrayList<>();
+		final List<ResponseError> errors = new ArrayList<>();
 		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 
 		if (!areElectoralAuthoritiesFromCorrectElectionEvent(electionEventId, lockEntitiesResponse, entitiesToLock, errors)) {
@@ -81,9 +81,9 @@ public class ElectoralAuthorityLockProxyImpl implements ElectoralAuthorityLockPr
 
 		validateLock(entitiesToLock, idsNotFound, errors);
 
-		List<String> idsToLock = entitiesToLock.getIdsToLock();
+		final List<String> idsToLock = entitiesToLock.getIdsToLock();
 
-		for (String idNotFound : idsNotFound) {
+		for (final String idNotFound : idsNotFound) {
 			idsToLock.remove(idNotFound);
 		}
 
@@ -114,9 +114,9 @@ public class ElectoralAuthorityLockProxyImpl implements ElectoralAuthorityLockPr
 	@Transactional
 	public LockEntitiesResponse lockAllElectoralAuthorities(final String electionEventId) {
 
-		List<String> idsToLock = electoralAuthorityRepository.findElectoralAuthorityIdsForElectionEvent(electionEventId);
+		final List<String> idsToLock = electoralAuthorityRepository.findElectoralAuthorityIdsForElectionEvent(electionEventId);
 
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.setIdsToLock(idsToLock);
 		entitiesToLock.setIgnoreDeleted(true);
 		entitiesToLock.setIgnoreMissingFields(true);
@@ -137,7 +137,7 @@ public class ElectoralAuthorityLockProxyImpl implements ElectoralAuthorityLockPr
 	private boolean areElectoralAuthoritiesFromCorrectElectionEvent(final String electionEventId, final LockEntitiesResponse lockEntitiesResponse,
 			final EntitiesToLock entitiesToLock, final List<ResponseError> errors) {
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -161,7 +161,7 @@ public class ElectoralAuthorityLockProxyImpl implements ElectoralAuthorityLockPr
 	 */
 	private ResponseError electionEventExists(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Invalid election event" + electionEventId);
@@ -185,12 +185,12 @@ public class ElectoralAuthorityLockProxyImpl implements ElectoralAuthorityLockPr
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String electoralAuthorityId : electoralAuthorityIds) {
+		for (final String electoralAuthorityId : electoralAuthorityIds) {
 			if (electoralAuthorityId == null) {
 				continue;
 			}
 
-			ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(electoralAuthorityId);
+			final ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(electoralAuthorityId);
 
 			if (!electoralAuthorityData.getErrors().isEmpty()) {
 				continue;
@@ -220,9 +220,9 @@ public class ElectoralAuthorityLockProxyImpl implements ElectoralAuthorityLockPr
 
 		LogUtil.debug("Ignore deleted flag is " + entitiesToLock.isIgnoreDeleted());
 
-		for (String idToLock : entitiesToLock.getIdsToLock()) {
+		for (final String idToLock : entitiesToLock.getIdsToLock()) {
 
-			ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(idToLock);
+			final ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(idToLock);
 
 			if (!electoralAuthorityData.getErrors().isEmpty()) {
 

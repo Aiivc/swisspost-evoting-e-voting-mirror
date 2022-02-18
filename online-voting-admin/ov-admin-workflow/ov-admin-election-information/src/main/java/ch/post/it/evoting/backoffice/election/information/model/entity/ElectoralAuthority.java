@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -287,7 +287,7 @@ public class ElectoralAuthority implements Countable, Serializable, Authority {
 	 *
 	 * @param mixDecryptionKey The mixDecryptionKey to set.
 	 */
-	public void setMixDecryptionKey(String mixDecryptionKey) {
+	public void setMixDecryptionKey(final String mixDecryptionKey) {
 		this.mixDecryptionKey = mixDecryptionKey;
 	}
 
@@ -344,7 +344,7 @@ public class ElectoralAuthority implements Countable, Serializable, Authority {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -366,7 +366,7 @@ public class ElectoralAuthority implements Countable, Serializable, Authority {
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			ElectoralAuthority other = (ElectoralAuthority) obj;
+			final ElectoralAuthority other = (ElectoralAuthority) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;

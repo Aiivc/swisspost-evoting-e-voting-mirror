@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.ballotbox;
 
@@ -74,7 +74,7 @@ public class BallotBoxServiceDecoratorTest {
 		doNothing().when(ballotBoxService).writeEncryptedBallotBox(any(OutputStream.class), anyString(), anyString(), anyString(), anyBoolean());
 		try {
 			decorator.writeEncryptedBallotBox(outputStream, TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID, true);
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			fail("Test shouldn't throw exception " + e.getMessage());
 		}
 	}

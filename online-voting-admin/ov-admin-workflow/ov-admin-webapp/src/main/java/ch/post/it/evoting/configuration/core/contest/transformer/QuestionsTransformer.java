@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.transformer;
 
@@ -48,17 +48,17 @@ public class QuestionsTransformer {
 	 * @param fullBlank         whether the contest is configured with full blank or not.
 	 * @return the questions list.
 	 */
-	public Set<Question> fromQuestionDataToQuestion(List<QuestionRESTData> questionsRESTData, Set<Attribute> attributes, String fullBlank) {
+	public Set<Question> fromQuestionDataToQuestion(final List<QuestionRESTData> questionsRESTData, final Set<Attribute> attributes, final String fullBlank) {
 
-		Set<Question> questions = new HashSet<>();
+		final Set<Question> questions = new HashSet<>();
 		questionsRESTData.forEach(questionRESTData -> questions.add(createUpdateQuestion(questionRESTData, attributes, fullBlank)));
 
 		return questions;
 	}
 
-	public List<QuestionRESTData> fromQuestionToQuestionData(Set<Question> questions) {
+	public List<QuestionRESTData> fromQuestionToQuestionData(final Set<Question> questions) {
 
-		List<QuestionRESTData> questionsRESTData = new ArrayList<>();
+		final List<QuestionRESTData> questionsRESTData = new ArrayList<>();
 		questions.forEach(question -> questionsRESTData.add(createQuestionData(question)));
 
 		return questionsRESTData;
@@ -68,9 +68,9 @@ public class QuestionsTransformer {
 	 * Creates and populates an instance of Question db entity from the parameters received in request
 	 * entity.
 	 */
-	private Question createUpdateQuestion(QuestionRESTData questionRESTData, Set<Attribute> attributes, String fullBlank) {
+	private Question createUpdateQuestion(final QuestionRESTData questionRESTData, final Set<Attribute> attributes, final String fullBlank) {
 
-		String questionRequestId = questionRESTData.getId();
+		final String questionRequestId = questionRESTData.getId();
 		Question question = null;
 
 		if (isNotEmpty(questionRequestId)) {
@@ -85,32 +85,32 @@ public class QuestionsTransformer {
 
 	}
 
-	private Question createQuestion(QuestionRESTData questionRESTData, Set<Attribute> attributes, String fullBlank) {
+	private Question createQuestion(final QuestionRESTData questionRESTData, final Set<Attribute> attributes, final String fullBlank) {
 
-		Question question = new Question();
+		final Question question = new Question();
 		question.setId(PrimaryKeyGenerator.generate());
 
 		populateQuestionWithRequestParams(questionRESTData, question);
 
-		Attribute questionAttribute = getOrCreateQuestionAttribute(questionRESTData.getAlias(), attributes);
+		final Attribute questionAttribute = getOrCreateQuestionAttribute(questionRESTData.getAlias(), attributes);
 		questionAttribute.setContest(question.getContest());
 		question.setAttribute(questionAttribute);
 
-		Attribute blankAttribute = attributesTransformer.fromQuestionRequestDataToBlankAttribute(question, questionRESTData.getBlankText());
+		final Attribute blankAttribute = attributesTransformer.fromQuestionRequestDataToBlankAttribute(question, questionRESTData.getBlankText());
 		blankAttribute.setContest(question.getContest());
 		question.setBlankAttribute(blankAttribute);
 
-		Attribute writeInAttribute = attributesTransformer.fromQuestionRequestDataToWriteInAttribute(question);
+		final Attribute writeInAttribute = attributesTransformer.fromQuestionRequestDataToWriteInAttribute(question);
 		writeInAttribute.setContest(question.getContest());
 		question.setWriteInAttribute(writeInAttribute);
 
-		List<Attribute> optionsAttributes = fromChoicesToOptionsAttributes(new HashSet<>(questionRESTData.getChoices()), attributes);
+		final List<Attribute> optionsAttributes = fromChoicesToOptionsAttributes(new HashSet<>(questionRESTData.getChoices()), attributes);
 
-		Set<Option> questionOptions = generateOptions(question, optionsAttributes, questionRESTData, blankAttribute, writeInAttribute, fullBlank);
+		final Set<Option> questionOptions = generateOptions(question, optionsAttributes, questionRESTData, blankAttribute, writeInAttribute, fullBlank);
 
-		Set<Attribute> optionsAttributesWithChildren = AttributesUtil.getAttributesAndTheirChildren(optionsAttributes);
+		final Set<Attribute> optionsAttributesWithChildren = AttributesUtil.getAttributesAndTheirChildren(optionsAttributes);
 
-		for (Attribute optionsAttribute : optionsAttributesWithChildren) {
+		for (final Attribute optionsAttribute : optionsAttributesWithChildren) {
 			if (optionsAttribute.getContest() == null) {
 				optionsAttribute.setContest(question.getContest());
 			}
@@ -121,47 +121,47 @@ public class QuestionsTransformer {
 		return question;
 	}
 
-	private Question updateQuestion(Question question, QuestionRESTData questionRESTData, Set<Attribute> attributes, String fullBlank) {
+	private Question updateQuestion(final Question question, final QuestionRESTData questionRESTData, final Set<Attribute> attributes, final String fullBlank) {
 
 		populateQuestionWithRequestParams(questionRESTData, question);
 
 		// Assuming blankAttribute and WriteAttribute are never null if the
 		// question exists
 
-		Attribute blankAttribute = question.getBlankAttribute();
-		Attribute writeInAttribute = question.getWriteInAttribute();
+		final Attribute blankAttribute = question.getBlankAttribute();
+		final Attribute writeInAttribute = question.getWriteInAttribute();
 
 		question.getOptions().clear();
 
-		List<Attribute> optionsAttributes = fromChoicesToOptionsAttributes(new HashSet<>(questionRESTData.getChoices()), attributes);
+		final List<Attribute> optionsAttributes = fromChoicesToOptionsAttributes(new HashSet<>(questionRESTData.getChoices()), attributes);
 
-		Set<Option> questionOptions = generateOptions(question, optionsAttributes, questionRESTData, blankAttribute, writeInAttribute, fullBlank);
+		final Set<Option> questionOptions = generateOptions(question, optionsAttributes, questionRESTData, blankAttribute, writeInAttribute, fullBlank);
 
 		question.getOptions().addAll(questionOptions);
 
 		return question;
 	}
 
-	private void populateQuestionWithRequestParams(QuestionRESTData questionRESTData, Question question) {
+	private void populateQuestionWithRequestParams(final QuestionRESTData questionRESTData, final Question question) {
 
 		question.setMin(Integer.valueOf(questionRESTData.getMin()));
 		question.setMax(Integer.valueOf(questionRESTData.getMax()));
 		question.setAccumulation(Integer.valueOf(questionRESTData.getAccumulation()));
-		String fusions = StringMatrixTransformUtil.fromMatrixToString(questionRESTData.getFusions(), question.getId());
+		final String fusions = StringMatrixTransformUtil.fromMatrixToString(questionRESTData.getFusions(), question.getId());
 		question.setFusions(fusions);
 		question.setWriteIn(Boolean.TRUE.toString().equals(questionRESTData.getWriteIn()) ? 1 : 0);
 	}
 
-	private Set<Option> generateOptions(Question question, List<Attribute> optionsAttributes, QuestionRESTData questionRequestData,
-			Attribute blankAttribute, Attribute writeInAttribute, String fullBlank) {
+	private Set<Option> generateOptions(final Question question, final List<Attribute> optionsAttributes, final QuestionRESTData questionRequestData,
+			final Attribute blankAttribute, final Attribute writeInAttribute, final String fullBlank) {
 
-		List<Option> choiceOptions = optionsGenerator.generate(question, optionsAttributes, questionRequestData.getAccumulation());
-		List<Option> blankOptions = optionsGenerator
+		final List<Option> choiceOptions = optionsGenerator.generate(question, optionsAttributes, questionRequestData.getAccumulation());
+		final List<Option> blankOptions = optionsGenerator
 				.generateBlanks(question, blankAttribute, questionRequestData.getMax(), questionRequestData.getMin(), fullBlank);
-		List<Option> writeInOptions = optionsGenerator
+		final List<Option> writeInOptions = optionsGenerator
 				.generateWriteIns(question, writeInAttribute, questionRequestData.getMax(), questionRequestData.getWriteIn());
 
-		Set<Option> questionOptions = new HashSet<>();
+		final Set<Option> questionOptions = new HashSet<>();
 
 		questionOptions.addAll(choiceOptions);
 		questionOptions.addAll(blankOptions);
@@ -170,9 +170,9 @@ public class QuestionsTransformer {
 		return questionOptions;
 	}
 
-	private QuestionRESTData createQuestionData(Question question) {
+	private QuestionRESTData createQuestionData(final Question question) {
 
-		QuestionRESTData questionRESTData = new QuestionRESTData();
+		final QuestionRESTData questionRESTData = new QuestionRESTData();
 		questionRESTData.setId(question.getId());
 		questionRESTData.setAlias(question.getAttribute().getAlias());
 		questionRESTData.setMin(Integer.toString(question.getMin()));
@@ -182,7 +182,7 @@ public class QuestionsTransformer {
 		questionRESTData.setWriteIn(question.getWriteIn() == 1 ? Boolean.TRUE.toString() : Boolean.FALSE.toString());
 		questionRESTData.setBlankText(question.getBlankAttribute().getAttributeData().iterator().next().getValue());
 
-		List<String> choices = fromOptionsToChoicesFilteringQuestionAttributes(question.getOptions(), question.getBlankAttribute(),
+		final List<String> choices = fromOptionsToChoicesFilteringQuestionAttributes(question.getOptions(), question.getBlankAttribute(),
 				question.getWriteInAttribute());
 
 		questionRESTData.setChoices(choices);
@@ -195,7 +195,7 @@ public class QuestionsTransformer {
 	 * contests (options), the attributes set already contains the previously created/obtained
 	 * question attribute. Hence, it is not needed to create nor obtain it from DB again.
 	 */
-	private Attribute getOrCreateQuestionAttribute(String questionAttributeAlias, Set<Attribute> attributes) {
+	private Attribute getOrCreateQuestionAttribute(final String questionAttributeAlias, final Set<Attribute> attributes) {
 
 		return attributes.stream().filter(x -> x.getAlias().equals(questionAttributeAlias)).findFirst()
 				.orElse(attributesTransformer.createQuestionAttribute(questionAttributeAlias));
@@ -204,11 +204,11 @@ public class QuestionsTransformer {
 	/*
 	 * Obtain the attributes belonging to the given aliases.
 	 */
-	private List<Attribute> fromChoicesToOptionsAttributes(Set<String> choices, Set<Attribute> attributes) {
+	private List<Attribute> fromChoicesToOptionsAttributes(final Set<String> choices, final Set<Attribute> attributes) {
 
-		List<Attribute> choicesAttributes = new ArrayList<>();
+		final List<Attribute> choicesAttributes = new ArrayList<>();
 
-		for (Attribute attribute : attributes) {
+		for (final Attribute attribute : attributes) {
 			if (choices.contains(attribute.getAlias())) {
 				choicesAttributes.add(attribute);
 			}
@@ -218,9 +218,9 @@ public class QuestionsTransformer {
 		return choicesAttributes;
 	}
 
-	private List<String> fromOptionsToChoicesFilteringQuestionAttributes(Set<Option> options, Attribute... questionAttributes) {
+	private List<String> fromOptionsToChoicesFilteringQuestionAttributes(final Set<Option> options, final Attribute... questionAttributes) {
 
-		List<String> questionChoices = options.stream().map(Option::getAttribute).map(Attribute::getAlias).distinct().collect(Collectors.toList());
+		final List<String> questionChoices = options.stream().map(Option::getAttribute).map(Attribute::getAlias).distinct().collect(Collectors.toList());
 
 		questionChoices.removeAll(Arrays.stream(questionAttributes).map(Attribute::getAlias).collect(Collectors.toList()));
 		return questionChoices;

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.rest.controller;
 
@@ -96,13 +96,13 @@ public class VotingCardSetController {
 			@RequestParam(value = "size", required = false)
 			final String size) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
-		VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination = votingCardSetProxy
+		final VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination = votingCardSetProxy
 				.getVotingCardSetsWithPagination(electionEventId, paginationInfo);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = votingCardSetListResourceWithPagination.getErrors();
+		final List<ResponseError> errors = votingCardSetListResourceWithPagination.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
@@ -132,7 +132,7 @@ public class VotingCardSetController {
 			@PathVariable
 			final String electionEventId) {
 
-		VotingCardSetListResource votingCardSetListResource = votingCardSetProxy.getVotingCardSets(fieldName, fieldValue, electionEventId);
+		final VotingCardSetListResource votingCardSetListResource = votingCardSetProxy.getVotingCardSets(fieldName, fieldValue, electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
@@ -163,7 +163,7 @@ public class VotingCardSetController {
 
 		requestData.setElectionEventId(electionEventId);
 
-		CreateVotingCardSetResponse createVotingCardSetResponse = votingCardSetProxy.createVotingCardSet(requestData);
+		final CreateVotingCardSetResponse createVotingCardSetResponse = votingCardSetProxy.createVotingCardSet(requestData);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
@@ -207,7 +207,7 @@ public class VotingCardSetController {
 				httpStatus = HttpHelper.resolveError(votingCardSetListResource.getErrors());
 				return new ResponseEntity<VotingCardSetListResource>(votingCardSetListResource, httpStatus);
 			}
-		} catch (TransactionSystemException rbe) {
+		} catch (final TransactionSystemException rbe) {
 			LogUtil.warn(rbe, "Error trying to update voting card sets.");
 			httpStatus = HttpStatus.BAD_REQUEST;
 			votingCardSetListResource.getErrors().add(ResponseError.createError("VotingCardSet", "N/A", "system.votingCardSet.could.not.update"));
@@ -234,10 +234,10 @@ public class VotingCardSetController {
 			@RequestBody
 			final ExcludedVotingCardSets excludedVotingCardSets) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(excludedVotingCardSets.getOffset(), excludedVotingCardSets.getSize(),
+		final PaginationInfo paginationInfo = new PaginationInfo(excludedVotingCardSets.getOffset(), excludedVotingCardSets.getSize(),
 				excludedVotingCardSets.getOrderFieldName(), excludedVotingCardSets.getOrderDirection());
 
-		VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination = votingCardSetsAndBallotBoxesBindingProxyService
+		final VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination = votingCardSetsAndBallotBoxesBindingProxyService
 				.getNotBoundVotingCardSetsForBallotBox(ballotBoxId, excludedVotingCardSets.getExcludedVotingCardSetIds(), paginationInfo);
 
 		LogUtil.info(ActionOnResource.READ, "OUTCOME=" + HttpStatus.OK + "Getting voting card set list not bound to ballot box.");
@@ -261,7 +261,7 @@ public class VotingCardSetController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		RemoveEntitiesResponse removeVotingCardSetsResponse = votingCardSetRemoveProxyService.removeVotingCardSets(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse removeVotingCardSetsResponse = votingCardSetRemoveProxyService.removeVotingCardSets(electionEventId, entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -290,7 +290,7 @@ public class VotingCardSetController {
 			@RequestBody
 			final EntitiesToLock entitiesToLock) {
 
-		LockEntitiesResponse lockVotingCardSetsResponse = votingCardSetLockProxy.lockVotingCardSets(electionEventId, entitiesToLock);
+		final LockEntitiesResponse lockVotingCardSetsResponse = votingCardSetLockProxy.lockVotingCardSets(electionEventId, entitiesToLock);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -316,7 +316,7 @@ public class VotingCardSetController {
 			@PathVariable
 			final String electionEventId) {
 
-		RemoveEntitiesResponse removeVotingCardSetsResponse = votingCardSetRemoveProxyService.removeAllVotingCardSets(electionEventId);
+		final RemoveEntitiesResponse removeVotingCardSetsResponse = votingCardSetRemoveProxyService.removeAllVotingCardSets(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -342,7 +342,7 @@ public class VotingCardSetController {
 			@PathVariable
 			final String electionEventId) {
 
-		LockEntitiesResponse lockVotingCardSetsResponse = votingCardSetLockProxy.lockAllVotingCardSets(electionEventId);
+		final LockEntitiesResponse lockVotingCardSetsResponse = votingCardSetLockProxy.lockAllVotingCardSets(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 

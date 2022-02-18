@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -45,8 +45,8 @@ public enum Status {
 	 * @param text
 	 * @return Status value
 	 */
-	public static Status fromString(String text) {
-		for (Status s : Status.values()) {
+	public static Status fromString(final String text) {
+		for (final Status s : Status.values()) {
 			if (s.toString().equalsIgnoreCase(text)) {
 				return s;
 			}

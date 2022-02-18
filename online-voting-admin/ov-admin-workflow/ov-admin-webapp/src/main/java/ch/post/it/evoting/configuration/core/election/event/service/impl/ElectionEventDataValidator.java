@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -121,7 +121,7 @@ class ElectionEventDataValidator {
 	 */
 	public void validate(final Object obj, final Errors errors) {
 
-		CreateUpdateElectionEventRequest createElectionEventRequest = (CreateUpdateElectionEventRequest) obj;
+		final CreateUpdateElectionEventRequest createElectionEventRequest = (CreateUpdateElectionEventRequest) obj;
 
 		validateTitle(createElectionEventRequest.getTitle(), errors);
 
@@ -131,9 +131,9 @@ class ElectionEventDataValidator {
 
 		validateTimeZone(createElectionEventRequest.getTimeZone(), errors);
 
-		Date dateFrom = validateDate("dateFrom", createElectionEventRequest.getDateFrom(), errors);
+		final Date dateFrom = validateDate("dateFrom", createElectionEventRequest.getDateFrom(), errors);
 
-		Date dateTo = validateDate("dateTo", createElectionEventRequest.getDateTo(), errors);
+		final Date dateTo = validateDate("dateTo", createElectionEventRequest.getDateTo(), errors);
 
 		if (dateFrom != null && dateTo != null) {
 			validateFromAndTo(dateFrom, dateTo, errors);
@@ -171,13 +171,13 @@ class ElectionEventDataValidator {
 
 		try {
 			DateTimeZone.forID(timeZone);
-		} catch (IllegalArgumentException ex) {
+		} catch (final IllegalArgumentException ex) {
 			LogUtil.error(ex, "Time zone has invalid format.");
 			errors.rejectValue("timeZone", "election.event.timeZone.invalid.format");
 			return;
 		}
 
-		for (TimeZoneOffset offset : TimeZoneOffset.values()) {
+		for (final TimeZoneOffset offset : TimeZoneOffset.values()) {
 
 			if (offset.getTimeZoneOffset().equals(timeZone)) {
 				return;
@@ -194,7 +194,7 @@ class ElectionEventDataValidator {
 	 * @param title  the title
 	 * @param errors the errors
 	 */
-	void validateTitle(String title, final Errors errors) {
+	void validateTitle(final String title, final Errors errors) {
 
 		if (title == null) {
 			LogUtil.error("Title is null.");
@@ -208,7 +208,7 @@ class ElectionEventDataValidator {
 			return;
 		}
 
-		String trimTitle = title.trim();
+		final String trimTitle = title.trim();
 
 		if (trimTitle.length() == 0) {
 			LogUtil.error("Title is empty.");
@@ -218,7 +218,7 @@ class ElectionEventDataValidator {
 			errors.rejectValue("title", "election.event.title.tooLong");
 		}
 
-		String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (titleWihtoutHtmlTags.length() != trimTitle.length()) {
 			LogUtil.error("No html tags allowed: " + trimTitle);
 			errors.rejectValue("title", "election.event.title.htmlTags");
@@ -232,7 +232,7 @@ class ElectionEventDataValidator {
 	 * @param mode   the mode
 	 * @param errors the errors
 	 */
-	void validateAlias(String alias, final MODE_TYPE mode, final Errors errors) {
+	void validateAlias(final String alias, final MODE_TYPE mode, final Errors errors) {
 
 		if (alias == null) {
 			if (mode.equals(MODE_TYPE.UPDATE)) {
@@ -248,14 +248,14 @@ class ElectionEventDataValidator {
 			return;
 		}
 
-		String trimAlias = alias.trim();
+		final String trimAlias = alias.trim();
 
 		if (trimAlias.length() > ALIAS_MAX_LENGTH) {
 			LogUtil.error("Alias is too long.");
 			errors.rejectValue("alias", "election.event.alias.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimAlias.length()) {
 			LogUtil.error("No html tags allowed: " + trimAlias);
 			errors.rejectValue("alias", "election.event.alias.htmlTags");
@@ -269,7 +269,7 @@ class ElectionEventDataValidator {
 	 * @param mode        the mode
 	 * @param errors      the errors
 	 */
-	void validateDescription(String description, final MODE_TYPE mode, final Errors errors) {
+	void validateDescription(final String description, final MODE_TYPE mode, final Errors errors) {
 
 		if (description == null) {
 			if (mode.equals(MODE_TYPE.UPDATE)) {
@@ -279,14 +279,14 @@ class ElectionEventDataValidator {
 			return;
 		}
 
-		String trimDescription = description.trim();
+		final String trimDescription = description.trim();
 
 		if (trimDescription.length() > DESCRIPTION_MAX_LENGTH) {
 			LogUtil.error("Description is too long.");
 			errors.rejectValue("description", "election.event.description.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimDescription.length()) {
 			LogUtil.error("No html tags allowed: " + trimDescription);
 			errors.rejectValue("description", "election.event.description.htmlTags");
@@ -301,9 +301,9 @@ class ElectionEventDataValidator {
 	 * @param errors  the errors
 	 * @return the date
 	 */
-	Date validateDate(final String field, String dateStr, final Errors errors) {
+	Date validateDate(final String field, final String dateStr, final Errors errors) {
 
-		DateValidator dateValidator = DateValidator.getInstance();
+		final DateValidator dateValidator = DateValidator.getInstance();
 
 		if (dateStr == null) {
 			LogUtil.error(field + " is null.");
@@ -317,9 +317,9 @@ class ElectionEventDataValidator {
 			return null;
 		}
 
-		String trimDateStr = dateStr.trim();
+		final String trimDateStr = dateStr.trim();
 
-		String dateFormat = SupportedLocale.getDateAndTimeFormatForLanguageTag(localeService.getCurrentUserLocale().toLanguageTag());
+		final String dateFormat = SupportedLocale.getDateAndTimeFormatForLanguageTag(localeService.getCurrentUserLocale().toLanguageTag());
 
 		if (dateFormat == null) {
 			LogUtil.error("Not supported date format");
@@ -333,7 +333,7 @@ class ElectionEventDataValidator {
 			return null;
 		}
 
-		Date date = dateValidator.validate(trimDateStr, dateFormat, localeService.getCurrentUserLocale());
+		final Date date = dateValidator.validate(trimDateStr, dateFormat, localeService.getCurrentUserLocale());
 
 		if (date == null) {
 			LogUtil.error("Invalid date format." + trimDateStr);
@@ -352,10 +352,10 @@ class ElectionEventDataValidator {
 	 */
 	void validateFromAndTo(final Date dateFrom, final Date dateTo, final Errors errors) {
 
-		Calendar calendarFrom = Calendar.getInstance(localeService.getCurrentUserLocale());
+		final Calendar calendarFrom = Calendar.getInstance(localeService.getCurrentUserLocale());
 		calendarFrom.setTime(dateFrom);
 
-		Calendar calendarTo = Calendar.getInstance(localeService.getCurrentUserLocale());
+		final Calendar calendarTo = Calendar.getInstance(localeService.getCurrentUserLocale());
 		calendarTo.setTime(dateTo);
 
 		if (calendarTo.before(calendarFrom)) {
@@ -377,7 +377,7 @@ class ElectionEventDataValidator {
 	 * @param g
 	 * @param seed
 	 */
-	void validatePQGSeed(CreateUpdateElectionEventRequest request, final Errors errors) {
+	void validatePQGSeed(final CreateUpdateElectionEventRequest request, final Errors errors) {
 		if (request.getP() == null || request.getP().isEmpty()) {
 			LogUtil.error("Invalid empty p value");
 			errors.rejectValue("p", "election.event.p.empty");
@@ -420,7 +420,7 @@ class ElectionEventDataValidator {
 			return;
 		}
 
-		int integerElectionEventGracePeriod = Integer.parseInt(gracePeriod);
+		final int integerElectionEventGracePeriod = Integer.parseInt(gracePeriod);
 
 		if (integerElectionEventGracePeriod < GRACE_PERIOD_MIN) {
 			LogUtil.error("Grace period is less than " + GRACE_PERIOD_MIN + ".");
@@ -451,7 +451,7 @@ class ElectionEventDataValidator {
 		}
 
 		if (mode.equals(MODE_TYPE.UPDATE)) {
-			AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService
+			final AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService
 					.getAdministrationAuthorityById(administrationAuthorityId);
 
 			if (!administrationAuthorityData.getErrors().isEmpty()) {
@@ -480,13 +480,13 @@ class ElectionEventDataValidator {
 			return;
 		}
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(id);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(id);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			return;
 		}
 
-		ElectionEvent electionEvent = electionEventData.getElectionEvents().get(0);
+		final ElectionEvent electionEvent = electionEventData.getElectionEvents().get(0);
 
 		if (electionEvent.getStatus().equals(Status.LOCKED)) {
 			LogUtil.error("Cannot update because Election  Event is locked. ID: " + electionEvent.getId());

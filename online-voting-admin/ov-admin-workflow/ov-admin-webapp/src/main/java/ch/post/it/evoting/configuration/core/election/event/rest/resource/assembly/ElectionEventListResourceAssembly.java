@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.rest.resource.assembly;
 
@@ -48,10 +48,10 @@ public class ElectionEventListResourceAssembly {
 
 		if (electionEventData.getErrors() != null && !electionEventData.getErrors().isEmpty()) {
 
-			List<ResponseError> electionEventListResourceErrors = electionEventListResource.getErrors();
-			List<ResponseError> electionEventDataErrors = electionEventData.getErrors();
+			final List<ResponseError> electionEventListResourceErrors = electionEventListResource.getErrors();
+			final List<ResponseError> electionEventDataErrors = electionEventData.getErrors();
 
-			for (ResponseError responseError : electionEventDataErrors) {
+			for (final ResponseError responseError : electionEventDataErrors) {
 				electionEventListResourceErrors.add(responseError);
 			}
 		} else {
@@ -69,11 +69,11 @@ public class ElectionEventListResourceAssembly {
 	 */
 	private ElectionEventListResource buildList(final List<ElectionEvent> electionEvents) {
 
-		ElectionEventListResource electionEventListResource = new ElectionEventListResource();
+		final ElectionEventListResource electionEventListResource = new ElectionEventListResource();
 
-		for (ElectionEvent electionEvent : electionEvents) {
+		for (final ElectionEvent electionEvent : electionEvents) {
 
-			ElectionEventResource electionEventResource = new ElectionEventResource();
+			final ElectionEventResource electionEventResource = new ElectionEventResource();
 
 			buildBasicFields(electionEventResource, electionEvent);
 
@@ -119,12 +119,12 @@ public class ElectionEventListResourceAssembly {
 			return;
 		}
 
-		AdministrationAuthorityResource administrationAuthorityResource = new AdministrationAuthorityResource();
+		final AdministrationAuthorityResource administrationAuthorityResource = new AdministrationAuthorityResource();
 		administrationAuthorityResource.setResourceId(electionEvent.getAdministrationAuthority().getId());
 		administrationAuthorityResource.setTitle(electionEvent.getAdministrationAuthority().getTitle());
 		administrationAuthorityResource.setAlias(electionEvent.getAdministrationAuthority().getAlias());
 		administrationAuthorityResource.setDescription(electionEvent.getAdministrationAuthority().getDescription());
-		String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(electionEvent.getAdministrationAuthority().getLastModified());
+		final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(electionEvent.getAdministrationAuthority().getLastModified());
 		administrationAuthorityResource.setModificationDate(formattedDate);
 		administrationAuthorityResource.setStatus(electionEvent.getAdministrationAuthority().getStatus().getStatusKeyWord());
 		administrationAuthorityResource.setMinimumThreshold(electionEvent.getAdministrationAuthority().getMinimumThreshold());
@@ -143,8 +143,8 @@ public class ElectionEventListResourceAssembly {
 	private void buildAdministrationBoardMembers(final Set<AdministrationBoardMember> administrationBoardMembers,
 			final AdministrationAuthorityResource administrationAuthorityResource) {
 
-		for (AdministrationBoardMember administrationBoardMember : administrationBoardMembers) {
-			BoardMember boardMember = new BoardMember();
+		for (final AdministrationBoardMember administrationBoardMember : administrationBoardMembers) {
+			final BoardMember boardMember = new BoardMember();
 			boardMember.setMemberName(administrationBoardMember.getName());
 			boardMember.setOrder(administrationBoardMember.getOrder());
 			administrationAuthorityResource.getAdministrationBoardMembers().add(boardMember);

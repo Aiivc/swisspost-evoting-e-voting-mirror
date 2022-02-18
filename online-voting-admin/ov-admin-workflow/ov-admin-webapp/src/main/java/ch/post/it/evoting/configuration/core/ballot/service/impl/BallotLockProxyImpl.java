@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.service.impl;
 
@@ -82,12 +82,12 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 
 		LogUtil.debug(ActionOnResource.LOCK, "Locking ballots ...");
 
-		List<String> idsNotFound = new ArrayList<String>();
-		List<String> idsNotReady = new ArrayList<String>();
+		final List<String> idsNotFound = new ArrayList<String>();
+		final List<String> idsNotReady = new ArrayList<String>();
 
-		int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
+		final int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 
 		if (!areBallotsFromCorrectElectionEvent(electionEventId, lockEntitiesResponse, entitiesToLock, errors)) {
@@ -96,13 +96,13 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 
 		validateLock(entitiesToLock, idsNotFound, idsNotReady, errors);
 
-		List<String> idsToLock = entitiesToLock.getIdsToLock();
+		final List<String> idsToLock = entitiesToLock.getIdsToLock();
 
-		for (String idNotFound : idsNotFound) {
+		for (final String idNotFound : idsNotFound) {
 			idsToLock.remove(idNotFound);
 		}
 
-		for (String idNotReady : idsNotReady) {
+		for (final String idNotReady : idsNotReady) {
 			idsToLock.remove(idNotReady);
 		}
 
@@ -137,9 +137,9 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 	@Transactional
 	public LockEntitiesResponse lockAllBallots(final String electionEventId) {
 
-		List<String> idsToLock = ballotRepository.findBallotIdsForElectionEvent(electionEventId);
+		final List<String> idsToLock = ballotRepository.findBallotIdsForElectionEvent(electionEventId);
 
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.setIdsToLock(idsToLock);
 		entitiesToLock.setIgnoreDeleted(true);
 		entitiesToLock.setIgnoreMissingFields(true);
@@ -160,7 +160,7 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 	private boolean areBallotsFromCorrectElectionEvent(final String electionEventId, final LockEntitiesResponse lockEntitiesResponse,
 			final EntitiesToLock entitiesToLock, final List<ResponseError> errors) {
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -184,7 +184,7 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 	 */
 	private ResponseError electionEventExists(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Invalid election event" + electionEventId);
@@ -208,12 +208,12 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String ballotId : ballotIds) {
+		for (final String ballotId : ballotIds) {
 			if (ballotId == null) {
 				continue;
 			}
 
-			BallotData ballotData = ballotService.getBallotById(ballotId);
+			final BallotData ballotData = ballotService.getBallotById(ballotId);
 
 			if (!ballotData.getErrors().isEmpty()) {
 				continue;
@@ -244,7 +244,7 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 
 		LogUtil.debug("Ignore deleted flag is " + entitiesToLock.isIgnoreDeleted());
 
-		for (String idToLock : entitiesToLock.getIdsToLock()) {
+		for (final String idToLock : entitiesToLock.getIdsToLock()) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(idToLock)) {
 				LogUtil.error("Field contains illegal character.");
@@ -252,7 +252,7 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 				continue;
 			}
 
-			BallotData ballotData = ballotService.getBallotById(idToLock);
+			final BallotData ballotData = ballotService.getBallotById(idToLock);
 
 			if (ballotData.getErrors().isEmpty()) {
 
@@ -281,7 +281,7 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 	private void validateThatBallotIsBoundToLockedContests(final EntitiesToLock entitiesToLock, final String idToLock, final List<String> idsNotReady,
 			final List<ResponseError> errors) {
 
-		List<Contest> boundContests = contestRepository.findBoundToSpecificBallotContests(idToLock);
+		final List<Contest> boundContests = contestRepository.findBoundToSpecificBallotContests(idToLock);
 
 		if (boundContests == null || boundContests.isEmpty()) {
 			idsNotReady.add(idToLock);
@@ -295,7 +295,7 @@ public class BallotLockProxyImpl implements BallotLockProxy {
 			return;
 		}
 
-		for (Contest boundContest : boundContests) {
+		for (final Contest boundContest : boundContests) {
 
 			if (!boundContest.getStatus().equals(Status.LOCKED)) {
 				idsNotReady.add(idToLock);

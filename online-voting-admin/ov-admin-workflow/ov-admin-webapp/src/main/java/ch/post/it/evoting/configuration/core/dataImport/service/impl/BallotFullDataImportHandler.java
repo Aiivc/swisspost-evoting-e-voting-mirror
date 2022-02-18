@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -52,12 +52,12 @@ public class BallotFullDataImportHandler {
 			return;
 		}
 
-		for (BallotImport ballotImport : electionEventImport.getBallots()) {
+		for (final BallotImport ballotImport : electionEventImport.getBallots()) {
 
-			CreateUpdateBallotRequest createBallotRequest = ballotDataImportTransformer
+			final CreateUpdateBallotRequest createBallotRequest = ballotDataImportTransformer
 					.fromImportToBallotCreateRequest(ballotImport, electionEventId);
 
-			CreateBallotResponse createBallotResponse = ballotProxy.createBallot(createBallotRequest);
+			final CreateBallotResponse createBallotResponse = ballotProxy.createBallot(createBallotRequest);
 
 			if (!createBallotResponse.getErrors().isEmpty()) {
 				errors.addAll(createBallotResponse.getErrors());
@@ -81,10 +81,10 @@ public class BallotFullDataImportHandler {
 	private void doBallotUpdate(final String ballotId, final String electionEventId, final BallotImport ballotImport,
 			final Map<String, String> contestIdsAndExternalIdsRelations, final List<ResponseError> errors) {
 
-		CreateUpdateBallotRequest updateBallotRequest = ballotDataImportTransformer
+		final CreateUpdateBallotRequest updateBallotRequest = ballotDataImportTransformer
 				.fromImportToBallotUpdateRequest(ballotImport, contestIdsAndExternalIdsRelations, electionEventId);
 
-		BallotListResource ballotListResource = ballotProxy.updateBallots(updateBallotRequest, "id", ballotId);
+		final BallotListResource ballotListResource = ballotProxy.updateBallots(updateBallotRequest, "id", ballotId);
 		if (!ballotListResource.getErrors().isEmpty()) {
 			errors.addAll(ballotListResource.getErrors());
 			return;

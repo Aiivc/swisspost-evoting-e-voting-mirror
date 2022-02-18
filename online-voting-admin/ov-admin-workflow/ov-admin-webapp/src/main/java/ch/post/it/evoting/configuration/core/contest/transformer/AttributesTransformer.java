@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.transformer;
 
@@ -72,7 +72,7 @@ public class AttributesTransformer {
 
 		int parentOrder = 0;
 
-		for (AttributeRESTData attributeData : attributesData) {
+		for (final AttributeRESTData attributeData : attributesData) {
 
 			final Attribute parentAttribute = buildAttributeFromRequest(attributeData, parentOrder, extraDataTypeValues);
 			final Set<Attribute> childrenAttributes = new HashSet<>();
@@ -88,7 +88,7 @@ public class AttributesTransformer {
 					attributeRequestDataQueue.addAll(childrenCurrentNode);
 
 					int childOrder = 0;
-					for (AttributeRESTData childrenAttributeRequestData : childrenCurrentNode) {
+					for (final AttributeRESTData childrenAttributeRequestData : childrenCurrentNode) {
 						final Attribute childrenAttribute = buildAttributeFromRequest(childrenAttributeRequestData, childOrder, extraDataTypeValues);
 						childrenAttributes.add(childrenAttribute);
 						childOrder++;
@@ -107,10 +107,10 @@ public class AttributesTransformer {
 		final List<AttributeRESTData> attributesRequestData = new ArrayList<>();
 		final Queue<Attribute> attributeQueue = new LinkedList<>();
 
-		List<Attribute> attributesList = new ArrayList<>(attributes);
+		final List<Attribute> attributesList = new ArrayList<>(attributes);
 		attributesList.sort(ATTRIBUTE_COMPARATOR);
 
-		for (Attribute attribute : attributesList) {
+		for (final Attribute attribute : attributesList) {
 
 			final AttributeRESTData parentAttribute = buildRequestFromAttribute(attribute);
 
@@ -122,13 +122,13 @@ public class AttributesTransformer {
 			while (!attributeQueue.isEmpty()) {
 				final Attribute currentAttributeNode = attributeQueue.poll();
 				final Set<Attribute> childrenCurrentNode = currentAttributeNode.getStructureRelations();
-				List<Attribute> childrenCurrentNodeList = new ArrayList<>(childrenCurrentNode);
+				final List<Attribute> childrenCurrentNodeList = new ArrayList<>(childrenCurrentNode);
 				childrenCurrentNodeList.sort(ATTRIBUTE_COMPARATOR);
 
 				if (!CollectionUtils.isEmpty(childrenCurrentNode)) {
 					attributeQueue.addAll(childrenCurrentNode);
 
-					for (Attribute childrenAttribute : childrenCurrentNodeList) {
+					for (final Attribute childrenAttribute : childrenCurrentNodeList) {
 						final AttributeRESTData childrenAttributeRequestData = buildRequestFromAttribute(childrenAttribute);
 						childrenAttributes.add(childrenAttributeRequestData);
 					}
@@ -148,8 +148,8 @@ public class AttributesTransformer {
 	 */
 	public Attribute createQuestionAttribute(final String questionAttributeAlias) {
 
-		Calendar now = Calendar.getInstance();
-		Attribute attribute = new Attribute();
+		final Calendar now = Calendar.getInstance();
+		final Attribute attribute = new Attribute();
 		attribute.setId(PrimaryKeyGenerator.generate());
 		attribute.setAlias(questionAttributeAlias);
 		attribute.setExtraDataType(SystemExtraDataTypes.NONE.name());
@@ -172,8 +172,8 @@ public class AttributesTransformer {
 	private Attribute buildAttributeFromRequest(final AttributeRESTData attributeRESTData, final int order,
 			final Set<ExtraDataTypeValue> extraDataTypeValues) {
 
-		Calendar now = Calendar.getInstance();
-		Attribute attribute = createOrGetExistingAttribute(attributeRESTData.getId(), now.getTime());
+		final Calendar now = Calendar.getInstance();
+		final Attribute attribute = createOrGetExistingAttribute(attributeRESTData.getId(), now.getTime());
 
 		attribute.setModified(now.getTime());
 		attribute.setCorrectness(false);
@@ -181,18 +181,18 @@ public class AttributesTransformer {
 		attribute.setOrder(order);
 		attribute.setExtraDataType(attributeRESTData.getExtraDataType());
 
-		String currentAttributeExtraDataType = attributeRESTData.getExtraDataType();
+		final String currentAttributeExtraDataType = attributeRESTData.getExtraDataType();
 
-		List<ExtraDataTypeValue> extraDataTypeValuesOfCurrentType = extraDataTypeValues.stream()
+		final List<ExtraDataTypeValue> extraDataTypeValuesOfCurrentType = extraDataTypeValues.stream()
 				.filter(x -> currentAttributeExtraDataType.equals(x.getType())).collect(Collectors.toList());
 		extraDataTypeValuesOfCurrentType.sort(EXTRA_DATA_TYPE_VALUE_COMPARATOR);
 
 		if (!extraDataTypeValuesOfCurrentType.isEmpty()) {
 
 			int extraDataTypeValuesCounter = 0;
-			for (AttributeExtraDataValueRESTData attributeExtraDataValueRequest : attributeRESTData.getAttributeExtraDataValues()) {
+			for (final AttributeExtraDataValueRESTData attributeExtraDataValueRequest : attributeRESTData.getAttributeExtraDataValues()) {
 
-				AttributeData attributeData = createOrGetExistingAttributeData(attributeExtraDataValueRequest);
+				final AttributeData attributeData = createOrGetExistingAttributeData(attributeExtraDataValueRequest);
 
 				attributeData.setAttribute(attribute);
 				/*
@@ -202,7 +202,7 @@ public class AttributesTransformer {
 				 * extraDataType since this has been validated in AttributeDataValidator.
 				 */
 
-				ExtraDataTypeValue extraDataTypeValue = extraDataTypeValuesOfCurrentType.get(extraDataTypeValuesCounter);
+				final ExtraDataTypeValue extraDataTypeValue = extraDataTypeValuesOfCurrentType.get(extraDataTypeValuesCounter);
 
 				attributeData.setExtraDataTypeValue(extraDataTypeValue);
 				attributeData.setValue(attributeExtraDataValueRequest.getText());
@@ -218,18 +218,18 @@ public class AttributesTransformer {
 
 	private AttributeRESTData buildRequestFromAttribute(final Attribute attribute) {
 
-		AttributeRESTData attributeRequestData = new AttributeRESTData();
+		final AttributeRESTData attributeRequestData = new AttributeRESTData();
 		attributeRequestData.setId(attribute.getId());
 		attributeRequestData.setAlias(attribute.getAlias());
 		attributeRequestData.setExtraDataType(attribute.getExtraDataType());
 
-		Set<AttributeData> attributesData = attribute.getAttributeData();
+		final Set<AttributeData> attributesData = attribute.getAttributeData();
 
-		AttributeExtraDataValueRESTData[] AttributeExtraDataValuesRESTData = new AttributeExtraDataValueRESTData[attributesData.size()];
+		final AttributeExtraDataValueRESTData[] AttributeExtraDataValuesRESTData = new AttributeExtraDataValueRESTData[attributesData.size()];
 
-		for (AttributeData attributeData : attributesData) {
+		for (final AttributeData attributeData : attributesData) {
 
-			AttributeExtraDataValueRESTData attributeExtraDataValueRESTData = new AttributeExtraDataValueRESTData();
+			final AttributeExtraDataValueRESTData attributeExtraDataValueRESTData = new AttributeExtraDataValueRESTData();
 			attributeExtraDataValueRESTData.setId(attributeData.getId());
 			attributeExtraDataValueRESTData.setText(attributeData.getValue() == null ? "" : attributeData.getValue());
 
@@ -251,8 +251,8 @@ public class AttributesTransformer {
 	 */
 	public Attribute fromQuestionRequestDataToBlankAttribute(final Question question, final String blankText) {
 
-		Calendar now = Calendar.getInstance();
-		Attribute attribute = new Attribute();
+		final Calendar now = Calendar.getInstance();
+		final Attribute attribute = new Attribute();
 		attribute.setId(PrimaryKeyGenerator.generate());
 		attribute.setCreated(now.getTime());
 		attribute.setModified(now.getTime());
@@ -261,7 +261,7 @@ public class AttributesTransformer {
 		attribute.setOrder(-1);
 		attribute.setCorrectness(false);
 
-		AttributeData attributeData = new AttributeData();
+		final AttributeData attributeData = new AttributeData();
 		attributeData.setId(PrimaryKeyGenerator.generate());
 		attributeData.setAttribute(attribute);
 		attributeData.setValue(blankText);
@@ -273,8 +273,8 @@ public class AttributesTransformer {
 
 	public Attribute fromQuestionRequestDataToWriteInAttribute(final Question question) {
 
-		Calendar now = Calendar.getInstance();
-		Attribute attribute = new Attribute();
+		final Calendar now = Calendar.getInstance();
+		final Attribute attribute = new Attribute();
 		attribute.setId(PrimaryKeyGenerator.generate());
 		attribute.setCreated(now.getTime());
 		attribute.setModified(now.getTime());

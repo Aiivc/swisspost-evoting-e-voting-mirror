@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -70,11 +70,11 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateHappyPath() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final BallotData ballotData = getBallotData();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
-		List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
+		final AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
 		listAttributeToValidate.setChildren(candidateAttributes);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -97,8 +97,8 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateNullAttributeAliasAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		AttributeRESTData attributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final AttributeRESTData attributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attributeToValidate.setAlias(null);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -122,8 +122,8 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateTooLongAttributeAliasAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		AttributeRESTData attributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final AttributeRESTData attributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attributeToValidate.setAlias("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -141,17 +141,16 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	}
 
 	/**
-	 * Test validate there is an error when the same attribute alias is used in more than one
-	 * attribute.
+	 * Test validate there is an error when the same attribute alias is used in more than one attribute.
 	 */
 	@Test
 	public void testValidateDuplicatedAliasAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		AttributeRESTData firstAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final AttributeRESTData firstAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		firstAttributeToValidate.setAlias("alias");
-		AttributeRESTData secondAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData secondAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		secondAttributeToValidate.setAlias("alias");
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -175,8 +174,8 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateHtmlTagsInAttributeAliasAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		AttributeRESTData attributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final AttributeRESTData attributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attributeToValidate.setAlias("<alias>");
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -200,8 +199,8 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateNullAttributeExtraDataTypeAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attribute.setExtraDataType(null);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -225,8 +224,8 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateAttributeExtraDataTypeContainsHtmlTagsAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attribute.setExtraDataType("<type_candidate>");
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -245,15 +244,14 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	}
 
 	/**
-	 * Test that there is an error when one of the extraDataTypes does not belong to the contest extra
-	 * data types.
+	 * Test that there is an error when one of the extraDataTypes does not belong to the contest extra data types.
 	 */
 	@Test
 	public void testValidateNotValidAttributeExtraDataTypeAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attribute.setExtraDataType("RandomExtraDataType");
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -277,8 +275,8 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateExtraDataValuesDontMatchExtraDataTypesAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attribute.setAttributeExtraDataValues(emptyList());
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -302,8 +300,8 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateNullAttributeExtraDataValuesAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attribute.setAttributeExtraDataValues(null);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -326,14 +324,14 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateTooLongAttributeExtraDataValueTextAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		AttributeExtraDataValueRESTData attributeExtraDataValueRequest = new AttributeExtraDataValueRESTData();
+		final AttributeExtraDataValueRESTData attributeExtraDataValueRequest = new AttributeExtraDataValueRESTData();
 
-		char[] longText = new char[2500];
+		final char[] longText = new char[2500];
 		Arrays.fill(longText, 'a');
 		attributeExtraDataValueRequest.setText(new String(longText));
-		AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attribute.setAttributeExtraDataValues(singletonList(attributeExtraDataValueRequest));
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -356,12 +354,12 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	public void testValidateAttributeExtraDataValueContainsHtmlTagsAndGetError() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		AttributeExtraDataValueRESTData attributeExtraDataValueRequest = new AttributeExtraDataValueRESTData();
+		final AttributeExtraDataValueRESTData attributeExtraDataValueRequest = new AttributeExtraDataValueRESTData();
 		attributeExtraDataValueRequest.setText("<attributeExtraDataValueName>");
 
-		AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData attribute = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
 		attribute.setAttributeExtraDataValues(singletonList(attributeExtraDataValueRequest));
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");

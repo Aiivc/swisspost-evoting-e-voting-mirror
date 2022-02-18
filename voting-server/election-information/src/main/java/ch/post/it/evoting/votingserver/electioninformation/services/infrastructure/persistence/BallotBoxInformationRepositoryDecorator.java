@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -26,13 +26,13 @@ public abstract class BallotBoxInformationRepositoryDecorator implements BallotB
 	private BallotBoxInformationRepository ballotBoxInformationRepository;
 
 	@Override
-	public BallotBoxInformation findByTenantIdElectionEventIdBallotBoxId(String tenantId, String electionEventId, String ballotBoxId)
+	public BallotBoxInformation findByTenantIdElectionEventIdBallotBoxId(final String tenantId, final String electionEventId, final String ballotBoxId)
 			throws ResourceNotFoundException {
 		return ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId);
 	}
 
 	@Override
-	public void addBallotBoxInformation(String tenantId, String electionEventId, String ballotBoxId, String jsonContent)
+	public void addBallotBoxInformation(final String tenantId, final String electionEventId, final String ballotBoxId, final String jsonContent)
 			throws DuplicateEntryException, IOException {
 		ballotBoxInformationRepository.addBallotBoxInformation(tenantId, electionEventId, ballotBoxId, jsonContent);
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -135,16 +135,16 @@ public class BallotBoxProxyImplTest {
 	@Before
 	public void setup() {
 
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
-		Calendar dateFrom = Calendar.getInstance();
+		final Calendar dateFrom = Calendar.getInstance();
 		date.set(2016, 0, 1);
 
-		Calendar dateTo = Calendar.getInstance();
+		final Calendar dateTo = Calendar.getInstance();
 		date.set(2017, 0, 1);
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 		ee.setAlias("AliasEE");
 		ee.setStatus(Status.NEW);
@@ -153,13 +153,13 @@ public class BallotBoxProxyImplTest {
 		ee.setLastModified(date.getTime());
 		ee.setTitle("Title EE");
 
-		Ballot b1 = new Ballot();
+		final Ballot b1 = new Ballot();
 		b1.setId("100");
 
-		Ballot b2 = new Ballot();
+		final Ballot b2 = new Ballot();
 		b2.setId("200");
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("1");
 		bb1.setAlias("AliasBB1");
 		bb1.setStatus(Status.NEW);
@@ -172,7 +172,7 @@ public class BallotBoxProxyImplTest {
 		bb1.setElectionEvent(ee);
 		bb1.setBallot(b1);
 
-		BallotBox bb2 = new BallotBox();
+		final BallotBox bb2 = new BallotBox();
 		bb2.setId("2");
 		bb2.setAlias("AliasBB2");
 		bb2.setStatus(Status.NEW);
@@ -204,12 +204,12 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationHappyPathTest1() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
@@ -228,12 +228,12 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationBallotBoxPageNull() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
@@ -243,7 +243,7 @@ public class BallotBoxProxyImplTest {
 						Mockito.anyObject(), Mockito.anyObject())).thenReturn(null);
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -264,18 +264,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationNormalMultiFieldsTest2() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,modificationdate";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,modificationdate";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -294,18 +294,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationMultiFieldsMissingDirectionTest3() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,modificationdate";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,modificationdate";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -324,18 +324,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationMultiDirectionMissingFieldTest4() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -353,18 +353,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationSingleFieldInvalidFieldTest5() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -383,18 +383,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationMultiFieldsInvalidSecondFieldTest6() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title, invalid";
-		String orderDirections = "DESC,ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title, invalid";
+		final String orderDirections = "DESC,ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -413,18 +413,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationMultiFieldsInvalidFirstFieldTest7() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -443,18 +443,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest8() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -472,18 +472,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest9() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -502,18 +502,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationMultiFieldsInvalidFirstFieldNullOrderTest10() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = null;
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = null;
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -532,18 +532,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationMultiFieldsNullFieldTest11() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -562,18 +562,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationMultiFieldsMissingFieldTest12() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -597,18 +597,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationBothFieldDirectionNullTest15() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = null;
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = null;
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -632,18 +632,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationNegativepageNumberest16t() {
 
 		/* Prepare Data */
-		String pageNumber = "-1";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "-1";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -666,18 +666,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationNegativePageSizeTest17() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -700,18 +700,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationNullpageNumberTest18() {
 
 		/* Prepare Data */
-		String pageNumber = null;
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = null;
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -734,18 +734,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationNullPageSizeTest19() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = null;
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = null;
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -768,18 +768,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationBigpageNumberTest20() {
 
 		/* Prepare Data */
-		String pageNumber = "1834589347580934905703427570423756846704754075895656765";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "1834589347580934905703427570423756846704754075895656765";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -802,18 +802,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationInvalidpageNumberTest21() {
 
 		/* Prepare Data */
-		String pageNumber = "dfs";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "dfs";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -836,18 +836,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationBigPageSizeTest22() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "1834589347580934905703427570423756846704754075895656765";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "1834589347580934905703427570423756846704754075895656765";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -870,18 +870,18 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxesWithPaginationInvalidPageSizeTest23() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "sdfd";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "sdfd";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getBallotBoxesWithPagination("1", Status.LOCKED, BallotBoxType.REGULAR, paginationInfo);
 
 		/* Verify */
@@ -905,19 +905,19 @@ public class BallotBoxProxyImplTest {
 	@Test
 	public void testCreateBallotBoxHappyPath() throws Exception {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setTitle("Title");
 		requestData.setAlias("Alias");
 		requestData.setDescription("Description");
 		requestData.setElectionEventId(electionEventId);
 
-		CreateBallotBoxResponse response = new CreateBallotBoxResponse();
+		final CreateBallotBoxResponse response = new CreateBallotBoxResponse();
 		response.setId("1");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 		electionEventData.getElectionEvents().add(electionEvent);
 
@@ -947,18 +947,18 @@ public class BallotBoxProxyImplTest {
 	@Test
 	public void testCreateBallotBoxWithErrors() throws Exception {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setElectionEventId(electionEventId);
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		CustomAbstractBindingResult customAbstractBindingResult = (CustomAbstractBindingResult) ErrorResults.createAbstractBindingResult();
-		FieldError fieldError = new FieldError("testObject", "testField", "testDefaultMessage");
+		final CustomAbstractBindingResult customAbstractBindingResult = (CustomAbstractBindingResult) ErrorResults.createAbstractBindingResult();
+		final FieldError fieldError = new FieldError("testObject", "testField", "testDefaultMessage");
 		customAbstractBindingResult.addError(fieldError);
 
 		// Expectations
@@ -969,7 +969,7 @@ public class BallotBoxProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
-		CreateBallotBoxResponse response = classUnderTest.createBallotBox(requestData);
+		final CreateBallotBoxResponse response = classUnderTest.createBallotBox(requestData);
 
 		// Verifications
 		assertEquals(1, response.getErrors().size());
@@ -986,13 +986,13 @@ public class BallotBoxProxyImplTest {
 	@Test
 	public void testCreateBallotBoxWithErrorsInElectionEventData() throws Exception {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setElectionEventId(electionEventId);
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 		electionEventData.getElectionEvents().add(electionEvent);
 		electionEventData.getErrors().add(new ResponseError());
@@ -1003,7 +1003,7 @@ public class BallotBoxProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
-		CreateBallotBoxResponse response = classUnderTest.createBallotBox(requestData);
+		final CreateBallotBoxResponse response = classUnderTest.createBallotBox(requestData);
 
 		// Verifications
 		assertEquals(1, response.getErrors().size());
@@ -1020,8 +1020,8 @@ public class BallotBoxProxyImplTest {
 	@Test
 	public void testGetBallotBoxHappyPath1() throws Exception {
 		/* Prepare Data */
-		ElectionEvent electionEvent = new ElectionEvent();
-		Date date = new Date();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Date date = new Date();
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(date);
 		electionEvent.setDateFrom(date);
@@ -1032,8 +1032,8 @@ public class BallotBoxProxyImplTest {
 		electionEvent.setStatus(Status.NEW);
 		electionEvent.setGracePeriod(5555);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
-		BallotBox ballotBox = new BallotBox();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setAlias("alias");
 		ballotBox.setCreated(date);
 		ballotBox.setDescription("desc");
@@ -1044,13 +1044,13 @@ public class BallotBoxProxyImplTest {
 		ballotBox.setId("100");
 		ballotBox.setStatus(Status.NEW);
 		ballotBox.setElectionEvent(electionEvent);
-		Set<VotingCardSet> votingCardSets = ballotBox.getVotingCardSets();
-		VotingCardSet vcs1 = new VotingCardSet();
+		final Set<VotingCardSet> votingCardSets = ballotBox.getVotingCardSets();
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setElectionEvent(electionEvent);
 		vcs1.setRequestedVotingCardsNumber(300);
 		vcs1.setStatus(Status.NEW);
 		vcs1.setLastModified(date);
-		VotingCardSet vcs2 = new VotingCardSet();
+		final VotingCardSet vcs2 = new VotingCardSet();
 		vcs2.setElectionEvent(electionEvent);
 		vcs2.setRequestedVotingCardsNumber(400);
 		vcs2.setStatus(Status.NEW);
@@ -1060,7 +1060,7 @@ public class BallotBoxProxyImplTest {
 		ballotBoxData.getBallotBoxes().add(ballotBox);
 		ballotBoxData.setElectionEventTitle("title");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("100")).thenReturn(electionEventData);
@@ -1070,7 +1070,7 @@ public class BallotBoxProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		BallotBoxListResource ballotBoxListResource = classUnderTest.getBallotBoxes("id", "100", "100");
+		final BallotBoxListResource ballotBoxListResource = classUnderTest.getBallotBoxes("id", "100", "100");
 
 		/* Verify */
 		Mockito.verify(mockBallotBoxService, Mockito.times(1)).getBallotBoxById("100");
@@ -1093,13 +1093,13 @@ public class BallotBoxProxyImplTest {
 	@Test
 	public void testGetBallotBoxesNotSelectableFieldTest1() {
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(electionEventData);
 
 		/* Execution */
-		BallotBoxListResource ballotBoxListResource = classUnderTest.getBallotBoxes("wrongField", "100", "1");
+		final BallotBoxListResource ballotBoxListResource = classUnderTest.getBallotBoxes("wrongField", "100", "1");
 
 		assertNotNull(ballotBoxListResource);
 		assertEquals("ballotBox.field.not.supported", ballotBoxListResource.getErrors().get(0).getCode());
@@ -1116,8 +1116,8 @@ public class BallotBoxProxyImplTest {
 	public void testGetBallotBoxReturnedElectionEventIdNotMatch() throws Exception {
 		/* Prepare Data */
 
-		ElectionEvent electionEvent = new ElectionEvent();
-		Date date = new Date();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Date date = new Date();
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(date);
 		electionEvent.setDateFrom(date);
@@ -1128,8 +1128,8 @@ public class BallotBoxProxyImplTest {
 		electionEvent.setId("Other Id");
 		electionEvent.setStatus(Status.NEW);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
-		BallotBox ballotBox = new BallotBox();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setAlias("alias");
 		ballotBox.setCreated(date);
 		ballotBox.setDescription("desc");
@@ -1143,7 +1143,7 @@ public class BallotBoxProxyImplTest {
 		ballotBoxData.getBallotBoxes().add(ballotBox);
 		ballotBoxData.setElectionEventTitle("title");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("100")).thenReturn(electionEventData);
@@ -1151,7 +1151,7 @@ public class BallotBoxProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("100")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		BallotBoxListResource ballotBoxListResource = classUnderTest.getBallotBoxes("id", "100", "100");
+		final BallotBoxListResource ballotBoxListResource = classUnderTest.getBallotBoxes("id", "100", "100");
 
 		/* Verify */
 		Mockito.verify(mockBallotBoxService, Mockito.times(1)).getBallotBoxById("100");
@@ -1170,10 +1170,10 @@ public class BallotBoxProxyImplTest {
 	@Test
 	public void testUpdateBallotBoxHappyPath1() throws Exception {
 		/* Prepare Data */
-		ElectionEvent electionEvent = new ElectionEvent();
-		Calendar calEEFrom = Calendar.getInstance();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Calendar calEEFrom = Calendar.getInstance();
 		calEEFrom.set(2015, 5, 20, 10, 30);
-		Calendar calEETo = Calendar.getInstance();
+		final Calendar calEETo = Calendar.getInstance();
 		calEETo.set(2016, 5, 20, 10, 30);
 		electionEvent.setDateFrom(calEEFrom.getTime());
 		electionEvent.setDateTo(calEETo.getTime());
@@ -1181,15 +1181,15 @@ public class BallotBoxProxyImplTest {
 		electionEvent.setId("eeID");
 		electionEvent.setTitle("eeTitle");
 
-		String electionEventId = electionEvent.getId();
+		final String electionEventId = electionEvent.getId();
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox ballotBox = new BallotBox();
-		Calendar calBBFrom = Calendar.getInstance();
+		final BallotBox ballotBox = new BallotBox();
+		final Calendar calBBFrom = Calendar.getInstance();
 		calBBFrom.set(2015, 5, 20, 10, 30);
-		Calendar calBBTo = Calendar.getInstance();
+		final Calendar calBBTo = Calendar.getInstance();
 		calBBTo.set(2016, 5, 20, 10, 30);
 		ballotBox.setId("bbID");
 		ballotBox.setAlias("bbAlias");
@@ -1202,7 +1202,7 @@ public class BallotBoxProxyImplTest {
 		ballotBox.setStatus(Status.NEW);
 		ballotBox.setElectionEvent(electionEvent);
 
-		Ballot ballot = new Ballot();
+		final Ballot ballot = new Ballot();
 		ballot.setId("10009");
 		ballot.setElectionEvent(electionEvent);
 		ballot.setAlias("alias");
@@ -1213,7 +1213,7 @@ public class BallotBoxProxyImplTest {
 		ballot.setStatus(Status.NEW);
 		ballotBox.setBallot(ballot);
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("10009");
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthority.setAlias("alias");
@@ -1224,19 +1224,19 @@ public class BallotBoxProxyImplTest {
 		electoralAuthority.setStatus(Status.NEW);
 		ballotBox.setElectoralAuthority(electoralAuthority);
 
-		String ballotBoxId = ballotBox.getId();
+		final String ballotBoxId = ballotBox.getId();
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(ballotBox);
 		ballotBoxData.setElectionEventTitle(electionEvent.getTitle());
 
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 
-		Locale locale = Locale.UK;
-		String languageTag = locale.toLanguageTag();
+		final Locale locale = Locale.UK;
+		final String languageTag = locale.toLanguageTag();
 
 		// Expectations
 		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
@@ -1250,7 +1250,7 @@ public class BallotBoxProxyImplTest {
 		Mockito.when(mockBallotBoxService.updateBallotBoxById(requestData, ballotBoxId, languageTag)).thenReturn(ballotBoxData);
 
 		/* Execution */
-		BallotBoxListResource ballotBoxListResource = classUnderTest.updateBallotBoxes(requestData, "id", ballotBoxId, electionEventId);
+		final BallotBoxListResource ballotBoxListResource = classUnderTest.updateBallotBoxes(requestData, "id", ballotBoxId, electionEventId);
 
 		/* Verify */
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
@@ -1277,10 +1277,10 @@ public class BallotBoxProxyImplTest {
 	@Test
 	public void testUpdateBallotBoxNotSupportedSelectableField() throws Exception {
 		/* Prepare Data */
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 
 		/* Execution */
-		BallotBoxListResource ballotBoxListResource = classUnderTest.updateBallotBoxes(requestData, "invalid", "100", "1");
+		final BallotBoxListResource ballotBoxListResource = classUnderTest.updateBallotBoxes(requestData, "invalid", "100", "1");
 
 		/* Verify */
 		assertNotNull(ballotBoxListResource);
@@ -1298,10 +1298,10 @@ public class BallotBoxProxyImplTest {
 	public void testUpdateBallotBoxReturnedElectionEventTitleDontMatch() throws Exception {
 
 		/* Prepare Data */
-		ElectionEvent electionEvent = new ElectionEvent();
-		Calendar calEEFrom = Calendar.getInstance();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Calendar calEEFrom = Calendar.getInstance();
 		calEEFrom.set(2015, 5, 20, 10, 30);
-		Calendar calEETo = Calendar.getInstance();
+		final Calendar calEETo = Calendar.getInstance();
 		calEETo.set(2016, 5, 20, 10, 30);
 		electionEvent.setDateFrom(calEEFrom.getTime());
 		electionEvent.setDateTo(calEETo.getTime());
@@ -1309,15 +1309,15 @@ public class BallotBoxProxyImplTest {
 		electionEvent.setId("eeID");
 		electionEvent.setTitle("eeTitle");
 
-		String electionEventId = electionEvent.getId();
+		final String electionEventId = electionEvent.getId();
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox ballotBox = new BallotBox();
-		Calendar calBBFrom = Calendar.getInstance();
+		final BallotBox ballotBox = new BallotBox();
+		final Calendar calBBFrom = Calendar.getInstance();
 		calBBFrom.set(2015, 5, 20, 10, 30);
-		Calendar calBBTo = Calendar.getInstance();
+		final Calendar calBBTo = Calendar.getInstance();
 		calBBTo.set(2016, 5, 20, 10, 30);
 		ballotBox.setId("bbID");
 		ballotBox.setAlias("bbAlias");
@@ -1330,20 +1330,20 @@ public class BallotBoxProxyImplTest {
 		ballotBox.setStatus(Status.NEW);
 		ballotBox.setElectionEvent(electionEvent);
 
-		String ballotBoxId = ballotBox.getId();
+		final String ballotBoxId = ballotBox.getId();
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(ballotBox);
 		// we set a different election event title
 		ballotBoxData.setElectionEventTitle("different title");
 
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 
-		Locale locale = Locale.UK;
-		String languageTag = locale.toLanguageTag();
+		final Locale locale = Locale.UK;
+		final String languageTag = locale.toLanguageTag();
 
 		/* Expectations */
 		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
@@ -1357,7 +1357,7 @@ public class BallotBoxProxyImplTest {
 		Mockito.when(mockBallotBoxService.updateBallotBoxById(requestData, ballotBoxId, languageTag)).thenReturn(ballotBoxData);
 
 		/* Execution */
-		BallotBoxListResource ballotBoxListResource = classUnderTest.updateBallotBoxes(requestData, "id", ballotBoxId, electionEventId);
+		final BallotBoxListResource ballotBoxListResource = classUnderTest.updateBallotBoxes(requestData, "id", ballotBoxId, electionEventId);
 
 		/* Verify */
 		Mockito.verify(mockBallotBoxService, Mockito.times(1)).updateBallotBoxById(requestData, ballotBoxId, languageTag);
@@ -1377,10 +1377,10 @@ public class BallotBoxProxyImplTest {
 	public void testUpdateBallotBoxReturnedElectionEventIdDontMatch() throws Exception {
 
 		/* Prepare Data */
-		ElectionEvent electionEvent = new ElectionEvent();
-		Calendar calEEFrom = Calendar.getInstance();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Calendar calEEFrom = Calendar.getInstance();
 		calEEFrom.set(2015, 5, 20, 10, 30);
-		Calendar calEETo = Calendar.getInstance();
+		final Calendar calEETo = Calendar.getInstance();
 		calEETo.set(2016, 5, 20, 10, 30);
 		electionEvent.setDateFrom(calEEFrom.getTime());
 		electionEvent.setDateTo(calEETo.getTime());
@@ -1388,15 +1388,15 @@ public class BallotBoxProxyImplTest {
 		electionEvent.setId("eeID");
 		electionEvent.setTitle("eeTitle");
 
-		String electionEventId = electionEvent.getId();
+		final String electionEventId = electionEvent.getId();
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBox ballotBox = new BallotBox();
-		Calendar calBBFrom = Calendar.getInstance();
+		final BallotBox ballotBox = new BallotBox();
+		final Calendar calBBFrom = Calendar.getInstance();
 		calBBFrom.set(2015, 5, 20, 10, 30);
-		Calendar calBBTo = Calendar.getInstance();
+		final Calendar calBBTo = Calendar.getInstance();
 		calBBTo.set(2016, 5, 20, 10, 30);
 		ballotBox.setId("bbID");
 		ballotBox.setAlias("bbAlias");
@@ -1411,23 +1411,23 @@ public class BallotBoxProxyImplTest {
 		/*
 		 * We assume that the returned ballot box data is from a different election event
 		 */
-		ElectionEvent diffElectionEvent = new ElectionEvent();
+		final ElectionEvent diffElectionEvent = new ElectionEvent();
 		diffElectionEvent.setId("diffEeID");
 		ballotBox.setElectionEvent(diffElectionEvent);
 
-		String ballotBoxId = ballotBox.getId();
+		final String ballotBoxId = ballotBox.getId();
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(ballotBox);
 		ballotBoxData.setElectionEventTitle(electionEvent.getTitle());
 
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 
-		Locale locale = Locale.UK;
-		String languageTag = locale.toLanguageTag();
+		final Locale locale = Locale.UK;
+		final String languageTag = locale.toLanguageTag();
 
 		/* Expectations */
 		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
@@ -1441,7 +1441,7 @@ public class BallotBoxProxyImplTest {
 		Mockito.when(mockBallotBoxService.updateBallotBoxById(requestData, ballotBoxId, languageTag)).thenReturn(ballotBoxData);
 
 		/* Execution */
-		BallotBoxListResource ballotBoxListResource = classUnderTest.updateBallotBoxes(requestData, "id", ballotBoxId, electionEventId);
+		final BallotBoxListResource ballotBoxListResource = classUnderTest.updateBallotBoxes(requestData, "id", ballotBoxId, electionEventId);
 
 		/* Verify */
 		Mockito.verify(mockBallotBoxService, Mockito.times(1)).updateBallotBoxById(requestData, ballotBoxId, languageTag);
@@ -1503,7 +1503,7 @@ public class BallotBoxProxyImplTest {
 		assertThat(ballotBoxListResourceWithPagination.getEntities(),
 				hasItems(hasProperty("electionEventId", is("1")), hasProperty("electionEventId", is("1"))));
 
-		ListPagination constestListPagination = ballotBoxListResourceWithPagination.getPagination();
+		final ListPagination constestListPagination = ballotBoxListResourceWithPagination.getPagination();
 
 		assertEquals("title", ballotBoxListResourceWithPagination.getElectionEventTitle());
 
@@ -1518,7 +1518,7 @@ public class BallotBoxProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest2(final BallotBoxListResourceWithPagination result) {
-		ListSorting ballotBoxListSorting = result.getSort();
+		final ListSorting ballotBoxListSorting = result.getSort();
 		assertEquals("title,modificationDate", ballotBoxListSorting.getOrderFieldName());
 		assertEquals("ASC,DESC", ballotBoxListSorting.getOrderDirection());
 	}
@@ -1529,7 +1529,7 @@ public class BallotBoxProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest3(final BallotBoxListResourceWithPagination result) {
-		ListSorting ballotBoxListSorting = result.getSort();
+		final ListSorting ballotBoxListSorting = result.getSort();
 		assertEquals("title,modificationDate", ballotBoxListSorting.getOrderFieldName());
 		assertEquals("ASC,ASC", ballotBoxListSorting.getOrderDirection());
 
@@ -1541,7 +1541,7 @@ public class BallotBoxProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultASC(final BallotBoxListResourceWithPagination result) {
-		ListSorting ballotBoxListSorting = result.getSort();
+		final ListSorting ballotBoxListSorting = result.getSort();
 		assertEquals("title", ballotBoxListSorting.getOrderFieldName());
 		assertEquals("ASC", ballotBoxListSorting.getOrderDirection());
 	}
@@ -1552,7 +1552,7 @@ public class BallotBoxProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultDESC(final BallotBoxListResourceWithPagination result) {
-		ListSorting ballotBoxListSorting = result.getSort();
+		final ListSorting ballotBoxListSorting = result.getSort();
 		assertEquals("title", ballotBoxListSorting.getOrderFieldName());
 		assertEquals("DESC", ballotBoxListSorting.getOrderDirection());
 	}

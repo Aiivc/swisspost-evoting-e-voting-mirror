@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.service.impl;
 
@@ -57,7 +57,7 @@ public class ContestRequestBuilderImpl implements ContestRequestBuilder {
 	@Override
 	public CreateContestRequest buildCreate(final CreateUpdateContestRESTRequest requestData) {
 
-		CreateContestRequest createContestRequest = new CreateContestRequest();
+		final CreateContestRequest createContestRequest = new CreateContestRequest();
 
 		createContestRequest.setTitle(requestData.getTitle());
 		createContestRequest.setAlias(requestData.getAlias());
@@ -67,12 +67,12 @@ public class ContestRequestBuilderImpl implements ContestRequestBuilder {
 		createContestRequest.setTemplate(requestData.getTemplate());
 		createContestRequest.setFullBlank(requestData.getFullBlank());
 
-		Set<ExtraDataTypeValue> extraDataTypeValues = extraDataTypesTransformer
+		final Set<ExtraDataTypeValue> extraDataTypeValues = extraDataTypesTransformer
 				.fromExtraDataTypesToExtraDataTypeValues(requestData.getExtraDataTypes());
 
-		Set<Attribute> attributes = attributesTransformer.fromAttributesDataToAttributes(requestData.getAttributes(), extraDataTypeValues);
+		final Set<Attribute> attributes = attributesTransformer.fromAttributesDataToAttributes(requestData.getAttributes(), extraDataTypeValues);
 
-		Set<Question> questions = questionsTransformer.fromQuestionDataToQuestion(requestData.getQuestions(), attributes, requestData.getFullBlank());
+		final Set<Question> questions = questionsTransformer.fromQuestionDataToQuestion(requestData.getQuestions(), attributes, requestData.getFullBlank());
 
 		createContestRequest.setAttributes(attributes);
 		createContestRequest.setQuestions(questions);
@@ -92,24 +92,24 @@ public class ContestRequestBuilderImpl implements ContestRequestBuilder {
 	@Transactional
 	public UpdateContestRequest buildUpdate(final CreateUpdateContestRESTRequest requestData, final String contestId) {
 
-		UpdateContestRequest updateContestRequest = new UpdateContestRequest();
+		final UpdateContestRequest updateContestRequest = new UpdateContestRequest();
 
 		buildBasicFields(requestData, updateContestRequest);
 
-		Set<ExtraDataTypeValue> extraDataTypeValues = extraDataTypesTransformer
+		final Set<ExtraDataTypeValue> extraDataTypeValues = extraDataTypesTransformer
 				.fromExtraDataTypesToExtraDataTypeValues(requestData.getExtraDataTypes());
 
 		updateContestRequest.setExtraDataTypeValues(extraDataTypeValues);
 
-		Set<Attribute> attributes = attributesTransformer.fromAttributesDataToAttributes(requestData.getAttributes(), extraDataTypeValues);
+		final Set<Attribute> attributes = attributesTransformer.fromAttributesDataToAttributes(requestData.getAttributes(), extraDataTypeValues);
 
 		updateContestRequest.setAttributes(attributes);
 
-		Set<Question> questions = questionsTransformer.fromQuestionDataToQuestion(requestData.getQuestions(), attributes, requestData.getFullBlank());
+		final Set<Question> questions = questionsTransformer.fromQuestionDataToQuestion(requestData.getQuestions(), attributes, requestData.getFullBlank());
 
 		updateContestRequest.setQuestions(questions);
 
-		Set<ContestTranslation> contestTranslations = contestTranslationBuilder
+		final Set<ContestTranslation> contestTranslations = contestTranslationBuilder
 				.buildTranslation(contestId, updateContestRequest, requestData.getTranslations());
 
 		updateContestRequest.setContestTranslations(contestTranslations);
@@ -141,9 +141,9 @@ public class ContestRequestBuilderImpl implements ContestRequestBuilder {
 	public UpdateContestRequest buildUpdateTranslations(final CreateUpdateContestRESTRequest requestData, final String contestId) {
 
 		final ContestData contestById = contestService.getContestById(contestId);
-		Contest contest = contestById.getContests().get(FIRST);
+		final Contest contest = contestById.getContests().get(FIRST);
 
-		UpdateContestRequest updateContestRequest = new UpdateContestRequest();
+		final UpdateContestRequest updateContestRequest = new UpdateContestRequest();
 		buildBasicFields(requestData, updateContestRequest);
 
 		updateContestRequest.setExtraDataTypeValues(contest.getExtraDataTypeValues());
@@ -152,7 +152,7 @@ public class ContestRequestBuilderImpl implements ContestRequestBuilder {
 
 		updateContestRequest.setQuestions(contest.getQuestions());
 
-		Set<ContestTranslation> contestTranslations = contestTranslationBuilder
+		final Set<ContestTranslation> contestTranslations = contestTranslationBuilder
 				.buildTranslation(contestId, updateContestRequest, requestData.getTranslations());
 
 		updateContestRequest.setContestTranslations(contestTranslations);

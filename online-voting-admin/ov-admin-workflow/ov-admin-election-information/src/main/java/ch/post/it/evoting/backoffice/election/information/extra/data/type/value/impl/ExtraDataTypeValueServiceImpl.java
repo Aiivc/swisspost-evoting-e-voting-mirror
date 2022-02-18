@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.extra.data.type.value.impl;
 
@@ -30,23 +30,23 @@ public class ExtraDataTypeValueServiceImpl implements ExtraDataTypeValueService 
 
 	@Override
 	@Transactional
-	public void deleteNotListedExtraDataTypes(Contest contest, Set<ExtraDataTypeValue> newExtraDataTypeValues) {
+	public void deleteNotListedExtraDataTypes(final Contest contest, final Set<ExtraDataTypeValue> newExtraDataTypeValues) {
 
-		Set<ExtraDataTypeValue> currentExtraDataTypeValues = contest.getExtraDataTypeValues();
+		final Set<ExtraDataTypeValue> currentExtraDataTypeValues = contest.getExtraDataTypeValues();
 
 		findCommonAndDelete(contest, currentExtraDataTypeValues, newExtraDataTypeValues);
 	}
 
-	private void findCommonAndDelete(Contest contest, Set<ExtraDataTypeValue> currentExtraDataTypeValues,
-			Set<ExtraDataTypeValue> newExtraDataTypeValues) {
+	private void findCommonAndDelete(final Contest contest, final Set<ExtraDataTypeValue> currentExtraDataTypeValues,
+			final Set<ExtraDataTypeValue> newExtraDataTypeValues) {
 
-		Set<ExtraDataTypeValue> extraDataTypesToDelete = new HashSet<>(currentExtraDataTypeValues);
+		final Set<ExtraDataTypeValue> extraDataTypesToDelete = new HashSet<>(currentExtraDataTypeValues);
 		extraDataTypesToDelete.removeAll(newExtraDataTypeValues);
 
 		performDelete(contest, extraDataTypesToDelete);
 	}
 
-	private void performDelete(Contest contest, Set<ExtraDataTypeValue> extraDataTypesToDelete) {
+	private void performDelete(final Contest contest, final Set<ExtraDataTypeValue> extraDataTypesToDelete) {
 
 		extraDataTypeValueRepository.deleteInBatch(extraDataTypesToDelete);
 
@@ -55,7 +55,7 @@ public class ExtraDataTypeValueServiceImpl implements ExtraDataTypeValueService 
 		contestRepository.saveAndFlush(contest);
 	}
 
-	private void removeFromContest(Contest contest, Set<ExtraDataTypeValue> extraDataTypesToDelete) {
+	private void removeFromContest(final Contest contest, final Set<ExtraDataTypeValue> extraDataTypesToDelete) {
 		contest.getExtraDataTypeValues().removeAll(extraDataTypesToDelete);
 
 	}

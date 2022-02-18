@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -52,7 +52,7 @@ class ContestFullDataImportHandler {
 			return;
 		}
 
-		for (ContestImport contestImport : electionEventImport.getContests()) {
+		for (final ContestImport contestImport : electionEventImport.getContests()) {
 
 			createContestResponse =
 
@@ -79,10 +79,10 @@ class ContestFullDataImportHandler {
 	private CreateContestResponse doContestCreate(final ContestImport contestImport, final String electionEventId,
 			final Map<String, String> contestIdsAndExternalIdsRelations, final List<ResponseError> errors) {
 
-		CreateUpdateContestRESTRequest createVotationRESTRequest = contestDataImportTransformer
+		final CreateUpdateContestRESTRequest createVotationRESTRequest = contestDataImportTransformer
 				.fromImportToContestCreateRequest(contestImport, electionEventId);
 
-		CreateContestResponse createContestResponse = contestProxy.createContest(createVotationRESTRequest);
+		final CreateContestResponse createContestResponse = contestProxy.createContest(createVotationRESTRequest);
 
 		if (!createContestResponse.getErrors().isEmpty()) {
 			errors.addAll(createContestResponse.getErrors());
@@ -105,10 +105,10 @@ class ContestFullDataImportHandler {
 	private void doContestsUpdate(final String contestId, final String electionEventId, final ContestImport contestImport,
 			final ElectionEventImport electionEventImport, final List<ResponseError> errors) {
 
-		CreateUpdateContestRESTRequest updateContestRESTRequest = contestDataImportTransformer
+		final CreateUpdateContestRESTRequest updateContestRESTRequest = contestDataImportTransformer
 				.fromImportToContestUpdateRequest(contestImport, electionEventId, electionEventImport.getTranslations());
 
-		ContestListRESTResource contestListResource = contestProxy
+		final ContestListRESTResource contestListResource = contestProxy
 				.updateContestTranslations(updateContestRESTRequest, "id", contestId, electionEventId);
 
 		if (!contestListResource.getErrors().isEmpty()) {

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security;
 
@@ -39,8 +39,8 @@ public class FieldStrictnessValidator {
 		} else {
 			if (field.contains("\n")) {
 
-				Pattern patternB = Pattern.compile(LINE_CHANGE_REGEX);
-				Matcher matcherB = patternB.matcher(field);
+				final Pattern patternB = Pattern.compile(LINE_CHANGE_REGEX);
+				final Matcher matcherB = patternB.matcher(field);
 
 				if (!matcherB.find()) {
 					contains = true;
@@ -57,8 +57,8 @@ public class FieldStrictnessValidator {
 	 * @return true, if successful
 	 */
 	public boolean userNameHasNotCorrectCharacters(final String username) {
-		Pattern pattern = Pattern.compile(USERNAME_PATTERN);
-		Matcher matcher = pattern.matcher(username);
+		final Pattern pattern = Pattern.compile(USERNAME_PATTERN);
+		final Matcher matcher = pattern.matcher(username);
 		return !matcher.matches();
 	}
 }

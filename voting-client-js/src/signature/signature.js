@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 const asymmetricService = require('cryptolib-js/src/asymmetric').newService();
 const signer = asymmetricService.newSigner();

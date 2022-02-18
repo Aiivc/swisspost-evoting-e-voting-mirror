@@ -1,6 +1,6 @@
 # Javascript Voting Client (voting-client-js)
 
-The voting-client-js builds upon the cryptolib-js and defines a javascript frontend API for the voter-portal. The cryptolib-js implements the underlying cryptographic primitives.
+The voting-client-js builds upon the crypto-primitives-ts and cryptolib-js librairies and defines a javascript frontend API for the voter-portal. The crypto-primitives-ts and cryptolib-js librairies implement the underlying cryptographic primitives.
 The voting-client-js provides the following functionalities:
 
 - Authenticating the voter based upon the Start Voting Key and, possibly, an additional authentication factor (date of birth, year of birth).
@@ -75,7 +75,6 @@ The tests can be run, using one of the following three browsers:
 The browser used for the tests can be changed in the following three files, which reside in the top level directory of this package,
 
 - `karma.conf.js`
-- `karma.precompute.conf.js`
 - `karma.proofs.conf.js`
 
 by replacing the default browser with the browser of your choice in the following line:

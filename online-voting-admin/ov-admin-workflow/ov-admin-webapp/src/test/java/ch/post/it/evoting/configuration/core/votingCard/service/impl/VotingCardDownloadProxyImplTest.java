@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCard.service.impl;
 
@@ -66,9 +66,9 @@ public class VotingCardDownloadProxyImplTest {
 		MockitoAnnotations.initMocks(this);
 
 		Mockito.when(keyStoreService.getPrivateKey()).thenReturn(getPrivateKey());
-		ElectionEventData value = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
-		Tenant tenant = new Tenant();
+		final ElectionEventData value = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Tenant tenant = new Tenant();
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		value.getElectionEvents().add(electionEvent);
@@ -78,8 +78,8 @@ public class VotingCardDownloadProxyImplTest {
 	}
 
 	private PrivateKey getPrivateKey() {
-		AsymmetricService asymmetricService = new AsymmetricService();
-		KeyPair keyPair = asymmetricService.getKeyPairForSigning();
+		final AsymmetricService asymmetricService = new AsymmetricService();
+		final KeyPair keyPair = asymmetricService.getKeyPairForSigning();
 		return keyPair.getPrivate();
 	}
 
@@ -92,7 +92,7 @@ public class VotingCardDownloadProxyImplTest {
 				.thenReturn("http://localhost:" + serverPort + "/extendedauthentication");
 
 		/* Execution */
-		ResponseEntity<InputStreamResource> response = votingCardDownloadProxy.downloadInactiveVotingCards(ELECTION_ID);
+		final ResponseEntity<InputStreamResource> response = votingCardDownloadProxy.downloadInactiveVotingCards(ELECTION_ID);
 
 		/* Verification */
 		assertNotNull(response);
@@ -101,7 +101,7 @@ public class VotingCardDownloadProxyImplTest {
 	}
 
 	public void setupHttpServer() {
-		Map<String, HttpHandler> httpHandlers = new HashMap<>();
+		final Map<String, HttpHandler> httpHandlers = new HashMap<>();
 		httpHandlers.put("/tenant/" + TENANT_ID + "/electionevent/" + ELECTION_ID + "/votingcards/states/inactive",
 				new DownloadInactiveVotingCardsHandler());
 		httpHandlers.put("/tenant/" + TENANT_ID + "/electionevent/" + ELECTION_ID + "/extendedauthentication/status/blocked",
@@ -111,13 +111,13 @@ public class VotingCardDownloadProxyImplTest {
 
 	public static class DownloadInactiveVotingCardsHandler implements HttpHandler {
 		@Override
-		public void handle(HttpExchange t) throws IOException {
+		public void handle(final HttpExchange t) throws IOException {
 			t.getResponseHeaders().add("Content-Type", "application/octet-stream");
 			t.getResponseHeaders().add("Content-Disposition", "attachment; filename=\"inactive.csv\"");
 			t.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
-			String inactiveVotingCardsResponse = "10001,WRONG_BALLOT_CASTING_KEY";
+			final String inactiveVotingCardsResponse = "10001,WRONG_BALLOT_CASTING_KEY";
 			t.sendResponseHeaders(200, inactiveVotingCardsResponse.length());
-			OutputStream os = t.getResponseBody();
+			final OutputStream os = t.getResponseBody();
 			os.write(inactiveVotingCardsResponse.getBytes(StandardCharsets.UTF_8));
 			os.close();
 		}
@@ -125,13 +125,13 @@ public class VotingCardDownloadProxyImplTest {
 
 	public static class DownloadBlockedExtendedAuthenticationsHandler implements HttpHandler {
 		@Override
-		public void handle(HttpExchange t) throws IOException {
+		public void handle(final HttpExchange t) throws IOException {
 			t.getResponseHeaders().add("Content-Type", "application/octet-stream");
 			t.getResponseHeaders().add("Content-Disposition", "attachment; filename=\"blocked.csv\"");
 			t.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
-			String blockedExtendedAuthenticationsResponse = "10002,MAX_ATTEMPTS_EXCEED";
+			final String blockedExtendedAuthenticationsResponse = "10002,MAX_ATTEMPTS_EXCEED";
 			t.sendResponseHeaders(200, blockedExtendedAuthenticationsResponse.length());
-			OutputStream os = t.getResponseBody();
+			final OutputStream os = t.getResponseBody();
 			os.write(blockedExtendedAuthenticationsResponse.getBytes(StandardCharsets.UTF_8));
 			os.close();
 		}

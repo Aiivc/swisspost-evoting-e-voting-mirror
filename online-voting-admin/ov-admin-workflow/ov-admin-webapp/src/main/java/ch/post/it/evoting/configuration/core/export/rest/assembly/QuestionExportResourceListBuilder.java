@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -24,10 +24,10 @@ class QuestionExportResourceListBuilder {
 
 		LogUtil.info("Building list of QuestionExportResource...");
 
-		List<QuestionExportResource> questionExportResources = new ArrayList<>();
+		final List<QuestionExportResource> questionExportResources = new ArrayList<>();
 
-		for (Question question : questions) {
-			QuestionExportResource resource = new QuestionExportResource();
+		for (final Question question : questions) {
+			final QuestionExportResource resource = new QuestionExportResource();
 			resource.setId(question.getId());
 			resource.setMin(String.valueOf(question.getMin()));
 			resource.setMax(String.valueOf(question.getMax()));

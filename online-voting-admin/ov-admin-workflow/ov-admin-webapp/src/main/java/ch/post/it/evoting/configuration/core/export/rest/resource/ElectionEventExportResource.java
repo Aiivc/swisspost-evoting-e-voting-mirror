@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.resource;
 
@@ -192,7 +192,7 @@ public class ElectionEventExportResource implements Comparable<ElectionEventExpo
 	 *
 	 * @param status the status to set
 	 */
-	public void setStatus(Status status) {
+	public void setStatus(final Status status) {
 		this.status = status;
 	}
 
@@ -219,8 +219,8 @@ public class ElectionEventExportResource implements Comparable<ElectionEventExpo
 	 */
 	@Override
 	public int compareTo(final ElectionEventExportResource other) {
-		String otherOrderInt = other.getDefaultTitle();
-		String thisOrderInt = getDefaultTitle();
+		final String otherOrderInt = other.getDefaultTitle();
+		final String thisOrderInt = getDefaultTitle();
 		return thisOrderInt.compareTo(otherOrderInt);
 	}
 
@@ -232,7 +232,7 @@ public class ElectionEventExportResource implements Comparable<ElectionEventExpo
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -255,7 +255,7 @@ public class ElectionEventExportResource implements Comparable<ElectionEventExpo
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			ElectionEventExportResource other = (ElectionEventExportResource) obj;
+			final ElectionEventExportResource other = (ElectionEventExportResource) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;
@@ -279,7 +279,7 @@ public class ElectionEventExportResource implements Comparable<ElectionEventExpo
 	 *
 	 * @param gracePeriod New value of the grace period.
 	 */
-	public void setGracePeriod(String gracePeriod) {
+	public void setGracePeriod(final String gracePeriod) {
 		this.gracePeriod = gracePeriod;
 	}
 
@@ -287,7 +287,7 @@ public class ElectionEventExportResource implements Comparable<ElectionEventExpo
 		return representationsFile;
 	}
 
-	public void setRepresentationsFile(String representationsFile) {
+	public void setRepresentationsFile(final String representationsFile) {
 		this.representationsFile = representationsFile;
 	}
 
@@ -295,7 +295,7 @@ public class ElectionEventExportResource implements Comparable<ElectionEventExpo
 		return representationsSignatureFile;
 	}
 
-	public void setRepresentationsSignatureFile(String representationsSignatureFile) {
+	public void setRepresentationsSignatureFile(final String representationsSignatureFile) {
 		this.representationsSignatureFile = representationsSignatureFile;
 	}
 
@@ -303,7 +303,7 @@ public class ElectionEventExportResource implements Comparable<ElectionEventExpo
 		return encryptionParametersFile;
 	}
 
-	public void setEncryptionParametersFile(String encryptionParametersFile) {
+	public void setEncryptionParametersFile(final String encryptionParametersFile) {
 		this.encryptionParametersFile = encryptionParametersFile;
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -345,7 +345,7 @@ public class VotingCardSet implements Translatable, Countable, Serializable {
 	 * @param languageTag the languageTag to set
 	 */
 	@Override
-	public void setLanguageTag(String languageTag) {
+	public void setLanguageTag(final String languageTag) {
 		this.languageTag = languageTag;
 	}
 
@@ -363,7 +363,7 @@ public class VotingCardSet implements Translatable, Countable, Serializable {
 	 *
 	 * @param choiceCodesGenerationKey The choice codes generation key to set.
 	 */
-	public void setChoiceCodesGenerationKey(String choiceCodesGenerationKey) {
+	public void setChoiceCodesGenerationKey(final String choiceCodesGenerationKey) {
 		this.choiceCodesGenerationKey = choiceCodesGenerationKey;
 	}
 
@@ -381,7 +381,7 @@ public class VotingCardSet implements Translatable, Countable, Serializable {
 	 *
 	 * @param choiceCodesDecryptionKey The choice codes decryption key to set.
 	 */
-	public void setChoiceCodesDecryptionKey(String choiceCodesDecryptionKey) {
+	public void setChoiceCodesDecryptionKey(final String choiceCodesDecryptionKey) {
 		this.choiceCodesDecryptionKey = choiceCodesDecryptionKey;
 	}
 
@@ -399,7 +399,7 @@ public class VotingCardSet implements Translatable, Countable, Serializable {
 	 *
 	 * @param verificationCardSetId The verification card set id to set.
 	 */
-	public void setVerificationCardSetId(String verificationCardSetId) {
+	public void setVerificationCardSetId(final String verificationCardSetId) {
 		this.verificationCardSetId = verificationCardSetId;
 	}
 
@@ -411,7 +411,7 @@ public class VotingCardSet implements Translatable, Countable, Serializable {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -434,7 +434,7 @@ public class VotingCardSet implements Translatable, Countable, Serializable {
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			VotingCardSet other = (VotingCardSet) obj;
+			final VotingCardSet other = (VotingCardSet) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
@@ -152,7 +152,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 
 		boolean isRelated = false;
 
-		Long numOfballots = ballotRepository.countByElectionEvent(buildTempElectionEvent(id));
+		final Long numOfballots = ballotRepository.countByElectionEvent(buildTempElectionEvent(id));
 
 		if (numOfballots != null && numOfballots.longValue() > 0L) {
 			isRelated = true;
@@ -171,7 +171,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 
 		boolean isRelated = false;
 
-		Long numOfballotBoxes = ballotBoxRepository.countByElectionEvent(buildTempElectionEvent(id));
+		final Long numOfballotBoxes = ballotBoxRepository.countByElectionEvent(buildTempElectionEvent(id));
 
 		if (numOfballotBoxes != null && numOfballotBoxes.longValue() > 0L) {
 			isRelated = true;
@@ -190,7 +190,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 
 		boolean isRelated = false;
 
-		Long numOfballotVotingCardSets = votingCardSetRepository.countByElectionEvent(buildTempElectionEvent(id));
+		final Long numOfballotVotingCardSets = votingCardSetRepository.countByElectionEvent(buildTempElectionEvent(id));
 
 		if (numOfballotVotingCardSets != null && numOfballotVotingCardSets.longValue() > 0L) {
 			isRelated = true;
@@ -209,7 +209,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 
 		boolean isRelated = false;
 
-		Long numOfContests = contestRepository.countByElectionEvent(buildTempElectionEvent(id));
+		final Long numOfContests = contestRepository.countByElectionEvent(buildTempElectionEvent(id));
 
 		if (numOfContests != null && numOfContests.longValue() > 0L) {
 			isRelated = true;
@@ -228,7 +228,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 
 		boolean isRelated = false;
 
-		Long numOfElectoralAuthorities = electoralAuthorityRepository.countByElectionEvent(buildTempElectionEvent(id));
+		final Long numOfElectoralAuthorities = electoralAuthorityRepository.countByElectionEvent(buildTempElectionEvent(id));
 
 		if (numOfElectoralAuthorities != null && numOfElectoralAuthorities.longValue() > 0L) {
 			isRelated = true;
@@ -244,7 +244,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	 * @return the election event
 	 */
 	private ElectionEvent buildTempElectionEvent(final String id) {
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(id);
 		return electionEvent;
 	}
@@ -258,7 +258,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	private boolean isBallotRelatedToBallotBoxes(final String id) {
 
 		boolean isRelated = false;
-		Ballot ballot = ballotRepository.findOne(id);
+		final Ballot ballot = ballotRepository.findOne(id);
 
 		if (ballot != null && !ballot.getBallotBoxes().isEmpty()) {
 			isRelated = true;
@@ -276,7 +276,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	private boolean isBallotRelatedToContests(final String id) {
 
 		boolean isRelated = false;
-		Ballot ballot = ballotRepository.findOne(id);
+		final Ballot ballot = ballotRepository.findOne(id);
 
 		if (contestsBallotsRepository.countByPrimaryKeyBallot(ballot) > 0) {
 			isRelated = true;
@@ -294,7 +294,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	private boolean isBallotBoxRelatedToVotingCardSets(final String id) {
 
 		boolean isRelated = false;
-		BallotBox ballotBox = ballotBoxRepository.findOne(id);
+		final BallotBox ballotBox = ballotBoxRepository.findOne(id);
 
 		if (ballotBox != null && !ballotBox.getVotingCardSets().isEmpty()) {
 			isRelated = true;
@@ -312,7 +312,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	private boolean isContestRelatedToBallots(final String id) {
 
 		boolean isRelated = false;
-		Contest contest = contestRepository.findOne(id);
+		final Contest contest = contestRepository.findOne(id);
 
 		if (contestsBallotsRepository.countByPrimaryKeyContest(contest) > 0) {
 			isRelated = true;
@@ -330,7 +330,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	private boolean isElectoralAuthorityRelatedToBallotBoxes(final String id) {
 
 		boolean isRelated = false;
-		ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(id);
+		final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(id);
 
 		if (electoralAuthority != null && !electoralAuthority.getBallotBoxes().isEmpty()) {
 			isRelated = true;
@@ -348,7 +348,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	private boolean isAdministrationAuthorityRelatedToElectionEvents(final String id) {
 
 		boolean isRelated = false;
-		AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(id);
+		final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(id);
 
 		if (administrationAuthority != null && !administrationAuthority.getElectionEvents().isEmpty()) {
 			isRelated = true;

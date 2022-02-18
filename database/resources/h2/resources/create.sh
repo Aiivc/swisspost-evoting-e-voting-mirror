@@ -18,37 +18,26 @@ declare -a StringArray=(
                         "ELECTION_INFORMATION"
                         "EXTENDED_AUTHENTICATION"
                         "KEY_TRANSLATION"
+                        "MESSAGE_BROKER_ORCHESTRATOR"
                         "ORCHESTRATOR"
                         "VOTE_VERIFICATION"
                         "VOTER_MATERIAL"
                         "VOTING_WORKFLOW"
-                        "DISTRIBUTED_MIXING"
-                        "RETURN_CODES"
+                        "CONTROL_COMPONENT"
                         )
 for schema in ${StringArray[@]}; do
-    if [ "$schema" = "RETURN_CODES" ]; then
-      echo "RETURN_CODES"
+    if [ "$schema" = "CONTROL_COMPONENT" ]; then
+      echo "CONTROL_COMPONENT"
         for i in {1..4}
         do
-          return_code_schema=$schema"_"$i
-          ./flyway-commandline/flyway baseline -url="$database_url/~/h2db1;MODE=Oracle" -user=${return_code_schema,,} -password=${return_code_schema,,} -schemas=$return_code_schema
-          ./flyway-commandline/flyway clean -url="$database_url/~/h2db1;MODE=Oracle" -user=${return_code_schema,,} -password=${return_code_schema,,} -schemas=$return_code_schema
-          ./flyway-commandline/flyway migrate -url="$database_url/~/h2db1;MODE=Oracle" -user=${return_code_schema,,} -password=${return_code_schema,,} -schemas=$return_code_schema -locations=filesystem:sql/return_codes
+          control_component_schema=$schema"_"$i
+          ./flyway-commandline/flyway baseline -url="$database_url/~/h2db1;MODE=Oracle" -user=${control_component_schema,,} -password=${control_component_schema,,} -schemas=$control_component_schema
+          ./flyway-commandline/flyway clean -url="$database_url/~/h2db1;MODE=Oracle" -user=${control_component_schema,,} -password=${control_component_schema,,} -schemas=$control_component_schema
+          ./flyway-commandline/flyway migrate -url="$database_url/~/h2db1;MODE=Oracle" -user=${control_component_schema,,} -password=${control_component_schema,,} -schemas=$control_component_schema -locations=filesystem:sql/control_components
         done
       continue
     fi
 
-    if [ "$schema" = "DISTRIBUTED_MIXING" ]; then
-      echo "DISTRIBUTED_MIXING"
-        for i in {1..3}
-        do
-          distributed_mixing_schema=$schema"_"$i
-          ./flyway-commandline/flyway baseline  -url="$database_url/~/h2db1;MODE=Oracle" -user=${distributed_mixing_schema,,} -password=${distributed_mixing_schema,,} -schemas=$distributed_mixing_schema
-          ./flyway-commandline/flyway clean -url="$database_url/~/h2db1;MODE=Oracle" -user=${distributed_mixing_schema,,} -password=${distributed_mixing_schema,,} -schemas=$distributed_mixing_schema
-          ./flyway-commandline/flyway migrate -url="$database_url/~/h2db1;MODE=Oracle" -user=${distributed_mixing_schema,,} -password=${distributed_mixing_schema,,} -schemas=$distributed_mixing_schema -locations=filesystem:sql/distributed_mixing
-        done
-      continue
-    fi
      lowercase_schema=$(echo "$schema" | tr '[:upper:]' '[:lower:]')
 
     ./flyway-commandline/flyway baseline -url="$database_url/~/h2db1;MODE=Oracle" -user=${schema,,} -password=${schema,,} -schemas=$schema

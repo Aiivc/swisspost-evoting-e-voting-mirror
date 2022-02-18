@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -99,7 +99,7 @@ public class AdministrationAuthorityProxyImpl implements AdministrationAuthority
 	@Transactional
 	public CreateAdministrationAuthorityResponse createAdministrationAuthority(final CreateUpdateAdministrationAuthorityRequest requestData) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		CreateAdministrationAuthorityResponse createAdministrationAuthorityResponse = new CreateAdministrationAuthorityResponse();
 
@@ -136,7 +136,7 @@ public class AdministrationAuthorityProxyImpl implements AdministrationAuthority
 		AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
 
 		requestData.setMode(UPDATE);
-		AdministrationAuthoritySelectableField administrationAuthoritySelectableField = AdministrationAuthoritySelectableField
+		final AdministrationAuthoritySelectableField administrationAuthoritySelectableField = AdministrationAuthoritySelectableField
 				.getByFieldName(fieldName);
 
 		if (administrationAuthoritySelectableField == null) {
@@ -163,11 +163,11 @@ public class AdministrationAuthorityProxyImpl implements AdministrationAuthority
 
 		AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
 
-		AdministrationAuthoritySelectableField administrationAuthoritySelectableField = AdministrationAuthoritySelectableField
+		final AdministrationAuthoritySelectableField administrationAuthoritySelectableField = AdministrationAuthoritySelectableField
 				.getByFieldName(fieldName);
 
 		if (administrationAuthoritySelectableField == null) {
-			ResponseError error = new ResponseError();
+			final ResponseError error = new ResponseError();
 			error.setResource(ADMINISTRATION_AUTHORITY);
 			error.setField(fieldName);
 			error.setCode("administrationAuthority.field.not.supported");
@@ -176,7 +176,7 @@ public class AdministrationAuthorityProxyImpl implements AdministrationAuthority
 
 			administrationAuthorityListResource.getErrors().add(error);
 		} else if ("id".equals(administrationAuthoritySelectableField.getFieldName())) {
-			AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService.getAdministrationAuthorityById(fieldValue);
+			final AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService.getAdministrationAuthorityById(fieldValue);
 
 			administrationAuthorityListResource = validateGetAdministrationAuthorityResponse(administrationAuthorityData,
 					administrationAuthorityListResource);
@@ -193,19 +193,19 @@ public class AdministrationAuthorityProxyImpl implements AdministrationAuthority
 	 * @return the administration authority list resource
 	 */
 	private AdministrationAuthorityListResource validateGetAdministrationAuthorityResponse(
-			final AdministrationAuthorityData administrationAuthorityData, AdministrationAuthorityListResource administrationAuthorityListResource) {
+			final AdministrationAuthorityData administrationAuthorityData, final AdministrationAuthorityListResource administrationAuthorityListResource) {
 
 		if (!administrationAuthorityData.getErrors().isEmpty()) {
-			List<ResponseError> errors = administrationAuthorityListResource.getErrors();
+			final List<ResponseError> errors = administrationAuthorityListResource.getErrors();
 
-			for (ResponseError responseError : administrationAuthorityData.getErrors()) {
+			for (final ResponseError responseError : administrationAuthorityData.getErrors()) {
 				errors.add(responseError);
 			}
 			return administrationAuthorityListResource;
 		} else {
-			AdministrationAuthorityListResourceAssembly administrationAuthorityListResourceAssembly = new AdministrationAuthorityListResourceAssembly(
+			final AdministrationAuthorityListResourceAssembly administrationAuthorityListResourceAssembly = new AdministrationAuthorityListResourceAssembly(
 					localeService.getCurrentUserLocale(), administrationAuthorityListResource);
-			AdministrationAuthorityListResource admAuthorityListResource = administrationAuthorityListResourceAssembly
+			final AdministrationAuthorityListResource admAuthorityListResource = administrationAuthorityListResourceAssembly
 					.toResource(administrationAuthorityData);
 			return admAuthorityListResource;
 		}
@@ -222,7 +222,7 @@ public class AdministrationAuthorityProxyImpl implements AdministrationAuthority
 	private AdministrationAuthorityListResource validateAndSendUpdateRequest(final CreateUpdateAdministrationAuthorityRequest requestData,
 			final AdministrationAuthorityListResource administrationAuthorityListResource, final String administrationAuthorityId) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		administrationAuthorityDataValidator.validateConsideringLocks(requestData, administrationAuthorityId, customAbstractBindingResult);
 
@@ -232,7 +232,7 @@ public class AdministrationAuthorityProxyImpl implements AdministrationAuthority
 			LogUtil.error("Updating Administration Authority has errors");
 		} else {
 
-			AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService
+			final AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService
 					.updateAdministrationAuthorityById(requestData, administrationAuthorityId);
 
 			convertUpdateResponse(administrationAuthorityData, administrationAuthorityListResource);
@@ -257,7 +257,7 @@ public class AdministrationAuthorityProxyImpl implements AdministrationAuthority
 			return administrationAuthoritytListResource;
 		}
 
-		AdministrationAuthorityListResourceAssembly administrationAuthorityListResourceAssembly = new AdministrationAuthorityListResourceAssembly(
+		final AdministrationAuthorityListResourceAssembly administrationAuthorityListResourceAssembly = new AdministrationAuthorityListResourceAssembly(
 				localeService.getCurrentUserLocale(), administrationAuthoritytListResource);
 
 		return administrationAuthorityListResourceAssembly.toResource(administrationAuthorityData);
@@ -284,7 +284,7 @@ public class AdministrationAuthorityProxyImpl implements AdministrationAuthority
 	 * @param administrationAuthorityPage the administration authority page
 	 * @return the administration authority page
 	 */
-	private AdministrationAuthorityPage validateAdministrationAuthorities(AdministrationAuthorityPage administrationAuthorityPage) {
+	private AdministrationAuthorityPage validateAdministrationAuthorities(final AdministrationAuthorityPage administrationAuthorityPage) {
 
 		AdministrationAuthorityPage admAuthorityPage = administrationAuthorityPage;
 

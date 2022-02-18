@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.returncodes.safestream;
 
@@ -16,20 +16,20 @@ public class StreamSerializableObjectReaderImpl<T extends StreamSerializable> im
 
 	@SuppressWarnings("unchecked")
 	@Override
-	public T read(byte[] serializedObject, int offset, int length) throws SafeStreamDeserializationException {
-		try (MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(new ByteArrayInputStream(serializedObject, offset, length))) {
-			String className = unpacker.unpackString();
+	public T read(final byte[] serializedObject, final int offset, final int length) throws SafeStreamDeserializationException {
+		try (final MessageUnpacker unpacker = MessagePack.newDefaultUnpacker(new ByteArrayInputStream(serializedObject, offset, length))) {
+			final String className = unpacker.unpackString();
 
-			T deserializedObject = (T) StreamSerializableUtil.resolveByName(className);
+			final T deserializedObject = (T) StreamSerializableUtil.resolveByName(className);
 			deserializedObject.deserialize(unpacker);
 			return deserializedObject;
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new SafeStreamDeserializationException(e);
 		}
 	}
 
 	@Override
-	public T read(byte[] serializedObject) throws SafeStreamDeserializationException {
+	public T read(final byte[] serializedObject) throws SafeStreamDeserializationException {
 		return read(serializedObject, 0, serializedObject.length);
 	}
 

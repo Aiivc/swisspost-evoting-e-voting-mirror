@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class ElectionEventTranslationTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
-		ElectionEventTranslation electionEventTranslation2 = electionEventTranslation1;
+		final ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation2 = electionEventTranslation1;
 
 		/* Execution */
-		boolean result = electionEventTranslation1.equals(electionEventTranslation2);
+		final boolean result = electionEventTranslation1.equals(electionEventTranslation2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class ElectionEventTranslationTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
 		electionEventTranslation1.setId("1");
-		ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
 		electionEventTranslation2.setId("1");
 
 		/* Execution */
-		boolean result = electionEventTranslation1.equals(electionEventTranslation2);
+		final boolean result = electionEventTranslation1.equals(electionEventTranslation2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class ElectionEventTranslationTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
 		electionEventTranslation1.setId("1");
-		ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
 		electionEventTranslation2.setId("2");
 
 		/* Execution */
-		boolean result = electionEventTranslation1.equals(electionEventTranslation2);
+		final boolean result = electionEventTranslation1.equals(electionEventTranslation2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class ElectionEventTranslationTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
-		ElectionEventTranslation electionEventTranslation2 = null;
+		final ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation2 = null;
 
 		/* Execution */
-		boolean result = electionEventTranslation1.equals(electionEventTranslation2);
+		final boolean result = electionEventTranslation1.equals(electionEventTranslation2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class ElectionEventTranslationTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
 		electionEventTranslation1.setId("1");
-		ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
 		electionEventTranslation2.setId("1");
 
 		/* Execution */
-		boolean result = electionEventTranslation1.hashCode() == electionEventTranslation2.hashCode();
+		final boolean result = electionEventTranslation1.hashCode() == electionEventTranslation2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class ElectionEventTranslationTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation1 = new ElectionEventTranslation();
 		electionEventTranslation1.setId("1");
-		ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
+		final ElectionEventTranslation electionEventTranslation2 = new ElectionEventTranslation();
 		electionEventTranslation2.setId("2");
 
 		/* Execution */
-		boolean result = electionEventTranslation1.hashCode() == electionEventTranslation2.hashCode();
+		final boolean result = electionEventTranslation1.hashCode() == electionEventTranslation2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

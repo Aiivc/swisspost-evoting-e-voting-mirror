@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.resource;
 
@@ -188,7 +188,7 @@ public class VotingCardSetExportResource implements Comparable<VotingCardSetExpo
 	 *
 	 * @param status the status to set
 	 */
-	public void setStatus(Status status) {
+	public void setStatus(final Status status) {
 		this.status = status;
 	}
 
@@ -201,8 +201,8 @@ public class VotingCardSetExportResource implements Comparable<VotingCardSetExpo
 	 */
 	@Override
 	public int compareTo(final VotingCardSetExportResource other) {
-		String otherOrderInt = other.getDefaultTitle();
-		String thisOrderInt = getDefaultTitle();
+		final String otherOrderInt = other.getDefaultTitle();
+		final String thisOrderInt = getDefaultTitle();
 		return thisOrderInt.compareTo(otherOrderInt);
 	}
 
@@ -238,7 +238,7 @@ public class VotingCardSetExportResource implements Comparable<VotingCardSetExpo
 	 *
 	 * @param verificationCardSetId the verification card set id to set.
 	 */
-	public void setVerificationCardSetId(String verificationCardSetId) {
+	public void setVerificationCardSetId(final String verificationCardSetId) {
 		this.verificationCardSetId = verificationCardSetId;
 	}
 
@@ -250,7 +250,7 @@ public class VotingCardSetExportResource implements Comparable<VotingCardSetExpo
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -273,7 +273,7 @@ public class VotingCardSetExportResource implements Comparable<VotingCardSetExpo
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			VotingCardSetExportResource other = (VotingCardSetExportResource) obj;
+			final VotingCardSetExportResource other = (VotingCardSetExportResource) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;

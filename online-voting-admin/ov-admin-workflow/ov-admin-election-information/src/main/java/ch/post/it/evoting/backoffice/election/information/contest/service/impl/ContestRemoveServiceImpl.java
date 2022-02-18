@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.contest.service.impl;
 
@@ -87,21 +87,21 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 	 */
 	@Override
 	@Transactional
-	public List<Contest> getContestsToDelete(String electionEventId, List<String> contestsIdsToDelete) {
+	public List<Contest> getContestsToDelete(final String electionEventId, final List<String> contestsIdsToDelete) {
 
-		List<Contest> contestsToDelete = new ArrayList<>();
+		final List<Contest> contestsToDelete = new ArrayList<>();
 
 		if (contestsIdsToDelete == null) {
 			return emptyList();
 		}
 
-		for (String contestId : contestsIdsToDelete) {
+		for (final String contestId : contestsIdsToDelete) {
 
 			if (contestId == null) {
 				continue;
 			}
 
-			Contest contestToDelete = contestRepository.findOne(contestId);
+			final Contest contestToDelete = contestRepository.findOne(contestId);
 
 			if (contestToDelete == null) {
 				LogUtil.error("OBJECT_ID=" + contestId + " Contest for election event with id " + electionEventId + " not found");
@@ -120,7 +120,7 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 	 */
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void deleteContest(Contest contestToDelete) {
+	public void deleteContest(final Contest contestToDelete) {
 
 		LogUtil.debug(ActionOnResource.DELETE, "OBJECT_ID=" + contestToDelete.getId() + " Deleting contest.");
 
@@ -136,13 +136,13 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 
 	@Override
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void reorderContestsBallots(Set<Ballot> affectedBallots) {
+	public void reorderContestsBallots(final Set<Ballot> affectedBallots) {
 
-		Comparator<ContestsBallots> comparator = Comparator.comparingInt(ContestsBallots::getContestOrder);
+		final Comparator<ContestsBallots> comparator = Comparator.comparingInt(ContestsBallots::getContestOrder);
 
-		for (Ballot affectedBallot : affectedBallots) {
+		for (final Ballot affectedBallot : affectedBallots) {
 
-			List<ContestsBallots> contestsBallotsList = new ArrayList<>(affectedBallot.getContestsBallots());
+			final List<ContestsBallots> contestsBallotsList = new ArrayList<>(affectedBallot.getContestsBallots());
 			contestsBallotsList.sort(comparator);
 
 			for (int i = 0; i < contestsBallotsList.size(); i++) {
@@ -152,9 +152,9 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 	}
 
 	@Transactional
-	public void updateCounters(String electionEventId, Contest deletedContest) {
+	public void updateCounters(final String electionEventId, final Contest deletedContest) {
 
-		ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
+		final ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
 		// TODO: the next method should be refactored
 		electionEventCountersService.updateCount(electionEventCounters, deletedContest);
 	}
@@ -169,16 +169,16 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 	@Override
 	public HasBindingsData hasBindings(final String electionEventId, final List<String> contestIds) {
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
 		hasBindingsData.setHasBindings(false);
 
-		for (String contestId : contestIds) {
+		for (final String contestId : contestIds) {
 
 			if (contestId == null) {
 				continue;
 			}
 
-			Contest contest = contestRepository.findOne(contestId);
+			final Contest contest = contestRepository.findOne(contestId);
 
 			if (contest == null) {
 				LogUtil.error("OBJECT_ID=" + contestId + " Contest for election event with id " + electionEventId + " not found");
@@ -202,13 +202,13 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 	 *
 	 * @param contest the contest to extract the options from
 	 */
-	private void deleteElectionRepresentations(Contest contest) {
+	private void deleteElectionRepresentations(final Contest contest) {
 
-		Set<Question> linkedQuestions = contest.getQuestions();
+		final Set<Question> linkedQuestions = contest.getQuestions();
 
-		Set<Option> options = linkedQuestions.stream().map(Question::getOptions).flatMap(Collection::stream).collect(toSet());
+		final Set<Option> options = linkedQuestions.stream().map(Question::getOptions).flatMap(Collection::stream).collect(toSet());
 
-		List<ElectionRepresentation> electionRepresentations = electionRepresentationRepository.findByOptionIn(options);
+		final List<ElectionRepresentation> electionRepresentations = electionRepresentationRepository.findByOptionIn(options);
 
 		electionRepresentationRepository.deleteInBatch(electionRepresentations);
 	}
@@ -218,7 +218,7 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 	 *
 	 * @param contestToDelete the contest to delete
 	 */
-	private void deleteQuestions(Contest contestToDelete) {
+	private void deleteQuestions(final Contest contestToDelete) {
 
 		questionRepository.deleteInBatch(contestToDelete.getQuestions());
 	}

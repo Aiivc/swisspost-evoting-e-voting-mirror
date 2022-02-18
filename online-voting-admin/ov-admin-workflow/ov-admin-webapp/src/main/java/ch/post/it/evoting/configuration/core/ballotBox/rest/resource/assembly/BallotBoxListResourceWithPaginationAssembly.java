@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.rest.resource.assembly;
 
@@ -68,7 +68,7 @@ public class BallotBoxListResourceWithPaginationAssembly {
 	 */
 	public BallotBoxListResourceWithPagination toResource() {
 
-		BallotBoxListResourceWithPagination ballotBoxListResourceWithPagination = buildList();
+		final BallotBoxListResourceWithPagination ballotBoxListResourceWithPagination = buildList();
 
 		buildPagination(ballotBoxListResourceWithPagination);
 
@@ -82,17 +82,17 @@ public class BallotBoxListResourceWithPaginationAssembly {
 	 */
 	private BallotBoxListResourceWithPagination buildList() {
 
-		List<BallotBox> ballotBoxes = ballotBoxPage.getBallotBoxes();
+		final List<BallotBox> ballotBoxes = ballotBoxPage.getBallotBoxes();
 
-		BallotBoxListResourceWithPagination ballotBoxListResourceWithPagination = new BallotBoxListResourceWithPagination();
+		final BallotBoxListResourceWithPagination ballotBoxListResourceWithPagination = new BallotBoxListResourceWithPagination();
 
 		ballotBoxListResourceWithPagination.setElectionEventTitle(ballotBoxPage.getElectionEventTitle());
 
 		ballotBoxListResourceWithPagination.setResourceType(BALLOT_BOX);
 
-		for (BallotBox ballotBox : ballotBoxes) {
+		for (final BallotBox ballotBox : ballotBoxes) {
 
-			BallotBoxResource ballotBoxResource = new BallotBoxResource();
+			final BallotBoxResource ballotBoxResource = new BallotBoxResource();
 
 			ballotBoxResource.setResourceId(ballotBox.getId());
 			ballotBoxResource.setTitle(ballotBox.getTitle());
@@ -130,8 +130,8 @@ public class BallotBoxListResourceWithPaginationAssembly {
 
 		ballotBoxListResourceWithPagination.getPagination().setCount(ballotBoxPage.getTotalElements());
 
-		StringBuilder fields = new StringBuilder();
-		StringBuilder ordering = new StringBuilder();
+		final StringBuilder fields = new StringBuilder();
+		final StringBuilder ordering = new StringBuilder();
 
 		buildFieldAndOrder(fields, ordering);
 
@@ -150,11 +150,11 @@ public class BallotBoxListResourceWithPaginationAssembly {
 		boolean fieldError = false;
 		boolean orderError = false;
 
-		String[] orderFieldNamesStrArray = paginationInfo.getOrderFieldNamesStrArray();
-		String[] orderFieldNames = Arrays.copyOf(orderFieldNamesStrArray, orderFieldNamesStrArray.length);
+		final String[] orderFieldNamesStrArray = paginationInfo.getOrderFieldNamesStrArray();
+		final String[] orderFieldNames = Arrays.copyOf(orderFieldNamesStrArray, orderFieldNamesStrArray.length);
 
-		String[] orderDirectionsStrArray = paginationInfo.getOrderDirectionsStrArray();
-		String[] orderDirections = Arrays.copyOf(orderDirectionsStrArray, orderDirectionsStrArray.length);
+		final String[] orderDirectionsStrArray = paginationInfo.getOrderDirectionsStrArray();
+		final String[] orderDirections = Arrays.copyOf(orderDirectionsStrArray, orderDirectionsStrArray.length);
 
 		for (int i = 0; i < orderFieldNames.length; i++) {
 
@@ -196,7 +196,7 @@ public class BallotBoxListResourceWithPaginationAssembly {
 				field = OrderFieldMapper.mapFromBackendToClient(enumField);
 			}
 			// Locale
-		} catch (IllegalArgumentException iae) {
+		} catch (final IllegalArgumentException iae) {
 			LogUtil.warn(iae, "Error trying to build the field.");
 			return null;
 		}
@@ -213,7 +213,7 @@ public class BallotBoxListResourceWithPaginationAssembly {
 		String order = null;
 		try {
 			order = OrderDirection.valueOf(enumOrder.toUpperCase(locale)).getDirectionName().toUpperCase(locale);
-		} catch (IllegalArgumentException iae) {
+		} catch (final IllegalArgumentException iae) {
 			LogUtil.warn(iae, "Error trying to build the order.");
 			return null;
 		}

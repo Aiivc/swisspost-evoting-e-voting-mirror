@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -67,7 +67,7 @@ public class ElectionEventExportResourceListBuilderTest {
 	public void testBuild() throws ParseException, IOException {
 
 		/* Preparation */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("myID");
 		electionEvent.setTitle("title");
 		electionEvent.setDescription("description");
@@ -75,45 +75,45 @@ public class ElectionEventExportResourceListBuilderTest {
 		electionEvent.setStatus(Status.LOCKED);
 		electionEvent.setTimeZone("+02:00");
 
-		DateFormat dateTimeFormat = new SimpleDateFormat(SupportedLocale.getDateAndTimeFormatForLanguageTag(Locale.UK.toLanguageTag()), Locale.UK);
+		final DateFormat dateTimeFormat = new SimpleDateFormat(SupportedLocale.getDateAndTimeFormatForLanguageTag(Locale.UK.toLanguageTag()), Locale.UK);
 
-		Date fromDate = dateTimeFormat.parse("22/10/2015 00:00");
-		Date toDate = dateTimeFormat.parse("25/10/2015 01:00");
+		final Date fromDate = dateTimeFormat.parse("22/10/2015 00:00");
+		final Date toDate = dateTimeFormat.parse("25/10/2015 01:00");
 
 		electionEvent.setDateFrom(fromDate);
 		electionEvent.setDateTo(toDate);
 
-		List<ElectionEvent> administrationAuthorities = new ArrayList<ElectionEvent>();
+		final List<ElectionEvent> administrationAuthorities = new ArrayList<ElectionEvent>();
 
 		administrationAuthorities.add(electionEvent);
 
-		byte[] representationsFileBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("primes.csv"));
-		byte[] representationsSignatureFileBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("primes.csv.p7"));
-		byte[] encryptionParametersFileBytes = IOUtils
+		final byte[] representationsFileBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("primes.csv"));
+		final byte[] representationsSignatureFileBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("primes.csv.p7"));
+		final byte[] encryptionParametersFileBytes = IOUtils
 				.toByteArray(getClass().getClassLoader().getResourceAsStream("encryptionParameters20191104192303176000000.json.sign"));
 
-		EncryptionParameters encryptionParameters = new EncryptionParameters();
+		final EncryptionParameters encryptionParameters = new EncryptionParameters();
 		encryptionParameters.setRepresentationsFile(representationsFileBytes);
 		encryptionParameters.setRepresentationsSignatureFile(representationsSignatureFileBytes);
 		encryptionParameters.setEncryptionParametersFile(encryptionParametersFileBytes);
 		electionEvent.setEncryptionParameters(encryptionParameters);
 
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 		exportData.getElectionEvents().add(electionEvent);
 
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setExportOnlyLocked(true);
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
 		/* Expectations */
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		List<ElectionEventExportResource> electionEventExportResources = classUnderTest.build(exportData);
+		final List<ElectionEventExportResource> electionEventExportResources = classUnderTest.build(exportData);
 
 		/* Verifications */
-		ElectionEventExportResource electionEventExportResource = electionEventExportResources.get(0);
+		final ElectionEventExportResource electionEventExportResource = electionEventExportResources.get(0);
 
 		assertEquals("myID", electionEventExportResource.getId());
 		assertEquals("title", electionEventExportResource.getDefaultTitle());

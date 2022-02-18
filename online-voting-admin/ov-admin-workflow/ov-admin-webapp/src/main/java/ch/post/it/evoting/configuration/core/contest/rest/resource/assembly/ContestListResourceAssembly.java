@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.rest.resource.assembly;
 
@@ -74,17 +74,17 @@ public class ContestListResourceAssembly {
 	 * @param contestListResource
 	 * @return the contest list resource with pagination
 	 */
-	private ContestListRESTResource buildList(ContestData contestData, ContestListRESTResource contestListResource) {
+	private ContestListRESTResource buildList(final ContestData contestData, final ContestListRESTResource contestListResource) {
 
-		List<Contest> contests = contestData.getContests();
+		final List<Contest> contests = contestData.getContests();
 
 		contestListResource.setElectionEventTitle(contestData.getElectionEventTitle());
 
 		contestListResource.setResourceType(CONTEST);
 
-		for (Contest contest : contests) {
+		for (final Contest contest : contests) {
 
-			ContestRESTResource contestResource = new ContestRESTResource();
+			final ContestRESTResource contestResource = new ContestRESTResource();
 
 			contestResource.setResourceId(contest.getId());
 			contestResource.setContestId(contest.getId());
@@ -99,19 +99,19 @@ public class ContestListResourceAssembly {
 			contestResource.setTemplate(contest.getTemplate());
 			contestResource.setFullBlank(contest.isFullBlank().toString());
 
-			Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = extraDataTypesTransformer
+			final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = extraDataTypesTransformer
 					.fromExtraDataTypeValuesToExtraDataTypes(contest.getExtraDataTypeValues());
 			contestResource.setExtraDataTypes(extraDataTypes);
 
 			removeSystemAttributesAndDuplicatedChildren(contest.getAttributes(), extraDataTypes);
 
-			List<AttributeRESTData> attributes = attributesTransformer.fromAttributesToAttributesData(contest.getAttributes());
+			final List<AttributeRESTData> attributes = attributesTransformer.fromAttributesToAttributesData(contest.getAttributes());
 			contestResource.setAttributes(attributes);
 
-			List<QuestionRESTData> questions = questionsTransformer.fromQuestionToQuestionData(contest.getQuestions());
+			final List<QuestionRESTData> questions = questionsTransformer.fromQuestionToQuestionData(contest.getQuestions());
 			contestResource.setQuestions(questions);
 
-			List<BallotResource> boundBallots = buildBoundBallots(contest);
+			final List<BallotResource> boundBallots = buildBoundBallots(contest);
 			contestResource.setBoundBallots(boundBallots);
 
 			contestTranslationAssembly.contestTranslationsToResource(contest, contestResource);
@@ -122,17 +122,17 @@ public class ContestListResourceAssembly {
 		return contestListResource;
 	}
 
-	private void removeSystemAttributesAndDuplicatedChildren(Set<Attribute> attributes,
-			Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
-		Set<String> extraDataTypeKeys = extraDataTypes.keySet();
-		Set<Attribute> attributesToRemove = getAttributesToRemove(attributes, extraDataTypeKeys);
+	private void removeSystemAttributesAndDuplicatedChildren(final Set<Attribute> attributes,
+			final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
+		final Set<String> extraDataTypeKeys = extraDataTypes.keySet();
+		final Set<Attribute> attributesToRemove = getAttributesToRemove(attributes, extraDataTypeKeys);
 		attributes.removeAll(attributesToRemove);
 
 	}
 
-	private Set<Attribute> getAttributesToRemove(Set<Attribute> attributes, Set<String> extraDataTypeKeys) {
-		Set<Attribute> attributesToRemove = new HashSet<>();
-		for (Attribute attribute : attributes) {
+	private Set<Attribute> getAttributesToRemove(final Set<Attribute> attributes, final Set<String> extraDataTypeKeys) {
+		final Set<Attribute> attributesToRemove = new HashSet<>();
+		for (final Attribute attribute : attributes) {
 			if (isSystemAttribute(extraDataTypeKeys, attribute)) {
 				attributesToRemove.add(attribute);
 			}
@@ -142,28 +142,28 @@ public class ContestListResourceAssembly {
 		return attributesToRemove;
 	}
 
-	private boolean isSystemAttribute(Set<String> extraDataTypeKeys, Attribute attribute) {
+	private boolean isSystemAttribute(final Set<String> extraDataTypeKeys, final Attribute attribute) {
 		return !extraDataTypeKeys.contains(attribute.getExtraDataType());
 	}
 
 	private List<BallotResource> buildBoundBallots(final Contest contest) {
 
-		Set<ContestsBallots> contestsBallots = contest.getContestsBallots();
+		final Set<ContestsBallots> contestsBallots = contest.getContestsBallots();
 
 		if (contestsBallots == null || contestsBallots.isEmpty()) {
 			return Collections.emptyList();
 		}
 
-		List<BallotResource> boundBallots = new ArrayList<>();
+		final List<BallotResource> boundBallots = new ArrayList<>();
 
-		for (ContestsBallots contestsBallot : contestsBallots) {
+		for (final ContestsBallots contestsBallot : contestsBallots) {
 
-			Ballot ballot = contestsBallot.getPrimaryKey().getBallot();
-			BallotResource ballotResource = new BallotResource();
+			final Ballot ballot = contestsBallot.getPrimaryKey().getBallot();
+			final BallotResource ballotResource = new BallotResource();
 
 			buildBasicBallotFields(ballotResource, ballot);
 
-			String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(ballot.getLastModified());
+			final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(ballot.getLastModified());
 			ballotResource.setModificationDate(formattedDate);
 			boundBallots.add(ballotResource);
 		}

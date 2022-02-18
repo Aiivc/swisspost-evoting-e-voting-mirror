@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.dataImport.service.impl;
 
@@ -44,17 +44,16 @@ public class ElectionEventConfigDataRecordServiceImpl implements ElectionEventCo
 	/**
 	 * Creates the election event config data record.
 	 *
-	 * @param createElectionEventConfigDataRecordRequest the create election event config data record
-	 *                                                   request
+	 * @param createElectionEventConfigDataRecordRequest the create election event config data record request
 	 * @return the created election event data record response
 	 */
 	@Override
 	@Transactional
 	public CreateElectionEventConfigDataRecordResponse createElectionEventConfigDataRecord(
-			CreateElectionEventConfigDataRecordRequest createElectionEventConfigDataRecordRequest) {
-		CreateElectionEventConfigDataRecordResponse createElectionEventConfigDataRecordResponse = new CreateElectionEventConfigDataRecordResponse();
+			final CreateElectionEventConfigDataRecordRequest createElectionEventConfigDataRecordRequest) {
+		final CreateElectionEventConfigDataRecordResponse createElectionEventConfigDataRecordResponse = new CreateElectionEventConfigDataRecordResponse();
 
-		Import importToCreate = buildImportRecordToCreate(createElectionEventConfigDataRecordRequest, createElectionEventConfigDataRecordResponse);
+		final Import importToCreate = buildImportRecordToCreate(createElectionEventConfigDataRecordRequest, createElectionEventConfigDataRecordResponse);
 
 		if (importToCreate != null) {
 			importRepository.save(importToCreate);
@@ -75,7 +74,7 @@ public class ElectionEventConfigDataRecordServiceImpl implements ElectionEventCo
 	 * @return the import records
 	 */
 	@Override
-	public ImportRecordPage getImportRecords(Integer pageNumber, Integer pageSize, String[] orderFieldNames, String[] orderDirections) {
+	public ImportRecordPage getImportRecords(final Integer pageNumber, final Integer pageSize, final String[] orderFieldNames, final String[] orderDirections) {
 
 		LogUtil.debug(ActionOnResource.READ, "Getting import records.");
 
@@ -84,7 +83,7 @@ public class ElectionEventConfigDataRecordServiceImpl implements ElectionEventCo
 		try {
 
 			importRecordPage = buildImportRecordPageRequestAndSendIt(pageNumber, pageSize, orderFieldNames, orderDirections);
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.warn(pre, "Error trying to get the import records.");
 			importRecordPage = new ImportRecordPage(0, 0L, 0, 0, 0, new ArrayList<Import>());
 			importRecordPage.getErrors().add(ResponseError.createError("Import", "N/A", "property.reference.exception"));
@@ -108,7 +107,7 @@ public class ElectionEventConfigDataRecordServiceImpl implements ElectionEventCo
 
 		ImportRecordPage importPage = null;
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -119,7 +118,7 @@ public class ElectionEventConfigDataRecordServiceImpl implements ElectionEventCo
 
 			importPage = buildImportRecordPage(page);
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.warn(pre, "Error trying to build the import record page request and send it.");
 			importPage = new ImportRecordPage(0, 0L, 0, 0, 0, new ArrayList<Import>());
 		}
@@ -135,7 +134,7 @@ public class ElectionEventConfigDataRecordServiceImpl implements ElectionEventCo
 	 */
 	private ImportRecordPage buildImportRecordPage(final Page<Import> page) {
 
-		ImportRecordPage importRecordPage;
+		final ImportRecordPage importRecordPage;
 
 		if (page == null) {
 			importRecordPage = new ImportRecordPage(0, 0L, 0, 0, 0, new ArrayList<Import>());
@@ -150,18 +149,16 @@ public class ElectionEventConfigDataRecordServiceImpl implements ElectionEventCo
 	/**
 	 * Builds the import record to create.
 	 *
-	 * @param createElectionEventConfigDataRecordRequest  the create election event config data record
-	 *                                                    request
-	 * @param createElectionEventConfigDataRecordResponse the create election event config data record
-	 *                                                    response
+	 * @param createElectionEventConfigDataRecordRequest  the create election event config data record request
+	 * @param createElectionEventConfigDataRecordResponse the create election event config data record response
 	 * @return the import
 	 */
 	private Import buildImportRecordToCreate(final CreateElectionEventConfigDataRecordRequest createElectionEventConfigDataRecordRequest,
 			final CreateElectionEventConfigDataRecordResponse createElectionEventConfigDataRecordResponse) {
 
-		Import fullJSONimport = new Import();
+		final Import fullJSONimport = new Import();
 
-		String fileName = createElectionEventConfigDataRecordRequest.getFilename();
+		final String fileName = createElectionEventConfigDataRecordRequest.getFilename();
 
 		if (fileName == null || fileName.isEmpty()) {
 			LogUtil.error("File name is null or empty.");
@@ -173,7 +170,7 @@ public class ElectionEventConfigDataRecordServiceImpl implements ElectionEventCo
 		fullJSONimport.setId(PrimaryKeyGenerator.generate());
 		fullJSONimport.setElectionEventIds(concatenateElectionEvents(createElectionEventConfigDataRecordRequest.getElectionEventIds()));
 		fullJSONimport.setContent(createElectionEventConfigDataRecordRequest.getContent());
-		Calendar now = Calendar.getInstance();
+		final Calendar now = Calendar.getInstance();
 		fullJSONimport.setCreated(now.getTime());
 		fullJSONimport.setLastModified(now.getTime());
 		fullJSONimport.setName(fileName);

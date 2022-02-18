@@ -8,9 +8,7 @@
 const ZpSubgroup = require('./zp-subgroup');
 const ZpGroupElement = require('./zp-group-element');
 const Exponent = require('./exponent');
-const MathematicalArrayCompressor = require('./array-compressor');
 const MathematicalRandomGenerator = require('./random-generator');
-const MathematicalGroupHandler = require('./group-handler');
 const secureRandom = require('../securerandom');
 const validator = require('../input-validator');
 const codec = require('../codec');
@@ -264,32 +262,6 @@ MathematicalService.prototype = {
 
 		return new ZpSubgroup(p, q, g);
     },
-
-    /**
-     * Creates a new MathematicalArrayCompressor object for reducing the size of
-     * arrays containing mathematical objects.
-     *
-     * @function newArrayCompressor
-     * @memberof MathematicalService
-     * @returns {MathematicalArrayCompressor} The new
-     *          MathematicalArrayCompressor object.
-     */
-    newArrayCompressor: function () {
-        return new MathematicalArrayCompressor();
-    },
-
-    /**
-     * Creates a new MathematicalGroupHandler object for performing operations
-     * involving mathematical groups.
-     *
-     * @function newGroupHandler
-     * @memberof MathematicalService
-     * @returns {MathematicalGroupHandler} The new MathematicalGroupHandler
-     *          object.
-     */
-    newGroupHandler: function () {
-        return new MathematicalGroupHandler();
-    }
 };
 
 function jsonToZpSubgroup(json) {

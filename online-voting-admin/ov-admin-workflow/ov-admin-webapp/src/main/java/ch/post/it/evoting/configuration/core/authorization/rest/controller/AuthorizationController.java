@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authorization.rest.controller;
 
@@ -47,7 +47,7 @@ public class AuthorizationController {
 	@PreAuthorize(value = "hasAnyRole('BLOCKER','ADMIN', 'ELECTORALOFFICER')")
 	public ResponseEntity<AuthorizationProfile> getUserProfile(final HttpServletRequest request) {
 
-		AuthorizationProfile authorizationProfile = authorizationService.getAuthorizationProfile(request);
+		final AuthorizationProfile authorizationProfile = authorizationService.getAuthorizationProfile(request);
 
 		if (authorizationProfile == null) {
 			return new ResponseEntity<AuthorizationProfile>(HttpStatus.UNAUTHORIZED);
@@ -71,7 +71,7 @@ public class AuthorizationController {
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
-		AuthorizationProfile authorizationProfile = authorizationService.updateAuthorizationProfile(updateProfileRequest, request);
+		final AuthorizationProfile authorizationProfile = authorizationService.updateAuthorizationProfile(updateProfileRequest, request);
 
 		if (authorizationProfile == null) {
 			return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);

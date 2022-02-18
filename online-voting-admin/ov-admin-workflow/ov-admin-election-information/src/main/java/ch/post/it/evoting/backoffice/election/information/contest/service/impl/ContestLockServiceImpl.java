@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.contest.service.impl;
 
@@ -42,9 +42,9 @@ public class ContestLockServiceImpl implements ContestLockService {
 	@Transactional
 	public LockEntitiesResponse lockContests(final String electionEventId, final List<String> contestsToLock) {
 
-		LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		if (hasContestFromDifferentElectionEvent(electionEventId, contestsToLock, errors)) {
 			lockedEntitiesResponse.setErrors(errors);
@@ -53,10 +53,10 @@ public class ContestLockServiceImpl implements ContestLockService {
 
 		lockedEntitiesResponse.setResourceType("Contest");
 
-		List<Contest> contests = contestRepository.findAll(contestsToLock);
+		final List<Contest> contests = contestRepository.findAll(contestsToLock);
 
 		int numberOfEntitiesLocked = 0;
-		for (Contest contest : contests) {
+		for (final Contest contest : contests) {
 			if (contest.getStatus() != null && contest.getStatus().equals(Status.LOCKED)) {
 				LogUtil.info(ActionOnResource.LOCK, "OBJECT_ID=" + contest.getId() + " Contest was already locked.");
 
@@ -88,10 +88,10 @@ public class ContestLockServiceImpl implements ContestLockService {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String contestId : contestIds) {
+		for (final String contestId : contestIds) {
 			if (contestId != null) {
 
-				Contest contest = contestRepository.findOne(contestId);
+				final Contest contest = contestRepository.findOne(contestId);
 
 				if (contest != null) {
 

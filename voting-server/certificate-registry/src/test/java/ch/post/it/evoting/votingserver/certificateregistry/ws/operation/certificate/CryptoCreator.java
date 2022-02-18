@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.certificateregistry.ws.operation.certificate;
 
@@ -36,6 +36,7 @@ import ch.post.it.evoting.cryptolib.certificates.factory.X509CertificateGenerato
 import ch.post.it.evoting.cryptolib.certificates.factory.builders.CertificateDataBuilder;
 import ch.post.it.evoting.cryptolib.certificates.service.CertificatesService;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
+import ch.post.it.evoting.domain.election.helpers.CertificatePropertiesConstants;
 import ch.post.it.evoting.domain.election.model.platform.PlatformInstallationData;
 
 public class CryptoCreator {

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
@@ -76,17 +76,17 @@ public class DefaultDataServiceImpl implements DefaultDataService {
 	@Transactional
 	public void createDefaultDataForElectionEvent(final String electionEventId) {
 
-		ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
 
-		Calendar now = Calendar.getInstance();
+		final Calendar now = Calendar.getInstance();
 
-		ElectoralAuthority electoralAuthority = electoralAuthorityDefaultDataBuilder.buildElectoralAuthority(electionEvent, now.getTime());
+		final ElectoralAuthority electoralAuthority = electoralAuthorityDefaultDataBuilder.buildElectoralAuthority(electionEvent, now.getTime());
 
-		Ballot ballot = ballotDefaultDataBuilder.buildBallot(electionEvent, now.getTime());
+		final Ballot ballot = ballotDefaultDataBuilder.buildBallot(electionEvent, now.getTime());
 
-		BallotBox ballotBox = ballotBoxDefaultDataBuilder.buildBallotBox(electionEvent, electoralAuthority, ballot, now.getTime());
+		final BallotBox ballotBox = ballotBoxDefaultDataBuilder.buildBallotBox(electionEvent, electoralAuthority, ballot, now.getTime());
 
-		VotingCardSet votingCardSet = votingCardSetDefaultDataBuilder.buildVotingCardSet(electionEvent, ballotBox, now.getTime());
+		final VotingCardSet votingCardSet = votingCardSetDefaultDataBuilder.buildVotingCardSet(electionEvent, ballotBox, now.getTime());
 
 		defaultDataSaver.saveEntities(electionEvent, electoralAuthority, ballot, ballotBox, votingCardSet);
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.remote.filter;
 
@@ -55,7 +55,7 @@ public final class SignedRequestFilter implements Filter {
 		try {
 			signedRequestKeyManager = SignedRequestKeyManager.getInstance();
 
-		} catch (OvCommonsInfrastructureException e) {
+		} catch (final OvCommonsInfrastructureException e) {
 			throw new ServletException("Something went wrong when creating the filter: " + e, e);
 		}
 	}
@@ -66,7 +66,7 @@ public final class SignedRequestFilter implements Filter {
 
 		LOGGER.debug("Filtering request to verify Originator signature...");
 
-		String uri;
+		final String uri;
 
 		if (request instanceof HttpServletRequest) {
 			uri = ((HttpServletRequest) request).getRequestURI();
@@ -76,7 +76,7 @@ public final class SignedRequestFilter implements Filter {
 			return;
 		}
 
-		HttpServletResponse httpServletResponse;
+		final HttpServletResponse httpServletResponse;
 		if (response instanceof HttpServletResponse) {
 			httpServletResponse = (HttpServletResponse) response;
 		} else {
@@ -84,21 +84,21 @@ public final class SignedRequestFilter implements Filter {
 			return;
 		}
 
-		String decodedUri = URLDecoder.decode(uri, "UTF-8");
+		final String decodedUri = URLDecoder.decode(uri, "UTF-8");
 
 		if (uriNeedsToBeFiltered(decodedUri)) {
 
 			// Convert original request...
 			/* wrap the request in order to read the inputStream multiple times */
-			MultiReadHttpServletRequest multiReadRequest = new MultiReadHttpServletRequest((HttpServletRequest) request);
+			final MultiReadHttpServletRequest multiReadRequest = new MultiReadHttpServletRequest((HttpServletRequest) request);
 
 			// Check 'Originator' header
-			NodeIdentifier nodeIdentifier;
+			final NodeIdentifier nodeIdentifier;
 			try {
-				String originatorStr = multiReadRequest.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
+				final String originatorStr = multiReadRequest.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
 				nodeIdentifier = NodeIdentifier.valueOf(originatorStr);
 
-			} catch (IllegalArgumentException | NullPointerException e) {
+			} catch (final IllegalArgumentException | NullPointerException e) {
 				LOGGER.warn("The request has not identified Originator or it is invalid. Aborting", e);
 				httpServletResponse.setStatus(Response.Status.UNAUTHORIZED.getStatusCode());
 				return;
@@ -127,36 +127,36 @@ public final class SignedRequestFilter implements Filter {
 
 		LOGGER.debug("Retrieving Originator public key... ");
 
-		PublicKey publicKey;
+		final PublicKey publicKey;
 		try {
 			publicKey = getPublicKey(nodeIdentifier);
-		} catch (OvCommonsInfrastructureException e) {
+		} catch (final OvCommonsInfrastructureException e) {
 			LOGGER.warn("Error obtaining the public key.", e);
 			return false;
 		}
 
 		LOGGER.debug("Validating signature... ");
 
-		String signatureStr = multiReadHttpServletRequest.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
+		final String signatureStr = multiReadHttpServletRequest.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
 
 		if (signatureStr == null) {
 			LOGGER.warn("The Signature is empty in this request.");
 			return false;
 		}
 
-		byte[] signature;
+		final byte[] signature;
 		try {
 			signature = Base64.getDecoder().decode(signatureStr);
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			LOGGER.warn("The Signature is malformed.", e);
 			return false;
 		}
 
-		RequestVerifier requestVerifier = new RequestVerifier();
+		final RequestVerifier requestVerifier = new RequestVerifier();
 
-		String body = getRequestBodyToString(multiReadHttpServletRequest);
+		final String body = getRequestBodyToString(multiReadHttpServletRequest);
 
-		SignedRequestContent signedRequestContent = new SignedRequestContent(multiReadHttpServletRequest.getRequestURI(),
+		final SignedRequestContent signedRequestContent = new SignedRequestContent(multiReadHttpServletRequest.getRequestURI(),
 				multiReadHttpServletRequest.getMethod(), body, nodeIdentifier.name());
 
 		boolean result = false;
@@ -164,7 +164,7 @@ public final class SignedRequestFilter implements Filter {
 		try {
 			result = requestVerifier.verifySignature(signedRequestContent, signature, publicKey);
 
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			LOGGER.error("Error validating signature: " + e.getMessage(), e);
 			return false;
 		}
@@ -190,14 +190,14 @@ public final class SignedRequestFilter implements Filter {
 	private String getRequestBodyToString(final MultiReadHttpServletRequest multiReadHttpServletRequest) {
 		try {
 			// Read from request
-			StringBuilder buffer = new StringBuilder();
-			BufferedReader reader = multiReadHttpServletRequest.getReader();
+			final StringBuilder buffer = new StringBuilder();
+			final BufferedReader reader = multiReadHttpServletRequest.getReader();
 			String line;
 			while ((line = reader.readLine()) != null) {
 				buffer.append(line);
 			}
 			return buffer.toString();
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			LOGGER.error("Failed to read the request body from the request.", e);
 		}
 		return null;
@@ -209,14 +209,14 @@ public final class SignedRequestFilter implements Filter {
 	 * @param uri
 	 * @return
 	 */
-	private boolean uriNeedsToBeFiltered(String uri) {
+	private boolean uriNeedsToBeFiltered(final String uri) {
 
 		if (this.urlRegularExpression == null) {
 			return false;
 		}
 
-		Pattern p = Pattern.compile(this.urlRegularExpression);
-		Matcher m = p.matcher(uri);
+		final Pattern p = Pattern.compile(this.urlRegularExpression);
+		final Matcher m = p.matcher(uri);
 
 		return m.matches();
 	}

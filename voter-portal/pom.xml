@@ -7,12 +7,12 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.12.3.0</version>
+		<version>0.13.0.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>voter-portal</artifactId>
-	<version>0.12.3.0</version>
+	<version>0.13.0.0</version>
 	<name>SwissPost Voting Portal Frontend</name>
 	<packaging>pom</packaging>
 

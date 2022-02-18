@@ -1,0 +1,151 @@
+/*
+ * Copyright 2022 by Swiss Post, Information Technology
+ */
+package ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox;
+
+import static java.util.Collections.singletonMap;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import javax.annotation.PostConstruct;
+import javax.json.JsonObject;
+
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Lazy;
+import org.springframework.stereotype.Repository;
+
+import com.orientechnologies.common.exception.OException;
+import com.orientechnologies.orient.core.record.impl.ODocument;
+
+import ch.post.it.evoting.domain.election.BallotBox;
+import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
+
+/**
+ * Implementation of operations on ballot boxes.
+ */
+@Repository
+public class BallotBoxRepository extends AbstractEntityRepository {
+
+	// The name of the json parameter ballot.
+	private static final String JSON_NAME_PARAM_BALLOT = "ballot";
+
+	// the name of the ballot alias
+	private static final String JSON_NAME_PARAM_BALLOT_ALIAS = "ballotAlias";
+
+	@Autowired
+	@Lazy
+	BallotRepository ballotRepository;
+
+	/**
+	 * Constructor
+	 *
+	 * @param databaseManager the injected database manager
+	 */
+	@Autowired
+	public BallotBoxRepository(final DatabaseManager databaseManager) {
+		super(databaseManager);
+	}
+
+	@PostConstruct
+	@Override
+	public void initialize() {
+		super.initialize();
+	}
+
+	/**
+	 * Returns the ballot id from the ballot box identified by the given ballotBoxId.
+	 *
+	 * @param ballotBoxId identifies the ballot box where to search.
+	 * @return the ballot identifier.
+	 */
+	public String getBallotId(final String ballotBoxId) {
+		String ballotBoxAsJson = find(ballotBoxId);
+		// simple check if there is a voting card set data returned
+		if (JsonConstants.EMPTY_OBJECT.equals(ballotBoxAsJson)) {
+			return "";
+		}
+
+		JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
+		return ballotBox.getJsonObject(JSON_NAME_PARAM_BALLOT).getString(JsonConstants.ID);
+	}
+
+	/**
+	 * Lists the aliases of the ballot boxes which belongs to the specified ballot.
+	 *
+	 * @param ballotId the ballot identifier
+	 * @return the aliases
+	 * @throws DatabaseException failed to list aliases.
+	 */
+	public List<String> listAliases(final String ballotId) {
+		String sql = "select alias from " + entityName() + " where ballot.id = :ballotId";
+		Map<String, Object> parameters = singletonMap("ballotId", ballotId);
+		List<ODocument> documents;
+		try {
+			documents = selectDocuments(sql, parameters, -1);
+		} catch (OException e) {
+			throw new DatabaseException("Failed to list aliases.", e);
+		}
+		List<String> aliases = new ArrayList<>(documents.size());
+		for (ODocument document : documents) {
+			aliases.add(document.field("alias", String.class));
+		}
+		return aliases;
+	}
+
+	/**
+	 * Updates the content of a ballotBox with the alias of its related ballot
+	 *
+	 * @param id - the id of the ballot box to update
+	 */
+	public void updateRelatedBallotAlias(final List<String> ballotBoxIds) {
+		try {
+			for (String id : ballotBoxIds) {
+				ODocument ballotBox = getDocument(id);
+				String ballotId = ballotBox.field("ballot.id", String.class);
+				List<String> aliases = ballotRepository.listAliases(ballotId);
+				// should be only one alias. to maintain compatibility with FE,
+				// save
+				// as comma-separated string
+				ballotBox.field(JSON_NAME_PARAM_BALLOT_ALIAS, StringUtils.join(aliases, ","));
+				saveDocument(ballotBox);
+			}
+		} catch (OException e) {
+			throw new DatabaseException("Failed to update related ballot aliases.", e);
+		}
+	}
+
+	/**
+	 * Returns the ballot boxes corresponding to a specific electoral authority ID
+	 *
+	 * @param id the electoralAuthorityId
+	 * @return the ballot boxes in JSON format
+	 */
+	public String findByElectoralAuthority(final String id) {
+		Map<String, Object> attributes = singletonMap(JsonConstants.ELECTORAL_AUTHORITY_DOT_ID, id);
+		return list(attributes);
+	}
+
+	/**
+	 * Lists the ballot boxes corresponding to a specific election event ID
+	 *
+	 * @param electionEventId the election event identifier
+	 * @return the ballot boxes in JSON format
+	 * @throws DatabaseException failed to list the ballot boxes
+	 */
+	public String listByElectionEvent(final String electionEventId) {
+		return list(singletonMap("electionEvent.id", electionEventId));
+	}
+
+	@Override
+	protected String entityName() {
+		return BallotBox.class.getSimpleName();
+	}
+}

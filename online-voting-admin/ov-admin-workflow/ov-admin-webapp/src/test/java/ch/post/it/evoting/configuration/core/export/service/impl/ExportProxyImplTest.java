@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.service.impl;
 
@@ -84,19 +84,19 @@ public class ExportProxyImplTest {
 	public void testGetExportOfElectionEventsHappyPathForVotation() {
 
 		/* Preparation */
-		ExportData exportData = prepareExportDataNormalForVotation();
+		final ExportData exportData = prepareExportDataNormalForVotation();
 
-		Ballot ballot = exportData.getBallotBundles().get(0).getBallot();
-		Ballot translatedBallot = ballot;
+		final Ballot ballot = exportData.getBallotBundles().get(0).getBallot();
+		final Ballot translatedBallot = ballot;
 
-		Contest votation = exportData.getBallotBundles().get(0).getBoundContestBundles().get(0).getContest();
-		Contest translatedVotation = votation;
+		final Contest votation = exportData.getBallotBundles().get(0).getBoundContestBundles().get(0).getContest();
+		final Contest translatedVotation = votation;
 
-		List<Locale> locales = new ArrayList<Locale>();
-		Locale locale = Locale.UK;
+		final List<Locale> locales = new ArrayList<Locale>();
+		final Locale locale = Locale.UK;
 		locales.add(locale);
 
-		SDMTenantExportResource sDMTenantExportResource = new SDMTenantExportResource();
+		final SDMTenantExportResource sDMTenantExportResource = new SDMTenantExportResource();
 
 		/* Expectations */
 		Mockito.when(mockExportService.getExportForElectionEventsForTenant("100")).thenReturn(exportData);
@@ -110,7 +110,7 @@ public class ExportProxyImplTest {
 		Mockito.when(mockSDMTenantExportResourceAssembly.toResource(exportData)).thenReturn(sDMTenantExportResource);
 
 		/* Execution */
-		SDMTenantExportResource result = classUnderTest.getExportOfElectionEvents("100");
+		final SDMTenantExportResource result = classUnderTest.getExportOfElectionEvents("100");
 
 		/* Verification */
 		Mockito.verify(mockExportService).getExportForElectionEventsForTenant("100");
@@ -130,19 +130,19 @@ public class ExportProxyImplTest {
 	 * @return the export data
 	 */
 	private ExportData prepareExportDataNormalForVotation() {
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("eeID");
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 
-		BallotBundle ballotBundle = new BallotBundle();
-		Ballot ballot = new Ballot();
+		final BallotBundle ballotBundle = new BallotBundle();
+		final Ballot ballot = new Ballot();
 		ballot.setElectionEvent(electionEvent);
 		ballotBundle.setBallot(ballot);
 
-		ContestBundle contestBundle = new ContestBundle();
-		Contest contest = new Contest();
+		final ContestBundle contestBundle = new ContestBundle();
+		final Contest contest = new Contest();
 		contestBundle.setContest(contest);
 		// TODO:Add new attributes
 		// Attribute attribute = new Attribute();
@@ -156,16 +156,16 @@ public class ExportProxyImplTest {
 		// List<OptionBundle> optionBundles = new ArrayList<OptionBundle>();
 		// optionBundles.add(optionBundle);
 		// contestBundle.setOptionBundles(optionBundles);
-		List<ContestBundle> boundContestBundles = new ArrayList<ContestBundle>();
+		final List<ContestBundle> boundContestBundles = new ArrayList<ContestBundle>();
 		boundContestBundles.add(contestBundle);
 		ballotBundle.setBoundContestBundles(boundContestBundles);
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 
-		List<Translatable> translatables = new ArrayList<Translatable>();
-		Translatable translatedBallot = new Ballot();
+		final List<Translatable> translatables = new ArrayList<Translatable>();
+		final Translatable translatedBallot = new Ballot();
 		translatables.add(translatedBallot);
 
 		exportData.getElectionEvents().add(electionEvent);

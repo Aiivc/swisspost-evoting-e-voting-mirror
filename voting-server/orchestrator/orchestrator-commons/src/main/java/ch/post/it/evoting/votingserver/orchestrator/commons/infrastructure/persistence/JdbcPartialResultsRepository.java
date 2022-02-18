@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.commons.infrastructure.persistence;
 
@@ -36,57 +36,57 @@ public final class JdbcPartialResultsRepository implements PartialResultsReposit
 	private DataSource dataSource;
 
 	@Override
-	public void deleteAll(UUID correlationId) {
-		String sql = "delete from or_partial_results where correlation_id_hi = ? and correlation_id_lo = ?";
-		try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+	public void deleteAll(final UUID correlationId) {
+		final String sql = "delete from or_partial_results where correlation_id_hi = ? and correlation_id_lo = ?";
+		try (final Connection connection = dataSource.getConnection(); final PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setLong(1, correlationId.getMostSignificantBits());
 			statement.setLong(2, correlationId.getLeastSignificantBits());
 			statement.executeUpdate();
-		} catch (SQLException e) {
+		} catch (final SQLException e) {
 			throw new IllegalStateException("Failed to delete partial results.", e);
 		}
 
 	}
 
 	@Override
-	public boolean hasAll(UUID correlationId, int count) {
-		try (Connection connection = dataSource.getConnection()) {
+	public boolean hasAll(final UUID correlationId, final int count) {
+		try (final Connection connection = dataSource.getConnection()) {
 			return count == count(connection, correlationId);
-		} catch (SQLException e) {
+		} catch (final SQLException e) {
 			throw new IllegalStateException("Failed to check partial result count.", e);
 		}
 	}
 
 	@Override
-	public List<byte[]> listAll(UUID correlationId) {
-		try (Connection connection = dataSource.getConnection()) {
+	public List<byte[]> listAll(final UUID correlationId) {
+		try (final Connection connection = dataSource.getConnection()) {
 			return list(connection, correlationId);
-		} catch (SQLException e) {
+		} catch (final SQLException e) {
 			throw new IllegalStateException("Failed to list partial results.", e);
 		}
 	}
 
 	@Override
-	public Optional<List<byte[]>> listIfHasAll(UUID correlationId, int count) {
-		try (Connection connection = dataSource.getConnection()) {
+	public Optional<List<byte[]>> listIfHasAll(final UUID correlationId, final int count) {
+		try (final Connection connection = dataSource.getConnection()) {
 			if (count != count(connection, correlationId)) {
 				return Optional.empty();
 			}
 			return Optional.of(list(connection, correlationId));
-		} catch (SQLException e) {
+		} catch (final SQLException e) {
 			throw new IllegalStateException("Failed to list partial results.", e);
 		}
 	}
 
 	@Override
-	public void save(UUID correlationId, byte[] result) {
-		String sql = "insert into or_partial_results(correlation_id_hi, correlation_id_lo, result) values (?, ?, ?)";
-		try (Connection connection = dataSource.getConnection(); PreparedStatement statement = connection.prepareStatement(sql)) {
+	public void save(final UUID correlationId, final byte[] result) {
+		final String sql = "insert into or_partial_results(correlation_id_hi, correlation_id_lo, result) values (?, ?, ?)";
+		try (final Connection connection = dataSource.getConnection(); final PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setLong(1, correlationId.getMostSignificantBits());
 			statement.setLong(2, correlationId.getLeastSignificantBits());
 			statement.setBytes(3, result);
 			statement.executeUpdate();
-		} catch (SQLException e) {
+		} catch (final SQLException e) {
 			throw new IllegalStateException("Failed to save partial result.", e);
 		}
 	}
@@ -97,16 +97,16 @@ public final class JdbcPartialResultsRepository implements PartialResultsReposit
 	 * @param dataSource the data source.
 	 */
 	@Resource
-	public void setDataSource(DataSource dataSource) {
+	public void setDataSource(final DataSource dataSource) {
 		this.dataSource = dataSource;
 	}
 
-	private int count(Connection connection, UUID correlationId) throws SQLException {
-		String sql = "select count(*) from or_partial_results where correlation_id_hi = ? and correlation_id_lo = ?";
-		try (PreparedStatement statement = connection.prepareStatement(sql)) {
+	private int count(final Connection connection, final UUID correlationId) throws SQLException {
+		final String sql = "select count(*) from or_partial_results where correlation_id_hi = ? and correlation_id_lo = ?";
+		try (final PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setLong(1, correlationId.getMostSignificantBits());
 			statement.setLong(2, correlationId.getLeastSignificantBits());
-			try (ResultSet resultSet = statement.executeQuery()) {
+			try (final ResultSet resultSet = statement.executeQuery()) {
 				if (!resultSet.next()) {
 					return 0;
 				}
@@ -115,13 +115,13 @@ public final class JdbcPartialResultsRepository implements PartialResultsReposit
 		}
 	}
 
-	private List<byte[]> list(Connection connection, UUID correlationId) throws SQLException {
-		List<byte[]> results = new ArrayList<>();
-		String sql = "select result from or_partial_results where correlation_id_hi = ? and correlation_id_lo = ?";
-		try (PreparedStatement statement = connection.prepareStatement(sql)) {
+	private List<byte[]> list(final Connection connection, final UUID correlationId) throws SQLException {
+		final List<byte[]> results = new ArrayList<>();
+		final String sql = "select result from or_partial_results where correlation_id_hi = ? and correlation_id_lo = ?";
+		try (final PreparedStatement statement = connection.prepareStatement(sql)) {
 			statement.setLong(1, correlationId.getMostSignificantBits());
 			statement.setLong(2, correlationId.getLeastSignificantBits());
-			try (ResultSet resultSet = statement.executeQuery()) {
+			try (final ResultSet resultSet = statement.executeQuery()) {
 				while (resultSet.next()) {
 					results.add(resultSet.getBytes(1));
 				}
@@ -132,8 +132,8 @@ public final class JdbcPartialResultsRepository implements PartialResultsReposit
 
 	@Override
 	@TransactionAttribute(TransactionAttributeType.REQUIRED)
-	public Optional<List<byte[]>> deleteListIfHasAll(UUID correlationId, int count) {
-		Optional<List<byte[]>> results = listIfHasAll(correlationId, count);
+	public Optional<List<byte[]>> deleteListIfHasAll(final UUID correlationId, final int count) {
+		final Optional<List<byte[]>> results = listIfHasAll(correlationId, count);
 		if (results.isPresent()) {
 			deleteAll(correlationId);
 		}

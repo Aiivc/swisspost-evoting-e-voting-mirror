@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -54,29 +54,29 @@ class ContestExportResourceListBuilder {
 
 		LogUtil.info("Building list of ContestExportResource...");
 
-		List<ContestExportResource> contestExportResources = new ArrayList<ContestExportResource>();
+		final List<ContestExportResource> contestExportResources = new ArrayList<ContestExportResource>();
 
-		Set<ContestsBallots> contestsBallotsSet = ballotBundle.getBallot().getContestsBallots();
+		final Set<ContestsBallots> contestsBallotsSet = ballotBundle.getBallot().getContestsBallots();
 
-		List<ContestsBallots> contestsBallots = new ArrayList<ContestsBallots>(contestsBallotsSet);
+		final List<ContestsBallots> contestsBallots = new ArrayList<ContestsBallots>(contestsBallotsSet);
 
 		Collections.sort(contestsBallots, new ContestsBallotsSort());
 
-		List<ContestBundle> contestBundles = ballotBundle.getBoundContestBundles();
+		final List<ContestBundle> contestBundles = ballotBundle.getBoundContestBundles();
 
-		for (ContestsBallots cb : contestsBallots) {
+		for (final ContestsBallots cb : contestsBallots) {
 
-			for (ContestBundle contestBundle : contestBundles) {
+			for (final ContestBundle contestBundle : contestBundles) {
 
 				if (cb.getPrimaryKey().getContest().equals(contestBundle.getContest())) {
 
-					Contest contest = contestBundle.getContest();
+					final Contest contest = contestBundle.getContest();
 
 					if (isExportLockSettingSetAndStatusNotLocked(contest)) {
 						continue;
 					}
 
-					ContestExportResource contestExportResource = new ContestExportResource();
+					final ContestExportResource contestExportResource = new ContestExportResource();
 
 					buildContestFields(contest, contestExportResource);
 
@@ -108,7 +108,7 @@ class ContestExportResourceListBuilder {
 		contestExportResource.setTemplate(contest.getTemplate());
 		contestExportResource.setFullBlank(contest.getFullBlank().equals(Integer.valueOf(1)) ? "true" : "false");
 
-		List<OptionExportResource> exportOptions = optionExportResourceListBuilder.build(contest.getQuestions());
+		final List<OptionExportResource> exportOptions = optionExportResourceListBuilder.build(contest.getQuestions());
 		contestExportResource.setOptions(exportOptions);
 		contestExportResource.setQuestions(questionExportResourceListBuilder.build(contest.getQuestions()));
 		contestExportResource.setAttributes(attributeExportResourceListBuilder.build(contest.getAttributes(), contest.getQuestions()));
@@ -116,7 +116,7 @@ class ContestExportResourceListBuilder {
 	}
 
 	private void defineCorrectness(final Contest contest) {
-		for (Question question : contest.getQuestions()) {
+		for (final Question question : contest.getQuestions()) {
 			question.getAttribute().setCorrectness(true);
 		}
 	}

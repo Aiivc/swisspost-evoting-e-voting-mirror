@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /* global require */
 /* global self */
@@ -9,7 +9,6 @@ const Q = require('q');
 
 const model = require('./model/model');
 const secureRandom = require('cryptolib-js/src/securerandom');
-const codec = require('cryptolib-js/src/codec');
 
 let secureRandomService;
 
@@ -38,7 +37,7 @@ const OV = {
 	authenticate: require('./client/authenticate.js').authenticate,
 	requestBallot: require('./client/request-ballot.js').requestBallot,
 	sendVote: require('./client/send-vote.js').sendVote,
-	castVote: require('./client/cast-vote.js').castVote,
+	confirmVote: require('./client/confirm-vote.js').confirmVote,
 
 	// cycle completions
 	requestChoiceCodes: require('./client/request-choicecodes.js'),
@@ -65,57 +64,19 @@ const OV = {
 		'use strict';
 		return OV.session('authenticationToken');
 	},
-	getSerializedEncryptionParams: function () {
-		'use strict';
-		const ep = OV.session('encParams');
-		return {
-			serializedP: ep.serializedP,
-			serializedQ: ep.serializedQ,
-			serializedG: ep.serializedG,
-			serializedOptionsEncryptionKey: ep.serializedOptionsEncryptionKey,
-			serializedChoiceCodesEncryptionKey: ep.serializedChoiceCodesEncryptionKey,
-		};
-	},
-	getSerializedVerificationCardSecret: function () {
-		'use strict';
-		return OV.session('verificationCardSecret').toString();
-	},
-	getSessionData: function (key) {
-		'use strict';
-		return OV.session(key);
-	},
-	getRandomInt: function (length) {
-		'use strict';
-		return secureRandomService
-			.newRandomGenerator()
-			.nextBigIntegerByDigits(length)
-			.toString();
-	},
-	getRandomBytes: function (length) {
-		'use strict';
-		return codec.base64Encode(
-			codec.binaryEncode(
-				secureRandomService.newRandomGenerator().nextBytes(length),
-			),
-		);
-	},
 
 	// message processing API / vote cycle
 	processInformationsResponse: require('./client/request-ballot.js')
 		.processInformationsResponse,
 	processTokensResponse: require('./client/request-ballot.js')
 		.processTokensResponse,
-	createVoteRequest: require('./client/send-vote.js').createVoteRequest,
-	processVoteResponse: require('./client/send-vote.js').processVoteResponse,
-	createConfirmRequest: require('./client/cast-vote.js').createConfirmRequest,
-	processConfirmResponse: require('./client/cast-vote.js')
+	createConfirmRequest: require('./client/confirm-vote.js').createConfirmRequest,
+	processConfirmResponse: require('./client/confirm-vote.js')
 		.processConfirmResponse,
 
 	// message processing API / cycle completions
-	processCastCodeResponse: require('./client/cast-vote.js')
+	processCastCodeResponse: require('./client/confirm-vote.js')
 		.processConfirmResponse,
-	processChoiceCodesResponse: require('./client/send-vote.js')
-		.processVoteResponse,
 
 	// parsers
 
@@ -125,41 +86,12 @@ const OV = {
 	parseStartVotingKey: require('./parsers/start-voting-key.js'),
 	parseServerChallenge: require('./parsers/challenge.js'),
 	parseBallotResponse: require('./parsers/ballot-response.js'),
-	parseEncryptionParams: require('./parsers/encryption-params.js'),
 	parseTokenResponse: require('./parsers/auth-token.js')
 		.validateAuthTokenResponse,
 	parseToken: require('./parsers/auth-token.js').validateAuthToken,
 	parseCastResponse: require('./parsers/cast-response.js'),
 	parseVerificationCard: require('./parsers/verification-card.js'),
 	parseCredentials: require('./parsers/credential-extractor.js'),
-
-	// pre-computations
-	precomputeEncrypterValues: require('./protocol/precompute/encrypter-values.js')
-		.precomputeEncryptionValues,
-	deserializeEncrypterValues: require('./protocol/precompute/encrypter-values.js')
-		.deserializeEncryptionValues,
-	precomputePartialChoiceCode: require('./protocol/precompute/partial-choice-codes.js')
-		.precomputePartialChoiceCode,
-	getPrecomputedPartialChoiceCodes: require('./protocol/precompute/partial-choice-codes.js')
-		.getPrecomputedPartialChoiceCodes,
-	precomputeProofs: require('./protocol/precompute/proofs.js').precomputeProofs,
-
-	// encryption
-	encryptRho: require('./protocol/cipher.js').encryptRho,
-	encryptPartialChoiceCodes: require('./protocol/cipher.js')
-		.encryptPartialChoiceCodes,
-
-	// proofs
-	generateCipherTextExponentiations: require('./protocol/proof.js')
-		.generateCipherTextExponentiations,
-	generateExponentiationProof: require('./protocol/proof.js')
-		.generateExponentiationProof,
-	generatePlaintextEqualityProof: require('./protocol/proof.js')
-		.generatePlaintextEqualityProof,
-
-	// return codes
-	generatePartialChoiceCodes: require('./protocol/partial-choice-codes.js'),
-	generateConfirmationKey: require('./protocol/confirmation-key.js'),
 
 	// signature
 	signData: require('./signature/signature.js').signData,

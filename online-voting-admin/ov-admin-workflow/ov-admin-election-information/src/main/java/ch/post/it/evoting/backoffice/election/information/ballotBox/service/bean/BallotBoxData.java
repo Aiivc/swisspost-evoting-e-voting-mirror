@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.ballotBox.service.bean;
 
@@ -40,7 +40,7 @@ public class BallotBoxData {
 	 *
 	 * @param electionEventTitle the electionEventTitle to set
 	 */
-	public void setElectionEventTitle(String electionEventTitle) {
+	public void setElectionEventTitle(final String electionEventTitle) {
 		this.electionEventTitle = electionEventTitle;
 	}
 

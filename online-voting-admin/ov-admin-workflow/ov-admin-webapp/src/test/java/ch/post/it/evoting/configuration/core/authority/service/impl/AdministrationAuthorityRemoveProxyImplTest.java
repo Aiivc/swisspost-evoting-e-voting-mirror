@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -88,26 +88,26 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 	public void testRemoveAdministrationAuthoritiesHappyPath() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
+		final List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
 		administrationAuthoritiesToRemove.add("a");
 		administrationAuthoritiesToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(administrationAuthoritiesToRemove);
 
-		AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
-		AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
+		final AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
+		final AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
 		administrationAuthorityA.setId("a");
 		administrationAuthorityA.setStatus(Status.NEW);
-		AdministrationAuthorityData administrationAuthorityDataB = new AdministrationAuthorityData();
-		AdministrationAuthority administrationAuthorityB = new AdministrationAuthority();
+		final AdministrationAuthorityData administrationAuthorityDataB = new AdministrationAuthorityData();
+		final AdministrationAuthority administrationAuthorityB = new AdministrationAuthority();
 		administrationAuthorityB.setId("b");
 		administrationAuthorityB.setStatus(Status.NEW);
 
 		administrationAuthorityDataA.getAdministrationAuthorities().add(administrationAuthorityA);
 		administrationAuthorityDataB.getAdministrationAuthorities().add(administrationAuthorityB);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeAdministrationAuthoritiesResponse.setErrors(errors);
 		removeAdministrationAuthoritiesResponse.setResourceType("AdministrationAuthority");
 
@@ -120,7 +120,7 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 		Mockito.when(mockAdministrationAuthorityService.getAdministrationAuthorityById("b")).thenReturn(administrationAuthorityDataB);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -142,25 +142,25 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 	public void testRemoveAdministrationAuthoritiesWithLockedElectionEventsFromList() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
+		final List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
 		administrationAuthoritiesToRemove.add("a");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(administrationAuthoritiesToRemove);
 		entitiesToRemove.setIgnoreLocked(true);
 
-		AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
 
-		ElectionEvent eeA = new ElectionEvent();
+		final ElectionEvent eeA = new ElectionEvent();
 		eeA.setStatus(Status.LOCKED);
-		AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
 		administrationAuthorityA.setId("a");
 		administrationAuthorityA.setStatus(Status.NEW);
 		administrationAuthorityA.getElectionEvents().add(eeA);
 
 		administrationAuthorityDataA.getAdministrationAuthorities().add(administrationAuthorityA);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeAdministrationAuthoritiesResponse.setErrors(errors);
 		removeAdministrationAuthoritiesResponse.setResourceType("AdministrationAuthority");
 
@@ -171,7 +171,7 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 		Mockito.when(mockAdministrationAuthorityService.getAdministrationAuthorityById("a")).thenReturn(administrationAuthorityDataA);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -191,37 +191,37 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 	public void testRemoveAdministrationAuthoritiesWithAndWithoutLockedElectionEventsFromList() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
+		final List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
 		administrationAuthoritiesToRemove.add("a");
 		administrationAuthoritiesToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(administrationAuthoritiesToRemove);
 		entitiesToRemove.setIgnoreLocked(true);
 
-		AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
 
-		ElectionEvent eeA = new ElectionEvent();
+		final ElectionEvent eeA = new ElectionEvent();
 		eeA.setStatus(Status.LOCKED);
-		AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
 		administrationAuthorityA.setId("a");
 		administrationAuthorityA.setStatus(Status.NEW);
 		administrationAuthorityA.getElectionEvents().add(eeA);
 
 		administrationAuthorityDataA.getAdministrationAuthorities().add(administrationAuthorityA);
 
-		AdministrationAuthorityData administrationAuthorityDataB = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityDataB = new AdministrationAuthorityData();
 
-		ElectionEvent eeB = new ElectionEvent();
+		final ElectionEvent eeB = new ElectionEvent();
 		eeB.setStatus(Status.NEW);
-		AdministrationAuthority administrationAuthorityB = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthorityB = new AdministrationAuthority();
 		administrationAuthorityB.setId("b");
 		administrationAuthorityB.setStatus(Status.NEW);
 		administrationAuthorityB.getElectionEvents().add(eeB);
 
 		administrationAuthorityDataB.getAdministrationAuthorities().add(administrationAuthorityB);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeAdministrationAuthoritiesResponse.setErrors(errors);
 		removeAdministrationAuthoritiesResponse.setResourceType("AdministrationAuthority");
 
@@ -234,7 +234,7 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 		Mockito.when(mockAdministrationAuthorityService.getAdministrationAuthorityById("b")).thenReturn(administrationAuthorityDataB);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -256,25 +256,25 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 	public void testRemoveAdministrationAuthoritiesWithLockedElectionEventsFromForm() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
+		final List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
 		administrationAuthoritiesToRemove.add("a");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(administrationAuthoritiesToRemove);
 		entitiesToRemove.setIgnoreLocked(false);
 
-		ElectionEvent eeA = new ElectionEvent();
+		final ElectionEvent eeA = new ElectionEvent();
 		eeA.setStatus(Status.LOCKED);
 
-		AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
-		AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
+		final AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
+		final AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
 		administrationAuthorityA.setId("a");
 		administrationAuthorityA.setStatus(Status.NEW);
 		administrationAuthorityA.getElectionEvents().add(eeA);
 
 		administrationAuthorityDataA.getAdministrationAuthorities().add(administrationAuthorityA);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeAdministrationAuthoritiesResponse.setErrors(errors);
 		removeAdministrationAuthoritiesResponse.setResourceType("AdministrationAuthority");
 
@@ -282,7 +282,7 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 		Mockito.when(mockAdministrationAuthorityService.getAdministrationAuthorityById("a")).thenReturn(administrationAuthorityDataA);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -306,26 +306,26 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 	public void testRemoveAdministrationAuthoritiesWithLockAndIgnoreFalse() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
+		final List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
 		administrationAuthoritiesToRemove.add("a");
 		administrationAuthoritiesToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(administrationAuthoritiesToRemove);
 
-		AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
-		AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
+		final AdministrationAuthorityData administrationAuthorityDataA = new AdministrationAuthorityData();
+		final AdministrationAuthority administrationAuthorityA = new AdministrationAuthority();
 		administrationAuthorityA.setId("a");
 		administrationAuthorityA.setStatus(Status.NEW);
-		AdministrationAuthorityData administrationAuthorityDataB = new AdministrationAuthorityData();
-		AdministrationAuthority administrationAuthorityB = new AdministrationAuthority();
+		final AdministrationAuthorityData administrationAuthorityDataB = new AdministrationAuthorityData();
+		final AdministrationAuthority administrationAuthorityB = new AdministrationAuthority();
 		administrationAuthorityB.setId("b");
 		administrationAuthorityB.setStatus(Status.LOCKED);
 
 		administrationAuthorityDataA.getAdministrationAuthorities().add(administrationAuthorityA);
 		administrationAuthorityDataB.getAdministrationAuthorities().add(administrationAuthorityB);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeAdministrationAuthoritiesResponse.setErrors(errors);
 		removeAdministrationAuthoritiesResponse.setResourceType("AdministrationAuthority");
 
@@ -335,7 +335,7 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 		Mockito.when(mockAdministrationAuthorityService.getAdministrationAuthorityById("b")).thenReturn(administrationAuthorityDataB);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -355,17 +355,17 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 	public void testHasBindingsHappyPath() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(administrationAuthoritiesToRemove);
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
 
 		/* Expectations */
 		Mockito.when(mockAdministrationAuthorityRemoveService.hasBindings(administrationAuthoritiesToRemove)).thenReturn(hasBindingsData);
 
 		/* Execution */
-		HasBindingsResponse result = classUnderTest.hasBindings(entitiesToRemove);
+		final HasBindingsResponse result = classUnderTest.hasBindings(entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -382,18 +382,18 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 	public void testHasBindingsWithErrors() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> administrationAuthoritiesToRemove = new ArrayList<String>();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(administrationAuthoritiesToRemove);
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
 		hasBindingsData.getErrors().add(ResponseError.createError("resource", "field", "code"));
 
 		/* Expectations */
 		Mockito.when(mockAdministrationAuthorityRemoveService.hasBindings(administrationAuthoritiesToRemove)).thenReturn(hasBindingsData);
 
 		/* Execution */
-		HasBindingsResponse result = classUnderTest.hasBindings(entitiesToRemove);
+		final HasBindingsResponse result = classUnderTest.hasBindings(entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockAdministrationAuthorityRemoveService).hasBindings(administrationAuthoritiesToRemove);

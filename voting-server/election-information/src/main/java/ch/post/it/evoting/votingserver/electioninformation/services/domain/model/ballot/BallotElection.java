@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballot;
 
@@ -37,7 +37,7 @@ public class BallotElection {
 	 *
 	 * @param id The id to set.
 	 */
-	public void setId(String id) {
+	public void setId(final String id) {
 		this.id = id;
 	}
 
@@ -57,7 +57,7 @@ public class BallotElection {
 	 * @param contests The electionsSet to set.
 	 */
 
-	public void setContests(Set<Election> contests) {
+	public void setContests(final Set<Election> contests) {
 		this.contests = contests;
 	}
 }

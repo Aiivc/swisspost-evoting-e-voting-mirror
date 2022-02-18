@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.rest.resource;
 
@@ -99,7 +99,7 @@ public class ContestRESTResource {
 		return resourceId;
 	}
 
-	public void setResourceId(String resourceId) {
+	public void setResourceId(final String resourceId) {
 		this.resourceId = resourceId;
 	}
 
@@ -107,7 +107,7 @@ public class ContestRESTResource {
 		return status;
 	}
 
-	public void setStatus(String status) {
+	public void setStatus(final String status) {
 		this.status = status;
 	}
 
@@ -115,7 +115,7 @@ public class ContestRESTResource {
 		return modificationDate;
 	}
 
-	public void setModificationDate(String modificationDate) {
+	public void setModificationDate(final String modificationDate) {
 		this.modificationDate = modificationDate;
 	}
 
@@ -133,7 +133,7 @@ public class ContestRESTResource {
 	 *
 	 * @param title the title.
 	 */
-	public void setTitle(String title) {
+	public void setTitle(final String title) {
 		this.title = title;
 	}
 
@@ -187,7 +187,7 @@ public class ContestRESTResource {
 	 *
 	 * @param explanationText the explanationText to set.
 	 */
-	public void setExplanationText(String explanationText) {
+	public void setExplanationText(final String explanationText) {
 		this.explanationText = explanationText;
 	}
 
@@ -205,7 +205,7 @@ public class ContestRESTResource {
 	 *
 	 * @param fullBlank the fullBlank.
 	 */
-	public void setFullBlank(String fullBlank) {
+	public void setFullBlank(final String fullBlank) {
 		this.fullBlank = fullBlank;
 	}
 
@@ -224,7 +224,7 @@ public class ContestRESTResource {
 	 * @param extraDataTypes the extra data types.
 	 */
 
-	public void setExtraDataTypes(Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
+	public void setExtraDataTypes(final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
 		this.extraDataTypes = extraDataTypes;
 	}
 
@@ -243,7 +243,7 @@ public class ContestRESTResource {
 	 *
 	 * @param attributes the attributes list.
 	 */
-	public void setAttributes(List<AttributeRESTData> attributes) {
+	public void setAttributes(final List<AttributeRESTData> attributes) {
 		this.attributes = attributes;
 	}
 
@@ -262,7 +262,7 @@ public class ContestRESTResource {
 	 * @param electionEventId the electionEventId.
 	 */
 
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -298,7 +298,7 @@ public class ContestRESTResource {
 	 *
 	 * @param template the template to set.
 	 */
-	public void setTemplate(String template) {
+	public void setTemplate(final String template) {
 		this.template = template;
 	}
 
@@ -316,7 +316,7 @@ public class ContestRESTResource {
 	 *
 	 * @param translations the translations list to set.
 	 */
-	public void setTranslations(List<ContestTranslationRESTResource> translations) {
+	public void setTranslations(final List<ContestTranslationRESTResource> translations) {
 		this.translations = translations;
 	}
 
@@ -334,7 +334,7 @@ public class ContestRESTResource {
 	 *
 	 * @param questions the questions to set.
 	 */
-	public void setQuestions(List<QuestionRESTData> questions) {
+	public void setQuestions(final List<QuestionRESTData> questions) {
 		this.questions = questions;
 	}
 
@@ -342,7 +342,7 @@ public class ContestRESTResource {
 		return boundBallots;
 	}
 
-	public void setBoundBallots(List<BallotResource> boundBallots) {
+	public void setBoundBallots(final List<BallotResource> boundBallots) {
 		this.boundBallots = boundBallots;
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.bean;
 
@@ -71,7 +71,7 @@ public class ResponseError implements Serializable {
 	 * @return the response error
 	 */
 	public static ResponseError createError(final String resource, final String field, final String code, final String message) {
-		ResponseError error = new ResponseError();
+		final ResponseError error = new ResponseError();
 		error.setResource(resource);
 		error.setField(field);
 		error.setCode(code);
@@ -88,7 +88,7 @@ public class ResponseError implements Serializable {
 	 * @return the response error
 	 */
 	public static ResponseError createError(final String resource, final String field, final String code) {
-		ResponseError error = new ResponseError();
+		final ResponseError error = new ResponseError();
 		error.setResource(resource);
 		error.setField(field);
 		error.setCode(code);
@@ -106,7 +106,7 @@ public class ResponseError implements Serializable {
 	 * @return the response error
 	 */
 	public static ResponseError createError(final String resource, final String field, final String value, final String code, final String message) {
-		ResponseError error = new ResponseError();
+		final ResponseError error = new ResponseError();
 		error.setResource(resource);
 		error.setField(field);
 		error.setValue(value);
@@ -127,7 +127,7 @@ public class ResponseError implements Serializable {
 	 */
 	public static ResponseError createError(final String resource, final int lineNumber, final int columnNumber, final String code,
 			final String message) {
-		ResponseError error = new ResponseError();
+		final ResponseError error = new ResponseError();
 		error.setResource(resource);
 		error.setLineNumber(lineNumber);
 		error.setColumnNumber(columnNumber);

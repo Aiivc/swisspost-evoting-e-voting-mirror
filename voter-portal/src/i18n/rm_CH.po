@@ -981,11 +981,11 @@ msgid "Vote Cast"
 msgstr "Consegnà la vusch"
 
 #: views/confirm/confirmation.tpl.html:36
-msgid "Vote Cast Code"
+msgid "Vote Cast Return Code"
 msgstr "Code da finalisaziun"
 
 #: views/modals/help.tpl.html:66
-msgid "Vote Cast Code: you will have to verify this code is the same as the one you have on your Voting Card."
+msgid "Vote Cast Return Code: you will have to verify this code is the same as the one you have on your Voting Card."
 msgstr "Code da finalisaziun: Vus stuais controllar, sche quest code correspunda al code sin Voss attest da votar."
 
 #: layout/header.html:6
@@ -1033,7 +1033,7 @@ msgid "What is the Start Voting Key?"
 msgstr "Tge è il code d'inizialisaziun?"
 
 #: views/modals/help.tpl.html:179
-msgid "What is the Vote Cast Code?"
+msgid "What is the Vote Cast Return Code?"
 msgstr "Tge è il code da finalisaziun?"
 
 #: views/modals/help.tpl.html:48
@@ -1174,7 +1174,7 @@ msgid "You should contact the Election support team."
 msgstr "Contactai p.pl. il @@support.rm@@ per l'elecziun."
 
 #: views/modals/help.tpl.html:191
-msgid "You will have to verify that the displayed code matches the ‘Vote Cast Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
+msgid "You will have to verify that the displayed code matches the ‘Vote Cast Return Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
 msgstr "Vus stuais verifitgar ch'il code inditgà correspundia al ‘code da finalisaziun’segnà cun ina STAILA sin Voss attest da votar. Sch'ils dus codes correspundan in a l'auter, avais Vus terminà cun success il process da votaziun."
 
 #: views/legal/legalTerms.tpl.html:52

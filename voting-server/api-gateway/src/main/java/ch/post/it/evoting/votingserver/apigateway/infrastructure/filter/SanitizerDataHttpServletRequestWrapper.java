@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.apigateway.infrastructure.filter;
 
@@ -22,11 +22,12 @@ import javax.ws.rs.core.MediaType;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.jsoup.Jsoup;
-import org.jsoup.safety.Whitelist;
+import org.jsoup.safety.Safelist;
 import org.owasp.esapi.ESAPI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.json.JsonSanitizer;
 
 /**
@@ -92,7 +93,7 @@ public class SanitizerDataHttpServletRequestWrapper extends HttpServletRequestWr
 		sanitizedData = StringUtils.replace(sanitizedData, "\0", "");
 
 		// Clean out HTML
-		sanitizedData = Jsoup.clean(sanitizedData, Whitelist.none());
+		sanitizedData = Jsoup.clean(sanitizedData, Safelist.none());
 
 		debugStatement = "New value: " + sanitizedData;
 		LOGGER.debug(debugStatement);
@@ -106,8 +107,10 @@ public class SanitizerDataHttpServletRequestWrapper extends HttpServletRequestWr
 	private static void checkIfDataIsSanitized(String where, String originalValue, String sanitizedValue) {
 		if (!isDataSanitized(originalValue, sanitizedValue)) {
 			LOGGER.error("String was sanitized at {}.", where);
-			LOGGER.error("Original value was: \"{}\".", StringUtils.abbreviate(originalValue, LOG_MAX_STRING_WIDTH));
-			LOGGER.error("Sanitized value is: \"{}\".", StringUtils.abbreviate(sanitizedValue, LOG_MAX_STRING_WIDTH));
+			final String abbreviatedOriginalValue = StringUtils.abbreviate(originalValue, LOG_MAX_STRING_WIDTH);
+			LOGGER.error("Original value was: \"{}\".", abbreviatedOriginalValue);
+			final String abbreviatedSanitizedValue = StringUtils.abbreviate(sanitizedValue, LOG_MAX_STRING_WIDTH);
+			LOGGER.error("Sanitized value is: \"{}\".", abbreviatedSanitizedValue);
 			throw new IllegalArgumentException("Data is not valid at " + where);
 		}
 	}
@@ -204,14 +207,18 @@ public class SanitizerDataHttpServletRequestWrapper extends HttpServletRequestWr
 	}
 
 	// check query string
-	private Map<String, String[]> getQueryMap(String queryString) throws UnsupportedEncodingException {
+	@VisibleForTesting
+	Map<String, String[]> getQueryMap(String queryString) throws UnsupportedEncodingException {
 		Map<String, String[]> queryMap = new HashMap<>();
 		if (queryString != null) {
 			String[] pairs = queryString.split("&");
 			for (String pair : pairs) {
 				int idx = pair.indexOf('=');
-				queryMap.put(URLDecoder.decode(pair.substring(0, idx), "UTF-8"),
-						new String[] { URLDecoder.decode(pair.substring(idx + 1), "UTF-8") });
+				// Minimum valid pair is "p="
+				if (idx >= 1 && pair.length() >= 2) {
+					queryMap.put(URLDecoder.decode(pair.substring(0, idx), "UTF-8"),
+							new String[] { URLDecoder.decode(pair.substring(idx + 1), "UTF-8") });
+				}
 			}
 		}
 		return queryMap;

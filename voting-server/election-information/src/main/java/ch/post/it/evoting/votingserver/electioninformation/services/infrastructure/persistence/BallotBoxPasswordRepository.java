@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -51,29 +51,29 @@ public class BallotBoxPasswordRepository implements PasswordForObjectRepository 
 		LOGGER.info(I18N.getMessage("BallotBoxPasswordRepository.getByTenantEEIDObjectIdAlias.recoveringKeystorePassword"), tenantId, electionEventId,
 				ballotBoxId);
 
-		String cacheKey = constructCacheKey(tenantId, electionEventId, ballotBoxId);
+		final String cacheKey = constructCacheKey(tenantId, electionEventId, ballotBoxId);
 
-		String cachedPassword = passwordCache.get(cacheKey);
+		final String cachedPassword = passwordCache.get(cacheKey);
 		if ((cachedPassword != null) && (!"".equals(cachedPassword))) {
 			return cachedPassword;
 		}
 
 		// recover from db
-		BallotBoxContent ballotBoxContent = ballotBoxContentRepository
+		final BallotBoxContent ballotBoxContent = ballotBoxContentRepository
 				.findByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId);
 
 		// convert to json object
-		JsonObject object = JsonUtils.getJsonObject(ballotBoxContent.getJson());
+		final JsonObject object = JsonUtils.getJsonObject(ballotBoxContent.getJson());
 
 		LOGGER.info(I18N.getMessage("BallotBoxPasswordRepository.getByTenantEEIDObjectIdAlias.keystorePasswordFound"), tenantId, electionEventId,
 				ballotBoxId);
 
-		String passwordFromDB = object.getString(KEYSTORE_PW);
+		final String passwordFromDB = object.getString(KEYSTORE_PW);
 
-		String decryptedString;
+		final String decryptedString;
 		try {
 			decryptedString = decryptedPassword(tenantId, passwordFromDB);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new ResourceNotFoundException(
 					"Error while trying to recover tenant system password to decrypt the ballot box password to decrypt the ballot box signer keystore password",
 					e);
@@ -91,9 +91,9 @@ public class BallotBoxPasswordRepository implements PasswordForObjectRepository 
 
 	private String decryptedPassword(final String tenantId, final String passwordFromDB) throws GeneralCryptoLibException {
 
-		PasswordEncrypter passwordEncrypter = new PasswordEncrypter(asymmetricService);
+		final PasswordEncrypter passwordEncrypter = new PasswordEncrypter(asymmetricService);
 
-		PrivateKey privateKey = eiTenantSystemKeys.getEncryptionPrivateKey(tenantId);
+		final PrivateKey privateKey = eiTenantSystemKeys.getEncryptionPrivateKey(tenantId);
 
 		return passwordEncrypter.decryptPassword(passwordFromDB, privateKey);
 	}

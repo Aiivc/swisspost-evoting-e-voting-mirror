@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -62,53 +62,53 @@ public class TranslationExportResourceListBuilderTest {
 	public void testBuildVotation() {
 
 		/* Preparation */
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setLanguageTag("en-GB");
 		contest.setId("myID");
 		contest.setTitle("title");
 		contest.setDescription("description");
 		contest.setStatus(Status.LOCKED);
 
-		Ballot ballot = new Ballot();
+		final Ballot ballot = new Ballot();
 		ballot.setLanguageTag("en-GB");
 		ballot.setId("bId");
 		ballot.setTitle("title");
 		ballot.setDescription("description");
 		ballot.setStatus(Status.LOCKED);
 
-		ContestsBallotsId primaryKey = new ContestsBallotsId();
+		final ContestsBallotsId primaryKey = new ContestsBallotsId();
 		primaryKey.setBallot(ballot);
 		primaryKey.setContest(contest);
 
-		ContestsBallots cbs = new ContestsBallots();
+		final ContestsBallots cbs = new ContestsBallots();
 		cbs.getPrimaryKey().setBallot(ballot);
 		cbs.getPrimaryKey().setContest(contest);
 
 		contest.getContestsBallots().add(cbs);
 
-		ExportData exportData = new ExportData();
-		List<Translatable> translations = exportData.getTranslations();
+		final ExportData exportData = new ExportData();
+		final List<Translatable> translations = exportData.getTranslations();
 
 		translations.add(ballot);
 		translations.add(contest);
 
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setExportOnlyLocked(true);
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
 		/* Expectations */
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		List<TranslationExportResource> translationExportResources = classUnderTest.build(exportData);
+		final List<TranslationExportResource> translationExportResources = classUnderTest.build(exportData);
 
 		/* Verifications */
 		Mockito.verify(mockGeneralSettingsService, Mockito.atLeastOnce()).getGeneralSettings();
 
-		Map<String, FieldTranslationExportResource> texts = translationExportResources.get(0).getTexts();
+		final Map<String, FieldTranslationExportResource> texts = translationExportResources.get(0).getTexts();
 
-		BallotFieldTranslationExportResource bfter = (BallotFieldTranslationExportResource) texts.get(ballot.getId());
+		final BallotFieldTranslationExportResource bfter = (BallotFieldTranslationExportResource) texts.get(ballot.getId());
 
 		// TODO Alena add attributes?
 

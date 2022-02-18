@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCard.service.impl;
 
@@ -64,35 +64,35 @@ public class VotingCardDownloadProxyImpl implements VotingCardDownloadProxy {
 	@Override
 	public ResponseEntity<InputStreamResource> downloadInactiveVotingCards(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 		if (!electionEventData.getErrors().isEmpty()) {
 			throw new RuntimeException("Election not found with id " + electionEventId);
 		}
 
-		String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
+		final String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
 
 		final InputStream inactiveVotingCards = getInactiveVotingCards(tenantId, electionEventId);
 		final InputStream blockedAuthenticationVotingCards = getBlockedAuthenticationVotingCards(tenantId, electionEventId);
 
-		SequenceInputStream combinedStream = new SequenceInputStream(inactiveVotingCards, blockedAuthenticationVotingCards);
+		final SequenceInputStream combinedStream = new SequenceInputStream(inactiveVotingCards, blockedAuthenticationVotingCards);
 		return ResponseEntity.ok().contentType(MediaType.APPLICATION_OCTET_STREAM).body(new InputStreamResource(combinedStream));
 
 	}
 
 	private InputStream getInactiveVotingCards(final String tenantId, final String electionEventId) {
-		String pathVotes = votingCardsContextUrlBuilder.getPathVotingWorkflowVotes();
+		final String pathVotes = votingCardsContextUrlBuilder.getPathVotingWorkflowVotes();
 
-		Retrofit client = getRestAdapter(pathVotes);
-		VotingWorkflowVotingClient votingWorkflowVotingClient = client.create(VotingWorkflowVotingClient.class);
+		final Retrofit client = getRestAdapter(pathVotes);
+		final VotingWorkflowVotingClient votingWorkflowVotingClient = client.create(VotingWorkflowVotingClient.class);
 
 		try {
 			LogUtil.debug("Calling destination end point for getting inactive Voting Cards...");
-			ResponseBody processResponse = RetrofitConsumer
+			final ResponseBody processResponse = RetrofitConsumer
 					.processResponse(votingWorkflowVotingClient.getInactiveVotingCards(tenantId, electionEventId));
 			if (processResponse != null) {
 				return processResponse.byteStream();
 			}
-		} catch (RetrofitException e) {
+		} catch (final RetrofitException e) {
 			LogUtil.error(e, "Failed to get data from remote service");
 		}
 		return new ByteArrayInputStream(new byte[0]);
@@ -100,16 +100,16 @@ public class VotingCardDownloadProxyImpl implements VotingCardDownloadProxy {
 
 	private InputStream getBlockedAuthenticationVotingCards(final String tenantId, final String electionEventId) {
 		final String contextUrl = extendedAuthenticationContextUrlBuilder.getExtendedAuthenticationContextUrl();
-		Retrofit client = getRestAdapter(contextUrl);
-		ExtendedAuthenticationClient eaClient = client.create(ExtendedAuthenticationClient.class);
+		final Retrofit client = getRestAdapter(contextUrl);
+		final ExtendedAuthenticationClient eaClient = client.create(ExtendedAuthenticationClient.class);
 
 		try {
 			LogUtil.debug("Calling destination end point for getting blocked authentication credentials...");
-			ResponseBody processResponse = RetrofitConsumer.processResponse(eaClient.getBlockedAuthentication(tenantId, electionEventId));
+			final ResponseBody processResponse = RetrofitConsumer.processResponse(eaClient.getBlockedAuthentication(tenantId, electionEventId));
 			if (processResponse != null) {
 				return processResponse.byteStream();
 			}
-		} catch (RetrofitException e) {
+		} catch (final RetrofitException e) {
 			LogUtil.error(e, "Failed to get data from remote service");
 		}
 		return new ByteArrayInputStream(new byte[0]);
@@ -119,7 +119,7 @@ public class VotingCardDownloadProxyImpl implements VotingCardDownloadProxy {
 
 		LogUtil.debug("Retrieving PrivateKey for signing the request...");
 
-		PrivateKey privateKey = keyStoreService.getPrivateKey();
+		final PrivateKey privateKey = keyStoreService.getPrivateKey();
 
 		LogUtil.debug("URL (remoteUrl) to be called: " + remoteUrl);
 

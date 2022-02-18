@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.domain.model.extendedauthentication.validation.rules;
 
@@ -7,8 +7,7 @@ import ch.post.it.evoting.domain.election.model.authentication.AuthenticationTok
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ExtendedAuthValidationException;
 
 /**
- * Perform a specific validation with the received certificate during the process of updating the
- * Extended Authentication
+ * Perform a specific validation with the received certificate during the process of updating the Extended Authentication
  */
 public interface CertificateValidation {
 

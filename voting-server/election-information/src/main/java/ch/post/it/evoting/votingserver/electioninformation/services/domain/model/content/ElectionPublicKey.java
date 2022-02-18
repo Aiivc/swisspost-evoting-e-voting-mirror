@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.content;
 
@@ -87,7 +87,7 @@ public class ElectionPublicKey {
 	 *
 	 * @param json The json ballot to set.
 	 */
-	public void setJson(String json) {
+	public void setJson(final String json) {
 		this.json = json;
 	}
 
@@ -105,7 +105,7 @@ public class ElectionPublicKey {
 	 *
 	 * @param id The id to set.
 	 */
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -123,7 +123,7 @@ public class ElectionPublicKey {
 	 *
 	 * @param tenantId The tenantId to set.
 	 */
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -141,7 +141,7 @@ public class ElectionPublicKey {
 	 *
 	 * @param electionEventId The electionEventId to set.
 	 */
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -159,7 +159,7 @@ public class ElectionPublicKey {
 	 *
 	 * @param electoralAuthorityId The electoralAuthorityId to set.
 	 */
-	public void setElectoralAuthorityId(String electoralAuthorityId) {
+	public void setElectoralAuthorityId(final String electoralAuthorityId) {
 		this.electoralAuthorityId = electoralAuthorityId;
 	}
 }

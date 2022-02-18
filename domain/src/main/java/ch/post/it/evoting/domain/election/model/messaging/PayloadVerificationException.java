@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.model.messaging;
 
@@ -10,11 +10,11 @@ public class PayloadVerificationException extends Exception {
 
 	private static final long serialVersionUID = 5003672338761264586L;
 
-	public PayloadVerificationException(Throwable cause) {
+	public PayloadVerificationException(final Throwable cause) {
 		super("The payload signature could not be verified", cause);
 	}
 
-	public PayloadVerificationException(String cause) {
+	public PayloadVerificationException(final String cause) {
 		super(cause);
 	}
 }

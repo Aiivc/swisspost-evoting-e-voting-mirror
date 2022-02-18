@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -54,23 +54,23 @@ public class AdministrationAuthorityLockServiceImplTest {
 	public void testLockAdministrationAuthoritiesHappyPath() {
 
 		/* Preparation */
-		List<String> administrationAuthoritiesToLock = new ArrayList<String>();
+		final List<String> administrationAuthoritiesToLock = new ArrayList<String>();
 		administrationAuthoritiesToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		AdministrationAuthority electoralAuthority = new AdministrationAuthority();
+		final AdministrationAuthority electoralAuthority = new AdministrationAuthority();
 		electoralAuthority.setId("1");
 
-		List<AdministrationAuthority> administrationAuthorities = new ArrayList<AdministrationAuthority>();
+		final List<AdministrationAuthority> administrationAuthorities = new ArrayList<AdministrationAuthority>();
 		administrationAuthorities.add(electoralAuthority);
 
 		/* Expectations */
 		Mockito.when(mockAdministrationAuthorityRepository.findAll(administrationAuthoritiesToLock)).thenReturn(administrationAuthorities);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockAdministrationAuthorities(administrationAuthoritiesToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockAdministrationAuthorities(administrationAuthoritiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockAdministrationAuthorityRepository).findAll(administrationAuthoritiesToLock);

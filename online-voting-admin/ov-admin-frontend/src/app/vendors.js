@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 // Expose jQuery in order to AngularJs can detect it
 global.jQuery = global.$ = require('jquery');

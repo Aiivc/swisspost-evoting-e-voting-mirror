@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -91,8 +91,7 @@ public class FullElectionEventDataImportProxyImpl implements FullElectionEventDa
 	 *
 	 * @param fullElectionEventDataImportRequest the full election event data import request
 	 * @return the full election event import response
-	 * @throws FullElectionEventDataImportProxyException the full election event data import proxy
-	 *                                                   exception
+	 * @throws FullElectionEventDataImportProxyException the full election event data import proxy exception
 	 */
 	@Override
 	@Transactional(rollbackFor = { FullElectionEventDataImportProxyException.class })
@@ -101,11 +100,11 @@ public class FullElectionEventDataImportProxyImpl implements FullElectionEventDa
 			final byte[] representationsFile, final byte[] representationsFileSignature, final byte[] encryptionParametersJWTFile)
 			throws FullElectionEventDataImportProxyException {
 
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
 
 		fullElectionEventDataImportValidator.validate(fullElectionEventDataImportRequest, errorsHolder);
 
-		FullElectionEventImportResponse fullElectionEventImportResponse = new FullElectionEventImportResponse();
+		final FullElectionEventImportResponse fullElectionEventImportResponse = new FullElectionEventImportResponse();
 
 		if (errorsHolder.hasFieldErrors()) {
 			ErrorResults.buildResponseErrors(fullElectionEventImportResponse.getErrors(), IMPORT, errorsHolder.getFieldErrors());
@@ -116,14 +115,14 @@ public class FullElectionEventDataImportProxyImpl implements FullElectionEventDa
 		}
 
 		// Create Election Events
-		for (ElectionEventImport electionEventImport : fullElectionEventDataImportRequest.getElectionEvents()) {
+		for (final ElectionEventImport electionEventImport : fullElectionEventDataImportRequest.getElectionEvents()) {
 
-			CreateUpdateElectionEventRequest createElectionEventRequest = electionEventDataImportTransformer
+			final CreateUpdateElectionEventRequest createElectionEventRequest = electionEventDataImportTransformer
 					.fromImportToElectionEventCreateRequest(electionEventImport, encriptionParametersImportRequest, representations,
 							representationsFile, representationsFileSignature, encryptionParametersJWTFile);
 
 			updateRequestDataToAddTenantId(createElectionEventRequest);
-			CreateElectionEventResponse createElectionEventResponse = electionEventProxy.createElectionEvent(createElectionEventRequest);
+			final CreateElectionEventResponse createElectionEventResponse = electionEventProxy.createElectionEvent(createElectionEventRequest);
 			if (!createElectionEventResponse.getErrors().isEmpty()) {
 				fullElectionEventImportResponse.getErrors().addAll(createElectionEventResponse.getErrors());
 				throw new FullElectionEventDataImportProxyException(fullElectionEventImportResponse);
@@ -152,15 +151,15 @@ public class FullElectionEventDataImportProxyImpl implements FullElectionEventDa
 	private void doEntitiesCreateAndUppdateRequests(final ElectionEventImport electionEventImport, final String electionEventId,
 			final List<ResponseError> errors) {
 
-		Map<String, String> contestIdsAliasCreated = new HashMap<>();
+		final Map<String, String> contestIdsAliasCreated = new HashMap<>();
 
-		Map<String, String> ballotIdsAliasCreated = new HashMap<>();
+		final Map<String, String> ballotIdsAliasCreated = new HashMap<>();
 
-		Map<String, String> electoralAuthoritiesIdsAliasCreated = new HashMap<>();
+		final Map<String, String> electoralAuthoritiesIdsAliasCreated = new HashMap<>();
 
-		Map<String, String> ballotBoxIdsAliasCreated = new HashMap<>();
+		final Map<String, String> ballotBoxIdsAliasCreated = new HashMap<>();
 
-		Map<String, String> votingCardSetIdsAliasCreated = new HashMap<>();
+		final Map<String, String> votingCardSetIdsAliasCreated = new HashMap<>();
 
 		contestDataImportHandler.doContestsCreate(electionEventImport, electionEventId, contestIdsAliasCreated, errors);
 
@@ -177,12 +176,11 @@ public class FullElectionEventDataImportProxyImpl implements FullElectionEventDa
 	}
 
 	/**
-	 * If the requests does not contain the Tenant Id, it is retrieved from the config.properties
-	 * file.
+	 * If the requests does not contain the Tenant Id, it is retrieved from the config.properties file.
 	 *
 	 * @param requestData
 	 */
-	private void updateRequestDataToAddTenantId(CreateUpdateElectionEventRequest requestData) {
+	private void updateRequestDataToAddTenantId(final CreateUpdateElectionEventRequest requestData) {
 		if (requestData.getTenantId() == null || requestData.getTenantId().isEmpty()) {
 			requestData.setTenantId(PropertiesLoader.getProperty(ConfigPropertiesNames.TENANT_ID.getNameKeyword()));
 		}

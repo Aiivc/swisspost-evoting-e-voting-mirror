@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -29,8 +29,6 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.election.model.ballotbox.BallotBoxId;
-import ch.post.it.evoting.domain.election.model.vote.EncryptedVote;
-import ch.post.it.evoting.domain.election.model.vote.StringEncryptedVote;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.CleansedBallotBoxRepositoryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImpl;
@@ -196,7 +194,8 @@ public class CleansedBallotBoxRepositoryImpl extends BaseRepositoryImpl<Cleansed
 	@Override
 	public void findAndWriteUsedVotingCards(final String tenantId, final String electionEventId, final VotingCardWriter writer) throws IOException {
 		final Session session = entityManager.unwrap(Session.class);
-		final Query query = session.createQuery("SELECT bb.votingCardId FROM CleansedBallotBox bb WHERE bb.tenantId = ?1 AND bb.electionEventId = ?2");
+		final Query query = session.createQuery(
+				"SELECT bb.votingCardId FROM CleansedBallotBox bb WHERE bb.tenantId = ?1 AND bb.electionEventId = ?2");
 		query.setParameter(1, tenantId);
 		query.setParameter(2, electionEventId);
 		query.setFetchSize(FETCH_SIZE);
@@ -243,12 +242,15 @@ public class CleansedBallotBoxRepositoryImpl extends BaseRepositoryImpl<Cleansed
 	}
 
 	@Override
-	public Stream<EncryptedVote> getVoteSet(BallotBoxId ballotBoxId, int offset, int pageSize) {
+	public Stream<String> getVoteSet(BallotBoxId ballotBoxId, int offset, int pageSize) {
 		String voteSetSQL = "SELECT cbb.encryptedVote FROM CleansedBallotBox cbb " + "WHERE cbb.tenantId = :tenantId "
 				+ "AND cbb.electionEventId = :electionEventId " + "AND cbb.ballotBoxId = :ballotBoxId " + "ORDER BY cbb.votingCardId ";
-		return entityManager.createQuery(voteSetSQL, String.class).setParameter(PARAMETER_TENANT_ID, ballotBoxId.getTenantId())
+		return entityManager.createQuery(voteSetSQL, String.class)
+				.setParameter(PARAMETER_TENANT_ID, ballotBoxId.getTenantId())
 				.setParameter(PARAMETER_ELECTION_EVENT_ID, ballotBoxId.getElectionEventId())
-				.setParameter(PARAMETER_BALLOT_BOX_ID, ballotBoxId.getId()).setFirstResult(offset).setMaxResults(pageSize).getResultList().stream()
-				.map(StringEncryptedVote::new);
+				.setParameter(PARAMETER_BALLOT_BOX_ID, ballotBoxId.getId())
+				.setFirstResult(offset)
+				.setMaxResults(pageSize)
+				.getResultList().stream();
 	}
 }

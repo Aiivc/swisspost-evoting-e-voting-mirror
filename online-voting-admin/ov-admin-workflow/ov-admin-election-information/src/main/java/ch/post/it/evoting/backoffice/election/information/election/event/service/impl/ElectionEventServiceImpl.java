@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
@@ -119,7 +119,7 @@ class ElectionEventServiceImpl implements ElectionEventService {
 
 		LogUtil.debug(ActionOnResource.READ, "Getting election events...");
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest paginationRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -131,7 +131,7 @@ class ElectionEventServiceImpl implements ElectionEventService {
 
 			electionEventPage = buildElectionEventsPage(pageResults);
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.warn(pre, "Error trying get the election events.");
 			electionEventPage = new ElectionEventPage(0, 0, 0L, 0, 0, new ArrayList<ElectionEvent>());
 		}
@@ -154,38 +154,38 @@ class ElectionEventServiceImpl implements ElectionEventService {
 
 		LogUtil.debug(ActionOnResource.CREATE, "Creating election event...");
 
-		CreateElectionEventResponse createElectionEventResponse = new CreateElectionEventResponse();
+		final CreateElectionEventResponse createElectionEventResponse = new CreateElectionEventResponse();
 
 		try {
 
-			ElectionEventBuilder electionEventBuilder = new ElectionEventBuilderImpl(requestData, languageTag, getSettings(),
+			final ElectionEventBuilder electionEventBuilder = new ElectionEventBuilderImpl(requestData, languageTag, getSettings(),
 					tenantService.getTenantById(requestData.getTenantId()));
-			ElectionEvent electionEvent = electionEventBuilder.build();
+			final ElectionEvent electionEvent = electionEventBuilder.build();
 
 			// store EncryptionParameters
-			EncryptionParameters encryptionParameters = new EncryptionParameters(requestData.getP(), requestData.getQ(), requestData.getG(),
+			final EncryptionParameters encryptionParameters = new EncryptionParameters(requestData.getP(), requestData.getQ(), requestData.getG(),
 					requestData.getRepresentationsFile(), requestData.getRepresentationsFileSignature(), requestData.getEncryptionParametersFile());
 			encryptionParameters.setId(PrimaryKeyGenerator.generate());
 			encryptionParametersService.storeEncryptionParameteres(encryptionParameters);
 			electionEvent.setEncryptionParameters(encryptionParameters);
 
 			// store representations
-			Stream<Representation> representations = requestData.getRepresentations().parallel()
+			final Stream<Representation> representations = requestData.getRepresentations().parallel()
 					.map(r -> new Representation(BigInteger.valueOf(Long.valueOf(r)), encryptionParameters.getId()));
 
 			electionRepresentationService.storeElectionRepresentation(representations);
 
-			ElectionEventCounters electionEventCounters = electionEventCountersService.initialize(electionEvent);
+			final ElectionEventCounters electionEventCounters = electionEventCountersService.initialize(electionEvent);
 
 			LogUtil.debug(ActionOnResource.CREATE,
 					"OBJECT_ID=" + electionEvent.getId() + " Creating election event with title: " + electionEvent.getTitle());
 
-			ElectionEvent newElectionEvent = electionEventRepository.save(electionEvent);
+			final ElectionEvent newElectionEvent = electionEventRepository.save(electionEvent);
 			electionEventCountersRepository.save(electionEventCounters);
 			createElectionEventResponse.setId(newElectionEvent.getId());
 
 			LogUtil.info(ActionOnResource.CREATE, "OBJECT_ID=" + newElectionEvent.getId() + " Election event created.");
-		} catch (ElectionEventException eee) {
+		} catch (final ElectionEventException eee) {
 			LogUtil.warn(eee, "Error trying create the election event.");
 			createElectionEventResponse.getErrors().add(ResponseError.createError("ElectionEvent", "N/A", "system.election.event.could.not.create"));
 		}
@@ -202,8 +202,8 @@ class ElectionEventServiceImpl implements ElectionEventService {
 	@Override
 	public ElectionEventData getElectionEventById(final String electionEventId) {
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + electionEventId + " Getting election event.");
-		ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		if (electionEvent == null) {
 			LogUtil.error("OBJECT_ID=" + electionEventId + " Election event not found");
@@ -219,17 +219,17 @@ class ElectionEventServiceImpl implements ElectionEventService {
 	 * Gets the election event overview.
 	 *
 	 * @param electionEventId the election event id
-	 * @return the election event overview ElectionEventSettings electionEventSettings =
-	 * electionEventSettingsRepository.findOne(requestData .getSettingsId());
+	 * @return the election event overview ElectionEventSettings electionEventSettings = electionEventSettingsRepository.findOne(requestData
+	 * .getSettingsId());
 	 */
 	@Override
 	public ElectionEventOverview getElectionEventOverview(final String electionEventId) {
 
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + electionEventId + " Getting election event overview.");
 
-		ElectionEventOverview electionEventOverview = new ElectionEventOverview();
+		final ElectionEventOverview electionEventOverview = new ElectionEventOverview();
 
-		ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
+		final ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
 
 		if (electionEventCounters == null) {
 			LogUtil.error("OBJECT_ID=" + electionEventId + " There is no election event counters.");
@@ -258,10 +258,10 @@ class ElectionEventServiceImpl implements ElectionEventService {
 
 		LogUtil.debug(ActionOnResource.UPDATE, "OBJECT_ID=" + id + " Updating election event...");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		try {
-			ElectionEvent electionEvent = electionEventRepository.findOne(id);
+			final ElectionEvent electionEvent = electionEventRepository.findOne(id);
 
 			if (electionEvent == null || requestData == null) {
 				electionEventData.getErrors().add(ResponseError.createError("ElectionEvent", "N/A", "entity.not.found"));
@@ -270,10 +270,10 @@ class ElectionEventServiceImpl implements ElectionEventService {
 			} else {
 				buildElectionEventData(requestData, electionEvent, languageTag, electionEventData);
 			}
-		} catch (ElectionEventException eee) {
+		} catch (final ElectionEventException eee) {
 			LogUtil.error(eee, "Error trying to update election event by id.");
 			electionEventData.getErrors().add(ResponseError.createError("ElectionEvent", "N/A", "system.election.event.could.not.update"));
-		} catch (ElectionEventsAdministrationAuthoritiesBindingException eae) {
+		} catch (final ElectionEventsAdministrationAuthoritiesBindingException eae) {
 			LogUtil.warn(eae, "Error trying update election event by id.");
 			electionEventData.getErrors().add(ResponseError.createError("ElectionEvent", "N/A", "system.election.event.could.not.update"));
 		}
@@ -289,9 +289,9 @@ class ElectionEventServiceImpl implements ElectionEventService {
 	private ElectionEventSettings getSettings() {
 		// TODO: Replace when the settings are created via a job - For the
 		// moment take the general
-		GeneralSettingsData generalSettingsData = generalSettingsService.getGeneralSettings();
+		final GeneralSettingsData generalSettingsData = generalSettingsService.getGeneralSettings();
 
-		ElectionEventSettings electionEventSettings = electionEventSettingsService
+		final ElectionEventSettings electionEventSettings = electionEventSettingsService
 				.createFromGeneralSettings(generalSettingsData.getGeneralSettings());
 
 		electionEventSettingsService.storeElectionEventSettings(electionEventSettings);
@@ -307,7 +307,7 @@ class ElectionEventServiceImpl implements ElectionEventService {
 	 */
 	private void buildElectionEventOverview(final ElectionEventCounters electionEventCounters, final ElectionEventOverview electionEventOverview,
 			final String electionEventId) {
-		BusinessObjectCounters businessObjectCounters = new BusinessObjectCounters();
+		final BusinessObjectCounters businessObjectCounters = new BusinessObjectCounters();
 
 		businessObjectCounters.setBallotsCount(electionEventCounters.getBallotsCount());
 		businessObjectCounters.setBallotBoxesCount(electionEventCounters.getBallotBoxesCount());
@@ -317,7 +317,7 @@ class ElectionEventServiceImpl implements ElectionEventService {
 		businessObjectCounters.setElectionAuthoritiesCount(electionEventCounters.getElectionAuthoritiesCount());
 		businessObjectCounters.setReportsCount(electionEventCounters.getReportsCount());
 
-		ElectionEvent electionEvent = electionEventCounters.getElectionEvent();
+		final ElectionEvent electionEvent = electionEventCounters.getElectionEvent();
 
 		electionEventOverview.setId(electionEventId);
 		electionEventOverview.setTitle(electionEvent.getTitle());
@@ -332,11 +332,11 @@ class ElectionEventServiceImpl implements ElectionEventService {
 	 * @param languageTag       the language tag
 	 * @param electionEventData the election event data
 	 */
-	private void buildElectionEventData(final CreateUpdateElectionEventRequest requestData, ElectionEvent electionEvent, final String languageTag,
+	private void buildElectionEventData(final CreateUpdateElectionEventRequest requestData, final ElectionEvent electionEvent, final String languageTag,
 			final ElectionEventData electionEventData) {
-		ElectionEventBuilder electionEventBuilder = new ElectionEventBuilderImpl(electionEvent, requestData, languageTag);
+		final ElectionEventBuilder electionEventBuilder = new ElectionEventBuilderImpl(electionEvent, requestData, languageTag);
 
-		ElectionEvent updateElectionEvent = electionEventBuilder.build();
+		final ElectionEvent updateElectionEvent = electionEventBuilder.build();
 
 		LogUtil.debug(ActionOnResource.UPDATE,
 				"OBJECT_ID=" + updateElectionEvent.getId() + " Updating election event with title: " + updateElectionEvent.getTitle());
@@ -344,7 +344,7 @@ class ElectionEventServiceImpl implements ElectionEventService {
 		administrationAuthorityAndElectionEventsBindingService
 				.bindAdministrationAuthorityToElectionEvent(updateElectionEvent, requestData.getBoundAdministrationAuthorityId());
 
-		ElectionEvent updatedElectionEvent = electionEventRepository.save(updateElectionEvent);
+		final ElectionEvent updatedElectionEvent = electionEventRepository.save(updateElectionEvent);
 
 		electionEventData.getElectionEvents().add(updatedElectionEvent);
 
@@ -359,7 +359,7 @@ class ElectionEventServiceImpl implements ElectionEventService {
 	 */
 	private ElectionEventPage buildElectionEventsPage(final Page<ElectionEvent> pageResults) {
 
-		ElectionEventPage electionEventPage;
+		final ElectionEventPage electionEventPage;
 
 		if (pageResults == null) {
 			electionEventPage = new ElectionEventPage(0, 0, 0L, 0, 0, new ArrayList<ElectionEvent>());

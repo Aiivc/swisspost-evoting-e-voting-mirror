@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.domain.validation;
 
@@ -46,7 +46,7 @@ public class SignatureValidationTest extends ValidationTest {
 	@Test
 	public void validateSignatureKO() throws GeneralCryptoLibException {
 
-		ExtendedAuthenticationUpdate update = new ExtendedAuthenticationUpdate();
+		final ExtendedAuthenticationUpdate update = new ExtendedAuthenticationUpdate();
 		update.setNewAuthID("newAuthID");
 		update.setOldAuthID("oldAuthID");
 		update.setNewSVK("newSVK");
@@ -59,8 +59,8 @@ public class SignatureValidationTest extends ValidationTest {
 		final KeyPair wrongKeypair = getKeyPairForSigning();
 		final CryptoAPIX509Certificate certificate = certificateGenerator
 				.generate(certificateParameters, wrongKeypair.getPublic(), wrongKeypair.getPrivate());
-		String signature = JsonSignatureService.sign(keyPairForSigning.getPrivate(), update);
-		ExtendedAuthenticationUpdateRequest request = new ExtendedAuthenticationUpdateRequest();
+		final String signature = JsonSignatureService.sign(keyPairForSigning.getPrivate(), update);
+		final ExtendedAuthenticationUpdateRequest request = new ExtendedAuthenticationUpdateRequest();
 		final String pemEncoded = new String(certificate.getPemEncoded(), StandardCharsets.UTF_8);
 		request.setCertificate(pemEncoded);
 		request.setSignature(signature);
@@ -71,8 +71,8 @@ public class SignatureValidationTest extends ValidationTest {
 	@Test
 	public void validateSignature() throws GeneralCryptoLibException {
 
-		String signature = "eyJhbGciOiJQUzI1NiIsICJjdHkiOiJKV1QifQ.eyJvbGRBdXRoSUQiOiIxYTg3YjM0ODhhMDg3ZjE2NDZjMDg5MjM1ZmUxYzNlOSIsIm5ld0F1dGhJRCI6ImE0ZWEyNDg5ZWUzZTFjNzFhNmQ3MTJkNjBhYjNhMmYyIiwibmV3U1ZLIjoiNmllOHpZZE5PQ2ZZSnZpWDYwVFd4eTdLOXhXeFY5cDRkNWJVWHN4MU96OVpzdnlUOWFuTkN2S01qZ3kyZENGNyIsImF1dGhlbnRpY2F0aW9uVG9rZW5TaWduYXR1cmUiOiJISXVZT0U3dG9EbkNOSldGbkd6L1ozSlZtenlpbkxoVWF1V1lIZG4vOCtxYjBraFc5T3RWT1lDTGpndlRsVTNQNDgvUzZuUVRGVHVtZE1SRUpjOTFGMDdmWWtmUTEzZ1hHRDVCUlN1MFhTTDVSMis3Z1Z4d0lFVURJZCsvcXNZdWhYR3VDTTVmdUJqK3dMV2NUbGprd0NwemVXai8wU1Evcmt0NWpzSm9qRmJNdlRkaURRaUNlazhXMnhOTm93UXVKV0VyQTlod3FubDFiZUh5eE1oV1R1aXgxN01ES0dPUjlFVTAwM09pVThaSHB5ZXBad21WWnJCQVYzRXZwM2FLZzUwcEhOcTBIQk1GTlk2UVdndnduTzhxd1IrYUNMN0cvTDBIeVN0aUVzcy9hbEY0dDAzMkhMZjVybHA4RDBZNWVyV3duUlAwT0JlMzF2RzJtSlRhUnc9PSJ9.fJf2rEVtTeXnM2LRqEXX9yVk61NMtKXAuh2AR3NLn9mRBQ6uau6urIpUvW-4Fthz_8prYdhedmsGIyYUKdJtSsk_9gryPx03WSx_DZU9FY9fdEwlX-4HY0-D-bGzNvUcMi5BAD5-P5kCIxDyF4iOwmDK_JTJH46XMGap1QrCFE99vC07IRBR8KkXxMMb_a7n6qlzenlD85Kok-gZeXQ51RprwQypsOXfIezsS83wfhpzQdAGUOqGGO1CT-UQB7AoVSN9HcEqZ3C50pdNLlIu8qrOkLkKDIMDMV_cJEI6Wzor9FxYUGzJ2q1TaUcbiT0n5LMTL6vM9o3fpqj1F9dyyw";
-		String certificate = "-----BEGIN CERTIFICATE-----\n" + "MIIDoDCCAoigAwIBAgIUWVqY4Lr0xNeOemlhuYJLYGhFvr4wDQYJKoZIhvcNAQEL\n"
+		final String signature = "eyJhbGciOiJQUzI1NiIsICJjdHkiOiJKV1QifQ.eyJvbGRBdXRoSUQiOiIxYTg3YjM0ODhhMDg3ZjE2NDZjMDg5MjM1ZmUxYzNlOSIsIm5ld0F1dGhJRCI6ImE0ZWEyNDg5ZWUzZTFjNzFhNmQ3MTJkNjBhYjNhMmYyIiwibmV3U1ZLIjoiNmllOHpZZE5PQ2ZZSnZpWDYwVFd4eTdLOXhXeFY5cDRkNWJVWHN4MU96OVpzdnlUOWFuTkN2S01qZ3kyZENGNyIsImF1dGhlbnRpY2F0aW9uVG9rZW5TaWduYXR1cmUiOiJISXVZT0U3dG9EbkNOSldGbkd6L1ozSlZtenlpbkxoVWF1V1lIZG4vOCtxYjBraFc5T3RWT1lDTGpndlRsVTNQNDgvUzZuUVRGVHVtZE1SRUpjOTFGMDdmWWtmUTEzZ1hHRDVCUlN1MFhTTDVSMis3Z1Z4d0lFVURJZCsvcXNZdWhYR3VDTTVmdUJqK3dMV2NUbGprd0NwemVXai8wU1Evcmt0NWpzSm9qRmJNdlRkaURRaUNlazhXMnhOTm93UXVKV0VyQTlod3FubDFiZUh5eE1oV1R1aXgxN01ES0dPUjlFVTAwM09pVThaSHB5ZXBad21WWnJCQVYzRXZwM2FLZzUwcEhOcTBIQk1GTlk2UVdndnduTzhxd1IrYUNMN0cvTDBIeVN0aUVzcy9hbEY0dDAzMkhMZjVybHA4RDBZNWVyV3duUlAwT0JlMzF2RzJtSlRhUnc9PSJ9.fJf2rEVtTeXnM2LRqEXX9yVk61NMtKXAuh2AR3NLn9mRBQ6uau6urIpUvW-4Fthz_8prYdhedmsGIyYUKdJtSsk_9gryPx03WSx_DZU9FY9fdEwlX-4HY0-D-bGzNvUcMi5BAD5-P5kCIxDyF4iOwmDK_JTJH46XMGap1QrCFE99vC07IRBR8KkXxMMb_a7n6qlzenlD85Kok-gZeXQ51RprwQypsOXfIezsS83wfhpzQdAGUOqGGO1CT-UQB7AoVSN9HcEqZ3C50pdNLlIu8qrOkLkKDIMDMV_cJEI6Wzor9FxYUGzJ2q1TaUcbiT0n5LMTL6vM9o3fpqj1F9dyyw";
+		final String certificate = "-----BEGIN CERTIFICATE-----\n" + "MIIDoDCCAoigAwIBAgIUWVqY4Lr0xNeOemlhuYJLYGhFvr4wDQYJKoZIhvcNAQEL\n"
 				+ "BQAwfjE4MDYGA1UEAwwvQ3JlZGVudGlhbHMgQ0EgY2QxZjY5MmRhNzJjNGQxZGJj\n"
 				+ "NmYzZjE4MDRiYzQ5NGExFjAUBgNVBAsMDU9ubGluZSBWb3RpbmcxEjAQBgNVBAoM\n"
 				+ "CVN3aXNzUG9zdDEJMAcGA1UEBwwAMQswCQYDVQQGEwJDSDAeFw0xNjExMDkxMzIx\n"
@@ -93,7 +93,7 @@ public class SignatureValidationTest extends ValidationTest {
 				+ "Qy1JV7GnqCucdByVImiT7wRC0KbYSYx76QVj5Su5SyYX+ouwmDEtlAT0aQlwnuvl\n" + "wls4Hn5S02qqgxhv7AcapTvuvPU=\n"
 				+ "-----END CERTIFICATE-----";
 
-		JSONVerifier verifier = new JSONVerifier();
+		final JSONVerifier verifier = new JSONVerifier();
 		final Certificate certificate1 = PemUtils.certificateFromPem(certificate);
 		verifier.verifyFromMap(certificate1.getPublicKey(), signature, ExtendedAuthenticationUpdate.class);
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.usermanagement.service.impl;
 
@@ -53,11 +53,11 @@ public class UserManagementServiceImplTest {
 	public void testSearchUsersSuccessful() {
 
 		/* Preparation */
-		PaginationInfo paginationInfo = new PaginationInfo("0", "10");
-		List<User> userList = new ArrayList<>();
+		final PaginationInfo paginationInfo = new PaginationInfo("0", "10");
+		final List<User> userList = new ArrayList<>();
 
 		for (int i = 0; i < 10; i++) {
-			User user = new User();
+			final User user = new User();
 			user.setUsername("username" + i);
 			user.setEnabled(true);
 			user.setModified(new Date());
@@ -70,7 +70,7 @@ public class UserManagementServiceImplTest {
 		Mockito.when(userRepository.count()).thenReturn(20l);
 
 		/* Execution */
-		UserListResourceWithPagination userListResult = classUnderTest.listUsers(paginationInfo);
+		final UserListResourceWithPagination userListResult = classUnderTest.listUsers(paginationInfo);
 
 		/* Verification */
 		assertEquals(20, userListResult.getPagination().getCount());
@@ -81,7 +81,7 @@ public class UserManagementServiceImplTest {
 	@Test
 	public void testCreateUserSuccessful() {
 		/* Preparation */
-		UserResource userResource = new UserResource();
+		final UserResource userResource = new UserResource();
 		userResource.setUsername("username");
 		userResource.setFirstName("firstName");
 		userResource.setLastName("lastName");
@@ -93,7 +93,7 @@ public class UserManagementServiceImplTest {
 		Mockito.when(userRepository.findRoleByName("role")).thenReturn(new Role());
 
 		/* Execution */
-		UserResourceResponse response = classUnderTest.createUser(userResource);
+		final UserResourceResponse response = classUnderTest.createUser(userResource);
 
 		/* Verification */
 		assertNotNull(response.getId());
@@ -102,7 +102,7 @@ public class UserManagementServiceImplTest {
 	@Test
 	public void testCreateUserErrorDuplicate() {
 		/* Preparation */
-		UserResource userResource = new UserResource();
+		final UserResource userResource = new UserResource();
 		userResource.setUsername("username");
 		userResource.setFirstName("firstName");
 		userResource.setLastName("lastName");
@@ -113,7 +113,7 @@ public class UserManagementServiceImplTest {
 		Mockito.when(userRepository.findByUsernameIgnoreCase("username")).thenReturn(new User());
 
 		/* Execution */
-		UserResourceResponse response = classUnderTest.createUser(userResource);
+		final UserResourceResponse response = classUnderTest.createUser(userResource);
 
 		/* Verification */
 		assertNull(response.getId());
@@ -124,7 +124,7 @@ public class UserManagementServiceImplTest {
 	@Test
 	public void testCreateUserErrorRoleNotFound() {
 		/* Preparation */
-		UserResource userResource = new UserResource();
+		final UserResource userResource = new UserResource();
 		userResource.setUsername("username");
 		userResource.setFirstName("firstName");
 		userResource.setLastName("lastName");
@@ -136,7 +136,7 @@ public class UserManagementServiceImplTest {
 		Mockito.when(userRepository.findRoleByName("role")).thenReturn(null);
 
 		/* Execution */
-		UserResourceResponse response = classUnderTest.createUser(userResource);
+		final UserResourceResponse response = classUnderTest.createUser(userResource);
 
 		/* Verification */
 		assertNull(response.getId());
@@ -147,14 +147,14 @@ public class UserManagementServiceImplTest {
 	@Test
 	public void testUpdateUserSuccessful() {
 		/* Preparation */
-		String fieldName = "id";
-		String fieldValue = "aabbcc";
+		final String fieldName = "id";
+		final String fieldValue = "aabbcc";
 
-		User existingUser = new User();
+		final User existingUser = new User();
 		existingUser.setUsername("username");
 		existingUser.setSalt("5h7WODAL7rjRvlKcWWbijiXqnmT7oO6WVIf1BDjLncU=");
 
-		UserResource userResource = new UserResource();
+		final UserResource userResource = new UserResource();
 		userResource.setUsername("username");
 		userResource.setFirstName("firstName");
 		userResource.setLastName("lastName");
@@ -167,7 +167,7 @@ public class UserManagementServiceImplTest {
 		Mockito.when(userRepository.findRoleByName("role")).thenReturn(new Role());
 
 		/* Execution */
-		UserResourceResponse response = classUnderTest.updateUser(userResource, fieldName, fieldValue);
+		final UserResourceResponse response = classUnderTest.updateUser(userResource, fieldName, fieldValue);
 
 		/* Verification */
 		assertEquals(0, response.getErrors().size());
@@ -176,18 +176,18 @@ public class UserManagementServiceImplTest {
 	@Test
 	public void testUpdateUserErrorDuplicate() {
 		/* Preparation */
-		String fieldName = "id";
-		String fieldValue = "aabbcc";
+		final String fieldName = "id";
+		final String fieldValue = "aabbcc";
 
-		User existingUser = new User();
+		final User existingUser = new User();
 		existingUser.setUsername("username");
 		existingUser.setSalt("5h7WODAL7rjRvlKcWWbijiXqnmT7oO6WVIf1BDjLncU=");
 
-		User duplicateUser = new User();
+		final User duplicateUser = new User();
 		duplicateUser.setId("xxyyzz");
 		duplicateUser.setUsername("duplicate-username");
 
-		UserResource userResource = new UserResource();
+		final UserResource userResource = new UserResource();
 		userResource.setUsername("duplicate-username");
 		userResource.setFirstName("firstName");
 		userResource.setLastName("lastName");
@@ -200,7 +200,7 @@ public class UserManagementServiceImplTest {
 		Mockito.when(userRepository.findRoleByName("role")).thenReturn(new Role());
 
 		/* Execution */
-		UserResourceResponse response = classUnderTest.updateUser(userResource, fieldName, fieldValue);
+		final UserResourceResponse response = classUnderTest.updateUser(userResource, fieldName, fieldValue);
 
 		/* Verification */
 		assertEquals(1, response.getErrors().size());
@@ -211,13 +211,13 @@ public class UserManagementServiceImplTest {
 	public void testRemoveUserSuccessful() {
 
 		/* Preparation */
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(new ArrayList<String>());
 		entitiesToRemove.getIdsToRemove().add("aabbcc");
 		entitiesToRemove.getIdsToRemove().add("xxyyzz");
 
 		/* Execution */
-		RemoveEntitiesResponse response = classUnderTest.removeUsers(entitiesToRemove);
+		final RemoveEntitiesResponse response = classUnderTest.removeUsers(entitiesToRemove);
 
 		/* Verification */
 		assertEquals(0, response.getErrors().size());

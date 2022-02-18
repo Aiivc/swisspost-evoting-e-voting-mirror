@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.translation.impl;
 
@@ -44,16 +44,16 @@ class ElectionEventTranslator implements Translator {
 			throw new TranslationException("Cannot translate an instance of " + translatable.getClass());
 		}
 
-		ElectionEvent electionEvent = (ElectionEvent) translatable;
+		final ElectionEvent electionEvent = (ElectionEvent) translatable;
 
-		List<ElectionEventTranslation> electionEventTranslations = electionEventTranslationRepository
+		final List<ElectionEventTranslation> electionEventTranslations = electionEventTranslationRepository
 				.findByElectionEventAndLocaleIgnoreCase(electionEvent, locale.toLanguageTag());
 
 		if (electionEventTranslations == null || electionEventTranslations.isEmpty()) {
 			throw new TranslationException("Translation not found for Election Event " + electionEvent.getId());
 		}
 
-		for (ElectionEventTranslation electionEventTranslation : electionEventTranslations) {
+		for (final ElectionEventTranslation electionEventTranslation : electionEventTranslations) {
 			setTranslationsToFields(electionEventTranslation, electionEvent);
 		}
 

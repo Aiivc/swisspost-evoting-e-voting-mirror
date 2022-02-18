@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -66,11 +66,11 @@ public class ElectionEventOverviewValidatorTest {
 	public void setup() {
 		MockitoAnnotations.initMocks(this);
 
-		String title = "Paris Elections 2015";
+		final String title = "Paris Elections 2015";
 
 		electionEventOverview = new ElectionEventOverview();
 
-		BusinessObjectCounters businessObjectCounters = new BusinessObjectCounters();
+		final BusinessObjectCounters businessObjectCounters = new BusinessObjectCounters();
 
 		businessObjectCounters.setBallotsCount(11);
 		businessObjectCounters.setBallotBoxesCount(22);
@@ -124,13 +124,13 @@ public class ElectionEventOverviewValidatorTest {
 	@Test
 	public void testValidateNegative() {
 		// Preparation
-		String field = "ballotsCount";
+		final String field = "ballotsCount";
 
 		/* Execution */
 		classUnderTest.validateNonNegative(-5, field, customAbstractBindingResult);
 
 		/* Verification */
-		FieldError fieldError = customAbstractBindingResult.getFieldError(field);
+		final FieldError fieldError = customAbstractBindingResult.getFieldError(field);
 		assertEquals("election.event.counters." + field + ".negative", fieldError.getCode());
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -99,7 +99,7 @@ public class ImplicitBlankBundle implements Serializable {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((implicitBlankId == null) ? 0 : implicitBlankId.hashCode());
 		return result;
@@ -121,7 +121,7 @@ public class ImplicitBlankBundle implements Serializable {
 		} else if (implicitBlankId == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			ImplicitBlankBundle other = (ImplicitBlankBundle) obj;
+			final ImplicitBlankBundle other = (ImplicitBlankBundle) obj;
 
 			if (!implicitBlankId.equals(other.implicitBlankId)) {
 				equals = false;

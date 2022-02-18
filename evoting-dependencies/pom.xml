@@ -1,16 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
 				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>0.12.3.0</version>
+		<version>0.13.0.0</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>0.12.3.0</version>
+	<version>0.13.0.0</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -30,15 +31,6 @@
 				<nwjs.win64.sha256>9875397da371e0f9cb68d9d71fdb53cc6937ef064d97d845fdd1ffa47d76bb73</nwjs.win64.sha256>
 				<nwjs.win64.url>https://dl.nwjs.io/v0.51.2/nwjs-sdk-v0.51.2-win-x64.zip</nwjs.win64.url>
 
-				<!-- org.apache.tomcat -->
-				<apache-tomcat.version>8.5.72</apache-tomcat.version>
-				<apache-tomcat.win64.url>
-					https://archive.apache.org/dist/tomcat/tomcat-8/v8.5.72/bin/apache-tomcat-8.5.72-windows-x64.zip
-				</apache-tomcat.win64.url>
-				<apache-tomcat.win64.sha512>
-					05a732b0787bd1a63fa718ec2f137f1899f1a1630ca65aa2cd4e1afdf0133cc4d3403070888ea6d0172e4f7d61ac132be109f22f78686b0df01d7ffa50e2a984
-				</apache-tomcat.win64.sha512>
-
 				<!-- OpenJDK -->
 				<openjdk-jre.version>jdk8u312-b07-jre</openjdk-jre.version>
 				<openjdk-jre.win64.url>
@@ -53,37 +45,39 @@
 	<properties>
 		<!-- Internal properties -->
 		<!-- versions -->
-		<config-encryption-parameters-tool.version>0.12.2.0</config-encryption-parameters-tool.version>
-		<config-platformroot.version>0.12.2.0</config-platformroot.version>
-		<config-tenant.version>0.12.2.0</config-tenant.version>
-		<control-components.version>0.12.2.0</control-components.version>
-		<cryptolib.version>0.12.2.0</cryptolib.version>
-		<cryptolib-js.version>0.12.2.0</cryptolib-js.version>
-		<domain.version>0.12.2.0</domain.version>
-		<ech-counter.version>0.12.2.0</ech-counter.version>
-		<ech-file-converter.version>0.12.2.0</ech-file-converter.version>
-		<integration-tools-packager.version>0.12.2.0</integration-tools-packager.version>
-		<logger.version>0.12.2.0</logger.version>
-		<online-voting-admin.version>0.12.2.0</online-voting-admin.version>
-		<secure-data-manager.version>0.12.2.0</secure-data-manager.version>
-		<spf-generator.version>0.12.2.0</spf-generator.version>
-		<tools-commons.version>0.12.2.0</tools-commons.version>
-		<voter-portal.version>0.12.2.0</voter-portal.version>
-		<voting-client-js.version>0.12.2.0</voting-client-js.version>
-		<voting-server.version>0.12.2.0</voting-server.version>
+		<config-encryption-parameters-tool.version>${project.version}</config-encryption-parameters-tool.version>
+		<config-platformroot.version>${project.version}</config-platformroot.version>
+		<config-tenant.version>${project.version}</config-tenant.version>
+		<control-components.version>${project.version}</control-components.version>
+		<cryptolib.version>${project.version}</cryptolib.version>
+		<cryptolib-js.version>${project.version}</cryptolib-js.version>
+		<domain.version>${project.version}</domain.version>
+		<distributed-processing.version>${project.version}</distributed-processing.version>
+		<ech-counter.version>${project.version}</ech-counter.version>
+		<ech-file-converter.version>${project.version}</ech-file-converter.version>
+		<integration-tools-packager.version>${project.version}</integration-tools-packager.version>
+		<logger.version>${project.version}</logger.version>
+		<online-voting-admin.version>${project.version}</online-voting-admin.version>
+		<secure-data-manager.version>${project.version}</secure-data-manager.version>
+		<spf-generator.version>${project.version}</spf-generator.version>
+		<tools-commons.version>${project.version}</tools-commons.version>
+		<voter-portal.version>${project.version}</voter-portal.version>
+		<voting-client-js.version>${project.version}</voting-client-js.version>
+		<voting-server.version>${project.version}</voting-server.version>
 
 		<!-- Other properties -->
-		<awaitility.version>4.1.0</awaitility.version>
-		<bouncycastle.version>1.69</bouncycastle.version>
+		<awaitility.version>4.1.1</awaitility.version>
+		<bouncycastle.version>1.70</bouncycastle.version>
 		<build.version>${project.version}</build.version>
-		<crypto-primitives.version>0.12.0.0</crypto-primitives.version>
-		<crypto-primitives-domain.version>0.12.0.3</crypto-primitives-domain.version>
+		<crypto-primitives.version>0.13.0.0</crypto-primitives.version>
+		<crypto-primitives-domain.version>0.13.0.0</crypto-primitives-domain.version>
+		<crypto-primitives-ts.version>0.13.0.0</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.4</commons-cli.version>
 		<commons-codec.version>1.15</commons-codec.version>
 		<commons-io.version>2.11.0</commons-io.version>
 		<commons-lang3.version>3.12.0</commons-lang3.version>
-		<commons-pool2.version>2.10.0</commons-pool2.version>
+		<commons-pool2.version>2.11.1</commons-pool2.version>
 		<download-maven-plugin.version>1.6.7</download-maven-plugin.version>
 		<exec-maven-plugin.version>3.0.0</exec-maven-plugin.version>
 		<gson.version>2.8.9</gson.version>
@@ -91,7 +85,7 @@
 		<h2.version>1.4.200</h2.version>
 		<hamcrest.version>2.2</hamcrest.version>
 		<iaik.version>1.6.2</iaik.version>
-		<jackson.version>2.12.5</jackson.version>
+		<jackson.version>2.13.1</jackson.version>
 		<javaee-api.version>6.0-6</javaee-api.version>
 		<javassist.version>3.28.0-GA</javassist.version>
 		<javax.annotation.version>1.3.2</javax.annotation.version>
@@ -99,43 +93,44 @@
 		<javax.servlet.api.version>4.0.1</javax.servlet.api.version>
 		<javax.validation.version>2.0.1.Final</javax.validation.version>
 		<javax.ws.rs.version>2.1.1</javax.ws.rs.version>
-		<jcommander.version>1.81</jcommander.version>
-		<jersey.version>2.34</jersey.version>
+		<jcommander.version>1.82</jcommander.version>
+		<jersey.version>2.35</jersey.version>
 		<jjwt.version>0.9.1</jjwt.version>
 		<jmockit.version>1.49</jmockit.version>
 		<jsoup.version>1.14.3</jsoup.version>
 		<junit.version>4.13.2</junit.version>
-		<junit-jupiter.version>5.8.1</junit-jupiter.version>
+		<junit-jupiter.version>5.8.2</junit-jupiter.version>
 		<log4j.version>2.17.1</log4j.version>
-		<logback.version>1.2.6</logback.version>
+		<logback.version>1.2.10</logback.version>
 		<maven-antrun-plugin.version>3.0.0</maven-antrun-plugin.version>
 		<maven-assembly-plugin.version>3.3.0</maven-assembly-plugin.version>
 		<maven-clean-plugin.version>3.1.0</maven-clean-plugin.version>
-		<maven-compiler-plugin.version>3.8.1</maven-compiler-plugin.version>
+		<maven-compiler-plugin.version>3.9.0</maven-compiler-plugin.version>
 		<maven-dependency-plugin.version>3.2.0</maven-dependency-plugin.version>
 		<maven-failsafe-plugin.version>3.0.0-M5</maven-failsafe-plugin.version>
-		<maven-jar-plugin.version>3.2.0</maven-jar-plugin.version>
+		<maven-jar-plugin.version>3.2.2</maven-jar-plugin.version>
 		<maven-resources-plugin.version>3.2.0</maven-resources-plugin.version>
-		<maven-scm-plugin.version>1.11.2</maven-scm-plugin.version>
-		<maven-site-plugin.version>3.9.1</maven-site-plugin.version>
+		<maven-scm-plugin.version>1.11.3</maven-scm-plugin.version>
+		<maven-site-plugin.version>3.10.0</maven-site-plugin.version>
 		<maven-surefire-plugin.version>2.20.1</maven-surefire-plugin.version>
-		<maven-war-plugin.version>3.3.1</maven-war-plugin.version>
+		<maven-war-plugin.version>3.3.2</maven-war-plugin.version>
 		<mockito.version>3.12.4</mockito.version>
 		<msgpack.version>0.9.0</msgpack.version>
 		<ojdbc8.version>19.11.0.0</ojdbc8.version>
 		<okhttp.version>3.14.9</okhttp.version>
-		<opencsv.version>5.5.1</opencsv.version>
+		<opencsv.version>5.5.2</opencsv.version>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 		<reproducible-build-maven-plugin.version>0.14</reproducible-build-maven-plugin.version>
 		<retrofit.version>2.9.0</retrofit.version>
-		<slf4j.version>1.7.32</slf4j.version>
-		<sonar-maven-plugin.version>3.9.0.2155</sonar-maven-plugin.version>
-		<spring-batch.version>4.3.3</spring-batch.version>
-		<spring-boot.version>2.4.12</spring-boot.version>
-		<spring.version>5.3.12</spring.version>
-		<swagger-annotations.version>1.6.2</swagger-annotations.version>
-		<versions-maven-plugin.version>2.8.1</versions-maven-plugin.version>
+		<slf4j.version>1.7.33</slf4j.version>
+		<sonar-maven-plugin.version>3.9.1.2184</sonar-maven-plugin.version>
+		<spring-batch.version>4.3.4</spring-batch.version>
+		<spring-boot.version>2.4.13</spring-boot.version>
+		<spring-integration.version>5.4.11</spring-integration.version>
+		<spring.version>5.3.15</spring.version>
+		<swagger-annotations.version>1.6.4</swagger-annotations.version>
+		<versions-maven-plugin.version>2.9.0</versions-maven-plugin.version>
 	</properties>
 
 	<dependencyManagement>
@@ -163,19 +158,9 @@
 				<version>${domain.version}</version>
 			</dependency>
 			<dependency>
-				<groupId>ch.post.it.evoting.securedatamanager</groupId>
-				<artifactId>secure-data-manager-commons</artifactId>
-				<version>${secure-data-manager.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.securedatamanager</groupId>
-				<artifactId>config-commons</artifactId>
-				<version>${secure-data-manager.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.securedatamanager</groupId>
-				<artifactId>config-shares</artifactId>
-				<version>${secure-data-manager.version}</version>
+				<groupId>ch.post.it.evoting.distributedprocessing</groupId>
+				<artifactId>distributed-processing</artifactId>
+				<version>${distributed-processing.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
@@ -241,6 +226,14 @@
 				<classifier>tests</classifier>
 				<type>test-jar</type>
 				<scope>test</scope>
+			</dependency>
+
+			<!-- crypto-primitives-ts -->
+			<dependency>
+				<groupId>ch.post.it.evoting.cryptoprimitives.ts</groupId>
+				<artifactId>crypto-primitives-ts</artifactId>
+				<version>${crypto-primitives-ts.version}</version>
+				<type>zip</type>
 			</dependency>
 
 			<!-- commons -->
@@ -485,6 +478,21 @@
 			<dependency>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-starter-data-jpa</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-integration</artifactId>
+				<version>${spring-boot.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.integration</groupId>
+				<artifactId>spring-integration-jdbc</artifactId>
+				<version>${spring-integration.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-starter-jdbc</artifactId>
 				<version>${spring-boot.version}</version>
 			</dependency>
 			<dependency>

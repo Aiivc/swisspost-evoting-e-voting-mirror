@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.locale;
 
@@ -19,7 +19,7 @@ public class DateTimeHelperTest {
 	 */
 	@Test
 	public void testIsDatePartTheSame() {
-		Calendar now = Calendar.getInstance();
+		final Calendar now = Calendar.getInstance();
 		assertTrue(DateTimeHelper.isDatePartTheSame(now, now));
 	}
 }

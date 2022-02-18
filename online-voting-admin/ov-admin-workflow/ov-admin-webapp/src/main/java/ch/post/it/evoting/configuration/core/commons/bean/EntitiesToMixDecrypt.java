@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.bean;
 
@@ -22,7 +22,7 @@ public class EntitiesToMixDecrypt {
 		return ignoreNotReady;
 	}
 
-	public void setIgnoreNotReady(boolean ignoreNotReady) {
+	public void setIgnoreNotReady(final boolean ignoreNotReady) {
 		this.ignoreNotReady = ignoreNotReady;
 	}
 
@@ -30,7 +30,7 @@ public class EntitiesToMixDecrypt {
 		return ignoreNotFound;
 	}
 
-	public void setIgnoreNotFound(boolean ignoreNotFound) {
+	public void setIgnoreNotFound(final boolean ignoreNotFound) {
 		this.ignoreNotFound = ignoreNotFound;
 	}
 

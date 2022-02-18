@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.application.aspect;
 
@@ -32,7 +32,7 @@ public class LoggingAspect {
 			return;
 		}
 
-		String method = "Entering: " + joinPoint.getSignature().toShortString();
+		final String method = "Entering: " + joinPoint.getSignature().toShortString();
 
 		LogUtil.trace(method);
 	}
@@ -49,7 +49,7 @@ public class LoggingAspect {
 			return;
 		}
 
-		String method = "Leaving: " + joinPoint.getSignature().toShortString();
+		final String method = "Leaving: " + joinPoint.getSignature().toShortString();
 
 		LogUtil.trace(method);
 	}

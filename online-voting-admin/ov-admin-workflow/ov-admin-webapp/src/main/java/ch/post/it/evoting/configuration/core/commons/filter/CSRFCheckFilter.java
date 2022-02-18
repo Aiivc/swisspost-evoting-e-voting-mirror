@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.filter;
 
@@ -60,10 +60,10 @@ public class CSRFCheckFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response, final FilterChain filterChain)
 			throws ServletException, IOException {
 
-		String uri = request.getRequestURI();
+		final String uri = request.getRequestURI();
 
 		if (checkCSRFTokenToUrl(uri)) {
-			String csrfHeaderValue = request.getHeader(TOKEN_HEADER);
+			final String csrfHeaderValue = request.getHeader(TOKEN_HEADER);
 
 			if (csrfHeaderValue == null) {
 				LogUtil.error("Requested URI: " + request.getRequestURI());
@@ -89,13 +89,13 @@ public class CSRFCheckFilter extends OncePerRequestFilter {
 	 * @param url
 	 * @return url is filtered
 	 */
-	private boolean checkCSRFTokenToUrl(String url) {
+	private boolean checkCSRFTokenToUrl(final String url) {
 		if (urlPatternExclude == null) {
 			return true;
 		}
 
-		Matcher m = urlPatternExclude.matcher(url);
-		boolean b = m.matches();
+		final Matcher m = urlPatternExclude.matcher(url);
+		final boolean b = m.matches();
 		return !b;
 	}
 
@@ -111,8 +111,8 @@ public class CSRFCheckFilter extends OncePerRequestFilter {
 	private boolean isTokenInSessionValid(final HttpServletRequest request, final HttpServletResponse response, final String csrfHeaderValue)
 			throws IOException {
 
-		HttpSession session = request.getSession();
-		AuthorizationProfile authorizationProfile = (AuthorizationProfile) session.getAttribute("authorizationProfile");
+		final HttpSession session = request.getSession();
+		final AuthorizationProfile authorizationProfile = (AuthorizationProfile) session.getAttribute("authorizationProfile");
 
 		if (authorizationProfile == null) {
 			LogUtil.error("No authorization profile found");
@@ -120,7 +120,7 @@ public class CSRFCheckFilter extends OncePerRequestFilter {
 			return false;
 		}
 
-		String userToken = authorizationProfile.getToken();
+		final String userToken = authorizationProfile.getToken();
 
 		if (userToken == null) {
 			LogUtil.error("No user token found in session");

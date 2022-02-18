@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.account;
 
@@ -50,13 +50,11 @@ public class UserDetailsServiceImplTest {
 	}
 
 	/**
-	 * Test method for
-	 * {@link UserDetailsServiceImpl#loadUserByUsername(java.lang.String)}
-	 * .
+	 * Test method for {@link UserDetailsServiceImpl#loadUserByUsername(java.lang.String)} .
 	 */
 	@Test
 	public void testLoadUserByUsername() {
-		String username = "myname";
+		final String username = "myname";
 
 		when(mockService.findByUsername(username)).thenReturn(mockUser);
 
@@ -70,12 +68,12 @@ public class UserDetailsServiceImplTest {
 	 */
 	@Test
 	public void testLoadUserByInvalidUsername() {
-		String username = "myname";
+		final String username = "myname";
 
 		try {
 			userDetailsServiceImpl.loadUserByUsername(username);
 			fail("Expected a UsernameNotFoundException to be thrown");
-		} catch (UsernameNotFoundException e) {
+		} catch (final UsernameNotFoundException e) {
 			assertEquals("UsernameNotFoundException", e.getMessage(), "No user found with username: " + username);
 		}
 	}

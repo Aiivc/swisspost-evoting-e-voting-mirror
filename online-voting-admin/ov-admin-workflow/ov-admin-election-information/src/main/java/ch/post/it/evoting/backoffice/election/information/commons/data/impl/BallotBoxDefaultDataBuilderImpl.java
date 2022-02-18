@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.data.impl;
 
@@ -34,7 +34,7 @@ public class BallotBoxDefaultDataBuilderImpl implements BallotBoxDefaultDataBuil
 	public BallotBox buildBallotBox(final ElectionEvent electionEvent, final ElectoralAuthority electoralAuthority, final Ballot ballot,
 			final Date currentDate) {
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId(PrimaryKeyGenerator.generate());
 		ballotBox.setTitle("Default Ballot Box Title");
 		ballotBox.setAlias("Default Ballot Box Alias");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model;
 
@@ -111,7 +111,7 @@ public class MixedBallotBoxInformation {
 		return publicKey;
 	}
 
-	public void setPublicKey(String publicKey) {
+	public void setPublicKey(final String publicKey) {
 		this.publicKey = publicKey;
 	}
 
@@ -119,7 +119,7 @@ public class MixedBallotBoxInformation {
 		return encryptionParameters;
 	}
 
-	public void setEncryptionParameters(String encryptionParameters) {
+	public void setEncryptionParameters(final String encryptionParameters) {
 		this.encryptionParameters = encryptionParameters;
 	}
 

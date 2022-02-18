@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.cryptolib.returncode;
 
@@ -59,14 +59,14 @@ public class VoterCodesServiceImpl implements VoterCodesService {
 	}
 
 	@Override
-	public byte[] generateLongReturnCode(String eeid, String verificationCardId, ZpGroupElement preReturnCode, List<String> correctnessIDs) {
+	public byte[] generateLongReturnCode(final String eeid, final String verificationCardId, final ZpGroupElement preReturnCode, final List<String> correctnessIDs) {
 		Validate.validateUUID(eeid);
 		Validate.validateUUID(verificationCardId);
 		checkNotNull(preReturnCode, "The provided pre return code is null.");
 		checkNotNull(correctnessIDs, "The provided correctnessId list is null.");
 		correctnessIDs.forEach(Validate::validateUUID);
 
-		List<Object> objectsToHash = new ArrayList<>();
+		final List<Object> objectsToHash = new ArrayList<>();
 		objectsToHash.add(preReturnCode.getValue());
 		objectsToHash.add(verificationCardId);
 		objectsToHash.add(eeid);
@@ -103,7 +103,7 @@ public class VoterCodesServiceImpl implements VoterCodesService {
 	 * @param length the desired length of the code.
 	 * @return a code of random digits of the specified length left padded with zeros if needed.
 	 */
-	private String genRandomCode(int length) {
+	private String genRandomCode(final int length) {
 		checkArgument(length > 0, "Length of the code should be positive. Provided length %s", length);
 
 		final BigInteger x = primitivesService.getCryptoRandomInteger().genRandomIntegerByDigits(length);

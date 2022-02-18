@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -52,19 +52,19 @@ public class ElectionEventConfigImportValidatorTest {
 	public void testValidateHappyPath() {
 
 		/* Prepation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
 
-		ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
+		final ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
 
 		// Election Event
-		List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 		electionEventImport.setDateFrom("2012-12-12 12:12");
 		electionEventImport.setDateTo("2013-12-12 12:12");
 		electionEventImport.setGracePeriod("5555");
 
-		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
 		ballotBoxImport.setDateFrom("2012-12-12 12:12");
 		ballotBoxImport.setDateTo("2013-12-12 12:12");
 		ballotBoxImport.setGracePeriod("4444");
@@ -89,19 +89,19 @@ public class ElectionEventConfigImportValidatorTest {
 	public void testValidateNullBBDates() {
 
 		/* Prepation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
 
-		ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
+		final ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
 
 		// Election Event
-		List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 		electionEventImport.setDateFrom("2012-12-12 12:12");
 		electionEventImport.setDateTo("2013-12-12 12:12");
 		electionEventImport.setGracePeriod("5555");
 
-		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
 
 		ballotBoxImports.add(ballotBoxImport);
 		electionEventImport.setBallotBoxes(ballotBoxImports);
@@ -125,18 +125,18 @@ public class ElectionEventConfigImportValidatorTest {
 	public void testValidateInvalidBBDates() {
 
 		/* Prepation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
 
-		ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
+		final ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
 
 		// Election Event
-		List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 		electionEventImport.setDateFrom("2012-12-12 12:12");
 		electionEventImport.setDateTo("2013-12-12 12:12");
 		electionEventImport.setGracePeriod("5555");
-		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
 		ballotBoxImport.setDateFrom("invalid");
 		ballotBoxImport.setDateTo("invalid");
 		ballotBoxImport.setGracePeriod("4444");
@@ -163,16 +163,16 @@ public class ElectionEventConfigImportValidatorTest {
 	public void testValidateEENullDates() {
 
 		/* Prepation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
 
-		ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
+		final ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
 
 		// Election Event
-		List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 
-		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
 		ballotBoxImport.setDateFrom("2012-12-12 12:12");
 		ballotBoxImport.setDateTo("2013-12-12 12:12");
 		ballotBoxImport.setGracePeriod("4444");
@@ -200,19 +200,19 @@ public class ElectionEventConfigImportValidatorTest {
 	public void testValidateInvalidEEDates() {
 
 		/* Preparation */
-		AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult errorsHolder = ErrorResults.createAbstractBindingResult();
 
-		ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
+		final ElectionEventConfigDataImportRequest electionEventConfigDataImportRequest = new ElectionEventConfigDataImportRequest();
 
 		// Election Event
-		List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final List<ElectionEventImport> electionEvents = new ArrayList<ElectionEventImport>();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 		electionEventImport.setDateFrom("invalid");
 		electionEventImport.setDateTo("invalid");
 		electionEventImport.setGracePeriod("5555");
 
-		List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxImports = new ArrayList<BallotBoxImport>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
 		ballotBoxImport.setDateFrom("2012-12-12 12:12");
 		ballotBoxImport.setDateTo("2013-12-12 12:12");
 		ballotBoxImport.setGracePeriod("4444");

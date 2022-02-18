@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -58,7 +58,7 @@ class BallotBoxDateRangesValidator {
 	 * @param errors  the errors
 	 * @return the date
 	 */
-	public Date validateDate(final String field, String dateStr, final Errors errors) {
+	public Date validateDate(final String field, final String dateStr, final Errors errors) {
 
 		if (dateStr == null) {
 			LogUtil.error(field + " is null.");
@@ -66,7 +66,7 @@ class BallotBoxDateRangesValidator {
 			return null;
 		}
 
-		String languageTag = localeService.getCurrentUserLocale().toLanguageTag();
+		final String languageTag = localeService.getCurrentUserLocale().toLanguageTag();
 
 		if (fieldStrictnessValidator.fieldContainsIllegalCharacter(dateStr)) {
 			LogUtil.error("Field contains illegal character.");
@@ -74,9 +74,9 @@ class BallotBoxDateRangesValidator {
 			return null;
 		}
 
-		String trimDateStr = dateStr.trim();
+		final String trimDateStr = dateStr.trim();
 
-		String dateFormat = SupportedLocale.getDateAndTimeFormatForLanguageTag(languageTag);
+		final String dateFormat = SupportedLocale.getDateAndTimeFormatForLanguageTag(languageTag);
 
 		if (dateFormat == null) {
 			LogUtil.error("Not supported date format");
@@ -91,7 +91,7 @@ class BallotBoxDateRangesValidator {
 			return null;
 		}
 
-		Date date = DateValidator.getInstance().validate(trimDateStr, dateFormat, localeService.getCurrentUserLocale());
+		final Date date = DateValidator.getInstance().validate(trimDateStr, dateFormat, localeService.getCurrentUserLocale());
 
 		if (date == null) {
 			LogUtil.error("Invalid date format." + trimDateStr);
@@ -110,8 +110,8 @@ class BallotBoxDateRangesValidator {
 	 */
 	public void validateFromAndTo(final Date dateFrom, final Date dateTo, final Errors errors) {
 
-		Calendar calendarFrom = normalizeDate(dateFrom);
-		Calendar calendarTo = normalizeDate(dateTo);
+		final Calendar calendarFrom = normalizeDate(dateFrom);
+		final Calendar calendarTo = normalizeDate(dateTo);
 
 		if (calendarTo.before(calendarFrom)) {
 			LogUtil.error("DateTo is before DateFrom.");
@@ -134,23 +134,23 @@ class BallotBoxDateRangesValidator {
 	public void validateBallotBoxToAndElectionEventTo(final Date ballotBoxTo, final Date electionEventTo, final String ballotBoxTimeZone,
 			final Errors errors) {
 
-		Calendar calendarBallotBoxTo = normalizeDate(ballotBoxTo);
-		Calendar calendarElectionTo = normalizeDate(electionEventTo);
+		final Calendar calendarBallotBoxTo = normalizeDate(ballotBoxTo);
+		final Calendar calendarElectionTo = normalizeDate(electionEventTo);
 
 		if (calendarBallotBoxTo.after(calendarElectionTo)) {
 			LogUtil.error("BallotBoxDateTo is after ElectionDateTo.");
 			errors.rejectValue("BallotBoxDateTo", "ballotBox.dateTo.after.election.dateTo");
 
-			Date offsetAwareElectionEventDateTo = new Date(LocalDateTime.ofInstant(electionEventTo.toInstant(), ZoneId.of(ballotBoxTimeZone))
+			final Date offsetAwareElectionEventDateTo = new Date(LocalDateTime.ofInstant(electionEventTo.toInstant(), ZoneId.of(ballotBoxTimeZone))
 					.toInstant(ZoneOffset.of(ZoneOffset.UTC.getId())).toEpochMilli());
 
-			DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
+			final DateFormat formatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");
 			errors.rejectValue("ElectionDateTo", formatter.format(offsetAwareElectionEventDateTo));
 		}
 	}
 
 	private Calendar normalizeDate(final Date date) {
-		Calendar calendar = Calendar.getInstance(localeService.getCurrentUserLocale());
+		final Calendar calendar = Calendar.getInstance(localeService.getCurrentUserLocale());
 		calendar.setTime(date);
 		return calendar;
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.beans.exceptions;
 
@@ -22,7 +22,7 @@ public class DuplicateEntryException extends Exception {
 	 *
 	 * @param message the detail message.
 	 */
-	public DuplicateEntryException(String message) {
+	public DuplicateEntryException(final String message) {
 		super(message);
 	}
 
@@ -32,7 +32,7 @@ public class DuplicateEntryException extends Exception {
 	 * @param message the detail message.
 	 * @param cause   the cause of the exception.
 	 */
-	public DuplicateEntryException(String message, Throwable cause) {
+	public DuplicateEntryException(final String message, final Throwable cause) {
 		super(message, cause);
 	}
 
@@ -43,7 +43,7 @@ public class DuplicateEntryException extends Exception {
 	 * @param resource  The resource which has provoked the exception.
 	 * @param errorCode The error code of the exception.
 	 */
-	public DuplicateEntryException(String message, String resource, String errorCode) {
+	public DuplicateEntryException(final String message, final String resource, final String errorCode) {
 		super(message);
 		this.resource = resource;
 		this.errorCode = errorCode;

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.attribute.service.impl;
 
@@ -31,36 +31,36 @@ public class AttributeServiceImpl implements AttributeService {
 
 	@Override
 	@Transactional
-	public void deleteNotListedAttributes(Contest contest, Set<Attribute> newAttributes) {
+	public void deleteNotListedAttributes(final Contest contest, final Set<Attribute> newAttributes) {
 
-		Set<Attribute> currentAttributes = contest.getAttributes();
+		final Set<Attribute> currentAttributes = contest.getAttributes();
 
 		findCommonAndDelete(contest, currentAttributes, newAttributes);
 	}
 
-	private void findCommonAndDelete(Contest contest, Set<Attribute> currentAttributes, Set<Attribute> newAttributes) {
+	private void findCommonAndDelete(final Contest contest, final Set<Attribute> currentAttributes, final Set<Attribute> newAttributes) {
 
-		Set<Attribute> attributesToDelete = recursiveToPlain(currentAttributes);
+		final Set<Attribute> attributesToDelete = recursiveToPlain(currentAttributes);
 		attributesToDelete.removeAll(recursiveToPlain(newAttributes));
 
 		performDelete(contest, attributesToDelete);
 	}
 
-	private Set<Attribute> recursiveToPlain(Set<Attribute> recursiveAttributes) {
+	private Set<Attribute> recursiveToPlain(final Set<Attribute> recursiveAttributes) {
 
 		if (recursiveAttributes.isEmpty()) {
 			return Collections.emptySet();
 		}
 
-		Set<Attribute> plainAttributes = new HashSet<>();
-		for (Attribute attribute : recursiveAttributes) {
+		final Set<Attribute> plainAttributes = new HashSet<>();
+		for (final Attribute attribute : recursiveAttributes) {
 			plainAttributes.add(attribute);
 			plainAttributes.addAll(recursiveToPlain(attribute.getStructureRelations()));
 		}
 		return plainAttributes;
 	}
 
-	private void performDelete(Contest contest, Set<Attribute> attributesToDelete) {
+	private void performDelete(final Contest contest, final Set<Attribute> attributesToDelete) {
 
 		attributeRepository.deleteInBatch(attributesToDelete);
 
@@ -69,14 +69,14 @@ public class AttributeServiceImpl implements AttributeService {
 		contestRepository.saveAndFlush(contest);
 	}
 
-	private void removeFromContest(Contest contest, Set<Attribute> attributesToDelete) {
+	private void removeFromContest(final Contest contest, final Set<Attribute> attributesToDelete) {
 		removeFromAttributes(contest.getAttributes(), attributesToDelete);
 
 	}
 
-	private void removeFromAttributes(Set<Attribute> contestAttributes, Set<Attribute> attributesToDelete) {
+	private void removeFromAttributes(final Set<Attribute> contestAttributes, final Set<Attribute> attributesToDelete) {
 		contestAttributes.removeAll(attributesToDelete);
-		for (Attribute attribute : contestAttributes) {
+		for (final Attribute attribute : contestAttributes) {
 			removeFromAttributes(attribute.getStructureRelations(), attributesToDelete);
 		}
 	}

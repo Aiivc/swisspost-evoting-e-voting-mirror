@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 const _ = require('lodash');
@@ -31,14 +31,6 @@ describe('Candidates Only Service', () => {
 			CandidatesOnlyService = _CandidatesOnlyService_;
 			ListService = _ListService_;
 			CandidateService = _CandidateService_;
-
-			window.ovWorker = {
-				precomputePartialChoiceCode: () => {
-					// Empty function
-				},
-			};
-
-			spyOn(window.ovWorker, 'precomputePartialChoiceCode');
 
 			contest = angular.copy(contestInitialState);
 			addParentsReferences(contest);
@@ -164,13 +156,6 @@ describe('Candidates Only Service', () => {
 
 			expect(contest.selectedCandidates
 				.filter(candidate => candidate.isBlank === true).length).toBe(0);
-
-			expect(window.ovWorker.precomputePartialChoiceCode)
-				.toHaveBeenCalled();
-
-			expect(window.ovWorker.precomputePartialChoiceCode.calls.count())
-				.toBe(blueList.candidates.length);
-
 		});
 
 		it('marks the candidates of the selected list as chosen', () => {
@@ -312,47 +297,6 @@ describe('Candidates Only Service', () => {
 			contest.allowFullBlank = false;
 
 			CandidatesOnlyService.validate(contest);
-
-			expect(contest.errors.length).toBe(1);
-
-		});
-
-	});
-
-	describe('onContestInvalid()', () => {
-
-		let onContestInvalid;
-
-		beforeEach(() => {
-
-			spyOn(console, 'log');
-
-			contest.errors = [];
-			onContestInvalid = CandidatesOnlyService.onContestInvalid.bind(contest);
-
-		});
-
-		it('logs to console if the passed error key is not treated', () => {
-
-			onContestInvalid('SOME_ERROR', 'SOME_ID');
-
-			expect(console.log).toHaveBeenCalled();
-			expect(console.log.calls.argsFor(0)[0]).toContain('SOME_ERROR');
-			expect(console.log.calls.argsFor(0)[0]).toContain('SOME_ID');
-
-		});
-
-		it('adds error to contest if it was called with MIN_ERROR', () => {
-
-			onContestInvalid('MIN_ERROR');
-
-			expect(contest.errors.length).toBe(1);
-
-		});
-
-		it('adds error to contest if it was called with MIN_NON_BLANK_ERROR', () => {
-
-			onContestInvalid('MIN_NON_BLANK_ERROR');
 
 			expect(contest.errors.length).toBe(1);
 

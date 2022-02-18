@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.service.impl;
 
@@ -101,21 +101,21 @@ public class BallotDataValidatorTest {
 	public void testValidateHappyPath() {
 
 		// Preparation
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
-		Contest c = new Contest();
+		final Contest c = new Contest();
 		c.setId("1");
 		c.setElectionEvent(ee);
 
-		BallotBox bb = new BallotBox();
+		final BallotBox bb = new BallotBox();
 		bb.setId("1");
 		bb.setElectionEvent(ee);
 
-		ContestData contestData = new ContestData();
+		final ContestData contestData = new ContestData();
 		contestData.setElectionEventTitle("EV title");
 		contestData.getContests().add(c);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.setElectionEventTitle("EV title");
 		ballotBoxData.getBallotBoxes().add(bb);
 
@@ -161,12 +161,12 @@ public class BallotDataValidatorTest {
 		createUpdateBallotRequest.getBoundContestIds().add("1");
 
 		// Preparation
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("2");
-		Contest c = new Contest();
+		final Contest c = new Contest();
 		c.setId("1");
 		c.setElectionEvent(ee);
-		ContestData ContestData = new ContestData();
+		final ContestData ContestData = new ContestData();
 		ContestData.setElectionEventTitle("EV title");
 		ContestData.getContests().add(c);
 
@@ -201,25 +201,25 @@ public class BallotDataValidatorTest {
 		createUpdateBallotRequest.getBoundBallotBoxIds().add("1");
 
 		// Preparation
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 
-		ElectionEvent other = new ElectionEvent();
+		final ElectionEvent other = new ElectionEvent();
 		other.setId("2");
 
-		Contest c = new Contest();
+		final Contest c = new Contest();
 		c.setId("1");
 		c.setElectionEvent(ee);
 
-		ContestData ContestData = new ContestData();
+		final ContestData ContestData = new ContestData();
 		ContestData.setElectionEventTitle("EV title");
 		ContestData.getContests().add(c);
 
-		BallotBox bb = new BallotBox();
+		final BallotBox bb = new BallotBox();
 		bb.setId("1");
 		bb.setElectionEvent(other);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.setElectionEventTitle("EV title");
 		ballotBoxData.getBallotBoxes().add(bb);
 
@@ -258,21 +258,21 @@ public class BallotDataValidatorTest {
 		createUpdateBallotRequest.getBoundBallotBoxIds().add("1");
 
 		// Preparation
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 
-		ElectionEvent other = new ElectionEvent();
+		final ElectionEvent other = new ElectionEvent();
 		other.setId("2");
 
-		Contest c = new Contest();
+		final Contest c = new Contest();
 		c.setId("1");
 		c.setElectionEvent(ee);
 
-		ContestData ContestData = new ContestData();
+		final ContestData ContestData = new ContestData();
 		ContestData.setElectionEventTitle("EV title");
 		ContestData.getContests().add(c);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getErrors().add(ResponseError.createError("dummy", "dummy", "dummy"));
 
 		createUpdateBallotRequest.setElectionEventId("1");
@@ -309,12 +309,12 @@ public class BallotDataValidatorTest {
 		createUpdateBallotRequest.getBoundContestIds().add("1");
 
 		// Preparation
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
-		Contest c = new Contest();
+		final Contest c = new Contest();
 		c.setId("1");
 		c.setElectionEvent(ee);
-		ContestData ContestData = new ContestData();
+		final ContestData ContestData = new ContestData();
 		ContestData.getErrors().add(ResponseError.createError("dummy", "dummy", "dummy"));
 
 		createUpdateBallotRequest.setElectionEventId("1");
@@ -349,7 +349,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("title");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("title");
 		assertEquals("ballot.title.null", fieldError.getCode());
 	}
 
@@ -370,7 +370,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("title");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("title");
 		assertEquals("ballot.title.empty", fieldError.getCode());
 	}
 
@@ -398,7 +398,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("title");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("title");
 		assertEquals("ballot.title.tooLong", fieldError.getCode());
 	}
 
@@ -419,7 +419,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("title");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("title");
 		assertEquals("ballot.title.htmlTags", fieldError.getCode());
 	}
 
@@ -437,7 +437,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("alias");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("alias");
 		assertNull(fieldError);
 	}
 
@@ -456,7 +456,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("alias");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("alias");
 		assertNotNull(fieldError);
 	}
 
@@ -480,7 +480,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("alias");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("alias");
 		assertEquals("ballot.alias.tooLong", fieldError.getCode());
 	}
 
@@ -499,7 +499,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("alias");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("alias");
 		assertEquals("ballot.alias.htmlTags", fieldError.getCode());
 	}
 
@@ -518,7 +518,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("description");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("description");
 		assertNull(fieldError);
 	}
 
@@ -538,7 +538,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("description");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("description");
 		assertNotNull(fieldError);
 	}
 
@@ -563,7 +563,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("description");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("description");
 		assertEquals("ballot.description.tooLong", fieldError.getCode());
 	}
 
@@ -582,7 +582,7 @@ public class BallotDataValidatorTest {
 		classUnderTest.validate(createUpdateBallotRequest, customAbstractBindingResult);
 
 		// verifying
-		FieldError fieldError = customAbstractBindingResult.getFieldError("description");
+		final FieldError fieldError = customAbstractBindingResult.getFieldError("description");
 		assertEquals("ballot.description.htmlTags", fieldError.getCode());
 	}
 

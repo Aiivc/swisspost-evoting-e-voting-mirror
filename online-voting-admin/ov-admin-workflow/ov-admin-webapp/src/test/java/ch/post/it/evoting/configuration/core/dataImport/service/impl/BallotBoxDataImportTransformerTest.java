@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -31,9 +31,9 @@ public class BallotBoxDataImportTransformerTest {
 	public void testFromImportToBallotBoxCreateRequest() {
 
 		/* Preparation */
-		String electionEventId = "eeID";
+		final String electionEventId = "eeID";
 
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
 		ballotBoxImport.setTitle("title");
 		ballotBoxImport.setAlias("alias");
 		ballotBoxImport.setDescription("description");
@@ -42,7 +42,7 @@ public class BallotBoxDataImportTransformerTest {
 		ballotBoxImport.setTest("true");
 
 		/* Execution */
-		CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest = classUnderTest
+		final CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest = classUnderTest
 				.fromImportToBallotBoxCreateRequest(ballotBoxImport, electionEventId);
 
 		/* Verifications */
@@ -64,31 +64,31 @@ public class BallotBoxDataImportTransformerTest {
 	public void testFromImportToBallotBoxUpdateRequest() {
 
 		/* Preparation */
-		String electionEventId = "eeID";
+		final String electionEventId = "eeID";
 
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
 		ballotBoxImport.setTitle("title");
 		ballotBoxImport.setAlias("alias");
 		ballotBoxImport.setDescription("description");
 		ballotBoxImport.setDateFrom("dateFrom");
 		ballotBoxImport.setDateTo("dateTo");
 
-		ImportedObjectRelation ballot = new ImportedObjectRelation();
+		final ImportedObjectRelation ballot = new ImportedObjectRelation();
 		ballot.setEntityId("ballotEntityId");
 		ballotBoxImport.setBallot(ballot);
 
-		ImportedObjectRelation electoralAuthority = new ImportedObjectRelation();
+		final ImportedObjectRelation electoralAuthority = new ImportedObjectRelation();
 		electoralAuthority.setEntityId("electoralAuthorityEntityId");
 		ballotBoxImport.setElectoralAuthority(electoralAuthority);
 
-		Map<String, String> ballotIdsAliasCreated = new HashMap<String, String>();
+		final Map<String, String> ballotIdsAliasCreated = new HashMap<String, String>();
 		ballotIdsAliasCreated.put("ballotEntityId", "boundBallotId");
 
-		Map<String, String> electoralAuthoritiesIdsAliasCreated = new HashMap<String, String>();
+		final Map<String, String> electoralAuthoritiesIdsAliasCreated = new HashMap<String, String>();
 		electoralAuthoritiesIdsAliasCreated.put("electoralAuthorityEntityId", "boundElectoralAuthorityId");
 
 		/* Execution */
-		CreateUpdateBallotBoxRequest updateBallotBoxRequest = classUnderTest
+		final CreateUpdateBallotBoxRequest updateBallotBoxRequest = classUnderTest
 				.fromImportToBallotBoxUpdateRequest(ballotBoxImport, ballotIdsAliasCreated, electoralAuthoritiesIdsAliasCreated, electionEventId);
 
 		/* Verifications */

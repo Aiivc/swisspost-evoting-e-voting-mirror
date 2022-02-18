@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication;
 
@@ -83,7 +83,7 @@ public class AuthenticationCerts {
 	 *
 	 * @param json The json ballot to set.
 	 */
-	public void setJson(String json) {
+	public void setJson(final String json) {
 		this.json = json;
 	}
 
@@ -101,7 +101,7 @@ public class AuthenticationCerts {
 	 *
 	 * @param id The id to set.
 	 */
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -119,7 +119,7 @@ public class AuthenticationCerts {
 	 *
 	 * @param tenantId The tenantId to set.
 	 */
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -137,7 +137,7 @@ public class AuthenticationCerts {
 	 *
 	 * @param electionEventId The electionEventId to set.
 	 */
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -155,7 +155,7 @@ public class AuthenticationCerts {
 	 *
 	 * @param signature The signature to set.
 	 */
-	public void setSignature(String signature) {
+	public void setSignature(final String signature) {
 		this.signature = signature;
 	}
 

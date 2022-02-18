@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -41,7 +41,7 @@ public class ContestDataImportTransformerTest {
 	public void testFromImportToVotationCreateRequestHappyPath() {
 
 		/* Preparation */
-		ContestImport contestImport = new ContestImport();
+		final ContestImport contestImport = new ContestImport();
 		contestImport.setEntityId("cid1");
 		contestImport.setAlias("c alias");
 		contestImport.setDescription("c descr");
@@ -50,44 +50,44 @@ public class ContestDataImportTransformerTest {
 		contestImport.setFullBlank("false");
 		contestImport.setTemplate("dirDem");
 
-		Map<String, List<ExtraDataTypeValueImport>> extraDataTypes = new HashMap<>();
-		String firstTypeKey = "first";
-		ExtraDataTypeValueImport firstTypeValues = new ExtraDataTypeValueImport();
+		final Map<String, List<ExtraDataTypeValueImport>> extraDataTypes = new HashMap<>();
+		final String firstTypeKey = "first";
+		final ExtraDataTypeValueImport firstTypeValues = new ExtraDataTypeValueImport();
 		firstTypeValues.setName("text");
-		String secondTypeKey = "second";
-		ExtraDataTypeValueImport secondTypeValues = new ExtraDataTypeValueImport();
+		final String secondTypeKey = "second";
+		final ExtraDataTypeValueImport secondTypeValues = new ExtraDataTypeValueImport();
 		secondTypeValues.setName("text");
 		extraDataTypes.put(firstTypeKey, Collections.singletonList(firstTypeValues));
 		extraDataTypes.put(secondTypeKey, Collections.singletonList(secondTypeValues));
 		contestImport.setExtraDataTypes(extraDataTypes);
 
-		String questionAlias = "q alias";
-		String firstAnswerAlias = "a1 alias";
-		String secondAnswerAlias = "a2 alias";
+		final String questionAlias = "q alias";
+		final String firstAnswerAlias = "a1 alias";
+		final String secondAnswerAlias = "a2 alias";
 
-		AttributeImport questionAttribute = new AttributeImport();
+		final AttributeImport questionAttribute = new AttributeImport();
 		questionAttribute.setAlias(questionAlias);
 		questionAttribute.setExtraDataType(firstTypeKey);
-		List<ExtraDataValueImport> questionExtraDataValues = new ArrayList<>();
-		ExtraDataValueImport questionText = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> questionExtraDataValues = new ArrayList<>();
+		final ExtraDataValueImport questionText = new ExtraDataValueImport();
 		questionText.setText("q text");
 		questionExtraDataValues.add(questionText);
 		questionAttribute.setExtraDataValues(questionExtraDataValues);
 
-		AttributeImport firstAnswerAttribute = new AttributeImport();
+		final AttributeImport firstAnswerAttribute = new AttributeImport();
 		firstAnswerAttribute.setAlias(firstAnswerAlias);
 		firstAnswerAttribute.setExtraDataType(secondTypeKey);
-		List<ExtraDataValueImport> firstAnswerExtraDataValues = new ArrayList<>();
-		ExtraDataValueImport firstAnswerText = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> firstAnswerExtraDataValues = new ArrayList<>();
+		final ExtraDataValueImport firstAnswerText = new ExtraDataValueImport();
 		firstAnswerText.setText("a1 text");
 		firstAnswerExtraDataValues.add(firstAnswerText);
 		firstAnswerAttribute.setExtraDataValues(firstAnswerExtraDataValues);
 
-		AttributeImport secondAnswerAttribute = new AttributeImport();
+		final AttributeImport secondAnswerAttribute = new AttributeImport();
 		secondAnswerAttribute.setAlias(secondAnswerAlias);
 		secondAnswerAttribute.setExtraDataType(secondTypeKey);
-		List<ExtraDataValueImport> secondAnswerExtraDataValues = new ArrayList<>();
-		ExtraDataValueImport secondAnswerText = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> secondAnswerExtraDataValues = new ArrayList<>();
+		final ExtraDataValueImport secondAnswerText = new ExtraDataValueImport();
 		secondAnswerText.setText("a2 text");
 		secondAnswerExtraDataValues.add(secondAnswerText);
 		secondAnswerAttribute.setExtraDataValues(secondAnswerExtraDataValues);
@@ -96,7 +96,7 @@ public class ContestDataImportTransformerTest {
 
 		contestImport.setAttributes(Arrays.asList(questionAttribute));
 
-		QuestionImport questionImport = new QuestionImport();
+		final QuestionImport questionImport = new QuestionImport();
 		questionImport.setAlias(questionAlias);
 		questionImport.setBlankText("q blank text");
 		questionImport.setFusions(Arrays.asList(Arrays.asList("Alias1", "Alias2"), Arrays.asList("Alias3", "Alias4")));
@@ -104,12 +104,12 @@ public class ContestDataImportTransformerTest {
 
 		contestImport.setQuestions(Arrays.asList(questionImport));
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		/* Expectations */
 
 		/* Execution */
-		CreateUpdateContestRESTRequest result = classUnderTest.fromImportToContestCreateRequest(contestImport, electionEventId);
+		final CreateUpdateContestRESTRequest result = classUnderTest.fromImportToContestCreateRequest(contestImport, electionEventId);
 
 		/* Verification */
 		assertNotNull(result);
@@ -161,7 +161,7 @@ public class ContestDataImportTransformerTest {
 	public void testTranslateQuestionsHappyPath() {
 
 		/* Preparation */
-		ContestImport contestImport = new ContestImport();
+		final ContestImport contestImport = new ContestImport();
 		contestImport.setEntityId("cid1");
 		contestImport.setAlias("c alias");
 		contestImport.setDescription("c descr");
@@ -170,44 +170,44 @@ public class ContestDataImportTransformerTest {
 		contestImport.setFullBlank("false");
 		contestImport.setTemplate("dirDem");
 
-		Map<String, List<ExtraDataTypeValueImport>> extraDataTypes = new HashMap<>();
-		String firstTypeKey = "first";
-		ExtraDataTypeValueImport firstTypeValues = new ExtraDataTypeValueImport();
+		final Map<String, List<ExtraDataTypeValueImport>> extraDataTypes = new HashMap<>();
+		final String firstTypeKey = "first";
+		final ExtraDataTypeValueImport firstTypeValues = new ExtraDataTypeValueImport();
 		firstTypeValues.setName("text");
-		String secondTypeKey = "second";
-		ExtraDataTypeValueImport secondTypeValues = new ExtraDataTypeValueImport();
+		final String secondTypeKey = "second";
+		final ExtraDataTypeValueImport secondTypeValues = new ExtraDataTypeValueImport();
 		secondTypeValues.setName("text");
 		extraDataTypes.put(firstTypeKey, Collections.singletonList(firstTypeValues));
 		extraDataTypes.put(secondTypeKey, Collections.singletonList(secondTypeValues));
 		contestImport.setExtraDataTypes(extraDataTypes);
 
-		String questionAlias = "q alias";
-		String firstAnswerAlias = "a1 alias";
-		String secondAnswerAlias = "a2 alias";
+		final String questionAlias = "q alias";
+		final String firstAnswerAlias = "a1 alias";
+		final String secondAnswerAlias = "a2 alias";
 
-		AttributeImport questionAttribute = new AttributeImport();
+		final AttributeImport questionAttribute = new AttributeImport();
 		questionAttribute.setAlias(questionAlias);
 		questionAttribute.setExtraDataType(firstTypeKey);
-		List<ExtraDataValueImport> questionExtraDataValues = new ArrayList<>();
-		ExtraDataValueImport questionText = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> questionExtraDataValues = new ArrayList<>();
+		final ExtraDataValueImport questionText = new ExtraDataValueImport();
 		questionText.setText("q text");
 		questionExtraDataValues.add(questionText);
 		questionAttribute.setExtraDataValues(questionExtraDataValues);
 
-		AttributeImport firstAnswerAttribute = new AttributeImport();
+		final AttributeImport firstAnswerAttribute = new AttributeImport();
 		firstAnswerAttribute.setAlias(firstAnswerAlias);
 		firstAnswerAttribute.setExtraDataType(secondTypeKey);
-		List<ExtraDataValueImport> firstAnswerExtraDataValues = new ArrayList<>();
-		ExtraDataValueImport firstAnswerText = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> firstAnswerExtraDataValues = new ArrayList<>();
+		final ExtraDataValueImport firstAnswerText = new ExtraDataValueImport();
 		firstAnswerText.setText("a1 text");
 		firstAnswerExtraDataValues.add(firstAnswerText);
 		firstAnswerAttribute.setExtraDataValues(firstAnswerExtraDataValues);
 
-		AttributeImport secondAnswerAttribute = new AttributeImport();
+		final AttributeImport secondAnswerAttribute = new AttributeImport();
 		secondAnswerAttribute.setAlias(secondAnswerAlias);
 		secondAnswerAttribute.setExtraDataType(secondTypeKey);
-		List<ExtraDataValueImport> secondAnswerExtraDataValues = new ArrayList<>();
-		ExtraDataValueImport secondAnswerText = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> secondAnswerExtraDataValues = new ArrayList<>();
+		final ExtraDataValueImport secondAnswerText = new ExtraDataValueImport();
 		secondAnswerText.setText("a2 text");
 		secondAnswerExtraDataValues.add(secondAnswerText);
 		secondAnswerAttribute.setExtraDataValues(secondAnswerExtraDataValues);
@@ -216,52 +216,52 @@ public class ContestDataImportTransformerTest {
 
 		contestImport.setAttributes(Arrays.asList(questionAttribute));
 
-		QuestionImport questionImport = new QuestionImport();
+		final QuestionImport questionImport = new QuestionImport();
 		questionImport.setAlias(questionAlias);
 		questionImport.setBlankText("q blank text");
 		questionImport.setChoices(Arrays.asList(firstAnswerAlias, secondAnswerAlias));
 
 		contestImport.setQuestions(Arrays.asList(questionImport));
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		TranslationTextImport translationTextImport = new TranslationTextImport();
+		final TranslationTextImport translationTextImport = new TranslationTextImport();
 		translationTextImport.setDescription("c descr in German");
 		translationTextImport.setExplanationText("explanationText in German");
 		translationTextImport.setTitle("c title in German");
 
-		Map<String, List<ExtraDataTypeValueImport>> extraDataTypesTranslation = new HashMap<>();
-		ExtraDataTypeValueImport firstTypeValuesTranslation = new ExtraDataTypeValueImport();
+		final Map<String, List<ExtraDataTypeValueImport>> extraDataTypesTranslation = new HashMap<>();
+		final ExtraDataTypeValueImport firstTypeValuesTranslation = new ExtraDataTypeValueImport();
 		firstTypeValuesTranslation.setName("text in German");
-		ExtraDataTypeValueImport secondTypeValuesTranslation = new ExtraDataTypeValueImport();
+		final ExtraDataTypeValueImport secondTypeValuesTranslation = new ExtraDataTypeValueImport();
 		secondTypeValuesTranslation.setName("text in German");
 		extraDataTypesTranslation.put(firstTypeKey, Collections.singletonList(firstTypeValuesTranslation));
 		extraDataTypesTranslation.put(secondTypeKey, Collections.singletonList(secondTypeValuesTranslation));
 		translationTextImport.setExtraDataTypes(extraDataTypesTranslation);
 
-		AttributeImport questionAttributeTranslation = new AttributeImport();
+		final AttributeImport questionAttributeTranslation = new AttributeImport();
 		questionAttributeTranslation.setAlias(questionAlias);
 		questionAttributeTranslation.setExtraDataType(firstTypeKey);
-		List<ExtraDataValueImport> questionExtraDataValuesTranslation = new ArrayList<>();
-		ExtraDataValueImport questionTextTranslation = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> questionExtraDataValuesTranslation = new ArrayList<>();
+		final ExtraDataValueImport questionTextTranslation = new ExtraDataValueImport();
 		questionTextTranslation.setText("q text in German");
 		questionExtraDataValuesTranslation.add(questionTextTranslation);
 		questionAttributeTranslation.setExtraDataValues(questionExtraDataValuesTranslation);
 
-		AttributeImport firstAnswerAttributeTranslation = new AttributeImport();
+		final AttributeImport firstAnswerAttributeTranslation = new AttributeImport();
 		firstAnswerAttributeTranslation.setAlias(firstAnswerAlias);
 		firstAnswerAttributeTranslation.setExtraDataType(secondTypeKey);
-		List<ExtraDataValueImport> firstAnswerExtraDataValuesTranslation = new ArrayList<>();
-		ExtraDataValueImport firstAnswerTextTranslation = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> firstAnswerExtraDataValuesTranslation = new ArrayList<>();
+		final ExtraDataValueImport firstAnswerTextTranslation = new ExtraDataValueImport();
 		firstAnswerTextTranslation.setText("a1 text in German");
 		firstAnswerExtraDataValuesTranslation.add(firstAnswerTextTranslation);
 		firstAnswerAttributeTranslation.setExtraDataValues(firstAnswerExtraDataValuesTranslation);
 
-		AttributeImport secondAnswerAttributeTranslation = new AttributeImport();
+		final AttributeImport secondAnswerAttributeTranslation = new AttributeImport();
 		secondAnswerAttributeTranslation.setAlias(secondAnswerAlias);
 		secondAnswerAttributeTranslation.setExtraDataType(secondTypeKey);
-		List<ExtraDataValueImport> secondAnswerExtraDataValuesTranslation = new ArrayList<>();
-		ExtraDataValueImport secondAnswerTextTranslation = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> secondAnswerExtraDataValuesTranslation = new ArrayList<>();
+		final ExtraDataValueImport secondAnswerTextTranslation = new ExtraDataValueImport();
 		secondAnswerTextTranslation.setText("a2 text in German");
 		secondAnswerExtraDataValuesTranslation.add(secondAnswerTextTranslation);
 		secondAnswerAttributeTranslation.setExtraDataValues(secondAnswerExtraDataValuesTranslation);
@@ -270,26 +270,26 @@ public class ContestDataImportTransformerTest {
 
 		translationTextImport.setAttributes(Arrays.asList(questionAttributeTranslation));
 
-		QuestionImport questionImportTranslation = new QuestionImport();
+		final QuestionImport questionImportTranslation = new QuestionImport();
 		questionImportTranslation.setAlias(questionAlias);
 		questionImportTranslation.setBlankText("q blank text in German");
 		questionImportTranslation.setChoices(Arrays.asList(firstAnswerAlias, secondAnswerAlias));
 
 		translationTextImport.setQuestions(Arrays.asList(questionImportTranslation));
 
-		TranslationImport translationImport = new TranslationImport();
+		final TranslationImport translationImport = new TranslationImport();
 		translationImport.setEntityId("cid1");
 		translationImport.setLocale("de-CH");
 
 		translationImport.setTexts(translationTextImport);
 
-		List<TranslationImport> translationImports = new ArrayList<TranslationImport>();
+		final List<TranslationImport> translationImports = new ArrayList<TranslationImport>();
 		translationImports.add(translationImport);
 
 		/* Expectations */
 
 		/* Execution */
-		CreateUpdateContestRESTRequest result = classUnderTest.fromImportToContestUpdateRequest(contestImport, electionEventId, translationImports);
+		final CreateUpdateContestRESTRequest result = classUnderTest.fromImportToContestUpdateRequest(contestImport, electionEventId, translationImports);
 
 		assertNotNull(result);
 		assertEquals("c alias", result.getAlias());
@@ -367,7 +367,7 @@ public class ContestDataImportTransformerTest {
 	public void testTranslateQuestionsNullTranslations() {
 
 		/* Preparation */
-		ContestImport contestImport = new ContestImport();
+		final ContestImport contestImport = new ContestImport();
 		contestImport.setEntityId("cid1");
 		contestImport.setAlias("c alias");
 		contestImport.setDescription("c descr");
@@ -376,44 +376,44 @@ public class ContestDataImportTransformerTest {
 		contestImport.setFullBlank("false");
 		contestImport.setTemplate("dirDem");
 
-		Map<String, List<ExtraDataTypeValueImport>> extraDataTypes = new HashMap<>();
-		String firstTypeKey = "first";
-		ExtraDataTypeValueImport firstTypeValues = new ExtraDataTypeValueImport();
+		final Map<String, List<ExtraDataTypeValueImport>> extraDataTypes = new HashMap<>();
+		final String firstTypeKey = "first";
+		final ExtraDataTypeValueImport firstTypeValues = new ExtraDataTypeValueImport();
 		firstTypeValues.setName("text");
-		String secondTypeKey = "second";
-		ExtraDataTypeValueImport secondTypeValues = new ExtraDataTypeValueImport();
+		final String secondTypeKey = "second";
+		final ExtraDataTypeValueImport secondTypeValues = new ExtraDataTypeValueImport();
 		secondTypeValues.setName("text");
 		extraDataTypes.put(firstTypeKey, Collections.singletonList(firstTypeValues));
 		extraDataTypes.put(secondTypeKey, Collections.singletonList(secondTypeValues));
 		contestImport.setExtraDataTypes(extraDataTypes);
 
-		String questionAlias = "q alias";
-		String firstAnswerAlias = "a1 alias";
-		String secondAnswerAlias = "a2 alias";
+		final String questionAlias = "q alias";
+		final String firstAnswerAlias = "a1 alias";
+		final String secondAnswerAlias = "a2 alias";
 
-		AttributeImport questionAttribute = new AttributeImport();
+		final AttributeImport questionAttribute = new AttributeImport();
 		questionAttribute.setAlias(questionAlias);
 		questionAttribute.setExtraDataType(firstTypeKey);
-		List<ExtraDataValueImport> questionExtraDataValues = new ArrayList<>();
-		ExtraDataValueImport questionText = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> questionExtraDataValues = new ArrayList<>();
+		final ExtraDataValueImport questionText = new ExtraDataValueImport();
 		questionText.setText("q text");
 		questionExtraDataValues.add(questionText);
 		questionAttribute.setExtraDataValues(questionExtraDataValues);
 
-		AttributeImport firstAnswerAttribute = new AttributeImport();
+		final AttributeImport firstAnswerAttribute = new AttributeImport();
 		firstAnswerAttribute.setAlias(firstAnswerAlias);
 		firstAnswerAttribute.setExtraDataType(secondTypeKey);
-		List<ExtraDataValueImport> firstAnswerExtraDataValues = new ArrayList<>();
-		ExtraDataValueImport firstAnswerText = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> firstAnswerExtraDataValues = new ArrayList<>();
+		final ExtraDataValueImport firstAnswerText = new ExtraDataValueImport();
 		firstAnswerText.setText("a1 text");
 		firstAnswerExtraDataValues.add(firstAnswerText);
 		firstAnswerAttribute.setExtraDataValues(firstAnswerExtraDataValues);
 
-		AttributeImport secondAnswerAttribute = new AttributeImport();
+		final AttributeImport secondAnswerAttribute = new AttributeImport();
 		secondAnswerAttribute.setAlias(secondAnswerAlias);
 		secondAnswerAttribute.setExtraDataType(secondTypeKey);
-		List<ExtraDataValueImport> secondAnswerExtraDataValues = new ArrayList<>();
-		ExtraDataValueImport secondAnswerText = new ExtraDataValueImport();
+		final List<ExtraDataValueImport> secondAnswerExtraDataValues = new ArrayList<>();
+		final ExtraDataValueImport secondAnswerText = new ExtraDataValueImport();
 		secondAnswerText.setText("a2 text");
 		secondAnswerExtraDataValues.add(secondAnswerText);
 		secondAnswerAttribute.setExtraDataValues(secondAnswerExtraDataValues);
@@ -422,17 +422,17 @@ public class ContestDataImportTransformerTest {
 
 		contestImport.setAttributes(Arrays.asList(questionAttribute));
 
-		QuestionImport questionImport = new QuestionImport();
+		final QuestionImport questionImport = new QuestionImport();
 		questionImport.setAlias(questionAlias);
 		questionImport.setBlankText("q blank text");
 		questionImport.setChoices(Arrays.asList(firstAnswerAlias, secondAnswerAlias));
 
 		contestImport.setQuestions(Arrays.asList(questionImport));
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		/* Execution */
-		CreateUpdateContestRESTRequest result = classUnderTest.fromImportToContestUpdateRequest(contestImport, electionEventId, null);
+		final CreateUpdateContestRESTRequest result = classUnderTest.fromImportToContestUpdateRequest(contestImport, electionEventId, null);
 
 		assertEquals("c alias", result.getAlias());
 		assertEquals("c descr", result.getDescription());

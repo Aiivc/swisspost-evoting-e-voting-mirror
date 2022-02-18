@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election;
 
@@ -22,7 +22,7 @@ public class BallotBoxContextData {
 		return electionEvent;
 	}
 
-	public void setElectionEvent(ElectionEvent electionEvent) {
+	public void setElectionEvent(final ElectionEvent electionEvent) {
 		this.electionEvent = electionEvent;
 	}
 
@@ -30,7 +30,7 @@ public class BallotBoxContextData {
 		return id;
 	}
 
-	public void setId(String id) {
+	public void setId(final String id) {
 		this.id = id;
 	}
 
@@ -38,7 +38,7 @@ public class BallotBoxContextData {
 		return keystore;
 	}
 
-	public void setKeystore(String keystore) {
+	public void setKeystore(final String keystore) {
 		this.keystore = keystore;
 	}
 
@@ -46,7 +46,7 @@ public class BallotBoxContextData {
 		return passwordKeystore;
 	}
 
-	public void setPasswordKeystore(String passwordKeystore) {
+	public void setPasswordKeystore(final String passwordKeystore) {
 		this.passwordKeystore = passwordKeystore;
 	}
 }

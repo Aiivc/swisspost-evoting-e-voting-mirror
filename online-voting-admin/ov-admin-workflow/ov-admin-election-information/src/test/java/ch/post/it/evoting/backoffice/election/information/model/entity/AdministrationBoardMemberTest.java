@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class AdministrationBoardMemberTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
-		AdministrationBoardMember administrationBoardMember2 = administrationBoardMember1;
+		final AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember2 = administrationBoardMember1;
 
 		/* Execution */
-		boolean result = administrationBoardMember1.equals(administrationBoardMember2);
+		final boolean result = administrationBoardMember1.equals(administrationBoardMember2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class AdministrationBoardMemberTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
 		administrationBoardMember1.setId("1");
-		AdministrationBoardMember administrationBoardMember2 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember2 = new AdministrationBoardMember();
 		administrationBoardMember2.setId("1");
 
 		/* Execution */
-		boolean result = administrationBoardMember1.equals(administrationBoardMember2);
+		final boolean result = administrationBoardMember1.equals(administrationBoardMember2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class AdministrationBoardMemberTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
 		administrationBoardMember1.setId("1");
-		AdministrationBoardMember administrationBoardMember2 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember2 = new AdministrationBoardMember();
 		administrationBoardMember2.setId("2");
 
 		/* Execution */
-		boolean result = administrationBoardMember1.equals(administrationBoardMember2);
+		final boolean result = administrationBoardMember1.equals(administrationBoardMember2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class AdministrationBoardMemberTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
-		AdministrationBoardMember administrationBoardMember2 = null;
+		final AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember2 = null;
 
 		/* Execution */
-		boolean result = administrationBoardMember1.equals(administrationBoardMember2);
+		final boolean result = administrationBoardMember1.equals(administrationBoardMember2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class AdministrationBoardMemberTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
 		administrationBoardMember1.setId("1");
-		AdministrationBoardMember administrationBoardMember2 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember2 = new AdministrationBoardMember();
 		administrationBoardMember2.setId("1");
 
 		/* Execution */
-		boolean result = administrationBoardMember1.hashCode() == administrationBoardMember2.hashCode();
+		final boolean result = administrationBoardMember1.hashCode() == administrationBoardMember2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class AdministrationBoardMemberTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember1 = new AdministrationBoardMember();
 		administrationBoardMember1.setId("1");
-		AdministrationBoardMember administrationBoardMember2 = new AdministrationBoardMember();
+		final AdministrationBoardMember administrationBoardMember2 = new AdministrationBoardMember();
 		administrationBoardMember2.setId("2");
 
 		/* Execution */
-		boolean result = administrationBoardMember1.hashCode() == administrationBoardMember2.hashCode();
+		final boolean result = administrationBoardMember1.hashCode() == administrationBoardMember2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

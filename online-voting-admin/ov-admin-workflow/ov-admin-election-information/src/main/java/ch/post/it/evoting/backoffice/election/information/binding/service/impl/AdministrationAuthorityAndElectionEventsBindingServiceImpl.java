@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
@@ -58,15 +58,15 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + administrationAuthorityId + " Binding election events to the administration authority.");
 
-		AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
+		final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
 
 		if (administrationAuthority == null) {
 			throw new ElectionEventsAdministrationAuthoritiesBindingException("Administration authority id not found");
 		}
 
-		for (String electionEventId : electionEventIds) {
+		for (final String electionEventId : electionEventIds) {
 
-			ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+			final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
 
 			if (electionEvent == null) {
 				throw new ElectionEventsAdministrationAuthoritiesBindingException("Election Event id not found");
@@ -74,7 +74,7 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 
 			// In case an election event belongs to an administration
 			// authority, unbind it!
-			AdministrationAuthority adminAuth = electionEvent.getAdministrationAuthority();
+			final AdministrationAuthority adminAuth = electionEvent.getAdministrationAuthority();
 
 			if (adminAuth != null) {
 				adminAuth.getElectionEvents().remove(electionEvent);
@@ -104,7 +104,7 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 		LogUtil.debug(ActionOnResource.UNBIND,
 				"OBJECT_ID=" + administrationAuthorityId + " Unbinding election events from the administration authority.");
 
-		AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
+		final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
 
 		if (administrationAuthority == null) {
 			throw new ElectionEventsAdministrationAuthoritiesBindingException("AdministrationAuthority id not found");
@@ -114,7 +114,7 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 			return;
 		}
 
-		for (ElectionEvent electionEvent : administrationAuthority.getElectionEvents()) {
+		for (final ElectionEvent electionEvent : administrationAuthority.getElectionEvents()) {
 			electionEvent.setAdministrationAuthority(null);
 			electionEventRepository.saveAndFlush(electionEvent);
 
@@ -176,15 +176,15 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 		LogUtil.debug(ActionOnResource.READ,
 				"OBJECT_ID=" + administrationAuthorityId + " Getting not bound election events to administration authority.");
 
-		ElectionEventPage emptyElectionEventPage = new ElectionEventPage(0, 0, 0L, 0, 0, new ArrayList<ElectionEvent>());
+		final ElectionEventPage emptyElectionEventPage = new ElectionEventPage(0, 0, 0L, 0, 0, new ArrayList<ElectionEvent>());
 
-		AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
+		final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
 
 		if (administrationAuthority == null) {
 			return emptyElectionEventPage;
 		}
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -203,7 +203,7 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 					"OBJECT_ID=" + administrationAuthorityId + " Got not bound election events to administration authority.");
 			electionEventPage = buildElectionEventPage(page);
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.error(pre, "Error trying to get the not bound election events for administration authority.");
 			return emptyElectionEventPage;
 		}
@@ -219,7 +219,7 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 	 */
 	private ElectionEventPage buildElectionEventPage(final Page<ElectionEvent> page) {
 
-		ElectionEventPage ballotBoxPage;
+		final ElectionEventPage ballotBoxPage;
 
 		if (page == null) {
 			ballotBoxPage = new ElectionEventPage(0, 0, 0L, 0, 0, new ArrayList<ElectionEvent>());

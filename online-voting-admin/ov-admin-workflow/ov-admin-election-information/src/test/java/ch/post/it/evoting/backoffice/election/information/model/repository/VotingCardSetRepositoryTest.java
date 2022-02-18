@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.repository;
 
@@ -56,12 +56,12 @@ public class VotingCardSetRepositoryTest {
 	@DatabaseTearDown(value = "classpath:db_test_datasets/VotingCardSetRepositoryTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void testGetVotingCardSets() {
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
 
-		Page<VotingCardSet> votingCardSets = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
+		final Page<VotingCardSet> votingCardSets = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
 		assertNotNull(votingCardSets);
 		assertEquals(6, votingCardSets.getContent().size());
 		assertEquals("Vot Card Set 1", votingCardSets.getContent().get(0).getAlias());
@@ -81,10 +81,10 @@ public class VotingCardSetRepositoryTest {
 	@DatabaseSetup(value = "classpath:db_test_datasets/VotingCardSetRepositoryTest/initial_data.xml", type = DatabaseOperation.INSERT)
 	@DatabaseTearDown(value = "classpath:db_test_datasets/VotingCardSetRepositoryTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void testFindByElectionEvent() {
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
-		List<VotingCardSet> votingCardSets = classUnderTest.findByElectionEvent(electionEvent);
+		final List<VotingCardSet> votingCardSets = classUnderTest.findByElectionEvent(electionEvent);
 
 		assertEquals(votingCardSets.size(), 6);
 		assertEquals(votingCardSets.get(0).getTitle(), "New Voting Card Set 1");
@@ -106,9 +106,9 @@ public class VotingCardSetRepositoryTest {
 	public void testFindVotingCardSetIdsForElectionEvent() {
 
 		/* Prepare data */
-		String electionEventId = "51";
+		final String electionEventId = "51";
 
-		List<String> votingCardSetIds = classUnderTest.findVotingCardSetIdsForElectionEvent(electionEventId);
+		final List<String> votingCardSetIds = classUnderTest.findVotingCardSetIdsForElectionEvent(electionEventId);
 
 		assertNotNull(votingCardSetIds);
 		assertEquals(4, votingCardSetIds.size());
@@ -154,8 +154,8 @@ public class VotingCardSetRepositoryTest {
 	 * @return the sort
 	 */
 	private Sort buildSortBy(final String field, final String direction) {
-		Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
-		Sort sortingDirections = new Sort(order);
+		final Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
+		final Sort sortingDirections = new Sort(order);
 		return sortingDirections;
 	}
 }

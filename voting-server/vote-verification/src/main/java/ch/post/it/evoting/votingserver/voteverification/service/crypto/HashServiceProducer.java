@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 package ch.post.it.evoting.votingserver.voteverification.service.crypto;
 
 import javax.enterprise.inject.Produces;

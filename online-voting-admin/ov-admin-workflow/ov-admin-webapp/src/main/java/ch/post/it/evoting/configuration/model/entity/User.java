@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.model.entity;
 
@@ -304,8 +304,8 @@ public class User implements java.io.Serializable {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
-		int result = 1;
+		final int prime = 31;
+		final int result = 1;
 		return prime * result + ((id == null) ? 0 : id.hashCode());
 	}
 
@@ -326,7 +326,7 @@ public class User implements java.io.Serializable {
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			User other = (User) obj;
+			final User other = (User) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;
@@ -340,7 +340,7 @@ public class User implements java.io.Serializable {
 		return role;
 	}
 
-	public void setRole(Role role) {
+	public void setRole(final Role role) {
 		this.role = role;
 	}
 
@@ -348,7 +348,7 @@ public class User implements java.io.Serializable {
 		return phoneNumber;
 	}
 
-	public void setPhoneNumber(String phoneNumber) {
+	public void setPhoneNumber(final String phoneNumber) {
 		this.phoneNumber = phoneNumber;
 	}
 
@@ -356,7 +356,7 @@ public class User implements java.io.Serializable {
 		return additionalInformation;
 	}
 
-	public void setAdditionalInformation(String additionalInformation) {
+	public void setAdditionalInformation(final String additionalInformation) {
 		this.additionalInformation = additionalInformation;
 	}
 
@@ -364,7 +364,7 @@ public class User implements java.io.Serializable {
 		return passwordActivated == 1;
 	}
 
-	public void setPasswordActivated(boolean passwordActivated) {
+	public void setPasswordActivated(final boolean passwordActivated) {
 		this.passwordActivated = passwordActivated == true ? 1 : 0;
 	}
 }

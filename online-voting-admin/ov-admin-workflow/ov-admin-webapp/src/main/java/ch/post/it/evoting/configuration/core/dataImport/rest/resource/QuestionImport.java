@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.rest.resource;
 
@@ -46,8 +46,8 @@ public class QuestionImport {
 	private String blankText;
 
 	/**
-	 * A string contains an array of arrays. Each inner array contains aliases of attributes that are
-	 * the same candidate from User point of view belonging to different lists
+	 * A string contains an array of arrays. Each inner array contains aliases of attributes that are the same candidate from User point of view
+	 * belonging to different lists
 	 */
 	private List<List<String>> fusions;
 
@@ -65,7 +65,7 @@ public class QuestionImport {
 	 *
 	 * @param alias the alias to set
 	 */
-	public void setAlias(String alias) {
+	public void setAlias(final String alias) {
 		this.alias = alias;
 	}
 
@@ -83,7 +83,7 @@ public class QuestionImport {
 	 *
 	 * @param max the to set
 	 */
-	public void setMax(String max) {
+	public void setMax(final String max) {
 		this.max = max;
 	}
 
@@ -101,7 +101,7 @@ public class QuestionImport {
 	 *
 	 * @param min the min to set
 	 */
-	public void setMin(String min) {
+	public void setMin(final String min) {
 		this.min = min;
 	}
 
@@ -119,7 +119,7 @@ public class QuestionImport {
 	 *
 	 * @param accumulation the accumulation to set.
 	 */
-	public void setAccumulation(String accumulation) {
+	public void setAccumulation(final String accumulation) {
 		this.accumulation = accumulation;
 	}
 
@@ -137,7 +137,7 @@ public class QuestionImport {
 	 *
 	 * @param writeIn the writeIn to set.
 	 */
-	public void setWriteIn(String writeIn) {
+	public void setWriteIn(final String writeIn) {
 		this.writeIn = writeIn;
 	}
 
@@ -155,7 +155,7 @@ public class QuestionImport {
 	 *
 	 * @param choices the choices to set
 	 */
-	public void setChoices(List<String> choices) {
+	public void setChoices(final List<String> choices) {
 		this.choices = choices;
 	}
 
@@ -163,7 +163,7 @@ public class QuestionImport {
 		return blankText;
 	}
 
-	public void setBlankText(String blankText) {
+	public void setBlankText(final String blankText) {
 		this.blankText = blankText;
 	}
 

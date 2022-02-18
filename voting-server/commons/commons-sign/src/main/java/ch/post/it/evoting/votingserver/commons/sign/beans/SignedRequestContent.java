@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.sign.beans;
 
@@ -28,7 +28,7 @@ public class SignedRequestContent {
 		return url;
 	}
 
-	public void setUrl(String url) {
+	public void setUrl(final String url) {
 		this.url = url;
 	}
 
@@ -36,7 +36,7 @@ public class SignedRequestContent {
 		return method;
 	}
 
-	public void setMethod(String method) {
+	public void setMethod(final String method) {
 		this.method = method;
 	}
 
@@ -44,7 +44,7 @@ public class SignedRequestContent {
 		return body;
 	}
 
-	public void setBody(String body) {
+	public void setBody(final String body) {
 		this.body = body;
 	}
 
@@ -52,12 +52,12 @@ public class SignedRequestContent {
 		return originator;
 	}
 
-	public void setOriginator(String originator) {
+	public void setOriginator(final String originator) {
 		this.originator = originator;
 	}
 
 	public byte[] getBytes() {
-		StringBuilder sb = new StringBuilder();
+		final StringBuilder sb = new StringBuilder();
 
 		// If the body is empty it will not be included in signature.
 		if (StringUtils.isEmpty(body)) {

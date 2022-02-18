@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.encryptionParameters.service;
 
@@ -21,7 +21,7 @@ public class EncryptionParametersServiceImpl implements EncryptionParametersServ
 	private EncryptionParametersRepository encryptionParametersRepository;
 
 	@Override
-	public void storeEncryptionParameteres(EncryptionParameters encryptionParameters) {
+	public void storeEncryptionParameteres(final EncryptionParameters encryptionParameters) {
 		LogUtil.debug(ActionOnResource.CREATE, "Creating encryption parameters...");
 		encryptionParametersRepository.save(encryptionParameters);
 	}

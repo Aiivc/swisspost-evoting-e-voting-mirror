@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.translation.impl;
 
@@ -74,12 +74,12 @@ public class TranslationServiceImplTest {
 	public void testTranslateHappyPath1() {
 
 		/* Preparation */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
 		ElectionEvent result = null;
 
-		ElectionEvent translatedElectionEvent = new ElectionEvent();
+		final ElectionEvent translatedElectionEvent = new ElectionEvent();
 		translatedElectionEvent.setId("1");
 		translatedElectionEvent.setTitle("Title to en-US");
 		translatedElectionEvent.setDescription("Description to en-US");
@@ -116,12 +116,12 @@ public class TranslationServiceImplTest {
 	public void testTranslateCannotTranslate1() {
 
 		/* Preparation */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
 		ElectionEvent result = null;
 
-		ElectionEvent translatedElectionEvent = new ElectionEvent();
+		final ElectionEvent translatedElectionEvent = new ElectionEvent();
 		translatedElectionEvent.setId("1");
 		translatedElectionEvent.setTitle("Title to en-US");
 		translatedElectionEvent.setDescription("Description to en-US");
@@ -155,12 +155,12 @@ public class TranslationServiceImplTest {
 	public void testTranslateCannotTranslate2() {
 
 		/* Preparation */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
 		ElectionEvent result = null;
 
-		ElectionEvent translatedElectionEvent = new ElectionEvent();
+		final ElectionEvent translatedElectionEvent = new ElectionEvent();
 		translatedElectionEvent.setId("1");
 		translatedElectionEvent.setTitle("Title to en-US");
 		translatedElectionEvent.setDescription("Description to en-US");

@@ -54,7 +54,6 @@ public performRelease(projectName, gitUrl, branchName, autoMerge, mavenGoals, ma
 		//Update pom.xml version
 		commonBuildPipeline.LOGGER('service version', "set new service version ${releaseVersion} in pom.xml!")
 		sh "mvn -s ${EVOTING_HOME}/.mvn/settings.xml ${commonBuildPipeline.MAVEN_POM_NAME} versions:set -DnewVersion=${releaseVersion}"
-		sh "sed -i 's/${oldversion}/${releaseVersion}/g' evoting-dependencies/pom.xml"
 		sh "sed -i 's/<version>${oldversion}<\\/version>/<version>${releaseVersion}<\\/version>/g' end-to-end/pom.xml"
 
 		//Update package.json version
@@ -66,9 +65,9 @@ public performRelease(projectName, gitUrl, branchName, autoMerge, mavenGoals, ma
 		sh "cd ${EVOTING_HOME}/voter-portal/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/voting-client-js/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
-		sh "cd ${EVOTING_HOME}/secure-data-manager/secure-data-manager-frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
+		sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/server/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
-		sh "cd ${EVOTING_HOME}/secure-data-manager/secure-data-manager-frontend/src/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
+		sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/src/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 
 		sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'
 
@@ -172,13 +171,18 @@ def tagAndCommit(projectName, gitUrl, releaseVersion, releaseMessage) {
 
 // reset pom to snapshotVersion
 def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, newSnapshotVersion) {
+	if (!branchName.contains("hotfix/")) {
+		//Checkout
+		sh "git checkout ${branchName} || git checkout master || exit"
+	} else {
+		//Checkout
+		sh "git checkout develop || exit"
+	}
+
 	def pomName = "pom.xml"
 	if (commonBuildPipeline.MAVEN_POM_NAME != '') {
 		pomName = commonBuildPipeline.MAVEN_POM_NAME.replace('-f ', '')
 	}
-
-	//Checkout
-	sh "git checkout ${branchName} || git checkout master || exit"
 
 	//Find oldversion
 	def pomFile = 'pom.xml'
@@ -191,10 +195,6 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 	//Update pom.xml version
 	commonBuildPipeline.LOGGER('service version', "set snapshot service version ${newSnapshotVersion} in pom.xml!")
 	sh "mvn -s ${EVOTING_HOME}/.mvn/settings.xml ${commonBuildPipeline.MAVEN_POM_NAME} versions:set -DnewVersion=${newSnapshotVersion}"
-	sh "sed -i 's/${oldversion}/${newSnapshotVersion}/g' evoting-dependencies/pom.xml"
-	sh "sed -i 's/<crypto-primitives.version>${newSnapshotVersion}<\\/crypto-primitives.version>/<crypto-primitives.version>${oldversion}<\\/crypto-primitives.version>/g' evoting-dependencies/pom.xml"
-	sh "sed -i 's/<crypto-primitives-domain.version>${newSnapshotVersion}<\\/crypto-primitives-domain.version>/<crypto-primitives-domain.version>${oldversion}<\\/crypto-primitives-domain.version>/g' evoting-dependencies/pom.xml"
-
 	sh "sed -i 's/<version>${oldversion}<\\/version>/<version>${newSnapshotVersion}<\\/version>/g' end-to-end/pom.xml"
 
 	//Update package.json version
@@ -204,9 +204,9 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 	sh "cd ${EVOTING_HOME}/voter-portal/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/voting-client-js/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
-	sh "cd ${EVOTING_HOME}/secure-data-manager/secure-data-manager-frontend/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
+	sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/server/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
-	sh "cd ${EVOTING_HOME}/secure-data-manager/secure-data-manager-frontend/src/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
+	sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/src/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 
 	sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'
 
@@ -225,20 +225,22 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 		sh "git push https://${GIT_USER}:${GIT_PASS}@${url} --tags"
 	}
 
-	//Merge and push Release/Hotfix branch into develop (snapshot)
-	sh "git checkout ${branchName} || exit"
-	sh "git merge -s ours origin/develop || exit"
-	sh "git checkout develop || exit"
-	sh "git merge --squash ${branchName} || exit"
-	sh "git add ."
+	if (!branchName.contains("hotfix/")) {
+		//Merge and push Release branch into develop (snapshot)
+		sh "git checkout ${branchName} || exit"
+		sh "git merge -s ours origin/develop || exit"
+		sh "git checkout develop || exit"
+		sh "git merge --squash ${branchName} || exit"
+		sh "git add ."
 
-	//Commit
-	sh "git commit -m 'merge snapshot poms - ${projectName}-${releaseVersion}'"
+		//Commit
+		sh "git commit -m 'merge snapshot poms - ${projectName}-${releaseVersion}'"
 
-	withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 's-cicd-evoting', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS']]) {
-		def url = gitUrl.replace('https://', '')
-		sh "git push https://${GIT_USER}:${GIT_PASS}@${url} --all"
-		sh "git push https://${GIT_USER}:${GIT_PASS}@${url} --tags"
+		withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 's-cicd-evoting', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS']]) {
+			def url = gitUrl.replace('https://', '')
+			sh "git push https://${GIT_USER}:${GIT_PASS}@${url} --all"
+			sh "git push https://${GIT_USER}:${GIT_PASS}@${url} --tags"
+		}
 	}
 
 }

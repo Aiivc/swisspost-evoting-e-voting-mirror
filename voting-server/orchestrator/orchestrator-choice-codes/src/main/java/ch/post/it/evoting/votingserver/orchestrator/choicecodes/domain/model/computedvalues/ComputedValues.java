@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.model.computedvalues;
 
@@ -93,7 +93,7 @@ public class ComputedValues {
 	 * @param id The id to set.
 	 */
 	@JsonIgnore
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -101,7 +101,7 @@ public class ComputedValues {
 		return tenantId;
 	}
 
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -109,7 +109,7 @@ public class ComputedValues {
 		return electionEventId;
 	}
 
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -117,7 +117,7 @@ public class ComputedValues {
 		return verificationCardSetId;
 	}
 
-	public void setVerificationCardSetId(String verificationCardSetId) {
+	public void setVerificationCardSetId(final String verificationCardSetId) {
 		this.verificationCardSetId = verificationCardSetId;
 	}
 
@@ -125,7 +125,7 @@ public class ComputedValues {
 		return chunkId;
 	}
 
-	public void setChunkId(int chunkId) {
+	public void setChunkId(final int chunkId) {
 		this.chunkId = chunkId;
 	}
 
@@ -133,7 +133,7 @@ public class ComputedValues {
 		return json;
 	}
 
-	public void setJson(Clob json) {
+	public void setJson(final Clob json) {
 		this.json = json;
 	}
 }

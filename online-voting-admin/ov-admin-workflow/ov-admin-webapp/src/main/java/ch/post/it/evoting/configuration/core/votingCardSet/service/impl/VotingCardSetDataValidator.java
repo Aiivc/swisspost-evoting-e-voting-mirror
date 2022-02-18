@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.service.impl;
 
@@ -106,7 +106,7 @@ public class VotingCardSetDataValidator {
 	 */
 	public void validate(final CreateUpdateVotingCardSetRequest createUpdateVotingCardSetRequest, final Errors errors) {
 
-		String mode = createUpdateVotingCardSetRequest.getMode();
+		final String mode = createUpdateVotingCardSetRequest.getMode();
 
 		validateTitle(createUpdateVotingCardSetRequest.getTitle(), errors);
 
@@ -126,7 +126,7 @@ public class VotingCardSetDataValidator {
 	 * @param title  the title
 	 * @param errors the errors
 	 */
-	private void validateTitle(String title, final Errors errors) {
+	private void validateTitle(final String title, final Errors errors) {
 
 		if (title == null) {
 			LogUtil.error("Title is null.");
@@ -140,7 +140,7 @@ public class VotingCardSetDataValidator {
 			return;
 		}
 
-		String trimTitle = title.trim();
+		final String trimTitle = title.trim();
 
 		if (trimTitle.length() == 0) {
 			LogUtil.error("Title is empty.");
@@ -150,7 +150,7 @@ public class VotingCardSetDataValidator {
 			errors.rejectValue("title", "votingCardSet.title.tooLong");
 		}
 
-		String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (titleWihtoutHtmlTags.length() != trimTitle.length()) {
 			LogUtil.error("No html tags allowed: " + trimTitle);
 			errors.rejectValue("title", "votingCardSet.title.htmlTags");
@@ -164,7 +164,7 @@ public class VotingCardSetDataValidator {
 	 * @param mode   the mode
 	 * @param errors the errors
 	 */
-	private void validateAlias(String alias, final String mode, final Errors errors) {
+	private void validateAlias(final String alias, final String mode, final Errors errors) {
 
 		if (alias == null) {
 			if (mode.equals(UPDATE)) {
@@ -180,14 +180,14 @@ public class VotingCardSetDataValidator {
 			return;
 		}
 
-		String trimAlias = alias.trim();
+		final String trimAlias = alias.trim();
 
 		if (trimAlias.length() > ALIAS_MAX_LENGTH) {
 			LogUtil.error("Alias is too long.");
 			errors.rejectValue("alias", "votingCardSet.alias.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimAlias.length()) {
 			LogUtil.error("No html tags allowed: " + trimAlias);
 			errors.rejectValue("alias", "votingCardSet.alias.htmlTags");
@@ -201,7 +201,7 @@ public class VotingCardSetDataValidator {
 	 * @param mode        the mode
 	 * @param errors      the errors
 	 */
-	private void validateDescription(String description, final String mode, final Errors errors) {
+	private void validateDescription(final String description, final String mode, final Errors errors) {
 
 		if (description == null) {
 			if (mode.equals(UPDATE)) {
@@ -211,14 +211,14 @@ public class VotingCardSetDataValidator {
 			return;
 		}
 
-		String trimDescription = description.trim();
+		final String trimDescription = description.trim();
 
 		if (trimDescription.length() > DESCRIPTION_MAX_LENGTH) {
 			LogUtil.error("Description is too long.");
 			errors.rejectValue("description", "votingCardSet.description.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimDescription.length()) {
 			LogUtil.error("No html tags allowed: " + trimDescription);
 			errors.rejectValue("description", "votingCardSet.description.htmlTags");
@@ -266,7 +266,7 @@ public class VotingCardSetDataValidator {
 
 		if (mode.equals(UPDATE)) {
 
-			BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(boundBallotBoxId);
+			final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(boundBallotBoxId);
 
 			if (ballotBoxData == null) {
 				LogUtil.error("Invalid ballot box id to bound: " + boundBallotBoxId);
@@ -275,7 +275,7 @@ public class VotingCardSetDataValidator {
 			}
 
 			if (ballotBoxData.getErrors().isEmpty()) {
-				String returnedElectionEventId = ballotBoxData.getBallotBoxes().get(0).getElectionEvent().getId();
+				final String returnedElectionEventId = ballotBoxData.getBallotBoxes().get(0).getElectionEvent().getId();
 				checkElectionEventOfBoundObject(electionEventId, returnedElectionEventId, "ballotBox", errors);
 				return;
 			}
@@ -292,7 +292,7 @@ public class VotingCardSetDataValidator {
 	 * @param requestedVotingCardsNumber the requested voting cards number
 	 * @param errors                     the errors
 	 */
-	private void validateRequestedVotingCardsNumber(String requestedVotingCardsNumber, final Errors errors) {
+	private void validateRequestedVotingCardsNumber(final String requestedVotingCardsNumber, final Errors errors) {
 
 		if (requestedVotingCardsNumber == null) {
 			LogUtil.error("Requested voting cards number is null.");
@@ -306,7 +306,7 @@ public class VotingCardSetDataValidator {
 			return;
 		}
 
-		String trimRequestedVotingCardsNumber = requestedVotingCardsNumber.trim();
+		final String trimRequestedVotingCardsNumber = requestedVotingCardsNumber.trim();
 
 		if (trimRequestedVotingCardsNumber.length() == 0) {
 			LogUtil.error("Requested voting cards number field is empty.");
@@ -320,7 +320,7 @@ public class VotingCardSetDataValidator {
 				LogUtil.error("Requested voting cards number is too big.");
 				errors.rejectValue("requestedVotingCardsNumber", "votingCardSet.requestedVotingCardsNumber.tooBig");
 			} else {
-				int num = Integer.parseInt(trimRequestedVotingCardsNumber);
+				final int num = Integer.parseInt(trimRequestedVotingCardsNumber);
 
 				if (num <= 0) {
 					LogUtil.error("Requested voting cards number is not positive.");
@@ -365,13 +365,13 @@ public class VotingCardSetDataValidator {
 			return;
 		}
 
-		VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(id);
+		final VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(id);
 
 		if (!votingCardSetData.getErrors().isEmpty()) {
 			return;
 		}
 
-		VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
+		final VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
 
 		if (votingCardSet.getStatus().equals(Status.LOCKED)) {
 			LogUtil.error("Cannot update because Voting Card Set is locked. ID: " + votingCardSet.getId());

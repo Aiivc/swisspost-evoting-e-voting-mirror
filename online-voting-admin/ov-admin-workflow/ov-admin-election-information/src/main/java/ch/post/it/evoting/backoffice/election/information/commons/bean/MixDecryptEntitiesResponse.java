@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.bean;
 
@@ -114,7 +114,7 @@ public class MixDecryptEntitiesResponse {
 		return idsReady;
 	}
 
-	public void setIdsReady(List<String> idsReady) {
+	public void setIdsReady(final List<String> idsReady) {
 		this.idsReady = idsReady;
 	}
 

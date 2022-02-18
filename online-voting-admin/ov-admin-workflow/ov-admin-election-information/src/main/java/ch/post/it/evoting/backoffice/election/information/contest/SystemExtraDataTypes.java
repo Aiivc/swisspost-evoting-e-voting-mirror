@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.contest;
 
@@ -10,7 +10,7 @@ public enum SystemExtraDataTypes {
 
 	private String[] translationKeys;
 
-	SystemExtraDataTypes(String... translationKeys) {
+	SystemExtraDataTypes(final String... translationKeys) {
 		this.translationKeys = translationKeys;
 	}
 
@@ -18,7 +18,7 @@ public enum SystemExtraDataTypes {
 		return translationKeys;
 	}
 
-	public void setTranslationKeys(String[] translationKeys) {
+	public void setTranslationKeys(final String[] translationKeys) {
 		this.translationKeys = translationKeys;
 	}
 

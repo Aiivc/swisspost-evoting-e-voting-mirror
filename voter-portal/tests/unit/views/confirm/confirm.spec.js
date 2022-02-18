@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 describe('confirm view', () => {
@@ -40,7 +40,7 @@ describe('confirm view', () => {
 
 		xit('formats casting code', () => {
 
-			expect($scope.voteCastCodeFormated).toBe('1234 5678');
+			expect($scope.voteCastReturnCodeFormatted).toBe('1234 5678');
 
 		});
 

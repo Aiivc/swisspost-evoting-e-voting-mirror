@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -21,8 +21,7 @@ import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.votingserver.commons.domain.model.rule.AbstractRule;
 
 /**
- * The Class implementing the rule for validating the credential id in the certificate used for
- * verify the signature.
+ * The Class implementing the rule for validating the credential id in the certificate used for verify the signature.
  */
 public class CredentialIdRule implements AbstractRule<Vote> {
 
@@ -46,25 +45,25 @@ public class CredentialIdRule implements AbstractRule<Vote> {
 	 * @return true, if successful.
 	 */
 	@Override
-	public ValidationError execute(Vote vote) {
+	public ValidationError execute(final Vote vote) {
 		// validation result. By default is set to false
-		ValidationError result = new ValidationError();
+		final ValidationError result = new ValidationError();
 		result.setValidationErrorType(ValidationErrorType.FAILED);
 
 		try {
-			String certificateString = vote.getCertificate();
+			final String certificateString = vote.getCertificate();
 			// Obtain certificate
-			InputStream inputStream = new ByteArrayInputStream(certificateString.getBytes(StandardCharsets.UTF_8));
-			CertificateFactory cf = CertificateFactory.getInstance("X.509");
-			X509Certificate certificate = (X509Certificate) cf.generateCertificate(inputStream);
+			final InputStream inputStream = new ByteArrayInputStream(certificateString.getBytes(StandardCharsets.UTF_8));
+			final CertificateFactory cf = CertificateFactory.getInstance("X.509");
+			final X509Certificate certificate = (X509Certificate) cf.generateCertificate(inputStream);
 
-			CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate(certificate);
-			String credentialToVerify = wrappedCertificate.getSubjectDn().getCommonName();
+			final CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate(certificate);
+			final String credentialToVerify = wrappedCertificate.getSubjectDn().getCommonName();
 
 			if (credentialToVerify.contains(vote.getCredentialId())) {
 				result.setValidationErrorType(ValidationErrorType.SUCCESS);
 			}
-		} catch (CertificateException | GeneralCryptoLibException e) {
+		} catch (final CertificateException | GeneralCryptoLibException e) {
 			LOGGER.error("Error validating the credential id in the certificate", e);
 		}
 		return result;

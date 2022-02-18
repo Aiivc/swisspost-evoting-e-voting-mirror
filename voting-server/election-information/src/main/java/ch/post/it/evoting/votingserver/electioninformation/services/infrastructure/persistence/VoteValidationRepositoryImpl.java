@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -37,9 +37,9 @@ public class VoteValidationRepositoryImpl extends BaseRepositoryImpl<VoteValidat
 	 * @throws ResourceNotFoundException
 	 */
 	@Override
-	public VoteValidation findByTenantIdElectionEventIdVotingCardId(String tenantId, String electionEventId, String votingCardId, String voteHash)
+	public VoteValidation findByTenantIdElectionEventIdVotingCardId(final String tenantId, final String electionEventId, final String votingCardId, final String voteHash)
 			throws ResourceNotFoundException {
-		TypedQuery<VoteValidation> query = entityManager.createQuery(
+		final TypedQuery<VoteValidation> query = entityManager.createQuery(
 				"SELECT v FROM VoteValidation v WHERE v.tenantId = :tenantId AND v.electionEventId = :electionEventId AND v.votingCardId = :votingCardId AND v.voteHash = :voteHash",
 				VoteValidation.class);
 		query.setParameter(PARAMETER_TENANT_ID, tenantId);
@@ -48,7 +48,7 @@ public class VoteValidationRepositoryImpl extends BaseRepositoryImpl<VoteValidat
 		query.setParameter(PARAMETER_VOTE_HASH, voteHash);
 		try {
 			return query.getSingleResult();
-		} catch (NoResultException e) {
+		} catch (final NoResultException e) {
 			throw new ResourceNotFoundException("", e);
 		}
 	}

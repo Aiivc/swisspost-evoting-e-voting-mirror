@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.domain.repository.authenticationtoken;
 
@@ -66,11 +66,11 @@ public class AuthenticationTokenRepositoryTest {
 
 		when(trackIdInstance.getTrackId()).thenReturn(TRACK_ID);
 
-		AuthenticationToken token = createAuthenticationToken();
+		final AuthenticationToken token = createAuthenticationToken();
 		final ValidationResult result = new ValidationResult();
 		result.setResult(true);
 
-		Call<ValidationResult> callMock = (Call<ValidationResult>) Mockito.mock(Call.class);
+		final Call<ValidationResult> callMock = (Call<ValidationResult>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(new ValidationResult(true)));
 
 		when(client.validateAuthenticationToken(anyString(), anyString(), anyString(), anyString(), anyString(), anyString())).thenReturn(callMock);

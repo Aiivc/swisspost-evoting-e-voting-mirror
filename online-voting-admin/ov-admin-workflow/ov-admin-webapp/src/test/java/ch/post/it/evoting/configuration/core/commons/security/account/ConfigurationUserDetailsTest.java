@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.account;
 
@@ -34,15 +34,13 @@ public class ConfigurationUserDetailsTest {
 	}
 
 	/**
-	 * Test method for
-	 * {@link ConfigurationUserDetails#getAuthorities()}
-	 * .
+	 * Test method for {@link ConfigurationUserDetails#getAuthorities()} .
 	 */
 	@Test
 	public void testGetAuthorities() {
 
 		@SuppressWarnings("unchecked")
-		ArrayList<GrantedAuthority> authorities = (ArrayList<GrantedAuthority>) configurationUserDetails.getAuthorities();
+		final ArrayList<GrantedAuthority> authorities = (ArrayList<GrantedAuthority>) configurationUserDetails.getAuthorities();
 
 		assertNotNull(authorities);
 		assertEquals(1, authorities.size());
@@ -61,14 +59,14 @@ public class ConfigurationUserDetailsTest {
 	 * @return the user
 	 */
 	private User buildUser() {
-		User newUser = new User();
+		final User newUser = new User();
 		newUser.setId("U1");
 		newUser.setPassword("pwd");
 		newUser.setUsername("extus");
 		newUser.setEnabled(true);
 		newUser.setPasswordActivated(true);
 
-		Role newRole = new Role();
+		final Role newRole = new Role();
 		newRole.setId("R1");
 		newRole.setName("ADMIN");
 

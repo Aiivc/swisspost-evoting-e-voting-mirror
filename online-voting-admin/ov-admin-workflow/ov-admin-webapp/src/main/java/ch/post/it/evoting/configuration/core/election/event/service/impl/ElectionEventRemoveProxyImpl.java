@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -54,12 +54,12 @@ public class ElectionEventRemoveProxyImpl implements ElectionEventRemoveProxy {
 
 		LogUtil.debug(ActionOnResource.READ, "Checking if the election events have bindings with other entities...");
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("ElectionEvent");
 
-		List<String> electionEventsToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> electionEventsToRemove = entitiesToRemove.getIdsToRemove();
 
-		HasBindingsData hasBindingsData = electionEventRemoveService.hasBindings(electionEventsToRemove);
+		final HasBindingsData hasBindingsData = electionEventRemoveService.hasBindings(electionEventsToRemove);
 
 		hasBindingsResponse.setHasBindings(hasBindingsData.getHasBindings());
 		hasBindingsResponse.setErrors(hasBindingsData.getErrors());
@@ -79,25 +79,25 @@ public class ElectionEventRemoveProxyImpl implements ElectionEventRemoveProxy {
 
 		LogUtil.debug(ActionOnResource.DELETE, "Removing election events...");
 
-		List<String> idsLocked = new ArrayList<String>();
-		List<String> idsNotDeleted = new ArrayList<String>();
+		final List<String> idsLocked = new ArrayList<String>();
+		final List<String> idsNotDeleted = new ArrayList<String>();
 
-		List<ResponseError> errors = validateRemove(entitiesToRemove, idsLocked);
+		final List<ResponseError> errors = validateRemove(entitiesToRemove, idsLocked);
 
-		List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
 
-		for (String idLocked : idsLocked) {
+		for (final String idLocked : idsLocked) {
 			idsToRemove.remove(idLocked);
 			idsNotDeleted.add(idLocked);
 		}
 
-		RemoveEntitiesResponse removeElectionEventsResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeElectionEventsResponse = new RemoveEntitiesResponse();
 		removeElectionEventsResponse.setResourceType("ElectionEvent");
 
 		if (errors.isEmpty()) {
-			List<String> notDeleted = electionEventRemoveService.deleteElectionEvents(idsToRemove);
+			final List<String> notDeleted = electionEventRemoveService.deleteElectionEvents(idsToRemove);
 
-			for (String notDeletedId : notDeleted) {
+			for (final String notDeletedId : notDeleted) {
 
 				if (!idsNotDeleted.contains(notDeletedId)) {
 					idsNotDeleted.add(notDeletedId);
@@ -124,7 +124,7 @@ public class ElectionEventRemoveProxyImpl implements ElectionEventRemoveProxy {
 	 */
 	private List<ResponseError> validateRemove(final EntitiesToRemove entitiesToRemove, final List<String> idsLocked) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		LogUtil.debug("Ignore locked flag is " + entitiesToRemove.isIgnoreLocked());
 
@@ -132,15 +132,15 @@ public class ElectionEventRemoveProxyImpl implements ElectionEventRemoveProxy {
 			return errors;
 		}
 
-		for (String idToRemove : entitiesToRemove.getIdsToRemove()) {
+		for (final String idToRemove : entitiesToRemove.getIdsToRemove()) {
 
-			ElectionEventData electionEventData = electionEventService.getElectionEventById(idToRemove);
+			final ElectionEventData electionEventData = electionEventService.getElectionEventById(idToRemove);
 
 			if (!electionEventData.getErrors().isEmpty()) {
 				continue;
 			}
 
-			ElectionEvent electionEvent = electionEventData.getElectionEvents().get(0);
+			final ElectionEvent electionEvent = electionEventData.getElectionEvents().get(0);
 
 			if (electionEvent.getStatus().equals(Status.LOCKED)) {
 				idsLocked.add(idToRemove);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.ballotBox.service.impl;
 
@@ -137,8 +137,8 @@ public class BallotBoxServiceImplTest {
 	public void testGetBallotBoxesHappyPath1() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -146,13 +146,13 @@ public class BallotBoxServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<BallotBox> page = new PageImpl<BallotBox>(ballotBoxes, pageRequest, 2);
+		final Sort sort = new Sort(orders);
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Page<BallotBox> page = new PageImpl<BallotBox>(ballotBoxes, pageRequest, 2);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
@@ -161,7 +161,7 @@ public class BallotBoxServiceImplTest {
 				.thenReturn(page);
 
 		/* Execution */
-		BallotBoxPage result = classUnderTest
+		final BallotBoxPage result = classUnderTest
 				.getBallotBoxes("1", Status.LOCKED, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -186,8 +186,8 @@ public class BallotBoxServiceImplTest {
 	public void testGetBallotBoxesNullElectionEvent() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -199,7 +199,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(null);
 
 		/* Execution */
-		BallotBoxPage result = classUnderTest
+		final BallotBoxPage result = classUnderTest
 				.getBallotBoxes("1", Status.NEW, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -218,8 +218,8 @@ public class BallotBoxServiceImplTest {
 	public void testGetBallotBoxesNullBallotBoxes() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -227,12 +227,12 @@ public class BallotBoxServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Sort sort = new Sort(orders);
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
@@ -240,7 +240,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findByElectionEvent(electionEvent, pageRequest)).thenReturn(null);
 
 		/* Execution */
-		BallotBoxPage result = classUnderTest
+		final BallotBoxPage result = classUnderTest
 				.getBallotBoxes("1", Status.NEW, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -261,8 +261,8 @@ public class BallotBoxServiceImplTest {
 	public void testGetBallotBoxesFindElectionException() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -274,7 +274,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenThrow(PropertyReferenceException.class);
 
 		/* Execution */
-		BallotBoxPage result = classUnderTest
+		final BallotBoxPage result = classUnderTest
 				.getBallotBoxes("1", Status.NEW, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -294,8 +294,8 @@ public class BallotBoxServiceImplTest {
 	public void testGetBallotBoxesFindBallotBoxesException() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -303,12 +303,12 @@ public class BallotBoxServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Sort sort = new Sort(orders);
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
@@ -316,7 +316,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findByElectionEvent(electionEvent, pageRequest)).thenThrow(PropertyReferenceException.class);
 
 		/* Execution */
-		BallotBoxPage result = classUnderTest
+		final BallotBoxPage result = classUnderTest
 				.getBallotBoxes("1", Status.NEW, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -337,10 +337,10 @@ public class BallotBoxServiceImplTest {
 	public void testCreateBallotHappyPath1() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String languageTag = "en-GB";
+		final String electionEventId = "1";
+		final String languageTag = "en-GB";
 
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
@@ -350,10 +350,10 @@ public class BallotBoxServiceImplTest {
 		requestData.setTest("true");
 		requestData.setGracePeriod("5555");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
@@ -364,7 +364,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.save(Mockito.any(BallotBox.class))).thenReturn(mockBallotBox);
 
 		/* Execution */
-		CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
+		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
 
 		/* Verify */
 		assertNotNull(createBallotBoxResponse);
@@ -386,9 +386,9 @@ public class BallotBoxServiceImplTest {
 	public void testCreateBallotHappyPath2NoDescription() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String electionEventId = "1";
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("alias");
 		requestData.setTitle("title");
 		requestData.setDateFrom("11/02/2012 11:00");
@@ -397,10 +397,10 @@ public class BallotBoxServiceImplTest {
 		requestData.setTest("true");
 		requestData.setGracePeriod("5555");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
@@ -411,7 +411,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.save(Mockito.any(BallotBox.class))).thenReturn(mockBallotBox);
 
 		/* Execution */
-		CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
+		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
 
 		/* Verify */
 		assertNotNull(createBallotBoxResponse);
@@ -433,9 +433,9 @@ public class BallotBoxServiceImplTest {
 	public void testCreateBallotHappyPath3NoAlias() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String electionEventId = "1";
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setDateFrom("11/02/2012 11:00");
@@ -444,10 +444,10 @@ public class BallotBoxServiceImplTest {
 		requestData.setTest("true");
 		requestData.setGracePeriod("5555");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
@@ -458,7 +458,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.save(Mockito.any(BallotBox.class))).thenReturn(mockBallotBox);
 
 		/* Execution */
-		CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
+		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
 
 		/* Verify */
 		assertNotNull(createBallotBoxResponse);
@@ -480,9 +480,9 @@ public class BallotBoxServiceImplTest {
 	public void testCreateBallotNoCounterTest1() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String electionEventId = "1";
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setDateFrom("11/02/2012 11:00");
@@ -490,10 +490,10 @@ public class BallotBoxServiceImplTest {
 		requestData.setElectionEventId(electionEventId);
 		requestData.setTest("true");
 		requestData.setGracePeriod("5555");
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
@@ -502,7 +502,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(null);
 
 		/* Execution */
-		CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
+		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
 
 		/* Verify */
 		assertNotNull(createBallotBoxResponse);
@@ -522,9 +522,9 @@ public class BallotBoxServiceImplTest {
 	public void testCreateBallotNullElectionEvent() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String electionEventId = "1";
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setDateFrom("11/02/2012 11:00");
@@ -532,14 +532,14 @@ public class BallotBoxServiceImplTest {
 		requestData.setElectionEventId(electionEventId);
 		requestData.setGracePeriod("5555");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(null);
 
 		/* Execution */
-		CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
+		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
 
 		/* Verify */
 		assertNotNull(createBallotBoxResponse);
@@ -557,26 +557,26 @@ public class BallotBoxServiceImplTest {
 	public void testCreateBallotBoxNullTitle() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String electionEventId = "1";
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setDateFrom("11/02/2012 11:00");
 		requestData.setDateTo("11/03/2012 11:00");
 		requestData.setElectionEventId(electionEventId);
 		requestData.setGracePeriod("5555");
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
 
 		/* Execution */
-		CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
+		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
 
 		/* Verify */
 		assertNotNull(createBallotBoxResponse);
@@ -595,9 +595,9 @@ public class BallotBoxServiceImplTest {
 	public void testCreateBallotBoxNullTest() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String electionEventId = "1";
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setTitle("title");
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
@@ -605,17 +605,17 @@ public class BallotBoxServiceImplTest {
 		requestData.setDateTo("11/03/2012 11:00");
 		requestData.setElectionEventId(electionEventId);
 		requestData.setGracePeriod("5555");
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
 
 		/* Execution */
-		CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
+		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
 
 		/* Verify */
 		assertNotNull(createBallotBoxResponse);
@@ -632,14 +632,14 @@ public class BallotBoxServiceImplTest {
 	@Test
 	public void testGetBallotBoxByIdHappyPath1() {
 		/* Preparation */
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(prepareBallotBox(false));
 
 		/* Execution */
-		BallotBoxData result = classUnderTest.getBallotBoxById("1");
+		final BallotBoxData result = classUnderTest.getBallotBoxById("1");
 
 		assertNotNull(result);
 		assertNotNull(result.getBallotBoxes());
@@ -661,7 +661,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(null);
 
 		/* Execution */
-		BallotBoxData result = classUnderTest.getBallotBoxById("1");
+		final BallotBoxData result = classUnderTest.getBallotBoxById("1");
 
 		assertNotNull(result);
 		assertEquals(0, result.getBallotBoxes().size());
@@ -678,8 +678,8 @@ public class BallotBoxServiceImplTest {
 	public void testUpdateBallotBoxHappyPathTest1() {
 
 		/* Preparation */
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("Alias");
 		requestData.setDescription("Description");
 		requestData.setTitle("Title1");
@@ -689,7 +689,7 @@ public class BallotBoxServiceImplTest {
 		requestData.setTest("true");
 		requestData.setGracePeriod("5555");
 
-		BallotBox ballotBox = prepareBallotBox(false);
+		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
@@ -697,7 +697,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
 
 		/* Execution */
-		BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
+		final BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
 
 		assertNotNull(result);
 		assertEquals("1", result.getBallotBoxes().get(0).getId());
@@ -710,8 +710,8 @@ public class BallotBoxServiceImplTest {
 	public void testUpdateBallotBoxHappyPathSetTestFalse() {
 
 		/* Preparation */
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("Alias");
 		requestData.setDescription("Description");
 		requestData.setTitle("Title1");
@@ -721,7 +721,7 @@ public class BallotBoxServiceImplTest {
 		requestData.setTest("false");
 		requestData.setGracePeriod("5555");
 
-		BallotBox ballotBox = prepareBallotBox(false);
+		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
@@ -729,7 +729,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
 
 		/* Execution */
-		BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
+		final BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
 
 		assertNotNull(result);
 		assertEquals("1", result.getBallotBoxes().get(0).getId());
@@ -743,8 +743,8 @@ public class BallotBoxServiceImplTest {
 	public void testUpdateBallotBoxHappyPathSetTestTrue() {
 
 		/* Preparation */
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("Alias");
 		requestData.setDescription("Description");
 		requestData.setTitle("Title1");
@@ -754,7 +754,7 @@ public class BallotBoxServiceImplTest {
 		requestData.setTest("true");
 		requestData.setGracePeriod("5555");
 
-		BallotBox ballotBox = prepareBallotBox(false);
+		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
@@ -762,7 +762,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
 
 		/* Execution */
-		BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
+		final BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
 
 		assertNotNull(result);
 		assertEquals("1", result.getBallotBoxes().get(0).getId());
@@ -776,8 +776,8 @@ public class BallotBoxServiceImplTest {
 	public void testUpdateBallotBoxTitleFieldTest1() {
 
 		/* Preparation */
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("Alias");
 		requestData.setDescription("Description");
 		requestData.setDateFrom("11/02/2012 11:00");
@@ -785,7 +785,7 @@ public class BallotBoxServiceImplTest {
 		requestData.setElectionEventId("1");
 		requestData.setGracePeriod("5555");
 
-		BallotBox ballotBox = prepareBallotBox(false);
+		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
@@ -793,7 +793,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
 
 		/* Execution */
-		BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
+		final BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
 
 		assertNotNull(result);
 		assertEquals("system.ballotBox.could.not.update", result.getErrors().get(0).getCode());
@@ -808,9 +808,9 @@ public class BallotBoxServiceImplTest {
 	public void testUpdateBallotBoxNullRequestTest1() {
 
 		/* Preparation */
-		String languageTag = "en-GB";
+		final String languageTag = "en-GB";
 
-		BallotBox ballotBox = prepareBallotBox(false);
+		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
@@ -818,7 +818,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
 
 		/* Execution */
-		BallotBoxData result = classUnderTest.updateBallotBoxById(null, "1", languageTag);
+		final BallotBoxData result = classUnderTest.updateBallotBoxById(null, "1", languageTag);
 
 		assertNotNull(result);
 		assertEquals("entity.not.found", result.getErrors().get(0).getCode());
@@ -833,8 +833,8 @@ public class BallotBoxServiceImplTest {
 	public void testUpdateBallotBoxLocked() {
 
 		/* Preparation */
-		String languageTag = "en-GB";
-		CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
+		final String languageTag = "en-GB";
+		final CreateUpdateBallotBoxRequest requestData = new CreateUpdateBallotBoxRequest();
 		requestData.setAlias("Alias");
 		requestData.setDescription("Description");
 		requestData.setDateFrom("11/02/2012 11:00");
@@ -842,7 +842,7 @@ public class BallotBoxServiceImplTest {
 		requestData.setElectionEventId("1");
 		requestData.setGracePeriod("5555");
 
-		BallotBox ballotBox = prepareBallotBox(true);
+		final BallotBox ballotBox = prepareBallotBox(true);
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
@@ -850,7 +850,7 @@ public class BallotBoxServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
 
 		/* Execution */
-		BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
+		final BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
 
 		assertNotNull(result);
 		assertEquals("ballotBox.could.not.update", result.getErrors().get(0).getCode());
@@ -865,7 +865,7 @@ public class BallotBoxServiceImplTest {
 	 * @return the ballot box
 	 */
 	private BallotBox prepareBallotBox(final boolean locked) {
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
 		electionEvent.setId("1");
@@ -877,7 +877,7 @@ public class BallotBoxServiceImplTest {
 		electionEvent.setTitle("Title 1");
 		electionEvent.setGracePeriod(5555);
 
-		BallotBox b1 = new BallotBox();
+		final BallotBox b1 = new BallotBox();
 		b1.setId("1");
 		b1.setAlias("Alias1");
 		b1.setDescription("desc1");
@@ -896,16 +896,16 @@ public class BallotBoxServiceImplTest {
 
 	@Test
 	public void testRefreshBallotBoxExpired() {
-		String electionEventId = "1";
-		ElectionEvent ee = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 		ee.setTitle("test");
 
-		BallotBox expiredBallotBox = new BallotBox();
+		final BallotBox expiredBallotBox = new BallotBox();
 		expiredBallotBox.setDateTo(Date.from(Instant.now().minusMillis(1)));
 		expiredBallotBox.setStatus(Status.LOCKED);
 
-		BallotBox notExpiredBallotBox = new BallotBox();
+		final BallotBox notExpiredBallotBox = new BallotBox();
 		notExpiredBallotBox.setDateTo(Date.from(Instant.now().plusMillis(2592000000l))); // expires in
 		// one month
 		// from now
@@ -929,17 +929,17 @@ public class BallotBoxServiceImplTest {
 
 	@Test
 	public void testRefreshBallotBoxExpiredDifferentTimeZones() {
-		String electionEventId = "1";
-		ElectionEvent ee = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 		ee.setTitle("test");
 
-		BallotBox expiredBallotBox = new BallotBox();
+		final BallotBox expiredBallotBox = new BallotBox();
 		expiredBallotBox.setDateTo(Date.from(Instant.now()));
 		expiredBallotBox.setStatus(Status.LOCKED);
 		expiredBallotBox.setTimeZone("+2"); // expired two hours ago
 
-		BallotBox notExpiredBallotBox = new BallotBox();
+		final BallotBox notExpiredBallotBox = new BallotBox();
 		notExpiredBallotBox.setDateTo(Date.from(Instant.now()));
 		notExpiredBallotBox.setStatus(Status.LOCKED);
 		notExpiredBallotBox.setTimeZone("-2"); // expires in two hours from now
@@ -964,7 +964,7 @@ public class BallotBoxServiceImplTest {
 	 * Prepare ballot boxes.
 	 */
 	private void prepareBallotBoxes() {
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
 		electionEvent.setId("1");
@@ -975,7 +975,7 @@ public class BallotBoxServiceImplTest {
 		electionEvent.setLastModified(date.getTime());
 		electionEvent.setTitle("Title 1");
 		electionEvent.setGracePeriod(5555);
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("1");
 		bb1.setAlias("Alias1");
 		bb1.setDescription("desc1");
@@ -984,7 +984,7 @@ public class BallotBoxServiceImplTest {
 		bb1.setElectionEvent(electionEvent);
 		bb1.setStatus(Status.NEW);
 
-		BallotBox bb2 = new BallotBox();
+		final BallotBox bb2 = new BallotBox();
 		bb2.setId("2");
 		bb2.setAlias("Alias2");
 		bb2.setDescription("dec2");

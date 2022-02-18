@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -42,8 +42,7 @@ public class BallotBoxFullDataImportHandler {
 	 * @param electionEventId                                the election event id
 	 * @param ballotBoxIdsAndExternalIdsRelations            the ballot box ids and external ids relations
 	 * @param ballotIdsAndExternalIdsRelations               the ballot ids and external ids relations
-	 * @param electoralAuthoritiesIdsAndExternalIdsRelations the electoral authorities ids and
-	 *                                                       external ids relations
+	 * @param electoralAuthoritiesIdsAndExternalIdsRelations the electoral authorities ids and external ids relations
 	 * @param errors                                         the errors
 	 */
 	public void doBallotBoxCreate(final ElectionEventImport electionEventImport, final String electionEventId,
@@ -54,12 +53,12 @@ public class BallotBoxFullDataImportHandler {
 			return;
 		}
 
-		for (BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
+		for (final BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
 
-			CreateUpdateBallotBoxRequest createBallotBoxRequest = ballotBoxDataImportTransformer
+			final CreateUpdateBallotBoxRequest createBallotBoxRequest = ballotBoxDataImportTransformer
 					.fromImportToBallotBoxCreateRequest(ballotBoxImport, electionEventId);
 
-			CreateBallotBoxResponse createBallotBoxResponse = ballotBoxProxy.createBallotBox(createBallotBoxRequest);
+			final CreateBallotBoxResponse createBallotBoxResponse = ballotBoxProxy.createBallotBox(createBallotBoxRequest);
 			if (!createBallotBoxResponse.getErrors().isEmpty()) {
 				errors.addAll(createBallotBoxResponse.getErrors());
 				return;
@@ -78,19 +77,18 @@ public class BallotBoxFullDataImportHandler {
 	 * @param electionEventId                                the election event id
 	 * @param ballotBoxImport                                the ballot box import
 	 * @param ballotIdsAndExternalIdsRelations               the ballot ids and external ids relations
-	 * @param electoralAuthoritiesIdsAndExternalIdsRelations the electoral authorities ids and
-	 *                                                       external ids relations
+	 * @param electoralAuthoritiesIdsAndExternalIdsRelations the electoral authorities ids and external ids relations
 	 * @param errors                                         the errors
 	 */
 	private void doBallotBoxUpdate(final String ballotBoxId, final String electionEventId, final BallotBoxImport ballotBoxImport,
 			final Map<String, String> ballotIdsAndExternalIdsRelations, final Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelations,
 			final List<ResponseError> errors) {
 
-		CreateUpdateBallotBoxRequest updateBallotBoxRequest = ballotBoxDataImportTransformer
+		final CreateUpdateBallotBoxRequest updateBallotBoxRequest = ballotBoxDataImportTransformer
 				.fromImportToBallotBoxUpdateRequest(ballotBoxImport, ballotIdsAndExternalIdsRelations, electoralAuthoritiesIdsAndExternalIdsRelations,
 						electionEventId);
 
-		BallotBoxListResource ballotBoxListResource = ballotBoxProxy.updateBallotBoxes(updateBallotBoxRequest, "id", ballotBoxId, electionEventId);
+		final BallotBoxListResource ballotBoxListResource = ballotBoxProxy.updateBallotBoxes(updateBallotBoxRequest, "id", ballotBoxId, electionEventId);
 		if (!ballotBoxListResource.getErrors().isEmpty()) {
 			errors.addAll(ballotBoxListResource.getErrors());
 			return;

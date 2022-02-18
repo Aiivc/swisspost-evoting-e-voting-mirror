@@ -981,11 +981,11 @@ msgid "Vote Cast"
 msgstr "Votato"
 
 #: views/confirm/confirmation.tpl.html:36
-msgid "Vote Cast Code"
+msgid "Vote Cast Return Code"
 msgstr "Codice di finalizzazione"
 
 #: views/modals/help.tpl.html:66
-msgid "Vote Cast Code: you will have to verify this code is the same as the one you have on your Voting Card."
+msgid "Vote Cast Return Code: you will have to verify this code is the same as the one you have on your Voting Card."
 msgstr "Codice di finalizzazione (contrassegnato con una STELLA): verifichi se questo codice corrisponde a quello indicato sul Suo certificato elettorale. Se i codici corrispondono Lei ha la conferma che il Suo voto è stato depositato nell’urna elettronica."
 
 #: layout/header.html:6
@@ -1033,7 +1033,7 @@ msgid "What is the Start Voting Key?"
 msgstr "Cosa è il codice di inizializzazione?"
 
 #: views/modals/help.tpl.html:179
-msgid "What is the Vote Cast Code?"
+msgid "What is the Vote Cast Return Code?"
 msgstr "Cosa è il codice di finalizzazione?"
 
 #: views/modals/help.tpl.html:48
@@ -1174,7 +1174,7 @@ msgid "You should contact the Election support team."
 msgstr "Se i codici di finalizzazione o di verifica non corrispondono,  probabilmente i server di votazione ed elezione non hanno ricevuto correttamente il Suo voto sigillato o questo non è stato depositato nell’urna elettronica.<br/><br/>Se i codici di verifica non corrispondono, interrompa la procedura di voto elettronico e voti per corrispondenza o alle urne. La preghiamo di contattare @@support.it@@.<br/><br/>Se il  codice di finalizzazione non corrisponde, La preghiamo di contattare immediatamente @@support.it@@."
 
 #: views/modals/help.tpl.html:191
-msgid "You will have to verify that the displayed code matches the ‘Vote Cast Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
+msgid "You will have to verify that the displayed code matches the ‘Vote Cast Return Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
 msgstr "Le codice di finalizzazione è contrassegnato con una STELLA sul Suo certificato elettorale. Nella fase 4 «Votato», il codice di finalizzazione vi permette di verificare che la procedura di  voto si è conclusa con successo. Se il codice di finalizzazione corrisponde al codice mostrato sullo schermo, il Suo voto è stato depositato nell’urna elettronica."
 
 #: views/legal/legalTerms.tpl.html:52

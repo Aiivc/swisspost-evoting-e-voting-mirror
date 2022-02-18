@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -72,7 +72,7 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 
 		LogUtil.debug(ActionOnResource.READ, "Getting administration authorities");
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -84,7 +84,7 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 
 			administrationAuthorityPage = buildAdministrationAuthorityPage(page);
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.error(pre, "Error trying to build Administration Authority Page");
 
 			administrationAuthorityPage = new AdministrationAuthorityPage(0, 0L, 0, 0, 0, new ArrayList<AdministrationAuthority>());
@@ -107,21 +107,21 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 
 		LogUtil.debug(ActionOnResource.CREATE, "Creating Administration Authority...");
 
-		CreateAdministrationAuthorityResponse createAdministrationAuthorityResponse = new CreateAdministrationAuthorityResponse();
+		final CreateAdministrationAuthorityResponse createAdministrationAuthorityResponse = new CreateAdministrationAuthorityResponse();
 
 		try {
-			Tenant tenant = tenantService.getTenantById(requestData.getTenantId());
+			final Tenant tenant = tenantService.getTenantById(requestData.getTenantId());
 
-			AuthorityBuilder administrationAuthorityBuilder = new AdministrationAuthorityBuilderImpl(requestData, tenant);
+			final AuthorityBuilder administrationAuthorityBuilder = new AdministrationAuthorityBuilderImpl(requestData, tenant);
 
-			AdministrationAuthority newAdministrationAuthority = (AdministrationAuthority) administrationAuthorityBuilder.build();
+			final AdministrationAuthority newAdministrationAuthority = (AdministrationAuthority) administrationAuthorityBuilder.build();
 
 			storeNewAdministrationAuthority(newAdministrationAuthority);
 
 			createAdministrationAuthorityResponse.setId(newAdministrationAuthority.getId());
 			createAdministrationAuthorityResponse.setTenantId(tenant.getId());
 
-		} catch (AdministrationAuthorityException eee) {
+		} catch (final AdministrationAuthorityException eee) {
 			LogUtil.error(eee, "Error trying to create the administration authority.");
 			createAdministrationAuthorityResponse.getErrors()
 					.add(ResponseError.createError("AdministrationAuthority", "N/A", "system.administrationAuthority.could.not.create"));
@@ -136,8 +136,7 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 	 * @param requestData the request data
 	 * @param id          the id
 	 * @return the administration authority data
-	 * @see AdministrationAuthorityService#updateAdministrationAuthorityById(CreateUpdateAdministrationAuthorityRequest,
-	 * java.lang.String)
+	 * @see AdministrationAuthorityService#updateAdministrationAuthorityById(CreateUpdateAdministrationAuthorityRequest, java.lang.String)
 	 */
 	@Override
 	@Transactional
@@ -145,10 +144,10 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 			final String id) {
 		LogUtil.debug("Updating Administration Authority...");
 
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 
 		try {
-			AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(id);
+			final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(id);
 
 			if (administrationAuthority == null || requestData == null) {
 				administrationAuthorityData.getErrors().add(ResponseError.createError("AdministrationAuthority", "N/A", "entity.not.found"));
@@ -156,7 +155,7 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 				buildAndSaveAdministrationAuthority(requestData, administrationAuthority);
 				buildAdministrationAuthorityData(administrationAuthority, administrationAuthorityData);
 			}
-		} catch (AdministrationAuthorityException eee) {
+		} catch (final AdministrationAuthorityException eee) {
 			LogUtil.error(eee, "Error trying to update administration authority by id.");
 			administrationAuthorityData.getErrors()
 					.add(ResponseError.createError("AdministrationAuthority", "N/A", "system.administrationAuthority.could.not.update"));
@@ -176,8 +175,8 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 
 		LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + administrationAuthorityId + " Getting administration authority.");
 
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
-		AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
 
 		if (administrationAuthority == null) {
 			LogUtil.error("OBJECT_ID=" + administrationAuthorityId + " Administration authority was not found.");
@@ -196,18 +195,18 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 	 * @param administrationAuthority the administration authority
 	 */
 	private void buildAndSaveAdministrationAuthority(final CreateUpdateAdministrationAuthorityRequest requestData,
-			AdministrationAuthority administrationAuthority) {
+			final AdministrationAuthority administrationAuthority) {
 
 		administrationAuthorityAndElectionEventsBindingService.unbindElectionEventsFromAdministrationAuthority(administrationAuthority.getId());
 
 		administrationBoardMemberRepository.delete(administrationAuthority.getAdministrationBoardMembers());
 
-		AuthorityBuilder administrationAuthorityBuilder = new AdministrationAuthorityBuilderImpl(administrationAuthority, requestData,
+		final AuthorityBuilder administrationAuthorityBuilder = new AdministrationAuthorityBuilderImpl(administrationAuthority, requestData,
 				administrationAuthority.getTenant());
 
-		AdministrationAuthority admAuthority = (AdministrationAuthority) administrationAuthorityBuilder.build();
+		final AdministrationAuthority admAuthority = (AdministrationAuthority) administrationAuthorityBuilder.build();
 
-		Set<ElectionEvent> electionEvents = administrationAuthorityAndElectionEventsBindingService
+		final Set<ElectionEvent> electionEvents = administrationAuthorityAndElectionEventsBindingService
 				.bindElectionEventsToAdministrationAuthority(admAuthority.getId(), requestData.getBoundElectionEventIds());
 
 		admAuthority.setElectionEvents(electionEvents);
@@ -215,7 +214,7 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 		LogUtil.debug(ActionOnResource.UPDATE,
 				"OBJECT_ID=" + admAuthority.getId() + " Updating administration authority with title: " + admAuthority.getTitle());
 
-		AdministrationAuthority updatedAdministrationAuthority = administrationAuthorityRepository.save(admAuthority);
+		final AdministrationAuthority updatedAdministrationAuthority = administrationAuthorityRepository.save(admAuthority);
 		LogUtil.info(ActionOnResource.UPDATE, "OBJECT_ID=" + updatedAdministrationAuthority.getId() + " Updated administration authority.");
 	}
 
@@ -251,7 +250,7 @@ public class AdministrationAuthorityServiceImpl implements AdministrationAuthori
 	 */
 	private AdministrationAuthorityPage buildAdministrationAuthorityPage(final Page<AdministrationAuthority> page) {
 
-		AdministrationAuthorityPage administrationAuthorityPage;
+		final AdministrationAuthorityPage administrationAuthorityPage;
 
 		if (page == null) {
 			administrationAuthorityPage = new AdministrationAuthorityPage(0, 0L, 0, 0, 0, new ArrayList<AdministrationAuthority>());

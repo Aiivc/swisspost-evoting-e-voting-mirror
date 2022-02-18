@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -82,7 +82,7 @@ public class ContestsBallotsId implements Serializable {
 			equals = false;
 		} else {
 
-			ContestsBallotsId other = (ContestsBallotsId) obj;
+			final ContestsBallotsId other = (ContestsBallotsId) obj;
 
 			if (contest == null) {
 				if (other.contest != null) {
@@ -111,7 +111,7 @@ public class ContestsBallotsId implements Serializable {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((ballot == null) ? 0 : ballot.hashCode());
 		result = prime * result + ((contest == null) ? 0 : contest.hashCode());

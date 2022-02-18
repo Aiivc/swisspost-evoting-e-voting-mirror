@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -26,7 +26,7 @@ public abstract class VoteCastCodeRepositoryDecorator implements VoteCastCodeRep
 	 * @see VoteCastCodeRepository#findByTenantIdElectionEventIdVotingCardId(String, String, String)
 	 */
 	@Override
-	public VoteCastCode findByTenantIdElectionEventIdVotingCardId(String tenantId, String electionEventId, String votingCardId)
+	public VoteCastCode findByTenantIdElectionEventIdVotingCardId(final String tenantId, final String electionEventId, final String votingCardId)
 			throws ResourceNotFoundException {
 		return voteCastCodeRepository.findByTenantIdElectionEventIdVotingCardId(tenantId, electionEventId, votingCardId);
 	}
@@ -35,7 +35,7 @@ public abstract class VoteCastCodeRepositoryDecorator implements VoteCastCodeRep
 	 * @see VoteCastCodeRepository#save(String, String, String, VoteCastCode)
 	 */
 	@Override
-	public void save(String tenantId, String electionEventId, String votingCardId, VoteCastCode voteCastCode) throws DuplicateEntryException {
+	public void save(final String tenantId, final String electionEventId, final String votingCardId, final VoteCastCode voteCastCode) throws DuplicateEntryException {
 		voteCastCodeRepository.save(tenantId, electionEventId, votingCardId, voteCastCode);
 	}
 

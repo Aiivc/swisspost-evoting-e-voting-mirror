@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.ws.application.operation;
 
@@ -115,7 +115,8 @@ public class ElectionEventDataResource {
 	@Consumes(MediaType.APPLICATION_JSON)
 	public Response saveElectionEventData(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
@@ -137,7 +138,7 @@ public class ElectionEventDataResource {
 		LOGGER.info("Fetching the administration board certificate");
 		final String adminBoardCommonName = ADMINISTRATION_BOARD_CN_PREFIX + adminBoardId;
 
-		Certificate adminBoardCert;
+		final Certificate adminBoardCert;
 		try {
 			final CertificateEntity adminBoardCertificateEntity = remoteCertificateService.getAdminBoardCertificate(adminBoardCommonName);
 			final String adminBoardCertPEM = adminBoardCertificateEntity.getCertificateContent();
@@ -156,7 +157,7 @@ public class ElectionEventDataResource {
 		final SignedObject signedElectionInformationContentObject = objectMapper.readValue(data, SignedObject.class);
 		final String signatureElectionInformationContent = signedElectionInformationContentObject.getSignature();
 
-		ElectionInformationContents electionInformationContents;
+		final ElectionInformationContents electionInformationContents;
 		try {
 			LOGGER.info("Verifying election information configuration signature");
 			electionInformationContents = JsonSignatureService
@@ -191,7 +192,8 @@ public class ElectionEventDataResource {
 	@Path("tenant/{tenantId}/electionevent/{electionEventId}/status")
 	public Response checkIfElectionEventDataIsEmpty(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
@@ -235,7 +237,8 @@ public class ElectionEventDataResource {
 	@Path("/secured/tenant/{tenantId}/electionevent/{electionEventId}/cast-voting-cards")
 	public Response getCastVotingCardsReport(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
@@ -249,14 +252,14 @@ public class ElectionEventDataResource {
 		// validate parameters
 		try {
 			validateParameters(tenantId, electionEventId);
-		} catch (ApplicationException e) {
+		} catch (final ApplicationException e) {
 			throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
 		}
 
-		String timestamp = Long.toString(Instant.now(Clock.systemUTC()).getEpochSecond());
-		String filenamePrefix = String.format(CASTED_VC_NAME_FORMAT, electionEventId, timestamp);
-		String filename = filenamePrefix + ".zip";
-		StreamingOutput entity = stream -> electionService.writeCastVotes(tenantId, electionEventId, filenamePrefix, stream);
+		final String timestamp = Long.toString(Instant.now(Clock.systemUTC()).getEpochSecond());
+		final String filenamePrefix = String.format(CASTED_VC_NAME_FORMAT, electionEventId, timestamp);
+		final String filename = filenamePrefix + ".zip";
+		final StreamingOutput entity = stream -> electionService.writeCastVotes(tenantId, electionEventId, filenamePrefix, stream);
 		return Response.ok().entity(entity).header(HEADER_CONTENT_DISPOSITION, String.format(ATTACHMENT_FILENAME_SIZE, filename))
 				.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM).build();
 	}
@@ -266,7 +269,8 @@ public class ElectionEventDataResource {
 	@Path("/secured/tenant/{tenantId}/electionevent/{electionEventId}/used-voting-cards")
 	public Response getVerifiedVotingCardsReport(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
@@ -280,14 +284,14 @@ public class ElectionEventDataResource {
 		// validate parameters
 		try {
 			validateParameters(tenantId, electionEventId);
-		} catch (ApplicationException e) {
+		} catch (final ApplicationException e) {
 			throw new WebApplicationException(e, Response.Status.BAD_REQUEST);
 		}
 
-		String timestamp = Long.toString(Instant.now(Clock.systemUTC()).getEpochSecond());
-		String filenamePrefix = String.format(CASTED_VC_NAME_FORMAT, electionEventId, timestamp);
-		String filename = filenamePrefix + ".zip";
-		StreamingOutput entity = stream -> electionService.writeVerifiedVotes(tenantId, electionEventId, filenamePrefix, stream);
+		final String timestamp = Long.toString(Instant.now(Clock.systemUTC()).getEpochSecond());
+		final String filenamePrefix = String.format(CASTED_VC_NAME_FORMAT, electionEventId, timestamp);
+		final String filename = filenamePrefix + ".zip";
+		final StreamingOutput entity = stream -> electionService.writeVerifiedVotes(tenantId, electionEventId, filenamePrefix, stream);
 		return Response.ok().entity(entity).header(HEADER_CONTENT_DISPOSITION, String.format(ATTACHMENT_FILENAME_SIZE, filename))
 				.header(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_OCTET_STREAM).build();
 	}

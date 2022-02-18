@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -121,10 +121,10 @@ public class ElectoralAuthorityProxyImplTest {
 	@Before
 	public void setup() {
 
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
-		ElectionEvent e1 = new ElectionEvent();
+		final ElectionEvent e1 = new ElectionEvent();
 		e1.setId("1");
 		e1.setAlias("Alias1");
 		e1.setStatus(Status.NEW);
@@ -134,7 +134,7 @@ public class ElectoralAuthorityProxyImplTest {
 		e1.setTitle("Title 1");
 		e1.setGracePeriod(5555);
 
-		ElectoralAuthority b1 = new ElectoralAuthority();
+		final ElectoralAuthority b1 = new ElectoralAuthority();
 		b1.setId("1");
 		b1.setAlias("Alias1");
 		b1.setStatus(Status.NEW);
@@ -143,13 +143,13 @@ public class ElectoralAuthorityProxyImplTest {
 		b1.setTitle("Title 1");
 		b1.setElectionEvent(e1);
 
-		ElectoralBoardMember m1 = new ElectoralBoardMember();
+		final ElectoralBoardMember m1 = new ElectoralBoardMember();
 		m1.setId("10");
 		m1.setName("Member1");
 		m1.setOrder(0);
 		b1.getElectoralBoardMembers().add(m1);
 
-		ElectoralAuthority b2 = new ElectoralAuthority();
+		final ElectoralAuthority b2 = new ElectoralAuthority();
 		b2.setId("2");
 		b2.setAlias("Alias2");
 		b2.setStatus(Status.NEW);
@@ -158,7 +158,7 @@ public class ElectoralAuthorityProxyImplTest {
 		b2.setTitle("Title 2");
 		b2.setElectionEvent(e1);
 
-		ElectoralBoardMember m2 = new ElectoralBoardMember();
+		final ElectoralBoardMember m2 = new ElectoralBoardMember();
 		m2.setId("10");
 		m2.setName("Member1");
 		m2.setOrder(0);
@@ -183,12 +183,12 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationHappyPathTest1() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
@@ -207,22 +207,22 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationElectoralAuthorityPageNull() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockElectoralAuthorityService
-				.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+						.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
 				.thenReturn(null);
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
@@ -241,18 +241,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationNormalMultiFieldsTest2() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,modificationdate";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,modificationdate";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -269,18 +269,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationMultiFieldsMissingDirectionTest3() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,modificationdate";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,modificationdate";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -297,18 +297,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationMultiDirectionMissingFieldTest4() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -325,18 +325,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationSingleFieldInvalidFieldTest5() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -353,18 +353,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationMultiFieldsInvalidSecondFieldTest6() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title, invalid";
-		String orderDirections = "DESC,ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title, invalid";
+		final String orderDirections = "DESC,ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -382,18 +382,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationMultiFieldsInvalidFirstFieldTest7() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -411,18 +411,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest8() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -439,18 +439,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest9() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -468,18 +468,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationMultiFieldsNullFieldTest11() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -497,18 +497,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationMultiFieldsMissingFieldTest12() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -531,18 +531,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationBothFieldDirectionNullTest15() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = null;
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = null;
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -565,18 +565,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationNegativePageSizeTest17() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -598,18 +598,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationNullpageNumberTest18() {
 
 		/* Prepare Data */
-		String pageNumber = null;
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = null;
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -631,18 +631,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationNullPageSizeTest19() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = null;
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = null;
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -664,18 +664,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationBigpageNumberTest20() {
 
 		/* Prepare Data */
-		String pageNumber = "1834589347580934905703427570423756846704754075895656765";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "1834589347580934905703427570423756846704754075895656765";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -697,18 +697,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationInvalidpageNumberTest21() {
 
 		/* Prepare Data */
-		String pageNumber = "dfs";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "dfs";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -730,18 +730,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationBigPageSizeTest22() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "1834589347580934905703427570423756846704754075895656765";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "1834589347580934905703427570423756846704754075895656765";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -763,18 +763,18 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthoritiesWithPaginationInvalidPageSizeTest23() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "sdfd";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "sdfd";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
+		final ElectoralAuthorityListResourceWithPagination result = classUnderTest.getElectoralAuthoritiesWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -796,9 +796,9 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testCreateElectoralAuthorityHappyPath() {
 
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setTitle("Title");
 		requestData.setAlias("Alias");
 		requestData.setDescription("Description");
@@ -806,14 +806,14 @@ public class ElectoralAuthorityProxyImplTest {
 		requestData.setMinimumThreshold("1");
 		requestData.setElectionEventId(electionEventId);
 
-		List<BoardMember> electoralBoardMembers = new ArrayList<BoardMember>();
-		BoardMember boardMember = new BoardMember();
+		final List<BoardMember> electoralBoardMembers = new ArrayList<BoardMember>();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos Raptis");
 		boardMember.setOrder(0);
 		electoralBoardMembers.add(boardMember);
 		requestData.setElectoralBoardMembers(electoralBoardMembers);
 
-		CreateElectoralAuthorityResponse response = new CreateElectoralAuthorityResponse();
+		final CreateElectoralAuthorityResponse response = new CreateElectoralAuthorityResponse();
 		response.setId("1");
 
 		// Expectations
@@ -833,8 +833,8 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthorityHappyPath1() {
 
 		/* Prepare Data */
-		ElectionEvent electionEvent = new ElectionEvent();
-		Date date = new Date();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Date date = new Date();
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(date);
 		electionEvent.setDateFrom(date);
@@ -845,9 +845,9 @@ public class ElectoralAuthorityProxyImplTest {
 		electionEvent.setStatus(Status.NEW);
 		electionEvent.setGracePeriod(5555);
 
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setAlias("alias");
 		electoralAuthority.setCreated(date);
 		electoralAuthority.setDescription("desc");
@@ -856,9 +856,9 @@ public class ElectoralAuthorityProxyImplTest {
 		electoralAuthority.setStatus(Status.NEW);
 		electoralAuthority.setElectionEvent(electionEvent);
 
-		Set<BallotBox> ballotBoxes = new HashSet<BallotBox>(0);
+		final Set<BallotBox> ballotBoxes = new HashSet<BallotBox>(0);
 
-		BallotBox bb = new BallotBox();
+		final BallotBox bb = new BallotBox();
 		bb.setId("bbId");
 		bb.setTitle("bbTitle");
 		bb.setStatus(Status.NEW);
@@ -874,7 +874,7 @@ public class ElectoralAuthorityProxyImplTest {
 		electoralAuthorityData.setElectionEventTitle("title");
 		electoralAuthorityData.getElectoralAuthorities().add(electoralAuthority);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("100")).thenReturn(electionEventData);
@@ -884,7 +884,7 @@ public class ElectoralAuthorityProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.getElectoralAuthorities("id", "100", "100");
+		final ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.getElectoralAuthorities("id", "100", "100");
 
 		/* Verify */
 		Mockito.verify(mockElectoralAuthorityService, Mockito.times(1)).getElectoralAuthorityById("100");
@@ -908,8 +908,8 @@ public class ElectoralAuthorityProxyImplTest {
 	public void testGetElectoralAuthorityHappyPath1WithNotElectoralAuthorityBoxes() {
 		/* Prepare Data */
 
-		ElectionEvent electionEvent = new ElectionEvent();
-		Date date = new Date();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Date date = new Date();
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(date);
 		electionEvent.setDateFrom(date);
@@ -920,8 +920,8 @@ public class ElectoralAuthorityProxyImplTest {
 		electionEvent.setStatus(Status.NEW);
 		electionEvent.setGracePeriod(5555);
 
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setAlias("alias");
 		electoralAuthority.setCreated(date);
 		electoralAuthority.setDescription("desc");
@@ -933,7 +933,7 @@ public class ElectoralAuthorityProxyImplTest {
 		electoralAuthorityData.getElectoralAuthorities().add(electoralAuthority);
 		electoralAuthorityData.setElectionEventTitle("title");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("100")).thenReturn(electionEventData);
@@ -943,7 +943,7 @@ public class ElectoralAuthorityProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.getElectoralAuthorities("id", "100", "100");
+		final ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.getElectoralAuthorities("id", "100", "100");
 
 		/* Verify */
 		Mockito.verify(mockElectoralAuthorityService, Mockito.times(1)).getElectoralAuthorityById("100");
@@ -966,13 +966,13 @@ public class ElectoralAuthorityProxyImplTest {
 	@Test
 	public void testGetElectoralAuthoritiesNotSelectableFieldTest1() {
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(electionEventData);
 
 		/* Execution */
-		ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.getElectoralAuthorities("wrongField", "100", "1");
+		final ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.getElectoralAuthorities("wrongField", "100", "1");
 
 		assertNotNull(electoralAuthorityListResource);
 		assertEquals("electoralAuthority.field.not.supported", electoralAuthorityListResource.getErrors().get(0).getCode());
@@ -986,14 +986,14 @@ public class ElectoralAuthorityProxyImplTest {
 	@Test
 	public void testUpdateElectoralAuthorityHappyPath() {
 		/* Prepare Data */
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 		electionEvent.setTitle("title");
 		electoralAuthorityData.setElectionEventTitle("title");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
-		Calendar date = Calendar.getInstance();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1, 14, 30);
 		electoralAuthority.setAlias("alias");
 		electoralAuthority.setCreated(date.getTime());
@@ -1004,7 +1004,7 @@ public class ElectoralAuthorityProxyImplTest {
 		electoralAuthority.setStatus(Status.NEW);
 		electoralAuthority.setElectionEvent(electionEvent);
 
-		ElectoralBoardMember m1 = new ElectoralBoardMember();
+		final ElectoralBoardMember m1 = new ElectoralBoardMember();
 		m1.setId("10");
 		m1.setName("Member1");
 		m1.setOrder(0);
@@ -1012,20 +1012,20 @@ public class ElectoralAuthorityProxyImplTest {
 
 		electoralAuthorityData.getElectoralAuthorities().add(electoralAuthority);
 
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setElectionEventId("1");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember boardMember = new BoardMember();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos");
 		boardMember.setOrder(0);
 
 		requestData.getElectoralBoardMembers().add(boardMember);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(electionEventData);
@@ -1035,7 +1035,7 @@ public class ElectoralAuthorityProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.updateElectoralAuthorities(requestData, "id", "100");
+		final ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.updateElectoralAuthorities(requestData, "id", "100");
 
 		/* Verify */
 		Mockito.verify(mockElectoralAuthorityService).updateElectoralAuthorityById(requestData, "100");
@@ -1052,24 +1052,24 @@ public class ElectoralAuthorityProxyImplTest {
 	@Test
 	public void testUpdateElectoralAuthorityErrorsInResponse() {
 		/* Prepare Data */
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
 
 		electoralAuthorityData.getErrors().add(ResponseError.createError("test.resource", "test.error.field", "test.error.code"));
 
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setElectionEventId("1");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember boardMember = new BoardMember();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos");
 		boardMember.setOrder(0);
 
 		requestData.getElectoralBoardMembers().add(boardMember);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(electionEventData);
@@ -1077,7 +1077,7 @@ public class ElectoralAuthorityProxyImplTest {
 		Mockito.when(mockElectoralAuthorityService.updateElectoralAuthorityById(requestData, "100")).thenReturn(electoralAuthorityData);
 
 		/* Execution */
-		ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.updateElectoralAuthorities(requestData, "id", "100");
+		final ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.updateElectoralAuthorities(requestData, "id", "100");
 
 		/* Verify */
 		assertNotNull(electoralAuthorityListResource);
@@ -1095,14 +1095,14 @@ public class ElectoralAuthorityProxyImplTest {
 	@Test
 	public void testUpdateElectoralAuthorityNotSupportedSelectableField() throws Exception {
 		/* Prepare Data */
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 		electionEvent.setTitle("title");
 		electoralAuthorityData.setElectionEventTitle("title");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
-		Calendar date = Calendar.getInstance();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1, 14, 30);
 		electoralAuthority.setAlias("alias");
 		electoralAuthority.setCreated(date.getTime());
@@ -1114,14 +1114,14 @@ public class ElectoralAuthorityProxyImplTest {
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthorityData.getElectoralAuthorities().add(electoralAuthority);
 
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setElectionEventId("1");
 
 		/* Execution */
-		ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.updateElectoralAuthorities(requestData, "invalid", "100");
+		final ElectoralAuthorityListResource electoralAuthorityListResource = classUnderTest.updateElectoralAuthorities(requestData, "invalid", "100");
 
 		/* Verify */
 		assertNotNull(electoralAuthorityListResource);
@@ -1139,7 +1139,7 @@ public class ElectoralAuthorityProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockElectoralAuthorityService
-				.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+						.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
 				.thenReturn(electoralAuthorityPage);
 	}
 
@@ -1157,8 +1157,7 @@ public class ElectoralAuthorityProxyImplTest {
 	/**
 	 * Assert common.
 	 *
-	 * @param electoralAuthorityListResourceWithPagination the electoralAuthority list resource with
-	 *                                                     pagination
+	 * @param electoralAuthorityListResourceWithPagination the electoralAuthority list resource with pagination
 	 */
 	@SuppressWarnings("unchecked")
 	private void assertCommon(final ElectoralAuthorityListResourceWithPagination electoralAuthorityListResourceWithPagination) {
@@ -1183,7 +1182,7 @@ public class ElectoralAuthorityProxyImplTest {
 		assertThat(electoralAuthorityListResourceWithPagination.getEntities(),
 				hasItems(hasProperty("electionEventId", is("1")), hasProperty("electionEventId", is("1"))));
 
-		ListPagination constestListPagination = electoralAuthorityListResourceWithPagination.getPagination();
+		final ListPagination constestListPagination = electoralAuthorityListResourceWithPagination.getPagination();
 
 		assertEquals("title", electoralAuthorityListResourceWithPagination.getElectionEventTitle());
 
@@ -1198,7 +1197,7 @@ public class ElectoralAuthorityProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest2(final ElectoralAuthorityListResourceWithPagination result) {
-		ListSorting electoralAuthorityListSorting = result.getSort();
+		final ListSorting electoralAuthorityListSorting = result.getSort();
 		assertEquals("title,modificationDate", electoralAuthorityListSorting.getOrderFieldName());
 		assertEquals("ASC,DESC", electoralAuthorityListSorting.getOrderDirection());
 	}
@@ -1209,7 +1208,7 @@ public class ElectoralAuthorityProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest3(final ElectoralAuthorityListResourceWithPagination result) {
-		ListSorting electoralAuthorityListSorting = result.getSort();
+		final ListSorting electoralAuthorityListSorting = result.getSort();
 		assertEquals("title,modificationDate", electoralAuthorityListSorting.getOrderFieldName());
 		assertEquals("ASC,ASC", electoralAuthorityListSorting.getOrderDirection());
 
@@ -1221,7 +1220,7 @@ public class ElectoralAuthorityProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultASC(final ElectoralAuthorityListResourceWithPagination result) {
-		ListSorting electoralAuthorityListSorting = result.getSort();
+		final ListSorting electoralAuthorityListSorting = result.getSort();
 		assertEquals("title", electoralAuthorityListSorting.getOrderFieldName());
 		assertEquals("ASC", electoralAuthorityListSorting.getOrderDirection());
 	}
@@ -1232,7 +1231,7 @@ public class ElectoralAuthorityProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultDESC(final ElectoralAuthorityListResourceWithPagination result) {
-		ListSorting electoralAuthorityListSorting = result.getSort();
+		final ListSorting electoralAuthorityListSorting = result.getSort();
 		assertEquals("title", electoralAuthorityListSorting.getOrderFieldName());
 		assertEquals("DESC", electoralAuthorityListSorting.getOrderDirection());
 	}

@@ -38,13 +38,6 @@
 				maxHttpHeaderSize="12288"
 		/>
 		<Engine name="Catalina" defaultHost="localhost" jvmRoute="ea-ws-rest011">
-			<Realm className="org.apache.catalina.realm.LockOutRealm">
-				<Realm className="org.apache.catalina.realm.UserDatabaseRealm"
-							 resourceName="UserDatabase"
-							 digest="sha-256"
-				/>
-			</Realm>
-
 			<Host name="localhost"
 						appBase="webapps"
 						unpackWARs="true"

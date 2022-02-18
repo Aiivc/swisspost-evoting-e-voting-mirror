@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.persistence;
 
@@ -50,7 +50,7 @@ public class PlatformCARepositoryImplTest {
 	@Test
 	public void findPlatformCA() throws ResourceNotFoundException {
 
-		List<EaPlatformCaEntity> list = Arrays.asList(new EaPlatformCaEntity());
+		final List<EaPlatformCaEntity> list = Arrays.asList(new EaPlatformCaEntity());
 		when(manager.createQuery(anyString(), eq(EaPlatformCaEntity.class))).thenReturn(typedQuery);
 		when(typedQuery.getResultList()).thenReturn(list);
 		Assert.assertNotNull(classUnderTest.getRootCACertificate());

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.logout;
 
@@ -92,7 +92,7 @@ public class CustomLogoutSuccessHandlerTest {
 		try {
 			classUnderTest.onLogoutSuccess(mockRequest, mockResponse, mockAuthentication);
 			fail("Expected a ServletException to be thrown");
-		} catch (ServletException e) {
+		} catch (final ServletException e) {
 			assertEquals("Session is still valid.", e.getMessage());
 		}
 	}
@@ -111,7 +111,7 @@ public class CustomLogoutSuccessHandlerTest {
 
 		try {
 			classUnderTest.onLogoutSuccess(mockRequest, mockResponse, mockAuthentication);
-		} catch (ServletException e) {
+		} catch (final ServletException e) {
 			fail("A ServletException should not be thrown");
 		}
 

@@ -13,14 +13,14 @@
 	"entryFile": "./src/app/app.js",
 	"vendorsEntryFile": "./src/app/vendors.js",
 	"dist": "./dist",
-	"bundleFile": "voting-portal.js",
-	"vendorsBundleFile": "voting-portal-vendors.js"
+	"bundleFile": "voter-portal.js",
+	"vendorsBundleFile": "voter-portal-vendors.js"
   },
   "less": {
 	"src": "./src/less",
 	"entryFile": "soocss.less",
 	"dist": "./dist/css",
-	"bundleFile": "voting-portal.css"
+	"bundleFile": "voter-portal.css"
   },
   "css": {
 	"src": "./src/css",
@@ -34,7 +34,7 @@
 	"baseDir": "src/app",
 	"src": "./src/app",
 	"dist": "./dist/",
-	"bundleFile": "voting-portal-templates.js",
+	"bundleFile": "voter-portal-templates.js",
 	"moduleName": "app.template",
 	"prefix": ""
   },

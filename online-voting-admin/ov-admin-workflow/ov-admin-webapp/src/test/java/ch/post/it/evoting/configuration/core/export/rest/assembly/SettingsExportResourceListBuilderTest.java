@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -61,7 +61,7 @@ public class SettingsExportResourceListBuilderTest {
 	public void testBuild() {
 
 		/* Preparation */
-		ElectionEventSettings settings = new ElectionEventSettings();
+		final ElectionEventSettings settings = new ElectionEventSettings();
 		settings.setId("myID");
 		settings.setAuthTokenExpirationTime(124);
 		settings.setCertificatesValidityPeriod(300);
@@ -72,23 +72,23 @@ public class SettingsExportResourceListBuilderTest {
 		settings.setNumberVotesPerVotingCard(98745);
 		settings.setWriteInAlphabet(DEFAULT_WRITE_IN_ALPHABET);
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("eeId");
 		ee.setElectionEventSettings(settings);
 
-		List<ElectionEventSettings> settingss = new ArrayList<ElectionEventSettings>();
+		final List<ElectionEventSettings> settingss = new ArrayList<ElectionEventSettings>();
 
 		settingss.add(settings);
 
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 		exportData.getElectionEvents().add(ee);
 
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setExportOnlyLocked(true);
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
-		EncryptionParametersExportResource encryptionParametersExportResource = new EncryptionParametersExportResource();
+		final EncryptionParametersExportResource encryptionParametersExportResource = new EncryptionParametersExportResource();
 
 		/* Expectations */
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
@@ -96,14 +96,14 @@ public class SettingsExportResourceListBuilderTest {
 		Mockito.when(encryptionParametersExportResourceBuilder.build(ee)).thenReturn(encryptionParametersExportResource);
 
 		/* Execution */
-		List<SettingsExportResource> settingsExportResources = classUnderTest.build(exportData);
+		final List<SettingsExportResource> settingsExportResources = classUnderTest.build(exportData);
 
 		/* Verifications */
 		Mockito.verify(mockGeneralSettingsService, Mockito.times(2)).getGeneralSettings();
 
 		Mockito.verify(encryptionParametersExportResourceBuilder).build(ee);
 
-		SettingsExportResource settingsExportResource = settingsExportResources.get(0);
+		final SettingsExportResource settingsExportResource = settingsExportResources.get(0);
 
 		assertEquals(Integer.valueOf(124), settingsExportResource.getAuthTokenExpirationTime());
 		assertEquals(Integer.valueOf(300), settingsExportResource.getCertificatesValidityPeriod());

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.application;
 
@@ -40,11 +40,11 @@ class ConnectionConfigPropertyProvider {
 	 *
 	 * @return the properties
 	 */
-	protected Properties additionalH2Properties(String dbMode) {
+	protected Properties additionalH2Properties(final String dbMode) {
 
 		LogUtil.info("Setting H2 properties...");
 
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("hibernate.dialect", "org.hibernate.dialect.H2Dialect");
 		properties.setProperty("hibernate.format_sql", "true");
 		properties.setProperty("hibernate.show_sql", "false");
@@ -63,7 +63,7 @@ class ConnectionConfigPropertyProvider {
 
 		LogUtil.info("Setting Oracle properties...");
 
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("hibernate.dialect", "org.hibernate.dialect.Oracle10gDialect");
 		properties.setProperty("packagesToScan", "ch.post.it.evoting.configuration.model.entity");
 
@@ -101,7 +101,7 @@ class ConnectionConfigPropertyProvider {
 	 */
 	protected BasicDataSource loadOracleDriver() {
 
-		BasicDataSource driverManagerDataSource = new BasicDataSource();
+		final BasicDataSource driverManagerDataSource = new BasicDataSource();
 
 		LogUtil.info("Driver Class Name: " + PropertiesLoader.getProperty("db.oracle.driverClassName"));
 
@@ -129,14 +129,14 @@ class ConnectionConfigPropertyProvider {
 	 */
 	protected BasicDataSource loadH2Driver() {
 
-		BasicDataSource basicDataSource = new BasicDataSource();
+		final BasicDataSource basicDataSource = new BasicDataSource();
 
 		basicDataSource.setDriverClassName(PropertiesLoader.getProperty("db.h2.driverClassName"));
 
 		LogUtil.info("Driver Class Name: " + PropertiesLoader.getProperty("db.h2.driverClassName"));
 
-		String dbName = PropertiesLoader.getProperty(DB_NAME_H2);
-		String url = "jdbc:h2:mem:" + dbName + ";MODE=ORACLE;" + "INIT=CREATE SCHEMA IF NOT EXISTS " + dbName + "\\;SET SCHEMA " + dbName;
+		final String dbName = PropertiesLoader.getProperty(DB_NAME_H2);
+		final String url = "jdbc:h2:mem:" + dbName + ";MODE=ORACLE;" + "INIT=CREATE SCHEMA IF NOT EXISTS " + dbName + "\\;SET SCHEMA " + dbName;
 
 		LogUtil.info("Url: " + url);
 
@@ -158,14 +158,14 @@ class ConnectionConfigPropertyProvider {
 	 */
 	protected BasicDataSource loadLocalH2Driver() {
 
-		BasicDataSource basicDataSource = new BasicDataSource();
+		final BasicDataSource basicDataSource = new BasicDataSource();
 
 		basicDataSource.setDriverClassName(PropertiesLoader.getProperty("db.h2.driverClassName"));
 
 		LogUtil.info("Driver Class Name: " + PropertiesLoader.getProperty("db.h2.driverClassName"));
 
-		String databaseLocation = PathProvider.getH2DatabaseFolder();
-		String url = "jdbc:h2:" + databaseLocation + "DB;MODE=ORACLE";
+		final String databaseLocation = PathProvider.getH2DatabaseFolder();
+		final String url = "jdbc:h2:" + databaseLocation + "DB;MODE=ORACLE";
 
 		LogUtil.info("Url: " + url);
 

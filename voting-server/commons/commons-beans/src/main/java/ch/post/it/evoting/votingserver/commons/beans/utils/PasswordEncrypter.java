@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.beans.utils;
 
@@ -43,7 +43,7 @@ public final class PasswordEncrypter {
 
 		} else {
 
-			PublicKey publicKey = PemUtils.publicKeyFromPem(publicKeyToBeUsedToEncryptThePassword);
+			final PublicKey publicKey = PemUtils.publicKeyFromPem(publicKeyToBeUsedToEncryptThePassword);
 
 			return Base64.getEncoder().encodeToString(asymmetricService.encrypt(publicKey, plaintextPassword.getBytes(StandardCharsets.UTF_8)));
 		}
@@ -72,9 +72,9 @@ public final class PasswordEncrypter {
 	 */
 	public String decryptPassword(final String encryptedPassword, final PrivateKey privateKey) throws GeneralCryptoLibException {
 
-		byte[] ciphertextAsBytes = Base64.getDecoder().decode(encryptedPassword);
+		final byte[] ciphertextAsBytes = Base64.getDecoder().decode(encryptedPassword);
 
-		byte[] plaintextAsBytes = asymmetricService.decrypt(privateKey, ciphertextAsBytes);
+		final byte[] plaintextAsBytes = asymmetricService.decrypt(privateKey, ciphertextAsBytes);
 
 		return new String(plaintextAsBytes, StandardCharsets.UTF_8);
 	}

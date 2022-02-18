@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -368,7 +368,7 @@ public class Contest implements Translatable, Countable, Serializable {
 	 * @param languageTag the languageTag to set
 	 */
 	@Override
-	public void setLanguageTag(String languageTag) {
+	public void setLanguageTag(final String languageTag) {
 		this.languageTag = languageTag;
 	}
 
@@ -376,7 +376,7 @@ public class Contest implements Translatable, Countable, Serializable {
 		return extraDataTypeValues;
 	}
 
-	public void setExtraDataTypeValues(Set<ExtraDataTypeValue> extraDataTypeValues) {
+	public void setExtraDataTypeValues(final Set<ExtraDataTypeValue> extraDataTypeValues) {
 		this.extraDataTypeValues = extraDataTypeValues;
 	}
 
@@ -384,7 +384,7 @@ public class Contest implements Translatable, Countable, Serializable {
 		return attributes;
 	}
 
-	public void setAttributes(Set<Attribute> attributes) {
+	public void setAttributes(final Set<Attribute> attributes) {
 		this.attributes = attributes;
 	}
 
@@ -392,7 +392,7 @@ public class Contest implements Translatable, Countable, Serializable {
 		return questions;
 	}
 
-	public void setQuestions(Set<Question> questions) {
+	public void setQuestions(final Set<Question> questions) {
 		this.questions = questions;
 	}
 
@@ -400,7 +400,7 @@ public class Contest implements Translatable, Countable, Serializable {
 		return contestsBallots;
 	}
 
-	public void setContestsBallots(Set<ContestsBallots> contestsBallots) {
+	public void setContestsBallots(final Set<ContestsBallots> contestsBallots) {
 		this.contestsBallots = contestsBallots;
 	}
 
@@ -408,7 +408,7 @@ public class Contest implements Translatable, Countable, Serializable {
 		return contestTranslations;
 	}
 
-	public void addContestTranslations(Set<ContestTranslation> contestTranslations) {
+	public void addContestTranslations(final Set<ContestTranslation> contestTranslations) {
 		this.contestTranslations.addAll(contestTranslations);
 	}
 
@@ -420,7 +420,7 @@ public class Contest implements Translatable, Countable, Serializable {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -442,7 +442,7 @@ public class Contest implements Translatable, Countable, Serializable {
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			Contest other = (Contest) obj;
+			final Contest other = (Contest) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;

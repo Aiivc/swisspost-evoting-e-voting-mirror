@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.service.validation;
 
@@ -35,9 +35,9 @@ public class AuthenticationTokenElectionEventIdValidationTest {
 
 	@Test
 	public void givenAuthenticationTokenWhenElectionEventIdsAreEqualThenValidationSuccess() {
-		String tenantId = "1";
-		String electionEventId = "1";
-		String votingCardId = "1";
+		final String tenantId = "1";
+		final String electionEventId = "1";
+		final String votingCardId = "1";
 		when(authenticationTokenMock.getVoterInformation()).thenReturn(voterInformationMock);
 		when(voterInformationMock.getElectionEventId()).thenReturn(electionEventId);
 
@@ -47,11 +47,11 @@ public class AuthenticationTokenElectionEventIdValidationTest {
 
 	@Test
 	public void givenAuthenticationTokenWhenElectionEventIdsAreNotEqualThenValidationFail() {
-		String tenantId = "1";
-		String electionEventId = "1";
-		String votingCardId = "1";
+		final String tenantId = "1";
+		final String electionEventId = "1";
+		final String votingCardId = "1";
 		when(authenticationTokenMock.getVoterInformation()).thenReturn(voterInformationMock);
-		String tokenElectionEventId = "2";
+		final String tokenElectionEventId = "2";
 		when(voterInformationMock.getElectionEventId()).thenReturn(tokenElectionEventId);
 		expectedException.expect(AuthTokenValidationException.class);
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -118,28 +118,27 @@ public class FullElectionEventDataImportProxyImplTest {
 	/**
 	 * Test store imported data happy path.
 	 *
-	 * @throws FullElectionEventDataImportProxyException the full election event data import proxy
-	 *                                                   exception
+	 * @throws FullElectionEventDataImportProxyException the full election event data import proxy exception
 	 */
 	@Test
 	@SuppressWarnings("unchecked")
 	public void testStoreImportedDataHappyPath() throws FullElectionEventDataImportProxyException {
 
-		CreateElectionEventResponse createElectionEventResponse = new CreateElectionEventResponse();
+		final CreateElectionEventResponse createElectionEventResponse = new CreateElectionEventResponse();
 
-		CreateUpdateElectionEventRequest request = new CreateUpdateElectionEventRequest();
+		final CreateUpdateElectionEventRequest request = new CreateUpdateElectionEventRequest();
 		request.setTenantId(TENANT_ID);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventProxy.createElectionEvent(Mockito.any(CreateUpdateElectionEventRequest.class)))
 				.thenReturn(createElectionEventResponse);
 		Mockito.when(mockElectionEventDataImportTransformer
-				.fromImportToElectionEventCreateRequest(Mockito.any(ElectionEventImport.class), Mockito.any(EncriptionParametersImportRequest.class),
-						Mockito.any(Stream.class), Mockito.any(byte[].class), Mockito.any(byte[].class), Mockito.any(byte[].class)))
+						.fromImportToElectionEventCreateRequest(Mockito.any(ElectionEventImport.class), Mockito.any(EncriptionParametersImportRequest.class),
+								Mockito.any(Stream.class), Mockito.any(byte[].class), Mockito.any(byte[].class), Mockito.any(byte[].class)))
 				.thenReturn(request);
 
 		/* Execution */
-		FullElectionEventImportResponse fullElectionEventImportResponse = classUnderTest
+		final FullElectionEventImportResponse fullElectionEventImportResponse = classUnderTest
 				.storeImportedData(fullElectionEventDataImportRequest, encriptionParametersImportRequest, Stream.of("3", "5", "7", "11"),
 						"some_data".getBytes(StandardCharsets.UTF_8), "some_data".getBytes(StandardCharsets.UTF_8),
 						"some_data".getBytes(StandardCharsets.UTF_8));
@@ -154,25 +153,25 @@ public class FullElectionEventDataImportProxyImplTest {
 	public void testStoreImportedDataCreateElectionEventErrors() throws FullElectionEventDataImportProxyException {
 
 		/* Preparation */
-		FullElectionEventDataImportRequest fullElectionEventDataImportRequest = prepareRequest();
+		final FullElectionEventDataImportRequest fullElectionEventDataImportRequest = prepareRequest();
 
-		CreateUpdateElectionEventRequest request = new CreateUpdateElectionEventRequest();
+		final CreateUpdateElectionEventRequest request = new CreateUpdateElectionEventRequest();
 		request.setTenantId(TENANT_ID);
 
-		CreateElectionEventResponse createElectionEventResponse = new CreateElectionEventResponse();
+		final CreateElectionEventResponse createElectionEventResponse = new CreateElectionEventResponse();
 		createElectionEventResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
 
 		Mockito.when(mockElectionEventDataImportTransformer
-				.fromImportToElectionEventCreateRequest(Mockito.any(ElectionEventImport.class), Mockito.any(EncriptionParametersImportRequest.class),
-						Mockito.any(Stream.class), Mockito.any(byte[].class), Mockito.any(byte[].class), Mockito.any(byte[].class)))
+						.fromImportToElectionEventCreateRequest(Mockito.any(ElectionEventImport.class), Mockito.any(EncriptionParametersImportRequest.class),
+								Mockito.any(Stream.class), Mockito.any(byte[].class), Mockito.any(byte[].class), Mockito.any(byte[].class)))
 				.thenReturn(request);
 		Mockito.when(mockElectionEventProxy.createElectionEvent(Mockito.any(CreateUpdateElectionEventRequest.class)))
 				.thenReturn(createElectionEventResponse);
 
 		/* Execution */
-		FullElectionEventImportResponse fullElectionEventImportResponse = classUnderTest
+		final FullElectionEventImportResponse fullElectionEventImportResponse = classUnderTest
 				.storeImportedData(fullElectionEventDataImportRequest, encriptionParametersImportRequest, Stream.of("3", "5", "7", "11"),
 						"some_data".getBytes(StandardCharsets.UTF_8), "some_data".getBytes(StandardCharsets.UTF_8),
 						"some_data".getBytes(StandardCharsets.UTF_8));
@@ -189,10 +188,10 @@ public class FullElectionEventDataImportProxyImplTest {
 	 */
 	private FullElectionEventDataImportRequest prepareRequest() {
 
-		FullElectionEventDataImportRequest fullElectionEventDataImportRequest = new FullElectionEventDataImportRequest();
+		final FullElectionEventDataImportRequest fullElectionEventDataImportRequest = new FullElectionEventDataImportRequest();
 
-		List<ElectionEventImport> electionEventImports = new ArrayList<ElectionEventImport>();
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final List<ElectionEventImport> electionEventImports = new ArrayList<ElectionEventImport>();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 		electionEventImport.setAlias("alias");
 		electionEventImport.setDateFrom("12/12/2012 12:12");
 		electionEventImport.setDateTo("12/12/2013 12:12");
@@ -201,22 +200,22 @@ public class FullElectionEventDataImportProxyImplTest {
 		electionEventImport.setTitle("title");
 		electionEventImport.setGracePeriod("4444");
 
-		List<BallotImport> ballots = new ArrayList<BallotImport>();
-		BallotImport ballotImport = new BallotImport();
+		final List<BallotImport> ballots = new ArrayList<BallotImport>();
+		final BallotImport ballotImport = new BallotImport();
 		ballotImport.setAlias("alias");
 		ballotImport.setDescription("description");
 		ballotImport.setEntityId("bid1");
 		ballotImport.setTitle("title");
-		List<ImportedObjectRelation> relC1s = new ArrayList<ImportedObjectRelation>();
-		ImportedObjectRelation c1 = new ImportedObjectRelation();
+		final List<ImportedObjectRelation> relC1s = new ArrayList<ImportedObjectRelation>();
+		final ImportedObjectRelation c1 = new ImportedObjectRelation();
 		c1.setEntityId("vid1");
 		relC1s.add(c1);
 		ballotImport.setContests(relC1s);
 		ballots.add(ballotImport);
 		electionEventImport.setBallots(ballots);
 
-		List<ContestImport> contests = new ArrayList<ContestImport>();
-		ContestImport contestImport = new ContestImport();
+		final List<ContestImport> contests = new ArrayList<ContestImport>();
+		final ContestImport contestImport = new ContestImport();
 		contestImport.setAlias("alias");
 		contestImport.setDescription("description");
 		contestImport.setEntityId("vid1");
@@ -225,8 +224,8 @@ public class FullElectionEventDataImportProxyImplTest {
 		contests.add(contestImport);
 		electionEventImport.setContests(contests);
 
-		List<BallotBoxImport> ballotBoxes = new ArrayList<BallotBoxImport>();
-		BallotBoxImport ballotBoxImport = new BallotBoxImport();
+		final List<BallotBoxImport> ballotBoxes = new ArrayList<BallotBoxImport>();
+		final BallotBoxImport ballotBoxImport = new BallotBoxImport();
 		ballotBoxImport.setAlias("alias");
 		ballotBoxImport.setDateFrom("12/12/2012 12:12");
 		ballotBoxImport.setDateTo("12/12/2013 12:12");
@@ -235,30 +234,30 @@ public class FullElectionEventDataImportProxyImplTest {
 		ballotBoxImport.setTimeZone("timezone");
 		ballotBoxImport.setTitle("title");
 		ballotBoxImport.setGracePeriod("444");
-		ImportedObjectRelation b1 = new ImportedObjectRelation();
+		final ImportedObjectRelation b1 = new ImportedObjectRelation();
 		b1.setEntityId("bid1");
-		ImportedObjectRelation ea1 = new ImportedObjectRelation();
+		final ImportedObjectRelation ea1 = new ImportedObjectRelation();
 		ea1.setEntityId("eaid1");
 		ballotBoxImport.setBallot(b1);
 		ballotBoxImport.setElectoralAuthority(ea1);
 		ballotBoxes.add(ballotBoxImport);
 		electionEventImport.setBallotBoxes(ballotBoxes);
 
-		List<VotingCardSetImport> votingCardSets = new ArrayList<VotingCardSetImport>();
-		VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
+		final List<VotingCardSetImport> votingCardSets = new ArrayList<VotingCardSetImport>();
+		final VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
 		votingCardSetImport.setAlias("alias");
 		votingCardSetImport.setDescription("description");
 		votingCardSetImport.setEntityId("vcid1");
 		votingCardSetImport.setNumberOfVotingCardsToGenerate("3");
 		votingCardSetImport.setTitle("title");
-		ImportedObjectRelation bb1 = new ImportedObjectRelation();
+		final ImportedObjectRelation bb1 = new ImportedObjectRelation();
 		bb1.setEntityId("bbid1");
 		votingCardSetImport.setBallotBox(bb1);
 		votingCardSets.add(votingCardSetImport);
 		electionEventImport.setVotingCardSets(votingCardSets);
 
-		List<ElectoralAuthorityImport> electoralAuthorities = new ArrayList<ElectoralAuthorityImport>();
-		ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
+		final List<ElectoralAuthorityImport> electoralAuthorities = new ArrayList<ElectoralAuthorityImport>();
+		final ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
 		electoralAuthorityImport.setAlias("alias");
 		electoralAuthorityImport.setDescription("description");
 		electoralAuthorityImport.setEntityId("eaid1");

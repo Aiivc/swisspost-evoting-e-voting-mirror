@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -34,7 +34,7 @@ public enum ElectoralAuthoritySelectableField {
 	 * @return the by field name
 	 */
 	public static ElectoralAuthoritySelectableField getByFieldName(final String fieldName) {
-		for (ElectoralAuthoritySelectableField field : ElectoralAuthoritySelectableField.values()) {
+		for (final ElectoralAuthoritySelectableField field : ElectoralAuthoritySelectableField.values()) {
 			if (field.getFieldName().equals(fieldName)) {
 				return field;
 			}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.data.impl;
 
@@ -34,14 +34,14 @@ public class ElectoralAuthorityDefaultDataBuilderImplTest {
 	public void testBuildElectoralAuthority() {
 
 		/* Preparation */
-		Calendar now = Calendar.getInstance();
-		Date currentDate = now.getTime();
+		final Calendar now = Calendar.getInstance();
+		final Date currentDate = now.getTime();
 
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId("T1");
 		tenant.setName("Nikos");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 		electionEvent.setTitle("eet");
 		electionEvent.setAlias("eea");
@@ -54,7 +54,7 @@ public class ElectoralAuthorityDefaultDataBuilderImplTest {
 		electionEvent.setGracePeriod(5555);
 
 		/* Execution */
-		ElectoralAuthority electoralAuthority = classUnderTest.buildElectoralAuthority(electionEvent, currentDate);
+		final ElectoralAuthority electoralAuthority = classUnderTest.buildElectoralAuthority(electionEvent, currentDate);
 
 		/* Verification */
 		assertNotNull(electoralAuthority);

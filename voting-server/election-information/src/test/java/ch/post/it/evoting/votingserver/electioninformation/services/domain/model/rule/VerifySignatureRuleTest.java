@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -56,21 +56,21 @@ public class VerifySignatureRuleTest {
 
 	@Test
 	public void test() throws GeneralCryptoLibException, CertificateException {
-		Vote vote = new Vote();
+		final Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
 		vote.setVotingCardId("14d96e761e571a08769dc4337a2ce98b");
 		vote.setBallotBoxId("b972e500fe554ed7b24e54814e9b3c85");
 		vote.setBallotId("0edd4256df7d4b17a148f218080abea9");
 		vote.setCredentialId("0edc375a02584cb09f35a9b956bc768f");
-		String authTokenString = "token";
+		final String authTokenString = "token";
 		vote.setSignature(Base64.getEncoder().encodeToString("signature".getBytes(StandardCharsets.UTF_8)));
 		vote.setCertificate("certificate");
 
 		vote.setAuthenticationToken(authTokenString);
 		doReturn(true).when(asymmetricServiceAPI).verifySignature(any(), any(), (byte[]) any());
 		doReturn(mock(X509Certificate.class)).when(certificateFactory).generateCertificate(any());
-		ValidationError result = rule.execute(vote);
+		final ValidationError result = rule.execute(vote);
 		assertEquals(result.getValidationErrorType(), ValidationErrorType.SUCCESS);
 	}
 }

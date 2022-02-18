@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -63,13 +63,13 @@ public class ContestTranslationsAttributesValidator {
 
 		if (validateAttributesExistenceAndSize(requestAttributes, translationAttributes, errors)) {
 
-			Set<String> attributesAlias = requestAttributes.stream().map(AttributeRESTData::getAlias).collect(Collectors.toSet());
+			final Set<String> attributesAlias = requestAttributes.stream().map(AttributeRESTData::getAlias).collect(Collectors.toSet());
 
-			for (AttributeRESTData translationAttribute : translationAttributes) {
+			for (final AttributeRESTData translationAttribute : translationAttributes) {
 
 				validateAttributeAlias(translationAttribute.getAlias(), attributesAlias, errors);
 
-				Optional<AttributeRESTData> attributeForTranslation = requestAttributes.stream()
+				final Optional<AttributeRESTData> attributeForTranslation = requestAttributes.stream()
 						.filter(x -> x.getAlias().equals(translationAttribute.getAlias())).findFirst();
 
 				if (attributeForTranslation.isPresent()) {
@@ -91,7 +91,7 @@ public class ContestTranslationsAttributesValidator {
 	 * @param attributeAlias the alias
 	 * @param errors         the errors
 	 */
-	private void validateAttributeAlias(String attributeAlias, final Set<String> attributesAlias, final Errors errors) {
+	private void validateAttributeAlias(final String attributeAlias, final Set<String> attributesAlias, final Errors errors) {
 
 		if (attributeAlias == null) {
 			LogUtil.error("Translation attribute alias is null.");
@@ -106,7 +106,7 @@ public class ContestTranslationsAttributesValidator {
 			return;
 		}
 
-		String trimAttributeAlias = attributeAlias.trim();
+		final String trimAttributeAlias = attributeAlias.trim();
 
 		if (trimAttributeAlias.length() > ATTRIBUTE_ALIAS_MAX_LENGTH) {
 			LogUtil.error("Translation attribute alias is too long.");
@@ -126,8 +126,8 @@ public class ContestTranslationsAttributesValidator {
 
 	}
 
-	private void validateAttributeExtraDataValues(String attributeForTranslationExtraDataType,
-			Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes, final List<AttributeExtraDataValueRESTData> attributeExtraDataValues,
+	private void validateAttributeExtraDataValues(final String attributeForTranslationExtraDataType,
+			final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes, final List<AttributeExtraDataValueRESTData> attributeExtraDataValues,
 			final Errors errors) {
 
 		// Get the number of extraDataType values defined in the contest for
@@ -153,7 +153,7 @@ public class ContestTranslationsAttributesValidator {
 			return;
 		}
 
-		List<String> texts = attributeExtraDataValues.stream().map(AttributeExtraDataValueRESTData::getText).collect(Collectors.toList());
+		final List<String> texts = attributeExtraDataValues.stream().map(AttributeExtraDataValueRESTData::getText).collect(Collectors.toList());
 
 		for (String extraDataValue : texts) {
 

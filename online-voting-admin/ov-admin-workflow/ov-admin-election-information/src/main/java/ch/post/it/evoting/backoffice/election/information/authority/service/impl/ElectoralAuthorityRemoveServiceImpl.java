@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -72,26 +72,26 @@ public class ElectoralAuthorityRemoveServiceImpl implements ElectoralAuthorityRe
 	@Transactional
 	public RemoveEntitiesResponse deleteElectoralAuthorities(final String electionEventId, final List<String> electoralAuthoritiesToDelete) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeElectoralAuthoritiesResponse.setResourceType("ElectoralAuthority");
 
 		if (electoralAuthoritiesToDelete == null) {
 			return removeElectoralAuthoritiesResponse;
 		}
 
-		ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
+		final ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
 
 		if (hasElectoralAuthorityFromDifferentElectionEvent(electionEventId, electoralAuthoritiesToDelete, errors)) {
 			removeElectoralAuthoritiesResponse.setErrors(errors);
 			return removeElectoralAuthoritiesResponse;
 		}
 
-		for (String electoralAuthorityId : electoralAuthoritiesToDelete) {
+		for (final String electoralAuthorityId : electoralAuthoritiesToDelete) {
 
 			if (electoralAuthorityId != null) {
 
-				ElectoralAuthority electoralAuthorityToDelete = electoralAuthorityRepository.findOne(electoralAuthorityId);
+				final ElectoralAuthority electoralAuthorityToDelete = electoralAuthorityRepository.findOne(electoralAuthorityId);
 
 				if (electoralAuthorityToDelete == null) {
 					LogUtil.error("OBJECT_ID=" + electoralAuthorityId + " Electoral authority for election event with id " + electionEventId
@@ -125,14 +125,14 @@ public class ElectoralAuthorityRemoveServiceImpl implements ElectoralAuthorityRe
 	@Override
 	public HasBindingsData hasBindings(final String electionEventId, final List<String> electoralAuthorityIds) {
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
 		hasBindingsData.setHasBindings(false);
 
-		for (String electoralAuthorityId : electoralAuthorityIds) {
+		for (final String electoralAuthorityId : electoralAuthorityIds) {
 
 			if (electoralAuthorityId != null) {
 
-				ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
+				final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
 
 				if (electoralAuthority == null) {
 					LogUtil.error("OBJECT_ID=" + electoralAuthorityId + " Electoral authority for election event with id " + electionEventId
@@ -168,10 +168,10 @@ public class ElectoralAuthorityRemoveServiceImpl implements ElectoralAuthorityRe
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String electoralAuthorityId : electoralAuthorityIds) {
+		for (final String electoralAuthorityId : electoralAuthorityIds) {
 			if (electoralAuthorityId != null) {
 
-				ElectoralAuthority electoralAuthorityToDelete = electoralAuthorityRepository.findOne(electoralAuthorityId);
+				final ElectoralAuthority electoralAuthorityToDelete = electoralAuthorityRepository.findOne(electoralAuthorityId);
 
 				if (electoralAuthorityToDelete != null) {
 					electionEventIdOther = electoralAuthorityToDelete.getElectionEvent().getId();

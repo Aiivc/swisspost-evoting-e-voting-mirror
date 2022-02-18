@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.contest.service.impl;
 
@@ -55,18 +55,18 @@ public class ContestLockServiceImplTest {
 	public void testLockContestsHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> contestsToLock = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> contestsToLock = new ArrayList<String>();
 		contestsToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setId("1");
 		contest.setElectionEvent(electionEvent);
 
-		List<Contest> contests = new ArrayList<Contest>();
+		final List<Contest> contests = new ArrayList<Contest>();
 		contests.add(contest);
 
 		/* Expectations */
@@ -75,7 +75,7 @@ public class ContestLockServiceImplTest {
 		Mockito.when(mockContestRepository.findAll(contestsToLock)).thenReturn(contests);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
 
 		/* Verification */
 		Mockito.verify(mockContestRepository).findOne("a");
@@ -93,19 +93,19 @@ public class ContestLockServiceImplTest {
 	public void testLockContestsAlreadyLocked() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> contestsToLock = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> contestsToLock = new ArrayList<String>();
 		contestsToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setId("1");
 		contest.setStatus(Status.LOCKED);
 		contest.setElectionEvent(electionEvent);
 
-		List<Contest> contests = new ArrayList<Contest>();
+		final List<Contest> contests = new ArrayList<Contest>();
 		contests.add(contest);
 
 		/* Expectations */
@@ -114,7 +114,7 @@ public class ContestLockServiceImplTest {
 		Mockito.when(mockContestRepository.findAll(contestsToLock)).thenReturn(contests);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
 
 		/* Verification */
 		Mockito.verify(mockContestRepository).findOne("a");
@@ -134,18 +134,18 @@ public class ContestLockServiceImplTest {
 	public void testLockContestsNotFound() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> contestsToLock = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> contestsToLock = new ArrayList<String>();
 		contestsToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setId("1");
 		contest.setElectionEvent(electionEvent);
 
-		List<Contest> contests = new ArrayList<Contest>();
+		final List<Contest> contests = new ArrayList<Contest>();
 		contests.add(contest);
 
 		/* Expectations */
@@ -154,7 +154,7 @@ public class ContestLockServiceImplTest {
 		Mockito.when(mockContestRepository.findAll(contestsToLock)).thenReturn(contests);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
 
 		/* Verification */
 		Mockito.verify(mockContestRepository).findOne("a");
@@ -174,25 +174,25 @@ public class ContestLockServiceImplTest {
 	public void testLockContestsDifferentElectionEventId() {
 
 		/* Preparation */
-		String electionEventId = "2";
-		List<String> contestsToLock = new ArrayList<String>();
+		final String electionEventId = "2";
+		final List<String> contestsToLock = new ArrayList<String>();
 		contestsToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setId("1");
 		contest.setElectionEvent(electionEvent);
 
-		List<Contest> contests = new ArrayList<Contest>();
+		final List<Contest> contests = new ArrayList<Contest>();
 		contests.add(contest);
 
 		/* Expectations */
 		Mockito.when(mockContestRepository.findOne("a")).thenReturn(contest);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
 
 		/* Verification */
 		Mockito.verify(mockContestRepository).findOne("a");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -68,7 +68,7 @@ public class ContestAttributesValidator {
 
 		final Set<String> extraDataTypeNames = extraDataTypes.keySet();
 
-		for (AttributeRESTData attributeData : attributes) {
+		for (final AttributeRESTData attributeData : attributes) {
 
 			validateAttributeAlias(attributeData.getAlias(), errors);
 
@@ -85,16 +85,16 @@ public class ContestAttributesValidator {
 
 	private void validateAttributesAliasesUniqueness(final List<AttributeRESTData> attributes, final Errors errors) {
 
-		Set<String> uniqueAliases = new HashSet<>();
+		final Set<String> uniqueAliases = new HashSet<>();
 
 		if (attributes == null || attributes.isEmpty()) {
 			return;
 		}
 
-		for (AttributeRESTData attributeData : attributes) {
-			String attributeAlias = attributeData.getAlias();
+		for (final AttributeRESTData attributeData : attributes) {
+			final String attributeAlias = attributeData.getAlias();
 
-			boolean isUnique = uniqueAliases.add(attributeAlias);
+			final boolean isUnique = uniqueAliases.add(attributeAlias);
 
 			if (!isUnique) {
 				LogUtil.error("Attribute alias is not unique: " + attributeAlias);
@@ -110,7 +110,7 @@ public class ContestAttributesValidator {
 	 * @param attributeAlias the alias.
 	 * @param errors         the errors.
 	 */
-	private void validateAttributeAlias(String attributeAlias, final Errors errors) {
+	private void validateAttributeAlias(final String attributeAlias, final Errors errors) {
 
 		if (StringUtils.isEmpty(attributeAlias)) {
 			LogUtil.error("Attribute alias is null.");
@@ -124,7 +124,7 @@ public class ContestAttributesValidator {
 			return;
 		}
 
-		String trimAttributeAlias = attributeAlias.trim();
+		final String trimAttributeAlias = attributeAlias.trim();
 
 		if (trimAttributeAlias.length() > ATTRIBUTE_ALIAS_MAX_LENGTH) {
 			LogUtil.error("Attribute alias is too long.");
@@ -145,7 +145,7 @@ public class ContestAttributesValidator {
 	 * @param attributeExtraDataType the attribute extra data type.
 	 * @param errors                 the object for storing the errors.
 	 */
-	private void validateAttributeExtraDataType(final Set<String> contestExtraDataTypes, String attributeExtraDataType, final Errors errors) {
+	private void validateAttributeExtraDataType(final Set<String> contestExtraDataTypes, final String attributeExtraDataType, final Errors errors) {
 
 		if (StringUtils.isEmpty(attributeExtraDataType)) {
 			LogUtil.error("Attribute extra data type is null.");
@@ -153,7 +153,7 @@ public class ContestAttributesValidator {
 			return;
 		}
 
-		String trimAttributeExtraDataType = attributeExtraDataType.trim();
+		final String trimAttributeExtraDataType = attributeExtraDataType.trim();
 
 		if (trimAttributeExtraDataType.length() > ATTRIBUTE_EXTRA_DATA_TYPE_MAX_LENGTH) {
 			LogUtil.error("Attribute extra data type is too long.");

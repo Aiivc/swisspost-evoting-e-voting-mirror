@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.remote.client;
 
@@ -122,8 +122,8 @@ public final class InputStreamTypedOutput extends RequestBody {
 	}
 
 	@Override
-	public void writeTo(BufferedSink sink) throws IOException {
-		try (Source source = Okio.source(in)) {
+	public void writeTo(final BufferedSink sink) throws IOException {
+		try (final Source source = Okio.source(in)) {
 			sink.writeAll(source);
 		}
 	}

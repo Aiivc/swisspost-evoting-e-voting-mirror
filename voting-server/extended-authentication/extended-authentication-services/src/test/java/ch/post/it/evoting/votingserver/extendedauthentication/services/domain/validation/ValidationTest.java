@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.domain.validation;
 
@@ -55,7 +55,7 @@ public class ValidationTest {
 	protected AuthTokenCryptoInfo getTokenKeys() throws GeneralCryptoLibException {
 		final KeyPair keyPairForSigning = getKeyPairForSigning();
 
-		String certificateContentStr = "-----BEGIN CERTIFICATE-----\n" + "MIIDjzCCAnegAwIBAgIVALxc4pAxqTzXp83vQTNQKwHaERTvMA0GCSqGSIb3DQEB\n"
+		final String certificateContentStr = "-----BEGIN CERTIFICATE-----\n" + "MIIDjzCCAnegAwIBAgIVALxc4pAxqTzXp83vQTNQKwHaERTvMA0GCSqGSIb3DQEB\n"
 				+ "CwUAMFwxFjAUBgNVBAMMDVRlbmFudCAxMDAgQ0ExFjAUBgNVBAsMDU9ubGluZSBW\n"
 				+ "b3RpbmcxEjAQBgNVBAoMCVN3aXNzUG9zdDEJMAcGA1UEBwwAMQswCQYDVQQGEwJD\n"
 				+ "SDAeFw0xNjA5MDcxMTE2MThaFw0xNjEwMTkyMjU5NTlaMIGDMT0wOwYDVQQDDDRB\n"
@@ -75,11 +75,11 @@ public class ValidationTest {
 				+ "cFWi0kCM755AFfAMVWPqA7pak4HcTT6c2En4ok+1RB4mVwjirfJJOSPxUsPwFvw4\n"
 				+ "vC5KMoy46gcZO/bx6e4wjSNWz9NqwbWxLYfESo55ZNREtPb9rTnlb4JN7GMmvd9y\n" + "QvCO\n" + "-----END CERTIFICATE-----\n";
 
-		Certificate certificateToValidate = PemUtils.certificateFromPem(certificateContentStr);
+		final Certificate certificateToValidate = PemUtils.certificateFromPem(certificateContentStr);
 
-		CryptoAPIX509Certificate cryptoAPIX509Certificate = SignedRequestKeyManager.getCryptoX509Certificate(certificateToValidate);
+		final CryptoAPIX509Certificate cryptoAPIX509Certificate = SignedRequestKeyManager.getCryptoX509Certificate(certificateToValidate);
 
-		AuthTokenCryptoInfo info = new AuthTokenCryptoInfo();
+		final AuthTokenCryptoInfo info = new AuthTokenCryptoInfo();
 		info.setCertificate(cryptoAPIX509Certificate);
 		info.setPrivateKey(keyPairForSigning.getPrivate());
 		return info;
@@ -88,9 +88,9 @@ public class ValidationTest {
 	/**
 	 * Generates an AuthToken
 	 */
-	protected AuthenticationToken generateToken(String tenantId, String electionEventId) {
-		AuthenticationToken token = new AuthenticationToken();
-		VoterInformation voterInformation = new VoterInformation();
+	protected AuthenticationToken generateToken(final String tenantId, final String electionEventId) {
+		final AuthenticationToken token = new AuthenticationToken();
+		final VoterInformation voterInformation = new VoterInformation();
 		voterInformation.setBallotBoxId(GENERIC_ID);
 		voterInformation.setBallotId(GENERIC_ID);
 		voterInformation.setCredentialId(GENERIC_ID);
@@ -112,7 +112,7 @@ public class ValidationTest {
 	 * @param token
 	 * @throws GeneralCryptoLibException
 	 */
-	protected void signToken(PrivateKey privateKey, AuthenticationToken token) throws GeneralCryptoLibException {
+	protected void signToken(final PrivateKey privateKey, final AuthenticationToken token) throws GeneralCryptoLibException {
 
 		token.setTimestamp(DateUtils.getTimestamp());
 
@@ -126,9 +126,9 @@ public class ValidationTest {
 		return asymmetricService.getKeyPairForSigning();
 	}
 
-	protected CertificateParameters createCertificateParameters(String commonName) {
-		ZonedDateTime now = ZonedDateTime.now();
-		CertificateParameters params = new CertificateParameters();
+	protected CertificateParameters createCertificateParameters(final String commonName) {
+		final ZonedDateTime now = ZonedDateTime.now();
+		final CertificateParameters params = new CertificateParameters();
 		params.setType(CertificateParameters.Type.SIGN);
 		params.setUserIssuerCn(commonName);
 		params.setUserIssuerCountry(COUNTRY);

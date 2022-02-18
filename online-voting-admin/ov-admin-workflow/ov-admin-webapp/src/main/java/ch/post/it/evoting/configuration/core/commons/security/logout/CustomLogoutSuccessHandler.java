@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.logout;
 
@@ -36,7 +36,7 @@ public class CustomLogoutSuccessHandler implements LogoutSuccessHandler {
 			throws IOException, ServletException {
 
 		// Assuring that the current session has been invalidated.
-		HttpSession session = request.getSession(false);
+		final HttpSession session = request.getSession(false);
 
 		if (session == null) {
 			LogUtil.info("Session is invalidated.");
@@ -45,7 +45,7 @@ public class CustomLogoutSuccessHandler implements LogoutSuccessHandler {
 		}
 
 		// Delete the invalidated "JSESSIONID" cookie from the browser
-		Cookie cookie = new Cookie("JSESSIONID", null);
+		final Cookie cookie = new Cookie("JSESSIONID", null);
 		cookie.setPath("/ov-configuration/");
 		cookie.setHttpOnly(true);
 		cookie.setMaxAge(0);

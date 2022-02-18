@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -341,7 +341,7 @@ public class AdministrationAuthority implements Countable, Serializable, Authori
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -363,7 +363,7 @@ public class AdministrationAuthority implements Countable, Serializable, Authori
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			AdministrationAuthority other = (AdministrationAuthority) obj;
+			final AdministrationAuthority other = (AdministrationAuthority) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;

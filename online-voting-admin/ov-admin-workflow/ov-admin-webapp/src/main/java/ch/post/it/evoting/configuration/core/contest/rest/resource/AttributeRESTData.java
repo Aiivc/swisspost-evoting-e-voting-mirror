@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.rest.resource;
 
@@ -50,7 +50,7 @@ public class AttributeRESTData {
 	 *
 	 * @param alias The alias to set.
 	 */
-	public void setAlias(String alias) {
+	public void setAlias(final String alias) {
 		this.alias = alias;
 	}
 
@@ -68,7 +68,7 @@ public class AttributeRESTData {
 	 *
 	 * @param extraDataType The text to set.
 	 */
-	public void setExtraDataType(String extraDataType) {
+	public void setExtraDataType(final String extraDataType) {
 		this.extraDataType = extraDataType;
 	}
 
@@ -86,7 +86,7 @@ public class AttributeRESTData {
 	 *
 	 * @param attributeExtraDataValues The text to set.
 	 */
-	public void setAttributeExtraDataValues(List<AttributeExtraDataValueRESTData> attributeExtraDataValues) {
+	public void setAttributeExtraDataValues(final List<AttributeExtraDataValueRESTData> attributeExtraDataValues) {
 		this.attributeExtraDataValues = attributeExtraDataValues;
 	}
 
@@ -104,7 +104,7 @@ public class AttributeRESTData {
 	 *
 	 * @param children The text to set.
 	 */
-	public void setChildren(List<AttributeRESTData> children) {
+	public void setChildren(final List<AttributeRESTData> children) {
 		this.children = children;
 	}
 
@@ -112,7 +112,7 @@ public class AttributeRESTData {
 		return id;
 	}
 
-	public void setId(String id) {
+	public void setId(final String id) {
 		this.id = id;
 	}
 

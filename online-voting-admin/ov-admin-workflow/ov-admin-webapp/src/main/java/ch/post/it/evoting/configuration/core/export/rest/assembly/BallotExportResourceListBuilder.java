@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -51,19 +51,19 @@ class BallotExportResourceListBuilder {
 
 		LogUtil.info("Building list of BallotExportResource...");
 
-		List<BallotExportResource> ballotExportResources = new ArrayList<BallotExportResource>();
+		final List<BallotExportResource> ballotExportResources = new ArrayList<BallotExportResource>();
 
-		Map<ElectionEvent, Set<BallotBundle>> eeToBBsMap = createElectionEventToBallotBundlesMap(exportData);
+		final Map<ElectionEvent, Set<BallotBundle>> eeToBBsMap = createElectionEventToBallotBundlesMap(exportData);
 
-		for (Map.Entry<ElectionEvent, Set<BallotBundle>> eeToBBsMapEntry : eeToBBsMap.entrySet()) {
+		for (final Map.Entry<ElectionEvent, Set<BallotBundle>> eeToBBsMapEntry : eeToBBsMap.entrySet()) {
 
-			for (BallotBundle ballotBundle : eeToBBsMapEntry.getValue()) {
+			for (final BallotBundle ballotBundle : eeToBBsMapEntry.getValue()) {
 
-				Ballot ballot = ballotBundle.getBallot();
+				final Ballot ballot = ballotBundle.getBallot();
 
 				if (!isExportLockSettingSetAndStatusNotLocked(ballot)) {
 
-					BallotExportResource ballotExportResource = new BallotExportResource();
+					final BallotExportResource ballotExportResource = new BallotExportResource();
 					ballotExportResource.setId(ballot.getId());
 					ballotExportResource.setDefaultTitle(ballot.getTitle());
 					ballotExportResource.setDefaultDescription(ballot.getDescription());
@@ -90,13 +90,13 @@ class BallotExportResourceListBuilder {
 	 */
 	private Map<ElectionEvent, Set<BallotBundle>> createElectionEventToBallotBundlesMap(final ExportData exportData) {
 
-		Map<ElectionEvent, Set<BallotBundle>> eeToBBsMap = new HashMap<ElectionEvent, Set<BallotBundle>>();
+		final Map<ElectionEvent, Set<BallotBundle>> eeToBBsMap = new HashMap<ElectionEvent, Set<BallotBundle>>();
 
-		for (ElectionEvent electionEvent : exportData.getElectionEvents()) {
+		for (final ElectionEvent electionEvent : exportData.getElectionEvents()) {
 
-			Set<BallotBundle> ballotBundles = new HashSet<BallotBundle>();
+			final Set<BallotBundle> ballotBundles = new HashSet<BallotBundle>();
 
-			for (BallotBundle ballotBundle : exportData.getBallotBundles()) {
+			for (final BallotBundle ballotBundle : exportData.getBallotBundles()) {
 
 				if (ballotBundle.getBallot().getElectionEvent().equals(electionEvent)) {
 					ballotBundles.add(ballotBundle);

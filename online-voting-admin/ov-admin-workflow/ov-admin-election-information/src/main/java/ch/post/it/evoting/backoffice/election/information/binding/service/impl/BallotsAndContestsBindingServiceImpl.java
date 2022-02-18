@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
@@ -81,9 +81,9 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + electionEventId + " Getting not bound to a specific contest ballots for election event.");
 
-		BallotPage emptyBallotPage = new BallotPage(0, 0L, 0, 0, 0, new ArrayList<Ballot>(), "N/A", "N/A");
+		final BallotPage emptyBallotPage = new BallotPage(0, 0L, 0, 0, 0, new ArrayList<Ballot>(), "N/A", "N/A");
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -100,7 +100,7 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + electionEventId + " Got not bound to a specific contest ballots for election event.");
 			ballotPage = buildBallotPage(page, electionEventId, null);
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.error(pre, "Error trying to get the not bound ballots for contest.");
 			return emptyBallotPage;
 		}
@@ -125,11 +125,11 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + electionEventId + " Getting not bound to a specific ballot contests for election event.");
 
-		ContestPage emptyContestPage = new ContestPage(0, 0, 0L, 0, 0, new ArrayList<Contest>(), "N/A", "N/A");
+		final ContestPage emptyContestPage = new ContestPage(0, 0, 0L, 0, 0, new ArrayList<Contest>(), "N/A", "N/A");
 
 		ContestPage contestPage = null;
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -138,7 +138,7 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 		try {
 			if (excludedContestIds == null || excludedContestIds.isEmpty()) {
 
-				ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+				final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
 				if (electionEvent != null) {
 					page = contestRepository.findByElectionEvent(electionEvent, pageRequest);
 				}
@@ -149,7 +149,7 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + electionEventId + " Got not bound to a specific ballot contests for election event.");
 			contestPage = buildContestPage(page, electionEventId, null);
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.error(pre, "Error trying to get the not bound contests for ballot.");
 			return emptyContestPage;
 		}
@@ -168,7 +168,7 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 		LogUtil.debug(ActionOnResource.UNBIND, "OBJECT_ID=" + ballotId + " Unbinding contests from ballot.");
 
-		Ballot ballot = ballotRepository.findOne(ballotId);
+		final Ballot ballot = ballotRepository.findOne(ballotId);
 
 		if (ballot == null) {
 			throw new ContestsBallotsBindingException("Ballot id not found");
@@ -198,22 +198,22 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + ballotId + " Binding contests to ballot.");
 
-		Set<ContestsBallots> boundContestsBallots = new HashSet<ContestsBallots>();
+		final Set<ContestsBallots> boundContestsBallots = new HashSet<ContestsBallots>();
 
-		Ballot ballot = ballotRepository.findOne(ballotId);
+		final Ballot ballot = ballotRepository.findOne(ballotId);
 		if (ballot == null) {
 			throw new ContestsBallotsBindingException("Ballot id not found");
 		}
 
 		for (int i = 0; i < contestIds.size(); i++) {
 
-			Contest contest = contestRepository.findOne(contestIds.get(i));
+			final Contest contest = contestRepository.findOne(contestIds.get(i));
 
 			if (contest == null) {
 				throw new ContestsBallotsBindingException("Contest id not found");
 			}
 
-			ContestsBallots contestsBallots = new ContestsBallots();
+			final ContestsBallots contestsBallots = new ContestsBallots();
 			contestsBallots.getPrimaryKey().setBallot(ballot);
 			contestsBallots.getPrimaryKey().setContest(contest);
 			contestsBallots.setContestOrder(i);
@@ -239,17 +239,17 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + contest.getId() + " Binding ballots to contest.");
 
-		Set<Ballot> databaseBoundBallots = getDatabaseBoundBallotsToContest(contest);
-		Set<Ballot> frontendBoundBallots = getFrontendBoundBallots(ballotIds);
+		final Set<Ballot> databaseBoundBallots = getDatabaseBoundBallotsToContest(contest);
+		final Set<Ballot> frontendBoundBallots = getFrontendBoundBallots(ballotIds);
 
-		Set<Ballot> toBeBoundBallots = new HashSet<>(frontendBoundBallots);
+		final Set<Ballot> toBeBoundBallots = new HashSet<>(frontendBoundBallots);
 		toBeBoundBallots.removeAll(databaseBoundBallots);
 
-		Set<ContestsBallots> newContestsBallots = new HashSet<>();
+		final Set<ContestsBallots> newContestsBallots = new HashSet<>();
 
-		for (Ballot ballot : toBeBoundBallots) {
+		for (final Ballot ballot : toBeBoundBallots) {
 
-			ContestsBallots contestsBallots = new ContestsBallots();
+			final ContestsBallots contestsBallots = new ContestsBallots();
 			contestsBallots.getPrimaryKey().setBallot(ballot);
 			contestsBallots.getPrimaryKey().setContest(contest);
 			contestsBallots.setContestOrder(getNumberOfBoundContestsToBallot(ballot));
@@ -274,25 +274,25 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 	@Transactional
 	public void unbindAffectedBallotsAndReorderContestsInThem(final Contest contest, final List<String> ballotIds) {
 
-		Set<ContestsBallots> cbSetOfContest = contest.getContestsBallots();
+		final Set<ContestsBallots> cbSetOfContest = contest.getContestsBallots();
 
-		Set<Ballot> databaseBoundBallots = getDatabaseBoundBallotsToContest(contest);
-		Set<Ballot> frontendBoundBallots = getFrontendBoundBallots(ballotIds);
+		final Set<Ballot> databaseBoundBallots = getDatabaseBoundBallotsToContest(contest);
+		final Set<Ballot> frontendBoundBallots = getFrontendBoundBallots(ballotIds);
 
 		databaseBoundBallots.removeAll(frontendBoundBallots);
 
-		for (Ballot ballot : databaseBoundBallots) {
+		for (final Ballot ballot : databaseBoundBallots) {
 
-			Set<ContestsBallots> cbSetOfBallot = ballot.getContestsBallots();
+			final Set<ContestsBallots> cbSetOfBallot = ballot.getContestsBallots();
 
-			Map<Contest, Integer> contestOrderMap = new HashMap<>();
+			final Map<Contest, Integer> contestOrderMap = new HashMap<>();
 
 			int contestOrder = 0;
 			ContestsBallots cbToBeRemoved = null;
 
-			for (ContestsBallots cb : cbSetOfBallot) {
+			for (final ContestsBallots cb : cbSetOfBallot) {
 
-				Contest thisContest = cb.getPrimaryKey().getContest();
+				final Contest thisContest = cb.getPrimaryKey().getContest();
 
 				if (thisContest.equals(contest)) {
 					contestOrder = cb.getContestOrder();
@@ -311,16 +311,16 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 			LogUtil.debug(ActionOnResource.UNBIND, "OBJECT_ID=" + contest.getId() + " Unbound ballot with id " + ballot.getId() + " from contest.");
 
 			// reorder contests in ballot
-			for (Map.Entry<Contest, Integer> entry : contestOrderMap.entrySet()) {
-				int order = entry.getValue();
+			for (final Map.Entry<Contest, Integer> entry : contestOrderMap.entrySet()) {
+				final int order = entry.getValue();
 
 				if (order > contestOrder) {
 					entry.setValue(order - 1);
 				}
 			}
 
-			for (ContestsBallots cb : cbSetOfBallot) {
-				Contest thisContest = cb.getPrimaryKey().getContest();
+			for (final ContestsBallots cb : cbSetOfBallot) {
+				final Contest thisContest = cb.getPrimaryKey().getContest();
 				cb.setContestOrder(contestOrderMap.get(thisContest));
 			}
 		}
@@ -334,10 +334,10 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 	 */
 	public Set<Ballot> getDatabaseBoundBallotsToContest(final Contest contest) {
 
-		Set<Ballot> databaseBoundBallots = new HashSet<>();
-		Set<ContestsBallots> cbSet = contest.getContestsBallots();
+		final Set<Ballot> databaseBoundBallots = new HashSet<>();
+		final Set<ContestsBallots> cbSet = contest.getContestsBallots();
 
-		for (ContestsBallots cb : cbSet) {
+		for (final ContestsBallots cb : cbSet) {
 			databaseBoundBallots.add(cb.getPrimaryKey().getBallot());
 		}
 
@@ -352,13 +352,13 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 	 */
 	private Set<Ballot> getFrontendBoundBallots(final List<String> frontendBoundBallotIds) {
 
-		Set<Ballot> frontendBoundBallots = new HashSet<>();
+		final Set<Ballot> frontendBoundBallots = new HashSet<>();
 
 		if (frontendBoundBallotIds != null) {
 
-			for (String ballotId : frontendBoundBallotIds) {
+			for (final String ballotId : frontendBoundBallotIds) {
 
-				Ballot ballot = ballotRepository.findOne(ballotId);
+				final Ballot ballot = ballotRepository.findOne(ballotId);
 
 				if (ballot == null) {
 					continue;
@@ -379,11 +379,11 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 	 */
 	private int getNumberOfBoundContestsToBallot(final Ballot ballot) {
 
-		Set<ContestsBallots> contestsBallots = ballot.getContestsBallots();
+		final Set<ContestsBallots> contestsBallots = ballot.getContestsBallots();
 
-		Set<Contest> contests = new HashSet<>();
+		final Set<Contest> contests = new HashSet<>();
 
-		for (ContestsBallots cb : contestsBallots) {
+		for (final ContestsBallots cb : contestsBallots) {
 			contests.add(cb.getPrimaryKey().getContest());
 		}
 
@@ -400,7 +400,7 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 	 */
 	private BallotPage buildBallotPage(final Page<Ballot> page, final String electionEventId, final String electionEventTitle) {
 
-		BallotPage ballotPage;
+		final BallotPage ballotPage;
 
 		if (page == null) {
 			ballotPage = new BallotPage(0, 0L, 0, 0, 0, new ArrayList<Ballot>(), "N/A", "N/A");
@@ -422,7 +422,7 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 	 */
 	private ContestPage buildContestPage(final Page<Contest> page, final String electionEventId, final String electionEventTitle) {
 
-		ContestPage contestPage;
+		final ContestPage contestPage;
 
 		if (page == null) {
 			contestPage = new ContestPage(0, 0, 0L, 0, 0, new ArrayList<Contest>(), "N/A", "N/A");

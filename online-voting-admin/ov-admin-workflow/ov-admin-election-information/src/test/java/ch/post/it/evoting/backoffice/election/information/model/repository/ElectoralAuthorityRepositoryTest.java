@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.repository;
 
@@ -55,12 +55,12 @@ public class ElectoralAuthorityRepositoryTest {
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectoralAuthorityRepositoryTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void getElectoralAuthorities() {
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
 
-		Page<ElectoralAuthority> electoralAuthoritiess = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
+		final Page<ElectoralAuthority> electoralAuthoritiess = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
 		assertNotNull(electoralAuthoritiess);
 		assertEquals(3, electoralAuthoritiess.getContent().size());
 		assertEquals("ElectAuth 51", electoralAuthoritiess.getContent().get(0).getAlias());
@@ -80,10 +80,10 @@ public class ElectoralAuthorityRepositoryTest {
 	@DatabaseSetup(value = "classpath:db_test_datasets/ElectoralAuthorityRepositoryTest/initial_data.xml", type = DatabaseOperation.INSERT)
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectoralAuthorityRepositoryTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void testFindByElectionEvent() {
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
-		List<ElectoralAuthority> electoralAuthorities = classUnderTest.findByElectionEvent(electionEvent);
+		final List<ElectoralAuthority> electoralAuthorities = classUnderTest.findByElectionEvent(electionEvent);
 
 		assertEquals(electoralAuthorities.size(), 3);
 		assertEquals(electoralAuthorities.get(0).getTitle(), "New Electoral Authority 51");
@@ -102,9 +102,9 @@ public class ElectoralAuthorityRepositoryTest {
 	public void testFindElectoralAuthorityIdsForElectionEvent() {
 
 		/* Prepare data */
-		String electionEventId = "51";
+		final String electionEventId = "51";
 
-		List<String> electoralAuthorityIds = classUnderTest.findElectoralAuthorityIdsForElectionEvent(electionEventId);
+		final List<String> electoralAuthorityIds = classUnderTest.findElectoralAuthorityIdsForElectionEvent(electionEventId);
 
 		assertNotNull(electoralAuthorityIds);
 		assertEquals(4, electoralAuthorityIds.size());
@@ -151,8 +151,8 @@ public class ElectoralAuthorityRepositoryTest {
 	 * @return the sort
 	 */
 	private Sort buildSortBy(final String field, final String direction) {
-		Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
-		Sort sortingDirections = new Sort(order);
+		final Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
+		final Sort sortingDirections = new Sort(order);
 		return sortingDirections;
 	}
 }

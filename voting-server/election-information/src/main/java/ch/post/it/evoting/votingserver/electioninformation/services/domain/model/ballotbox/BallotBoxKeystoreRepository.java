@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox;
 
@@ -42,17 +42,17 @@ public class BallotBoxKeystoreRepository implements KeystoreForObjectRepository 
 	 * @see KeystoreForObjectRepository#getJsonByTenantEEIDObjectId(String, String, String)
 	 */
 	@Override
-	public String getJsonByTenantEEIDObjectId(String tenantId, String electionEventId, String ballotBoxId) throws ResourceNotFoundException {
+	public String getJsonByTenantEEIDObjectId(final String tenantId, final String electionEventId, final String ballotBoxId) throws ResourceNotFoundException {
 
 		LOGGER.info(I18N.getMessage("BallotBoxContentService.getBallotBoxContent.recoveringBallotBoxContent"), tenantId, electionEventId,
 				ballotBoxId);
 
 		// recover from db
-		BallotBoxContent ballotBoxContent = ballotBoxContentRepository
+		final BallotBoxContent ballotBoxContent = ballotBoxContentRepository
 				.findByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId);
 
 		// convert to json object
-		JsonObject object = JsonUtils.getJsonObject(ballotBoxContent.getJson());
+		final JsonObject object = JsonUtils.getJsonObject(ballotBoxContent.getJson());
 
 		LOGGER.info(I18N.getMessage("BallotBoxContentService.getBallotBoxContent.ballotBoxContentFound"), tenantId, electionEventId, ballotBoxId);
 

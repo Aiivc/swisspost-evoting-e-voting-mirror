@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -78,12 +78,12 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 
 		LogUtil.debug(ActionOnResource.LOCK, "Locking ballot boxes...");
 
-		List<String> idsNotFound = new ArrayList<String>();
-		List<String> idsNotReady = new ArrayList<String>();
+		final List<String> idsNotFound = new ArrayList<String>();
+		final List<String> idsNotReady = new ArrayList<String>();
 
-		int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
+		final int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 
 		if (!areBallotBoxesFromCorrectElectionEvent(electionEventId, lockEntitiesResponse, entitiesToLock, errors)) {
@@ -92,13 +92,13 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 
 		validateLock(entitiesToLock, idsNotFound, idsNotReady, errors);
 
-		List<String> idsToLock = entitiesToLock.getIdsToLock();
+		final List<String> idsToLock = entitiesToLock.getIdsToLock();
 
-		for (String idNotFound : idsNotFound) {
+		for (final String idNotFound : idsNotFound) {
 			idsToLock.remove(idNotFound);
 		}
 
-		for (String idNotReady : idsNotReady) {
+		for (final String idNotReady : idsNotReady) {
 			idsToLock.remove(idNotReady);
 		}
 
@@ -132,9 +132,9 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 	@Transactional
 	public LockEntitiesResponse lockAllBallotBoxes(final String electionEventId) {
 
-		List<String> idsToLock = ballotBoxRepository.findBallotBoxIdsForElectionEvent(electionEventId);
+		final List<String> idsToLock = ballotBoxRepository.findBallotBoxIdsForElectionEvent(electionEventId);
 
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.setIdsToLock(idsToLock);
 		entitiesToLock.setIgnoreDeleted(true);
 		entitiesToLock.setIgnoreMissingFields(true);
@@ -158,14 +158,14 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 
 		unlockEntitiesResponse.setResourceType("BallotBox");
 
-		List<String> idsNotFound = new ArrayList<String>();
+		final List<String> idsNotFound = new ArrayList<String>();
 
-		List<ResponseError> errors = validateUnlock(entitiesToUnlock, electionEventId, idsNotFound);
+		final List<ResponseError> errors = validateUnlock(entitiesToUnlock, electionEventId, idsNotFound);
 
 		LogUtil.debug("Number of IDs not found when trying to unlock: " + idsNotFound.size());
 
 		if (errors.isEmpty()) {
-			List<String> ballotBoxesToUnlock = entitiesToUnlock.getIdsToUnlock();
+			final List<String> ballotBoxesToUnlock = entitiesToUnlock.getIdsToUnlock();
 
 			unlockEntitiesResponse = ballotBoxLockService.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
 		} else {
@@ -189,7 +189,7 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 	private boolean areBallotBoxesFromCorrectElectionEvent(final String electionEventId, final LockEntitiesResponse lockEntitiesResponse,
 			final EntitiesToLock entitiesToLock, final List<ResponseError> errors) {
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -213,7 +213,7 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 	 */
 	private ResponseError electionEventExists(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Invalid election event" + electionEventId);
@@ -237,12 +237,12 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String ballotBoxId : ballotBoxIds) {
+		for (final String ballotBoxId : ballotBoxIds) {
 			if (ballotBoxId == null) {
 				continue;
 			}
 
-			BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(ballotBoxId);
+			final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(ballotBoxId);
 
 			if (!ballotBoxData.getErrors().isEmpty()) {
 				continue;
@@ -274,7 +274,7 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 		LogUtil.debug("Ignore deleted flag is " + entitiesToLock.isIgnoreDeleted() + "\nIgnore not bound to parents flag is " + entitiesToLock
 				.isIgnoreNotBoundToLockedEntities());
 
-		for (String idToLock : entitiesToLock.getIdsToLock()) {
+		for (final String idToLock : entitiesToLock.getIdsToLock()) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(idToLock)) {
 				LogUtil.error("Field contains illegal character.");
@@ -282,7 +282,7 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 				return;
 			}
 
-			BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(idToLock);
+			final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(idToLock);
 
 			if (ballotBoxData.getErrors().isEmpty()) {
 				if (!lockedIgnoreStrategy) {
@@ -312,10 +312,10 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 	private void validateBallotBoxParentBindings(final BallotBoxData ballotBoxData, final EntitiesToLock entitiesToLock,
 			final List<String> idsNotReady, final String idToLock, final List<ResponseError> errors) {
 
-		BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
+		final BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
 
-		Ballot ballot = ballotBox.getBallot();
-		ElectoralAuthority electoralAuthority = ballotBox.getElectoralAuthority();
+		final Ballot ballot = ballotBox.getBallot();
+		final ElectoralAuthority electoralAuthority = ballotBox.getElectoralAuthority();
 
 		if (ballot == null || electoralAuthority == null || !ballot.getStatus().equals(Status.LOCKED) || !electoralAuthority.getStatus()
 				.equals(Status.LOCKED)) {
@@ -342,9 +342,9 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 	private List<ResponseError> validateUnlock(final EntitiesToUnlock entitiesToUnlock, final String electionEventId,
 			final List<String> idsNotFound) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -353,8 +353,8 @@ public class BallotBoxLockProxyImpl implements BallotBoxLockProxy {
 
 		LogUtil.debug("Ignore deleted flag is " + entitiesToUnlock.isIgnoreDeleted());
 
-		for (String idToUnlock : entitiesToUnlock.getIdsToUnlock()) {
-			BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(idToUnlock);
+		for (final String idToUnlock : entitiesToUnlock.getIdsToUnlock()) {
+			final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(idToUnlock);
 
 			if (!ballotBoxData.getErrors().isEmpty()) {
 				idsNotFound.add(idToUnlock);

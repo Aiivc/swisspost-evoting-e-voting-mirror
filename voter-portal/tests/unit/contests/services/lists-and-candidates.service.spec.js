@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 const _ = require('lodash');
@@ -31,14 +31,6 @@ describe('Lists And Candidates Service', () => {
 			ListsAndCandidatesService = _ListsAndCandidatesService_;
 			ListService = _ListService_;
 			CandidateService = _CandidateService_;
-
-			window.ovWorker = {
-				precomputePartialChoiceCode: () => {
-					// Empty function
-				},
-			};
-
-			spyOn(window.ovWorker, 'precomputePartialChoiceCode');
 
 			contest = angular.copy(contestInitialState);
 			addParentsReferences(contest);
@@ -148,7 +140,6 @@ describe('Lists And Candidates Service', () => {
 			blueList = contest.lists.filter(list => list.name === 'Blue List')[0];
 			greenList = contest.lists.filter(list => list.name === 'Green List')[0];
 
-			spyOn(ContestService, 'precomputePartialChoiceCode');
 			getMaxAvailableSeatsSpy = spyOn(ListService, 'getMaxAvailableSeats');
 			clearListSpy = spyOn(ListsAndCandidatesService, 'clearList');
 
@@ -163,9 +154,6 @@ describe('Lists And Candidates Service', () => {
 			ListsAndCandidatesService.addSelectedListToContest(blueList);
 
 			expect(clearListSpy).toHaveBeenCalledWith(greenList.parent);
-
-			expect(ContestService.precomputePartialChoiceCode)
-				.toHaveBeenCalledWith(blueList);
 
 			expect(contest.selectedLists).toContain(blueList);
 			expect(contest.selectedCandidates).toEqual(blueList.candidates);
@@ -328,47 +316,6 @@ describe('Lists And Candidates Service', () => {
 			ListsAndCandidatesService.validate(contest);
 
 			expect(fillEmptiesWithBlanksSpy).toHaveBeenCalledWith(contest);
-
-		});
-
-	});
-
-	describe('onContestInvalid()', () => {
-
-		let onContestInvalid;
-
-		beforeEach(() => {
-
-			spyOn(console, 'log');
-
-			contest.errors = [];
-			onContestInvalid = ListsAndCandidatesService.onContestInvalid.bind(contest);
-
-		});
-
-		it('logs to console if the passed error key is not treated', () => {
-
-			onContestInvalid('SOME_ERROR', 'SOME_ID');
-
-			expect(console.log).toHaveBeenCalled();
-			expect(console.log.calls.argsFor(0)[0]).toContain('SOME_ERROR');
-			expect(console.log.calls.argsFor(0)[0]).toContain('SOME_ID');
-
-		});
-
-		it('adds error to contest if it was called with MIN_ERROR', () => {
-
-			onContestInvalid('MIN_ERROR');
-
-			expect(contest.errors.length).toBe(1);
-
-		});
-
-		it('adds error to contest if it was called with MIN_NON_BLANK_ERROR', () => {
-
-			onContestInvalid('MIN_NON_BLANK_ERROR');
-
-			expect(contest.errors.length).toBe(1);
 
 		});
 

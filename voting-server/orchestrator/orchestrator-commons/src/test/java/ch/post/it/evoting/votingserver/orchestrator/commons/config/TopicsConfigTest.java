@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.commons.config;
 
@@ -16,8 +16,8 @@ public class TopicsConfigTest {
 
 	@Test
 	public void test() {
-		String json = "{\"or-ha\":\"or-ha-fanout\"}";
-		TopicsConfig.Parser parser = new TopicsConfig.Parser();
+		final String json = "{\"or-ha\":\"or-ha-fanout\"}";
+		final TopicsConfig.Parser parser = new TopicsConfig.Parser();
 		parser.parse(json);
 		assertEquals(new Topic("or-ha-fanout"), parser.ha);
 	}

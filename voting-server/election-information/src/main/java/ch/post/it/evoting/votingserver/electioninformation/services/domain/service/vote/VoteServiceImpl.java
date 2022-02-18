@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.vote;
 
@@ -45,11 +45,11 @@ public class VoteServiceImpl implements VoteService {
 
 	@Override
 	@TransactionAttribute(TransactionAttributeType.REQUIRES_NEW)
-	public void saveVote(VoteAndComputeResults voteAndComputeResults, String authenticationToken)
+	public void saveVote(final VoteAndComputeResults voteAndComputeResults, final String authenticationToken)
 			throws DuplicateEntryException, ValidationException {
 
-		Vote vote = voteAndComputeResults.getVote();
-		ComputeResults computationResults = voteAndComputeResults.getComputeResults();
+		final Vote vote = voteAndComputeResults.getVote();
+		final ComputeResults computationResults = voteAndComputeResults.getComputeResults();
 
 		// validate vote
 		ValidationUtils.validate(vote);
@@ -57,7 +57,7 @@ public class VoteServiceImpl implements VoteService {
 		LOGGER.info("Storing the vote for tenant: {} and ballot: {} into ballotBox: {}.", vote.getTenantId(), vote.getBallotId(),
 				vote.getBallotBoxId());
 
-		List<AdditionalData> listAdditionalData = new ArrayList<>();
+		final List<AdditionalData> listAdditionalData = new ArrayList<>();
 
 		// store the vote
 		ballotBoxAccess.save(ballotBoxFactory.from(vote, computationResults, authenticationToken, listAdditionalData));
@@ -66,31 +66,31 @@ public class VoteServiceImpl implements VoteService {
 	}
 
 	@Override
-	public VoteAndComputeResults retrieveVote(String tenantId, String electionEventId, String votingCardId)
+	public VoteAndComputeResults retrieveVote(final String tenantId, final String electionEventId, final String votingCardId)
 			throws ApplicationException, ResourceNotFoundException {
 
 		LOGGER.info("Attempting to retrieve partial decryption results from ballot box for tenant: {} and election event: {} and voting card: {}",
 				tenantId, electionEventId, votingCardId);
 
-		BallotBox ballotBox;
+		final BallotBox ballotBox;
 		try {
 			ballotBox = ballotBoxRepository.findByTenantIdElectionEventIdVotingCardId(tenantId, electionEventId, votingCardId);
-		} catch (ResourceNotFoundException e) {
+		} catch (final ResourceNotFoundException e) {
 			LOGGER.info("Did not find the vote with partial decryption results in ballot box");
 			throw e;
 		}
 
 		try {
 
-			VoteAndComputeResults voteAndComputeResults = ballotBoxFactory.to(ballotBox);
+			final VoteAndComputeResults voteAndComputeResults = ballotBoxFactory.to(ballotBox);
 
 			LOGGER.info("Successfully obtained the vote with partial decryption results");
 
 			return voteAndComputeResults;
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 
-			String errorMsg = "Exception when trying to recover the vote with partial decryption results";
+			final String errorMsg = "Exception when trying to recover the vote with partial decryption results";
 			LOGGER.error(errorMsg);
 			throw new ApplicationException(errorMsg, e);
 		}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service;
 
@@ -50,7 +50,7 @@ public class RuleForVotesDateTest {
 
 	@Test
 	public void electionInDatesTest() throws ResourceNotFoundException {
-		ValidationError validationError = new ValidationError();
+		final ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.SUCCESS);
 		when(electionService.validateIfElectionIsOpen(any(ElectionValidationRequest.class))).thenReturn(validationError);
 		assertEquals(rule.execute(vote).getValidationErrorType(), ValidationErrorType.SUCCESS);
@@ -58,7 +58,7 @@ public class RuleForVotesDateTest {
 
 	@Test
 	public void electionBeforeDateFrom() throws ResourceNotFoundException, GeneralCryptoLibException {
-		ValidationError validationError = new ValidationError();
+		final ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.ELECTION_OVER_DATE);
 		when(electionService.validateIfElectionIsOpen(any(ElectionValidationRequest.class))).thenReturn(validationError);
 		assertEquals(rule.execute(vote).getValidationErrorType(), ValidationErrorType.ELECTION_OVER_DATE);
@@ -66,7 +66,7 @@ public class RuleForVotesDateTest {
 
 	@Test
 	public void electionAfterDateTo() throws ResourceNotFoundException {
-		ValidationError validationError = new ValidationError();
+		final ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.ELECTION_OVER_DATE);
 		when(electionService.validateIfElectionIsOpen(any(ElectionValidationRequest.class))).thenReturn(validationError);
 		assertEquals(rule.execute(vote).getValidationErrorType(), ValidationErrorType.ELECTION_OVER_DATE);

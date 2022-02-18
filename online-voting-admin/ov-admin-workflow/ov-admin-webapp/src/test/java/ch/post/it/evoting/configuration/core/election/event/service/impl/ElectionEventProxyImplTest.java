@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -125,16 +125,16 @@ public class ElectionEventProxyImplTest {
 	@Before
 	public void setup() {
 
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
-		Calendar dateFrom = Calendar.getInstance();
+		final Calendar dateFrom = Calendar.getInstance();
 		date.set(2016, 0, 1);
 
-		Calendar dateTo = Calendar.getInstance();
+		final Calendar dateTo = Calendar.getInstance();
 		date.set(2017, 0, 1);
 
-		ElectionEvent e1 = new ElectionEvent();
+		final ElectionEvent e1 = new ElectionEvent();
 		e1.setId("1");
 		e1.setAlias("Alias1");
 		e1.setStatus(Status.NEW);
@@ -146,7 +146,7 @@ public class ElectionEventProxyImplTest {
 		e1.setTitle("Title 1");
 		e1.setGracePeriod(5555);
 
-		ElectionEvent e2 = new ElectionEvent();
+		final ElectionEvent e2 = new ElectionEvent();
 		e2.setId("2");
 		e2.setAlias("Alias2");
 		e2.setStatus(Status.NEW);
@@ -181,18 +181,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationNormalTest1() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -209,12 +209,12 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationPageNull() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		Mockito.when(mockedLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
@@ -223,7 +223,7 @@ public class ElectionEventProxyImplTest {
 				.thenReturn(null);
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		Mockito.verify(mockedLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
@@ -241,18 +241,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationNormalMultiFieldsTest2() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "title,modificationDate";
-		String orderDirections = "ASC,DESC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "title,modificationDate";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -270,18 +270,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationMultiFieldsMissingDirectionTest3() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "title,modificationDate";
-		String orderDirections = "ASC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "title,modificationDate";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -299,18 +299,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationMultiDirectionMissingFieldTest4() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC,DESC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -327,18 +327,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationSingleFieldInvalidFieldTest5() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "invalid";
-		String orderDirections = "DESC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "invalid";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -356,18 +356,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationMultiFieldsInvalidSecondFieldTest6() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "title, invalid";
-		String orderDirections = "DESC,ASC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "title, invalid";
+		final String orderDirections = "DESC,ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -385,18 +385,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationMultiFieldsInvalidFirstFieldTest7() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "ASC,DESC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -414,18 +414,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest8() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "DESC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -442,18 +442,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest9() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -471,18 +471,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationMultiFieldsInvalidFirstFieldNullOrderTest10() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = null;
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = null;
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -500,18 +500,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationMultiFieldsNullFieldTest11() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = null;
-		String orderDirections = "ASC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -529,18 +529,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationMultiFieldsMissingFieldTest12() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = "";
-		String orderDirections = "ASC";
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = "";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -563,18 +563,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationBothFieldDirectionNullTest15() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "5";
-		String orderFieldNames = null;
-		String orderDirections = null;
+		final String offset = "0";
+		final String limit = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = null;
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -597,18 +597,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationNegativeOffseTest16t() {
 
 		/* Prepare Data */
-		String offset = "-1";
-		String limit = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = "-1";
+		final String limit = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -630,18 +630,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationNegativeLimitTest17() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = "0";
+		final String limit = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -663,18 +663,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationNullOffsetTest18() {
 
 		/* Prepare Data */
-		String offset = null;
-		String limit = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = null;
+		final String limit = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -696,18 +696,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationNullLimitTest19() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = null;
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = "0";
+		final String limit = null;
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -729,18 +729,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationBigOffsetTest20() {
 
 		/* Prepare Data */
-		String offset = "1834589347580934905703427570423756846704754075895656765";
-		String limit = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = "1834589347580934905703427570423756846704754075895656765";
+		final String limit = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -762,18 +762,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationInvalidOffsetTest21() {
 
 		/* Prepare Data */
-		String offset = "dfs";
-		String limit = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = "dfs";
+		final String limit = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -795,18 +795,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationBigLimitTest22() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "1834589347580934905703427570423756846704754075895656765";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = "0";
+		final String limit = "1834589347580934905703427570423756846704754075895656765";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -828,18 +828,18 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventsWithPaginationInvalidLimitTest23() {
 
 		/* Prepare Data */
-		String offset = "0";
-		String limit = "sdfd";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String offset = "0";
+		final String limit = "sdfd";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, limit, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination result = classUnderTest.getElectionEventsWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -863,17 +863,17 @@ public class ElectionEventProxyImplTest {
 	public void testCreateElectionEventHappyPath1() throws Exception {
 
 		/* Prepare Data */
-		CreateUpdateElectionEventRequest requestData = new CreateUpdateElectionEventRequest();
+		final CreateUpdateElectionEventRequest requestData = new CreateUpdateElectionEventRequest();
 		requestData.setTitle("Title");
 		requestData.setDescription("Description");
 		requestData.setDateFrom("12/12/2012 12:12");
 		requestData.setDateTo("12/12/2013 12:12");
 		requestData.setGracePeriod("5555");
 
-		CreateElectionEventResponse response = new CreateElectionEventResponse();
+		final CreateElectionEventResponse response = new CreateElectionEventResponse();
 		response.setId("1");
 
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
 		/* Expectations */
@@ -911,9 +911,9 @@ public class ElectionEventProxyImplTest {
 	@Test
 	public void testGetElectionEventHappyPath1() throws Exception {
 		/* Prepare Data */
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
-		Date date = new Date();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Date date = new Date();
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(date);
 		electionEvent.setDateFrom(date);
@@ -931,7 +931,7 @@ public class ElectionEventProxyImplTest {
 		Mockito.when(mockedLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		ElectionEventListResource electionEventListResource = classUnderTest.getElectionEvents("id", "100");
+		final ElectionEventListResource electionEventListResource = classUnderTest.getElectionEvents("id", "100");
 
 		/* Verify */
 		Mockito.verify(mockedElectionEventService, Mockito.times(1)).getElectionEventById("100");
@@ -953,9 +953,9 @@ public class ElectionEventProxyImplTest {
 	@Test
 	public void testUpdateElectionEventHappyPath1() throws Exception {
 		/* Prepare Data */
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
-		Calendar date = Calendar.getInstance();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1, 14, 30);
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(date.getTime());
@@ -969,7 +969,7 @@ public class ElectionEventProxyImplTest {
 		electionEvent.setStatus(Status.NEW);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		CreateUpdateElectionEventRequest requestData = new CreateUpdateElectionEventRequest();
+		final CreateUpdateElectionEventRequest requestData = new CreateUpdateElectionEventRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
@@ -983,7 +983,7 @@ public class ElectionEventProxyImplTest {
 		Mockito.when(mockedLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		ElectionEventListResource electionEventListResource = classUnderTest.updateElectionEvents(requestData, "id", "100");
+		final ElectionEventListResource electionEventListResource = classUnderTest.updateElectionEvents(requestData, "id", "100");
 
 		/* Verify */
 		Mockito.verify(mockedLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
@@ -1005,9 +1005,9 @@ public class ElectionEventProxyImplTest {
 	@Test
 	public void testUpdateElectionEventWrongField() throws Exception {
 		/* Prepare Data */
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
-		Calendar date = Calendar.getInstance();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1, 14, 30);
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(date.getTime());
@@ -1021,7 +1021,7 @@ public class ElectionEventProxyImplTest {
 		electionEvent.setStatus(Status.NEW);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		CreateUpdateElectionEventRequest requestData = new CreateUpdateElectionEventRequest();
+		final CreateUpdateElectionEventRequest requestData = new CreateUpdateElectionEventRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
@@ -1030,7 +1030,7 @@ public class ElectionEventProxyImplTest {
 		requestData.setGracePeriod("5555");
 
 		/* Execution */
-		ElectionEventListResource electionEventListResource = classUnderTest.updateElectionEvents(requestData, "WRONG", "100");
+		final ElectionEventListResource electionEventListResource = classUnderTest.updateElectionEvents(requestData, "WRONG", "100");
 
 		/* Verify */
 		assertNotNull(electionEventListResource);
@@ -1046,7 +1046,7 @@ public class ElectionEventProxyImplTest {
 	public void testGetElectionEventNotSelectableFieldTest1() {
 
 		/* Execution */
-		ElectionEventListResource electionEventListResource = classUnderTest.getElectionEvents("wrongField", "100");
+		final ElectionEventListResource electionEventListResource = classUnderTest.getElectionEvents("wrongField", "100");
 
 		assertNotNull(electionEventListResource);
 		assertEquals("election.event.id.field.not.supported", electionEventListResource.getErrors().get(0).getCode());
@@ -1062,12 +1062,12 @@ public class ElectionEventProxyImplTest {
 	@Test
 	public void testGetElectionEventOverviewNoErrors() throws Exception {
 		/* Preparation */
-		String electionEventId = "1";
-		String title = "Paris Elections 2015";
+		final String electionEventId = "1";
+		final String title = "Paris Elections 2015";
 
-		ElectionEventOverview electionEventOverview = new ElectionEventOverview();
+		final ElectionEventOverview electionEventOverview = new ElectionEventOverview();
 
-		BusinessObjectCounters businessObjectCounters = new BusinessObjectCounters();
+		final BusinessObjectCounters businessObjectCounters = new BusinessObjectCounters();
 
 		businessObjectCounters.setBallotsCount(11);
 		businessObjectCounters.setBallotBoxesCount(22);
@@ -1096,12 +1096,12 @@ public class ElectionEventProxyImplTest {
 	@Test
 	public void testGetElectionEventOverviewWithErrors() {
 		/* Preparation */
-		String electionEventId = "1";
-		String title = "Paris Elections 2015";
+		final String electionEventId = "1";
+		final String title = "Paris Elections 2015";
 
-		ElectionEventOverview electionEventOverview = new ElectionEventOverview();
+		final ElectionEventOverview electionEventOverview = new ElectionEventOverview();
 
-		BusinessObjectCounters businessObjectCounters = new BusinessObjectCounters();
+		final BusinessObjectCounters businessObjectCounters = new BusinessObjectCounters();
 
 		businessObjectCounters.setBallotsCount(-11); // negative count
 		businessObjectCounters.setBallotBoxesCount(22);
@@ -1113,7 +1113,7 @@ public class ElectionEventProxyImplTest {
 		when(mockedElectionEventService.getElectionEventOverview(electionEventId)).thenReturn(electionEventOverview);
 
 		/* Execution */
-		ElectionEventOverview electionEventOverviewNew = classUnderTest.getElectionEventOverview(electionEventId);
+		final ElectionEventOverview electionEventOverviewNew = classUnderTest.getElectionEventOverview(electionEventId);
 
 		/* Verification */
 		assertEquals("Invalid election event counters request.", electionEventOverviewNew.getMessage());
@@ -1139,7 +1139,7 @@ public class ElectionEventProxyImplTest {
 
 		assertThat(electionEventListResource.getEntities(), hasItems(hasProperty("description", is("dec1")), hasProperty("description", is("dec2"))));
 
-		ListPagination electionEventListPagination = electionEventListResource.getPagination();
+		final ListPagination electionEventListPagination = electionEventListResource.getPagination();
 
 		assertEquals(2, electionEventListPagination.getCount());
 		assertEquals(5, electionEventListPagination.getLimit());
@@ -1152,7 +1152,7 @@ public class ElectionEventProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest2(final ElectionEventListResourceWithPagination result) {
-		ListSorting electionEventListSorting = result.getSort();
+		final ListSorting electionEventListSorting = result.getSort();
 		assertEquals("title,modificationDate", electionEventListSorting.getOrderFieldName());
 		assertEquals("ASC,DESC", electionEventListSorting.getOrderDirection());
 	}
@@ -1163,7 +1163,7 @@ public class ElectionEventProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest3(final ElectionEventListResourceWithPagination result) {
-		ListSorting electionEventListSorting = result.getSort();
+		final ListSorting electionEventListSorting = result.getSort();
 		assertEquals("title,modificationDate", electionEventListSorting.getOrderFieldName());
 		assertEquals("ASC,ASC", electionEventListSorting.getOrderDirection());
 
@@ -1175,7 +1175,7 @@ public class ElectionEventProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultDESC(final ElectionEventListResourceWithPagination result) {
-		ListSorting electionEventListSorting = result.getSort();
+		final ListSorting electionEventListSorting = result.getSort();
 		assertEquals("title", electionEventListSorting.getOrderFieldName());
 		assertEquals("DESC", electionEventListSorting.getOrderDirection());
 	}
@@ -1186,7 +1186,7 @@ public class ElectionEventProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultASC(final ElectionEventListResourceWithPagination result) {
-		ListSorting electionEventListSorting = result.getSort();
+		final ListSorting electionEventListSorting = result.getSort();
 		assertEquals("title", electionEventListSorting.getOrderFieldName());
 		assertEquals("ASC", electionEventListSorting.getOrderDirection());
 	}

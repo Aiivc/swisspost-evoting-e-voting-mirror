@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -32,9 +32,8 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.content.ElectionInformationContentRepository;
 
 /**
- * Checks that the Credential ID signing certificate has been issued by the Credentials CA
- * (certificate chain validation) of the same Election Event for which the vote is cast, that it is
- * not expired, and that its usage is set to "sign".
+ * Checks that the Credential ID signing certificate has been issued by the Credentials CA (certificate chain validation) of the same Election Event
+ * for which the vote is cast, that it is not expired, and that its usage is set to "sign".
  */
 public class VoteCertificateChainValidationRule implements AbstractRule<Vote> {
 
@@ -57,53 +56,53 @@ public class VoteCertificateChainValidationRule implements AbstractRule<Vote> {
 	 * @return a result of validation.
 	 */
 	@Override
-	public ValidationError execute(Vote vote) {
-		ValidationError result = new ValidationError();
+	public ValidationError execute(final Vote vote) {
+		final ValidationError result = new ValidationError();
 
 		try {
-			String certificateString = vote.getCertificate();
+			final String certificateString = vote.getCertificate();
 
 			cf = CertificateFactory.getInstance("X.509");
 
 			// Get Certificates from DB
-			ElectionInformationContent electionInformationContent = electionInformationContentRepository
+			final ElectionInformationContent electionInformationContent = electionInformationContentRepository
 					.findByTenantIdElectionEventId(vote.getTenantId(), vote.getElectionEventId());
-			String electionInformationContentJson = electionInformationContent.getJson();
+			final String electionInformationContentJson = electionInformationContent.getJson();
 
 			// Trusted certificate -> Election Root CA
-			String rootString = JsonUtils.getJsonObject(electionInformationContentJson).getString(ELECTION_ROOT_CA);
+			final String rootString = JsonUtils.getJsonObject(electionInformationContentJson).getString(ELECTION_ROOT_CA);
 
 			// Get X509 certificate
-			X509Certificate electionRootCA = getX509Cert(rootString);
-			X509DistinguishedName distinguishedNameElectionRootCA = getDistinguishName(electionRootCA);
+			final X509Certificate electionRootCA = getX509Cert(rootString);
+			final X509DistinguishedName distinguishedNameElectionRootCA = getDistinguishName(electionRootCA);
 
 			// Root vs Root chain validation
-			X509Certificate[] certificateChainRoot = {};
-			X509DistinguishedName[] subjectDnsRoot = {};
+			final X509Certificate[] certificateChainRoot = {};
+			final X509DistinguishedName[] subjectDnsRoot = {};
 
 			// Validate
-			boolean validateCertRootResult = validateCert(electionRootCA, distinguishedNameElectionRootCA, X509CertificateType.CERTIFICATE_AUTHORITY,
+			final boolean validateCertRootResult = validateCert(electionRootCA, distinguishedNameElectionRootCA, X509CertificateType.CERTIFICATE_AUTHORITY,
 					certificateChainRoot, subjectDnsRoot, electionRootCA);
 			if (validateCertRootResult) {
 				// Leaf certificate
 				// Get X509 certificate
-				X509Certificate credentialIdAuthCert = getX509Cert(certificateString);
-				X509DistinguishedName subjectDnCredentialAuthCert = getDistinguishName(credentialIdAuthCert);
+				final X509Certificate credentialIdAuthCert = getX509Cert(certificateString);
+				final X509DistinguishedName subjectDnCredentialAuthCert = getDistinguishName(credentialIdAuthCert);
 
 				// Intermediate certificate -> Credentials CA
-				String credentialsCAString = JsonUtils.getJsonObject(electionInformationContentJson).getString(CREDENTIALS_CA);
+				final String credentialsCAString = JsonUtils.getJsonObject(electionInformationContentJson).getString(CREDENTIALS_CA);
 
 				// Get X509 certificate
-				X509Certificate credentialsCA = getX509Cert(credentialsCAString);
-				X509DistinguishedName distinguishedNameCredentialsCA = getDistinguishName(credentialsCA);
+				final X509Certificate credentialsCA = getX509Cert(credentialsCAString);
+				final X509DistinguishedName distinguishedNameCredentialsCA = getDistinguishName(credentialsCA);
 
 				// CredentialID Auth Certificate vs CredentialsCA chain
 				// validation
-				X509Certificate[] certificateChainCredential = { credentialsCA };
-				X509DistinguishedName[] subjectDnsCredential = { distinguishedNameCredentialsCA };
+				final X509Certificate[] certificateChainCredential = { credentialsCA };
+				final X509DistinguishedName[] subjectDnsCredential = { distinguishedNameCredentialsCA };
 
 				// Validate
-				boolean validateCertResult = validateCert(credentialIdAuthCert, subjectDnCredentialAuthCert, X509CertificateType.SIGN,
+				final boolean validateCertResult = validateCert(credentialIdAuthCert, subjectDnCredentialAuthCert, X509CertificateType.SIGN,
 						certificateChainCredential, subjectDnsCredential, electionRootCA);
 
 				if (validateCertResult) {
@@ -115,11 +114,11 @@ public class VoteCertificateChainValidationRule implements AbstractRule<Vote> {
 			} else {
 				result.setErrorArgs(new String[] { "Election root CA is not a valid certificate authority." });
 			}
-		} catch (CertificateException | GeneralCryptoLibException e1) {
+		} catch (final CertificateException | GeneralCryptoLibException e1) {
 			LOGGER.error("Cryptographic error:", e1);
 			result.setValidationErrorType(ValidationErrorType.FAILED);
 			result.setErrorArgs(new String[] { "Cryptographic error:" + ExceptionUtils.getRootCauseMessage(e1) });
-		} catch (ResourceNotFoundException e2) {
+		} catch (final ResourceNotFoundException e2) {
 			LOGGER.error("Certificate not found: ", e2);
 			result.setValidationErrorType(ValidationErrorType.FAILED);
 			result.setErrorArgs(new String[] { "Certificate not found: " + ExceptionUtils.getRootCauseMessage(e2) });
@@ -128,28 +127,28 @@ public class VoteCertificateChainValidationRule implements AbstractRule<Vote> {
 	}
 
 	// Validates certificate
-	private boolean validateCert(X509Certificate certLeaf, X509DistinguishedName subjectDnsLeaf, X509CertificateType certType,
-			X509Certificate[] certChain, X509DistinguishedName[] subjectDns, X509Certificate certTrusted) throws GeneralCryptoLibException {
-		X509CertificateChainValidator certificateChainValidator = createCertificateChainValidator(certLeaf, subjectDnsLeaf, certType, certChain,
+	private boolean validateCert(final X509Certificate certLeaf, final X509DistinguishedName subjectDnsLeaf, final X509CertificateType certType,
+			final X509Certificate[] certChain, final X509DistinguishedName[] subjectDns, final X509Certificate certTrusted) throws GeneralCryptoLibException {
+		final X509CertificateChainValidator certificateChainValidator = createCertificateChainValidator(certLeaf, subjectDnsLeaf, certType, certChain,
 				subjectDns, certTrusted);
-		List<String> validationResult = certificateChainValidator.validate();
+		final List<String> validationResult = certificateChainValidator.validate();
 		return validationResult.isEmpty();
 	}
 
 	// Creates a new instance of a X509CertificateChainValidator.
-	private X509CertificateChainValidator createCertificateChainValidator(X509Certificate certLeaf, X509DistinguishedName subjectDnsLeaf,
-			X509CertificateType certType, X509Certificate[] certChain, X509DistinguishedName[] subjectDns, X509Certificate certTrusted)
+	private X509CertificateChainValidator createCertificateChainValidator(final X509Certificate certLeaf, final X509DistinguishedName subjectDnsLeaf,
+			final X509CertificateType certType, final X509Certificate[] certChain, final X509DistinguishedName[] subjectDns, final X509Certificate certTrusted)
 			throws GeneralCryptoLibException {
 		return new X509CertificateChainValidator(certLeaf, certType, subjectDnsLeaf, certChain, subjectDns, certTrusted);
 	}
 
-	private X509DistinguishedName getDistinguishName(X509Certificate x509Cert) throws GeneralCryptoLibException {
-		CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate(x509Cert);
+	private X509DistinguishedName getDistinguishName(final X509Certificate x509Cert) throws GeneralCryptoLibException {
+		final CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate(x509Cert);
 		return wrappedCertificate.getSubjectDn();
 	}
 
-	private X509Certificate getX509Cert(String certificateString) throws CertificateException {
-		InputStream inputStream = new ByteArrayInputStream(certificateString.getBytes(StandardCharsets.UTF_8));
+	private X509Certificate getX509Cert(final String certificateString) throws CertificateException {
+		final InputStream inputStream = new ByteArrayInputStream(certificateString.getBytes(StandardCharsets.UTF_8));
 		return (X509Certificate) cf.generateCertificate(inputStream);
 	}
 

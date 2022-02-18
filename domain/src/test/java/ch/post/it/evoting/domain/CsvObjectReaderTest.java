@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain;
 
@@ -42,13 +42,13 @@ class CsvObjectReaderTest {
 
 	@Test
 	void testReadCsvWithSemicolonSeparator() throws IOException {
-		File testCsvFile = new File(
+		final File testCsvFile = new File(
 				URLDecoder.decode(this.getClass().getClassLoader().getResource("csvDataTest.csv").getPath(), StandardCharsets.UTF_8.toString()));
-		Path path = Paths.get(testCsvFile.toURI());
-		try (Reader reader = newBufferedReader(path, StandardCharsets.UTF_8);
-				MappingIterator<FooSecond> iterator = CsvObjectReader.readCsv(reader, FooSecond.class, ';', "name", "value")) {
+		final Path path = Paths.get(testCsvFile.toURI());
+		try (final Reader reader = newBufferedReader(path, StandardCharsets.UTF_8);
+				final MappingIterator<FooSecond> iterator = CsvObjectReader.readCsv(reader, FooSecond.class, ';', "name", "value")) {
 			assertTrue(iterator.hasNext());
-			FooSecond fooSecond = iterator.next();
+			final FooSecond fooSecond = iterator.next();
 			assertEquals("21b0ed864457423da108cba4483cc469", fooSecond.getName());
 			assertEquals("[\"eyJ6cEdyb3VwRWxl\",\"eyJ6cEdyb3VwRWxlbWV\"]", fooSecond.getValue());
 			assertTrue(iterator.hasNext());
@@ -57,16 +57,15 @@ class CsvObjectReaderTest {
 
 	@Test
 	void testReadCsvReaderClassOfTStrings() throws IOException {
-		try (Reader stream = new StringReader(CSV); MappingIterator<Foo> iterator = CsvObjectReader.readCsv(stream, Foo.class, "name", "value")) {
+		try (final Reader stream = new StringReader(CSV); final MappingIterator<Foo> iterator = CsvObjectReader.readCsv(stream, Foo.class, "name", "value")) {
 			assertTrue(iterator.hasNext());
-			Foo foo = iterator.next();
+			final Foo foo = iterator.next();
 			assertEquals("A", foo.getName());
 			assertEquals(1, foo.getValue());
 			assertFalse(foo.isIgnored());
 			assertFalse(iterator.hasNext());
 		}
 	}
-
 
 	public static final class Foo {
 		private String name;

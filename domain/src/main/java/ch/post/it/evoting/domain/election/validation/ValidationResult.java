@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.validation;
 
@@ -18,7 +18,7 @@ public class ValidationResult {
 	 */
 	private ValidationError validationError;
 
-	public ValidationResult(boolean result) {
+	public ValidationResult(final boolean result) {
 		this.result = result;
 		if (result) {
 			this.validationError = new ValidationError(ValidationErrorType.SUCCESS);
@@ -42,7 +42,7 @@ public class ValidationResult {
 	 *
 	 * @param result The result to set.
 	 */
-	public void setResult(boolean result) {
+	public void setResult(final boolean result) {
 		this.result = result;
 	}
 
@@ -60,7 +60,7 @@ public class ValidationResult {
 	 *
 	 * @param validationError The validationError to set.
 	 */
-	public void setValidationError(ValidationError validationError) {
+	public void setValidationError(final ValidationError validationError) {
 		this.validationError = validationError;
 	}
 

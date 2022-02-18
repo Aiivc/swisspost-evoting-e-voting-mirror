@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -31,16 +31,16 @@ public class VotingCardSetDataImportTransformerTest {
 	public void testFromImportToBallotBoxCreateRequest() {
 
 		/* Preparation */
-		String electionEventId = "eeID";
+		final String electionEventId = "eeID";
 
-		VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
+		final VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
 		votingCardSetImport.setTitle("title");
 		votingCardSetImport.setAlias("alias");
 		votingCardSetImport.setDescription("description");
 		votingCardSetImport.setNumberOfVotingCardsToGenerate("23");
 
 		/* Execution */
-		CreateUpdateVotingCardSetRequest createUpdateVotingCardSetRequest = classUnderTest
+		final CreateUpdateVotingCardSetRequest createUpdateVotingCardSetRequest = classUnderTest
 				.fromImportToBallotBoxCreateRequest(votingCardSetImport, electionEventId);
 
 		/* Verifications */
@@ -60,23 +60,23 @@ public class VotingCardSetDataImportTransformerTest {
 	public void testFromImportToBallotBoxUpdateRequest() {
 
 		/* Preparation */
-		String electionEventId = "eeID";
+		final String electionEventId = "eeID";
 
-		VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
+		final VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
 		votingCardSetImport.setTitle("title");
 		votingCardSetImport.setAlias("alias");
 		votingCardSetImport.setDescription("description");
 		votingCardSetImport.setNumberOfVotingCardsToGenerate("23");
 
-		ImportedObjectRelation importedObjectRelation = new ImportedObjectRelation();
+		final ImportedObjectRelation importedObjectRelation = new ImportedObjectRelation();
 		importedObjectRelation.setEntityId("entityId");
 		votingCardSetImport.setBallotBox(importedObjectRelation);
 
-		Map<String, String> ballotBoxIdsAliasCreated = new HashMap<String, String>();
+		final Map<String, String> ballotBoxIdsAliasCreated = new HashMap<String, String>();
 		ballotBoxIdsAliasCreated.put("entityId", "boundBallotBoxId");
 
 		/* Execution */
-		CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = classUnderTest
+		final CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = classUnderTest
 				.fromImportToBallotBoxUpdateRequest(votingCardSetImport, ballotBoxIdsAliasCreated, electionEventId);
 
 		/* Verifications */

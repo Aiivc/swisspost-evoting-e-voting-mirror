@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.security.sign;
 
@@ -37,15 +37,15 @@ public class OneTimeFileManager {
 		LogUtil.info("Initializing OneTimeFileManager...");
 
 		// Read system property to get the path to the expected file.
-		String oneTimeFileDirectory = System.getProperty(ONE_TIME_FILE_DIRECTORY);
+		final String oneTimeFileDirectory = System.getProperty(ONE_TIME_FILE_DIRECTORY);
 
 		// Verify if the path and the file exists
-		Path otfPath = Paths.get(oneTimeFileDirectory, ONE_TIME_FILE_FILENAME);
+		final Path otfPath = Paths.get(oneTimeFileDirectory, ONE_TIME_FILE_FILENAME);
 		if (Files.exists(otfPath)) {
 			// Read the file as a property file and get the expected property containing the password
-			Properties prop = loadPropertiesFromFile(otfPath.toAbsolutePath().toString());
+			final Properties prop = loadPropertiesFromFile(otfPath.toAbsolutePath().toString());
 
-			String passwordStr = prop.getProperty(ONE_TIME_FILE_PROPERTY_PW);
+			final String passwordStr = prop.getProperty(ONE_TIME_FILE_PROPERTY_PW);
 
 			password = passwordStr.toCharArray();
 
@@ -65,11 +65,11 @@ public class OneTimeFileManager {
 	}
 
 	private Properties loadPropertiesFromFile(final String passwordsFilePath) {
-		Properties prop = new Properties();
-		try (InputStream in = new FileInputStream(passwordsFilePath)) {
+		final Properties prop = new Properties();
+		try (final InputStream in = new FileInputStream(passwordsFilePath)) {
 			prop.load(in);
-		} catch (IOException e) {
-			String errorMsg = "Error while trying to load properties. Message: " + e.getMessage();
+		} catch (final IOException e) {
+			final String errorMsg = "Error while trying to load properties. Message: " + e.getMessage();
 			LogUtil.error(errorMsg);
 			throw new CryptoLibException(errorMsg + ", error: " + e.getMessage(), e);
 		}
@@ -84,7 +84,7 @@ public class OneTimeFileManager {
 
 		try {
 			Files.delete(pathOfFileToDelete);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			LogUtil.warn(e, "non-fatal error - failed to delete file: " + pathOfFileToDelete.toAbsolutePath().toString());
 			return false;
 		}

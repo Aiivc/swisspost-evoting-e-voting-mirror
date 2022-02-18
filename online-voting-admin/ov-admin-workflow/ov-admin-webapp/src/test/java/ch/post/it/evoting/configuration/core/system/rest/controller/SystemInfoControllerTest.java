@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.system.rest.controller;
 
@@ -53,7 +53,7 @@ public class SystemInfoControllerTest {
 		Mockito.when(ApplicationVersion.getVersion()).thenReturn("version");
 
 		/* Execution */
-		ResponseEntity<SystemInformationResource> result = classUnderTest.getSystemVersion();
+		final ResponseEntity<SystemInformationResource> result = classUnderTest.getSystemVersion();
 
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 		assertEquals("version", result.getBody().getSystemVersion());

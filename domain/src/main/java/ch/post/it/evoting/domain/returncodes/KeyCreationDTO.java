@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.returncodes;
 
@@ -40,7 +40,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		super();
 	}
 
-	public KeyCreationDTO(KeyCreationDTO data) {
+	public KeyCreationDTO(final KeyCreationDTO data) {
 		super(data.getCorrelationId());
 		this.requestId = data.requestId;
 		this.resourceId = data.resourceId;
@@ -54,7 +54,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		return electionEventId;
 	}
 
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -62,7 +62,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		return requestId;
 	}
 
-	public void setRequestId(String requestId) {
+	public void setRequestId(final String requestId) {
 		this.requestId = requestId;
 	}
 
@@ -70,7 +70,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		return signature;
 	}
 
-	public void setSignature(String signature) {
+	public void setSignature(final String signature) {
 		this.signature = signature;
 	}
 
@@ -78,7 +78,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		return resourceId;
 	}
 
-	public void setResourceId(String resourceId) {
+	public void setResourceId(final String resourceId) {
 		this.resourceId = resourceId;
 	}
 
@@ -86,7 +86,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		return encryptionParameters;
 	}
 
-	public void setEncryptionParameters(String encryptionParameters) {
+	public void setEncryptionParameters(final String encryptionParameters) {
 		this.encryptionParameters = encryptionParameters;
 	}
 
@@ -94,7 +94,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		return publicKeys;
 	}
 
-	public void setPublicKey(List<CCPublicKey> publicKeys) {
+	public void setPublicKey(final List<CCPublicKey> publicKeys) {
 		this.publicKeys = publicKeys;
 	}
 
@@ -102,7 +102,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		return from;
 	}
 
-	public void setFrom(ZonedDateTime from) {
+	public void setFrom(final ZonedDateTime from) {
 		this.from = from;
 	}
 
@@ -110,7 +110,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		return to;
 	}
 
-	public void setTo(ZonedDateTime to) {
+	public void setTo(final ZonedDateTime to) {
 		this.to = to;
 	}
 
@@ -120,7 +120,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 	}
 
 	@Override
-	public void serialize(MessagePacker packer) throws IOException {
+	public void serialize(final MessagePacker packer) throws IOException {
 		StreamSerializableUtil.storeStringValueWithNullCheck(packer, getCorrelationId().toString());
 		StreamSerializableUtil.storeStringValueWithNullCheck(packer, requestId);
 		StreamSerializableUtil.storeStringValueWithNullCheck(packer, signature);
@@ -133,7 +133,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 
 		if (publicKeys != null) {
 			packer.packArrayHeader(publicKeys.size());
-			for (CCPublicKey ccPublicKey : publicKeys) {
+			for (final CCPublicKey ccPublicKey : publicKeys) {
 				ccPublicKey.serialize(packer);
 			}
 		} else {
@@ -142,7 +142,7 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 	}
 
 	@Override
-	public void deserialize(MessageUnpacker unpacker) throws SafeStreamDeserializationException {
+	public void deserialize(final MessageUnpacker unpacker) throws SafeStreamDeserializationException {
 		try {
 			setCorrelationId(UUID.fromString(StreamSerializableUtil.retrieveStringValueWithNullCheck(unpacker)));
 			this.requestId = StreamSerializableUtil.retrieveStringValueWithNullCheck(unpacker);
@@ -153,17 +153,17 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 			this.from = StreamSerializableUtil.retrieveDateValueWithNullCheck(unpacker);
 			this.to = StreamSerializableUtil.retrieveDateValueWithNullCheck(unpacker);
 			if (!unpacker.tryUnpackNil()) {
-				int listSize = unpacker.unpackArrayHeader();
+				final int listSize = unpacker.unpackArrayHeader();
 				this.publicKeys = new ArrayList<>(listSize);
 				for (int i = 0; i < listSize; i++) {
-					CCPublicKey key = new CCPublicKey();
+					final CCPublicKey key = new CCPublicKey();
 					key.deserialize(unpacker);
 					publicKeys.add(key);
 				}
 			} else {
 				publicKeys = null;
 			}
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new SafeStreamDeserializationException(e);
 		}
 	}

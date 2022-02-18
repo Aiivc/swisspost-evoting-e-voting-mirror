@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -100,13 +100,13 @@ public class AdministrationAuthorityProxyImplTest {
 	@Before
 	public void setup() {
 
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId("100");
 
-		ElectionEvent e1 = new ElectionEvent();
+		final ElectionEvent e1 = new ElectionEvent();
 		e1.setId("1");
 		e1.setAlias("Alias1");
 		e1.setStatus(Status.NEW);
@@ -116,7 +116,7 @@ public class AdministrationAuthorityProxyImplTest {
 		e1.setTitle("Title 1");
 		e1.setTenant(tenant);
 
-		AdministrationAuthority b1 = new AdministrationAuthority();
+		final AdministrationAuthority b1 = new AdministrationAuthority();
 		b1.setId("1");
 		b1.setAlias("Alias1");
 		b1.setStatus(Status.NEW);
@@ -125,13 +125,13 @@ public class AdministrationAuthorityProxyImplTest {
 		b1.setTitle("Title 1");
 		b1.setTenant(tenant);
 
-		AdministrationBoardMember m1 = new AdministrationBoardMember();
+		final AdministrationBoardMember m1 = new AdministrationBoardMember();
 		m1.setId("10");
 		m1.setName("Member1");
 		m1.setOrder(0);
 		b1.getAdministrationBoardMembers().add(m1);
 
-		AdministrationAuthority b2 = new AdministrationAuthority();
+		final AdministrationAuthority b2 = new AdministrationAuthority();
 		b2.setId("2");
 		b2.setAlias("Alias2");
 		b2.setStatus(Status.NEW);
@@ -140,7 +140,7 @@ public class AdministrationAuthorityProxyImplTest {
 		b2.setTitle("Title 2");
 		b2.setTenant(tenant);
 
-		AdministrationBoardMember m2 = new AdministrationBoardMember();
+		final AdministrationBoardMember m2 = new AdministrationBoardMember();
 		m2.setId("10");
 		m2.setName("Member1");
 		m2.setOrder(0);
@@ -165,12 +165,12 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationHappyPathTest1() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
@@ -189,12 +189,12 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationAdministrationAuthorityPageNull() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
@@ -203,7 +203,7 @@ public class AdministrationAuthorityProxyImplTest {
 				.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject())).thenReturn(null);
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
@@ -222,18 +222,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationNormalMultiFieldsTest2() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,modificationdate";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,modificationdate";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -250,18 +250,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationMultiFieldsMissingDirectionTest3() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,modificationdate";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,modificationdate";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -278,18 +278,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationMultiDirectionMissingFieldTest4() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -306,18 +306,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationSingleFieldInvalidFieldTest5() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -334,18 +334,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationMultiFieldsInvalidSecondFieldTest6() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title, invalid";
-		String orderDirections = "DESC,ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title, invalid";
+		final String orderDirections = "DESC,ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -363,18 +363,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationMultiFieldsInvalidFirstFieldTest7() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -392,18 +392,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest8() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -420,18 +420,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest9() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -449,18 +449,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationMultiFieldsInvalidFirstFieldNullOrderTest10() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = null;
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = null;
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -478,18 +478,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationMultiFieldsNullFieldTest11() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -507,18 +507,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationMultiFieldsMissingFieldTest12() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -541,18 +541,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationBothFieldDirectionNullTest15() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = null;
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = null;
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -575,18 +575,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationNegativepageNumberest16t() {
 
 		/* Prepare Data */
-		String pageNumber = "-1";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "-1";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -608,18 +608,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationNegativePageSizeTest17() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -641,18 +641,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationNullpageNumberTest18() {
 
 		/* Prepare Data */
-		String pageNumber = null;
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = null;
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -674,18 +674,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationNullPageSizeTest19() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = null;
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = null;
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -707,18 +707,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationBigpageNumberTest20() {
 
 		/* Prepare Data */
-		String pageNumber = "1834589347580934905703427570423756846704754075895656765";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "1834589347580934905703427570423756846704754075895656765";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -740,18 +740,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationInvalidpageNumberTest21() {
 
 		/* Prepare Data */
-		String pageNumber = "dfs";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "dfs";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -773,18 +773,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationBigPageSizeTest22() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "1834589347580934905703427570423756846704754075895656765";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "1834589347580934905703427570423756846704754075895656765";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -806,18 +806,18 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthoritiesWithPaginationInvalidPageSizeTest23() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "sdfd";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "sdfd";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
+		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -838,17 +838,17 @@ public class AdministrationAuthorityProxyImplTest {
 	@Test
 	public void testUpdateAdministrationAuthorityErrorsInResponse() {
 		/* Prepare Data */
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 
 		administrationAuthorityData.getErrors().add(ResponseError.createError("test.resource", "test.error.field", "test.error.code"));
 
-		CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
+		final CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember boardMember = new BoardMember();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos");
 		boardMember.setOrder(0);
 
@@ -859,7 +859,7 @@ public class AdministrationAuthorityProxyImplTest {
 				.thenReturn(administrationAuthorityData);
 
 		/* Execution */
-		AdministrationAuthorityListResource administrationAuthorityListResource = classUnderTest
+		final AdministrationAuthorityListResource administrationAuthorityListResource = classUnderTest
 				.updateAdministrationAuthorities(requestData, "id", "100");
 
 		/* Verify */
@@ -876,16 +876,16 @@ public class AdministrationAuthorityProxyImplTest {
 	@Test
 	public void testUpdateAdministrationAuthorityHappyPath() {
 		/* Prepare Data */
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId("100");
 
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 		electionEvent.setTitle("title");
 
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
-		Calendar date = Calendar.getInstance();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1, 14, 30);
 		administrationAuthority.setAlias("alias");
 		administrationAuthority.setCreated(date.getTime());
@@ -896,7 +896,7 @@ public class AdministrationAuthorityProxyImplTest {
 		administrationAuthority.setStatus(Status.NEW);
 		administrationAuthority.setTenant(tenant);
 
-		AdministrationBoardMember m1 = new AdministrationBoardMember();
+		final AdministrationBoardMember m1 = new AdministrationBoardMember();
 		m1.setId("10");
 		m1.setName("Member1");
 		m1.setOrder(0);
@@ -904,13 +904,13 @@ public class AdministrationAuthorityProxyImplTest {
 
 		administrationAuthorityData.getAdministrationAuthorities().add(administrationAuthority);
 
-		CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
+		final CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember boardMember = new BoardMember();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos");
 		boardMember.setOrder(0);
 
@@ -923,7 +923,7 @@ public class AdministrationAuthorityProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		AdministrationAuthorityListResource AdministrationAuthorityListResource = classUnderTest
+		final AdministrationAuthorityListResource AdministrationAuthorityListResource = classUnderTest
 				.updateAdministrationAuthorities(requestData, "id", "100");
 
 		/* Verify */
@@ -945,13 +945,13 @@ public class AdministrationAuthorityProxyImplTest {
 	@Test
 	public void testUpdateAdministrationAuthorityNotSupportedSelectableField() throws Exception {
 		/* Prepare Data */
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 		electionEvent.setTitle("title");
 
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
-		Calendar date = Calendar.getInstance();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1, 14, 30);
 		administrationAuthority.setAlias("alias");
 		administrationAuthority.setCreated(date.getTime());
@@ -962,13 +962,13 @@ public class AdministrationAuthorityProxyImplTest {
 		administrationAuthority.setStatus(Status.NEW);
 		administrationAuthorityData.getAdministrationAuthorities().add(administrationAuthority);
 
-		CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
+		final CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 
 		/* Execution */
-		AdministrationAuthorityListResource administrationAuthorityListResource = classUnderTest
+		final AdministrationAuthorityListResource administrationAuthorityListResource = classUnderTest
 				.updateAdministrationAuthorities(requestData, "invalid", "100");
 
 		/* Verify */
@@ -986,13 +986,13 @@ public class AdministrationAuthorityProxyImplTest {
 	public void testGetAdministrationAuthorityHappyPath1() {
 
 		/* Prepare Data */
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId("100");
-		Date date = new Date();
+		final Date date = new Date();
 
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 
-		AdministrationAuthority administrationAuthority = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 		administrationAuthority.setAlias("alias");
 		administrationAuthority.setCreated(date);
 		administrationAuthority.setDescription("desc");
@@ -1009,7 +1009,7 @@ public class AdministrationAuthorityProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		AdministrationAuthorityListResource administrationAuthorityListResource = classUnderTest.getAdministrationAuthorities("id", "100");
+		final AdministrationAuthorityListResource administrationAuthorityListResource = classUnderTest.getAdministrationAuthorities("id", "100");
 
 		/* Verify */
 		Mockito.verify(mockAdministrationAuthorityService, Mockito.times(1)).getAdministrationAuthorityById("100");
@@ -1033,7 +1033,7 @@ public class AdministrationAuthorityProxyImplTest {
 		/* Expectations */
 
 		/* Execution */
-		AdministrationAuthorityListResource administrationAuthorityListResource = classUnderTest.getAdministrationAuthorities("wrongField", "100");
+		final AdministrationAuthorityListResource administrationAuthorityListResource = classUnderTest.getAdministrationAuthorities("wrongField", "100");
 
 		assertNotNull(administrationAuthorityListResource);
 		assertEquals("administrationAuthority.field.not.supported", administrationAuthorityListResource.getErrors().get(0).getCode());
@@ -1049,7 +1049,7 @@ public class AdministrationAuthorityProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockAdministrationAuthorityService
-				.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+						.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
 				.thenReturn(administrationAuthorityPage);
 	}
 
@@ -1067,8 +1067,7 @@ public class AdministrationAuthorityProxyImplTest {
 	/**
 	 * Assert common.
 	 *
-	 * @param administrationAuthorityListResourceWithPagination the administration authority list
-	 *                                                          resource with pagination
+	 * @param administrationAuthorityListResourceWithPagination the administration authority list resource with pagination
 	 */
 	@SuppressWarnings("unchecked")
 	private void assertCommon(final AdministrationAuthorityListResourceWithPagination administrationAuthorityListResourceWithPagination) {
@@ -1090,7 +1089,7 @@ public class AdministrationAuthorityProxyImplTest {
 		assertThat(administrationAuthorityListResourceWithPagination.getEntities(),
 				hasItems(hasProperty("description", is("dec1")), hasProperty("description", is("dec2"))));
 
-		ListPagination constestListPagination = administrationAuthorityListResourceWithPagination.getPagination();
+		final ListPagination constestListPagination = administrationAuthorityListResourceWithPagination.getPagination();
 
 		assertEquals(2, constestListPagination.getCount());
 		assertEquals(5, constestListPagination.getLimit());
@@ -1103,7 +1102,7 @@ public class AdministrationAuthorityProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest2(final AdministrationAuthorityListResourceWithPagination result) {
-		ListSorting administrationAuthorityListSorting = result.getSort();
+		final ListSorting administrationAuthorityListSorting = result.getSort();
 		assertEquals("title,modificationDate", administrationAuthorityListSorting.getOrderFieldName());
 		assertEquals("ASC,DESC", administrationAuthorityListSorting.getOrderDirection());
 	}
@@ -1114,7 +1113,7 @@ public class AdministrationAuthorityProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest3(final AdministrationAuthorityListResourceWithPagination result) {
-		ListSorting administrationAuthorityListSorting = result.getSort();
+		final ListSorting administrationAuthorityListSorting = result.getSort();
 		assertEquals("title,modificationDate", administrationAuthorityListSorting.getOrderFieldName());
 		assertEquals("ASC,ASC", administrationAuthorityListSorting.getOrderDirection());
 
@@ -1126,7 +1125,7 @@ public class AdministrationAuthorityProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultASC(final AdministrationAuthorityListResourceWithPagination result) {
-		ListSorting administrationAuthorityListSorting = result.getSort();
+		final ListSorting administrationAuthorityListSorting = result.getSort();
 		assertEquals("title", administrationAuthorityListSorting.getOrderFieldName());
 		assertEquals("ASC", administrationAuthorityListSorting.getOrderDirection());
 	}
@@ -1137,7 +1136,7 @@ public class AdministrationAuthorityProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultDESC(final AdministrationAuthorityListResourceWithPagination result) {
-		ListSorting administrationAuthorityListSorting = result.getSort();
+		final ListSorting administrationAuthorityListSorting = result.getSort();
 		assertEquals("title", administrationAuthorityListSorting.getOrderFieldName());
 		assertEquals("DESC", administrationAuthorityListSorting.getOrderDirection());
 	}

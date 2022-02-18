@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.logging;
 
@@ -134,7 +134,7 @@ public class LogMessageUtil {
 			 */
 			messageList.remove(messageList.size() - 2);
 
-			String[] array = message.split(" ");
+			final String[] array = message.split(" ");
 			// for the OBJECT_ID
 			messageList.add(messageList.size() - 1, array[0].substring(10));
 
@@ -168,13 +168,13 @@ public class LogMessageUtil {
 			return;
 		}
 
-		HttpSession session = request.getSession(false);
+		final HttpSession session = request.getSession(false);
 
 		if (session == null) {
 			return;
 		}
 
-		String roles = (String) session.getAttribute("roles");
+		final String roles = (String) session.getAttribute("roles");
 		messageList.add(roles);
 	}
 
@@ -186,7 +186,7 @@ public class LogMessageUtil {
 	 */
 	public static void addElectionEventIdAndObjectId(final List<String> messageList, final HttpServletRequest request) {
 
-		int initialMessagesSize = messageList.size();
+		final int initialMessagesSize = messageList.size();
 
 		addElectionEventIdAndObjectIdForElectionEvent1(messageList, request);
 		addElectionEventIdAndObjectIdForElectionEvent2(messageList, request);
@@ -231,9 +231,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(ELECTION_EVENT_PATTERN_1);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(ELECTION_EVENT_PATTERN_1);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -262,9 +262,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(ELECTION_EVENT_PATTERN_2);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(ELECTION_EVENT_PATTERN_2);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -293,9 +293,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(BALLOT_PATTERN_1);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(BALLOT_PATTERN_1);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -324,9 +324,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(BALLOT_PATTERN_2);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(BALLOT_PATTERN_2);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -355,9 +355,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(BALLOT_BOX_PATTERN_1);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(BALLOT_BOX_PATTERN_1);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -386,9 +386,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(BALLOT_BOX_PATTERN_2);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(BALLOT_BOX_PATTERN_2);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -417,9 +417,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(CONTEST_PATTERN);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(CONTEST_PATTERN);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -448,9 +448,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(VOTATION_PATTERN_1);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(VOTATION_PATTERN_1);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -479,9 +479,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(VOTATION_PATTERN_2);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(VOTATION_PATTERN_2);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -510,9 +510,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(PROPORTIONAL_REPRESENTATION_PATTERN_1);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(PROPORTIONAL_REPRESENTATION_PATTERN_1);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -541,9 +541,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(PROPORTIONAL_REPRESENTATION_PATTERN_2);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(PROPORTIONAL_REPRESENTATION_PATTERN_2);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -572,9 +572,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(ELECTORAL_AUTHORITY_PATTERN_1);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(ELECTORAL_AUTHORITY_PATTERN_1);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -603,9 +603,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(ELECTORAL_AUTHORITY_PATTERN_2);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(ELECTORAL_AUTHORITY_PATTERN_2);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -634,9 +634,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(VOTING_CARD_SET_PATTERN_1);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(VOTING_CARD_SET_PATTERN_1);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -665,9 +665,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(VOTING_CARD_SET_PATTERN_2);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(VOTING_CARD_SET_PATTERN_2);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -696,9 +696,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(VOTING_CARD_PATTERN);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(VOTING_CARD_PATTERN);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -727,9 +727,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(ADMINISTRATION_AUTHORITY_PATTERN_1);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(ADMINISTRATION_AUTHORITY_PATTERN_1);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -758,9 +758,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(ADMINISTRATION_AUTHORITY_PATTERN_2);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(ADMINISTRATION_AUTHORITY_PATTERN_2);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id
@@ -789,9 +789,9 @@ public class LogMessageUtil {
 			return false;
 		}
 
-		String uri = request.getRequestURI();
-		Pattern p = Pattern.compile(TENANT_PATTERN);
-		Matcher m = p.matcher(uri);
+		final String uri = request.getRequestURI();
+		final Pattern p = Pattern.compile(TENANT_PATTERN);
+		final Matcher m = p.matcher(uri);
 
 		if (m.find()) {
 			// for the election event id

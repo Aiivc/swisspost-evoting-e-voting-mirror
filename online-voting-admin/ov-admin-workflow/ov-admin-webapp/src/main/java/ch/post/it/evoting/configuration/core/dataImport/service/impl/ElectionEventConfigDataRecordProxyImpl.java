@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -65,7 +65,7 @@ public class ElectionEventConfigDataRecordProxyImpl implements ElectionEvenConfi
 	public CreateElectionEventConfigDataRecordResponse createElectionEventConfigDataRecord(final String filename, final String content,
 			final ElectionEventConfigImportResponse electionEventConfigImportResponse, final ImportEntityCounterHolder importEntityCounterHolder) {
 
-		CreateElectionEventConfigDataRecordRequest createElectionEventConfigDataRecordResponse = buildCreateRequest(filename, content,
+		final CreateElectionEventConfigDataRecordRequest createElectionEventConfigDataRecordResponse = buildCreateRequest(filename, content,
 				electionEventConfigImportResponse, importEntityCounterHolder);
 		return electionEventConfigDataRecordService.createElectionEventConfigDataRecord(createElectionEventConfigDataRecordResponse);
 	}
@@ -99,7 +99,7 @@ public class ElectionEventConfigDataRecordProxyImpl implements ElectionEvenConfi
 	 * @param importRecordPage the import record page
 	 * @return the import record page
 	 */
-	private ImportRecordPage validateImportRecords(ImportRecordPage importRecordPage) {
+	private ImportRecordPage validateImportRecords(final ImportRecordPage importRecordPage) {
 
 		ImportRecordPage impRecordPage = importRecordPage;
 
@@ -122,7 +122,7 @@ public class ElectionEventConfigDataRecordProxyImpl implements ElectionEvenConfi
 	private CreateElectionEventConfigDataRecordRequest buildCreateRequest(final String filename, final String content,
 			final ElectionEventConfigImportResponse electionEventConfigImportResponse, final ImportEntityCounterHolder importEntityCounterHolder) {
 
-		CreateElectionEventConfigDataRecordRequest createElectionEventConfigDataRecordRequest = new CreateElectionEventConfigDataRecordRequest();
+		final CreateElectionEventConfigDataRecordRequest createElectionEventConfigDataRecordRequest = new CreateElectionEventConfigDataRecordRequest();
 		createElectionEventConfigDataRecordRequest.setFilename(filename);
 
 		if (!electionEventConfigImportResponse.getErrors().isEmpty()) {
@@ -154,7 +154,7 @@ public class ElectionEventConfigDataRecordProxyImpl implements ElectionEvenConfi
 	private String buildLog(final String filename, final ElectionEventConfigImportResponse electionEventConfigImportResponse,
 			final ImportEntityCounterHolder importEntityCounterHolder) {
 
-		StringBuilder logRecords = new StringBuilder(128);
+		final StringBuilder logRecords = new StringBuilder(128);
 
 		if (!electionEventConfigImportResponse.getErrors().isEmpty()) {
 			buildErrors(electionEventConfigImportResponse, logRecords, filename);
@@ -214,7 +214,7 @@ public class ElectionEventConfigDataRecordProxyImpl implements ElectionEvenConfi
 		logRecords.append(new Date().toString());
 		logRecords.append("\nErrors\n-------------------------------------\n");
 
-		for (ResponseError responseError : electionEventConfigImportResponse.getErrors()) {
+		for (final ResponseError responseError : electionEventConfigImportResponse.getErrors()) {
 
 			if (responseError.getResource() != null) {
 				logRecords.append("Resource: ");

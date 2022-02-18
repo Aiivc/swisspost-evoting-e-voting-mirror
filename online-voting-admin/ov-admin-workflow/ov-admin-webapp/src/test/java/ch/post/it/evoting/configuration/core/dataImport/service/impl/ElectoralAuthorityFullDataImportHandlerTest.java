@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -44,32 +44,32 @@ public class ElectoralAuthorityFullDataImportHandlerTest {
 	public void testDoElectoralAuthorityCreateHappyPath() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 
-		ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
+		final ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
 		electoralAuthorityImport.setEntityId("extId1");
 		electoralAuthorityImport.setAlias("alias");
 		electoralAuthorityImport.setMinimumThreshold("1");
 		electoralAuthorityImport.setTitle("title");
 		electoralAuthorityImport.setDescription("descr");
-		List<ElectoralAuthorityImport> electoralAuthorityImports = new ArrayList<ElectoralAuthorityImport>();
+		final List<ElectoralAuthorityImport> electoralAuthorityImports = new ArrayList<ElectoralAuthorityImport>();
 		electoralAuthorityImports.add(electoralAuthorityImport);
 		electionEventImport.setElectoralAuthorities(electoralAuthorityImports);
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelation = new HashMap<String, String>();
+		final Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelation = new HashMap<String, String>();
 		electoralAuthoritiesIdsAndExternalIdsRelation.put("extId1", "id1");
 
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
 
-		CreateUpdateElectoralAuthorityRequest createElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest createElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
 
 		/* Expectations */
 		Mockito.when(
-				mockElectoralAuthorityDataImportTransformer.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId))
+						mockElectoralAuthorityDataImportTransformer.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId))
 				.thenReturn(createElectoralAuthorityRequest);
 
 		Mockito.when(mockElectoralAuthorityProxy.createElectoralAuthority(createElectoralAuthorityRequest))
@@ -92,32 +92,32 @@ public class ElectoralAuthorityFullDataImportHandlerTest {
 	public void testDoElectoralAuthorityCreateWithErrors() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 
-		ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
+		final ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
 		electoralAuthorityImport.setEntityId("extId1");
 		electoralAuthorityImport.setAlias("alias");
 		electoralAuthorityImport.setMinimumThreshold("1");
 		electoralAuthorityImport.setTitle("title");
 		electoralAuthorityImport.setDescription("descr");
-		List<ElectoralAuthorityImport> electoralAuthorityImports = new ArrayList<ElectoralAuthorityImport>();
+		final List<ElectoralAuthorityImport> electoralAuthorityImports = new ArrayList<ElectoralAuthorityImport>();
 		electoralAuthorityImports.add(electoralAuthorityImport);
 		electionEventImport.setElectoralAuthorities(electoralAuthorityImports);
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelation = new HashMap<String, String>();
+		final Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelation = new HashMap<String, String>();
 
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
 		createElectoralAuthorityResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
-		CreateUpdateElectoralAuthorityRequest createElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest createElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
 
 		/* Expectations */
 		Mockito.when(
-				mockElectoralAuthorityDataImportTransformer.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId))
+						mockElectoralAuthorityDataImportTransformer.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId))
 				.thenReturn(createElectoralAuthorityRequest);
 
 		Mockito.when(mockElectoralAuthorityProxy.createElectoralAuthority(createElectoralAuthorityRequest))
@@ -140,12 +140,12 @@ public class ElectoralAuthorityFullDataImportHandlerTest {
 	public void testDoElectoralAuthorityCreateNullImport() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
-		String electionEventId = "1";
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
+		final String electionEventId = "1";
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelation = new HashMap<String, String>();
+		final Map<String, String> electoralAuthoritiesIdsAndExternalIdsRelation = new HashMap<String, String>();
 
 		/* Execution */
 		classUnderTest.doElectoralAuthorityCreate(electionEventImport, electionEventId, electoralAuthoritiesIdsAndExternalIdsRelation, errors);

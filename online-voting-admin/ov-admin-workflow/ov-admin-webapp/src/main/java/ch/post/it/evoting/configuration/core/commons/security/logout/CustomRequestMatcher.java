@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.logout;
 
@@ -25,7 +25,7 @@ public class CustomRequestMatcher implements RequestMatcher {
 	 */
 	@Override
 	public boolean matches(final HttpServletRequest request) {
-		String str = request.getRequestURL().toString();
+		final String str = request.getRequestURL().toString();
 
 		if (str.contains("/login")) {
 			LogUtil.info("Requesting authentication...");

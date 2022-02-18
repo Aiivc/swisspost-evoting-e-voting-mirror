@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication;
 
@@ -26,18 +26,17 @@ public class AuthenticationTokenFactoryDecorator implements AuthenticationTokenF
 	private AuthenticationTokenFactory authenticationTokenFactory;
 
 	/**
-	 * @see AuthenticationTokenFactory#buildAuthenticationToken(String,
-	 * String, String)
+	 * @see AuthenticationTokenFactory#buildAuthenticationToken(String, String, String)
 	 */
 	@Override
-	public AuthenticationTokenMessage buildAuthenticationToken(String tenantId, String electionEventId, String votingCardId)
+	public AuthenticationTokenMessage buildAuthenticationToken(final String tenantId, final String electionEventId, final String votingCardId)
 			throws AuthenticationTokenGenerationException, AuthenticationTokenSigningException {
 
 		// generate token
-		AuthenticationTokenMessage authenticationTokenMessage = authenticationTokenFactory
+		final AuthenticationTokenMessage authenticationTokenMessage = authenticationTokenFactory
 				.buildAuthenticationToken(tenantId, electionEventId, votingCardId);
 
-		ValidationError validationError = authenticationTokenMessage.getValidationError();
+		final ValidationError validationError = authenticationTokenMessage.getValidationError();
 		if (validationError != null) {
 			switch (validationError.getValidationErrorType()) {
 			case ELECTION_NOT_STARTED:

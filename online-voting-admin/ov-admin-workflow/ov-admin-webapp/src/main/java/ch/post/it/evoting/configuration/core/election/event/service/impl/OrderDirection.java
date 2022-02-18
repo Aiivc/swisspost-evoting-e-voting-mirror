@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -39,7 +39,7 @@ public enum OrderDirection {
 	 */
 	public static OrderDirection fromString(final String direction) {
 		if (direction != null) {
-			for (OrderDirection b : OrderDirection.values()) {
+			for (final OrderDirection b : OrderDirection.values()) {
 				if (direction.equalsIgnoreCase(b.direction)) {
 					return b;
 				}

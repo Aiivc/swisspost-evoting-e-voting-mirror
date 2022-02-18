@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -76,21 +76,21 @@ public class AdministrationAuthorityLockProxyImplTest {
 	public void testLockAdministrationAuthoritiesHappyPath() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("AdministrationAuthority");
 
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		Ballot b1 = new Ballot();
+		final Ballot b1 = new Ballot();
 		b1.setStatus(Status.LOCKED);
 
-		AdministrationAuthority ea1 = new AdministrationAuthority();
+		final AdministrationAuthority ea1 = new AdministrationAuthority();
 		ea1.setStatus(Status.LOCKED);
 
-		AdministrationAuthority bb1 = new AdministrationAuthority();
+		final AdministrationAuthority bb1 = new AdministrationAuthority();
 
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 		administrationAuthorityData.getAdministrationAuthorities().add(bb1);
 
 		/* Expectations */
@@ -100,7 +100,7 @@ public class AdministrationAuthorityLockProxyImplTest {
 				.thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockAdministrationAuthorityService).getAdministrationAuthorityById("a");
@@ -120,14 +120,14 @@ public class AdministrationAuthorityLockProxyImplTest {
 	public void testLockAdministrationAuthoritiesInvalidIdIgnoreTrue() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 
 		lockEntitiesResponse.setResourceType("AdministrationAuthority");
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 		entitiesToLock.setIgnoreDeleted(true);
 
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 		administrationAuthorityData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
@@ -137,7 +137,7 @@ public class AdministrationAuthorityLockProxyImplTest {
 				.thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockAdministrationAuthorityService).getAdministrationAuthorityById("a");
@@ -157,17 +157,17 @@ public class AdministrationAuthorityLockProxyImplTest {
 	public void testLockAdministrationAuthoritiesInvalidAdministrationAuthorityId() {
 
 		/* Preparations */
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
+		final AdministrationAuthorityData administrationAuthorityData = new AdministrationAuthorityData();
 		administrationAuthorityData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
 		Mockito.when(mockAdministrationAuthorityService.getAdministrationAuthorityById("a")).thenReturn(administrationAuthorityData);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockAdministrationAuthorityService).getAdministrationAuthorityById("a");

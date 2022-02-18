@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.service.impl;
 
@@ -75,16 +75,16 @@ public class VotingCardSetRemoveProxyImpl implements VotingCardSetRemoveProxy {
 
 		LogUtil.debug(ActionOnResource.DELETE, "Removing voting card sets...");
 
-		List<String> idsLocked = new ArrayList<String>();
-		List<String> idsNotDeleted = new ArrayList<String>();
+		final List<String> idsLocked = new ArrayList<String>();
+		final List<String> idsNotDeleted = new ArrayList<String>();
 
-		int initialNumberOfIdsToRemove = entitiesToRemove.getIdsToRemove().size();
+		final int initialNumberOfIdsToRemove = entitiesToRemove.getIdsToRemove().size();
 
-		List<ResponseError> errors = validateRemove(entitiesToRemove, electionEventId, idsLocked);
+		final List<ResponseError> errors = validateRemove(entitiesToRemove, electionEventId, idsLocked);
 
-		List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
 
-		for (String idLocked : idsLocked) {
+		for (final String idLocked : idsLocked) {
 			idsToRemove.remove(idLocked);
 			idsNotDeleted.add(idLocked);
 		}
@@ -119,9 +119,9 @@ public class VotingCardSetRemoveProxyImpl implements VotingCardSetRemoveProxy {
 
 		LogUtil.debug(ActionOnResource.DELETE, "Removing all voting card sets of the election event...");
 
-		List<String> idsToRemove = votingCardSetRepository.findVotingCardSetIdsForElectionEvent(electionEventId);
+		final List<String> idsToRemove = votingCardSetRepository.findVotingCardSetIdsForElectionEvent(electionEventId);
 
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 		entitiesToRemove.setIgnoreLocked(true);
 
@@ -136,7 +136,7 @@ public class VotingCardSetRemoveProxyImpl implements VotingCardSetRemoveProxy {
 	 */
 	private ResponseError electionEventExists(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Invalid election event" + electionEventId);
@@ -156,8 +156,8 @@ public class VotingCardSetRemoveProxyImpl implements VotingCardSetRemoveProxy {
 	 */
 	private List<ResponseError> validateRemove(final EntitiesToRemove entitiesToRemove, final String electionEventId, final List<String> idsLocked) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = electionEventExists(electionEventId);
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -184,7 +184,7 @@ public class VotingCardSetRemoveProxyImpl implements VotingCardSetRemoveProxy {
 	 */
 	private void validateIdsForRemove(final EntitiesToRemove entitiesToRemove, final List<String> idsLocked, final List<ResponseError> errors) {
 
-		for (String idToRemove : entitiesToRemove.getIdsToRemove()) {
+		for (final String idToRemove : entitiesToRemove.getIdsToRemove()) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(idToRemove)) {
 				LogUtil.error("Field contains illegal character.");
@@ -192,13 +192,13 @@ public class VotingCardSetRemoveProxyImpl implements VotingCardSetRemoveProxy {
 				continue;
 			}
 
-			VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(idToRemove);
+			final VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(idToRemove);
 
 			if (!votingCardSetData.getErrors().isEmpty()) {
 				continue;
 			}
 
-			VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
+			final VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
 
 			if (votingCardSet.getStatus().equals(Status.LOCKED)) {
 				idsLocked.add(idToRemove);

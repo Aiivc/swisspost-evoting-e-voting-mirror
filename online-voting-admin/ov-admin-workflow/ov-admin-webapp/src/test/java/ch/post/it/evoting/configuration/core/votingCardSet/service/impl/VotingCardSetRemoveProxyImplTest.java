@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.service.impl;
 
@@ -86,26 +86,26 @@ public class VotingCardSetRemoveProxyImplTest {
 	public void testRemoveVotingCardSetsHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> votingCardSetsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> votingCardSetsToRemove = new ArrayList<String>();
 		votingCardSetsToRemove.add("a");
 		votingCardSetsToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(votingCardSetsToRemove);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeEntitiesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeEntitiesResponse = new RemoveEntitiesResponse();
 		removeEntitiesResponse.setErrors(errors);
 		removeEntitiesResponse.setResourceType("VotingCardSet");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		VotingCardSetData votingCardSetDataA = new VotingCardSetData();
-		VotingCardSet votingCardSetA = new VotingCardSet();
+		final VotingCardSetData votingCardSetDataA = new VotingCardSetData();
+		final VotingCardSet votingCardSetA = new VotingCardSet();
 		votingCardSetA.setId("a");
 		votingCardSetA.setStatus(Status.NEW);
-		VotingCardSetData votingCardSetDatB = new VotingCardSetData();
-		VotingCardSet votingCardSetB = new VotingCardSet();
+		final VotingCardSetData votingCardSetDatB = new VotingCardSetData();
+		final VotingCardSet votingCardSetB = new VotingCardSet();
 		votingCardSetB.setId("b");
 		votingCardSetB.setStatus(Status.NEW);
 		votingCardSetDataA.getVotingCardSets().add(votingCardSetA);
@@ -121,7 +121,7 @@ public class VotingCardSetRemoveProxyImplTest {
 		Mockito.when(mockVotingCardSetRemoveService.deleteVotingCardSets(electionEventId, votingCardSetsToRemove)).thenReturn(removeEntitiesResponse);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeVotingCardSets(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeVotingCardSets(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -144,21 +144,21 @@ public class VotingCardSetRemoveProxyImplTest {
 	public void testRemoveVotingCardSetsElectionEventDoesNotExist() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> votingCardSetsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> votingCardSetsToRemove = new ArrayList<String>();
 		votingCardSetsToRemove.add("a");
 		votingCardSetsToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(votingCardSetsToRemove);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getErrors().add(ResponseError.createError("VotingCardSet", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeVotingCardSets(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeVotingCardSets(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -178,27 +178,27 @@ public class VotingCardSetRemoveProxyImplTest {
 	public void testRemoveVotingCardSetsServiceError() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> votingCardSetsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> votingCardSetsToRemove = new ArrayList<String>();
 		votingCardSetsToRemove.add("a");
 		votingCardSetsToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(votingCardSetsToRemove);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		errors.add(ResponseError.createError("VotingCardSet", "test", "code"));
-		RemoveEntitiesResponse removeEntitiesResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeEntitiesResponse = new RemoveEntitiesResponse();
 		removeEntitiesResponse.setErrors(errors);
 		removeEntitiesResponse.setResourceType("VotingCardSet");
 
-		VotingCardSetData votingCardSetDataA = new VotingCardSetData();
-		VotingCardSet votingCardSetA = new VotingCardSet();
+		final VotingCardSetData votingCardSetDataA = new VotingCardSetData();
+		final VotingCardSet votingCardSetA = new VotingCardSet();
 		votingCardSetA.setId("a");
 		votingCardSetA.setStatus(Status.NEW);
-		VotingCardSetData votingCardSetDatB = new VotingCardSetData();
-		VotingCardSet votingCardSetB = new VotingCardSet();
+		final VotingCardSetData votingCardSetDatB = new VotingCardSetData();
+		final VotingCardSet votingCardSetB = new VotingCardSet();
 		votingCardSetB.setId("b");
 		votingCardSetB.setStatus(Status.NEW);
 		votingCardSetDataA.getVotingCardSets().add(votingCardSetA);
@@ -214,7 +214,7 @@ public class VotingCardSetRemoveProxyImplTest {
 		Mockito.when(mockVotingCardSetRemoveService.deleteVotingCardSets(electionEventId, votingCardSetsToRemove)).thenReturn(removeEntitiesResponse);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeVotingCardSets(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeVotingCardSets(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -240,30 +240,30 @@ public class VotingCardSetRemoveProxyImplTest {
 	public void testRemoveVotingCardSetsWithLockAndIgnoreFalse() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> votingCardSetsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> votingCardSetsToRemove = new ArrayList<String>();
 		votingCardSetsToRemove.add("a");
 		votingCardSetsToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(votingCardSetsToRemove);
 
-		VotingCardSetData votingCardSetDataA = new VotingCardSetData();
-		VotingCardSet votingCardSetA = new VotingCardSet();
+		final VotingCardSetData votingCardSetDataA = new VotingCardSetData();
+		final VotingCardSet votingCardSetA = new VotingCardSet();
 		votingCardSetA.setId("a");
 		votingCardSetA.setStatus(Status.NEW);
-		VotingCardSetData votingCardSetDatB = new VotingCardSetData();
-		VotingCardSet votingCardSetB = new VotingCardSet();
+		final VotingCardSetData votingCardSetDatB = new VotingCardSetData();
+		final VotingCardSet votingCardSetB = new VotingCardSet();
 		votingCardSetB.setId("b");
 		votingCardSetB.setStatus(Status.LOCKED);
 		votingCardSetDataA.getVotingCardSets().add(votingCardSetA);
 		votingCardSetDatB.getVotingCardSets().add(votingCardSetB);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotBoxesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotBoxesResponse = new RemoveEntitiesResponse();
 		removeBallotBoxesResponse.setErrors(errors);
 		removeBallotBoxesResponse.setResourceType("VotingCardSet");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
@@ -273,7 +273,7 @@ public class VotingCardSetRemoveProxyImplTest {
 		Mockito.when(mockVotingCardSetService.getVotingCardSetById("b")).thenReturn(votingCardSetDatB);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeVotingCardSets(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeVotingCardSets(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -295,36 +295,36 @@ public class VotingCardSetRemoveProxyImplTest {
 	public void testRemoveAllVotingCardSetsHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeVotingCardSetsResponse = new RemoveEntitiesResponse();
+		final String electionEventId = "1";
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeVotingCardSetsResponse = new RemoveEntitiesResponse();
 		removeVotingCardSetsResponse.setErrors(errors);
 		removeVotingCardSetsResponse.setResourceType("VotingCardSet");
 
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("a");
 		votingCardSet.setStatus(Status.NEW);
 
-		List<VotingCardSet> electoralAuthorities = new ArrayList<VotingCardSet>();
+		final List<VotingCardSet> electoralAuthorities = new ArrayList<VotingCardSet>();
 		electoralAuthorities.add(votingCardSet);
 
-		List<String> electoralAuthoritiesToRemove = new ArrayList<String>();
+		final List<String> electoralAuthoritiesToRemove = new ArrayList<String>();
 		electoralAuthoritiesToRemove.add("a");
 		electoralAuthoritiesToRemove.add("b");
 
-		VotingCardSetData votingCardSetDataA = new VotingCardSetData();
-		VotingCardSet votingCardSetA = new VotingCardSet();
+		final VotingCardSetData votingCardSetDataA = new VotingCardSetData();
+		final VotingCardSet votingCardSetA = new VotingCardSet();
 		votingCardSetA.setId("a");
 		votingCardSetA.setStatus(Status.NEW);
-		VotingCardSetData votingCardSetDataB = new VotingCardSetData();
-		VotingCardSet votingCardSetB = new VotingCardSet();
+		final VotingCardSetData votingCardSetDataB = new VotingCardSetData();
+		final VotingCardSet votingCardSetB = new VotingCardSet();
 		votingCardSetB.setId("b");
 		votingCardSetB.setStatus(Status.NEW);
 
 		votingCardSetDataA.getVotingCardSets().add(votingCardSetA);
 		votingCardSetDataB.getVotingCardSets().add(votingCardSetB);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockVotingCardSetRepository.findVotingCardSetIdsForElectionEvent(electionEventId)).thenReturn(electoralAuthoritiesToRemove);
@@ -339,7 +339,7 @@ public class VotingCardSetRemoveProxyImplTest {
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeAllVotingCardSets(electionEventId);
+		final RemoveEntitiesResponse result = classUnderTest.removeAllVotingCardSets(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockVotingCardSetRemoveService).deleteVotingCardSets(electionEventId, electoralAuthoritiesToRemove);

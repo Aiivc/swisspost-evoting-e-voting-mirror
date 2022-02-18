@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -79,19 +79,19 @@ public class BallotBoxRemoveProxyImpl implements BallotBoxRemoveProxy {
 
 		LogUtil.debug(ActionOnResource.READ, "Checking if the ballot boxes have bindings with voting card sets...");
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("BallotBox");
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			hasBindingsResponse.getErrors().add(error);
 			return hasBindingsResponse;
 		}
 
-		List<String> ballotBoxesToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> ballotBoxesToRemove = entitiesToRemove.getIdsToRemove();
 
-		HasBindingsData hasBindingsData = ballotBoxRemoveService.hasBindings(electionEventId, ballotBoxesToRemove);
+		final HasBindingsData hasBindingsData = ballotBoxRemoveService.hasBindings(electionEventId, ballotBoxesToRemove);
 
 		hasBindingsResponse.setHasBindings(hasBindingsData.getHasBindings());
 		hasBindingsResponse.setErrors(hasBindingsData.getErrors());
@@ -125,22 +125,22 @@ public class BallotBoxRemoveProxyImpl implements BallotBoxRemoveProxy {
 
 		LogUtil.debug(ActionOnResource.DELETE, "Removing ballot boxes...");
 
-		List<String> idsLocked = new ArrayList<String>();
-		List<String> idsWithLockedChildren = new ArrayList<String>();
-		List<String> idsNotDeleted = new ArrayList<String>();
+		final List<String> idsLocked = new ArrayList<String>();
+		final List<String> idsWithLockedChildren = new ArrayList<String>();
+		final List<String> idsNotDeleted = new ArrayList<String>();
 
-		int initialNumberOfIdsToRemove = entitiesToRemove.getIdsToRemove().size();
+		final int initialNumberOfIdsToRemove = entitiesToRemove.getIdsToRemove().size();
 
-		List<ResponseError> errors = validateRemove(electionEventId, entitiesToRemove, idsLocked, idsWithLockedChildren);
+		final List<ResponseError> errors = validateRemove(electionEventId, entitiesToRemove, idsLocked, idsWithLockedChildren);
 
-		List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
 
-		for (String idLocked : idsLocked) {
+		for (final String idLocked : idsLocked) {
 			idsToRemove.remove(idLocked);
 			idsNotDeleted.add(idLocked);
 		}
 
-		for (String idWithLockedChildren : idsWithLockedChildren) {
+		for (final String idWithLockedChildren : idsWithLockedChildren) {
 			idsToRemove.remove(idWithLockedChildren);
 			idsNotDeleted.add(idWithLockedChildren);
 		}
@@ -187,9 +187,9 @@ public class BallotBoxRemoveProxyImpl implements BallotBoxRemoveProxy {
 	 */
 	private EntitiesToRemove prepareAllEntitiesToRemove(final String electionEventId) {
 
-		List<String> idsToRemove = ballotBoxRepository.findBallotBoxIdsForElectionEvent(electionEventId);
+		final List<String> idsToRemove = ballotBoxRepository.findBallotBoxIdsForElectionEvent(electionEventId);
 
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 		entitiesToRemove.setIgnoreLocked(true);
 
@@ -208,9 +208,9 @@ public class BallotBoxRemoveProxyImpl implements BallotBoxRemoveProxy {
 	private List<ResponseError> validateRemove(final String electionEventId, final EntitiesToRemove entitiesToRemove, final List<String> idsLocked,
 			final List<String> idsWithLockedChildren) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -223,7 +223,7 @@ public class BallotBoxRemoveProxyImpl implements BallotBoxRemoveProxy {
 
 		LogUtil.debug("Ignore locked flag is " + entitiesToRemove.isIgnoreLocked());
 
-		for (String idToRemove : entitiesToRemove.getIdsToRemove()) {
+		for (final String idToRemove : entitiesToRemove.getIdsToRemove()) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(idToRemove)) {
 				LogUtil.error("Field contains illegal character.");
@@ -231,13 +231,13 @@ public class BallotBoxRemoveProxyImpl implements BallotBoxRemoveProxy {
 				continue;
 			}
 
-			BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(idToRemove);
+			final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(idToRemove);
 
 			if (!ballotBoxData.getErrors().isEmpty()) {
 				continue;
 			}
 
-			BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
+			final BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
 
 			validateLockAndDependencies(ballotBox, idToRemove, entitiesToRemove, idsLocked, idsWithLockedChildren, errors);
 		}
@@ -287,7 +287,7 @@ public class BallotBoxRemoveProxyImpl implements BallotBoxRemoveProxy {
 	 */
 	private ResponseError electionEventExists(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Invalid election event" + electionEventId);
@@ -305,9 +305,9 @@ public class BallotBoxRemoveProxyImpl implements BallotBoxRemoveProxy {
 	 */
 	private boolean hasBallotBoxLockedBoundVotingCardSets(final BallotBox ballotBox) {
 
-		Set<VotingCardSet> votingCardSets = ballotBox.getVotingCardSets();
+		final Set<VotingCardSet> votingCardSets = ballotBox.getVotingCardSets();
 
-		for (VotingCardSet votingCardSet : votingCardSets) {
+		for (final VotingCardSet votingCardSet : votingCardSets) {
 			if (votingCardSet.getStatus().equals(Status.LOCKED)) {
 				return true;
 			}

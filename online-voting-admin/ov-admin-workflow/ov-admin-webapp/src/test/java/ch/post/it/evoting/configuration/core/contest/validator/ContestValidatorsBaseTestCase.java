@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -60,12 +60,12 @@ public class ContestValidatorsBaseTestCase {
 	 */
 	BallotData getBallotData() {
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
-		Ballot b = new Ballot();
+		final Ballot b = new Ballot();
 		b.setId("1");
 		b.setElectionEvent(ee);
-		BallotData ballotData = new BallotData();
+		final BallotData ballotData = new BallotData();
 		ballotData.setElectionEventTitle("EV title");
 		ballotData.getBallots().add(b);
 
@@ -79,7 +79,7 @@ public class ContestValidatorsBaseTestCase {
 	 */
 	CreateUpdateContestRESTRequest getCreateUpdateContestRESTRequest() {
 
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = new CreateUpdateContestRESTRequest();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = new CreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setTitle("title");
 		createUpdateContestRESTRequest.setAlias("Paris mun-el 2015");
 		createUpdateContestRESTRequest.setDescription("French capital elections");
@@ -99,12 +99,12 @@ public class ContestValidatorsBaseTestCase {
 	 * @param extraDataTypes     the contest extraDataTypes
 	 * @return The set of attributes
 	 */
-	List<AttributeRESTData> getAttributes(int numberOfAttributes, ExtraDataType extraDataType,
-			Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
+	List<AttributeRESTData> getAttributes(final int numberOfAttributes, final ExtraDataType extraDataType,
+			final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
 
-		List<AttributeRESTData> attributes = new ArrayList<>();
+		final List<AttributeRESTData> attributes = new ArrayList<>();
 		for (int i = 0; i < numberOfAttributes; i++) {
-			AttributeRESTData attributeRequestData = getAttribute(extraDataType, extraDataTypes);
+			final AttributeRESTData attributeRequestData = getAttribute(extraDataType, extraDataTypes);
 			attributes.add(attributeRequestData);
 		}
 
@@ -118,17 +118,17 @@ public class ContestValidatorsBaseTestCase {
 	 * @param extraDataTypes the contest available extraDataTypes
 	 * @return the attribute instance
 	 */
-	AttributeRESTData getAttribute(ExtraDataType extraDataType, Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
+	AttributeRESTData getAttribute(final ExtraDataType extraDataType, final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
 
-		List<AttributeRESTData> attributes = new ArrayList<>();
+		final List<AttributeRESTData> attributes = new ArrayList<>();
 		// Ensure attribute uniqueness
-		String randomAttributeAlias = UUID.randomUUID().toString();
-		List<ExtraDataTypeValueRESTData> extraDataTypeValues = extraDataTypes.get(extraDataType.name());
+		final String randomAttributeAlias = UUID.randomUUID().toString();
+		final List<ExtraDataTypeValueRESTData> extraDataTypeValues = extraDataTypes.get(extraDataType.name());
 
-		AttributeRESTData attributeRequestData = new AttributeRESTData();
+		final AttributeRESTData attributeRequestData = new AttributeRESTData();
 		attributeRequestData.setAlias(randomAttributeAlias);
 		attributeRequestData.setExtraDataType(extraDataType.name());
-		List<AttributeExtraDataValueRESTData> attributeExtraDataValues = getExtraDataValues(randomAttributeAlias, extraDataTypeValues);
+		final List<AttributeExtraDataValueRESTData> attributeExtraDataValues = getExtraDataValues(randomAttributeAlias, extraDataTypeValues);
 		attributeRequestData.setAttributeExtraDataValues(attributeExtraDataValues);
 		attributes.add(attributeRequestData);
 
@@ -140,12 +140,12 @@ public class ContestValidatorsBaseTestCase {
 	 *
 	 * @return the generated set of extra data
 	 */
-	List<AttributeExtraDataValueRESTData> getExtraDataValues(String attributeAlias, List<ExtraDataTypeValueRESTData> extraDataTypeValues) {
+	List<AttributeExtraDataValueRESTData> getExtraDataValues(final String attributeAlias, final List<ExtraDataTypeValueRESTData> extraDataTypeValues) {
 
-		List<AttributeExtraDataValueRESTData> attributeExtraDataValues = new ArrayList<>();
+		final List<AttributeExtraDataValueRESTData> attributeExtraDataValues = new ArrayList<>();
 
 		for (int i = 0; i < extraDataTypeValues.size(); i++) {
-			AttributeExtraDataValueRESTData attributeExtraDataValue = new AttributeExtraDataValueRESTData();
+			final AttributeExtraDataValueRESTData attributeExtraDataValue = new AttributeExtraDataValueRESTData();
 			attributeExtraDataValue.setText(attributeAlias + " attribute text");
 			attributeExtraDataValues.add(attributeExtraDataValue);
 		}
@@ -160,22 +160,22 @@ public class ContestValidatorsBaseTestCase {
 	 */
 	Map<String, List<ExtraDataTypeValueRESTData>> getListAndCandidatesExtraDataTypes() {
 
-		ExtraDataTypeValueRESTData listExtraDataTypeValue = new ExtraDataTypeValueRESTData();
+		final ExtraDataTypeValueRESTData listExtraDataTypeValue = new ExtraDataTypeValueRESTData();
 		listExtraDataTypeValue.setName("List Additional information");
 		listExtraDataTypeValue.setKey("additionalInformation");
 		listExtraDataTypeValue.setOrder(0);
 
-		ExtraDataTypeValueRESTData candidateExtraDataTypeValue = new ExtraDataTypeValueRESTData();
+		final ExtraDataTypeValueRESTData candidateExtraDataTypeValue = new ExtraDataTypeValueRESTData();
 		candidateExtraDataTypeValue.setName("CandidateName");
 		candidateExtraDataTypeValue.setKey("name");
 		candidateExtraDataTypeValue.setOrder(0);
 
-		ExtraDataTypeValueRESTData candidateExtraDataTypeValue2 = new ExtraDataTypeValueRESTData();
+		final ExtraDataTypeValueRESTData candidateExtraDataTypeValue2 = new ExtraDataTypeValueRESTData();
 		candidateExtraDataTypeValue2.setName("CandidatePhoneNumber");
 		candidateExtraDataTypeValue2.setKey("phoneNumber");
 		candidateExtraDataTypeValue2.setOrder(1);
 
-		Map<String, List<ExtraDataTypeValueRESTData>> contestExtraDataTypes = new HashMap<>();
+		final Map<String, List<ExtraDataTypeValueRESTData>> contestExtraDataTypes = new HashMap<>();
 		contestExtraDataTypes.put(ExtraDataType.TYPE_LIST.name(), Collections.singletonList(listExtraDataTypeValue));
 		contestExtraDataTypes.put(ExtraDataType.TYPE_CANDIDATE.name(), asList(candidateExtraDataTypeValue, candidateExtraDataTypeValue2));
 
@@ -187,10 +187,10 @@ public class ContestValidatorsBaseTestCase {
 	 *
 	 * @return the questions set
 	 */
-	QuestionRESTData getQuestionWithGivenChoices(String alias, String accumulation, String min, String max, String writeIn,
-			List<String> choicesAlias) {
+	QuestionRESTData getQuestionWithGivenChoices(final String alias, final String accumulation, final String min, final String max, final String writeIn,
+			final List<String> choicesAlias) {
 
-		QuestionRESTData questionRESTData = new QuestionRESTData();
+		final QuestionRESTData questionRESTData = new QuestionRESTData();
 		questionRESTData.setAlias(alias);
 		questionRESTData.setAccumulation(accumulation);
 		questionRESTData.setMin(min);

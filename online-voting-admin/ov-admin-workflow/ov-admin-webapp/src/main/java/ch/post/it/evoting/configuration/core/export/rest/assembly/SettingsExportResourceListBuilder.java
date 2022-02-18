@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -47,23 +47,23 @@ class SettingsExportResourceListBuilder {
 
 		LogUtil.info("Building list of SettingsExportResource...");
 
-		List<SettingsExportResource> settingsExportResources = new ArrayList<SettingsExportResource>();
+		final List<SettingsExportResource> settingsExportResources = new ArrayList<SettingsExportResource>();
 
-		List<ElectionEvent> electionEvents = exportData.getElectionEvents();
+		final List<ElectionEvent> electionEvents = exportData.getElectionEvents();
 
 		if (electionEvents == null) {
 			return settingsExportResources;
 		}
 
-		for (ElectionEvent electionEvent : electionEvents) {
+		for (final ElectionEvent electionEvent : electionEvents) {
 
 			if (isExportLockSettingSetAndStatusNotLocked(electionEvent)) {
 				continue;
 			}
 
-			SettingsExportResource settingsExportResource = new SettingsExportResource();
+			final SettingsExportResource settingsExportResource = new SettingsExportResource();
 
-			ElectionEventSettings electionEventSettings = electionEvent.getElectionEventSettings();
+			final ElectionEventSettings electionEventSettings = electionEvent.getElectionEventSettings();
 
 			checkSettings(electionEvent, electionEventSettings);
 
@@ -96,7 +96,7 @@ class SettingsExportResourceListBuilder {
 	private void checkSettings(final ElectionEvent electionEvent, final ElectionEventSettings electionEventSettings) {
 
 		if (electionEventSettings == null) {
-			SDMExportException sDMExportException = new SDMExportException(
+			final SDMExportException sDMExportException = new SDMExportException(
 					"No election event settings found for election event id: " + electionEvent.getId());
 			sDMExportException.setCode("export.election.event.settings.not.found");
 			throw sDMExportException;

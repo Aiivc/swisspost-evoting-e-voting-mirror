@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -89,9 +89,9 @@ public class BallotBoxMixDecryptProxyImpl implements BallotBoxMixDecryptProxy {
 
 		LogUtil.debug(ActionOnResource.MIX_DECRYPT, "Mixing and decrypting ballot boxes...");
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
-		MixDecryptEntitiesResponse mixDecryptEntitiesResponse = new MixDecryptEntitiesResponse();
+		final MixDecryptEntitiesResponse mixDecryptEntitiesResponse = new MixDecryptEntitiesResponse();
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			mixDecryptEntitiesResponse.setErrors(electionEventData.getErrors());
@@ -105,7 +105,7 @@ public class BallotBoxMixDecryptProxyImpl implements BallotBoxMixDecryptProxy {
 
 		validateMixDecrypt(entitiesToMixDecrypt, mixDecryptEntitiesResponse);
 
-		List<String> idsToMixDecrypt = new ArrayList<>(entitiesToMixDecrypt.getIdsToMixDecrypt());
+		final List<String> idsToMixDecrypt = new ArrayList<>(entitiesToMixDecrypt.getIdsToMixDecrypt());
 
 		idsToMixDecrypt.removeAll(mixDecryptEntitiesResponse.getIdsNotFound());
 
@@ -136,31 +136,31 @@ public class BallotBoxMixDecryptProxyImpl implements BallotBoxMixDecryptProxy {
 
 		try {
 
-			String pathBallotBoxes = ballotBoxesContextUrlBuilder.getPathMixDecryptBallotBoxes();
-			String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
-			String electionEventId = electionEventData.getElectionEvents().get(0).getId();
+			final String pathBallotBoxes = ballotBoxesContextUrlBuilder.getPathMixDecryptBallotBoxes();
+			final String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
+			final String electionEventId = electionEventData.getElectionEvents().get(0).getId();
 
-			List<BallotBoxMixDecryptRequest> ballotBoxMixDecryptRequests = buildMixDecryptRequestData(idsToMixDecrypt);
+			final List<BallotBoxMixDecryptRequest> ballotBoxMixDecryptRequests = buildMixDecryptRequestData(idsToMixDecrypt);
 
 			LogUtil.debug("Retrieving PrivateKey for signing the request...");
 
-			PrivateKey privateKey = keyStoreService.getPrivateKey();
+			final PrivateKey privateKey = keyStoreService.getPrivateKey();
 
 			LogUtil.debug("URL (pathBallotBoxes) to be called: " + pathBallotBoxes);
 
-			Retrofit client = RestClientConnectionManager.getInstance()
+			final Retrofit client = RestClientConnectionManager.getInstance()
 					.getRestClientWithInterceptor(pathBallotBoxes, privateKey, NodeIdentifier.ADMIN_PORTAL);
 
-			MixDecryptBallotBoxesClient mixDecryptBallotBoxesClient = client.create(MixDecryptBallotBoxesClient.class);
+			final MixDecryptBallotBoxesClient mixDecryptBallotBoxesClient = client.create(MixDecryptBallotBoxesClient.class);
 
 			LogUtil.debug("Calling destination end point for mixing and decrypting Ballot Boxes...");
 
-			List<BallotBoxProcessStatus> ballotBoxesProcessStatuses = RetrofitConsumer
+			final List<BallotBoxProcessStatus> ballotBoxesProcessStatuses = RetrofitConsumer
 					.processResponse(mixDecryptBallotBoxesClient.mixDecryptBallotBoxes(tenantId, electionEventId, ballotBoxMixDecryptRequests));
 
 			buildMixDecryptEntitiesResponse(mixDecryptEntitiesResponse, ballotBoxesProcessStatuses);
 
-		} catch (IllegalArgumentException | IOException | RestClientException | RetrofitException e) {
+		} catch (final IllegalArgumentException | IOException | RestClientException | RetrofitException e) {
 			handleExceptions(e, mixDecryptEntitiesResponse.getErrors());
 		}
 
@@ -168,11 +168,11 @@ public class BallotBoxMixDecryptProxyImpl implements BallotBoxMixDecryptProxy {
 
 	}
 
-	private List<BallotBoxMixDecryptRequest> buildMixDecryptRequestData(List<String> idsToMixDecrypt) {
-		List<BallotBoxMixDecryptRequest> ballotBoxMixDecryptRequests = new ArrayList<>();
+	private List<BallotBoxMixDecryptRequest> buildMixDecryptRequestData(final List<String> idsToMixDecrypt) {
+		final List<BallotBoxMixDecryptRequest> ballotBoxMixDecryptRequests = new ArrayList<>();
 
-		for (String ballotBoxId : idsToMixDecrypt) {
-			BallotBoxMixDecryptRequest ballotBoxProcessStatusRequest = new BallotBoxMixDecryptRequest();
+		for (final String ballotBoxId : idsToMixDecrypt) {
+			final BallotBoxMixDecryptRequest ballotBoxProcessStatusRequest = new BallotBoxMixDecryptRequest();
 			ballotBoxProcessStatusRequest.setId(ballotBoxId);
 			ballotBoxMixDecryptRequests.add(ballotBoxProcessStatusRequest);
 		}
@@ -205,7 +205,7 @@ public class BallotBoxMixDecryptProxyImpl implements BallotBoxMixDecryptProxy {
 
 		mixDecryptEntitiesResponse.setResourceType(BALLOT_BOX_RESOURCE_TYPE);
 
-		for (BallotBoxProcessStatus ballotBoxProcessStatus : ballotBoxesProcessStatuses) {
+		for (final BallotBoxProcessStatus ballotBoxProcessStatus : ballotBoxesProcessStatuses) {
 			if ("CLOSED".equals(ballotBoxProcessStatus.getProcessStatus())) {
 				mixDecryptEntitiesResponse.getIdsReady().add(ballotBoxProcessStatus.getBallotBoxId());
 				LogUtil.info(ActionOnResource.MIX_DECRYPT, "OBJECT_ID=" + ballotBoxProcessStatus.getBallotBoxId() + " Ballot box was ready.");
@@ -251,12 +251,12 @@ public class BallotBoxMixDecryptProxyImpl implements BallotBoxMixDecryptProxy {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String ballotBoxId : ballotBoxIds) {
+		for (final String ballotBoxId : ballotBoxIds) {
 			if (ballotBoxId == null) {
 				continue;
 			}
 
-			BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(ballotBoxId);
+			final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(ballotBoxId);
 
 			if (!ballotBoxData.getErrors().isEmpty()) {
 				continue;
@@ -276,7 +276,7 @@ public class BallotBoxMixDecryptProxyImpl implements BallotBoxMixDecryptProxy {
 
 	private void validateMixDecrypt(final EntitiesToMixDecrypt entitiesToMixDecrypt, final MixDecryptEntitiesResponse mixDecryptEntitiesResponse) {
 
-		for (String idToMixDecrypt : entitiesToMixDecrypt.getIdsToMixDecrypt()) {
+		for (final String idToMixDecrypt : entitiesToMixDecrypt.getIdsToMixDecrypt()) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(idToMixDecrypt)) {
 				LogUtil.error("Field contains illegal character.");
@@ -284,7 +284,7 @@ public class BallotBoxMixDecryptProxyImpl implements BallotBoxMixDecryptProxy {
 				return;
 			}
 
-			BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(idToMixDecrypt);
+			final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(idToMixDecrypt);
 
 			if (ballotBoxData.getErrors().isEmpty()) {
 				validateBallotBoxStatusClosed(ballotBoxData.getBallotBoxes().get(0), entitiesToMixDecrypt.isIgnoreNotReady(),

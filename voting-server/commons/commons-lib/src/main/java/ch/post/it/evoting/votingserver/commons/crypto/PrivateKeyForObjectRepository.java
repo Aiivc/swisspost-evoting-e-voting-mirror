@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.crypto;
 
@@ -25,7 +25,7 @@ public class PrivateKeyForObjectRepository {
 	 * @param keystoreOpener     the keystore opener that will be used to locate and retrieve the keystore instance.
 	 * @param passwordRepository the repository that will be used to retrieve the private key password.
 	 */
-	public PrivateKeyForObjectRepository(KeystoreForObjectOpener keystoreOpener, PasswordForObjectRepository passwordRepository) {
+	public PrivateKeyForObjectRepository(final KeystoreForObjectOpener keystoreOpener, final PasswordForObjectRepository passwordRepository) {
 		this.keystoreOpener = keystoreOpener;
 		this.passwordRepository = passwordRepository;
 	}
@@ -41,15 +41,15 @@ public class PrivateKeyForObjectRepository {
 	 * @throws CryptographicOperationException if there is an error recovering the private key.
 	 * @throws ResourceNotFoundException       if the keystore containing the private key can not be found.
 	 */
-	public PrivateKey findByTenantEEIDObjectIdAlias(String tenantId, String eeId, String objectId, String alias)
+	public PrivateKey findByTenantEEIDObjectIdAlias(final String tenantId, final String eeId, final String objectId, final String alias)
 			throws CryptographicOperationException, ResourceNotFoundException {
 
-		String password = passwordRepository.getByTenantEEIDObjectId(tenantId, eeId, objectId);
-		PrivateKey privateKey;
+		final String password = passwordRepository.getByTenantEEIDObjectId(tenantId, eeId, objectId);
+		final PrivateKey privateKey;
 		try {
-			CryptoAPIExtendedKeyStore keystore = keystoreOpener.openForTenantEEIDObjectId(tenantId, eeId, objectId);
+			final CryptoAPIExtendedKeyStore keystore = keystoreOpener.openForTenantEEIDObjectId(tenantId, eeId, objectId);
 			privateKey = keystore.getPrivateKeyEntry(alias, password.toCharArray());
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptographicOperationException("Can not recover private key from keystore: ", e);
 		}
 		return privateKey;

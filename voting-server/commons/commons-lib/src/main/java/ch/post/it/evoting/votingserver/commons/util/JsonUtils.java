@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.util;
 
@@ -40,9 +40,9 @@ public final class JsonUtils {
 	 * @param json - the json in string format.
 	 * @return the JsonObject corresponding to json string.
 	 */
-	public static JsonObject getJsonObject(String json) {
-		JsonReader jsonReader = Json.createReader(new StringReader(json));
-		JsonObject jsonObject = jsonReader.readObject();
+	public static JsonObject getJsonObject(final String json) {
+		final JsonReader jsonReader = Json.createReader(new StringReader(json));
+		final JsonObject jsonObject = jsonReader.readObject();
 		jsonReader.close();
 		return jsonObject;
 	}
@@ -53,9 +53,9 @@ public final class JsonUtils {
 	 * @param json - the json in string format.
 	 * @return the JsonObject corresponding to json string.
 	 */
-	public static JsonArray getJsonArray(String json) {
-		JsonReader jsonReader = Json.createReader(new StringReader(json));
-		JsonArray jsonObject = jsonReader.readArray();
+	public static JsonArray getJsonArray(final String json) {
+		final JsonReader jsonReader = Json.createReader(new StringReader(json));
+		final JsonArray jsonObject = jsonReader.readArray();
 		jsonReader.close();
 		return jsonObject;
 	}
@@ -66,9 +66,9 @@ public final class JsonUtils {
 	 * @param jo - json object.
 	 * @return - json object builder with the properties of the original object
 	 */
-	public static JsonObjectBuilder jsonObjectToBuilder(JsonObject jo) {
-		JsonObjectBuilder job = Json.createObjectBuilder();
-		for (Map.Entry<String, JsonValue> entry : jo.entrySet()) {
+	public static JsonObjectBuilder jsonObjectToBuilder(final JsonObject jo) {
+		final JsonObjectBuilder job = Json.createObjectBuilder();
+		for (final Map.Entry<String, JsonValue> entry : jo.entrySet()) {
 			job.add(entry.getKey(), entry.getValue());
 		}
 		return job;
@@ -84,16 +84,16 @@ public final class JsonUtils {
 	 * @throws JsonParseException if there is a problem with the json parsing of the given string.
 	 * @throws IOException        if there is a I/O problem with the reading of the tree from the parser.
 	 */
-	public static String removeFieldsFromJson(String json, String... fieldNames) throws IOException {
+	public static String removeFieldsFromJson(final String json, final String... fieldNames) throws IOException {
 
 		if (fieldNames == null || fieldNames.length == 0) {
 			return null;
 		}
 
-		JsonFactory factory = new JsonFactory();
-		JsonParser parser = factory.createJsonParser(json);
-		ObjectMapper mapper = new ObjectMapper(factory);
-		JsonNode rootNode = mapper.readTree(parser);
+		final JsonFactory factory = new JsonFactory();
+		final JsonParser parser = factory.createJsonParser(json);
+		final ObjectMapper mapper = new ObjectMapper(factory);
+		final JsonNode rootNode = mapper.readTree(parser);
 
 		remove(rootNode, fieldNames);
 		return rootNode.toString();
@@ -104,7 +104,7 @@ public final class JsonUtils {
 	 *
 	 * @param json The JSON string to unescape.
 	 */
-	public static String unescapeJsonString(String json) {
+	public static String unescapeJsonString(final String json) {
 		String unescapedJson = json;
 
 		do {
@@ -122,14 +122,14 @@ public final class JsonUtils {
 	// in order to treat it
 	// as it should: nodes can be removed from an objectNode, and with an arrayNode we should go
 	// deeper in the structure
-	private static void remove(JsonNode node, String... fieldNames) {
-		JsonNode nodeFieldsRemoved;
+	private static void remove(final JsonNode node, final String... fieldNames) {
+		final JsonNode nodeFieldsRemoved;
 
 		if (node instanceof ObjectNode) {
 			nodeFieldsRemoved = removeThem(node, fieldNames);
 		} else if (node instanceof ArrayNode) {
-			ArrayNode array = (ArrayNode) node;
-			for (JsonNode jsonNodeFromArray : array) {
+			final ArrayNode array = (ArrayNode) node;
+			for (final JsonNode jsonNodeFromArray : array) {
 				remove(jsonNodeFromArray, fieldNames);
 			}
 			nodeFieldsRemoved = array;
@@ -137,12 +137,12 @@ public final class JsonUtils {
 			nodeFieldsRemoved = node;
 		}
 
-		for (JsonNode jsonNode : nodeFieldsRemoved) {
+		for (final JsonNode jsonNode : nodeFieldsRemoved) {
 			if (jsonNode instanceof ObjectNode) {
 				removeThem(jsonNode, fieldNames);
 			} else if (jsonNode instanceof ArrayNode) {
-				ArrayNode array = (ArrayNode) jsonNode;
-				for (JsonNode jsonNodeFromArray : array) {
+				final ArrayNode array = (ArrayNode) jsonNode;
+				for (final JsonNode jsonNodeFromArray : array) {
 					remove(jsonNodeFromArray, fieldNames);
 				}
 			} else {
@@ -154,8 +154,8 @@ public final class JsonUtils {
 	// This method does the actual removing of the fields with the given names. Tries the removal with
 	// all the field names
 	// without checking first if exists.
-	private static JsonNode removeThem(JsonNode jsonNode, String... fieldNames) {
-		ObjectNode object = (ObjectNode) jsonNode;
+	private static JsonNode removeThem(final JsonNode jsonNode, final String... fieldNames) {
+		final ObjectNode object = (ObjectNode) jsonNode;
 		for (int index = 0; index < fieldNames.length; index++) {
 			object.remove(fieldNames[index]);
 		}

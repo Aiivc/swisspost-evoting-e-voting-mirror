@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -40,8 +40,7 @@ public class VotingCardSetFullDataImportHandler {
 	 *
 	 * @param electionEventImport                     the election event import
 	 * @param electionEventId                         the election event id
-	 * @param votingCardSetIdsAndExternalIdsRelations the voting card set ids and external ids
-	 *                                                relations
+	 * @param votingCardSetIdsAndExternalIdsRelations the voting card set ids and external ids relations
 	 * @param ballotBoxIdsAndExternalIdsRelations     the ballot box ids and external ids relations
 	 * @param errors                                  the errors
 	 */
@@ -53,12 +52,12 @@ public class VotingCardSetFullDataImportHandler {
 			return;
 		}
 
-		for (VotingCardSetImport votingCardSetImport : electionEventImport.getVotingCardSets()) {
+		for (final VotingCardSetImport votingCardSetImport : electionEventImport.getVotingCardSets()) {
 
-			CreateUpdateVotingCardSetRequest createVotingCardSetRequest = votingCardSetDataImportTransformer
+			final CreateUpdateVotingCardSetRequest createVotingCardSetRequest = votingCardSetDataImportTransformer
 					.fromImportToBallotBoxCreateRequest(votingCardSetImport, electionEventId);
 
-			CreateVotingCardSetResponse createVotingCardSetResponse = votingCardSetProxy.createVotingCardSet(createVotingCardSetRequest);
+			final CreateVotingCardSetResponse createVotingCardSetResponse = votingCardSetProxy.createVotingCardSet(createVotingCardSetRequest);
 			if (!createVotingCardSetResponse.getErrors().isEmpty()) {
 				errors.addAll(createVotingCardSetResponse.getErrors());
 				return;
@@ -82,10 +81,10 @@ public class VotingCardSetFullDataImportHandler {
 	private void doVotingCardSetUpdate(final String votingCardSetId, final String electionEventId, final VotingCardSetImport votingCardSetImport,
 			final Map<String, String> ballotBoxIdsAndExternalIdsRelations, final List<ResponseError> errors) {
 
-		CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = votingCardSetDataImportTransformer
+		final CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = votingCardSetDataImportTransformer
 				.fromImportToBallotBoxUpdateRequest(votingCardSetImport, ballotBoxIdsAndExternalIdsRelations, electionEventId);
 
-		VotingCardSetListResource votingCardSetListResource = votingCardSetProxy
+		final VotingCardSetListResource votingCardSetListResource = votingCardSetProxy
 				.updateVotingCardSets(updateVotingCardSetRequest, "id", votingCardSetId, electionEventId);
 		if (!votingCardSetListResource.getErrors().isEmpty()) {
 			errors.addAll(votingCardSetListResource.getErrors());

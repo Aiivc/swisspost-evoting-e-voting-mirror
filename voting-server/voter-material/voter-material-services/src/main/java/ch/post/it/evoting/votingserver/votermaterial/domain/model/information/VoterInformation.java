@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.votermaterial.domain.model.information;
 
@@ -122,7 +122,7 @@ public class VoterInformation {
 	 *
 	 * @param id The id to set.
 	 */
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -140,7 +140,7 @@ public class VoterInformation {
 	 *
 	 * @param tenantId The tenantId to set.
 	 */
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -158,7 +158,7 @@ public class VoterInformation {
 	 *
 	 * @param electionEventId The electionEventId to set.
 	 */
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -176,7 +176,7 @@ public class VoterInformation {
 	 *
 	 * @param votingCardId The votingCardId to set.
 	 */
-	public void setVotingCardId(String votingCardId) {
+	public void setVotingCardId(final String votingCardId) {
 		this.votingCardId = votingCardId;
 	}
 
@@ -194,7 +194,7 @@ public class VoterInformation {
 	 *
 	 * @param ballotId The ballotId to set.
 	 */
-	public void setBallotId(String ballotId) {
+	public void setBallotId(final String ballotId) {
 		this.ballotId = ballotId;
 	}
 
@@ -212,7 +212,7 @@ public class VoterInformation {
 	 *
 	 * @param credentialId The credentialId to set.
 	 */
-	public void setCredentialId(String credentialId) {
+	public void setCredentialId(final String credentialId) {
 		this.credentialId = credentialId;
 	}
 
@@ -230,7 +230,7 @@ public class VoterInformation {
 	 *
 	 * @param verificationCardId The verificationCardId to set.
 	 */
-	public void setVerificationCardId(String verificationCardId) {
+	public void setVerificationCardId(final String verificationCardId) {
 		this.verificationCardId = verificationCardId;
 	}
 
@@ -248,7 +248,7 @@ public class VoterInformation {
 	 *
 	 * @param ballotBoxId The ballotBoxId to set.
 	 */
-	public void setBallotBoxId(String ballotBoxId) {
+	public void setBallotBoxId(final String ballotBoxId) {
 		this.ballotBoxId = ballotBoxId;
 	}
 
@@ -266,7 +266,7 @@ public class VoterInformation {
 	 *
 	 * @param verificationCardSetId The verificationCardSetId to set.
 	 */
-	public void setVerificationCardSetId(String verificationCardSetId) {
+	public void setVerificationCardSetId(final String verificationCardSetId) {
 		this.verificationCardSetId = verificationCardSetId;
 	}
 
@@ -284,7 +284,7 @@ public class VoterInformation {
 	 *
 	 * @param votingCardSetId The votingCardSetId to set.
 	 */
-	public void setVotingCardSetId(String votingCardSetId) {
+	public void setVotingCardSetId(final String votingCardSetId) {
 		this.votingCardSetId = votingCardSetId;
 	}
 }

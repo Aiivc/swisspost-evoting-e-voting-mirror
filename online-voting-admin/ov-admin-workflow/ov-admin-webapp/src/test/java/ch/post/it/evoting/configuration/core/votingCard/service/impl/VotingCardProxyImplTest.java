@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCard.service.impl;
 
@@ -70,18 +70,18 @@ public class VotingCardProxyImplTest {
 		MockitoAnnotations.initMocks(this);
 
 		Mockito.when(keyStoreService.getPrivateKey()).thenReturn(getPrivateKey());
-		Map<String, HttpHandler> httpHandlers = new HashMap<>();
-		String ELECTION_EVENT_ID = "1";
-		String TENANT_ID = "100";
+		final Map<String, HttpHandler> httpHandlers = new HashMap<>();
+		final String ELECTION_EVENT_ID = "1";
+		final String TENANT_ID = "100";
 		httpHandlers.put("/tenant/" + TENANT_ID + "/electionevent/" + ELECTION_EVENT_ID + "/votingcards/query", new SearchHttpHandler());
 		httpHandlers.put("/tenant/" + TENANT_ID + "/electionevent/" + ELECTION_EVENT_ID + "/votingcards/states", new VCStatusHttpHandler());
-		int httpPort = TestHttpServer.setupHttpServer(httpHandlers);
+		final int httpPort = TestHttpServer.setupHttpServer(httpHandlers);
 		url = "http://localhost:" + httpPort;
 	}
 
 	private PrivateKey getPrivateKey() {
-		AsymmetricService asymmetricService = new AsymmetricService();
-		KeyPair keyPair = asymmetricService.getKeyPairForSigning();
+		final AsymmetricService asymmetricService = new AsymmetricService();
+		final KeyPair keyPair = asymmetricService.getKeyPairForSigning();
 		return keyPair.getPrivate();
 	}
 
@@ -89,15 +89,15 @@ public class VotingCardProxyImplTest {
 	public void testSearchVotingCardsHappyPathSingle() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String idSearchTerm = "1";
-		PaginationInfo paginationInfo = new PaginationInfo("0", "10");
+		final String electionEventId = "1";
+		final String idSearchTerm = "1";
+		final PaginationInfo paginationInfo = new PaginationInfo("0", "10");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		Tenant tenant = new Tenant();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final Tenant tenant = new Tenant();
 		tenant.setId("100");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -113,7 +113,7 @@ public class VotingCardProxyImplTest {
 		vcStatusHandlerResponse = "{\"votingCardId\":\"vcid1\",\"status\":\"NOT_SENT\"}";
 
 		/* Execution */
-		VotingCardListResourceWithPagination result = classUnderTest.searchVotingCards(electionEventId, idSearchTerm, paginationInfo);
+		final VotingCardListResourceWithPagination result = classUnderTest.searchVotingCards(electionEventId, idSearchTerm, paginationInfo);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -135,15 +135,15 @@ public class VotingCardProxyImplTest {
 	public void testSearchVotingCardsHappyPathMultiple() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String idSearchTerm = "1";
-		PaginationInfo paginationInfo = new PaginationInfo("0", "10");
+		final String electionEventId = "1";
+		final String idSearchTerm = "1";
+		final PaginationInfo paginationInfo = new PaginationInfo("0", "10");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		Tenant tenant = new Tenant();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final Tenant tenant = new Tenant();
 		tenant.setId("100");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 		electionEvent.setTenant(tenant);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -160,7 +160,7 @@ public class VotingCardProxyImplTest {
 		vcStatusHandlerResponse = "[{\"votingCardId\":\"vcid1\",\"status\":\"NOT_SENT\"},{\"votingCardId\":\"vcid10\",\"status\":\"WRONG_BALLOT_CASTING_KEY\"}]";
 
 		/* Execution */
-		VotingCardListResourceWithPagination result = classUnderTest.searchVotingCards(electionEventId, idSearchTerm, paginationInfo);
+		final VotingCardListResourceWithPagination result = classUnderTest.searchVotingCards(electionEventId, idSearchTerm, paginationInfo);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -174,11 +174,11 @@ public class VotingCardProxyImplTest {
 
 	public class SearchHttpHandler implements HttpHandler {
 		@Override
-		public void handle(HttpExchange t) throws IOException {
+		public void handle(final HttpExchange t) throws IOException {
 			t.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
 			t.getResponseHeaders().add("Content-Type", "application/json");
 			t.sendResponseHeaders(200, searchHandlerResponse.length());
-			OutputStream os = t.getResponseBody();
+			final OutputStream os = t.getResponseBody();
 			os.write(searchHandlerResponse.getBytes(StandardCharsets.UTF_8));
 			os.close();
 		}
@@ -186,11 +186,11 @@ public class VotingCardProxyImplTest {
 
 	public class VCStatusHttpHandler implements HttpHandler {
 		@Override
-		public void handle(HttpExchange t) throws IOException {
+		public void handle(final HttpExchange t) throws IOException {
 			t.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
 			t.getResponseHeaders().add("Content-Type", "application/json");
 			t.sendResponseHeaders(200, vcStatusHandlerResponse.length());
-			OutputStream os = t.getResponseBody();
+			final OutputStream os = t.getResponseBody();
 			os.write(vcStatusHandlerResponse.getBytes(StandardCharsets.UTF_8));
 			os.close();
 		}

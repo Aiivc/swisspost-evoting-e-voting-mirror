@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.transformer;
 
@@ -30,38 +30,38 @@ public class ExtraDataTypesTransformerTest {
 	@Test
 	public void testBackAndForth() {
 
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = new HashMap<>();
-		List<ExtraDataTypeValueRESTData> listValues = new ArrayList<>();
-		ExtraDataTypeValueRESTData listName = new ExtraDataTypeValueRESTData();
-		ExtraDataTypeValueRESTData listDescription = new ExtraDataTypeValueRESTData();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = new HashMap<>();
+		final List<ExtraDataTypeValueRESTData> listValues = new ArrayList<>();
+		final ExtraDataTypeValueRESTData listName = new ExtraDataTypeValueRESTData();
+		final ExtraDataTypeValueRESTData listDescription = new ExtraDataTypeValueRESTData();
 		listValues.add(listName);
 		listValues.add(listDescription);
 		extraDataTypes.put("list", listValues);
-		List<ExtraDataTypeValueRESTData> candidateValues = new ArrayList<>();
-		ExtraDataTypeValueRESTData candidateName = new ExtraDataTypeValueRESTData();
-		ExtraDataTypeValueRESTData candidateAge = new ExtraDataTypeValueRESTData();
+		final List<ExtraDataTypeValueRESTData> candidateValues = new ArrayList<>();
+		final ExtraDataTypeValueRESTData candidateName = new ExtraDataTypeValueRESTData();
+		final ExtraDataTypeValueRESTData candidateAge = new ExtraDataTypeValueRESTData();
 		candidateValues.add(candidateName);
 		candidateValues.add(candidateAge);
 		extraDataTypes.put("candidate", candidateValues);
 
-		Set<ExtraDataTypeValue> calculatedExtraDataTypeValues = classUnderTest.fromExtraDataTypesToExtraDataTypeValues(extraDataTypes);
+		final Set<ExtraDataTypeValue> calculatedExtraDataTypeValues = classUnderTest.fromExtraDataTypesToExtraDataTypeValues(extraDataTypes);
 
-		Map<String, List<ExtraDataTypeValueRESTData>> calculatedExtraDataTypes = classUnderTest
+		final Map<String, List<ExtraDataTypeValueRESTData>> calculatedExtraDataTypes = classUnderTest
 				.fromExtraDataTypeValuesToExtraDataTypes(calculatedExtraDataTypeValues);
 
 		assertThat(extraDataTypes.size(), is(calculatedExtraDataTypes.size()));
 		assertTrue(extraDataTypes.keySet().containsAll(calculatedExtraDataTypes.keySet()));
 
-		for (String extraDataType : extraDataTypes.keySet()) {
+		for (final String extraDataType : extraDataTypes.keySet()) {
 			assertThat(extraDataTypes.get(extraDataType).size(), is(calculatedExtraDataTypes.get(extraDataType).size()));
 
-			Iterator<ExtraDataTypeValueRESTData> extraDataTypeValuesRESTDataIterator = extraDataTypes.get(extraDataType).iterator();
-			Iterator<ExtraDataTypeValueRESTData> calculatedExtraDataTypeValuesRESTDataIterator = calculatedExtraDataTypes.get(extraDataType)
+			final Iterator<ExtraDataTypeValueRESTData> extraDataTypeValuesRESTDataIterator = extraDataTypes.get(extraDataType).iterator();
+			final Iterator<ExtraDataTypeValueRESTData> calculatedExtraDataTypeValuesRESTDataIterator = calculatedExtraDataTypes.get(extraDataType)
 					.iterator();
 
 			while (extraDataTypeValuesRESTDataIterator.hasNext()) {
-				ExtraDataTypeValueRESTData extraDataTypeValueRESTData = extraDataTypeValuesRESTDataIterator.next();
-				ExtraDataTypeValueRESTData calculatedExtraDataTypeValueRESTData = calculatedExtraDataTypeValuesRESTDataIterator.next();
+				final ExtraDataTypeValueRESTData extraDataTypeValueRESTData = extraDataTypeValuesRESTDataIterator.next();
+				final ExtraDataTypeValueRESTData calculatedExtraDataTypeValueRESTData = calculatedExtraDataTypeValuesRESTDataIterator.next();
 				assertNotNull(calculatedExtraDataTypeValueRESTData.getId());
 				assertThat(extraDataTypeValueRESTData.getName(), is(calculatedExtraDataTypeValueRESTData.getName()));
 				assertNotNull(calculatedExtraDataTypeValueRESTData.getOrder());

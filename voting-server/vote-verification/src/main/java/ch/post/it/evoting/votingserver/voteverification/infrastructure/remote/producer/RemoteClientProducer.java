@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.producer;
 
@@ -12,8 +12,12 @@ import retrofit2.Retrofit;
  */
 public class RemoteClientProducer {
 
+	private RemoteClientProducer() {
+		// Intentionally left blank.
+	}
+
 	public static <T> T createRestClient(String url, Class<T> clazz) {
-		Retrofit client = RestClientConnectionManager.getInstance().getRestClient(url);
+		Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithJacksonConverter(url);
 		return client.create(clazz);
 	}
 }

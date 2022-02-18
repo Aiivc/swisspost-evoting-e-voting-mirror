@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authorization.rest.bean;
 
@@ -34,7 +34,7 @@ public class ElectionEventAuthorization implements EntityAuthorization {
 	 */
 	@Override
 	@JsonProperty("electionEvent")
-	public void setEntityPermissions(List<String> entityPermissions) {
+	public void setEntityPermissions(final List<String> entityPermissions) {
 		electionEventPermissions = entityPermissions;
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security;
 
@@ -104,7 +104,7 @@ public class SecurityConfig extends WebSecurityConfigurerAdapter {
 	 */
 	protected CustomUsernamePasswordAuthenticationFilter buildUsernamePasswordAuthenticationFilter() throws Exception {
 
-		CustomUsernamePasswordAuthenticationFilter usernamePasswordAuthenticationFilter = new CustomUsernamePasswordAuthenticationFilter();
+		final CustomUsernamePasswordAuthenticationFilter usernamePasswordAuthenticationFilter = new CustomUsernamePasswordAuthenticationFilter();
 
 		usernamePasswordAuthenticationFilter.setAuthenticationManager(authenticationManager());
 		usernamePasswordAuthenticationFilter.setAuthenticationSuccessHandler(authSuccess);

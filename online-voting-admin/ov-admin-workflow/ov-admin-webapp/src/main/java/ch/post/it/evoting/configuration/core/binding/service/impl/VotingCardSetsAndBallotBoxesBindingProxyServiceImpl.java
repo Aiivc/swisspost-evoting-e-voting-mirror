@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.binding.service.impl;
 
@@ -73,7 +73,7 @@ public class VotingCardSetsAndBallotBoxesBindingProxyServiceImpl implements Voti
 	 * @param votingCardSetPage the voting card set page
 	 * @return the voting card set page
 	 */
-	private VotingCardSetPage validateVotingCardSets(VotingCardSetPage votingCardSetPage) {
+	private VotingCardSetPage validateVotingCardSets(final VotingCardSetPage votingCardSetPage) {
 
 		VotingCardSetPage vCardSetPage = votingCardSetPage;
 

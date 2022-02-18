@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.votingCardSet.service.impl;
 
@@ -19,7 +19,7 @@ public class ChoiceCodesKeyGenerationContextUrlBuilder {
 	private GeneralSettingsService generalSettingsService;
 
 	public String getPathChoiceCodesKeysRequest() {
-		GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
+		final GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
 
 		return generalSettings.getChoiceCodesContextUrl() + generalSettings.getChoiceCodesProcessPath();
 	}

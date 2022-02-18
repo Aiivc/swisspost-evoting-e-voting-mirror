@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.binding.service.impl;
 
@@ -99,7 +99,7 @@ public class BallotsAndContestsBindingProxyServiceImpl implements BallotsAndCont
 	 * @param ballotPage the ballot page
 	 * @return the ballot page
 	 */
-	private BallotPage validateBallots(BallotPage ballotPage) {
+	private BallotPage validateBallots(final BallotPage ballotPage) {
 
 		BallotPage bPage = ballotPage;
 
@@ -116,7 +116,7 @@ public class BallotsAndContestsBindingProxyServiceImpl implements BallotsAndCont
 	 * @param contestPage the contest page
 	 * @return the contest page
 	 */
-	private ContestPage validateContests(ContestPage contestPage) {
+	private ContestPage validateContests(final ContestPage contestPage) {
 
 		ContestPage cPage = contestPage;
 

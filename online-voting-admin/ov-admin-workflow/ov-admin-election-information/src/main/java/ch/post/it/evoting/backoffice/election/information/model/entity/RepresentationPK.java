@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -41,7 +41,7 @@ public class RepresentationPK implements Serializable {
 		return id;
 	}
 
-	public void setId(BigInteger id) {
+	public void setId(final BigInteger id) {
 		this.id = id;
 	}
 
@@ -49,7 +49,7 @@ public class RepresentationPK implements Serializable {
 		return encryptionParametersId;
 	}
 
-	public void setEncryptionParametersId(String encryptionParametersId) {
+	public void setEncryptionParametersId(final String encryptionParametersId) {
 		this.encryptionParametersId = encryptionParametersId;
 	}
 
@@ -63,7 +63,7 @@ public class RepresentationPK implements Serializable {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -73,7 +73,7 @@ public class RepresentationPK implements Serializable {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		RepresentationPK other = (RepresentationPK) obj;
+		final RepresentationPK other = (RepresentationPK) obj;
 		if (encryptionParametersId == null) {
 			if (other.encryptionParametersId != null) {
 				return false;

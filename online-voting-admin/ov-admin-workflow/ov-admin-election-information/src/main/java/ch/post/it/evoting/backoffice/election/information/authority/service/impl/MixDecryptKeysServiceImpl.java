@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -46,64 +46,64 @@ public class MixDecryptKeysServiceImpl implements MixDecryptKeysService {
 	private KeyGenerationRequestCreationUtils keyGenerationRequestCreationUtils;
 
 	@Override
-	public MixDecKeysResponse requestMixDecryptKeys(String electionEventId, List<String> electoralAuthorities) {
+	public MixDecKeysResponse requestMixDecryptKeys(final String electionEventId, final List<String> electoralAuthorities) {
 
 		LogUtil.debug("Requesting the MixDecrypt keys to the channel... ");
 
-		String mixDecryptKeysRequestPath = mixDecryptKeysContextUrlBuilder.getPathMixDecryptKeysRequest();
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final String mixDecryptKeysRequestPath = mixDecryptKeysContextUrlBuilder.getPathMixDecryptKeysRequest();
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			throw new IllegalStateException(
 					"No election event data found for the given election event id: " + electionEventData.getErrors().toString());
 		}
 
-		List<ElectionEvent> electionEvents = electionEventData.getElectionEvents();
+		final List<ElectionEvent> electionEvents = electionEventData.getElectionEvents();
 		if (electionEvents.size() > 1) {
 			throw new IllegalStateException("More than 1 election event linked to the ID: " + electionEventId);
 		}
-		ElectionEvent electionEvent = electionEvents.get(0);
+		final ElectionEvent electionEvent = electionEvents.get(0);
 
-		KeyGenerationRequestParameters keyGenerationRequestParameters = new KeyGenerationRequestParameters();
+		final KeyGenerationRequestParameters keyGenerationRequestParameters = new KeyGenerationRequestParameters();
 
 		keyGenerationRequestParameters.setResourceIds(electoralAuthorities);
 		keyGenerationRequestParameters.setKeysDateFrom(keyGenerationRequestCreationUtils.getDateFrom(electionEvent.getDateFrom()));
 		keyGenerationRequestParameters.setKeysDateTo(keyGenerationRequestCreationUtils.getDateTo(electionEvent.getDateTo()));
 
-		ElGamalEncryptionParameters elGamalEncryptionParameters = keyGenerationRequestCreationUtils
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = keyGenerationRequestCreationUtils
 				.getElGamalEncryptionParameters(electionEvent.getEncryptionParameters());
 		try {
 			keyGenerationRequestParameters.setElGamalEncryptionParameters(
 					Base64.getEncoder().encodeToString(elGamalEncryptionParameters.toJson().getBytes(StandardCharsets.UTF_8)));
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new IllegalStateException("Failed to obtain encryption parameters to make keys request", e);
 		}
 
-		String tenantId = electionEvent.getTenant().getId();
+		final String tenantId = electionEvent.getTenant().getId();
 
 		try {
 
 			LogUtil.debug("Retrieving PrivateKey for signing the request...");
 
-			PrivateKey privateKey = keyStoreService.getPrivateKey();
+			final PrivateKey privateKey = keyStoreService.getPrivateKey();
 
 			LogUtil.debug("URL (mixDecryptKeysRequestPath) to be called: " + mixDecryptKeysRequestPath);
 
-			Retrofit client = RestClientConnectionManager.getInstance()
+			final Retrofit client = RestClientConnectionManager.getInstance()
 					.getRestClientWithInterceptor(mixDecryptKeysRequestPath, privateKey, NodeIdentifier.ADMIN_PORTAL);
 
-			MixDecryptKeysClient mixDecryptKeysClient = client.create(MixDecryptKeysClient.class);
+			final MixDecryptKeysClient mixDecryptKeysClient = client.create(MixDecryptKeysClient.class);
 
 			LogUtil.debug("Calling destination end point for requesting mixing and decrypting public keys...");
 
-			MixDecKeysResponse mixDecKeysResponse = RetrofitConsumer
+			final MixDecKeysResponse mixDecKeysResponse = RetrofitConsumer
 					.processResponse(mixDecryptKeysClient.requestMixDecryptKeys(tenantId, electionEventId, keyGenerationRequestParameters));
 
 			LogUtil.debug("Requested mixDecrypt public keys.");
 
 			return mixDecKeysResponse;
 
-		} catch (RetrofitException e) {
+		} catch (final RetrofitException e) {
 			LogUtil.error("Error calling destination end point for requesting mixing and decrypting public keys");
 			LogUtil.error("Path used for key generation: " + mixDecryptKeysRequestPath);
 			throw new IllegalStateException("Error calling destination end point for requesting mixing and decrypting public keys", e);

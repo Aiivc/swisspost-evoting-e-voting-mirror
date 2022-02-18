@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.usermanagement.rest.resource;
 
@@ -33,7 +33,7 @@ public class UserResource {
 		return id;
 	}
 
-	public void setId(String id) {
+	public void setId(final String id) {
 		this.id = id;
 	}
 
@@ -41,7 +41,7 @@ public class UserResource {
 		return username;
 	}
 
-	public void setUsername(String username) {
+	public void setUsername(final String username) {
 		this.username = username;
 	}
 
@@ -49,7 +49,7 @@ public class UserResource {
 		return password;
 	}
 
-	public void setPassword(String password) {
+	public void setPassword(final String password) {
 		this.password = password;
 	}
 
@@ -57,7 +57,7 @@ public class UserResource {
 		return firstName;
 	}
 
-	public void setFirstName(String firstName) {
+	public void setFirstName(final String firstName) {
 		this.firstName = firstName;
 	}
 
@@ -65,7 +65,7 @@ public class UserResource {
 		return lastName;
 	}
 
-	public void setLastName(String lastName) {
+	public void setLastName(final String lastName) {
 		this.lastName = lastName;
 	}
 
@@ -73,7 +73,7 @@ public class UserResource {
 		return created;
 	}
 
-	public void setCreated(String created) {
+	public void setCreated(final String created) {
 		this.created = created;
 	}
 
@@ -81,7 +81,7 @@ public class UserResource {
 		return role;
 	}
 
-	public void setRole(String role) {
+	public void setRole(final String role) {
 		this.role = role;
 	}
 
@@ -89,7 +89,7 @@ public class UserResource {
 		return email;
 	}
 
-	public void setEmail(String email) {
+	public void setEmail(final String email) {
 		this.email = email;
 	}
 
@@ -97,7 +97,7 @@ public class UserResource {
 		return phoneNumber;
 	}
 
-	public void setPhoneNumber(String phoneNumber) {
+	public void setPhoneNumber(final String phoneNumber) {
 		this.phoneNumber = phoneNumber;
 	}
 
@@ -105,7 +105,7 @@ public class UserResource {
 		return additionalInformation;
 	}
 
-	public void setAdditionalInformation(String additionalInformation) {
+	public void setAdditionalInformation(final String additionalInformation) {
 		this.additionalInformation = additionalInformation;
 	}
 
@@ -113,7 +113,7 @@ public class UserResource {
 		return modificationDate;
 	}
 
-	public void setModificationDate(String modificationDate) {
+	public void setModificationDate(final String modificationDate) {
 		this.modificationDate = modificationDate;
 	}
 
@@ -121,7 +121,7 @@ public class UserResource {
 		return enabled;
 	}
 
-	public void setEnabled(boolean enabled) {
+	public void setEnabled(final boolean enabled) {
 		this.enabled = enabled;
 	}
 }

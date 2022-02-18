@@ -1,6 +1,6 @@
 /*
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.application.properties;
 
@@ -29,12 +29,12 @@ public class PropertiesLoader {
 	 */
 	public static String getProperty(final String key) {
 		//Standardise key format
-		String formatedKey = key.toUpperCase().replace(".", "_");
+		final String formatedKey = key.toUpperCase().replace(".", "_");
 		return ENVIRONMENT_VARIABLE_CACHE.computeIfAbsent(formatedKey, PropertiesLoader::lookUpEnvironmentVariableAndCache);
 	}
 
-	private static String lookUpEnvironmentVariableAndCache(String key) {
-		String value = System.getenv(key);
+	private static String lookUpEnvironmentVariableAndCache(final String key) {
+		final String value = System.getenv(key);
 		checkNotNull(value, "Property was found neither in the cache nor as an environmental variable %s", key);
 		ENVIRONMENT_VARIABLE_CACHE.put(key, value);
 		return value;

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.rest.controller;
 
@@ -108,13 +108,13 @@ public class BallotControllerTest {
 	public void testGetBallotsListHappyPath() throws Exception {
 
 		// Preparation
-		String electionEventId = "1";
-		String offset = "0";
-		String orderDirections = "ASC";
-		String orderFieldNames = "title";
-		String size = "10";
+		final String electionEventId = "1";
+		final String offset = "0";
+		final String orderDirections = "ASC";
+		final String orderFieldNames = "title";
+		final String size = "10";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
 		// Expectations
 		PowerMockito.whenNew(PaginationInfo.class).withArguments(offset, size, orderFieldNames, orderDirections).thenReturn(paginationInfo);
@@ -122,7 +122,7 @@ public class BallotControllerTest {
 		when(mockBallotProxy.getBallotsWithPagination(electionEventId, paginationInfo)).thenReturn(mockBallotListResourceWithPagination);
 
 		// Execution
-		ResponseEntity<BallotListResourceWithPagination> result = classUnderTest
+		final ResponseEntity<BallotListResourceWithPagination> result = classUnderTest
 				.getBallotList(electionEventId, offset, orderDirections, orderFieldNames, size);
 
 		// Verifications
@@ -139,21 +139,21 @@ public class BallotControllerTest {
 	@Test
 	public void testCreateBallotHappyPath() {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateUpdateBallotRequest requestData = new CreateUpdateBallotRequest();
+		final CreateUpdateBallotRequest requestData = new CreateUpdateBallotRequest();
 		requestData.setTitle("Title 1");
 		requestData.setAlias("Alias 1");
 		requestData.setDescription("Description 1");
 
-		CreateBallotResponse response = new CreateBallotResponse();
+		final CreateBallotResponse response = new CreateBallotResponse();
 		response.setId("1");
 
 		// Expectations
 		when(mockBallotProxy.createBallot(requestData)).thenReturn(response);
 
 		// Execution
-		ResponseEntity<CreateBallotResponse> responseEntity = classUnderTest.createBallot(requestData, electionEventId);
+		final ResponseEntity<CreateBallotResponse> responseEntity = classUnderTest.createBallot(requestData, electionEventId);
 
 		// Verifications
 		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
@@ -166,22 +166,22 @@ public class BallotControllerTest {
 	@Test
 	public void testCreateBallotWithErrors() {
 		// Preparation
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		CreateUpdateBallotRequest createUpdateBallotRequest = new CreateUpdateBallotRequest();
+		final CreateUpdateBallotRequest createUpdateBallotRequest = new CreateUpdateBallotRequest();
 		createUpdateBallotRequest.setElectionEventId("1");
 
-		CreateBallotResponse response = new CreateBallotResponse();
+		final CreateBallotResponse response = new CreateBallotResponse();
 		response.setId("1");
 
-		List<ResponseError> responseErrors = response.getErrors();
+		final List<ResponseError> responseErrors = response.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -189,7 +189,7 @@ public class BallotControllerTest {
 		when(mockBallotProxy.createBallot(createUpdateBallotRequest)).thenReturn(response);
 
 		// Execution
-		ResponseEntity<CreateBallotResponse> responseEntity = classUnderTest.createBallot(createUpdateBallotRequest, "1");
+		final ResponseEntity<CreateBallotResponse> responseEntity = classUnderTest.createBallot(createUpdateBallotRequest, "1");
 
 		// Verifications
 		assertEquals(HttpStatus.BAD_REQUEST, responseEntity.getStatusCode());
@@ -205,22 +205,22 @@ public class BallotControllerTest {
 	@Test
 	public void testCreateBallotNotFound() {
 		// Preparation
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("system.code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		CreateUpdateBallotRequest createUpdateBallotRequest = new CreateUpdateBallotRequest();
+		final CreateUpdateBallotRequest createUpdateBallotRequest = new CreateUpdateBallotRequest();
 		createUpdateBallotRequest.setElectionEventId("1");
 
-		CreateBallotResponse response = new CreateBallotResponse();
+		final CreateBallotResponse response = new CreateBallotResponse();
 		response.setId("1");
 
-		List<ResponseError> responseErrors = response.getErrors();
+		final List<ResponseError> responseErrors = response.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -228,7 +228,7 @@ public class BallotControllerTest {
 		when(mockBallotProxy.createBallot(createUpdateBallotRequest)).thenReturn(response);
 
 		// Execution
-		ResponseEntity<CreateBallotResponse> responseEntity = classUnderTest.createBallot(createUpdateBallotRequest, "1");
+		final ResponseEntity<CreateBallotResponse> responseEntity = classUnderTest.createBallot(createUpdateBallotRequest, "1");
 
 		// Verifications
 		assertEquals("system.code", responseEntity.getBody().getErrors().get(0).getCode());
@@ -244,16 +244,16 @@ public class BallotControllerTest {
 	@Test
 	public void testGetBallotsHappyPath() {
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		BallotListResource ballotListResource = new BallotListResource();
+		final BallotListResource ballotListResource = new BallotListResource();
 		ballotListResource.setElectionEventTitle("EE Title");
 
 		/* Expectations */
 		Mockito.when(mockBallotProxy.getBallots("id", "100", electionEventId)).thenReturn(ballotListResource);
 
 		/* Execute */
-		ResponseEntity<BallotListResource> result = classUnderTest.getBallots("id", "100", electionEventId);
+		final ResponseEntity<BallotListResource> result = classUnderTest.getBallots("id", "100", electionEventId);
 
 		/* Verify */
 		Mockito.verify(mockBallotProxy).getBallots("id", "100", electionEventId);
@@ -268,19 +268,19 @@ public class BallotControllerTest {
 	@Test
 	public void testGetBallotsHappyWithErrors404() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final String electionEventId = "1";
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("system.code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		BallotListResource ballotListResource = new BallotListResource();
+		final BallotListResource ballotListResource = new BallotListResource();
 
-		List<ResponseError> responseErrors = ballotListResource.getErrors();
+		final List<ResponseError> responseErrors = ballotListResource.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -288,7 +288,7 @@ public class BallotControllerTest {
 		Mockito.when(mockBallotProxy.getBallots("id", "100", electionEventId)).thenReturn(ballotListResource);
 
 		/* Execute */
-		ResponseEntity<BallotListResource> result = classUnderTest.getBallots("id", "100", electionEventId);
+		final ResponseEntity<BallotListResource> result = classUnderTest.getBallots("id", "100", electionEventId);
 
 		/* Verify */
 		Mockito.verify(mockBallotProxy).getBallots("id", "100", electionEventId);
@@ -307,18 +307,18 @@ public class BallotControllerTest {
 	@Test
 	public void testGetBallotsHappyWithErrors400() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final String electionEventId = "1";
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		BallotListResource ballotListResource = new BallotListResource();
-		List<ResponseError> responseErrors = ballotListResource.getErrors();
+		final BallotListResource ballotListResource = new BallotListResource();
+		final List<ResponseError> responseErrors = ballotListResource.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -326,7 +326,7 @@ public class BallotControllerTest {
 		Mockito.when(mockBallotProxy.getBallots("id", "100", electionEventId)).thenReturn(ballotListResource);
 
 		/* Execute */
-		ResponseEntity<BallotListResource> result = classUnderTest.getBallots("id", "100", electionEventId);
+		final ResponseEntity<BallotListResource> result = classUnderTest.getBallots("id", "100", electionEventId);
 
 		/* Verify */
 		Mockito.verify(mockBallotProxy).getBallots("id", "100", electionEventId);
@@ -346,13 +346,13 @@ public class BallotControllerTest {
 	public void testUpdateBallotsHappyPath1() {
 
 		/* Prepare Data */
-		CreateUpdateBallotRequest request = new CreateUpdateBallotRequest();
+		final CreateUpdateBallotRequest request = new CreateUpdateBallotRequest();
 		request.setTitle("title");
 		request.setAlias("alias");
 		request.setDescription("Description 1");
 
-		BallotListResource ballotListResource = new BallotListResource();
-		BallotResource ballotResource = new BallotResource();
+		final BallotListResource ballotListResource = new BallotListResource();
+		final BallotResource ballotResource = new BallotResource();
 		ballotResource.setAlias("alias");
 		ballotResource.setTitle("title");
 		ballotResource.setDescription("desc");
@@ -364,7 +364,7 @@ public class BallotControllerTest {
 		Mockito.when(mockBallotProxy.updateBallots(request, "id", "100")).thenReturn(ballotListResource);
 
 		/* Execute */
-		ResponseEntity<BallotListResource> result = classUnderTest.updateBallots(request, "id", "100", "1");
+		final ResponseEntity<BallotListResource> result = classUnderTest.updateBallots(request, "id", "100", "1");
 
 		assertNotNull(result.getBody());
 		assertEquals("alias", result.getBody().getEntities().get(0).getAlias());
@@ -378,25 +378,25 @@ public class BallotControllerTest {
 	public void testUpdateBallotsErrors404() {
 
 		/* Prepare Data */
-		CreateUpdateBallotRequest request = new CreateUpdateBallotRequest();
+		final CreateUpdateBallotRequest request = new CreateUpdateBallotRequest();
 		request.setTitle("title");
 		request.setAlias("alias");
 		request.setDescription("Description 1");
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("system.code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		BallotListResource ballotListResource = new BallotListResource();
+		final BallotListResource ballotListResource = new BallotListResource();
 		ballotListResource.getErrors().add(error);
 
 		/* Expectations */
 		Mockito.when(mockBallotProxy.updateBallots(request, "id", "100")).thenReturn(ballotListResource);
 
 		/* Execute */
-		ResponseEntity<BallotListResource> result = classUnderTest.updateBallots(request, "id", "100", "1");
+		final ResponseEntity<BallotListResource> result = classUnderTest.updateBallots(request, "id", "100", "1");
 
 		/* Verify */
 		assertNotNull(result);
@@ -413,25 +413,25 @@ public class BallotControllerTest {
 	public void testUpdateBallotsErrors400() {
 
 		/* Prepare Data */
-		CreateUpdateBallotRequest request = new CreateUpdateBallotRequest();
+		final CreateUpdateBallotRequest request = new CreateUpdateBallotRequest();
 		request.setTitle("title");
 		request.setAlias("alias");
 		request.setDescription("Description 1");
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		BallotListResource ballotListResource = new BallotListResource();
+		final BallotListResource ballotListResource = new BallotListResource();
 		ballotListResource.getErrors().add(error);
 
 		/* Expectations */
 		Mockito.when(mockBallotProxy.updateBallots(request, "id", "100")).thenReturn(ballotListResource);
 
 		/* Execute */
-		ResponseEntity<BallotListResource> result = classUnderTest.updateBallots(request, "id", "100", "1");
+		final ResponseEntity<BallotListResource> result = classUnderTest.updateBallots(request, "id", "100", "1");
 
 		/* Verify */
 		assertNotNull(result);
@@ -447,15 +447,15 @@ public class BallotControllerTest {
 	@Test
 	public void testGetBallotListNotBoundToContest() {
 
-		List<String> excludedBallotList = new ArrayList<String>();
+		final List<String> excludedBallotList = new ArrayList<String>();
 		excludedBallotList.add("2");
 		excludedBallotList.add("3");
 
-		ExcludedBallots excludedBallots = new ExcludedBallots();
+		final ExcludedBallots excludedBallots = new ExcludedBallots();
 		excludedBallots.setExcludedBallotIds(excludedBallotList);
 
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 		excludedBallots.setExcludedBallotIds(excludedBallotList);
 
 		// Expectations
@@ -464,7 +464,7 @@ public class BallotControllerTest {
 				.thenReturn(mockBallotListResourceWithPagination);
 
 		// Execution
-		ResponseEntity<BallotListResourceWithPagination> result = classUnderTest.getBallotListNotBoundToContest(electionEventId, excludedBallots);
+		final ResponseEntity<BallotListResourceWithPagination> result = classUnderTest.getBallotListNotBoundToContest(electionEventId, excludedBallots);
 
 		// Verifications
 		verify(mockedBallotsContestsBindingProxyService)
@@ -480,20 +480,20 @@ public class BallotControllerTest {
 	public void testRemoveBallotsHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
-		List<String> idsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> idsToRemove = new ArrayList<String>();
 		idsToRemove.add("x");
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setResourceType("Ballot");
 
 		/* Expectations */
 		Mockito.when(mockBallotRemoveProxy.removeBallots(electionEventId, entitiesToRemove)).thenReturn(removeBallotsResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -507,20 +507,20 @@ public class BallotControllerTest {
 	public void testRemoveBallotsWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
-		List<String> idsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> idsToRemove = new ArrayList<String>();
 		idsToRemove.add("x");
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockBallotRemoveProxy.removeBallots(electionEventId, entitiesToRemove)).thenReturn(removeBallotsResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -534,10 +534,10 @@ public class BallotControllerTest {
 	public void testHasBindingsHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("Ballot");
 		hasBindingsResponse.setHasBindings(true);
 
@@ -545,7 +545,7 @@ public class BallotControllerTest {
 		Mockito.when(mockBallotRemoveProxy.hasBindings(electionEventId, entitiesToRemove)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockBallotRemoveProxy).hasBindings(electionEventId, entitiesToRemove);
@@ -563,10 +563,10 @@ public class BallotControllerTest {
 	public void testHasBindingsWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("Ballot");
 		hasBindingsResponse.setHasBindings(false);
 		hasBindingsResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -575,7 +575,7 @@ public class BallotControllerTest {
 		Mockito.when(mockBallotRemoveProxy.hasBindings(electionEventId, entitiesToRemove)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockBallotRemoveProxy).hasBindings(electionEventId, entitiesToRemove);
@@ -595,17 +595,17 @@ public class BallotControllerTest {
 	@Test
 	public void testLockBallotsHappyPath() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Ballot");
 
 		/* Expectations */
 		Mockito.when(mockBallotLockProxy.lockBallots(electionEventId, entitiesToLock)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockBallots(electionEventId, entitiesToLock);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockBallots(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockBallotLockProxy).lockBallots(electionEventId, entitiesToLock);
@@ -622,10 +622,10 @@ public class BallotControllerTest {
 	@Test
 	public void testLockBallotsWithErrors() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Ballot");
 		lockEntitiesResponse.setNumberOfEntitiesNotFound(1);
 		lockEntitiesResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -634,7 +634,7 @@ public class BallotControllerTest {
 		Mockito.when(mockBallotLockProxy.lockBallots(electionEventId, entitiesToLock)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockBallots(electionEventId, entitiesToLock);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockBallots(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockBallotLockProxy).lockBallots(electionEventId, entitiesToLock);
@@ -656,15 +656,15 @@ public class BallotControllerTest {
 	public void testRemoveAllBallotsHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final String electionEventId = "1";
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setResourceType("Ballot");
 
 		/* Expectations */
 		Mockito.when(mockBallotRemoveProxy.removeAllBallots(electionEventId)).thenReturn(removeBallotsResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllBallots(electionEventId);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllBallots(electionEventId);
 
 		/* Verification */
 		assertNotNull(result);
@@ -678,15 +678,15 @@ public class BallotControllerTest {
 	public void testRemoveAllBallotsWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final String electionEventId = "1";
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockBallotRemoveProxy.removeAllBallots(electionEventId)).thenReturn(removeBallotsResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllBallots(electionEventId);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllBallots(electionEventId);
 
 		/* Verification */
 		assertNotNull(result);
@@ -700,9 +700,9 @@ public class BallotControllerTest {
 	public void testHasBindingsAllHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("Ballot");
 		hasBindingsResponse.setHasBindings(true);
 
@@ -710,7 +710,7 @@ public class BallotControllerTest {
 		Mockito.when(mockBallotRemoveProxy.hasBindingsAll(electionEventId)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockBallotRemoveProxy).hasBindingsAll(electionEventId);
@@ -728,9 +728,9 @@ public class BallotControllerTest {
 	public void testHasBindingsAllWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("Ballot");
 		hasBindingsResponse.setHasBindings(false);
 		hasBindingsResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -739,7 +739,7 @@ public class BallotControllerTest {
 		Mockito.when(mockBallotRemoveProxy.hasBindingsAll(electionEventId)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockBallotRemoveProxy).hasBindingsAll(electionEventId);
@@ -760,16 +760,16 @@ public class BallotControllerTest {
 	public void testLockAllBallotsHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Ballot");
 
 		/* Expectations */
 		Mockito.when(mockBallotLockProxy.lockAllBallots(electionEventId)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllBallots(electionEventId);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllBallots(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockBallotLockProxy).lockAllBallots(electionEventId);
@@ -787,9 +787,9 @@ public class BallotControllerTest {
 	public void testLockAllBallotsWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Ballot");
 		lockEntitiesResponse.setNumberOfEntitiesNotFound(1);
 		lockEntitiesResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -798,7 +798,7 @@ public class BallotControllerTest {
 		Mockito.when(mockBallotLockProxy.lockAllBallots(electionEventId)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllBallots(electionEventId);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllBallots(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockBallotLockProxy).lockAllBallots(electionEventId);

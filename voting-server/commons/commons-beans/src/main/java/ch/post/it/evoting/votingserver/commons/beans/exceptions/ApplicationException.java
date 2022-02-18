@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.beans.exceptions;
 
@@ -25,7 +25,7 @@ public class ApplicationException extends Exception {
 	 *
 	 * @param cause the underlying cause of the exception.
 	 */
-	public ApplicationException(Throwable cause) {
+	public ApplicationException(final Throwable cause) {
 		super(cause);
 	}
 
@@ -34,7 +34,7 @@ public class ApplicationException extends Exception {
 	 *
 	 * @param message the detail message.
 	 */
-	public ApplicationException(String message) {
+	public ApplicationException(final String message) {
 		super(message);
 	}
 
@@ -43,7 +43,7 @@ public class ApplicationException extends Exception {
 	 *
 	 * @param message the detail message.
 	 */
-	public ApplicationException(String message, Throwable cause) {
+	public ApplicationException(final String message, final Throwable cause) {
 		super(message, cause);
 	}
 
@@ -55,7 +55,7 @@ public class ApplicationException extends Exception {
 	 * @param errorCode The error code of the exception.
 	 * @param field     The field affected by the error.
 	 */
-	public ApplicationException(String message, String resource, String errorCode, String field) {
+	public ApplicationException(final String message, final String resource, final String errorCode, final String field) {
 		super(message);
 		this.resource = resource;
 		this.errorCode = errorCode;

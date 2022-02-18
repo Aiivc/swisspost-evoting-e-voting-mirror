@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote;
 
@@ -23,35 +23,22 @@ public class ValidationRepositoryImpl implements ValidationRepository {
 
 	// PropertiesFile
 	private static final PropertiesFileReader PROPERTIES = PropertiesFileReader.getInstance();
-
 	// The path to the resource validations.
 	private static final String VALIDATIONS_PATH = PROPERTIES.getPropertyValue("VALIDATIONS_PATH");
-	private final VerificationClient verificationClient;
+
 	private final ElectionInformationClient electionInformationClient;
+
 	// Instance of the track Id which will be written in the logs
 	@Inject
 	private TrackIdInstance trackId;
 
 	@Inject
-	ValidationRepositoryImpl(final VerificationClient verificationClient, final ElectionInformationClient electionInformationClient) {
-		this.verificationClient = verificationClient;
+	ValidationRepositoryImpl(final ElectionInformationClient electionInformationClient) {
 		this.electionInformationClient = electionInformationClient;
 	}
 
 	/**
-	 * @throws ResourceNotFoundException when the remote call fails.
-	 * @see ValidationRepository#validateVoteInVV(String,
-	 * String, Vote)
-	 */
-	@Override
-	public ValidationResult validateVoteInVV(String tenantId, String electionEventId, Vote vote) throws ResourceNotFoundException {
-		return RetrofitConsumer
-				.processResponse(verificationClient.validateVote(trackId.getTrackId(), VALIDATIONS_PATH, tenantId, electionEventId, vote));
-	}
-
-	/**
-	 * @see ValidationRepository#validateVoteInEI(String,
-	 * String, Vote)
+	 * @see ValidationRepository#validateVoteInEI(String, String, Vote)
 	 */
 	@Override
 	public ValidationResult validateVoteInEI(String tenantId, String electionEventId, Vote vote) throws ResourceNotFoundException {
@@ -80,11 +67,7 @@ public class ValidationRepositoryImpl implements ValidationRepository {
 		ValidationVoteResult validationVoteResult = new ValidationVoteResult();
 		ValidationResult validationResultEI = validateVoteInEI(tenantId, electionEventId, vote);
 		validationVoteResult.setValidationError(validationResultEI.getValidationError());
-		if (validationResultEI.isResult()) {
-			ValidationResult validationResultVV = validateVoteInVV(tenantId, electionEventId, vote);
-			validationVoteResult.setValidationError(validationResultVV.getValidationError());
-			validationVoteResult.setValid(validationResultVV.isResult());
-		}
+		validationVoteResult.setValid(validationResultEI.isResult());
 		return validationVoteResult;
 	}
 }

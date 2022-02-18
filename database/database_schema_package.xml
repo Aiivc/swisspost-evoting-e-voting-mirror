@@ -14,14 +14,9 @@
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 
-		<!-- Control Components - Distributed mixing -->
+		<!-- Control Components -->
 		<fileSet>
-			<directory>${project.basedir}/../control-components/distributed-mixing-service/src/main/resources/db/migration</directory>
-			<outputDirectory>.</outputDirectory>
-		</fileSet>
-		<!-- Control Components - Return codes -->
-		<fileSet>
-			<directory>${project.basedir}/../control-components/return-codes-service/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../control-components/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 
@@ -43,6 +38,11 @@
 		<!-- Voting server - Extended authentication -->
 		<fileSet>
 			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/main/resources/db/migration</directory>
+			<outputDirectory>.</outputDirectory>
+		</fileSet>
+		<!-- Voting server - Message Broker Orchestrator -->
+		<fileSet>
+			<directory>${project.basedir}/../voting-server/message-broker-orchestrator/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 		<!-- Voting server - Orchestrator -->

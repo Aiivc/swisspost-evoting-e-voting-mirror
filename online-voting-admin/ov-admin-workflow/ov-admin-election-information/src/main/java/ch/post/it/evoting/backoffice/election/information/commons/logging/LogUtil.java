@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.logging;
 
@@ -47,7 +47,7 @@ public class LogUtil {
 	 */
 	public static void error(final String message) {
 		if (LOGGER.isErrorEnabled()) {
-			String[] logFields = buildValues(message);
+			final String[] logFields = buildValues(message);
 			LOGGER.error(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -64,7 +64,7 @@ public class LogUtil {
 		debugWithError(t, message);
 
 		if (LOGGER.isErrorEnabled()) {
-			String[] logFields = buildValues(message);
+			final String[] logFields = buildValues(message);
 			LOGGER.error(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -80,7 +80,7 @@ public class LogUtil {
 		debugWithError(t);
 
 		if (LOGGER.isErrorEnabled()) {
-			String[] logFields = buildValues();
+			final String[] logFields = buildValues();
 			LOGGER.error(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -93,7 +93,7 @@ public class LogUtil {
 	public static void warn(final String message) {
 
 		if (LOGGER.isWarnEnabled()) {
-			String[] logFields = buildValues(message);
+			final String[] logFields = buildValues(message);
 			LOGGER.warn(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -107,7 +107,7 @@ public class LogUtil {
 	public static void warn(final Throwable t, final String message) {
 
 		if (LOGGER.isWarnEnabled()) {
-			String[] logFields = buildValues(message);
+			final String[] logFields = buildValues(message);
 			LOGGER.warn(buildLogPattern(logFields.length), logFields, t);
 		}
 	}
@@ -121,7 +121,7 @@ public class LogUtil {
 	public static void warn(final ActionOnResource actionOnResource, final String message) {
 
 		if (LOGGER.isWarnEnabled()) {
-			String[] logFields = buildValues(actionOnResource, message);
+			final String[] logFields = buildValues(actionOnResource, message);
 			LOGGER.warn(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -134,7 +134,7 @@ public class LogUtil {
 	public static void info(final String message) {
 
 		if (LOGGER.isInfoEnabled()) {
-			String[] logFields = buildValues(message);
+			final String[] logFields = buildValues(message);
 			LOGGER.info(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -148,7 +148,7 @@ public class LogUtil {
 	public static void info(final ActionOnResource actionOnResource, final String message) {
 
 		if (LOGGER.isInfoEnabled()) {
-			String[] logFields = buildValues(actionOnResource, message);
+			final String[] logFields = buildValues(actionOnResource, message);
 			LOGGER.info(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -161,7 +161,7 @@ public class LogUtil {
 	public static void debug(final String message) {
 
 		if (LOGGER.isDebugEnabled()) {
-			String[] logFields = buildValues(message);
+			final String[] logFields = buildValues(message);
 			LOGGER.debug(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -175,7 +175,7 @@ public class LogUtil {
 	public static void debug(final ActionOnResource actionOnResource, final String message) {
 
 		if (LOGGER.isDebugEnabled()) {
-			String[] logFields = buildValues(actionOnResource, message);
+			final String[] logFields = buildValues(actionOnResource, message);
 			LOGGER.debug(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -188,7 +188,7 @@ public class LogUtil {
 	public static void trace(final String message) {
 
 		if (LOGGER.isTraceEnabled()) {
-			String[] logFields = buildValues(message);
+			final String[] logFields = buildValues(message);
 			LOGGER.trace(buildLogPattern(logFields.length), (Object[]) logFields);
 		}
 	}
@@ -201,13 +201,13 @@ public class LogUtil {
 	private static void debugWithError(final Throwable t) {
 
 		if (LOGGER.isDebugEnabled()) {
-			List<String> messageList = buildMessageList();
+			final List<String> messageList = buildMessageList();
 			messageList.add(ExceptionUtils.getStackTrace(t));
 
 			// for the secure logger message
 			messageList.add("");
 
-			String[] logFields = new String[messageList.size()];
+			final String[] logFields = new String[messageList.size()];
 			messageList.toArray(logFields);
 
 			LOGGER.debug(buildLogPattern(logFields.length), (Object[]) logFields);
@@ -223,7 +223,7 @@ public class LogUtil {
 	private static void debugWithError(final Throwable t, final String message) {
 
 		if (LOGGER.isDebugEnabled()) {
-			List<String> messageList = buildMessageList();
+			final List<String> messageList = buildMessageList();
 
 			LogMessageUtil.handleLogMessage(messageList, message);
 
@@ -232,7 +232,7 @@ public class LogUtil {
 			// for the secure logger message
 			messageList.add("");
 
-			String[] logFields = new String[messageList.size()];
+			final String[] logFields = new String[messageList.size()];
 			messageList.toArray(logFields);
 
 			LOGGER.debug(buildLogPattern(logFields.length), (Object[]) logFields);
@@ -248,7 +248,7 @@ public class LogUtil {
 	 */
 	private static String[] buildValues(final ActionOnResource actionOnResource, final String message) {
 
-		List<String> messageList = buildMessageList();
+		final List<String> messageList = buildMessageList();
 		messageList.add(actionOnResource.toString());
 
 		LogMessageUtil.handleLogMessage(messageList, message);
@@ -256,7 +256,7 @@ public class LogUtil {
 		// for the secure logger message
 		messageList.add("");
 
-		String[] logFields = new String[messageList.size()];
+		final String[] logFields = new String[messageList.size()];
 		messageList.toArray(logFields);
 
 		return logFields;
@@ -270,7 +270,7 @@ public class LogUtil {
 	 */
 	private static String[] buildValues(final String message) {
 
-		List<String> messageList = buildMessageList();
+		final List<String> messageList = buildMessageList();
 
 		// for the action
 		messageList.add("");
@@ -280,7 +280,7 @@ public class LogUtil {
 		// for the secure logger message
 		messageList.add("");
 
-		String[] logFields = new String[messageList.size()];
+		final String[] logFields = new String[messageList.size()];
 		messageList.toArray(logFields);
 
 		return logFields;
@@ -293,7 +293,7 @@ public class LogUtil {
 	 */
 	private static String[] buildValues() {
 
-		List<String> messageList = buildMessageList();
+		final List<String> messageList = buildMessageList();
 
 		// for the action
 		messageList.add("");
@@ -303,7 +303,7 @@ public class LogUtil {
 		// for the secure logger message
 		messageList.add("");
 
-		String[] logFields = new String[messageList.size()];
+		final String[] logFields = new String[messageList.size()];
 		messageList.toArray(logFields);
 
 		return logFields;
@@ -348,7 +348,7 @@ public class LogUtil {
 	 */
 	private static String getUsername() {
 
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
 		if (authentication == null || authentication.getName() == null) {
 			return null;
@@ -364,12 +364,12 @@ public class LogUtil {
 	 */
 	private static List<String> buildMessageList() {
 
-		String threadName = Thread.currentThread().getName();
-		StackTraceElement stackTraceElement = Thread.currentThread().getStackTrace()[4];
-		String fullClassName = stackTraceElement.getClassName();
-		String className = fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
+		final String threadName = Thread.currentThread().getName();
+		final StackTraceElement stackTraceElement = Thread.currentThread().getStackTrace()[4];
+		final String fullClassName = stackTraceElement.getClassName();
+		final String className = fullClassName.substring(fullClassName.lastIndexOf('.') + 1);
 
-		List<String> messageList = new ArrayList<>();
+		final List<String> messageList = new ArrayList<>();
 
 		messageList.add(fullClassName);
 		messageList.add(className + ".java");
@@ -377,7 +377,7 @@ public class LogUtil {
 		messageList.add(String.valueOf(stackTraceElement.getLineNumber()));
 		messageList.add(threadName);
 
-		HttpServletRequest request = getHttpServletRequest();
+		final HttpServletRequest request = getHttpServletRequest();
 		if (request == null) {
 			// for the server ip
 			messageList.add("");

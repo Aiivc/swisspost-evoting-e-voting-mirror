@@ -13,7 +13,7 @@ ARG WINE_BINARIES_CENTOS7_URL
 
 #JAVA
 RUN mkdir -p /opt/customtools/java && curl -ksSL -o jdk8.tar.gz $JAVA8_URL && tar xvzf jdk8.tar.gz -C /opt/customtools/java && rm jdk8.tar.gz
-ENV JAVA_HOME="/opt/customtools/java/jdk8u312-b08/"
+ENV JAVA_HOME="/opt/customtools/java/jdk8u312-b07/"
 
 #MAVEN
 RUN mkdir -p /opt/customtools/maven && curl -sSL -o maven.tar.gz $MAVEN_URL && tar xvzf maven.tar.gz -C /opt/customtools/maven && rm maven.tar.gz

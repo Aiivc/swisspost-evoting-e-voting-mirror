@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.domain.crypto;
 
@@ -28,7 +28,7 @@ public class StoresServiceProducerTest {
 	public void testCreation() {
 
 		environmentVariables.set(MAX_ELEMENTS_CRYPTO_POOL, SOME_NUMBER);
-		StoresServiceProducer producer = new StoresServiceProducer();
+		final StoresServiceProducer producer = new StoresServiceProducer();
 		assertThat(producer.getInstance(), isA(KeyStoreService.class));
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -101,7 +101,7 @@ public class ContestTranslationsValidator {
 			return;
 		}
 		List<Locale> supportedLocales = supportedLocaleThreadLocal.get();
-		String electionEventId = electionEventIdThreadLocal.get();
+		final String electionEventId = electionEventIdThreadLocal.get();
 		if (supportedLocales == null || electionEventId == null || !createUpdateContestRESTRequest.getElectionEventId().equals(electionEventId)) {
 			supportedLocales = electionEventTranslationService.getTranslationLocales(createUpdateContestRESTRequest.getElectionEventId());
 			supportedLocaleThreadLocal.set(supportedLocales);
@@ -121,7 +121,7 @@ public class ContestTranslationsValidator {
 	private void validateTranslations(final CreateUpdateContestRESTRequest createUpdateContestRESTRequest, final List<Locale> supportedLocales,
 			final Errors errors) {
 
-		for (ContestTranslationRESTResource contestTranslationResource : createUpdateContestRESTRequest.getTranslations()) {
+		for (final ContestTranslationRESTResource contestTranslationResource : createUpdateContestRESTRequest.getTranslations()) {
 
 			validateLocale(contestTranslationResource, supportedLocales, errors);
 
@@ -130,7 +130,7 @@ public class ContestTranslationsValidator {
 			validateExtraDataTypes(createUpdateContestRESTRequest.getExtraDataTypes(), contestTranslationResource.getExtraDataTypes(), errors);
 
 			List<AttributeRESTData> attributesRequestData = createUpdateContestRESTRequest.getAttributes();
-			List<AttributeRESTData> attributesTranslationResource = contestTranslationResource.getAttributes();
+			final List<AttributeRESTData> attributesTranslationResource = contestTranslationResource.getAttributes();
 
 			if (attributesRequestData == null) {
 				attributesRequestData = Collections.emptyList();
@@ -190,7 +190,7 @@ public class ContestTranslationsValidator {
 			return;
 		}
 
-		for (Locale locale : supportedLocales) {
+		for (final Locale locale : supportedLocales) {
 			if (locale.toLanguageTag().equals(contestTranslationResource.getLocale()) || locale.toString()
 					.equals(contestTranslationResource.getLocale())) {
 				localeFound = true;
@@ -226,7 +226,7 @@ public class ContestTranslationsValidator {
 	 * @param title  the title
 	 * @param errors the errors
 	 */
-	private void validateTitle(String title, final Errors errors) {
+	private void validateTitle(final String title, final Errors errors) {
 
 		if (title == null) {
 			LogUtil.error("Title is null.");
@@ -240,14 +240,14 @@ public class ContestTranslationsValidator {
 			return;
 		}
 
-		String trimTitle = title.trim();
+		final String trimTitle = title.trim();
 
 		if (trimTitle.length() > TITLE_MAX_LENGTH) {
 			LogUtil.error("Title is too long.");
 			errors.rejectValue("title", "contest.translation.title.tooLong");
 		}
 
-		String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (titleWihtoutHtmlTags.length() != trimTitle.length()) {
 			LogUtil.error("No html tags allowed: " + trimTitle);
 			errors.rejectValue("title", "contest.translation.title.htmlTags");
@@ -260,7 +260,7 @@ public class ContestTranslationsValidator {
 	 * @param description the description
 	 * @param errors      the errors
 	 */
-	private void validateDescription(String description, final Errors errors) {
+	private void validateDescription(final String description, final Errors errors) {
 
 		if (description == null) {
 			LogUtil.error("Description is null.");
@@ -268,14 +268,14 @@ public class ContestTranslationsValidator {
 			return;
 		}
 
-		String trimDescription = description.trim();
+		final String trimDescription = description.trim();
 
 		if (trimDescription.length() > DESCRIPTION_MAX_LENGTH) {
 			LogUtil.error("Description is too long.");
 			errors.rejectValue("description", "contest.translation.description.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimDescription.length()) {
 			LogUtil.error("No html tags allowed: " + trimDescription);
 			errors.rejectValue("description", "contest.translation.description.htmlTags");
@@ -288,7 +288,7 @@ public class ContestTranslationsValidator {
 	 * @param explanationText the explanation text
 	 * @param errors          the errors
 	 */
-	private void validateExplanationText(String explanationText, final Errors errors) {
+	private void validateExplanationText(final String explanationText, final Errors errors) {
 
 		if (explanationText == null) {
 			LogUtil.error("Explanation text is null.");
@@ -302,14 +302,14 @@ public class ContestTranslationsValidator {
 			return;
 		}
 
-		String trimExplanationText = explanationText.trim();
+		final String trimExplanationText = explanationText.trim();
 
 		if (trimExplanationText.length() > EXPLANATION_TEXT_MAX_LENGTH) {
 			LogUtil.error("Explanation  is too long.");
 			errors.rejectValue("ExplanationText", "contest.translation.explanationText.tooLong");
 		}
 
-		String withoutHtmlTags = trimExplanationText.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String withoutHtmlTags = trimExplanationText.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (withoutHtmlTags.length() != trimExplanationText.length()) {
 			LogUtil.error("No html tags allowed: " + trimExplanationText);
 			errors.rejectValue("ExplanationText", "contest.translation.explanationText.htmlTags");
@@ -347,11 +347,11 @@ public class ContestTranslationsValidator {
 			return false;
 		}
 
-		Set<String> requestExtraDataTypesKeys = requestExtraDataTypes.keySet();
-		Set<String> translationsExtraDataTypesKeys = translationsExtraDataTypes.keySet();
+		final Set<String> requestExtraDataTypesKeys = requestExtraDataTypes.keySet();
+		final Set<String> translationsExtraDataTypesKeys = translationsExtraDataTypes.keySet();
 
-		boolean sameSize = requestExtraDataTypesKeys.size() == translationsExtraDataTypesKeys.size();
-		boolean sameKeys = requestExtraDataTypesKeys.containsAll(translationsExtraDataTypesKeys);
+		final boolean sameSize = requestExtraDataTypesKeys.size() == translationsExtraDataTypesKeys.size();
+		final boolean sameKeys = requestExtraDataTypesKeys.containsAll(translationsExtraDataTypesKeys);
 
 		if (!sameSize || !sameKeys) {
 			LogUtil.error("Translations extra data types not valid because they do not match with contest extra data types.");
@@ -359,7 +359,7 @@ public class ContestTranslationsValidator {
 			return false;
 		}
 
-		for (String key : requestExtraDataTypesKeys) {
+		for (final String key : requestExtraDataTypesKeys) {
 
 			if (requestExtraDataTypes.get(key).size() != translationsExtraDataTypes.get(key).size()) {
 				LogUtil.error("Translations extraDataTypes number do not match with contest extra data types number ");
@@ -377,7 +377,7 @@ public class ContestTranslationsValidator {
 	 * @param extraDataTypeName the type name
 	 * @param errors            the errors
 	 */
-	private void validateExtraDataTypeName(String extraDataTypeName, final Errors errors) {
+	private void validateExtraDataTypeName(final String extraDataTypeName, final Errors errors) {
 
 		if (extraDataTypeName == null) {
 			LogUtil.error("Extra data type name is null.");
@@ -391,7 +391,7 @@ public class ContestTranslationsValidator {
 			return;
 		}
 
-		String trimExtraDataTypeName = extraDataTypeName.trim();
+		final String trimExtraDataTypeName = extraDataTypeName.trim();
 
 		if (trimExtraDataTypeName.length() > EXTRA_DATA_TYPE_NAME_MAX_LENGTH) {
 			LogUtil.error(String.format("Extra data type name: %s is too long.", trimExtraDataTypeName));

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.domain.crypto;
 
@@ -28,7 +28,7 @@ public class AsymmetricServiceProducerTest {
 	public void testCreation() {
 
 		environmentVariables.set(MAX_ELEMENTS_CRYPTO_POOL, SOME_NUMBER);
-		AsymmetricServiceProducer producer = new AsymmetricServiceProducer();
+		final AsymmetricServiceProducer producer = new AsymmetricServiceProducer();
 		assertThat(producer.getInstance(), isA(AsymmetricServiceAPI.class));
 
 	}

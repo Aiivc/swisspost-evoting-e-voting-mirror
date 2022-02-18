@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote;
 
@@ -34,6 +34,8 @@ public class RemoteClientProducer {
 	private static final String URI_VOTING_WORKFLOW_CONTEXT = System.getenv("VOTING_WORKFLOW_CONTEXT_URL");
 
 	private static final String URI_ORCHESTRATOR_CONTEXT = System.getenv("ORCHESTRATOR_CONTEXT_URL");
+
+	private static final String URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT = System.getenv("MESSAGE_BROKER_ORCHESTRATOR_CONTEXT_URL");
 
 	@Produces
 	CertificateServiceClient certificateServiceClient() {

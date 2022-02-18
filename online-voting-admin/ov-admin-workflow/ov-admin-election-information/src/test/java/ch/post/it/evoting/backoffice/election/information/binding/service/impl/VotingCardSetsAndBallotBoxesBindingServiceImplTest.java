@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
@@ -89,8 +89,8 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testGetNotBoundVotingCardSetsForBallotBoxHappyPath() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -98,17 +98,17 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<VotingCardSet> page = new PageImpl<VotingCardSet>(votingCardSets, pageRequest, 2);
+		final Sort sort = new Sort(orders);
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Page<VotingCardSet> page = new PageImpl<VotingCardSet>(votingCardSets, pageRequest, 2);
 
-		String electionEventId = ballotBox.getElectionEvent().getId();
-		String ballotBoxId = ballotBox.getId();
-		List<String> excludedVotingCardSetIds = new ArrayList<String>();
+		final String electionEventId = ballotBox.getElectionEvent().getId();
+		final String ballotBoxId = ballotBox.getId();
+		final List<String> excludedVotingCardSetIds = new ArrayList<String>();
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
@@ -116,7 +116,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		Mockito.when(mockVotingCardSetRepository.findNotBoundToBallotBoxVotingCardSets(electionEventId, ballotBoxId, pageRequest)).thenReturn(page);
 
 		/* Execution */
-		VotingCardSetPage result = classUnderTest
+		final VotingCardSetPage result = classUnderTest
 				.getNotBoundVotingCardsForBallotBox(ballotBoxId, excludedVotingCardSetIds, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -138,8 +138,8 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testGetNotBoundVotingCardSetsForBallotBoxHappyPathWithExcludedIds() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -147,17 +147,17 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<VotingCardSet> page = new PageImpl<VotingCardSet>(votingCardSets, pageRequest, 2);
+		final Sort sort = new Sort(orders);
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Page<VotingCardSet> page = new PageImpl<VotingCardSet>(votingCardSets, pageRequest, 2);
 
-		String electionEventId = ballotBox.getElectionEvent().getId();
-		String ballotBoxId = ballotBox.getId();
-		List<String> excludedVotingCardSetIds = new ArrayList<String>();
+		final String electionEventId = ballotBox.getElectionEvent().getId();
+		final String ballotBoxId = ballotBox.getId();
+		final List<String> excludedVotingCardSetIds = new ArrayList<String>();
 		excludedVotingCardSetIds.add("1");
 
 		/* Expectations */
@@ -167,7 +167,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 				.findNotBoundToBallotBoxVotingCardSets(electionEventId, ballotBoxId, excludedVotingCardSetIds, pageRequest)).thenReturn(page);
 
 		/* Execution */
-		VotingCardSetPage result = classUnderTest
+		final VotingCardSetPage result = classUnderTest
 				.getNotBoundVotingCardsForBallotBox(ballotBoxId, excludedVotingCardSetIds, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -188,8 +188,8 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testGetNotBoundVotingCardSetsForBallotBoxNullBallotBox() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -197,13 +197,13 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<VotingCardSet> page = new PageImpl<VotingCardSet>(votingCardSets, pageRequest, 2);
+		final Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Page<VotingCardSet> page = new PageImpl<VotingCardSet>(votingCardSets, pageRequest, 2);
 
-		String electionEventId = ballotBox.getElectionEvent().getId();
-		String ballotBoxId = ballotBox.getId();
-		List<String> excludedVotingCardSetIds = new ArrayList<String>();
+		final String electionEventId = ballotBox.getElectionEvent().getId();
+		final String ballotBoxId = ballotBox.getId();
+		final List<String> excludedVotingCardSetIds = new ArrayList<String>();
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(null);
@@ -212,7 +212,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 				.findNotBoundToBallotBoxVotingCardSets(electionEventId, ballotBoxId, excludedVotingCardSetIds, pageRequest)).thenReturn(page);
 
 		/* Execution */
-		VotingCardSetPage result = classUnderTest
+		final VotingCardSetPage result = classUnderTest
 				.getNotBoundVotingCardsForBallotBox(ballotBoxId, excludedVotingCardSetIds, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -230,8 +230,8 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testGetNotBoundVotingCardSetsForBallotBoxNullElectionEvent() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -239,17 +239,17 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		String ballotBoxId = ballotBox.getId();
-		List<String> excludedVotingCardSetIds = new ArrayList<String>();
+		final String ballotBoxId = ballotBox.getId();
+		final List<String> excludedVotingCardSetIds = new ArrayList<String>();
 
-		BallotBox ballotBoxWithNoElectionEvent = new BallotBox();
+		final BallotBox ballotBoxWithNoElectionEvent = new BallotBox();
 		ballotBoxWithNoElectionEvent.setId("1");
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBoxWithNoElectionEvent);
 
 		/* Execution */
-		VotingCardSetPage result = classUnderTest
+		final VotingCardSetPage result = classUnderTest
 				.getNotBoundVotingCardsForBallotBox(ballotBoxId, excludedVotingCardSetIds, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -267,8 +267,8 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testGetNotBoundVotingCardSetsForBallotBoxNullPage() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -276,12 +276,12 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
 
-		String electionEventId = ballotBox.getElectionEvent().getId();
-		String ballotBoxId = ballotBox.getId();
-		List<String> excludedVotingCardSetIds = new ArrayList<String>();
+		final String electionEventId = ballotBox.getElectionEvent().getId();
+		final String ballotBoxId = ballotBox.getId();
+		final List<String> excludedVotingCardSetIds = new ArrayList<String>();
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
@@ -290,7 +290,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 				.findNotBoundToBallotBoxVotingCardSets(electionEventId, ballotBoxId, excludedVotingCardSetIds, pageRequest)).thenReturn(null);
 
 		/* Execution */
-		VotingCardSetPage result = classUnderTest
+		final VotingCardSetPage result = classUnderTest
 				.getNotBoundVotingCardsForBallotBox(ballotBoxId, excludedVotingCardSetIds, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
@@ -308,30 +308,30 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testBindVotingCardsetsAlreadyBoundToTheSameBallotBox() {
 
 		/* Preparation */
-		String ballotBoxId = "1";
-		BallotBox ballotBox = new BallotBox();
+		final String ballotBoxId = "1";
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId(ballotBoxId);
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 
-		Date now = Calendar.getInstance().getTime();
+		final Date now = Calendar.getInstance().getTime();
 
-		VotingCardSet vcs1 = new VotingCardSet();
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setId("1");
 		vcs1.setElectionEvent(ee);
 		vcs1.setCreated(now);
 		vcs1.setLastModified(now);
 		vcs1.setBallotBox(ballotBox);
 
-		VotingCardSet vcs2 = new VotingCardSet();
+		final VotingCardSet vcs2 = new VotingCardSet();
 		vcs2.setId("2");
 		vcs2.setElectionEvent(ee);
 		vcs2.setCreated(now);
 		vcs2.setLastModified(now);
 		vcs2.setBallotBox(ballotBox);
 
-		List<String> votingCardSetIds = new ArrayList<String>();
+		final List<String> votingCardSetIds = new ArrayList<String>();
 		votingCardSetIds.add("1");
 		votingCardSetIds.add("2");
 
@@ -341,7 +341,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		Mockito.when(mockVotingCardSetRepository.findOne(Mockito.anyString())).thenReturn(vcs1).thenReturn(vcs2);
 
 		/* Execution */
-		Set<VotingCardSet> results = classUnderTest.bindVotingCardSetsToBallotBox(ballotBoxId, votingCardSetIds);
+		final Set<VotingCardSet> results = classUnderTest.bindVotingCardSetsToBallotBox(ballotBoxId, votingCardSetIds);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository, Mockito.times(1)).findOne(ballotBoxId);
@@ -351,12 +351,12 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		assertNotNull(results);
 		assertEquals(2, results.size());
 
-		Collection<Matcher<VotingCardSet>> vcsBeanMatchers = new LinkedList<Matcher<VotingCardSet>>();
+		final Collection<Matcher<VotingCardSet>> vcsBeanMatchers = new LinkedList<Matcher<VotingCardSet>>();
 
 		vcsBeanMatchers.add(new SamePropertyValuesAs<VotingCardSet>(vcs1));
 		vcsBeanMatchers.add(new SamePropertyValuesAs<VotingCardSet>(vcs2));
 
-		for (Matcher<VotingCardSet> mvcs : vcsBeanMatchers) {
+		for (final Matcher<VotingCardSet> mvcs : vcsBeanMatchers) {
 			assertThat(results, hasItem(mvcs));
 		}
 	}
@@ -368,33 +368,33 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testBindVotingCardsetsAlreadyBoundToOtherBallotBox() {
 
 		/* Preparation */
-		String ballotBoxId = "1";
-		BallotBox ballotBox = new BallotBox();
+		final String ballotBoxId = "1";
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId(ballotBoxId);
 
-		BallotBox otherBallotBox = new BallotBox();
+		final BallotBox otherBallotBox = new BallotBox();
 		otherBallotBox.setId(ballotBoxId);
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 
-		Date now = Calendar.getInstance().getTime();
+		final Date now = Calendar.getInstance().getTime();
 
-		VotingCardSet vcs1 = new VotingCardSet();
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setId("1");
 		vcs1.setElectionEvent(ee);
 		vcs1.setCreated(now);
 		vcs1.setLastModified(now);
 		vcs1.setBallotBox(otherBallotBox);
 
-		VotingCardSet vcs2 = new VotingCardSet();
+		final VotingCardSet vcs2 = new VotingCardSet();
 		vcs2.setId("2");
 		vcs2.setElectionEvent(ee);
 		vcs2.setCreated(now);
 		vcs2.setLastModified(now);
 		vcs2.setBallotBox(otherBallotBox);
 
-		List<String> votingCardSetIds = new ArrayList<String>();
+		final List<String> votingCardSetIds = new ArrayList<String>();
 		votingCardSetIds.add("1");
 		votingCardSetIds.add("2");
 
@@ -404,7 +404,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		Mockito.when(mockVotingCardSetRepository.findOne(Mockito.anyString())).thenReturn(vcs1).thenReturn(vcs2);
 
 		/* Execution */
-		Set<VotingCardSet> results = classUnderTest.bindVotingCardSetsToBallotBox(ballotBoxId, votingCardSetIds);
+		final Set<VotingCardSet> results = classUnderTest.bindVotingCardSetsToBallotBox(ballotBoxId, votingCardSetIds);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository, Mockito.times(1)).findOne(ballotBoxId);
@@ -414,12 +414,12 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		assertNotNull(results);
 		assertEquals(2, results.size());
 
-		Collection<Matcher<VotingCardSet>> vcsBeanMatchers = new LinkedList<Matcher<VotingCardSet>>();
+		final Collection<Matcher<VotingCardSet>> vcsBeanMatchers = new LinkedList<Matcher<VotingCardSet>>();
 
 		vcsBeanMatchers.add(new SamePropertyValuesAs<VotingCardSet>(vcs1));
 		vcsBeanMatchers.add(new SamePropertyValuesAs<VotingCardSet>(vcs2));
 
-		for (Matcher<VotingCardSet> mvcs : vcsBeanMatchers) {
+		for (final Matcher<VotingCardSet> mvcs : vcsBeanMatchers) {
 			assertThat(results, hasItem(mvcs));
 		}
 	}
@@ -431,26 +431,26 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testBindUnboundVotingCardsetsToBallotBox() {
 
 		/* Preparation */
-		String ballotBoxId = "1";
+		final String ballotBoxId = "1";
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 
-		Date now = Calendar.getInstance().getTime();
+		final Date now = Calendar.getInstance().getTime();
 
-		VotingCardSet vcs1 = new VotingCardSet();
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setId("1");
 		vcs1.setElectionEvent(ee);
 		vcs1.setCreated(now);
 		vcs1.setLastModified(now);
 
-		VotingCardSet vcs2 = new VotingCardSet();
+		final VotingCardSet vcs2 = new VotingCardSet();
 		vcs2.setId("2");
 		vcs2.setElectionEvent(ee);
 		vcs2.setCreated(now);
 		vcs2.setLastModified(now);
 
-		List<String> votingCardSetIds = new ArrayList<String>();
+		final List<String> votingCardSetIds = new ArrayList<String>();
 		votingCardSetIds.add("1");
 		votingCardSetIds.add("2");
 
@@ -460,7 +460,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		Mockito.when(mockVotingCardSetRepository.findOne(Mockito.anyString())).thenReturn(vcs1).thenReturn(vcs2);
 
 		/* Execution */
-		Set<VotingCardSet> results = classUnderTest.bindVotingCardSetsToBallotBox(ballotBoxId, votingCardSetIds);
+		final Set<VotingCardSet> results = classUnderTest.bindVotingCardSetsToBallotBox(ballotBoxId, votingCardSetIds);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository, Mockito.times(1)).findOne(ballotBoxId);
@@ -470,12 +470,12 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 		assertNotNull(results);
 		assertEquals(2, results.size());
 
-		Collection<Matcher<VotingCardSet>> vcsBeanMatchers = new LinkedList<Matcher<VotingCardSet>>();
+		final Collection<Matcher<VotingCardSet>> vcsBeanMatchers = new LinkedList<Matcher<VotingCardSet>>();
 
 		vcsBeanMatchers.add(new SamePropertyValuesAs<VotingCardSet>(vcs1));
 		vcsBeanMatchers.add(new SamePropertyValuesAs<VotingCardSet>(vcs2));
 
-		for (Matcher<VotingCardSet> mvcs : vcsBeanMatchers) {
+		for (final Matcher<VotingCardSet> mvcs : vcsBeanMatchers) {
 			assertThat(results, hasItem(mvcs));
 		}
 	}
@@ -487,9 +487,9 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testBindBallotBoxVotingCardSetsBallotBoxNotFound() {
 
 		/* Preparation */
-		String ballotBoxId = "1";
+		final String ballotBoxId = "1";
 
-		List<String> votingCardSetIds = new ArrayList<String>();
+		final List<String> votingCardSetIds = new ArrayList<String>();
 		votingCardSetIds.add("1");
 		votingCardSetIds.add("2");
 
@@ -511,11 +511,11 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testBindBallotBoxVotingCardSetsNotFound() {
 
 		/* Preparation */
-		String ballotBoxId = "1";
-		BallotBox ballotBox = new BallotBox();
+		final String ballotBoxId = "1";
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId(ballotBoxId);
 
-		List<String> votingCardSetIds = new ArrayList<String>();
+		final List<String> votingCardSetIds = new ArrayList<String>();
 		votingCardSetIds.add("1");
 		votingCardSetIds.add("2");
 
@@ -540,11 +540,11 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testUnbindVotingCardSetsFromBallotBoxHappyPath() {
 
 		/* Preparation */
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("2");
 
-		String ballotBoxId = "1";
-		BallotBox ballotBox = new BallotBox();
+		final String ballotBoxId = "1";
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.getVotingCardSets().add(votingCardSet);
 
@@ -569,11 +569,11 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testUnbindVotingCardSetsFromBallotBoxNullBallotBox() {
 
 		/* Preparation */
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("2");
 
-		String ballotBoxId = "1";
-		BallotBox ballotBox = new BallotBox();
+		final String ballotBoxId = "1";
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.getVotingCardSets().add(votingCardSet);
 
@@ -596,8 +596,8 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testUnbindVotingCardSetsFromBallotBoxEmptyVotingCardSets() {
 
 		/* Preparation */
-		String ballotBoxId = "1";
-		BallotBox ballotBox = new BallotBox();
+		final String ballotBoxId = "1";
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 
 		/* Expectations */
@@ -617,12 +617,12 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	public void testBindBallotBoxToVotingCardSetHappyPath1() {
 
 		/* Preparation */
-		String boundBallotBoxId = "bID";
-		BallotBox BallotBox = new BallotBox();
+		final String boundBallotBoxId = "bID";
+		final BallotBox BallotBox = new BallotBox();
 		BallotBox.setId(boundBallotBoxId);
 
-		String votingCardSetId = "bbID";
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final String votingCardSetId = "bbID";
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId(votingCardSetId);
 
 		/* Expectations */
@@ -642,7 +642,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	 */
 	private BallotBox prepareBallotBox() {
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("eeID");
 		electionEvent.setTitle("eeTitle");
 
@@ -656,13 +656,13 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImplTest {
 	 * Prepare votings card sets.
 	 */
 	private void prepareVotingsCardSets() {
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
-		VotingCardSet vcs1 = new VotingCardSet();
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setId("1");
 
-		VotingCardSet vcs2 = new VotingCardSet();
+		final VotingCardSet vcs2 = new VotingCardSet();
 		vcs2.setId("2");
 
 		votingCardSets.add(vcs1);

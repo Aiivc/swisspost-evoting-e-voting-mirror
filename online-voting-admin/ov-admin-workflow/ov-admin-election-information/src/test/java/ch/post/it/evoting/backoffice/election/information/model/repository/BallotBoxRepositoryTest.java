@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.repository;
 
@@ -62,13 +62,13 @@ public class BallotBoxRepositoryTest {
 	public void getBallotBoxes() {
 
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 		electionEvent.setGracePeriod(5555);
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
 
-		Page<BallotBox> ballotBoxes = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
+		final Page<BallotBox> ballotBoxes = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
 		assertNotNull(ballotBoxes);
 		assertEquals(6, ballotBoxes.getContent().size());
 		assertEquals("BAL Box 1", ballotBoxes.getContent().get(0).getAlias());
@@ -92,13 +92,13 @@ public class BallotBoxRepositoryTest {
 	public void getBallotBoxesByElectionEventByStatusByTypeRegular() {
 
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 		electionEvent.setGracePeriod(5555);
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
 
-		Page<BallotBox> ballotBoxes = classUnderTest
+		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findByElectionEventByStatusByType(electionEvent.getId(), Status.NEW, BallotBoxType.REGULAR, pageRequest);
 		assertNotNull(ballotBoxes);
 		assertEquals(4, ballotBoxes.getContent().size());
@@ -123,13 +123,13 @@ public class BallotBoxRepositoryTest {
 	public void getBallotBoxesByElectionEventByStatusByTypeTest() {
 
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 		electionEvent.setGracePeriod(5555);
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
 
-		Page<BallotBox> ballotBoxes = classUnderTest
+		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findByElectionEventByStatusByType(electionEvent.getId(), Status.NEW, BallotBoxType.TEST, pageRequest);
 		assertNotNull(ballotBoxes);
 		assertEquals(1, ballotBoxes.getContent().size());
@@ -154,13 +154,13 @@ public class BallotBoxRepositoryTest {
 	public void getBallotBoxesByElectionEventByStatusLockedByType() {
 
 		/* Prepare data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 		electionEvent.setGracePeriod(5555);
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
 
-		Page<BallotBox> ballotBoxes = classUnderTest
+		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findByElectionEventByStatusByType(electionEvent.getId(), Status.LOCKED, BallotBoxType.REGULAR, pageRequest);
 		assertNotNull(ballotBoxes);
 		assertEquals(1, ballotBoxes.getContent().size());
@@ -183,17 +183,17 @@ public class BallotBoxRepositoryTest {
 	public void testFindNotBoundToBallotBallotBoxesWithBallotBoxUnbound() {
 
 		/* Prepare data */
-		String electionEventId = "51";
-		String ballotId = "2";
+		final String electionEventId = "51";
+		final String ballotId = "2";
 
-		List<String> excludedBallotBoxIds = new ArrayList<String>();
+		final List<String> excludedBallotBoxIds = new ArrayList<String>();
 		/* Ballot boxes 2 and 3 are already bound in the DB to ballot 2. */
 		excludedBallotBoxIds.add("2");
 		excludedBallotBoxIds.add("3");
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
 
-		Page<BallotBox> ballotBoxes = classUnderTest.findNotBoundToBallotBallotBoxes(electionEventId, ballotId, excludedBallotBoxIds, pageRequest);
+		final Page<BallotBox> ballotBoxes = classUnderTest.findNotBoundToBallotBallotBoxes(electionEventId, ballotId, excludedBallotBoxIds, pageRequest);
 
 		assertNotNull(ballotBoxes);
 		assertEquals(3, ballotBoxes.getContent().size());
@@ -212,10 +212,10 @@ public class BallotBoxRepositoryTest {
 	public void testFindNotBoundToBallotBallotBoxesWithBallotBoxUnboundButNotSaved() {
 
 		/* Prepare data */
-		String electionEventId = "51";
-		String ballotId = "2";
+		final String electionEventId = "51";
+		final String ballotId = "2";
 
-		List<String> excludedBallotBoxIds = new ArrayList<String>();
+		final List<String> excludedBallotBoxIds = new ArrayList<String>();
 		/* Ballot boxes 2 and 3 are already bound in the DB to ballot 2. */
 		excludedBallotBoxIds.add("2");
 		excludedBallotBoxIds.add("3");
@@ -227,7 +227,7 @@ public class BallotBoxRepositoryTest {
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
 
-		Page<BallotBox> ballotBoxes = classUnderTest.findNotBoundToBallotBallotBoxes(electionEventId, ballotId, excludedBallotBoxIds, pageRequest);
+		final Page<BallotBox> ballotBoxes = classUnderTest.findNotBoundToBallotBallotBoxes(electionEventId, ballotId, excludedBallotBoxIds, pageRequest);
 
 		assertNotNull(ballotBoxes);
 		assertEquals(2, ballotBoxes.getContent().size());
@@ -245,10 +245,10 @@ public class BallotBoxRepositoryTest {
 	public void testFindNotBoundToElectoralAuthorityBallotBoxesWithBallotBoxUnbound() {
 
 		/* Prepare data */
-		String electionEventId = "51";
-		String electoralAuthorityId = "2";
+		final String electionEventId = "51";
+		final String electoralAuthorityId = "2";
 
-		List<String> excludedBallotBoxIds = new ArrayList<String>();
+		final List<String> excludedBallotBoxIds = new ArrayList<String>();
 		/* Ballot boxes 1, 4 and 5 are already bound in the DB to electoral authorities. */
 		excludedBallotBoxIds.add("1");
 		excludedBallotBoxIds.add("4");
@@ -256,7 +256,7 @@ public class BallotBoxRepositoryTest {
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
 
-		Page<BallotBox> ballotBoxes = classUnderTest
+		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findNotBoundToElectoralAuthorityBallotBoxes(electionEventId, electoralAuthorityId, excludedBallotBoxIds, pageRequest);
 
 		assertNotNull(ballotBoxes);
@@ -276,10 +276,10 @@ public class BallotBoxRepositoryTest {
 	public void testFindNotBoundToElectoralAuthorityBallotBoxesWithBallotBoxUnboundButNotSaved() {
 
 		/* Prepare data */
-		String electionEventId = "51";
-		String electoralAuthorityId = "2";
+		final String electionEventId = "51";
+		final String electoralAuthorityId = "2";
 
-		List<String> excludedBallotBoxIds = new ArrayList<String>();
+		final List<String> excludedBallotBoxIds = new ArrayList<String>();
 		/* Ballot boxes 1, 4 and 5 are already bound in the DB to electoral authorities. */
 		excludedBallotBoxIds.add("1");
 		excludedBallotBoxIds.add("4");
@@ -292,7 +292,7 @@ public class BallotBoxRepositoryTest {
 
 		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
 
-		Page<BallotBox> ballotBoxes = classUnderTest
+		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findNotBoundToElectoralAuthorityBallotBoxes(electionEventId, electoralAuthorityId, excludedBallotBoxIds, pageRequest);
 
 		assertNotNull(ballotBoxes);
@@ -309,10 +309,10 @@ public class BallotBoxRepositoryTest {
 	@DatabaseSetup(value = "classpath:db_test_datasets/BallotBoxRepositoryTest/initial_data.xml", type = DatabaseOperation.INSERT)
 	@DatabaseTearDown(value = "classpath:db_test_datasets/BallotBoxRepositoryTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void testFindByElectionEvent() {
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
-		List<BallotBox> ballotboxes = classUnderTest.findByElectionEvent(electionEvent);
+		final List<BallotBox> ballotboxes = classUnderTest.findByElectionEvent(electionEvent);
 
 		assertEquals(ballotboxes.size(), 6);
 		assertEquals(ballotboxes.get(0).getTitle(), "New Ballot Box 1");
@@ -334,9 +334,9 @@ public class BallotBoxRepositoryTest {
 	public void testFindBallotBoxIdsForElectionEvent() {
 
 		/* Prepare data */
-		String electionEventId = "51";
+		final String electionEventId = "51";
 
-		List<String> ballotBoxIds = classUnderTest.findBallotBoxIdsForElectionEvent(electionEventId);
+		final List<String> ballotBoxIds = classUnderTest.findBallotBoxIdsForElectionEvent(electionEventId);
 
 		assertNotNull(ballotBoxIds);
 		assertEquals(4, ballotBoxIds.size());
@@ -386,8 +386,8 @@ public class BallotBoxRepositoryTest {
 	 * @return the sort
 	 */
 	private Sort buildSortBy(final String field, final String direction) {
-		Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
-		Sort sortingDirections = new Sort(order);
+		final Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
+		final Sort sortingDirections = new Sort(order);
 		return sortingDirections;
 	}
 }

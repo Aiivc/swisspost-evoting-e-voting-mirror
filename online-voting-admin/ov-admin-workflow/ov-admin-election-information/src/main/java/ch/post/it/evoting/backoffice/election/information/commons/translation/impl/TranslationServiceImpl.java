@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.translation.impl;
 
@@ -44,7 +44,7 @@ class TranslationServiceImpl implements TranslationService {
 
 		Translatable translatedTranslatable = translatable;
 
-		for (Translator translator : translators) {
+		for (final Translator translator : translators) {
 
 			if (translator.canTranslate(translatable)) {
 				translatedTranslatable = translator.translate(translatable, locale);
@@ -78,9 +78,9 @@ class TranslationServiceImpl implements TranslationService {
 	 */
 	public <T extends Translatable> Map<Locale, Translatable> translateMap(final T translatable, final List<Locale> locales) {
 
-		Map<Locale, Translatable> mapTranslatedTranslatables = new HashMap<Locale, Translatable>();
+		final Map<Locale, Translatable> mapTranslatedTranslatables = new HashMap<Locale, Translatable>();
 
-		for (Translator translator : translators) {
+		for (final Translator translator : translators) {
 
 			if (translator.canTranslate(translatable)) {
 				translateForLocalesMap(translator, translatable, locales, mapTranslatedTranslatables);
@@ -104,7 +104,7 @@ class TranslationServiceImpl implements TranslationService {
 
 		Translatable translatedTranslatable;
 
-		for (Locale locale : locales) {
+		for (final Locale locale : locales) {
 			translatedTranslatable = translator.translate(translatable, locale);
 			if (translatedTranslatable != null) {
 				mapTranslatedTranslatables.put(locale, translatedTranslatable);

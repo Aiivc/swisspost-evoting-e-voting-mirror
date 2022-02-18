@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -59,14 +59,14 @@ public class ContestTranslationsAttributesValidatorTest extends ContestValidator
 	public void testValidateTranslationsHappyPath() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
-		List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
+		final AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
 		listAttributeToValidate.setChildren(candidateAttributes);
 
-		List<AttributeRESTData> requestAttributes = asList(listAttributeToValidate);
-		List<AttributeRESTData> translationsAttributes = new ArrayList<>(singletonList(listAttributeToValidate));
+		final List<AttributeRESTData> requestAttributes = asList(listAttributeToValidate);
+		final List<AttributeRESTData> translationsAttributes = new ArrayList<>(singletonList(listAttributeToValidate));
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -84,15 +84,15 @@ public class ContestTranslationsAttributesValidatorTest extends ContestValidator
 	public void testValidateTranslationsAttributesNumberNotMatchWithAttributesNumber() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
-		AttributeRESTData listAttributeToValidate2 = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
-		List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
+		final AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final AttributeRESTData listAttributeToValidate2 = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
 		listAttributeToValidate.setChildren(candidateAttributes);
 
-		List<AttributeRESTData> requestAttributes = asList(listAttributeToValidate, listAttributeToValidate2);
-		List<AttributeRESTData> translationsAttributes = new ArrayList<>(singletonList(listAttributeToValidate));
+		final List<AttributeRESTData> requestAttributes = asList(listAttributeToValidate, listAttributeToValidate2);
+		final List<AttributeRESTData> translationsAttributes = new ArrayList<>(singletonList(listAttributeToValidate));
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -111,16 +111,16 @@ public class ContestTranslationsAttributesValidatorTest extends ContestValidator
 	public void testValidateTranslationsAttributeExtraDataValues() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
-		List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
+		final AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
 		listAttributeToValidate.setChildren(candidateAttributes);
 
-		List<AttributeRESTData> translationsModifiedListAttributes = singletonList(listAttributeToValidate);
+		final List<AttributeRESTData> translationsModifiedListAttributes = singletonList(listAttributeToValidate);
 		translationsModifiedListAttributes.get(0).setAttributeExtraDataValues(emptyList());
 
-		List<AttributeRESTData> requestAttributes = singletonList(listAttributeToValidate);
+		final List<AttributeRESTData> requestAttributes = singletonList(listAttributeToValidate);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -139,15 +139,15 @@ public class ContestTranslationsAttributesValidatorTest extends ContestValidator
 	public void testValidateTranslationsAttributesExtraDataTypeNotFound() {
 
 		// Preparation
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 
-		AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
-		List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
+		final AttributeRESTData listAttributeToValidate = getAttribute(ExtraDataType.TYPE_LIST, extraDataTypes);
+		final List<AttributeRESTData> candidateAttributes = getAttributes(2, ExtraDataType.TYPE_CANDIDATE, extraDataTypes);
 		listAttributeToValidate.setChildren(candidateAttributes);
 
-		List<AttributeRESTData> requestAttributes = asList(listAttributeToValidate);
+		final List<AttributeRESTData> requestAttributes = asList(listAttributeToValidate);
 
-		List<AttributeRESTData> translationsAttributes = new ArrayList<>(singletonList(listAttributeToValidate));
+		final List<AttributeRESTData> translationsAttributes = new ArrayList<>(singletonList(listAttributeToValidate));
 		translationsAttributes.get(0).setExtraDataType("notfound");
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");

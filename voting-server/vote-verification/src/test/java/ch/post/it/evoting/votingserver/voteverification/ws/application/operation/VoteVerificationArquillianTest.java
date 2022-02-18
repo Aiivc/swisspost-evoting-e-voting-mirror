@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.ws.application.operation;
 
@@ -11,7 +11,6 @@ import java.util.stream.Stream;
 import javax.annotation.Resource;
 import javax.persistence.EntityManager;
 import javax.persistence.PersistenceContext;
-import javax.persistence.Query;
 import javax.transaction.HeuristicMixedException;
 import javax.transaction.HeuristicRollbackException;
 import javax.transaction.NotSupportedException;
@@ -26,12 +25,6 @@ import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomInteger;
 import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomString;
-import ch.post.it.evoting.domain.election.model.confirmation.TraceableConfirmationMessage;
-import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
-import ch.post.it.evoting.domain.returncodes.ShortVoteCastReturnCodeAndComputeResults;
-import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
-import ch.post.it.evoting.votingserver.voteverification.service.CastCodeService;
-import ch.post.it.evoting.votingserver.voteverification.service.ChoiceCodesService;
 
 public class VoteVerificationArquillianTest {
 
@@ -56,32 +49,6 @@ public class VoteVerificationArquillianTest {
 		entityManager.createQuery("delete from VerificationContent ").executeUpdate();
 		entityManager.createQuery("delete from CodesMapping ").executeUpdate();
 		userTransaction.commit();
-	}
-
-	protected String addPathValues(String path, String... parameterValues) {
-		for (int i = 0; i < parameterValues.length; i += 2) {
-			path = path.replace("{" + parameterValues[i] + "}", parameterValues[i + 1]);
-		}
-		return path;
-	}
-
-	protected <T> T getSavedObject(Class<T> clazz, String fieldName, String fieldValue) {
-
-		Query query = entityManager.createQuery("from " + clazz.getName() + " where " + fieldName + " = :" + fieldName + " ")
-				.setParameter(fieldName, fieldValue);
-
-		return clazz.cast(query.getSingleResult());
-	}
-
-	public static class CastCodeServiceMockImpl implements CastCodeService {
-
-		@Override
-		public ShortVoteCastReturnCodeAndComputeResults retrieveCastCode(String tenantId, String eeid, String verificationCardId,
-				TraceableConfirmationMessage confirmationMessage) {
-			ShortVoteCastReturnCodeAndComputeResults castCodeMessage = new ShortVoteCastReturnCodeAndComputeResults();
-			castCodeMessage.setShortVoteCastReturnCode("testVoteCastCode");
-			return castCodeMessage;
-		}
 	}
 
 	public static class PrimitivesServiceMock implements PrimitivesServiceAPI {
@@ -134,18 +101,6 @@ public class VoteVerificationArquillianTest {
 		@Override
 		public byte[] getHashOfObjects(Stream<?> objectsToHash, Charset charset) {
 			return null;
-		}
-	}
-
-	public static class ChoiceCodesServiceMockImpl implements ChoiceCodesService {
-
-		@Override
-		public ShortChoiceReturnCodeAndComputeResults generateShortChoiceReturnCodes(String tenantId, String electionEventId,
-				String verificationCardId,
-				VoteAndComputeResults vote) {
-			ShortChoiceReturnCodeAndComputeResults choiceCode = new ShortChoiceReturnCodeAndComputeResults();
-			choiceCode.setShortChoiceReturnCodes(CHOICE_CODE_VALUE);
-			return choiceCode;
 		}
 	}
 

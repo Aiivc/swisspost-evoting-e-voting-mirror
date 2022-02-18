@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -55,16 +55,16 @@ public class AdministrationAuthorityBindingsValidator {
 
 		LogUtil.debug("Checks if the list of election event box ids contains id of locked entity.");
 
-		AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService
+		final AdministrationAuthorityData administrationAuthorityData = administrationAuthorityService
 				.getAdministrationAuthorityById(administrationAuthorityId);
 
 		if (administrationAuthorityData.getErrors().isEmpty()) {
 
-			for (String electionEventId : boundElectionEventIds) {
-				ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+			for (final String electionEventId : boundElectionEventIds) {
+				final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 				if (electionEventData.getErrors().isEmpty()) {
-					ElectionEvent electionEvent = electionEventData.getElectionEvents().get(0);
+					final ElectionEvent electionEvent = electionEventData.getElectionEvents().get(0);
 
 					if (electionEvent.getStatus().equals(Status.LOCKED) && !lockedIgnoreStrategy) {
 						LogUtil.error("The list of election event box ids contains id of locked entity.");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -39,8 +39,7 @@ public class ElectoralAuthorityFullDataImportHandler {
 	 *
 	 * @param electionEventImport                           the election event import
 	 * @param electionEventId                               the election event id
-	 * @param electoralAuthoritiesIdsAndExternalIdsRelation the electoral authorities ids and external
-	 *                                                      ids relation
+	 * @param electoralAuthoritiesIdsAndExternalIdsRelation the electoral authorities ids and external ids relation
 	 * @param errors                                        the errors
 	 */
 	public void doElectoralAuthorityCreate(final ElectionEventImport electionEventImport, final String electionEventId,
@@ -50,12 +49,12 @@ public class ElectoralAuthorityFullDataImportHandler {
 			return;
 		}
 
-		for (ElectoralAuthorityImport electoralAuthorityImport : electionEventImport.getElectoralAuthorities()) {
+		for (final ElectoralAuthorityImport electoralAuthorityImport : electionEventImport.getElectoralAuthorities()) {
 
-			CreateUpdateElectoralAuthorityRequest createElectoralAuthorityRequest = electoralAuthorityDataImportTransformer
+			final CreateUpdateElectoralAuthorityRequest createElectoralAuthorityRequest = electoralAuthorityDataImportTransformer
 					.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId);
 
-			CreateElectoralAuthorityResponse createElectoralAuthorityResponse = electoralAuthorityProxy
+			final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = electoralAuthorityProxy
 					.createElectoralAuthority(createElectoralAuthorityRequest);
 			if (!createElectoralAuthorityResponse.getErrors().isEmpty()) {
 				errors.addAll(createElectoralAuthorityResponse.getErrors());

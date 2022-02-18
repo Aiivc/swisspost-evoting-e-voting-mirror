@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.service.impl;
 
@@ -75,12 +75,12 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 
 		LogUtil.info(ActionOnResource.LOCK, "Locking voting card sets ...");
 
-		List<String> idsNotFound = new ArrayList<>();
-		List<String> idsNotReady = new ArrayList<>();
+		final List<String> idsNotFound = new ArrayList<>();
+		final List<String> idsNotReady = new ArrayList<>();
 
-		int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
+		final int initialNumberOfIdsToLock = entitiesToLock.getIdsToLock().size();
 
-		List<ResponseError> errors = new ArrayList<>();
+		final List<ResponseError> errors = new ArrayList<>();
 		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 
 		if (!areVotingCardSetsFromCorrectElectionEvent(electionEventId, lockEntitiesResponse, entitiesToLock, errors)) {
@@ -98,13 +98,13 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 			return lockEntitiesResponse;
 		}
 
-		List<String> idsToLock = entitiesToLock.getIdsToLock();
+		final List<String> idsToLock = entitiesToLock.getIdsToLock();
 
-		for (String idNotFound : idsNotFound) {
+		for (final String idNotFound : idsNotFound) {
 			idsToLock.remove(idNotFound);
 		}
 
-		for (String idNotReady : idsNotReady) {
+		for (final String idNotReady : idsNotReady) {
 			idsToLock.remove(idNotReady);
 		}
 
@@ -113,7 +113,7 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 				"Number of voting card sets that are not ready to be locked because they have not defined locked ballot box: " + idsNotReady.size());
 
 		if (idsToLock.isEmpty()) {
-			ResponseError responseError = new ResponseError();
+			final ResponseError responseError = new ResponseError();
 			responseError.setMessage("None of the voting card set ids provided were found");
 			errors.add(responseError);
 			lockEntitiesResponse.setErrors(errors);
@@ -140,9 +140,9 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 	@Transactional
 	public LockEntitiesResponse lockAllVotingCardSets(final String electionEventId) {
 
-		List<String> idsToLock = votingCardSetRepository.findVotingCardSetIdsForElectionEvent(electionEventId);
+		final List<String> idsToLock = votingCardSetRepository.findVotingCardSetIdsForElectionEvent(electionEventId);
 
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.setIdsToLock(idsToLock);
 		entitiesToLock.setIgnoreDeleted(true);
 		entitiesToLock.setIgnoreMissingFields(true);
@@ -163,7 +163,7 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 	private boolean areVotingCardSetsFromCorrectElectionEvent(final String electionEventId, final LockEntitiesResponse lockEntitiesResponse,
 			final EntitiesToLock entitiesToLock, final List<ResponseError> errors) {
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -187,7 +187,7 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 	 */
 	private ResponseError electionEventExists(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Invalid election event" + electionEventId);
@@ -211,12 +211,12 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String votingCardSetId : votingCardSetIds) {
+		for (final String votingCardSetId : votingCardSetIds) {
 			if (votingCardSetId == null) {
 				continue;
 			}
 
-			VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(votingCardSetId);
+			final VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(votingCardSetId);
 
 			if (!votingCardSetData.getErrors().isEmpty()) {
 				continue;
@@ -248,7 +248,7 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 		LogUtil.info("Ignore deleted flag is " + entitiesToLock.isIgnoreDeleted() + "\nIgnore not bound to parents flag is " + entitiesToLock
 				.isIgnoreNotBoundToLockedEntities());
 
-		for (String idToLock : entitiesToLock.getIdsToLock()) {
+		for (final String idToLock : entitiesToLock.getIdsToLock()) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(idToLock)) {
 				LogUtil.error("Field contains illegal character.");
@@ -256,7 +256,7 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 				continue;
 			}
 
-			VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(idToLock);
+			final VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(idToLock);
 
 			if (votingCardSetData.getErrors().isEmpty()) {
 
@@ -285,9 +285,9 @@ public class VotingCardSetLockProxyImpl implements VotingCardSetLockProxy {
 	private void validateThatVotingCardSetIsBoundToLockedBallotBox(final EntitiesToLock entitiesToLock, final VotingCardSetData votingCardSetData,
 			final List<String> idsNotReady, final List<ResponseError> errors) {
 
-		VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
-		String votingCardSetId = votingCardSet.getId();
-		BallotBox ballotBox = votingCardSet.getBallotBox();
+		final VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
+		final String votingCardSetId = votingCardSet.getId();
+		final BallotBox ballotBox = votingCardSet.getBallotBox();
 
 		if (ballotBox == null || !ballotBox.getStatus().equals(Status.LOCKED)) {
 			idsNotReady.add(votingCardSetId);

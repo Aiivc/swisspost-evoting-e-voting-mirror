@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -63,7 +63,7 @@ public class FullElectionEventDataRecordProxyImplTest {
 	public void testCreateFullElectionEventDataRecordHappyPath() {
 
 		/* Preparation */
-		FullElectionEventImportResponse fullElectionEventImportResponse = new FullElectionEventImportResponse();
+		final FullElectionEventImportResponse fullElectionEventImportResponse = new FullElectionEventImportResponse();
 		fullElectionEventImportResponse.setId("xxxxx");
 		fullElectionEventImportResponse.setRecordCreateSet(true);
 
@@ -78,7 +78,7 @@ public class FullElectionEventDataRecordProxyImplTest {
 	public void testCreateFullElectionEventDataRecordWithErrors1() {
 
 		/* Preparation */
-		FullElectionEventImportResponse fullElectionEventImportResponse = new FullElectionEventImportResponse();
+		final FullElectionEventImportResponse fullElectionEventImportResponse = new FullElectionEventImportResponse();
 		fullElectionEventImportResponse.setId("xxxxx");
 		fullElectionEventImportResponse.setRecordCreateSet(true);
 		fullElectionEventImportResponse.getErrors().add(ResponseError.createError("test", "test", "test", "test", "test"));
@@ -94,7 +94,7 @@ public class FullElectionEventDataRecordProxyImplTest {
 	public void testCreateFullElectionEventDataRecordWithErrors2() {
 
 		/* Preparation */
-		FullElectionEventImportResponse fullElectionEventImportResponse = new FullElectionEventImportResponse();
+		final FullElectionEventImportResponse fullElectionEventImportResponse = new FullElectionEventImportResponse();
 		fullElectionEventImportResponse.setId("xxxxx");
 		fullElectionEventImportResponse.setRecordCreateSet(true);
 		fullElectionEventImportResponse.getErrors().add(ResponseError.createError("test", "test", "test", "test", "test"));
@@ -110,7 +110,7 @@ public class FullElectionEventDataRecordProxyImplTest {
 	public void testGetImporRecordsWithPaginationHappyPath() {
 
 		/* Preparation */
-		PaginationInfo paginationInfo = new PaginationInfo("0", "10", "name", "DESC");
+		final PaginationInfo paginationInfo = new PaginationInfo("0", "10", "name", "DESC");
 
 		/* Expectations */
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);

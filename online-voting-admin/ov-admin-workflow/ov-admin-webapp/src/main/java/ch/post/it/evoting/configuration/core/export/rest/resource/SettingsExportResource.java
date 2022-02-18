@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.resource;
 
@@ -218,7 +218,7 @@ public class SettingsExportResource implements Comparable<SettingsExportResource
 		return writeInAlphabet;
 	}
 
-	public void setWriteInAlphabet(String writeInAlphabet) {
+	public void setWriteInAlphabet(final String writeInAlphabet) {
 		this.writeInAlphabet = writeInAlphabet;
 	}
 
@@ -231,8 +231,8 @@ public class SettingsExportResource implements Comparable<SettingsExportResource
 	 */
 	@Override
 	public int compareTo(final SettingsExportResource other) {
-		String otherOrderInt = other.getElectionEvent().getId();
-		String thisOrderInt = getElectionEvent().getId();
+		final String otherOrderInt = other.getElectionEvent().getId();
+		final String thisOrderInt = getElectionEvent().getId();
 		return thisOrderInt.compareTo(otherOrderInt);
 	}
 
@@ -244,7 +244,7 @@ public class SettingsExportResource implements Comparable<SettingsExportResource
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((getElectionEvent().getId() == null) ? 0 : getElectionEvent().getId().hashCode());
 		return result;
@@ -266,7 +266,7 @@ public class SettingsExportResource implements Comparable<SettingsExportResource
 		} else if (obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			SettingsExportResource other = (SettingsExportResource) obj;
+			final SettingsExportResource other = (SettingsExportResource) obj;
 			if (getElectionEvent().getId() == null) {
 				if (other.getElectionEvent().getId() != null) {
 					equals = false;

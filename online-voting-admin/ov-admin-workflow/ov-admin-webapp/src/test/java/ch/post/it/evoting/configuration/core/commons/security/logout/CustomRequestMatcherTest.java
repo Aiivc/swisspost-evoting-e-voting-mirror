@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.logout;
 
@@ -41,7 +41,7 @@ public class CustomRequestMatcherTest {
 	public void testMatchesTrue() {
 		request.setRequestURI("/login");
 
-		boolean bool = classUnderTest.matches(request);
+		final boolean bool = classUnderTest.matches(request);
 
 		assertTrue(bool);
 	}
@@ -53,7 +53,7 @@ public class CustomRequestMatcherTest {
 	public void testMatchesFalse() {
 		request.setRequestURI("/test");
 
-		boolean bool = classUnderTest.matches(request);
+		final boolean bool = classUnderTest.matches(request);
 
 		assertFalse(bool);
 	}

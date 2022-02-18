@@ -981,11 +981,11 @@ msgid "Vote Cast"
 msgstr "Stimme eingeworfen"
 
 #: views/confirm/confirmation.tpl.html:36
-msgid "Vote Cast Code"
+msgid "Vote Cast Return Code"
 msgstr "Finalisierungscode"
 
 #: views/modals/help.tpl.html:66
-msgid "Vote Cast Code: you will have to verify this code is the same as the one you have on your Voting Card."
+msgid "Vote Cast Return Code: you will have to verify this code is the same as the one you have on your Voting Card."
 msgstr "den Finalisierungscode (gekennzeichnet mit einem STERN): Sie müssen überprüfen, dass dieser Code mit dem Code auf @@voting_card_1.de@@ übereinstimmt. Bei Übereinstimmung wissen Sie, dass Ihre Stimme in die elektronische Urne eingeworfen wurde."
 
 #: layout/header.html:6
@@ -1033,7 +1033,7 @@ msgid "What is the Start Voting Key?"
 msgstr "Was ist der Initialisierungscode?"
 
 #: views/modals/help.tpl.html:179
-msgid "What is the Vote Cast Code?"
+msgid "What is the Vote Cast Return Code?"
 msgstr "Was ist der Finalisierungscode?"
 
 #: views/modals/help.tpl.html:48
@@ -1174,7 +1174,7 @@ msgid "You should contact the Election support team."
 msgstr "Wenn die Codes nicht übereinstimmen, haben die Wahl- und Abstimmungsserver Ihre versiegelte Stimme möglicherweise nicht wie gewünscht erhalten beziehungsweise in die elektronische Urne eingeworfen. <br/><br/>Wenn die Prüfcodes nicht übereinstimmen, unterbrechen Sie den Vorgang und geben Sie Ihre Stimme brieflich oder an der Urne ab. Kontaktieren Sie @@support.de@@.<br/><br/>Wenn der Finalisierungscode nicht übereinstimmt, kontaktieren Sie umgehend @@support.de@@."
 
 #: views/modals/help.tpl.html:191
-msgid "You will have to verify that the displayed code matches the ‘Vote Cast Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
+msgid "You will have to verify that the displayed code matches the ‘Vote Cast Return Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
 msgstr "Der Finalisierungscode ist auf @@voting_card_1.de@@ mit einem STERN gekennzeichnet. Mit dem Finalisierungscode können Sie in Schritt 4 „Stimme eingeworfen“ überprüfen, ob der Stimmabgabeprozess erfolgreich abgeschlossen wurde. Wenn der Finalisierungscode mit dem angezeigten Code übereinstimmt, dann wurde Ihre Stimme in die elektronische Urne eingeworfen."
 
 #: views/legal/legalTerms.tpl.html:52

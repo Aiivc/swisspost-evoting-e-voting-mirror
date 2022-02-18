@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class AttributeTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		Attribute attribute1 = new Attribute();
-		Attribute attribute2 = attribute1;
+		final Attribute attribute1 = new Attribute();
+		final Attribute attribute2 = attribute1;
 
 		/* Execution */
-		boolean result = attribute1.equals(attribute2);
+		final boolean result = attribute1.equals(attribute2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class AttributeTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		Attribute attribute1 = new Attribute();
+		final Attribute attribute1 = new Attribute();
 		attribute1.setId("1");
-		Attribute attribute2 = new Attribute();
+		final Attribute attribute2 = new Attribute();
 		attribute2.setId("1");
 
 		/* Execution */
-		boolean result = attribute1.equals(attribute2);
+		final boolean result = attribute1.equals(attribute2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class AttributeTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		Attribute attribute1 = new Attribute();
+		final Attribute attribute1 = new Attribute();
 		attribute1.setId("1");
-		Attribute attribute2 = new Attribute();
+		final Attribute attribute2 = new Attribute();
 		attribute2.setId("2");
 
 		/* Execution */
-		boolean result = attribute1.equals(attribute2);
+		final boolean result = attribute1.equals(attribute2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class AttributeTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		Attribute attribute1 = new Attribute();
-		Attribute attribute2 = null;
+		final Attribute attribute1 = new Attribute();
+		final Attribute attribute2 = null;
 
 		/* Execution */
-		boolean result = attribute1.equals(attribute2);
+		final boolean result = attribute1.equals(attribute2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class AttributeTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		Attribute attribute1 = new Attribute();
+		final Attribute attribute1 = new Attribute();
 		attribute1.setId("1");
-		Attribute attribute2 = new Attribute();
+		final Attribute attribute2 = new Attribute();
 		attribute2.setId("1");
 
 		/* Execution */
-		boolean result = attribute1.hashCode() == attribute2.hashCode();
+		final boolean result = attribute1.hashCode() == attribute2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class AttributeTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		Attribute attribute1 = new Attribute();
+		final Attribute attribute1 = new Attribute();
 		attribute1.setId("1");
-		Attribute attribute2 = new Attribute();
+		final Attribute attribute2 = new Attribute();
 		attribute2.setId("2");
 
 		/* Execution */
-		boolean result = attribute1.hashCode() == attribute2.hashCode();
+		final boolean result = attribute1.hashCode() == attribute2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

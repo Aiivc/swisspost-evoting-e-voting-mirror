@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.payload.sign;
 
@@ -31,12 +31,13 @@ public class CryptolibPayloadSigner implements PayloadSigner {
 	 *
 	 * @param asymmetricService an instance of the service used for signing
 	 */
-	public CryptolibPayloadSigner(AsymmetricServiceAPI asymmetricService) {
+	public CryptolibPayloadSigner(final AsymmetricServiceAPI asymmetricService) {
 		this.asymmetricService = asymmetricService;
 	}
 
 	@Override
-	public CryptoPrimitivesPayloadSignature sign(Payload payload, PrivateKey signingKey, X509Certificate[] certificateChain) throws PayloadSignatureException {
+	public CryptoPrimitivesPayloadSignature sign(final Payload payload, final PrivateKey signingKey, final X509Certificate[] certificateChain)
+			throws PayloadSignatureException {
 		LOGGER.info("Signing payload {}...", payload);
 
 		Objects.requireNonNull(payload, "A payload is required for signing");
@@ -44,12 +45,12 @@ public class CryptolibPayloadSigner implements PayloadSigner {
 		Objects.requireNonNull(certificateChain, "The verification key's certificate chain is required for signing");
 
 		try {
-			byte[] signatureContents = asymmetricService.sign(signingKey, payload.getSignableContent());
-			CryptoPrimitivesPayloadSignature payloadSignature = new CryptoPrimitivesPayloadSignature(signatureContents, certificateChain);
+			final byte[] signatureContents = asymmetricService.sign(signingKey, payload.getSignableContent());
+			final CryptoPrimitivesPayloadSignature payloadSignature = new CryptoPrimitivesPayloadSignature(signatureContents, certificateChain);
 			LOGGER.info("Payload {} signed successfully", payload);
 
 			return payloadSignature;
-		} catch (IOException | GeneralCryptoLibException e) {
+		} catch (final IOException | GeneralCryptoLibException e) {
 			LOGGER.error("Failed signing payload {}!", payload, e);
 			throw new PayloadSignatureException(e);
 		}

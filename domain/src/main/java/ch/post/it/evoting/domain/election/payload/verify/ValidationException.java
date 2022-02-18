@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.payload.verify;
 
@@ -29,7 +29,7 @@ public class ValidationException extends Exception {
 	 *
 	 * @param constraintViolations the constraint violations.
 	 */
-	public ValidationException(Set<? extends ConstraintViolation<Object>> constraintViolations) {
+	public ValidationException(final Set<? extends ConstraintViolation<Object>> constraintViolations) {
 		if (constraintViolations != null) {
 			this.constraintViolations = new HashSet<>(constraintViolations);
 		}
@@ -41,7 +41,7 @@ public class ValidationException extends Exception {
 	 * @param constraintViolations the constraint violations
 	 * @param message              the detail message.
 	 */
-	public ValidationException(Set<ConstraintViolation<Object>> constraintViolations, String message) {
+	public ValidationException(final Set<ConstraintViolation<Object>> constraintViolations, final String message) {
 		super(message);
 		if (constraintViolations != null) {
 			this.constraintViolations = new HashSet<>(constraintViolations);
@@ -56,7 +56,7 @@ public class ValidationException extends Exception {
 	 * @param resource             The resource which has provoked the exception.
 	 * @param errorCode            The error code of the exception.
 	 */
-	public ValidationException(Set<ConstraintViolation<Object>> constraintViolations, String message, String resource, String errorCode) {
+	public ValidationException(final Set<ConstraintViolation<Object>> constraintViolations, final String message, final String resource, final String errorCode) {
 		super(message);
 		this.resource = resource;
 		this.errorCode = errorCode;

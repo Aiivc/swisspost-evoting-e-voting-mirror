@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.binding.service.impl;
 
@@ -92,10 +92,10 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	@Before
 	public void setup() {
 
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 		ee.setAlias("Alias1");
 		ee.setStatus(Status.NEW);
@@ -104,7 +104,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 		ee.setLastModified(date.getTime());
 		ee.setTitle("Title 1");
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("1");
 		bb1.setAlias("Alias1");
 		bb1.setStatus(Status.NEW);
@@ -116,7 +116,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 		bb1.setDateTo(date.getTime());
 		bb1.setGracePeriod(4444);
 
-		BallotBox bb2 = new BallotBox();
+		final BallotBox bb2 = new BallotBox();
 		bb2.setId("2");
 		bb2.setAlias("Alias2");
 		bb2.setStatus(Status.NEW);
@@ -147,19 +147,19 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForElectoralAuthorityHappyPathTest1() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
@@ -178,19 +178,19 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForElectoralAuthorityPageNull() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
@@ -200,7 +200,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 						Mockito.anyObject(), Mockito.anyObject())).thenReturn(null);
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -221,25 +221,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotNormalMultiFieldsTest2() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,modificationdate";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,modificationdate";
+		final String orderDirections = "ASC,DESC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -258,25 +258,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotMultiFieldsMissingDirectionTest3() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,MODIFICATIONDATE";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,MODIFICATIONDATE";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -295,25 +295,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotMultiDirectionMissingFieldTest4() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC,DESC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -331,25 +331,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotSingleFieldInvalidFieldTest5() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid";
+		final String orderDirections = "DESC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -368,25 +368,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotMultiFieldsInvalidSecondFieldTest6() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title, invalid";
-		String orderDirections = "DESC,ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title, invalid";
+		final String orderDirections = "DESC,ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -405,25 +405,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotMultiFieldsInvalidFirstFieldTest7() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "ASC,DESC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -436,32 +436,31 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	}
 
 	/**
-	 * Test get ballot boxes with pagination for ballot multi fields invalid first field missing order
-	 * test8.
+	 * Test get ballot boxes with pagination for ballot multi fields invalid first field missing order test8.
 	 */
 	@Test
 	public void testGetBallotBoxesWithPaginationForBallotMultiFieldsInvalidFirstFieldMissingOrderTest8() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "DESC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -473,32 +472,31 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	}
 
 	/**
-	 * Test get ballot boxes with pagination for ballot multi fields invalid first field missing order
-	 * test9.
+	 * Test get ballot boxes with pagination for ballot multi fields invalid first field missing order test9.
 	 */
 	@Test
 	public void testGetBallotBoxesWithPaginationForBallotMultiFieldsInvalidFirstFieldMissingOrderTest9() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -511,32 +509,31 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	}
 
 	/**
-	 * Test get ballot boxes with pagination for ballot multi fields invalid first field null order
-	 * test10.
+	 * Test get ballot boxes with pagination for ballot multi fields invalid first field null order test10.
 	 */
 	@Test
 	public void testGetBallotBoxesWithPaginationForBallotMultiFieldsInvalidFirstFieldNullOrderTest10() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = null;
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = null;
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -555,25 +552,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotMultiFieldsNullFieldTest11() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -592,25 +589,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotMultiFieldsMissingFieldTest12() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -634,25 +631,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotBothFieldDirectionNullTest15() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = null;
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = null;
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -676,25 +673,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotNegativepageNumberest16t() {
 
 		/* Prepare Data */
-		String pageNumber = "-1";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "-1";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -717,25 +714,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotNegativePageSizeTest17() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -758,25 +755,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotNullpageNumberTest18() {
 
 		/* Prepare Data */
-		String pageNumber = null;
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = null;
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -799,25 +796,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotNullPageSizeTest19() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = null;
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = null;
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -840,25 +837,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotBigpageNumberTest20() {
 
 		/* Prepare Data */
-		String pageNumber = "1834589347580934905703427570423756846704754075895656765";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "1834589347580934905703427570423756846704754075895656765";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -881,25 +878,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotInvalidpageNumberTest21() {
 
 		/* Prepare Data */
-		String pageNumber = "dfs";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "dfs";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -922,25 +919,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotBigPageSizeTest22() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "1834589347580934905703427570423756846704754075895656765";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "1834589347580934905703427570423756846704754075895656765";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -963,25 +960,25 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	public void testGetBallotBoxesWithPaginationForBallotInvalidPageSizeTest23() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "sdfd";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "sdfd";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		List<String> excludedBallotBoxList = new ArrayList<String>();
+		final List<String> excludedBallotBoxList = new ArrayList<String>();
 		excludedBallotBoxList.add("2");
 		excludedBallotBoxList.add("3");
 
-		ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
+		final ExcludedBallotBoxes excludedBallotBoxes = new ExcludedBallotBoxes();
 		excludedBallotBoxes.setExcludedBallotBoxIds(excludedBallotBoxList);
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocksForBallotBoxes();
 
 		/* Execution */
-		BallotBoxListResourceWithPagination result = classUnderTest
+		final BallotBoxListResourceWithPagination result = classUnderTest
 				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority("1", excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo);
 
 		/* Verify */
@@ -1048,7 +1045,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 		assertThat(ballotBoxListResourceWithPagination.getEntities(),
 				hasItems(hasProperty("electionEventId", is("1")), hasProperty("electionEventId", is("1"))));
 
-		ListPagination constestListPagination = ballotBoxListResourceWithPagination.getPagination();
+		final ListPagination constestListPagination = ballotBoxListResourceWithPagination.getPagination();
 
 		assertEquals("title", ballotBoxListResourceWithPagination.getElectionEventTitle());
 
@@ -1063,7 +1060,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultASCForBallotBoxes(final BallotBoxListResourceWithPagination result) {
-		ListSorting ballotBoxListSorting = result.getSort();
+		final ListSorting ballotBoxListSorting = result.getSort();
 		assertEquals("title", ballotBoxListSorting.getOrderFieldName());
 		assertEquals("ASC", ballotBoxListSorting.getOrderDirection());
 	}
@@ -1074,7 +1071,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultDESCForBallotBoxes(final BallotBoxListResourceWithPagination result) {
-		ListSorting ballotBoxListSorting = result.getSort();
+		final ListSorting ballotBoxListSorting = result.getSort();
 		assertEquals("title", ballotBoxListSorting.getOrderFieldName());
 		assertEquals("DESC", ballotBoxListSorting.getOrderDirection());
 	}
@@ -1085,7 +1082,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	 * @param result the result
 	 */
 	private void assertTest2ForBallotBoxes(final BallotBoxListResourceWithPagination result) {
-		ListSorting ballotBoxListSorting = result.getSort();
+		final ListSorting ballotBoxListSorting = result.getSort();
 		assertEquals("title,modificationDate", ballotBoxListSorting.getOrderFieldName());
 		assertEquals("ASC,DESC", ballotBoxListSorting.getOrderDirection());
 	}
@@ -1096,7 +1093,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	 * @param result the result
 	 */
 	private void assertTest3ForBallotBoxes(final BallotBoxListResourceWithPagination result) {
-		ListSorting ballotBoxListSorting = result.getSort();
+		final ListSorting ballotBoxListSorting = result.getSort();
 		assertEquals("title,modificationDate", ballotBoxListSorting.getOrderFieldName());
 		assertEquals("ASC,ASC", ballotBoxListSorting.getOrderDirection());
 

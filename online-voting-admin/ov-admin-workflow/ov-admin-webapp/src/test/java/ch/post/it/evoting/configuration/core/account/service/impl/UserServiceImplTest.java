@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.account.service.impl;
 
@@ -59,7 +59,7 @@ public class UserServiceImplTest {
 
 		Mockito.when(_mockedUserRepository.findByUsernameIgnoreCase("admin")).thenReturn(_mockedUser);
 
-		User user = _userService.findByUsername("admin");
+		final User user = _userService.findByUsername("admin");
 		assertNotNull(user);
 
 		Mockito.verify(_mockedUserRepository, Mockito.times(1)).findByUsernameIgnoreCase("admin");

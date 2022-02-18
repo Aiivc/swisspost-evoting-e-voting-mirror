@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.service.validation;
 
@@ -26,8 +26,7 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFound
 import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 
 /**
- * This service provides the functionality to validate a authentication token based on the
- * predefined rules.
+ * This service provides the functionality to validate a authentication token based on the predefined rules.
  */
 @Stateless
 public class AuthenticationTokenValidationServiceImpl implements AuthenticationTokenValidationService {
@@ -40,29 +39,27 @@ public class AuthenticationTokenValidationServiceImpl implements AuthenticationT
 
 	@Inject
 	@Any
-	void setValidations(Instance<AuthenticationTokenValidation> instance) {
-		for (AuthenticationTokenValidation validation : instance) {
+	void setValidations(final Instance<AuthenticationTokenValidation> instance) {
+		for (final AuthenticationTokenValidation validation : instance) {
 			validations.add(validation);
 		}
 	}
 
 	/**
-	 * @see AuthenticationTokenValidationService#validate(String,
-	 * String, String,
-	 * AuthenticationToken)
+	 * @see AuthenticationTokenValidationService#validate(String, String, String, AuthenticationToken)
 	 */
 	@Override
-	public ValidationResult validate(String tenantId, String electionEventId, String votingCardId, AuthenticationToken authenticationToken)
+	public ValidationResult validate(final String tenantId, final String electionEventId, final String votingCardId, final AuthenticationToken authenticationToken)
 			throws ResourceNotFoundException, CertificateException {
 		// result of validation
-		ValidationResult validationResult = new ValidationResult(true);
+		final ValidationResult validationResult = new ValidationResult(true);
 
 		try {
 			// execute validations
-			for (AuthenticationTokenValidation validation : validations) {
+			for (final AuthenticationTokenValidation validation : validations) {
 				validation.execute(tenantId, electionEventId, votingCardId, authenticationToken);
 			}
-		} catch (AuthTokenValidationException atE) {
+		} catch (final AuthTokenValidationException atE) {
 			LOGGER.info(I18N.getMessage("AuthenticationTokenValidationService.validate.validationError"), atE);
 			validationResult.setResult(false);
 			validationResult.setValidationError(new ValidationError(atE.getErrorType()));
@@ -72,11 +69,10 @@ public class AuthenticationTokenValidationServiceImpl implements AuthenticationT
 	}
 
 	/**
-	 * @see AuthenticationTokenValidationService#getAuthenticationContent(String,
-	 * String)
+	 * @see AuthenticationTokenValidationService#getAuthenticationContent(String, String)
 	 */
 	@Override
-	public AuthenticationContent getAuthenticationContent(String tenantId, String electionEventId) throws ResourceNotFoundException {
+	public AuthenticationContent getAuthenticationContent(final String tenantId, final String electionEventId) throws ResourceNotFoundException {
 		return authenticationContentService.getAuthenticationContent(tenantId, electionEventId);
 	}
 }

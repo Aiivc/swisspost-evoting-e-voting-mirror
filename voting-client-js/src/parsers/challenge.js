@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /* jshint maxlen: 666  */
 const certificateService = require('cryptolib-js/src/certificate').newService();

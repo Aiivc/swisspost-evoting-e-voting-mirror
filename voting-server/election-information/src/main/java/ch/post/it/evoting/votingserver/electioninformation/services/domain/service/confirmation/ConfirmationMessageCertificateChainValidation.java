@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation;
 
@@ -57,46 +57,46 @@ public class ConfirmationMessageCertificateChainValidation implements Confirmati
 	 * @return A ValidationError describing whether the validation was successful or not.
 	 */
 	@Override
-	public ValidationError execute(String tenantId, String electionEventId, String votingCardId, ConfirmationInformation confirmationInformation,
-			AuthenticationToken authenticationToken) {
-		ValidationError result = new ValidationError();
+	public ValidationError execute(final String tenantId, final String electionEventId, final String votingCardId, final ConfirmationInformation confirmationInformation,
+			final AuthenticationToken authenticationToken) {
+		final ValidationError result = new ValidationError();
 
 		try {
 			// Get election information content from repository.
-			ElectionInformationContent electionInformationContent = electionInformationContentRepository
+			final ElectionInformationContent electionInformationContent = electionInformationContentRepository
 					.findByTenantIdElectionEventId(tenantId, electionEventId);
-			String electionInformationContentJson = electionInformationContent.getJson();
+			final String electionInformationContentJson = electionInformationContent.getJson();
 
 			// Get election root CA and its subject distinguished name.
-			String electionRootCaPem = JsonUtils.getJsonObject(electionInformationContentJson).getString(ELECTION_ROOT_CA);
-			X509Certificate electionRootCa = (X509Certificate) PemUtils.certificateFromPem(electionRootCaPem);
-			X509DistinguishedName electionRootCaSubjectDn = new CryptoX509Certificate(electionRootCa).getSubjectDn();
+			final String electionRootCaPem = JsonUtils.getJsonObject(electionInformationContentJson).getString(ELECTION_ROOT_CA);
+			final X509Certificate electionRootCa = (X509Certificate) PemUtils.certificateFromPem(electionRootCaPem);
+			final X509DistinguishedName electionRootCaSubjectDn = new CryptoX509Certificate(electionRootCa).getSubjectDn();
 
 			// Verify that election root CA is a valid certificate authority.
-			X509Certificate[] electionRootCaCertChain = {};
-			X509DistinguishedName[] electionRootCaSubjectDnChain = {};
+			final X509Certificate[] electionRootCaCertChain = {};
+			final X509DistinguishedName[] electionRootCaSubjectDnChain = {};
 
-			boolean electionRootCaIsValid = certificateValidationService
+			final boolean electionRootCaIsValid = certificateValidationService
 					.validateCertificateChain(electionRootCa, electionRootCaSubjectDn, X509CertificateType.CERTIFICATE_AUTHORITY,
 							electionRootCaCertChain, electionRootCaSubjectDnChain, electionRootCa);
 
 			if (electionRootCaIsValid) {
 				// Get credential ID certificate and its subject distinguished name.
-				String credentialCertificatePem = confirmationInformation.getCertificate();
-				X509Certificate credentialIdCertificate = (X509Certificate) PemUtils.certificateFromPem(credentialCertificatePem);
-				X509DistinguishedName credentialIdCertificateSubjectDn = new CryptoX509Certificate(credentialIdCertificate).getSubjectDn();
+				final String credentialCertificatePem = confirmationInformation.getCertificate();
+				final X509Certificate credentialIdCertificate = (X509Certificate) PemUtils.certificateFromPem(credentialCertificatePem);
+				final X509DistinguishedName credentialIdCertificateSubjectDn = new CryptoX509Certificate(credentialIdCertificate).getSubjectDn();
 
 				// Get credentials CA (an intermediate certificate) and its subject distinguished name.
-				String credentialsCaPem = JsonUtils.getJsonObject(electionInformationContentJson).getString(CREDENTIALS_CA);
-				X509Certificate credentialsCa = (X509Certificate) PemUtils.certificateFromPem(credentialsCaPem);
-				X509DistinguishedName credentialsCaSubjectDn = new CryptoX509Certificate(credentialsCa).getSubjectDn();
+				final String credentialsCaPem = JsonUtils.getJsonObject(electionInformationContentJson).getString(CREDENTIALS_CA);
+				final X509Certificate credentialsCa = (X509Certificate) PemUtils.certificateFromPem(credentialsCaPem);
+				final X509DistinguishedName credentialsCaSubjectDn = new CryptoX509Certificate(credentialsCa).getSubjectDn();
 
 				// Construct intermediate certificate chain.
-				X509Certificate[] intermediateCertChain = { credentialsCa };
-				X509DistinguishedName[] intermediateCertSubjectDnChain = { credentialsCaSubjectDn };
+				final X509Certificate[] intermediateCertChain = { credentialsCa };
+				final X509DistinguishedName[] intermediateCertSubjectDnChain = { credentialsCaSubjectDn };
 
 				// Validate credential ID certificate chain.
-				boolean certificateChainIsValid = certificateValidationService
+				final boolean certificateChainIsValid = certificateValidationService
 						.validateCertificateChain(credentialIdCertificate, credentialIdCertificateSubjectDn, X509CertificateType.SIGN,
 								intermediateCertChain, intermediateCertSubjectDnChain, electionRootCa);
 				if (certificateChainIsValid) {
@@ -109,11 +109,11 @@ public class ConfirmationMessageCertificateChainValidation implements Confirmati
 				result.setValidationErrorType(ValidationErrorType.FAILED);
 				result.setErrorArgs(new String[] { "Election root CA is not a valid certificate authority." });
 			}
-		} catch (GeneralCryptoLibException e1) {
+		} catch (final GeneralCryptoLibException e1) {
 			LOGGER.error("Cryptographic error:", e1);
 			result.setValidationErrorType(ValidationErrorType.FAILED);
 			result.setErrorArgs(new String[] { "Cryptographic error:" + ExceptionUtils.getRootCauseMessage(e1) });
-		} catch (ResourceNotFoundException e2) {
+		} catch (final ResourceNotFoundException e2) {
 			LOGGER.error("Certificate not found: ", e2);
 			result.setValidationErrorType(ValidationErrorType.FAILED);
 			result.setErrorArgs(new String[] { "Certificate not found: " + ExceptionUtils.getRootCauseMessage(e2) });

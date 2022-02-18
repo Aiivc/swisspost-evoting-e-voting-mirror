@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.filter;
 
@@ -37,7 +37,7 @@ public class VersionFilter extends OncePerRequestFilter {
 	protected void doFilterInternal(final HttpServletRequest request, final HttpServletResponse response, final FilterChain filterChain)
 			throws ServletException, IOException {
 
-		String systemVersion = (String) request.getSession().getAttribute("systemVersion");
+		final String systemVersion = (String) request.getSession().getAttribute("systemVersion");
 
 		if (systemVersion == null) {
 			response.addHeader(ADMIN_PORTAL_VERSION, "N/A");

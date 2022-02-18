@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
@@ -62,9 +62,9 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + ballotBoxId + " Getting not bound voting cards to ballot box.");
 
-		VotingCardSetPage emptyVotingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<VotingCardSet>(), "N/A", "N/A");
+		final VotingCardSetPage emptyVotingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<VotingCardSet>(), "N/A", "N/A");
 
-		BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
+		final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
 
 		if (ballotBox == null) {
 			return emptyVotingCardSetPage;
@@ -74,10 +74,10 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 			return emptyVotingCardSetPage;
 		}
 
-		String electionEventId = ballotBox.getElectionEvent().getId();
-		String electionEventTitle = ballotBox.getElectionEvent().getTitle();
+		final String electionEventId = ballotBox.getElectionEvent().getId();
+		final String electionEventTitle = ballotBox.getElectionEvent().getTitle();
 
-		Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
+		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
 		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
 
@@ -91,7 +91,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 
 			votingCardSetPage = buildVotingCardSetPage(page, electionEventId, electionEventTitle);
 
-		} catch (PropertyReferenceException pre) {
+		} catch (final PropertyReferenceException pre) {
 			LogUtil.error(pre, "Error trying to get the not bound voting cards for ballot box.");
 			return emptyVotingCardSetPage;
 		}
@@ -112,20 +112,20 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + ballotBoxId + " Binding voting card sets to ballot box.");
 
-		BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
+		final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
 		if (ballotBox == null) {
 			throw new VotingCardSetsBallotBoxesBindingException("Ballot box id not found");
 		}
 
-		for (String votingCardSetId : votingCardSetIds) {
+		for (final String votingCardSetId : votingCardSetIds) {
 
-			VotingCardSet votingCardSet = votingCardSetRepository.findOne(votingCardSetId);
+			final VotingCardSet votingCardSet = votingCardSetRepository.findOne(votingCardSetId);
 			if (votingCardSet == null) {
 				throw new VotingCardSetsBallotBoxesBindingException("Voting card set id not found");
 			}
 
 			// In case a voting card set belongs to a ballot box unbind it
-			BallotBox balBox = votingCardSet.getBallotBox();
+			final BallotBox balBox = votingCardSet.getBallotBox();
 
 			if (balBox != null) {
 				balBox.getVotingCardSets().remove(votingCardSet);
@@ -154,7 +154,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 
 		LogUtil.debug(ActionOnResource.UNBIND, "OBJECT_ID=" + ballotBoxId + " Unbinding voting card sets from ballot box.");
 
-		BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
+		final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
 
 		if (ballotBox == null) {
 			throw new VotingCardSetsBallotBoxesBindingException("Ballot box id not found");
@@ -164,7 +164,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 			return;
 		}
 
-		for (VotingCardSet votingCardSet : ballotBox.getVotingCardSets()) {
+		for (final VotingCardSet votingCardSet : ballotBox.getVotingCardSets()) {
 			votingCardSet.setBallotBox(null);
 			votingCardSetRepository.saveAndFlush(votingCardSet);
 
@@ -216,7 +216,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 	private Page<VotingCardSet> getVotingCardSets(final List<String> excludedVotingCardSetIds, final String electionEventId, final String ballotBoxId,
 			final PageRequest pageRequest) {
 
-		Page<VotingCardSet> page;
+		final Page<VotingCardSet> page;
 
 		if (excludedVotingCardSetIds == null || excludedVotingCardSetIds.isEmpty()) {
 			page = votingCardSetRepository.findNotBoundToBallotBoxVotingCardSets(electionEventId, ballotBoxId, pageRequest);
@@ -237,7 +237,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 	 */
 	private VotingCardSetPage buildVotingCardSetPage(final Page<VotingCardSet> page, final String electionEventId, final String electionEventTitle) {
 
-		VotingCardSetPage votingCardSetPage;
+		final VotingCardSetPage votingCardSetPage;
 
 		if (page == null) {
 			votingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<VotingCardSet>(), "N/A", "N/A");

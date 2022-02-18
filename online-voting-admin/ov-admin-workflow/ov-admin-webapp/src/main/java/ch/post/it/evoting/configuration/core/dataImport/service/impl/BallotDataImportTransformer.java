@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -26,7 +26,7 @@ class BallotDataImportTransformer {
 	 */
 	public CreateUpdateBallotRequest fromImportToBallotCreateRequest(final BallotImport ballotImport, final String electionEventId) {
 
-		CreateUpdateBallotRequest createUpdateBallotRequest = new CreateUpdateBallotRequest();
+		final CreateUpdateBallotRequest createUpdateBallotRequest = new CreateUpdateBallotRequest();
 		createUpdateBallotRequest.setTitle(ballotImport.getTitle());
 		createUpdateBallotRequest.setAlias(ballotImport.getAlias());
 		createUpdateBallotRequest.setDescription(ballotImport.getDescription());
@@ -47,15 +47,15 @@ class BallotDataImportTransformer {
 	public CreateUpdateBallotRequest fromImportToBallotUpdateRequest(final BallotImport ballotImport,
 			final Map<String, String> contestIdsAliasCreated, final String electionEventId) {
 
-		CreateUpdateBallotRequest createUpdateBallotRequest = new CreateUpdateBallotRequest();
+		final CreateUpdateBallotRequest createUpdateBallotRequest = new CreateUpdateBallotRequest();
 		createUpdateBallotRequest.setTitle(ballotImport.getTitle());
 		createUpdateBallotRequest.setAlias(ballotImport.getAlias());
 		createUpdateBallotRequest.setDescription(ballotImport.getDescription());
 
 		if (ballotImport.getContests() != null) {
-			for (ImportedObjectRelation importedObjectRelation : ballotImport.getContests()) {
+			for (final ImportedObjectRelation importedObjectRelation : ballotImport.getContests()) {
 
-				String boundContestId = contestIdsAliasCreated.get(importedObjectRelation.getEntityId());
+				final String boundContestId = contestIdsAliasCreated.get(importedObjectRelation.getEntityId());
 
 				if (boundContestId != null) {
 					createUpdateBallotRequest.getBoundContestIds().add(boundContestId);

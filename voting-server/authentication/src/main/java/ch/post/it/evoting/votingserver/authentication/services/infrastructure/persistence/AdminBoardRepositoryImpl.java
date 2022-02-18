@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.infrastructure.persistence;
 
@@ -25,23 +25,22 @@ public class AdminBoardRepositoryImpl extends BaseRepositoryImpl<AdminBoard, Int
 	private static final String PARAMETER_ELECTION_EVENT_ID = "electionEventId";
 
 	/**
-	 * Searches for the admin board information with the given tenant, election event. This
-	 * implementation uses database access by executing a SQL-query to select the data to be
-	 * retrieved.
+	 * Searches for the admin board information with the given tenant, election event. This implementation uses database access by executing a
+	 * SQL-query to select the data to be retrieved.
 	 *
 	 * @param tenantId        - the identifier of the tenant.
 	 * @param electionEventId - the identifier of the electionEvent.
 	 * @return a entity representing the authentication certs.
 	 */
 	@Override
-	public AdminBoard findByTenantIdElectionEventId(String tenantId, String electionEventId) throws ResourceNotFoundException {
-		TypedQuery<AdminBoard> query = entityManager
+	public AdminBoard findByTenantIdElectionEventId(final String tenantId, final String electionEventId) throws ResourceNotFoundException {
+		final TypedQuery<AdminBoard> query = entityManager
 				.createQuery("SELECT a FROM AdminBoard a WHERE a.tenantId = :tenantId AND a.electionEventId = :electionEventId", AdminBoard.class);
 		query.setParameter(PARAMETER_TENANT_ID, tenantId);
 		query.setParameter(PARAMETER_ELECTION_EVENT_ID, electionEventId);
 		try {
 			return query.getSingleResult();
-		} catch (NoResultException e) {
+		} catch (final NoResultException e) {
 
 			throw new ResourceNotFoundException("", e);
 		}

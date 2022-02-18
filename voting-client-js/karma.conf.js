@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 const paths = require('./paths.json');
 const istanbul = require('browserify-istanbul');
@@ -26,7 +26,7 @@ module.exports = function (config) {
 		files: [
 			paths.js.entryFile,
 			`${paths.unitTests.baseDir}/mocks/testdata.js`,
-			`${paths.unitTests.baseDir}/**/!(precompute|proofs).spec.js`,
+			`${paths.unitTests.baseDir}/**/*.spec.js`,
 		],
 
 		preprocessors: {

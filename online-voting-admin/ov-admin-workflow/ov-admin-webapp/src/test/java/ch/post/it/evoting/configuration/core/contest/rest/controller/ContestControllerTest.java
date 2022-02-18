@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.rest.controller;
 
@@ -98,13 +98,13 @@ public class ContestControllerTest {
 	public void testGetContestsListHappyPath() throws Exception {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		String offset = "0";
-		String orderDirections = "ASC";
-		String orderFieldNames = "title";
-		String size = "10";
+		final String electionEventId = "1";
+		final String offset = "0";
+		final String orderDirections = "ASC";
+		final String orderFieldNames = "title";
+		final String size = "10";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		PowerMockito.whenNew(PaginationInfo.class).withArguments(offset, size, orderFieldNames, orderDirections).thenReturn(paginationInfo);
@@ -112,7 +112,7 @@ public class ContestControllerTest {
 		Mockito.when(mockContestProxy.getContestsWithPagination(electionEventId, paginationInfo)).thenReturn(mockContestListResourceWithPagination);
 
 		/* Execute */
-		ResponseEntity<ContestListRESTResourceWithPagination> result = classUnderTest
+		final ResponseEntity<ContestListRESTResourceWithPagination> result = classUnderTest
 				.getContestsList(electionEventId, offset, orderDirections, orderFieldNames, size);
 
 		/* Verify */
@@ -131,13 +131,13 @@ public class ContestControllerTest {
 	public void testGetBallotListNotBoundToContestHappyPath1() {
 
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		List<String> excludedContestsList = new ArrayList<String>();
+		final List<String> excludedContestsList = new ArrayList<String>();
 		excludedContestsList.add("2");
 		excludedContestsList.add("3");
 
-		ExcludedContests excludedContests = new ExcludedContests();
+		final ExcludedContests excludedContests = new ExcludedContests();
 		excludedContests.setExcludedContestIds(excludedContestsList);
 
 		// Expectations
@@ -146,7 +146,7 @@ public class ContestControllerTest {
 				.thenReturn(mockContestListResourceWithPagination);
 
 		// Execution
-		ResponseEntity<ContestListRESTResourceWithPagination> result = classUnderTest
+		final ResponseEntity<ContestListRESTResourceWithPagination> result = classUnderTest
 				.getContestListNotBoundToBallot(electionEventId, excludedContests);
 
 		// Verifications
@@ -163,20 +163,20 @@ public class ContestControllerTest {
 	public void testRemoveContestsHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
-		List<String> idsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> idsToRemove = new ArrayList<String>();
 		idsToRemove.add("x");
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 
-		RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
 		removeContestsResponse.setResourceType("Contest");
 
 		/* Expectations */
 		Mockito.when(mockContestRemoveProxy.removeContests(electionEventId, entitiesToRemove)).thenReturn(removeContestsResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeContests(electionEventId, entitiesToRemove);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeContests(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -190,20 +190,20 @@ public class ContestControllerTest {
 	public void testRemoveContestsWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
-		List<String> idsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> idsToRemove = new ArrayList<String>();
 		idsToRemove.add("x");
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 
-		RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
 		removeContestsResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockContestRemoveProxy.removeContests(electionEventId, entitiesToRemove)).thenReturn(removeContestsResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeContests(electionEventId, entitiesToRemove);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeContests(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -217,10 +217,10 @@ public class ContestControllerTest {
 	public void testHasBindingsHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("Contest");
 		hasBindingsResponse.setHasBindings(true);
 
@@ -228,7 +228,7 @@ public class ContestControllerTest {
 		Mockito.when(mockContestRemoveProxy.hasBindings(electionEventId, entitiesToRemove)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockContestRemoveProxy).hasBindings(electionEventId, entitiesToRemove);
@@ -246,10 +246,10 @@ public class ContestControllerTest {
 	public void testHasBindingsWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("Contest");
 		hasBindingsResponse.setHasBindings(false);
 		hasBindingsResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -258,7 +258,7 @@ public class ContestControllerTest {
 		Mockito.when(mockContestRemoveProxy.hasBindings(electionEventId, entitiesToRemove)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockContestRemoveProxy).hasBindings(electionEventId, entitiesToRemove);
@@ -278,17 +278,17 @@ public class ContestControllerTest {
 	@Test
 	public void testLockContestsHappyPath() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Contest");
 
 		/* Expectations */
 		Mockito.when(mockContestLockProxy.lockContests(electionEventId, entitiesToLock)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockContests(electionEventId, entitiesToLock);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockContests(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockContestLockProxy).lockContests(electionEventId, entitiesToLock);
@@ -305,10 +305,10 @@ public class ContestControllerTest {
 	@Test
 	public void testLockContestsWithErrors() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Contest");
 		lockEntitiesResponse.setNumberOfEntitiesNotFound(1);
 		lockEntitiesResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -317,7 +317,7 @@ public class ContestControllerTest {
 		Mockito.when(mockContestLockProxy.lockContests(electionEventId, entitiesToLock)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockContests(electionEventId, entitiesToLock);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockContests(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockContestLockProxy).lockContests(electionEventId, entitiesToLock);
@@ -339,15 +339,15 @@ public class ContestControllerTest {
 	public void testRemoveAllContestsHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
+		final String electionEventId = "1";
+		final RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
 		removeContestsResponse.setResourceType("Contest");
 
 		/* Expectations */
 		Mockito.when(mockContestRemoveProxy.removeAllContests(electionEventId)).thenReturn(removeContestsResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllContests(electionEventId);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllContests(electionEventId);
 
 		/* Verification */
 		assertNotNull(result);
@@ -361,16 +361,16 @@ public class ContestControllerTest {
 	public void testRemoveAllContestsWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeContestsResponse = new RemoveEntitiesResponse();
 		removeContestsResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockContestRemoveProxy.removeAllContests(electionEventId)).thenReturn(removeContestsResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllContests(electionEventId);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllContests(electionEventId);
 
 		/* Verification */
 		assertNotNull(result);
@@ -381,9 +381,9 @@ public class ContestControllerTest {
 	public void testHasBindingsAllHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("Contest");
 		hasBindingsResponse.setHasBindings(true);
 
@@ -391,7 +391,7 @@ public class ContestControllerTest {
 		Mockito.when(mockContestRemoveProxy.hasBindingsAll(electionEventId)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockContestRemoveProxy).hasBindingsAll(electionEventId);
@@ -409,9 +409,9 @@ public class ContestControllerTest {
 	public void testHasBindingsAllWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("Contest");
 		hasBindingsResponse.setHasBindings(false);
 		hasBindingsResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -420,7 +420,7 @@ public class ContestControllerTest {
 		Mockito.when(mockContestRemoveProxy.hasBindingsAll(electionEventId)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockContestRemoveProxy).hasBindingsAll(electionEventId);
@@ -441,15 +441,15 @@ public class ContestControllerTest {
 	public void testLockAllContestsHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final String electionEventId = "1";
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Contest");
 
 		/* Expectations */
 		Mockito.when(mockContestLockProxy.lockAllContests(electionEventId)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllContests(electionEventId);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllContests(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockContestLockProxy).lockAllContests(electionEventId);
@@ -467,9 +467,9 @@ public class ContestControllerTest {
 	public void testLockAllContestsWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("Contest");
 		lockEntitiesResponse.setNumberOfEntitiesNotFound(1);
 		lockEntitiesResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -478,7 +478,7 @@ public class ContestControllerTest {
 		Mockito.when(mockContestLockProxy.lockAllContests(electionEventId)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllContests(electionEventId);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllContests(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockContestLockProxy).lockAllContests(electionEventId);

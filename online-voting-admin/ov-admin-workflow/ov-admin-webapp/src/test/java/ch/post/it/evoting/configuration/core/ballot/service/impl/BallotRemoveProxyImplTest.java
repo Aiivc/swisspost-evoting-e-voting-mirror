@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.service.impl;
 
@@ -88,31 +88,31 @@ public class BallotRemoveProxyImplTest {
 	public void testRemoveBallotsHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotsToRemove = new ArrayList<String>();
 		ballotsToRemove.add("a");
 		ballotsToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(ballotsToRemove);
 
-		BallotData ballotDataA = new BallotData();
-		Ballot ballotA = new Ballot();
+		final BallotData ballotDataA = new BallotData();
+		final Ballot ballotA = new Ballot();
 		ballotA.setId("a");
 		ballotA.setStatus(Status.NEW);
-		BallotData ballotDataB = new BallotData();
-		Ballot ballotB = new Ballot();
+		final BallotData ballotDataB = new BallotData();
+		final Ballot ballotB = new Ballot();
 		ballotB.setId("b");
 		ballotB.setStatus(Status.NEW);
 
 		ballotDataA.getBallots().add(ballotA);
 		ballotDataB.getBallots().add(ballotB);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setErrors(errors);
 		removeBallotsResponse.setResourceType("Ballot");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
@@ -124,7 +124,7 @@ public class BallotRemoveProxyImplTest {
 		Mockito.when(mockBallotService.getBallotById("b")).thenReturn(ballotDataB);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -148,30 +148,30 @@ public class BallotRemoveProxyImplTest {
 	public void testRemoveBallotsWithLockedBallotBoxesFromList() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotsToRemove = new ArrayList<String>();
 		ballotsToRemove.add("a");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(ballotsToRemove);
 		entitiesToRemove.setIgnoreLocked(true);
 
-		BallotData ballotDataA = new BallotData();
+		final BallotData ballotDataA = new BallotData();
 
-		BallotBox bbA = new BallotBox();
+		final BallotBox bbA = new BallotBox();
 		bbA.setStatus(Status.LOCKED);
-		Ballot ballotA = new Ballot();
+		final Ballot ballotA = new Ballot();
 		ballotA.setId("a");
 		ballotA.setStatus(Status.NEW);
 		ballotA.getBallotBoxes().add(bbA);
 
 		ballotDataA.getBallots().add(ballotA);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setErrors(errors);
 		removeBallotsResponse.setResourceType("Ballot");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
@@ -181,7 +181,7 @@ public class BallotRemoveProxyImplTest {
 		Mockito.when(mockBallotService.getBallotById("a")).thenReturn(ballotDataA);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -203,42 +203,42 @@ public class BallotRemoveProxyImplTest {
 	public void testRemoveBallotsWithAndWithoutLockedBallotBoxesFromList() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotsToRemove = new ArrayList<String>();
 		ballotsToRemove.add("a");
 		ballotsToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(ballotsToRemove);
 		entitiesToRemove.setIgnoreLocked(true);
 
-		BallotData ballotDataA = new BallotData();
+		final BallotData ballotDataA = new BallotData();
 
-		BallotBox bbA = new BallotBox();
+		final BallotBox bbA = new BallotBox();
 		bbA.setStatus(Status.LOCKED);
-		Ballot ballotA = new Ballot();
+		final Ballot ballotA = new Ballot();
 		ballotA.setId("a");
 		ballotA.setStatus(Status.NEW);
 		ballotA.getBallotBoxes().add(bbA);
 
 		ballotDataA.getBallots().add(ballotA);
 
-		BallotData ballotDataB = new BallotData();
+		final BallotData ballotDataB = new BallotData();
 
-		BallotBox bbB = new BallotBox();
+		final BallotBox bbB = new BallotBox();
 		bbB.setStatus(Status.NEW);
-		Ballot ballotB = new Ballot();
+		final Ballot ballotB = new Ballot();
 		ballotB.setId("b");
 		ballotB.setStatus(Status.NEW);
 		ballotB.getBallotBoxes().add(bbB);
 
 		ballotDataB.getBallots().add(ballotB);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setErrors(errors);
 		removeBallotsResponse.setResourceType("Ballot");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
@@ -250,7 +250,7 @@ public class BallotRemoveProxyImplTest {
 		Mockito.when(mockBallotService.getBallotById("b")).thenReturn(ballotDataB);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -274,30 +274,30 @@ public class BallotRemoveProxyImplTest {
 	public void testRemoveBallotsWithLockedBallotBoxesFromForm() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotsToRemove = new ArrayList<String>();
 		ballotsToRemove.add("a");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(ballotsToRemove);
 		entitiesToRemove.setIgnoreLocked(false);
 
-		BallotBox bbA = new BallotBox();
+		final BallotBox bbA = new BallotBox();
 		bbA.setStatus(Status.LOCKED);
 
-		BallotData ballotDataA = new BallotData();
-		Ballot ballotA = new Ballot();
+		final BallotData ballotDataA = new BallotData();
+		final Ballot ballotA = new Ballot();
 		ballotA.setId("a");
 		ballotA.setStatus(Status.NEW);
 		ballotA.getBallotBoxes().add(bbA);
 
 		ballotDataA.getBallots().add(ballotA);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setErrors(errors);
 		removeBallotsResponse.setResourceType("Ballot");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
@@ -305,7 +305,7 @@ public class BallotRemoveProxyImplTest {
 		Mockito.when(mockBallotService.getBallotById("a")).thenReturn(ballotDataA);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -331,31 +331,31 @@ public class BallotRemoveProxyImplTest {
 	public void testRemoveBallotsWithLockAndIgnoreFalse() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotsToRemove = new ArrayList<String>();
 		ballotsToRemove.add("a");
 		ballotsToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(ballotsToRemove);
 
-		BallotData ballotDataA = new BallotData();
-		Ballot ballotA = new Ballot();
+		final BallotData ballotDataA = new BallotData();
+		final Ballot ballotA = new Ballot();
 		ballotA.setId("a");
 		ballotA.setStatus(Status.NEW);
-		BallotData ballotDataB = new BallotData();
-		Ballot ballotB = new Ballot();
+		final BallotData ballotDataB = new BallotData();
+		final Ballot ballotB = new Ballot();
 		ballotB.setId("b");
 		ballotB.setStatus(Status.LOCKED);
 
 		ballotDataA.getBallots().add(ballotA);
 		ballotDataB.getBallots().add(ballotB);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setErrors(errors);
 		removeBallotsResponse.setResourceType("Ballot");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
@@ -365,7 +365,7 @@ public class BallotRemoveProxyImplTest {
 		Mockito.when(mockBallotService.getBallotById("b")).thenReturn(ballotDataB);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -387,21 +387,21 @@ public class BallotRemoveProxyImplTest {
 	public void testRemoveBallotsElectionEventDoesNotExist() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotsToRemove = new ArrayList<String>();
 		ballotsToRemove.add("a");
 		ballotsToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(ballotsToRemove);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getErrors().add(ResponseError.createError("Ballot", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -421,27 +421,27 @@ public class BallotRemoveProxyImplTest {
 	public void testRemoveBallotsServiceError() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotsToRemove = new ArrayList<String>();
 		ballotsToRemove.add("a");
 		ballotsToRemove.add("b");
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(ballotsToRemove);
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setErrors(errors);
 		removeBallotsResponse.setResourceType("Ballot");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		errors.add(ResponseError.createError("Ballot", "test", "code"));
 
-		BallotData ballotDataA = new BallotData();
-		Ballot ballotA = new Ballot();
+		final BallotData ballotDataA = new BallotData();
+		final Ballot ballotA = new Ballot();
 		ballotA.setId("a");
 		ballotA.setStatus(Status.NEW);
-		BallotData ballotDataB = new BallotData();
-		Ballot ballotB = new Ballot();
+		final BallotData ballotDataB = new BallotData();
+		final Ballot ballotB = new Ballot();
 		ballotB.setId("b");
 		ballotB.setStatus(Status.NEW);
 
@@ -458,7 +458,7 @@ public class BallotRemoveProxyImplTest {
 		Mockito.when(mockBallotService.getBallotById("b")).thenReturn(ballotDataB);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse result = classUnderTest.removeBallots(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -484,13 +484,13 @@ public class BallotRemoveProxyImplTest {
 	public void testHasBindingsHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotsToRemove = new ArrayList<String>();
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final String electionEventId = "1";
+		final List<String> ballotsToRemove = new ArrayList<String>();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(ballotsToRemove);
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
-		ElectionEventData electionEventData = new ElectionEventData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
@@ -498,7 +498,7 @@ public class BallotRemoveProxyImplTest {
 		Mockito.when(mockBallotRemoveService.hasBindings(electionEventId, ballotsToRemove)).thenReturn(hasBindingsData);
 
 		/* Execution */
-		HasBindingsResponse result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
+		final HasBindingsResponse result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -516,21 +516,21 @@ public class BallotRemoveProxyImplTest {
 	public void testHasBindingsWithErrors() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotsToRemove = new ArrayList<String>();
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final String electionEventId = "1";
+		final List<String> ballotsToRemove = new ArrayList<String>();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(ballotsToRemove);
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
 		hasBindingsData.getErrors().add(ResponseError.createError("resource", "field", "code"));
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 		Mockito.when(mockBallotRemoveService.hasBindings(electionEventId, ballotsToRemove)).thenReturn(hasBindingsData);
 
 		/* Execution */
-		HasBindingsResponse result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
+		final HasBindingsResponse result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -551,36 +551,36 @@ public class BallotRemoveProxyImplTest {
 	public void testRemoveAllBallotsHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
+		final String electionEventId = "1";
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeBallotsResponse = new RemoveEntitiesResponse();
 		removeBallotsResponse.setErrors(errors);
 		removeBallotsResponse.setResourceType("Ballot");
 
-		Ballot ballot = new Ballot();
+		final Ballot ballot = new Ballot();
 		ballot.setId("a");
 		ballot.setStatus(Status.NEW);
 
-		List<Ballot> ballots = new ArrayList<Ballot>();
+		final List<Ballot> ballots = new ArrayList<Ballot>();
 		ballots.add(ballot);
 
-		List<String> ballotsToRemove = new ArrayList<String>();
+		final List<String> ballotsToRemove = new ArrayList<String>();
 		ballotsToRemove.add("a");
 		ballotsToRemove.add("b");
 
-		BallotData ballotDataA = new BallotData();
-		Ballot ballotA = new Ballot();
+		final BallotData ballotDataA = new BallotData();
+		final Ballot ballotA = new Ballot();
 		ballotA.setId("a");
 		ballotA.setStatus(Status.NEW);
-		BallotData ballotDataB = new BallotData();
-		Ballot ballotB = new Ballot();
+		final BallotData ballotDataB = new BallotData();
+		final Ballot ballotB = new Ballot();
 		ballotB.setId("b");
 		ballotB.setStatus(Status.NEW);
 
 		ballotDataA.getBallots().add(ballotA);
 		ballotDataB.getBallots().add(ballotB);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockBallotRepository.findBallotIdsForElectionEvent(electionEventId)).thenReturn(ballotsToRemove);
@@ -594,7 +594,7 @@ public class BallotRemoveProxyImplTest {
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
 		/* Execution */
-		RemoveEntitiesResponse result = classUnderTest.removeAllBallots(electionEventId);
+		final RemoveEntitiesResponse result = classUnderTest.removeAllBallots(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockBallotRemoveService).deleteBallots(electionEventId, ballotsToRemove);

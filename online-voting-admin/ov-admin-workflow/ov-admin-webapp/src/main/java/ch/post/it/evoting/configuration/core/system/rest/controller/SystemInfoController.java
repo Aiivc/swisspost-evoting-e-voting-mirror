@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.system.rest.controller;
 
@@ -34,8 +34,8 @@ public class SystemInfoController {
 	@PreAuthorize("permitAll")
 	public ResponseEntity<SystemInformationResource> getSystemVersion() {
 
-		String systemVersion = ApplicationVersion.getVersion();
-		SystemInformationResource systemInformationResource = new SystemInformationResource();
+		final String systemVersion = ApplicationVersion.getVersion();
+		final SystemInformationResource systemInformationResource = new SystemInformationResource();
 		systemInformationResource.setSystemVersion(systemVersion);
 
 		return new ResponseEntity<SystemInformationResource>(systemInformationResource, HttpStatus.OK);

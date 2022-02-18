@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -61,10 +61,10 @@ public class ElectionEventTranslationServiceTest {
 	public void testGetContentLocaleSettingsHappyPath() {
 
 		/* Preparation */
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
-		ElectionEventSettings electionEventSettings = new ElectionEventSettings();
+		final ElectionEventSettings electionEventSettings = new ElectionEventSettings();
 		electionEventSettings.setSupportedTranslationLocales("en-GB");
 		electionEvent.setElectionEventSettings(electionEventSettings);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -75,7 +75,7 @@ public class ElectionEventTranslationServiceTest {
 		Mockito.when(mockLocaleService.getCurrentTranslationLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		ContentLocaleSettingsResource result = classUnderTest.getContentLocaleSettings("1");
+		final ContentLocaleSettingsResource result = classUnderTest.getContentLocaleSettings("1");
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById("1");
@@ -94,13 +94,13 @@ public class ElectionEventTranslationServiceTest {
 	public void testGetContentLocaleSettingsWorngEEId() {
 
 		/* Preparation */
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectation */
 		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(electionEventData);
 		/* Execution */
-		ContentLocaleSettingsResource result = classUnderTest.getContentLocaleSettings("1");
+		final ContentLocaleSettingsResource result = classUnderTest.getContentLocaleSettings("1");
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById("1");
@@ -116,10 +116,10 @@ public class ElectionEventTranslationServiceTest {
 	@Test
 	public void testGetContentLocaleSettingsNoElectionEventLocales() {
 		/* Preparation */
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
-		ElectionEventSettings electionEventSettings = new ElectionEventSettings();
+		final ElectionEventSettings electionEventSettings = new ElectionEventSettings();
 		electionEvent.setElectionEventSettings(electionEventSettings);
 		electionEventData.getElectionEvents().add(electionEvent);
 
@@ -127,7 +127,7 @@ public class ElectionEventTranslationServiceTest {
 		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(electionEventData);
 
 		/* Execution */
-		ContentLocaleSettingsResource result = classUnderTest.getContentLocaleSettings("1");
+		final ContentLocaleSettingsResource result = classUnderTest.getContentLocaleSettings("1");
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById("1");

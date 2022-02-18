@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -94,8 +94,8 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	public void testValidateHappyPath() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setExtraDataTypes(getListAndCandidatesExtraDataTypes());
 		customAbstractBindingResult = new CustomAbstractBindingResult(CUSTOM_BINDING_NAME);
 
@@ -116,15 +116,14 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	}
 
 	/**
-	 * Test for checking that the validation of a contest REST request with null mandatory fields
-	 * throw an error.
+	 * Test for checking that the validation of a contest REST request with null mandatory fields throw an error.
 	 */
 	@Test
 	public void testValidateNullMandatoryFieldsAndGetError() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setTitle(null);
 		createUpdateContestRESTRequest.setAlias(null);
 		createUpdateContestRESTRequest.setExtraDataTypes(null);
@@ -149,15 +148,14 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	}
 
 	/**
-	 * Test for checking that the validation of a contest REST request with null optional fields do
-	 * not throw an error.
+	 * Test for checking that the validation of a contest REST request with null optional fields do not throw an error.
 	 */
 	@Test
 	public void testValidateNullOptionalFieldsAndGetNoErrors() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest.setAttributes(null);
 		createUpdateContestRESTRequest.setFullBlank("true");
 		createUpdateContestRESTRequest.setExtraDataTypes(getListAndCandidatesExtraDataTypes());
@@ -181,15 +179,14 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	}
 
 	/**
-	 * Test for validating that too long parameters in contest REST request throw an error when
-	 * validating it.
+	 * Test for validating that too long parameters in contest REST request throw an error when validating it.
 	 */
 	@Test
 	public void testValidateTooLongParametersAndGetErrors() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 		createUpdateContestRESTRequest
 				.setTitle("ThisIsATitleThatExceedsTheMaxLengthAllowedOnThisParameterBecauseTheTheLengthOfThisTextIsLargerThanTheMaximum");
 		createUpdateContestRESTRequest.setAlias("ThisIsAnAliasThatExceedsTheMaxLengthAllowedOnThisParameter");
@@ -229,9 +226,9 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	public void testValidateBasicParametersWithHtmlTagsAndGetErrors() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 		createUpdateContestRESTRequest.setTitle("<IsThisTitleCorrect>");
 		createUpdateContestRESTRequest.setAlias("<ThisIsAnAlias!>");
@@ -260,17 +257,16 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	}
 
 	/**
-	 * Test for validating that there is an error when contest REST request does not contain extra
-	 * data types.
+	 * Test for validating that there is an error when contest REST request does not contain extra data types.
 	 */
 	@Test
 	public void testValidateNullContestExtraDataTypesAndGetError() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		List<AttributeRESTData> listAttributes = getAttributes(2, ExtraDataType.TYPE_LIST, extraDataTypes);
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final List<AttributeRESTData> listAttributes = getAttributes(2, ExtraDataType.TYPE_LIST, extraDataTypes);
 
 		createUpdateContestRESTRequest.setAttributes(listAttributes);
 		createUpdateContestRESTRequest.setExtraDataTypes(null);
@@ -300,10 +296,10 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	public void testValidateNullContestExtraDataTypeNameAndGetError() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		List<AttributeRESTData> listAttributes = getAttributes(2, ExtraDataType.TYPE_LIST, extraDataTypes);
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final List<AttributeRESTData> listAttributes = getAttributes(2, ExtraDataType.TYPE_LIST, extraDataTypes);
 
 		createUpdateContestRESTRequest.setAttributes(listAttributes);
 
@@ -337,15 +333,15 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	public void testValidateTooLongContestExtraDataTypeNameAndGetError() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 
-		ExtraDataTypeValueRESTData listExtraDataTypeValue = new ExtraDataTypeValueRESTData();
+		final ExtraDataTypeValueRESTData listExtraDataTypeValue = new ExtraDataTypeValueRESTData();
 		listExtraDataTypeValue.setName("Test ExtraDataTypeValue name");
 		listExtraDataTypeValue.setKey("name");
 		listExtraDataTypeValue.setOrder(0);
 
-		Map<String, List<ExtraDataTypeValueRESTData>> contestExtraDataTypes = new HashMap<>();
+		final Map<String, List<ExtraDataTypeValueRESTData>> contestExtraDataTypes = new HashMap<>();
 		contestExtraDataTypes.put("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
 				singletonList(listExtraDataTypeValue));
 
@@ -370,22 +366,21 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	}
 
 	/**
-	 * Test for validating that there is an error when one of the extraDataTypes name contains HTML
-	 * tags.
+	 * Test for validating that there is an error when one of the extraDataTypes name contains HTML tags.
 	 */
 	@Test
 	public void testValidateContestExtraDataTypeNameContainsHTMLTagsAndGetError() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
 
-		ExtraDataTypeValueRESTData listExtraDataTypeValue = new ExtraDataTypeValueRESTData();
+		final ExtraDataTypeValueRESTData listExtraDataTypeValue = new ExtraDataTypeValueRESTData();
 		listExtraDataTypeValue.setName("Test ExtraDataTypeValue name");
 		listExtraDataTypeValue.setKey("name");
 		listExtraDataTypeValue.setOrder(0);
 
-		Map<String, List<ExtraDataTypeValueRESTData>> contestExtraDataTypes = new HashMap<>();
+		final Map<String, List<ExtraDataTypeValueRESTData>> contestExtraDataTypes = new HashMap<>();
 		contestExtraDataTypes.put("<extraDataTypeName>", singletonList(listExtraDataTypeValue));
 
 		createUpdateContestRESTRequest.setExtraDataTypes(contestExtraDataTypes);
@@ -415,16 +410,16 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	public void testValidateTooLongContestExtraDataTypeValueAndGetError() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
-		ExtraDataTypeValueRESTData wrongExtraDataTypeValue = new ExtraDataTypeValueRESTData();
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final ExtraDataTypeValueRESTData wrongExtraDataTypeValue = new ExtraDataTypeValueRESTData();
 		wrongExtraDataTypeValue
 				.setName("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa");
 		wrongExtraDataTypeValue.setKey("wrongKey");
 		wrongExtraDataTypeValue.setOrder(2);
 
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		List<AttributeRESTData> listAttributes = getAttributes(2, ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final List<AttributeRESTData> listAttributes = getAttributes(2, ExtraDataType.TYPE_LIST, extraDataTypes);
 
 		createUpdateContestRESTRequest.setAttributes(listAttributes);
 
@@ -450,22 +445,21 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	}
 
 	/**
-	 * Test for validating that there is an error when one of the extraDataTypes value contains HTML
-	 * tags.
+	 * Test for validating that there is an error when one of the extraDataTypes value contains HTML tags.
 	 */
 	@Test
 	public void testValidateContestExtraDataTypeValueContainsHTMLTagsAndGetError() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
-		ExtraDataTypeValueRESTData wrongExtraDataTypeValue = new ExtraDataTypeValueRESTData();
+		final BallotData ballotData = getBallotData();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final ExtraDataTypeValueRESTData wrongExtraDataTypeValue = new ExtraDataTypeValueRESTData();
 		wrongExtraDataTypeValue.setName("<extraDataTypeValue>");
 		wrongExtraDataTypeValue.setKey("wrongKey");
 		wrongExtraDataTypeValue.setOrder(2);
 
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
-		List<AttributeRESTData> listAttributes = getAttributes(2, ExtraDataType.TYPE_LIST, extraDataTypes);
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final List<AttributeRESTData> listAttributes = getAttributes(2, ExtraDataType.TYPE_LIST, extraDataTypes);
 
 		createUpdateContestRESTRequest.setAttributes(listAttributes);
 
@@ -491,19 +485,18 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	}
 
 	/**
-	 * Test validate that there is an error when validating a contest REST request that contains a
-	 * ballot not bounded to the same election event.
+	 * Test validate that there is an error when validating a contest REST request that contains a ballot not bounded to the same election event.
 	 */
 	@Test
 	public void testValidateBallotNotBoundToEEAndGetError() {
 
 		// Preparation
-		BallotData ballotData = getBallotData();
-		ElectionEvent ee = new ElectionEvent();
+		final BallotData ballotData = getBallotData();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("unexistingAndDifferentId");
 		ballotData.getBallots().get(0).setElectionEvent(ee);
-		CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
+		final CreateUpdateContestRESTRequest createUpdateContestRESTRequest = getCreateUpdateContestRESTRequest();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = getListAndCandidatesExtraDataTypes();
 		createUpdateContestRESTRequest.setExtraDataTypes(extraDataTypes);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult(CUSTOM_BINDING_NAME);

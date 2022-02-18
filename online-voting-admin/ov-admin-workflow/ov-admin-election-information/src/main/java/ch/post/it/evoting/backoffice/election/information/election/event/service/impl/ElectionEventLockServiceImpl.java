@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
@@ -39,14 +39,14 @@ public class ElectionEventLockServiceImpl implements ElectionEventLockService {
 	@Transactional
 	public LockEntitiesResponse lockElectionEvents(final List<String> electionEventsToLock) {
 
-		LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
 
 		lockedEntitiesResponse.setResourceType("ElectionEvent");
 
-		List<ElectionEvent> electionEvents = electionEventRepository.findAll(electionEventsToLock);
+		final List<ElectionEvent> electionEvents = electionEventRepository.findAll(electionEventsToLock);
 
 		int numberOfEntitiesLocked = 0;
-		for (ElectionEvent electionEvent : electionEvents) {
+		for (final ElectionEvent electionEvent : electionEvents) {
 			if (electionEvent.getStatus() != null && electionEvent.getStatus().equals(Status.LOCKED)) {
 				LogUtil.info(ActionOnResource.LOCK, "OBJECT_ID=" + electionEvent.getId() + " Election event was already locked.");
 

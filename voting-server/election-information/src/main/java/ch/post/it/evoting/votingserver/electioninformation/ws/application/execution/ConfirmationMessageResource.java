@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.ws.application.execution;
 
@@ -74,35 +74,41 @@ public class ConfirmationMessageResource {
 	@Path(ConfirmationMessageResource.VALIDATE_CONFIRMATION_MESSAGE_PATH)
 	public Response validateConfirmationMessage(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final
+			String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final
+			String electionEventId,
 			@PathParam(PARAMETER_VALUE_VOTING_CARD_ID)
-					String votingCardId, ConfirmationInformation confirmationInformation,
+			final
+			String votingCardId, final ConfirmationInformation confirmationInformation,
 			@NotNull
 			@HeaderParam(AUTHENTICATION_TOKEN)
-					String authenticationTokenJsonString,
+			final
+			String authenticationTokenJsonString,
 			@Context
-					HttpServletRequest request) {
+			final
+			HttpServletRequest request) {
 
 		// set the track id to be logged
 		trackIdInstance.setTrackId(trackingId);
 
-		AuthenticationToken authenticationToken;
+		final AuthenticationToken authenticationToken;
 		try {
 			// convert from json to object
 			authenticationToken = DomainObjectMapper.getNewInstance().readValue(authenticationTokenJsonString, AuthenticationToken.class);
 
 			// validate auth token
 			ValidationUtils.validate(authenticationToken);
-		} catch (IOException | IllegalArgumentException | ValidationException e) {
+		} catch (final IOException | IllegalArgumentException | ValidationException e) {
 			LOGGER.error("Invalid authentication token format.", e);
 			return Response.status(Response.Status.UNAUTHORIZED).build();
 		}
 
-		ConfirmationInformationResult result = confirmationMessageValidationService
+		final ConfirmationInformationResult result = confirmationMessageValidationService
 				.validateConfirmationMessage(tenantId, electionEventId, votingCardId, confirmationInformation, authenticationToken);
 		return Response.ok().entity(result).build();
 	}

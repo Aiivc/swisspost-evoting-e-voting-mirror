@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.model.authentication;
 
@@ -34,7 +34,7 @@ public class AuthenticationContent {
 	 *
 	 * @param keystore
 	 */
-	public void setKeystore(JsonObject keystore) {
+	public void setKeystore(final JsonObject keystore) {
 		this.keystore = keystore;
 	}
 
@@ -52,7 +52,7 @@ public class AuthenticationContent {
 	 *
 	 * @param challengeExpirationTime
 	 */
-	public void setChallengeExpirationTime(Integer challengeExpirationTime) {
+	public void setChallengeExpirationTime(final Integer challengeExpirationTime) {
 		this.challengeExpirationTime = challengeExpirationTime;
 	}
 
@@ -70,7 +70,7 @@ public class AuthenticationContent {
 	 *
 	 * @param tokenExpirationTime
 	 */
-	public void setTokenExpirationTime(Integer tokenExpirationTime) {
+	public void setTokenExpirationTime(final Integer tokenExpirationTime) {
 		this.tokenExpirationTime = tokenExpirationTime;
 	}
 
@@ -88,7 +88,7 @@ public class AuthenticationContent {
 	 *
 	 * @param challengeLength
 	 */
-	public void setChallengeLength(Integer challengeLength) {
+	public void setChallengeLength(final Integer challengeLength) {
 		this.challengeLength = challengeLength;
 	}
 
@@ -106,7 +106,7 @@ public class AuthenticationContent {
 	 *
 	 * @param password
 	 */
-	public void setPassword(String password) {
+	public void setPassword(final String password) {
 		this.password = password;
 	}
 }

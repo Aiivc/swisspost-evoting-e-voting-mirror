@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.votingCardSet.service.impl;
 
@@ -51,11 +51,11 @@ public class VotingCardSetLockServiceImpl implements VotingCardSetLockService {
 	 */
 	@Override
 	@Transactional
-	public LockEntitiesResponse lockVotingCardSets(final String electionEventId, List<String> votingCardSetsToLock) {
+	public LockEntitiesResponse lockVotingCardSets(final String electionEventId, final List<String> votingCardSetsToLock) {
 
-		LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockedEntitiesResponse = new LockEntitiesResponse();
 
-		List<ResponseError> errors = new ArrayList<>();
+		final List<ResponseError> errors = new ArrayList<>();
 
 		if (hasVotingCardSetFromDifferentElectionEvent(electionEventId, votingCardSetsToLock, errors)) {
 			lockedEntitiesResponse.setErrors(errors);
@@ -64,32 +64,32 @@ public class VotingCardSetLockServiceImpl implements VotingCardSetLockService {
 
 		lockedEntitiesResponse.setResourceType("VotingCardSet");
 
-		List<VotingCardSet> votingCardSets = votingCardSetRepository.findAll(votingCardSetsToLock);
+		final List<VotingCardSet> votingCardSets = votingCardSetRepository.findAll(votingCardSetsToLock);
 
 		if (votingCardSets == null || votingCardSets.isEmpty()) {
 			lockedEntitiesResponse.setNumberOfEntitiesNotFound(votingCardSetsToLock.size());
 			return lockedEntitiesResponse;
 		}
 
-		List<VotingCardSet> votingCardSetsReady = votingCardSets.stream().filter(vcs -> vcs.getStatus().equals(Status.NEW))
+		final List<VotingCardSet> votingCardSetsReady = votingCardSets.stream().filter(vcs -> vcs.getStatus().equals(Status.NEW))
 				.collect(Collectors.toList());
 
 		int numberOfEntitiesLocked = 0;
 		if (!votingCardSetsReady.isEmpty()) {
 
-			ChoiceCodesKeysResponse choiceCodesKeysResponse = requestChoiceCodesKeys(electionEventId, votingCardSetsReady);
+			final ChoiceCodesKeysResponse choiceCodesKeysResponse = requestChoiceCodesKeys(electionEventId, votingCardSetsReady);
 
-			Gson gson = new Gson();
+			final Gson gson = new Gson();
 
-			for (VotingCardSet votingCardSet : votingCardSets) {
+			for (final VotingCardSet votingCardSet : votingCardSets) {
 				if (votingCardSet.getStatus() != null && votingCardSet.getStatus().equals(Status.LOCKED)) {
 					LogUtil.info(ActionOnResource.LOCK, "OBJECT_ID=" + votingCardSet.getId() + " Voting card set was already locked.");
 
 				} else {
 					votingCardSet.setStatus(Status.LOCKED);
-					String generationKey = gson
+					final String generationKey = gson
 							.toJson(choiceCodesKeysResponse.getChoiceCodesGenerationKeys().get(votingCardSet.getVerificationCardSetId()));
-					String decryptionKey = JsonUtils.unescapeJsonString(new GsonBuilder().disableHtmlEscaping().create()
+					final String decryptionKey = JsonUtils.unescapeJsonString(new GsonBuilder().disableHtmlEscaping().create()
 							.toJson(choiceCodesKeysResponse.getChoiceCodesDecryptionKeys().get(votingCardSet.getVerificationCardSetId())));
 					votingCardSet.setChoiceCodesGenerationKey(generationKey);
 					votingCardSet.setChoiceCodesDecryptionKey(decryptionKey);
@@ -105,12 +105,12 @@ public class VotingCardSetLockServiceImpl implements VotingCardSetLockService {
 		return lockedEntitiesResponse;
 	}
 
-	private ChoiceCodesKeysResponse requestChoiceCodesKeys(String electionEventId, List<VotingCardSet> votingCardSets) {
+	private ChoiceCodesKeysResponse requestChoiceCodesKeys(final String electionEventId, final List<VotingCardSet> votingCardSets) {
 		LogUtil.debug(ActionOnResource.LOCK, "Requesting choice codes keys");
 
-		List<String> verificationCardSetIds = votingCardSets.stream().map(VotingCardSet::getVerificationCardSetId).collect(Collectors.toList());
+		final List<String> verificationCardSetIds = votingCardSets.stream().map(VotingCardSet::getVerificationCardSetId).collect(Collectors.toList());
 
-		ChoiceCodesKeysResponse choiceCodesKeysResponse = choiceCodesKeyGenerationService
+		final ChoiceCodesKeysResponse choiceCodesKeysResponse = choiceCodesKeyGenerationService
 				.requestChoiceCodesKeyGeneration(electionEventId, verificationCardSetIds);
 
 		LogUtil.debug(ActionOnResource.LOCK,
@@ -130,20 +130,20 @@ public class VotingCardSetLockServiceImpl implements VotingCardSetLockService {
 	@Transactional
 	public UnlockEntitiesResponse unlockVotingCardSets(final String electionEventId, final List<String> votingCardSetsToUnlock) {
 
-		UnlockEntitiesResponse unlockedEntitiesResponse = new UnlockEntitiesResponse();
+		final UnlockEntitiesResponse unlockedEntitiesResponse = new UnlockEntitiesResponse();
 
 		unlockedEntitiesResponse.setResourceType("VotingCardSet");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
 		if (hasVotingCardSetFromDifferentElectionEvent(electionEventId, votingCardSetsToUnlock, errors)) {
 			unlockedEntitiesResponse.setErrors(errors);
 			return unlockedEntitiesResponse;
 		}
 
-		List<VotingCardSet> votingCardSets = votingCardSetRepository.findAll(votingCardSetsToUnlock);
+		final List<VotingCardSet> votingCardSets = votingCardSetRepository.findAll(votingCardSetsToUnlock);
 
-		for (VotingCardSet votingCardSet : votingCardSets) {
+		for (final VotingCardSet votingCardSet : votingCardSets) {
 			votingCardSet.setStatus(Status.NEW);
 			votingCardSetRepository.save(votingCardSet);
 		}
@@ -165,12 +165,12 @@ public class VotingCardSetLockServiceImpl implements VotingCardSetLockService {
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String votingCardSetId : votingCardSetIds) {
+		for (final String votingCardSetId : votingCardSetIds) {
 			if (votingCardSetId == null) {
 				continue;
 			}
 
-			VotingCardSet votingCardSet = votingCardSetRepository.findOne(votingCardSetId);
+			final VotingCardSet votingCardSet = votingCardSetRepository.findOne(votingCardSetId);
 
 			if (votingCardSet == null) {
 				continue;

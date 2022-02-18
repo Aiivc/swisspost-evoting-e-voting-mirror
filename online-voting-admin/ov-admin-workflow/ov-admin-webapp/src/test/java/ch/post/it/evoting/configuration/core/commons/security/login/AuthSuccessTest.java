@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.login;
 
@@ -118,14 +118,14 @@ public class AuthSuccessTest {
 	@Test
 	public void testOnAuthenticationSuccess() throws Exception {
 
-		ArrayList<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>();
+		final ArrayList<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>();
 
-		Role role = new Role();
+		final Role role = new Role();
 		role.setName("role1");
 
 		LogUtil.info("User Role=" + role.getName());
 
-		GrantedAuthority authority = new GrantedAuthority() {
+		final GrantedAuthority authority = new GrantedAuthority() {
 			private static final long serialVersionUID = 1111910744353756118L;
 
 			@Override
@@ -136,8 +136,8 @@ public class AuthSuccessTest {
 
 		authorities.add(authority);
 
-		User user = new User();
-		ConfigurationUserDetails configurationUserDetails = new ConfigurationUserDetails(user);
+		final User user = new User();
+		final ConfigurationUserDetails configurationUserDetails = new ConfigurationUserDetails(user);
 		user.setRole(role);
 
 		// stubbing
@@ -182,7 +182,7 @@ public class AuthSuccessTest {
 		try {
 			classUnderTest.onAuthenticationSuccess(mockRequest, mockResponse, mockAuthentication);
 			fail("Expected a ServletException to be thrown");
-		} catch (ServletException e) {
+		} catch (final ServletException e) {
 			assertEquals("principal is NOT instanceof ConfigurationUserDetails", e.getMessage());
 		}
 	}
@@ -196,10 +196,10 @@ public class AuthSuccessTest {
 	@Test
 	public void testBuildAuthorizationProfile() throws JsonProcessingException, IOException {
 
-		AuthorizationProfile authorizationProfile = classUnderTest.buildAuthorizationProfile(buildConfigurationUserDetails());
+		final AuthorizationProfile authorizationProfile = classUnderTest.buildAuthorizationProfile(buildConfigurationUserDetails());
 
-		ObjectMapper objectMapper = new ObjectMapper();
-		String authorizationProfileString = objectMapper.writeValueAsString(authorizationProfile);
+		final ObjectMapper objectMapper = new ObjectMapper();
+		final String authorizationProfileString = objectMapper.writeValueAsString(authorizationProfile);
 
 		assertNotNull(authorizationProfileString);
 	}
@@ -211,14 +211,14 @@ public class AuthSuccessTest {
 	 */
 	private ConfigurationUserDetails buildConfigurationUserDetails() {
 
-		User user = new User();
+		final User user = new User();
 		user.setUsername("admin");
 		user.setFirstName("Administrator");
-		Role role = new Role();
+		final Role role = new Role();
 		role.setName("role1");
 		user.setRole(role);
 
-		ConfigurationUserDetails details = new ConfigurationUserDetails(user);
+		final ConfigurationUserDetails details = new ConfigurationUserDetails(user);
 
 		return details;
 	}

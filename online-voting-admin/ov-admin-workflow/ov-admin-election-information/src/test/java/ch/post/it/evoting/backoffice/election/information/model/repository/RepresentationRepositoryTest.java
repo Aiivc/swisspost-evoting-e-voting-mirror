@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.repository;
 
@@ -49,7 +49,7 @@ public class RepresentationRepositoryTest {
 	@DatabaseSetup(value = "classpath:db_test_datasets/ElectionRepresentationTest/initial_data.xml", type = DatabaseOperation.INSERT)
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectionRepresentationTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void check_get_first_representation_available() {
-		List<BigInteger> expectedPrimesForElectionEvent1 = Arrays
+		final List<BigInteger> expectedPrimesForElectionEvent1 = Arrays
 				.asList(BigInteger.valueOf(197), BigInteger.valueOf(211), BigInteger.valueOf(223), BigInteger.valueOf(229));
 
 		// election event 1, get just 1 element
@@ -76,13 +76,13 @@ public class RepresentationRepositoryTest {
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectionRepresentationTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void check_query_bring_elements_expected_bigger_than_g() {
 
-		List<BigInteger> expectedPrimesForElectionEvent2 = Arrays
+		final List<BigInteger> expectedPrimesForElectionEvent2 = Arrays
 				.asList(BigInteger.valueOf(23), BigInteger.valueOf(29), BigInteger.valueOf(37), BigInteger.valueOf(53), BigInteger.valueOf(59),
 						BigInteger.valueOf(67), BigInteger.valueOf(73), BigInteger.valueOf(83), BigInteger.valueOf(89), BigInteger.valueOf(107),
 						BigInteger.valueOf(109), BigInteger.valueOf(113), BigInteger.valueOf(127), BigInteger.valueOf(139));
 
 		// election event 2, get all elements
-		ElectionEvent electionEvent = electionEventRepository.findOne("52");
+		final ElectionEvent electionEvent = electionEventRepository.findOne("52");
 		List<Representation> list = repository
 				.findLowestAvailableRepresentationByElectionEvent(electionEvent, electionEvent.getEncryptionParameters().getId(),
 						new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG()), new PageRequest(0, 100));

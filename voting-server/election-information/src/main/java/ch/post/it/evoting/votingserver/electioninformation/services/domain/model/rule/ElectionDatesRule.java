@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -12,8 +12,7 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.service.election.ElectionService;
 
 /**
- * Rule which validates if the election is active when the vote is about to be saved in the Ballot
- * Box. It takes into account the gracePeriod
+ * Rule which validates if the election is active when the vote is about to be saved in the Ballot Box. It takes into account the gracePeriod
  */
 public class ElectionDatesRule implements AbstractRule<Vote> {
 
@@ -24,12 +23,12 @@ public class ElectionDatesRule implements AbstractRule<Vote> {
 	 * This method validates whether the ballot box is still active before storing the vote
 	 *
 	 * @param vote - the vote to be validated.
-	 * @return A ValidationError containing information about the execution of the rule. If fails, the
-	 * dates of election are added as additional information.
+	 * @return A ValidationError containing information about the execution of the rule. If fails, the dates of election are added as additional
+	 * information.
 	 */
 	@Override
-	public ValidationError execute(Vote vote) {
-		ElectionValidationRequest request = ElectionValidationRequest
+	public ValidationError execute(final Vote vote) {
+		final ElectionValidationRequest request = ElectionValidationRequest
 				.create(vote.getTenantId(), vote.getElectionEventId(), vote.getBallotBoxId(), true);
 		return electionService.validateIfElectionIsOpen(request);
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.infrastructure.persistence;
 
@@ -28,7 +28,7 @@ public class OrTenantKeystoreRepositoryImpl extends BaseRepositoryImpl<TenantKey
 	@Override
 	public TenantKeystoreEntity getByTenantAndType(final String tenantId, final String keyType) {
 
-		TypedQuery<TenantKeystore> query = entityManager
+		final TypedQuery<TenantKeystore> query = entityManager
 				.createQuery("SELECT a FROM TenantKeystore a where a.keyType=:keyType AND a.tenantId=:tenantId", TenantKeystore.class);
 
 		query.setParameter(PARAMETER_KEY_TYPE, keyType);
@@ -43,7 +43,7 @@ public class OrTenantKeystoreRepositoryImpl extends BaseRepositoryImpl<TenantKey
 	@Override
 	public boolean checkIfKeystoreExists(final String tenantId, final String keyType) {
 
-		TypedQuery<TenantKeystore> query = entityManager
+		final TypedQuery<TenantKeystore> query = entityManager
 				.createQuery("SELECT a FROM TenantKeystore a where a.keyType=:keyType AND a.tenantId=:tenantId", TenantKeystore.class);
 		query.setParameter(PARAMETER_KEY_TYPE, keyType);
 		query.setParameter(PARAMETER_TENANT_ID, tenantId);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballot;
 
@@ -20,8 +20,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import ch.post.it.evoting.votingserver.commons.domain.model.Constants;
 
 /**
- * The entity representing a ballot. A ballot contains all the voting options for a selection of
- * elections from an election event.
+ * The entity representing a ballot. A ballot contains all the voting options for a selection of elections from an election event.
  */
 @Entity
 @Table(name = "BALLOT")
@@ -94,7 +93,7 @@ public class Ballot {
 	 *
 	 * @param json The json ballot to set.
 	 */
-	public void setJson(String json) {
+	public void setJson(final String json) {
 		this.json = json;
 	}
 
@@ -112,7 +111,7 @@ public class Ballot {
 	 *
 	 * @param id The id to set.
 	 */
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -130,7 +129,7 @@ public class Ballot {
 	 *
 	 * @param tenantId The tenantId to set.
 	 */
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -148,7 +147,7 @@ public class Ballot {
 	 *
 	 * @param electionEventId The electionEventId to set.
 	 */
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -166,7 +165,7 @@ public class Ballot {
 	 *
 	 * @param ballotId The ballotId to set.
 	 */
-	public void setBallotId(String ballotId) {
+	public void setBallotId(final String ballotId) {
 		this.ballotId = ballotId;
 	}
 
@@ -184,7 +183,7 @@ public class Ballot {
 	 *
 	 * @param signature The signature to set.
 	 */
-	public void setSignature(String signature) {
+	public void setSignature(final String signature) {
 		this.signature = signature;
 	}
 }

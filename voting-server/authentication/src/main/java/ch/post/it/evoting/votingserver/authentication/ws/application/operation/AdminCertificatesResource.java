@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.ws.application.operation;
 
@@ -51,8 +51,8 @@ public class AdminCertificatesResource {
 	 * @param electionEventId - the identifier of the election event.
 	 * @param trackingId      - the track id to be used for logging purposes.
 	 * @param request         - the http servlet request.
-	 * @return If the operation is successfully performed, returns a response with HTTP status code
-	 * 200 and the admin board certificate in JSON format.
+	 * @return If the operation is successfully performed, returns a response with HTTP status code 200 and the admin board certificate in JSON
+	 * format.
 	 * @throws ApplicationException      if one of the input parameters is not valid.
 	 * @throws ResourceNotFoundException if the resource cannot be found
 	 * @throws JsonProcessingException   if there was an error during processing of the JSON file
@@ -62,24 +62,28 @@ public class AdminCertificatesResource {
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response getCertificatesInformation(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final
+			String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final
+			String electionEventId,
 			@Context
-					HttpServletRequest request) throws ApplicationException, ResourceNotFoundException, JsonProcessingException {
+			final
+			HttpServletRequest request) throws ApplicationException, ResourceNotFoundException, JsonProcessingException {
 		trackIdInstance.setTrackId(trackingId);
 
 		validateInput(tenantId, electionEventId);
 
-		AdminBoardCertificates certs = adminBoardCertificateService.getAdminBoardAndTenantCA(tenantId, electionEventId);
+		final AdminBoardCertificates certs = adminBoardCertificateService.getAdminBoardAndTenantCA(tenantId, electionEventId);
 
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		return Response.ok(objectMapper.writeValueAsString(certs)).build();
 	}
 
-	private void validateInput(String tenantId, String electionEventId) throws ApplicationException {
+	private void validateInput(final String tenantId, final String electionEventId) throws ApplicationException {
 		if (tenantId == null || tenantId.isEmpty()) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_TENANT_ID_IS_NULL);
 		}

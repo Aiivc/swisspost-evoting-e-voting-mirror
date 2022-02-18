@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -65,7 +65,7 @@ public class ContestTranslationsQuestionsValidator {
 	 * @param blankText the blankText parameter.
 	 * @param errors    the errors holder object.
 	 */
-	private void validateBlankText(String blankText, final Errors errors) {
+	private void validateBlankText(final String blankText, final Errors errors) {
 
 		if (blankText == null) {
 			LogUtil.error("Question translation blank text is null.");
@@ -79,7 +79,7 @@ public class ContestTranslationsQuestionsValidator {
 			return;
 		}
 
-		String trimBlankText = blankText.trim();
+		final String trimBlankText = blankText.trim();
 
 		if (trimBlankText.length() > BLANK_TEXT_MAX_LENGTH) {
 			LogUtil.error("Question translation blank text is too long.");
@@ -115,10 +115,10 @@ public class ContestTranslationsQuestionsValidator {
 			return false;
 		}
 
-		List<String> questionsTranslationsAliases = translationsResourceQuestions.stream().map(QuestionRESTData::getAlias)
+		final List<String> questionsTranslationsAliases = translationsResourceQuestions.stream().map(QuestionRESTData::getAlias)
 				.collect(Collectors.toList());
 
-		List<String> questionsRequestAliases = requestQuestions.stream().map(QuestionRESTData::getAlias).collect(Collectors.toList());
+		final List<String> questionsRequestAliases = requestQuestions.stream().map(QuestionRESTData::getAlias).collect(Collectors.toList());
 
 		if (!questionsRequestAliases.containsAll(questionsTranslationsAliases)) {
 			LogUtil.error("Contest questions translations do not match with the questions contained in the request");

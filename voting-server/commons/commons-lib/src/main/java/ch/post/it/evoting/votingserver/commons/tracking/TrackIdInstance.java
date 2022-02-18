@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.tracking;
 
@@ -29,7 +29,7 @@ public class TrackIdInstance {
 	 *
 	 * @param trackId the new track id.
 	 */
-	public void setTrackId(String trackId) {
+	public void setTrackId(final String trackId) {
 		this.trackId = trackId;
 		MDC.put("trackId", trackId);
 	}

@@ -21,10 +21,6 @@ function ValidationTestData() {
 	const _nonBoolean = '';
 	const _nonJsonString = 'Not a JSON string';
 	const _nonArray = '';
-	const _nonStringArray = [];
-	_nonStringArray.push(1);
-	_nonStringArray.push(2);
-	_nonStringArray.push(3);
 	const _nonObjectArray = [];
 	_nonObjectArray.push(1);
 	_nonObjectArray.push(2);
@@ -34,12 +30,8 @@ function ValidationTestData() {
 	_emptyObjectArray.push({});
 	_emptyObjectArray.push({});
 
-	const _publicKeyFromAnotherGroup = commonTestData.getLargePublicKey();
-	const _publicKeyElementsFromAnotherGroup = commonTestData.getLargePublicKeyElements();
 	const _privateKeyFromAnotherGroup = commonTestData.getLargePrivateKey();
 	const _privateKeyExponentsFromAnotherGroup = commonTestData.getExponentsFromLargeZpSubgroup();
-	const _elementsFromAnotherGroup =
-		commonTestData.getElementsFromLargeZpSubgroup();
 
 	this.getNonObject = function () {
 		return _nonObject;
@@ -61,10 +53,6 @@ function ValidationTestData() {
 		return _nonArray;
 	};
 
-	this.getNonStringArray = function () {
-		return _nonStringArray;
-	};
-
 	this.getNonObjectArray = function () {
 		return _nonObjectArray;
 	};
@@ -73,23 +61,11 @@ function ValidationTestData() {
 		return _emptyObjectArray;
 	};
 
-	this.getPublicKeyElementsFromAnotherGroup = function () {
-		return _publicKeyElementsFromAnotherGroup;
-	};
-
-	this.getPublicKeyFromAnotherGroup = function () {
-		return _publicKeyFromAnotherGroup;
-	};
-
 	this.getPrivateKeyExponentsFromAnotherGroup = function () {
 		return _privateKeyExponentsFromAnotherGroup;
 	};
 
 	this.getPrivateKeyFromAnotherGroup = function () {
 		return _privateKeyFromAnotherGroup;
-	};
-
-	this.getElementsFromAnotherGroup = function () {
-		return _elementsFromAnotherGroup;
 	};
 }

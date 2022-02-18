@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -74,8 +74,8 @@ public class EncryptionParameters implements Serializable {
 
 	}
 
-	public EncryptionParameters(String p, String q, String g, byte[] representationsFile, byte[] representationsSignatureFile,
-			byte[] encryptionParametersFile) {
+	public EncryptionParameters(final String p, final String q, final String g, final byte[] representationsFile, final byte[] representationsSignatureFile,
+			final byte[] encryptionParametersFile) {
 		encryptionParameterP = p;
 		encryptionParameterQ = q;
 		encryptionParameterG = g;
@@ -153,7 +153,7 @@ public class EncryptionParameters implements Serializable {
 	 *
 	 * @param id the id to set
 	 */
-	public void setId(String id) {
+	public void setId(final String id) {
 		this.id = id;
 	}
 
@@ -161,7 +161,7 @@ public class EncryptionParameters implements Serializable {
 		return representationsFile;
 	}
 
-	public void setRepresentationsFile(byte[] representationsFile) {
+	public void setRepresentationsFile(final byte[] representationsFile) {
 		this.representationsFile = representationsFile;
 	}
 
@@ -169,7 +169,7 @@ public class EncryptionParameters implements Serializable {
 		return representationsSignatureFile;
 	}
 
-	public void setRepresentationsSignatureFile(byte[] representationsSignatureFile) {
+	public void setRepresentationsSignatureFile(final byte[] representationsSignatureFile) {
 		this.representationsSignatureFile = representationsSignatureFile;
 	}
 
@@ -177,7 +177,7 @@ public class EncryptionParameters implements Serializable {
 		return encryptionParametersFile;
 	}
 
-	public void setEncryptionParametersFile(byte[] encryptionParametersFile) {
+	public void setEncryptionParametersFile(final byte[] encryptionParametersFile) {
 		this.encryptionParametersFile = encryptionParametersFile;
 	}
 
@@ -192,7 +192,7 @@ public class EncryptionParameters implements Serializable {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -202,7 +202,7 @@ public class EncryptionParameters implements Serializable {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		EncryptionParameters other = (EncryptionParameters) obj;
+		final EncryptionParameters other = (EncryptionParameters) obj;
 		if (encryptionParameterG == null) {
 			if (other.encryptionParameterG != null) {
 				return false;

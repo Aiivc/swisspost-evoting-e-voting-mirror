@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.service.impl;
 
@@ -69,20 +69,20 @@ public class BallotBindingsValidatorTest {
 	public void testCheckIfBoundBallotBoxIdsContainLockedEntityHappyPath() {
 
 		/* Preparation */
-		String ballotId = "ea1";
-		List<String> boundBallotBoxIds = new ArrayList<String>();
+		final String ballotId = "ea1";
+		final List<String> boundBallotBoxIds = new ArrayList<String>();
 		boundBallotBoxIds.add("bb1");
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bb1");
 		bb1.setStatus(Status.NEW);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
-		Ballot ea1 = new Ballot();
+		final Ballot ea1 = new Ballot();
 		ea1.setId(ballotId);
-		BallotData ballotData = new BallotData();
+		final BallotData ballotData = new BallotData();
 		ballotData.getBallots().add(ea1);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -108,11 +108,11 @@ public class BallotBindingsValidatorTest {
 	public void testCheckIfBoundBallotBoxIdsContainLockedEntityInvalidBallot() {
 
 		/* Preparation */
-		String ballotId = "ea1";
-		List<String> boundBallotBoxIds = new ArrayList<String>();
+		final String ballotId = "ea1";
+		final List<String> boundBallotBoxIds = new ArrayList<String>();
 		boundBallotBoxIds.add("bb1");
 
-		BallotData ballotData = new BallotData();
+		final BallotData ballotData = new BallotData();
 		ballotData.getErrors().add(new ResponseError());
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -138,16 +138,16 @@ public class BallotBindingsValidatorTest {
 	public void testCheckIfBoundBallotBoxIdsContainLockedEntityInvalidBallotBox() {
 
 		/* Preparation */
-		String ballotId = "ea1";
-		List<String> boundBallotBoxIds = new ArrayList<String>();
+		final String ballotId = "ea1";
+		final List<String> boundBallotBoxIds = new ArrayList<String>();
 		boundBallotBoxIds.add("bb1");
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getErrors().add(new ResponseError());
 
-		Ballot ea1 = new Ballot();
+		final Ballot ea1 = new Ballot();
 		ea1.setId(ballotId);
-		BallotData ballotData = new BallotData();
+		final BallotData ballotData = new BallotData();
 		ballotData.getBallots().add(ea1);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -173,20 +173,20 @@ public class BallotBindingsValidatorTest {
 	public void testCheckIfBoundBallotBoxIdsContainLockedEntityLockedBallotBox() {
 
 		/* Preparation */
-		String ballotId = "ea1";
-		List<String> boundBallotBoxIds = new ArrayList<String>();
+		final String ballotId = "ea1";
+		final List<String> boundBallotBoxIds = new ArrayList<String>();
 		boundBallotBoxIds.add("bb1");
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("bb1");
 		bb1.setStatus(Status.LOCKED);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
-		Ballot ea1 = new Ballot();
+		final Ballot ea1 = new Ballot();
 		ea1.setId(ballotId);
-		BallotData ballotData = new BallotData();
+		final BallotData ballotData = new BallotData();
 		ballotData.getBallots().add(ea1);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");

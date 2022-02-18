@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.cryptolib.certificates.csr;
 
@@ -39,8 +39,8 @@ public class BouncyCastleCertificateRequestSigner implements CertificateRequestS
 	public static final String END_DATE = "end";
 
 	private static X509CertificateGenerator createCertificateGenerator() {
-		CertificatesService certificatesService = new CertificatesService();
-		CertificateDataBuilder certificateDataBuilder = new CertificateDataBuilder();
+		final CertificatesService certificatesService = new CertificatesService();
+		final CertificateDataBuilder certificateDataBuilder = new CertificateDataBuilder();
 
 		return new X509CertificateGenerator(certificatesService, certificateDataBuilder);
 	}
@@ -48,17 +48,17 @@ public class BouncyCastleCertificateRequestSigner implements CertificateRequestS
 	public CSRSigningInputProperties getCsrSigningInputProperties(final CredentialProperties credentialProperties) throws GeneralCryptoLibException {
 
 		final Properties props = new Properties();
-		try (InputStream input = Thread.currentThread().getContextClassLoader().getResourceAsStream(credentialProperties.getPropertiesFile())) {
+		try (final InputStream input = Thread.currentThread().getContextClassLoader().getResourceAsStream(credentialProperties.getPropertiesFile())) {
 			props.load(input);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new GeneralCryptoLibException("An error occurred while loading the tenant certificate properties", e);
 		}
 
-		String start = props.getProperty(START_DATE);
-		String end = props.getProperty(END_DATE);
+		final String start = props.getProperty(START_DATE);
+		final String end = props.getProperty(END_DATE);
 
-		ZonedDateTime notBefore = ZonedDateTime.ofInstant(Instant.parse(start), ZoneOffset.UTC);
-		ZonedDateTime notAfter = ZonedDateTime.ofInstant(Instant.parse(end), ZoneOffset.UTC);
+		final ZonedDateTime notBefore = ZonedDateTime.ofInstant(Instant.parse(start), ZoneOffset.UTC);
+		final ZonedDateTime notAfter = ZonedDateTime.ofInstant(Instant.parse(end), ZoneOffset.UTC);
 
 		return new CSRSigningInputProperties(notBefore, notAfter, credentialProperties.getCredentialType());
 	}
@@ -66,21 +66,21 @@ public class BouncyCastleCertificateRequestSigner implements CertificateRequestS
 	public CryptoAPIX509Certificate signCSR(final X509Certificate issuerCA, final PrivateKey issuerPrivateKey,
 			final JcaPKCS10CertificationRequest csr, final CSRSigningInputProperties csrSigningInputProperties) throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate issuerCert = getCryptoAPIX509CertificateFromX509Certificate(issuerCA);
+		final CryptoAPIX509Certificate issuerCert = getCryptoAPIX509CertificateFromX509Certificate(issuerCA);
 
-		X500Name subject = csr.getSubject();
+		final X500Name subject = csr.getSubject();
 
-		RDN cn = subject.getRDNs(BCStyle.CN)[0];
-		String subjectCN = IETFUtils.valueToString(cn.getFirst().getValue());
+		final RDN cn = subject.getRDNs(BCStyle.CN)[0];
+		final String subjectCN = IETFUtils.valueToString(cn.getFirst().getValue());
 
-		RDN ou = subject.getRDNs(BCStyle.OU)[0];
-		String subjectOU = IETFUtils.valueToString(ou.getFirst().getValue());
+		final RDN ou = subject.getRDNs(BCStyle.OU)[0];
+		final String subjectOU = IETFUtils.valueToString(ou.getFirst().getValue());
 
-		RDN o = subject.getRDNs(BCStyle.O)[0];
-		String subjectO = IETFUtils.valueToString(o.getFirst().getValue());
+		final RDN o = subject.getRDNs(BCStyle.O)[0];
+		final String subjectO = IETFUtils.valueToString(o.getFirst().getValue());
 
-		RDN c = subject.getRDNs(BCStyle.C)[0];
-		String subjectC = IETFUtils.valueToString(c.getFirst().getValue());
+		final RDN c = subject.getRDNs(BCStyle.C)[0];
+		final String subjectC = IETFUtils.valueToString(c.getFirst().getValue());
 
 		final CertificateParameters certificateParameters = new CertificateParameters();
 
@@ -91,7 +91,7 @@ public class BouncyCastleCertificateRequestSigner implements CertificateRequestS
 		certificateParameters.setUserSubjectOrg(subjectO);
 		certificateParameters.setUserSubjectCountry(subjectC);
 
-		X509DistinguishedName issuerDN = issuerCert.getSubjectDn();
+		final X509DistinguishedName issuerDN = issuerCert.getSubjectDn();
 		certificateParameters.setUserIssuerCn(issuerDN.getCommonName());
 		certificateParameters.setUserIssuerOrgUnit(issuerDN.getOrganizationalUnit());
 		certificateParameters.setUserIssuerOrg(issuerDN.getOrganization());
@@ -107,13 +107,13 @@ public class BouncyCastleCertificateRequestSigner implements CertificateRequestS
 		certificateParameters.setUserNotBefore(csrSigningInputProperties.getNotBefore());
 		certificateParameters.setUserNotAfter(csrSigningInputProperties.getNotAfter());
 
-		PublicKey subjectPublicKey = getPublickeyFromCsr(csr);
-		X509CertificateGenerator certificateGenerator = createCertificateGenerator();
-		CryptoAPIX509Certificate tenantCACert;
+		final PublicKey subjectPublicKey = getPublickeyFromCsr(csr);
+		final X509CertificateGenerator certificateGenerator = createCertificateGenerator();
+		final CryptoAPIX509Certificate tenantCACert;
 
 		try {
 			tenantCACert = certificateGenerator.generate(certificateParameters, subjectPublicKey, issuerPrivateKey);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new GeneralCryptoLibException("An error occurred while creating the tenant certificate", e);
 		}
 
@@ -121,20 +121,20 @@ public class BouncyCastleCertificateRequestSigner implements CertificateRequestS
 	}
 
 	private PublicKey getPublickeyFromCsr(final JcaPKCS10CertificationRequest csr) throws GeneralCryptoLibException {
-		PublicKey subjectPublicKey;
+		final PublicKey subjectPublicKey;
 		try {
 			subjectPublicKey = csr.getPublicKey();
-		} catch (InvalidKeyException | NoSuchAlgorithmException e) {
+		} catch (final InvalidKeyException | NoSuchAlgorithmException e) {
 			throw new GeneralCryptoLibException("Could not retrieve the public key from the CSR", e);
 		}
 		return subjectPublicKey;
 	}
 
 	private CryptoAPIX509Certificate getCryptoAPIX509CertificateFromX509Certificate(final X509Certificate issuerCA) throws GeneralCryptoLibException {
-		CryptoAPIX509Certificate issuerCert;
+		final CryptoAPIX509Certificate issuerCert;
 		try {
 			issuerCert = new CryptoX509Certificate(issuerCA);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new GeneralCryptoLibException("An error occurred while reading the platform root certificate data", e);
 		}
 		return issuerCert;

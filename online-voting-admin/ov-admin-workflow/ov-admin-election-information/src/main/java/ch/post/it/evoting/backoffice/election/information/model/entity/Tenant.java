@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -68,7 +68,7 @@ public class Tenant implements Translatable, Serializable {
 	 *
 	 * @param id the id to set
 	 */
-	public void setId(String id) {
+	public void setId(final String id) {
 		this.id = id;
 	}
 
@@ -86,7 +86,7 @@ public class Tenant implements Translatable, Serializable {
 	 *
 	 * @param name the name to set
 	 */
-	public void setName(String name) {
+	public void setName(final String name) {
 		this.name = name;
 	}
 
@@ -106,7 +106,7 @@ public class Tenant implements Translatable, Serializable {
 	 * @param languageTag the languageTag to set
 	 */
 	@Override
-	public void setLanguageTag(String languageTag) {
+	public void setLanguageTag(final String languageTag) {
 		this.languageTag = languageTag;
 	}
 
@@ -118,7 +118,7 @@ public class Tenant implements Translatable, Serializable {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -141,7 +141,7 @@ public class Tenant implements Translatable, Serializable {
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			Tenant other = (Tenant) obj;
+			final Tenant other = (Tenant) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;

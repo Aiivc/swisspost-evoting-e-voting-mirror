@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -54,7 +54,7 @@ public class SDMTenantExportResourceAssembly {
 	 * @return the SDM tenant export resource
 	 */
 	public SDMTenantExportResource toResource(final ExportData exportData) {
-		SDMTenantExportResource sDMTenantExportResource = new SDMTenantExportResource();
+		final SDMTenantExportResource sDMTenantExportResource = new SDMTenantExportResource();
 
 		sDMTenantExportResource.setResourceType(CONFIGURATION);
 		sDMTenantExportResource.setTenant(tenantExportResourceBuilder.build(exportData));

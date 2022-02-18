@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /* jshint maxlen: 6666 */
 const codec = require('cryptolib-js/src/codec');
@@ -8,13 +8,13 @@ const keyStoreService = require('cryptolib-js/src/extendedkeystore').newService(
 module.exports = (function () {
 	'use strict';
 
-	// Stores voting protocol parameters and keys
+	// Extracts the credential ID signing key and authentication token signer key from the credential keystore
 
-	const extractCredentials = function (credentialData, pass) {
-		let ksObject, ks, certificateAuth, certificateSign;
+	const extractCredentials = function (credentialData, credentialKeystoreSymmetricKey) {
+		let credentialKeystoreObject, credentialKeystore, authenticationTokenSignerCertificate, credentialIdSigningCertificate;
 
 		try {
-			ksObject = JSON.parse(
+			credentialKeystoreObject = JSON.parse(
 				codec.utf8Decode(codec.base64Decode(credentialData.data)),
 			);
 		} catch (e) {
@@ -22,19 +22,19 @@ module.exports = (function () {
 		}
 
 		try {
-			ks = keyStoreService.newExtendedKeyStore(ksObject, pass);
-			certificateAuth = ks.getCertificateBySubject('Auth ' + credentialData.id);
-			certificateSign = ks.getCertificateBySubject('Sign ' + credentialData.id);
+			credentialKeystore = keyStoreService.newExtendedKeyStore(credentialKeystoreObject, credentialKeystoreSymmetricKey);
+			authenticationTokenSignerCertificate = credentialKeystore.getCertificateBySubject('Auth ' + credentialData.id);
+			credentialIdSigningCertificate = credentialKeystore.getCertificateBySubject('Sign ' + credentialData.id);
 		} catch (e) {
-			throw new Error('Could not access keystore');
+			throw new Error('Could not access credential keystore');
 		}
 
 		return {
 			//credentialData.id
-			voterPrivateKey: ks.getPrivateKey('sign', pass),
-			authPrivateKey: ks.getPrivateKey('auth_sign', pass),
-			certificate: certificateSign,
-			certificateAuth: certificateAuth,
+			voterPrivateKey: credentialKeystore.getPrivateKey('sign', credentialKeystoreSymmetricKey),
+			authPrivateKey: credentialKeystore.getPrivateKey('auth_sign', credentialKeystoreSymmetricKey),
+			certificate: credentialIdSigningCertificate,
+			certificateAuth: authenticationTokenSignerCertificate,
 			credentialId: credentialData.id,
 		};
 	};

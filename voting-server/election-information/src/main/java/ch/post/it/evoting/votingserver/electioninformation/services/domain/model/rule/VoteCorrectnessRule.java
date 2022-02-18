@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -55,7 +55,8 @@ public class VoteCorrectnessRule implements AbstractRule<Vote> {
 		try {
 			ballot = ballotRepository.findByTenantIdElectionEventIdBallotId(vote.getTenantId(), vote.getElectionEventId(), ballotId);
 		} catch (ResourceNotFoundException e) {
-			final String errorDescription = String.format("Cannot retrieve the ballot %s for voting card %s.", ballotId, votingCardId);
+			final String errorDescription = String.format("Cannot retrieve the ballot for a voting card. [ballotId=%s, votingCardId=%s]", ballotId,
+					votingCardId);
 			LOGGER.error(errorDescription, e);
 			result.setErrorArgs(new String[] { errorDescription });
 			return result;
@@ -65,8 +66,9 @@ public class VoteCorrectnessRule implements AbstractRule<Vote> {
 		try {
 			combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(ballot.getJson()));
 		} catch (IOException e) {
-			final String errorDescription = String
-					.format("Cannot deserialize the ballot json string to a valid Ballot object for voting card %s.", votingCardId);
+			final String errorDescription = String.format(
+					"Cannot deserialize the ballot json string to a valid Ballot object for a voting card. [votingCardId=%s]",
+					votingCardId);
 			LOGGER.error(errorDescription, e);
 			result.setErrorArgs(new String[] { errorDescription });
 
@@ -75,9 +77,9 @@ public class VoteCorrectnessRule implements AbstractRule<Vote> {
 
 		final String validationErrors = validate(vote, combinedCorrectnessInformation);
 		if (!StringUtils.isEmpty(validationErrors)) {
-			final String errorDescription = String
-					.format("Vote correctness validation failed for voting card %s due to the following error: %s%s.", votingCardId,
-							System.lineSeparator(), validationErrors);
+			final String errorDescription = String.format(
+					"Vote correctness validation failed for a voting card due to the following error: [votingCardId=%s]%s%s.",
+					votingCardId, System.lineSeparator(), validationErrors);
 			LOGGER.error(errorDescription);
 			result.setErrorArgs(new String[] { errorDescription });
 
@@ -101,17 +103,19 @@ public class VoteCorrectnessRule implements AbstractRule<Vote> {
 
 		if (correctnessIds.size() != combinedCorrectnessInformation.getTotalNumberOfSelections()) {
 
-			errors.append(String.format("The size of the vote's correctnessIds (%s) does not match the expected total number of selections (%s).%s",
+			errors.append(String.format(
+					"The size of the vote's correctnessIds does not match the expected total number of selections. [correctnessIdsSize=%s, totalNumberOfSelections=%s]%s",
 					correctnessIds.size(), combinedCorrectnessInformation.getTotalNumberOfSelections(), System.lineSeparator()));
 
 		} else {
 
 			for (int index = 0; index < combinedCorrectnessInformation.getTotalNumberOfSelections(); index++) {
 				final String correctnessId = combinedCorrectnessInformation.getCorrectnessIdForSelectionIndex(index);
-				if (!correctnessIds.remove(correctnessId)) {
-					errors.append(String.format(
-							"For index %s, the correctnessId (%s) does not match any remaining expected element of the vote's correctnessIds.%s",
-							index, correctnessId, System.lineSeparator()));
+				if (!correctnessId.equals(correctnessIds.get(index))) {
+					errors.append(
+							String.format(
+									"For index %s, the correctnessId does not match the expected element of the vote's correctnessIds. [correctnessId=%s, expected element=%s]%s",
+									index, correctnessId, correctnessIds.get(index), System.lineSeparator()));
 				}
 			}
 

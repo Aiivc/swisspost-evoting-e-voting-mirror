@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -47,15 +47,15 @@ public class ElectoralAuthorityBindingsValidator {
 
 		LogUtil.debug("Checks if the list of bound ballot box ids contains id of locked entity.");
 
-		ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(electoralAuthorityId);
+		final ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(electoralAuthorityId);
 
 		if (electoralAuthorityData.getErrors().isEmpty()) {
 
-			for (String ballotBoxId : boundBallotBoxIds) {
-				BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(ballotBoxId);
+			for (final String ballotBoxId : boundBallotBoxIds) {
+				final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(ballotBoxId);
 
 				if (ballotBoxData.getErrors().isEmpty()) {
-					BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
+					final BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
 
 					if (ballotBox.getStatus().equals(Status.LOCKED)) {
 						LogUtil.error("The list of bound ballot box ids contains id of locked entity.");

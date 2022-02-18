@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.rest.resource.assembly;
 
@@ -72,7 +72,7 @@ public class ElectoralAuthorityListResourceWithPaginationAssembly {
 	 */
 	public ElectoralAuthorityListResourceWithPagination toResource() {
 
-		ElectoralAuthorityListResourceWithPagination electoralAuthorityListResourceWithPagination = buildList();
+		final ElectoralAuthorityListResourceWithPagination electoralAuthorityListResourceWithPagination = buildList();
 
 		buildPagination(electoralAuthorityListResourceWithPagination);
 
@@ -86,17 +86,17 @@ public class ElectoralAuthorityListResourceWithPaginationAssembly {
 	 */
 	private ElectoralAuthorityListResourceWithPagination buildList() {
 
-		List<ElectoralAuthority> electoralAuthorities = electoralAuthorityPage.getElectoralAuthorities();
+		final List<ElectoralAuthority> electoralAuthorities = electoralAuthorityPage.getElectoralAuthorities();
 
-		ElectoralAuthorityListResourceWithPagination electoralAuthorityListResourceWithPagination = new ElectoralAuthorityListResourceWithPagination();
+		final ElectoralAuthorityListResourceWithPagination electoralAuthorityListResourceWithPagination = new ElectoralAuthorityListResourceWithPagination();
 
 		electoralAuthorityListResourceWithPagination.setElectionEventTitle(electoralAuthorityPage.getElectionEventTitle());
 
 		electoralAuthorityListResourceWithPagination.setResourceType(ELECTORAL_AUTHORITY);
 
-		for (ElectoralAuthority electoralAuthority : electoralAuthorities) {
+		for (final ElectoralAuthority electoralAuthority : electoralAuthorities) {
 
-			ElectoralAuthorityResource electoralAuthorityResource = new ElectoralAuthorityResource();
+			final ElectoralAuthorityResource electoralAuthorityResource = new ElectoralAuthorityResource();
 
 			electoralAuthorityResource.setResourceId(electoralAuthority.getId());
 			electoralAuthorityResource.setTitle(electoralAuthority.getTitle());
@@ -126,8 +126,8 @@ public class ElectoralAuthorityListResourceWithPaginationAssembly {
 	private void buildElectoralBoardMembers(final Set<ElectoralBoardMember> electoralBoardMembers,
 			final ElectoralAuthorityResource electoralAuthorityResource) {
 
-		for (ElectoralBoardMember electoralBoardMember : electoralBoardMembers) {
-			BoardMember boardMember = new BoardMember();
+		for (final ElectoralBoardMember electoralBoardMember : electoralBoardMembers) {
+			final BoardMember boardMember = new BoardMember();
 			boardMember.setMemberName(electoralBoardMember.getName());
 			boardMember.setOrder(electoralBoardMember.getOrder());
 			electoralAuthorityResource.getElectoralBoardMembers().add(boardMember);
@@ -147,8 +147,8 @@ public class ElectoralAuthorityListResourceWithPaginationAssembly {
 
 		electoralAuthorityListResourceWithPagination.getPagination().setCount(electoralAuthorityPage.getTotalElements());
 
-		StringBuilder fields = new StringBuilder();
-		StringBuilder ordering = new StringBuilder();
+		final StringBuilder fields = new StringBuilder();
+		final StringBuilder ordering = new StringBuilder();
 
 		buildFieldAndOrder(fields, ordering);
 
@@ -167,11 +167,11 @@ public class ElectoralAuthorityListResourceWithPaginationAssembly {
 		boolean fieldError = false;
 		boolean orderError = false;
 
-		String[] orderFieldNamesStrArray = paginationInfo.getOrderFieldNamesStrArray();
-		String[] orderFieldNames = Arrays.copyOf(orderFieldNamesStrArray, orderFieldNamesStrArray.length);
+		final String[] orderFieldNamesStrArray = paginationInfo.getOrderFieldNamesStrArray();
+		final String[] orderFieldNames = Arrays.copyOf(orderFieldNamesStrArray, orderFieldNamesStrArray.length);
 
-		String[] orderDirectionsStrArray = paginationInfo.getOrderDirectionsStrArray();
-		String[] orderDirections = Arrays.copyOf(orderDirectionsStrArray, orderDirectionsStrArray.length);
+		final String[] orderDirectionsStrArray = paginationInfo.getOrderDirectionsStrArray();
+		final String[] orderDirections = Arrays.copyOf(orderDirectionsStrArray, orderDirectionsStrArray.length);
 
 		for (int i = 0; i < orderFieldNames.length; i++) {
 
@@ -213,7 +213,7 @@ public class ElectoralAuthorityListResourceWithPaginationAssembly {
 				field = OrderFieldMapper.mapFromBackendToClient(enumField);
 			}
 			// Locale
-		} catch (IllegalArgumentException iae) {
+		} catch (final IllegalArgumentException iae) {
 			LogUtil.error(iae, "Error trying to build the field.");
 			return null;
 		}
@@ -230,7 +230,7 @@ public class ElectoralAuthorityListResourceWithPaginationAssembly {
 		String order = null;
 		try {
 			order = OrderDirection.valueOf(enumOrder.toUpperCase(locale)).getDirectionName().toUpperCase(locale);
-		} catch (IllegalArgumentException iae) {
+		} catch (final IllegalArgumentException iae) {
 			LogUtil.error(iae, "Error trying to build the order.");
 			return null;
 		}

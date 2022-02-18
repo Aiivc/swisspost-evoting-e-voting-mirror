@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.exceptions;
 
@@ -18,7 +18,7 @@ public class LambdaException extends RuntimeException {
 	 *
 	 * @param cause - the exception which is cause of this lambda exception.
 	 */
-	public LambdaException(Exception cause) {
+	public LambdaException(final Exception cause) {
 		super();
 		this.cause = cause;
 	}

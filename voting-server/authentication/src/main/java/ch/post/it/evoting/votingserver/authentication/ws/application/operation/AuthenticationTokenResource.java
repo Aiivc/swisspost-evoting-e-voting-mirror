@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.ws.application.operation;
 
@@ -105,7 +105,8 @@ public class AuthenticationTokenResource {
 	@Consumes(MediaType.APPLICATION_JSON)
 	public Response getAuthenticationToken(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final
+			String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
 			final String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
@@ -126,15 +127,15 @@ public class AuthenticationTokenResource {
 		ValidationUtils.validate(challengeInformation);
 
 		// get certificate and certificate subject common name.
-		String certificatePem = challengeInformation.getCertificate();
-		CryptoX509Certificate cryptoCertificate;
+		final String certificatePem = challengeInformation.getCertificate();
+		final CryptoX509Certificate cryptoCertificate;
 		try {
 			cryptoCertificate = new CryptoX509Certificate((X509Certificate) PemUtils.certificateFromPem(certificatePem));
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			LOGGER.error("Cryptographic error when opening credential ID authorization certificate: ", e);
 			return Response.status(Status.PRECONDITION_FAILED).build();
 		}
-		String subjectCommonName = cryptoCertificate.getSubjectDn().getCommonName();
+		final String subjectCommonName = cryptoCertificate.getSubjectDn().getCommonName();
 
 		// validate subject common name.
 		if (!subjectCommonName.contains(challengeInformation.getCredentialId())) {
@@ -142,24 +143,24 @@ public class AuthenticationTokenResource {
 			return Response.status(Status.PRECONDITION_FAILED).build();
 		}
 
-		ValidationResult certChainValidationResult = certificateChainValidationSerivce.validate(tenantId, electionEventId, certificatePem);
+		final ValidationResult certChainValidationResult = certificateChainValidationSerivce.validate(tenantId, electionEventId, certificatePem);
 
 		// if the certificate chain is successfully validated, then validate
 		// the challenge and generate the token
 		if (certChainValidationResult.isResult()) {
 
 			// validate the challenge
-			ValidationResult challengeValidationResult = challengeInformationValidationService
+			final ValidationResult challengeValidationResult = challengeInformationValidationService
 					.validate(tenantId, electionEventId, credentialId, challengeInformation);
 
 			// if the challenge is successfully validated, then generate the
 			// authentication token
 			if (challengeValidationResult.isResult()) {
 				// generate authentication token
-				AuthenticationTokenMessage authenticationTokenMessage = authenticationTokenFactory
+				final AuthenticationTokenMessage authenticationTokenMessage = authenticationTokenFactory
 						.buildAuthenticationToken(tenantId, electionEventId, credentialId);
 				// returns the result of operation
-				String json = objectMapper.writeValueAsString(authenticationTokenMessage);
+				final String json = objectMapper.writeValueAsString(authenticationTokenMessage);
 				return Response.ok(json).build();
 			} else {
 				LOGGER.error("Validation of credential ID authorization challenge failed.");
@@ -196,10 +197,10 @@ public class AuthenticationTokenResource {
 			final CertificateChainValidationRequest certificateChainValidationRequest) throws JsonProcessingException {
 
 		// validate certificate chain
-		ValidationResult certChainValidationResult = certificateChainValidationSerivce
+		final ValidationResult certChainValidationResult = certificateChainValidationSerivce
 				.validate(tenantId, electionEventId, certificateChainValidationRequest.getCertificateContent());
 
-		String json = objectMapper.writeValueAsString(certChainValidationResult);
+		final String json = objectMapper.writeValueAsString(certChainValidationResult);
 
 		if (certChainValidationResult.isResult()) {
 			LOGGER.info("Requested certificate chain verification has passed: VALID CHAIN.");

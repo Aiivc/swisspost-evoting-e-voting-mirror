@@ -83,11 +83,11 @@ msgstr ""
 msgid "Ballot Casting Key: you will have to introduce this key to validate your options and cast the vote."
 msgstr ""
 
-#: views/review/review.js:63
+#: views/review/review.js:62
 msgid "Ballot sealed"
 msgstr ""
 
-#: contests/services/candidates-only.service.js:72
+#: contests/services/candidates-only.service.js:49
 msgid "Blank vote is not allowed. Please make your choice from the options provided below."
 msgstr ""
 
@@ -159,7 +159,7 @@ msgstr ""
 msgid "Choice Codes: you will have to verify that the displayed codes match the ones you have in your Voting Card."
 msgstr ""
 
-#: views/review/review.js:73
+#: views/review/review.js:72
 msgid "Choice codes generated"
 msgstr ""
 
@@ -385,7 +385,7 @@ msgid ""
 "\t\t\t\t\tconfirmation is compulsory for security purposes."
 msgstr ""
 
-#: views/review/review.js:72
+#: views/review/review.js:71
 msgid "Generating choice codes"
 msgstr ""
 
@@ -693,11 +693,11 @@ msgstr ""
 msgid "Seal ballot"
 msgstr ""
 
-#: views/review/review.js:52
+#: views/review/review.js:51
 msgid "Sealing Ballot ... looks this is taking some time. Please be patient."
 msgstr ""
 
-#: views/review/review.js:51
+#: views/review/review.js:50
 msgid "Sealing Ballot ... please wait"
 msgstr ""
 
@@ -709,7 +709,7 @@ msgstr ""
 msgid "Sealing ballot. Please wait."
 msgstr ""
 
-#: views/review/review.js:62
+#: views/review/review.js:61
 msgid "Sealing your Ballot"
 msgstr ""
 
@@ -920,19 +920,6 @@ msgstr ""
 msgid "The following special characters:"
 msgstr ""
 
-#: contests/services/options.service.js:19
-msgid "The selection is not completed. Make sure you choose an answer for the highlighted questions."
-msgstr ""
-
-#: contests/services/candidates-only.service.js:51
-#: contests/services/lists-and-candidates.service.js:79
-msgid "The selection is not completed. Make sure you choose at least {{min}} candidate/s."
-msgstr ""
-
-#: contests/services/lists-and-candidates.service.js:72
-msgid "The selection is not completed. Make sure you choose at least {{min}} list/s."
-msgstr ""
-
 #: contests/components/candidate-pre-selector.tpl.html:50
 msgid "The text contains invalid characters."
 msgstr ""
@@ -1003,11 +990,11 @@ msgid "Vote Cast"
 msgstr ""
 
 #: views/confirm/confirmation.tpl.html:36
-msgid "Vote Cast Code"
+msgid "Vote Cast Return Code"
 msgstr ""
 
 #: views/modals/help.tpl.html:72
-msgid "Vote Cast Code: you will have to verify this code is the same as the one you have on your Voting Card."
+msgid "Vote Cast Return Code: you will have to verify this code is the same as the one you have on your Voting Card."
 msgstr ""
 
 #: layout/header.html:6
@@ -1054,7 +1041,7 @@ msgid "What is the Start Voting Key?"
 msgstr ""
 
 #: views/modals/help.tpl.html:203
-msgid "What is the Vote Cast Code?"
+msgid "What is the Vote Cast Return Code?"
 msgstr ""
 
 #: views/modals/help.tpl.html:53
@@ -1207,7 +1194,7 @@ msgstr ""
 
 #: views/modals/help.tpl.html:216
 msgid ""
-"You will have to verify that the displayed code matches the ‘Vote Cast Code’ identified with a STAR in your Voting Card.\n"
+"You will have to verify that the displayed code matches the ‘Vote Cast Return Code’ identified with a STAR in your Voting Card.\n"
 "\t\t\t\t\tIf they both match then the voting process has been completed successfully."
 msgstr ""
 

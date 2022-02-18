@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.domain.model.verificationset;
 
@@ -85,7 +85,7 @@ public class VerificationSetEntity {
 	}
 
 	@JsonIgnore
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -95,7 +95,7 @@ public class VerificationSetEntity {
 	}
 
 	@JsonProperty
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -105,7 +105,7 @@ public class VerificationSetEntity {
 	}
 
 	@JsonProperty
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -113,7 +113,7 @@ public class VerificationSetEntity {
 		return verificationCardSetId;
 	}
 
-	public void setVerificationCardSetId(String verificationCardSetId) {
+	public void setVerificationCardSetId(final String verificationCardSetId) {
 		this.verificationCardSetId = verificationCardSetId;
 	}
 
@@ -122,7 +122,7 @@ public class VerificationSetEntity {
 		return json;
 	}
 
-	public void setJson(String json) {
+	public void setJson(final String json) {
 		this.json = json;
 	}
 
@@ -130,7 +130,7 @@ public class VerificationSetEntity {
 		return signature;
 	}
 
-	public void setSignature(String signature) {
+	public void setSignature(final String signature) {
 		this.signature = signature;
 	}
 

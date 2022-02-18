@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.repository;
 
@@ -50,7 +50,7 @@ public class ElectionEventTranslationRepositoryTest {
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectionEventTranslationRepositoryTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void testFindByElectionEvent() {
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
 		assertEquals(4, classUnderTest.findByElectionEvent(electionEvent).size());
@@ -65,7 +65,7 @@ public class ElectionEventTranslationRepositoryTest {
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectionEventTranslationRepositoryTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void testFindByElectionEventAndLocaleIgnoreCase() {
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
 		assertEquals(2, classUnderTest.findByElectionEventAndLocaleIgnoreCase(electionEvent, "en-us").size());
@@ -82,7 +82,7 @@ public class ElectionEventTranslationRepositoryTest {
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectionEventTranslationRepositoryTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void testFindByKeyAndLocaleIgnoreCase() throws Exception {
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("52");
 
 		assertEquals("title 52 to en-US",
@@ -98,10 +98,10 @@ public class ElectionEventTranslationRepositoryTest {
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectionEventTranslationRepositoryTest/testSaveTranslation_after.xml", type = DatabaseOperation.DELETE)
 	public void testSaveTranslation() {
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("52");
 
-		ElectionEventTranslation ElectionEventTranslation = new ElectionEventTranslation();
+		final ElectionEventTranslation ElectionEventTranslation = new ElectionEventTranslation();
 		ElectionEventTranslation.setId("7");
 		ElectionEventTranslation.setElectionEvent(electionEvent);
 		ElectionEventTranslation.setKey("election.event.title");
@@ -112,7 +112,7 @@ public class ElectionEventTranslationRepositoryTest {
 
 		assertEquals(3, classUnderTest.findByElectionEvent(electionEvent).size());
 
-		List<ElectionEventTranslation> saved = classUnderTest.findByElectionEventAndLocaleIgnoreCase(electionEvent, "el-GR");
+		final List<ElectionEventTranslation> saved = classUnderTest.findByElectionEventAndLocaleIgnoreCase(electionEvent, "el-GR");
 
 		assertEquals(1, saved.size());
 

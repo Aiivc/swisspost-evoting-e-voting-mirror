@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.service.certificate;
 
@@ -35,20 +35,18 @@ public class AdminBoardCertificateService {
 	 * Retrieves admin board and tenant CA certificates.
 	 *
 	 * @param tenantId        - the identifier of the tenant.
-	 * @param electionEventId - the identifier of the election event. - the identifier of the
-	 *                        credential.
+	 * @param electionEventId - the identifier of the election event. - the identifier of the credential.
 	 * @return Json representation of the admin and tenant certificates
-	 * @throws ResourceNotFoundException - if credential data which is part of authentication
-	 *                                   information can not be found.
+	 * @throws ResourceNotFoundException - if credential data which is part of authentication information can not be found.
 	 */
 	public AdminBoardCertificates getAdminBoardAndTenantCA(final String tenantId, final String electionEventId) throws ResourceNotFoundException {
 		// get certificate information
-		AdminBoard adminBoard = adminBoardRepository.findByTenantIdElectionEventId(tenantId, electionEventId);
+		final AdminBoard adminBoard = adminBoardRepository.findByTenantIdElectionEventId(tenantId, electionEventId);
 		final String adminBoardCommonName = ADMINISTRATION_BOARD_CN_PREFIX + adminBoard.getAdminBoardId();
-		CertificateEntity adminBoardCertificateEntity = remoteCertificateService.getAdminBoardCertificate(adminBoardCommonName);
-		CertificateEntity tenantCA = remoteCertificateService.getTenantCACertificate(tenantId);
+		final CertificateEntity adminBoardCertificateEntity = remoteCertificateService.getAdminBoardCertificate(adminBoardCommonName);
+		final CertificateEntity tenantCA = remoteCertificateService.getTenantCACertificate(tenantId);
 
-		JsonObjectBuilder certificateJsonBuilder = Json.createObjectBuilder();
+		final JsonObjectBuilder certificateJsonBuilder = Json.createObjectBuilder();
 		certificateJsonBuilder.add("adminBoard", adminBoardCertificateEntity.getCertificateContent());
 		certificateJsonBuilder.add("tenantCA", tenantCA.getCertificateContent());
 		return new AdminBoardCertificates(certificateJsonBuilder.build().toString());

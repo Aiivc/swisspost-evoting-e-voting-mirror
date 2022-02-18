@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 var moment = require('moment');
 var _ = require('lodash');
@@ -718,14 +718,14 @@ module.exports = function (
 						var closeMessage =
 							closedBallotBoxes === 1
 								? translationService.getString(
-								translationService.gettext(
-									'The ballot box was successfully mixed.',
-								),
+									translationService.gettext(
+										'The ballot box was successfully mixed.',
+									),
 								)
 								: translationService.getString(
-								translationService.gettext(
-									'There was an error mixing the ballot box.',
-								),
+									translationService.gettext(
+										'There was an error mixing the ballot box.',
+									),
 								);
 						toast.show(closeMessage);
 					},

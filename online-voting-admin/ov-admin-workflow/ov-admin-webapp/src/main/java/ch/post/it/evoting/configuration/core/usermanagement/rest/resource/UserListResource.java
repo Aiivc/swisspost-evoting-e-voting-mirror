@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.usermanagement.rest.resource;
 
@@ -22,7 +22,7 @@ public class UserListResource {
 		return errors;
 	}
 
-	public void setErrors(List<ResponseError> errors) {
+	public void setErrors(final List<ResponseError> errors) {
 		this.errors = errors;
 	}
 
@@ -30,7 +30,7 @@ public class UserListResource {
 		return userResources;
 	}
 
-	public void setUserResources(List<UserResource> userResources) {
+	public void setUserResources(final List<UserResource> userResources) {
 		this.userResources = userResources;
 	}
 }

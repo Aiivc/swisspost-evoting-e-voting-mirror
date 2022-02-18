@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.translation.impl;
 
@@ -29,14 +29,14 @@ public class AttributeTranslator {
 	 */
 	public Attribute translate(final Attribute attribute, final Locale locale) {
 
-		Attribute translatedAttribute = new Attribute();
+		final Attribute translatedAttribute = new Attribute();
 		translatedAttribute.setId(attribute.getId());
 		translatedAttribute.setAlias(attribute.getAlias());
 		translatedAttribute.setContest(attribute.getContest());
 		translatedAttribute.setOrder(attribute.getOrder());
 		translatedAttribute.setLanguageTag(locale.toLanguageTag());
 
-		List<ContestTranslation> translations = attribute.getContest().getContestTranslations().stream()
+		final List<ContestTranslation> translations = attribute.getContest().getContestTranslations().stream()
 				.filter(contestTranslation -> locale.toLanguageTag().equals(contestTranslation.getLocaleTag()) && attribute.getId()
 						.equals(contestTranslation.getObjectId())).collect(Collectors.toList());
 
@@ -48,19 +48,19 @@ public class AttributeTranslator {
 		return translatedAttribute;
 	}
 
-	private void translateAttributeFields(final Attribute translatedAttribute, Attribute attribute, final List<ContestTranslation> translations) {
+	private void translateAttributeFields(final Attribute translatedAttribute, final Attribute attribute, final List<ContestTranslation> translations) {
 
-		List<AttributeData> attributeDataList = new ArrayList<>(attribute.getAttributeData());
+		final List<AttributeData> attributeDataList = new ArrayList<>(attribute.getAttributeData());
 		attributeDataList.sort(ATTRIBUTE_DATA_COMPARATOR);
 
-		for (AttributeData attributeData : attributeDataList) {
+		for (final AttributeData attributeData : attributeDataList) {
 
-			AttributeData translatedAttributeData = new AttributeData();
+			final AttributeData translatedAttributeData = new AttributeData();
 			translatedAttributeData.setId(attributeData.getId());
 
-			ExtraDataTypeValue extraDataTypeValue = attributeData.getExtraDataTypeValue();
+			final ExtraDataTypeValue extraDataTypeValue = attributeData.getExtraDataTypeValue();
 
-			String key;
+			final String key;
 			if (extraDataTypeValue != null) {
 				key = extraDataTypeValue.getValue();
 			} else {
@@ -76,7 +76,7 @@ public class AttributeTranslator {
 	}
 
 	private String findTranslationValue(final List<ContestTranslation> attributeTranslations, final String key) {
-		for (ContestTranslation translation : attributeTranslations) {
+		for (final ContestTranslation translation : attributeTranslations) {
 			if (translation.getTranslationKey().equals(key)) {
 				return translation.getTranslationValue();
 			}

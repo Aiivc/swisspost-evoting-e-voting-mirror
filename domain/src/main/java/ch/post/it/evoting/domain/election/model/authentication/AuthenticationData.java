@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.model.authentication;
 
@@ -26,7 +26,7 @@ public class AuthenticationData {
 	 *
 	 * @param authenticationContent New value of authenticationContent.
 	 */
-	public void setAuthenticationContent(AuthenticationContent authenticationContent) {
+	public void setAuthenticationContent(final AuthenticationContent authenticationContent) {
 		this.authenticationContent = authenticationContent;
 	}
 
@@ -44,7 +44,7 @@ public class AuthenticationData {
 	 *
 	 * @param certificates New value of certificates.
 	 */
-	public void setCertificates(String certificates) {
+	public void setCertificates(final String certificates) {
 		this.certificates = certificates;
 	}
 }

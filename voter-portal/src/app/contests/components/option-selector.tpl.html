@@ -12,7 +12,7 @@
 		<div aria-labelledby="question_{{question.getQualifiedId()}}" role="radiogroup">
 			<div class="form-group mbn">
 				<div class="checkbox form-custom" data-ng-repeat="o in question.options">
-					<input data-ng-change="precompute(o)" data-ng-model="question.chosen" data-ng-value="o.id" id="check_{{o.getQualifiedId()}}"
+					<input data-ng-model="question.chosen" data-ng-value="o.id" id="check_{{o.getQualifiedId()}}"
 						   name="radioFor{{question.id}}"
 						   type="radio">
 					<label class="word-break" for="check_{{o.getQualifiedId()}}">{{o.text}}</label>

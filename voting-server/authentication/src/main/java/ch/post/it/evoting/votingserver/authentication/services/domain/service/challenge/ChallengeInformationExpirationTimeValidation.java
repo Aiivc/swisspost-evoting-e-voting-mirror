@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.service.challenge;
 
@@ -37,9 +37,8 @@ public class ChallengeInformationExpirationTimeValidation implements ChallengeIn
 	}
 
 	/**
-	 * This method implements the validation of challenge expiration time. That is, the difference
-	 * between the current time and the token timestamp is less or equal than the (previously
-	 * configured) challenge expiration time.
+	 * This method implements the validation of challenge expiration time. That is, the difference between the current time and the token timestamp is
+	 * less or equal than the (previously configured) challenge expiration time.
 	 *
 	 * @param tenantId             - the tenant identifier.
 	 * @param electionEventId      - the election event identifier.
@@ -52,10 +51,10 @@ public class ChallengeInformationExpirationTimeValidation implements ChallengeIn
 	public boolean execute(final String tenantId, final String electionEventId, final String credentialId,
 			final ChallengeInformation challengeInformation) throws ResourceNotFoundException {
 		// get current time
-		long currentTimestamp = System.currentTimeMillis();
+		final long currentTimestamp = System.currentTimeMillis();
 
 		// convert server timestamp to long
-		long serverTimestamp = Long.parseLong(challengeInformation.getServerChallengeMessage().getTimestamp());
+		final long serverTimestamp = Long.parseLong(challengeInformation.getServerChallengeMessage().getTimestamp());
 
 		LOGGER.info(I18N.getMessage("ChallengeInformationExpirationTimeValidation.currentTimestamp"), currentTimestamp);
 		LOGGER.info(I18N.getMessage("ChallengeInformationExpirationTimeValidation.serverTimestamp"), serverTimestamp);
@@ -67,18 +66,18 @@ public class ChallengeInformationExpirationTimeValidation implements ChallengeIn
 		}
 
 		// positive difference between timestamps
-		long timestampDifference = currentTimestamp - serverTimestamp;
+		final long timestampDifference = currentTimestamp - serverTimestamp;
 		if (timestampDifference < CONSTANT_ZERO) {
 			LOGGER.info(I18N.getMessage("ChallengeInformationExpirationTimeValidation.negativeDifferenceTimestamp"));
 			return false;
 		}
 
 		// validation result
-		AuthenticationContent authenticationContent = authenticationContentService.getAuthenticationContent(tenantId, electionEventId);
-		long expirationTimeInMilliseconds = authenticationContent.getChallengeExpirationTime() * MILLIS;
+		final AuthenticationContent authenticationContent = authenticationContentService.getAuthenticationContent(tenantId, electionEventId);
+		final long expirationTimeInMilliseconds = authenticationContent.getChallengeExpirationTime() * MILLIS;
 
 		// valid = not expired = true
-		boolean valid = timestampDifference <= expirationTimeInMilliseconds;
+		final boolean valid = timestampDifference <= expirationTimeInMilliseconds;
 		LOGGER.info(I18N.getMessage("ChallengeInformationExpirationTimeValidation.expirationTimestampValidationOK"), valid);
 
 		return valid;

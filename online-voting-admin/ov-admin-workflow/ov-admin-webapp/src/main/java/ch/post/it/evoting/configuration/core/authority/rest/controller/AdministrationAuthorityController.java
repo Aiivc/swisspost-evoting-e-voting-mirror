@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.rest.controller;
 
@@ -87,13 +87,13 @@ public class AdministrationAuthorityController {
 			@RequestParam(value = "size", required = false)
 			final String size) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
-		AdministrationAuthorityListResourceWithPagination administrationAuthorityListResourceWithPagination = administrationAuthorityProxy
+		final AdministrationAuthorityListResourceWithPagination administrationAuthorityListResourceWithPagination = administrationAuthorityProxy
 				.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = administrationAuthorityListResourceWithPagination.getErrors();
+		final List<ResponseError> errors = administrationAuthorityListResourceWithPagination.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
@@ -119,7 +119,7 @@ public class AdministrationAuthorityController {
 
 		updateRequestDataToAddTenantId(requestData);
 
-		CreateAdministrationAuthorityResponse createAdministrationAuthorityResponse = administrationAuthorityProxy
+		final CreateAdministrationAuthorityResponse createAdministrationAuthorityResponse = administrationAuthorityProxy
 				.createAdministrationAuthority(requestData);
 
 		HttpStatus httpStatus = HttpStatus.OK;
@@ -167,7 +167,7 @@ public class AdministrationAuthorityController {
 
 			LogUtil.info(ActionOnResource.UPDATE, "OUTCOME=" + httpStatus + "Updating administration authorities by " + fieldName + "/" + fieldValue);
 
-		} catch (TransactionSystemException rbe) {
+		} catch (final TransactionSystemException rbe) {
 			LogUtil.warn(rbe, "Error trying to update administration authorities.");
 			httpStatus = HttpStatus.BAD_REQUEST;
 			administrationAuthorityListResource.getErrors()
@@ -193,7 +193,7 @@ public class AdministrationAuthorityController {
 			@PathVariable
 			final String fieldValue) {
 
-		AdministrationAuthorityListResource administrationAuthorityListResource = administrationAuthorityProxy
+		final AdministrationAuthorityListResource administrationAuthorityListResource = administrationAuthorityProxy
 				.getAdministrationAuthorities(fieldName, fieldValue);
 
 		HttpStatus httpStatus = HttpStatus.OK;
@@ -220,7 +220,7 @@ public class AdministrationAuthorityController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = administrationAuthorityRemoveProxy
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = administrationAuthorityRemoveProxy
 				.removeAdministrationAuthorities(entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
@@ -247,7 +247,7 @@ public class AdministrationAuthorityController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		HasBindingsResponse hasBindingsResponse = administrationAuthorityRemoveProxy.hasBindings(entitiesToRemove);
+		final HasBindingsResponse hasBindingsResponse = administrationAuthorityRemoveProxy.hasBindings(entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -273,7 +273,7 @@ public class AdministrationAuthorityController {
 			@RequestBody
 			final EntitiesToLock entitiesToLock) {
 
-		LockEntitiesResponse lockAdministrationAuthoritiesResponse = administrationAuthorityLockProxy.lockAdministrationAuthorities(entitiesToLock);
+		final LockEntitiesResponse lockAdministrationAuthoritiesResponse = administrationAuthorityLockProxy.lockAdministrationAuthorities(entitiesToLock);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -291,7 +291,7 @@ public class AdministrationAuthorityController {
 	 *
 	 * @param requestData
 	 */
-	private void updateRequestDataToAddTenantId(CreateUpdateAdministrationAuthorityRequest requestData) {
+	private void updateRequestDataToAddTenantId(final CreateUpdateAdministrationAuthorityRequest requestData) {
 		if (requestData.getTenantId() == null || requestData.getTenantId().isEmpty()) {
 			requestData.setTenantId(PropertiesLoader.getProperty(ConfigPropertiesNames.TENANT_ID.getNameKeyword()));
 		}

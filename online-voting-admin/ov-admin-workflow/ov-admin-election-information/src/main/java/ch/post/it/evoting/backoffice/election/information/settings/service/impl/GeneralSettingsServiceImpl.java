@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.settings.service.impl;
 
@@ -36,9 +36,9 @@ public class GeneralSettingsServiceImpl implements GeneralSettingsService {
 	@Override
 	@Transactional
 	public GeneralSettingsData getGeneralSettings() {
-		GeneralSettings generalSettings = generalSettingsRepository.findOne(DEFAULT_SETTINGS_ID);
+		final GeneralSettings generalSettings = generalSettingsRepository.findOne(DEFAULT_SETTINGS_ID);
 
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(generalSettings);
 
 		return generalSettingsData;

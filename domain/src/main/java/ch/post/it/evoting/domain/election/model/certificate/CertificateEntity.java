@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.model.certificate;
 
@@ -48,7 +48,7 @@ public class CertificateEntity {
 	 *
 	 * @param certificateName New value of The name of the certificate.
 	 */
-	public void setCertificateName(String certificateName) {
+	public void setCertificateName(final String certificateName) {
 		this.certificateName = certificateName;
 	}
 
@@ -66,7 +66,7 @@ public class CertificateEntity {
 	 *
 	 * @param electionEventId New value of The identifier of an election event for the current certificate..
 	 */
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -84,7 +84,7 @@ public class CertificateEntity {
 	 *
 	 * @param certificateContent New value of The content of the certificate in json format..
 	 */
-	public void setCertificateContent(String certificateContent) {
+	public void setCertificateContent(final String certificateContent) {
 		this.certificateContent = certificateContent;
 	}
 
@@ -102,7 +102,7 @@ public class CertificateEntity {
 	 *
 	 * @param tenantId New value of The identifier of a tenant for the current certificate..
 	 */
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -120,7 +120,7 @@ public class CertificateEntity {
 	 *
 	 * @param platformName New value of platform name.
 	 */
-	public void setPlatformName(String platformName) {
+	public void setPlatformName(final String platformName) {
 		this.platformName = platformName;
 	}
 

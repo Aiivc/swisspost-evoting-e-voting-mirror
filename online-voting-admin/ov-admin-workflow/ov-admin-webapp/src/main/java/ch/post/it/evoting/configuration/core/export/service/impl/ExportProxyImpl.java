@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.service.impl;
 
@@ -68,7 +68,7 @@ public class ExportProxyImpl implements ExportProxy {
 	@Transactional
 	public SDMTenantExportResource getExportOfElectionEvents(final String tenantId) {
 
-		ExportData exportData = exportService.getExportForElectionEventsForTenant(tenantId);
+		final ExportData exportData = exportService.getExportForElectionEventsForTenant(tenantId);
 
 		translateBallots(exportData);
 
@@ -82,27 +82,27 @@ public class ExportProxyImpl implements ExportProxy {
 	 */
 	private void translateBallots(final ExportData exportData) {
 
-		List<Translatable> translations = exportData.getTranslations();
-		Set<String> electionEventIds = new HashSet<>();
-		for (BallotBundle ballotBundle : exportData.getBallotBundles()) {
-			Ballot ballot = ballotBundle.getBallot();
-			String electionEventId = ballot.getElectionEvent().getId();
+		final List<Translatable> translations = exportData.getTranslations();
+		final Set<String> electionEventIds = new HashSet<>();
+		for (final BallotBundle ballotBundle : exportData.getBallotBundles()) {
+			final Ballot ballot = ballotBundle.getBallot();
+			final String electionEventId = ballot.getElectionEvent().getId();
 			electionEventIds.add(electionEventId);
 		}
 
-		Map<String, List<Locale>> electionLocales = new HashMap<>();
-		for (String electionEventId : electionEventIds) {
-			List<Locale> locales = electionEventTranslationService.getTranslationLocales(electionEventId);
+		final Map<String, List<Locale>> electionLocales = new HashMap<>();
+		for (final String electionEventId : electionEventIds) {
+			final List<Locale> locales = electionEventTranslationService.getTranslationLocales(electionEventId);
 			electionLocales.put(electionEventId, locales);
 		}
 
-		for (BallotBundle ballotBundle : exportData.getBallotBundles()) {
-			Ballot ballot = ballotBundle.getBallot();
-			String electionEventId = ballot.getElectionEvent().getId();
-			List<Locale> locales = electionLocales.get(electionEventId);
-			for (Locale locale : locales) {
+		for (final BallotBundle ballotBundle : exportData.getBallotBundles()) {
+			final Ballot ballot = ballotBundle.getBallot();
+			final String electionEventId = ballot.getElectionEvent().getId();
+			final List<Locale> locales = electionLocales.get(electionEventId);
+			for (final Locale locale : locales) {
 
-				Ballot translatedBallot = (Ballot) translationService.translate(ballot, locale);
+				final Ballot translatedBallot = (Ballot) translationService.translate(ballot, locale);
 				translatedBallot.setLanguageTag(locale.toLanguageTag());
 
 				translations.add(translatedBallot);
@@ -121,10 +121,10 @@ public class ExportProxyImpl implements ExportProxy {
 	 */
 	private void translateContests(final List<Translatable> translations, final BallotBundle ballotBundle, final Locale locale) {
 
-		for (ContestBundle contestBundle : ballotBundle.getBoundContestBundles()) {
+		for (final ContestBundle contestBundle : ballotBundle.getBoundContestBundles()) {
 
-			Contest contest = contestBundle.getContest();
-			Translatable translatedContest = translationService.translate(contest, locale);
+			final Contest contest = contestBundle.getContest();
+			final Translatable translatedContest = translationService.translate(contest, locale);
 
 			if (translatedContest == null) {
 				continue;
@@ -132,8 +132,8 @@ public class ExportProxyImpl implements ExportProxy {
 
 			translations.add(translatedContest);
 
-			for (Attribute attribute : contest.getAttributes()) {
-				Translatable translatedAttribute = translationService.translateAttribute(attribute, locale);
+			for (final Attribute attribute : contest.getAttributes()) {
+				final Translatable translatedAttribute = translationService.translateAttribute(attribute, locale);
 				if (translatedAttribute != null) {
 					translations.add(translatedAttribute);
 				}

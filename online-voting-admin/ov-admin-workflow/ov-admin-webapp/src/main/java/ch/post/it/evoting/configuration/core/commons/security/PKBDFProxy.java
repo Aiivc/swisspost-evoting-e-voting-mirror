@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security;
 
@@ -52,17 +52,17 @@ public class PKBDFProxy {
 		if (salt == null || salt.isEmpty()) {
 			throw new GeneralCryptoLibException("Salt is null or empty.");
 		}
-		byte[] saltedBytes = Base64.getDecoder().decode(salt);
+		final byte[] saltedBytes = Base64.getDecoder().decode(salt);
 		LogUtil.debug("Length of salt in bits: " + saltedBytes.length * 8);
 
-		char[] password = incomingPassword.toCharArray();
+		final char[] password = incomingPassword.toCharArray();
 
-		CryptoPBKDFDeriver cryptoPBKDFDeriver = cryptoKeyDeriverFactory.createPBKDFDeriver();
+		final CryptoPBKDFDeriver cryptoPBKDFDeriver = cryptoKeyDeriverFactory.createPBKDFDeriver();
 
-		CryptoAPIDerivedKey derivedKey;
+		final CryptoAPIDerivedKey derivedKey;
 		try {
 			derivedKey = cryptoPBKDFDeriver.deriveKey(password, saltedBytes);
-		} catch (CryptoLibException e) {
+		} catch (final CryptoLibException e) {
 			LogUtil.error(e, "Error using Cryptolib");
 			throw new GeneralCryptoLibException(e);
 		}

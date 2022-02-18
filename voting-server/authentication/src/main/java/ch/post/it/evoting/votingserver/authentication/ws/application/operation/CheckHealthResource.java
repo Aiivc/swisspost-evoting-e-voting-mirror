@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.ws.application.operation;
 
@@ -42,7 +42,7 @@ public class CheckHealthResource {
 	public Response getStatus() {
 
 		final HealthCheckStatus serviceStatus = healthCheckRegistry.runAllChecks();
-		boolean isSystemHealthy = serviceStatus.isHealthy();
+		final boolean isSystemHealthy = serviceStatus.isHealthy();
 		if (isSystemHealthy) {
 			return Response.ok().entity(serviceStatus).build();
 		} else {
@@ -63,7 +63,7 @@ public class CheckHealthResource {
 		final HealthCheckStatus serviceStatus = healthCheckRegistry
 				.runChecksDifferentFrom(Arrays.asList(HealthCheckValidationType.LOGGING_INITIALIZED));
 
-		boolean isSystemHealthy = serviceStatus.isHealthy();
+		final boolean isSystemHealthy = serviceStatus.isHealthy();
 		if (isSystemHealthy) {
 			return Response.ok().entity(serviceStatus).build();
 		} else {

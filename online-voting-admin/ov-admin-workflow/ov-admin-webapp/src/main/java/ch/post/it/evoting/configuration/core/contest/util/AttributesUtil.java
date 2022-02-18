@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.util;
 
@@ -31,12 +31,12 @@ public class AttributesUtil {
 	 *
 	 * @param attributesRESTData the set of attributeRequestData to process
 	 */
-	public static List<AttributeRESTData> getRESTAttributesAndTheirChildren(List<AttributeRESTData> attributesRESTData) {
+	public static List<AttributeRESTData> getRESTAttributesAndTheirChildren(final List<AttributeRESTData> attributesRESTData) {
 
 		final List<AttributeRESTData> attributes = new ArrayList<>();
 		final Queue<AttributeRESTData> attributeRequestDataQueue = new LinkedList<>();
 
-		for (AttributeRESTData attributeRESTData : attributesRESTData) {
+		for (final AttributeRESTData attributeRESTData : attributesRESTData) {
 
 			attributeRequestDataQueue.add(attributeRESTData);
 			attributes.add(attributeRESTData);
@@ -59,12 +59,12 @@ public class AttributesUtil {
 	 *
 	 * @param attributes the set of attributes to process
 	 */
-	public static Set<Attribute> getAttributesAndTheirChildren(Collection<Attribute> attributes) {
+	public static Set<Attribute> getAttributesAndTheirChildren(final Collection<Attribute> attributes) {
 
 		final Set<Attribute> totalAttributes = new HashSet<>();
 		final Queue<Attribute> attributeQueue = new LinkedList<>();
 
-		for (Attribute attribute : attributes) {
+		for (final Attribute attribute : attributes) {
 
 			attributeQueue.add(attribute);
 			totalAttributes.add(attribute);
@@ -88,9 +88,9 @@ public class AttributesUtil {
 	 * @param attributesRESTData the set of attributeRequestData
 	 * @return the alias set
 	 */
-	public static List<String> getRESTAttributesAlias(List<AttributeRESTData> attributesRESTData) {
+	public static List<String> getRESTAttributesAlias(final List<AttributeRESTData> attributesRESTData) {
 
-		List<AttributeRESTData> allAttributes = getRESTAttributesAndTheirChildren(attributesRESTData);
+		final List<AttributeRESTData> allAttributes = getRESTAttributesAndTheirChildren(attributesRESTData);
 
 		return allAttributes.stream().map(AttributeRESTData::getAlias).collect(toList());
 	}

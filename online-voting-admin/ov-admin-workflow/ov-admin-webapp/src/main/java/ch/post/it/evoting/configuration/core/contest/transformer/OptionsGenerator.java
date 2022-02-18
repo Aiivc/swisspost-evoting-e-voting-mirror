@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.transformer;
 
@@ -33,13 +33,13 @@ public class OptionsGenerator {
 	 * @param optionAttributes the attributes.
 	 * @return the options list.
 	 */
-	public List<Option> generate(Question question, List<Attribute> optionAttributes, String acummulation) {
+	public List<Option> generate(final Question question, final List<Attribute> optionAttributes, final String acummulation) {
 
-		List<Option> options = new ArrayList<>();
+		final List<Option> options = new ArrayList<>();
 
-		int numberOfOptionsNeeded = Integer.parseInt(acummulation);
+		final int numberOfOptionsNeeded = Integer.parseInt(acummulation);
 
-		for (Attribute optionAttribute : optionAttributes) {
+		for (final Attribute optionAttribute : optionAttributes) {
 			options.addAll(getOrCreateOptions(question, optionAttribute, numberOfOptionsNeeded));
 		}
 
@@ -55,12 +55,12 @@ public class OptionsGenerator {
 	 * @param fullBlank      whether the contest is configured with full blank or not.
 	 * @return the blank options list.
 	 */
-	public List<Option> generateBlanks(Question question, Attribute blankAttribute, String max, String min, String fullBlank) {
+	public List<Option> generateBlanks(final Question question, final Attribute blankAttribute, final String max, final String min, final String fullBlank) {
 
-		int maxSelections = Integer.parseInt(max);
-		int minSelections = Integer.parseInt(min);
+		final int maxSelections = Integer.parseInt(max);
+		final int minSelections = Integer.parseInt(min);
 
-		int numberOfBlanksNeeded = Boolean.parseBoolean(fullBlank) ? maxSelections : maxSelections - minSelections;
+		final int numberOfBlanksNeeded = Boolean.parseBoolean(fullBlank) ? maxSelections : maxSelections - minSelections;
 
 		return getOrCreateOptions(question, blankAttribute, numberOfBlanksNeeded);
 	}
@@ -73,12 +73,12 @@ public class OptionsGenerator {
 	 * @param writeIn          indicates if write in options are needed for this question.
 	 * @return the blank options list.
 	 */
-	public List<Option> generateWriteIns(Question question, Attribute writeInAttribute, String max, String writeIn) {
+	public List<Option> generateWriteIns(final Question question, final Attribute writeInAttribute, final String max, final String writeIn) {
 
-		List<Option> writeIns = new ArrayList<>();
+		final List<Option> writeIns = new ArrayList<>();
 
 		if (Boolean.parseBoolean(writeIn)) {
-			int numberOfOptionsNeeded = Integer.parseInt(max);
+			final int numberOfOptionsNeeded = Integer.parseInt(max);
 
 			return getOrCreateOptions(question, writeInAttribute, numberOfOptionsNeeded);
 		}
@@ -86,9 +86,9 @@ public class OptionsGenerator {
 		return writeIns;
 	}
 
-	private List<Option> getOrCreateOptions(Question question, Attribute attribute, int numberOfOptionsNeeded) {
+	private List<Option> getOrCreateOptions(final Question question, final Attribute attribute, final int numberOfOptionsNeeded) {
 
-		List<Option> options = new ArrayList<>();
+		final List<Option> options = new ArrayList<>();
 
 		List<Option> existingOptions = question.getOptions().stream().filter(o -> o.getAttribute().equals(attribute)).collect(toList());
 
@@ -96,7 +96,7 @@ public class OptionsGenerator {
 			existingOptions = Collections.emptyList();
 		}
 
-		Iterator<Option> optionIterator = existingOptions.iterator();
+		final Iterator<Option> optionIterator = existingOptions.iterator();
 
 		int optionsNeeded = numberOfOptionsNeeded;
 
@@ -112,9 +112,9 @@ public class OptionsGenerator {
 		return options;
 	}
 
-	private Option createOption(Attribute attribute) {
-		Calendar now = Calendar.getInstance();
-		Option option = new Option();
+	private Option createOption(final Attribute attribute) {
+		final Calendar now = Calendar.getInstance();
+		final Option option = new Option();
 		option.setId(PrimaryKeyGenerator.generate());
 		option.setAttribute(attribute);
 		option.setCreated(now.getTime());

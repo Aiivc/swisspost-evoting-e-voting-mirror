@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 const _ = require('lodash');
@@ -77,7 +77,7 @@ module.exports = function () {
 		 * has initial cumul equal to 3, he'll be added to the contest 3 times
 		 * (if the number of seats allows it)
 		 */
-		addListCandidatesToContest: function (list, callback) {
+		addListCandidatesToContest: function (list) {
 			const contest = list.parent;
 			const seats = this.getMaxAvailableSeats(contest);
 			const addCandidateToContest = (candidate, position) => {
@@ -97,8 +97,6 @@ module.exports = function () {
 					} else {
 						contest.selectedCandidates.push(candidate);
 					}
-
-					callback(candidate);
 				}
 			};
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -215,7 +215,7 @@ public class Question implements java.io.Serializable, Translatable {
 		return writeInAttribute;
 	}
 
-	public void setWriteInAttribute(Attribute writeInAttribute) {
+	public void setWriteInAttribute(final Attribute writeInAttribute) {
 		this.writeInAttribute = writeInAttribute;
 	}
 
@@ -251,7 +251,7 @@ public class Question implements java.io.Serializable, Translatable {
 	 *
 	 * @param contest the contest to set.
 	 */
-	public void setContest(Contest contest) {
+	public void setContest(final Contest contest) {
 		this.contest = contest;
 	}
 
@@ -271,7 +271,7 @@ public class Question implements java.io.Serializable, Translatable {
 	 * @param languageTag the languageTag to set
 	 */
 	@Override
-	public void setLanguageTag(String languageTag) {
+	public void setLanguageTag(final String languageTag) {
 		this.languageTag = languageTag;
 	}
 
@@ -279,7 +279,7 @@ public class Question implements java.io.Serializable, Translatable {
 		return options;
 	}
 
-	public void addOptions(Set<Option> options) {
+	public void addOptions(final Set<Option> options) {
 		this.options.addAll(options);
 	}
 
@@ -299,7 +299,7 @@ public class Question implements java.io.Serializable, Translatable {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -321,7 +321,7 @@ public class Question implements java.io.Serializable, Translatable {
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			Question other = (Question) obj;
+			final Question other = (Question) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;

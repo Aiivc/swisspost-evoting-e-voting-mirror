@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.beans.exceptions;
 
@@ -21,7 +21,7 @@ public class SemanticErrorException extends ValidationException {
 	 *
 	 * @param constraintViolations - the list of constraints violated.
 	 */
-	public SemanticErrorException(Set<? extends ConstraintViolation<Object>> constraintViolations) {
+	public SemanticErrorException(final Set<? extends ConstraintViolation<Object>> constraintViolations) {
 		super(constraintViolations);
 	}
 }

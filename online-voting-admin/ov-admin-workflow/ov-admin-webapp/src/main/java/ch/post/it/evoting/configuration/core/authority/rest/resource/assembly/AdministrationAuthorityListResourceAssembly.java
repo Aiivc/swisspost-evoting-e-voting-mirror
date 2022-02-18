@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.rest.resource.assembly;
 
@@ -73,9 +73,9 @@ public class AdministrationAuthorityListResourceAssembly {
 	private void buildList(final List<AdministrationAuthority> administrationAuthorities,
 			final AdministrationAuthorityListResource administrationAuthorityListResource) {
 
-		for (AdministrationAuthority administrationAuthority : administrationAuthorities) {
+		for (final AdministrationAuthority administrationAuthority : administrationAuthorities) {
 
-			AdministrationAuthorityResource administrationAuthorityResource = new AdministrationAuthorityResource();
+			final AdministrationAuthorityResource administrationAuthorityResource = new AdministrationAuthorityResource();
 
 			buildBasicFields(administrationAuthorityResource, administrationAuthority);
 
@@ -104,7 +104,7 @@ public class AdministrationAuthorityListResourceAssembly {
 
 		administrationAuthorityResource.setMinimumThreshold(administrationAuthority.getMinimumThreshold());
 
-		String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(administrationAuthority.getLastModified());
+		final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(administrationAuthority.getLastModified());
 		administrationAuthorityResource.setModificationDate(formattedDate);
 
 		buildAdministrationBoardMembers(administrationAuthority.getAdministrationBoardMembers(), administrationAuthorityResource);
@@ -119,8 +119,8 @@ public class AdministrationAuthorityListResourceAssembly {
 	private void buildAdministrationBoardMembers(final Set<AdministrationBoardMember> administrationBoardMembers,
 			final AdministrationAuthorityResource administrationAuthorityResource) {
 
-		for (AdministrationBoardMember administrationBoardMember : administrationBoardMembers) {
-			BoardMember boardMember = new BoardMember();
+		for (final AdministrationBoardMember administrationBoardMember : administrationBoardMembers) {
+			final BoardMember boardMember = new BoardMember();
 			boardMember.setMemberName(administrationBoardMember.getName());
 			boardMember.setOrder(administrationBoardMember.getOrder());
 			administrationAuthorityResource.getAdministrationBoardMembers().add(boardMember);
@@ -136,15 +136,15 @@ public class AdministrationAuthorityListResourceAssembly {
 	private void buildBoundElectionEvents(final AdministrationAuthorityResource administrationAuthorityResource,
 			final AdministrationAuthority administrationAuthority) {
 
-		Set<ElectionEvent> electionEventes = administrationAuthority.getElectionEvents();
+		final Set<ElectionEvent> electionEventes = administrationAuthority.getElectionEvents();
 
 		if (electionEventes == null || electionEventes.isEmpty()) {
 			return;
 		}
 
-		for (ElectionEvent electionEvent : electionEventes) {
+		for (final ElectionEvent electionEvent : electionEventes) {
 
-			ElectionEventResource electionEventResource = new ElectionEventResource();
+			final ElectionEventResource electionEventResource = new ElectionEventResource();
 
 			buildBasicElectionEventFields(electionEventResource, electionEvent);
 			administrationAuthorityResource.getBoundElectionEvents().add(electionEventResource);
@@ -166,7 +166,7 @@ public class AdministrationAuthorityListResourceAssembly {
 		electionEventResource.setStatus(electionEvent.getStatus().getStatusKeyWord());
 		electionEventResource.setTimeZone(electionEvent.getTimeZone());
 
-		String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(electionEvent.getLastModified());
+		final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(electionEvent.getLastModified());
 		electionEventResource.setModificationDate(formattedDate);
 
 		ElectionEventDateTimeHelper.buildDateTimeFrom(electionEventResource, electionEvent.getDateFrom(), locale);

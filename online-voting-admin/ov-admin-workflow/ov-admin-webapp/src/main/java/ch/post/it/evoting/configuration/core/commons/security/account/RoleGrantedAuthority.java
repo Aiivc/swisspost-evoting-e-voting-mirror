@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.account;
 
@@ -15,7 +15,7 @@ public class RoleGrantedAuthority implements GrantedAuthority {
 	private final boolean passwordActivated;
 	private final Role role;
 
-	public RoleGrantedAuthority(Role role, boolean passwordActivated) {
+	public RoleGrantedAuthority(final Role role, final boolean passwordActivated) {
 		this.role = role;
 		this.passwordActivated = passwordActivated;
 	}

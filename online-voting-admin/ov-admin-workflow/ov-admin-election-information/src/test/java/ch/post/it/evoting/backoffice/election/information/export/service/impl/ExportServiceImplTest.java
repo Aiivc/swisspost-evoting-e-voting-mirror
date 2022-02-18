@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.export.service.impl;
 
@@ -154,69 +154,69 @@ public class ExportServiceImplTest {
 	public void testGetExportForElectionEventsForTenantHappyPath() throws Exception {
 
 		/* Preparation */
-		String tenantId = "100";
-		Tenant tenant = new Tenant();
+		final String tenantId = "100";
+		final Tenant tenant = new Tenant();
 		tenant.setId(tenantId);
 
-		String administrationAuthorityId = "aaId1";
-		AdministrationAuthority aa1 = new AdministrationAuthority();
+		final String administrationAuthorityId = "aaId1";
+		final AdministrationAuthority aa1 = new AdministrationAuthority();
 		aa1.setId(administrationAuthorityId);
 
-		List<AdministrationAuthority> administrationAuthorities = new ArrayList<AdministrationAuthority>();
+		final List<AdministrationAuthority> administrationAuthorities = new ArrayList<AdministrationAuthority>();
 		administrationAuthorities.add(aa1);
 
-		String electionEventId1 = "eeId1";
-		ElectionEvent ee1 = new ElectionEvent();
+		final String electionEventId1 = "eeId1";
+		final ElectionEvent ee1 = new ElectionEvent();
 		ee1.setId(electionEventId1);
-		List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
+		final List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
 		electionEvents.add(ee1);
 
-		String ballotId = "bId1";
-		Ballot b1 = new Ballot();
+		final String ballotId = "bId1";
+		final Ballot b1 = new Ballot();
 		b1.setId(ballotId);
 		b1.setElectionEvent(ee1);
-		List<Ballot> ballots = new ArrayList<Ballot>();
+		final List<Ballot> ballots = new ArrayList<Ballot>();
 		ballots.add(b1);
 
-		String contestId = "cId1";
-		Contest c1 = new Contest();
+		final String contestId = "cId1";
+		final Contest c1 = new Contest();
 		c1.setId(contestId);
 		c1.setElectionEvent(ee1);
-		List<Contest> contests = new ArrayList<Contest>();
+		final List<Contest> contests = new ArrayList<Contest>();
 		contests.add(c1);
 
-		Option option = new Option();
+		final Option option = new Option();
 		option.setId("oId1");
-		List<Option> options = new ArrayList<Option>();
+		final List<Option> options = new ArrayList<Option>();
 		options.add(option);
 
-		Attribute attribute = new Attribute();
+		final Attribute attribute = new Attribute();
 		attribute.setId("aId1");
-		List<Attribute> attributes = new ArrayList<Attribute>();
+		final List<Attribute> attributes = new ArrayList<Attribute>();
 		attributes.add(attribute);
 
-		List<String> attributeIds = new ArrayList<String>();
+		final List<String> attributeIds = new ArrayList<String>();
 		attributeIds.add("attribute1");
 
-		String ballotBoxId = "bbId1";
-		BallotBox bb1 = new BallotBox();
+		final String ballotBoxId = "bbId1";
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId(ballotBoxId);
 		bb1.setElectionEvent(ee1);
-		List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
+		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
 		ballotBoxes.add(bb1);
 
-		String votingCardSetId = "vcsId1";
-		VotingCardSet vcs1 = new VotingCardSet();
+		final String votingCardSetId = "vcsId1";
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setId(votingCardSetId);
 		vcs1.setElectionEvent(ee1);
-		List<VotingCardSet> votingCardSets = new ArrayList<VotingCardSet>();
+		final List<VotingCardSet> votingCardSets = new ArrayList<VotingCardSet>();
 		votingCardSets.add(vcs1);
 
-		String electoralAuthorityId = "eaId1";
-		ElectoralAuthority ea1 = new ElectoralAuthority();
+		final String electoralAuthorityId = "eaId1";
+		final ElectoralAuthority ea1 = new ElectoralAuthority();
 		ea1.setId(electoralAuthorityId);
 		ea1.setElectionEvent(ee1);
-		List<ElectoralAuthority> electoralAuthorities = new ArrayList<ElectoralAuthority>();
+		final List<ElectoralAuthority> electoralAuthorities = new ArrayList<ElectoralAuthority>();
 		electoralAuthorities.add(ea1);
 
 		/* Stubbing the exportData */
@@ -242,7 +242,7 @@ public class ExportServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findByElectionEvent(ee1)).thenReturn(electoralAuthorities);
 
 		/* Execution */
-		ExportData exportData = classUnderTest.getExportForElectionEventsForTenant(tenantId);
+		final ExportData exportData = classUnderTest.getExportForElectionEventsForTenant(tenantId);
 
 		/* Assertions */
 		assertNotNull(exportData.getTenant());
@@ -276,69 +276,69 @@ public class ExportServiceImplTest {
 	public void testGetExportForElectionEventsForTenantNullReturns() throws Exception {
 
 		/* Preparation */
-		String tenantId = "100";
-		Tenant tenant = new Tenant();
+		final String tenantId = "100";
+		final Tenant tenant = new Tenant();
 		tenant.setId(tenantId);
 
-		String administrationAuthorityId = "aaId1";
-		AdministrationAuthority aa1 = new AdministrationAuthority();
+		final String administrationAuthorityId = "aaId1";
+		final AdministrationAuthority aa1 = new AdministrationAuthority();
 		aa1.setId(administrationAuthorityId);
 
-		List<AdministrationAuthority> administrationAuthorities = new ArrayList<AdministrationAuthority>();
+		final List<AdministrationAuthority> administrationAuthorities = new ArrayList<AdministrationAuthority>();
 		administrationAuthorities.add(aa1);
 
-		String electionEventId1 = "eeId1";
-		ElectionEvent ee1 = new ElectionEvent();
+		final String electionEventId1 = "eeId1";
+		final ElectionEvent ee1 = new ElectionEvent();
 		ee1.setId(electionEventId1);
-		List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
+		final List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
 		electionEvents.add(ee1);
 
-		String ballotId = "bId1";
-		Ballot b1 = new Ballot();
+		final String ballotId = "bId1";
+		final Ballot b1 = new Ballot();
 		b1.setId(ballotId);
 		b1.setElectionEvent(ee1);
-		List<Ballot> ballots = new ArrayList<Ballot>();
+		final List<Ballot> ballots = new ArrayList<Ballot>();
 		ballots.add(b1);
 
-		String contestId = "cId1";
-		Contest c1 = new Contest();
+		final String contestId = "cId1";
+		final Contest c1 = new Contest();
 		c1.setId(contestId);
 		c1.setElectionEvent(ee1);
-		List<Contest> contests = new ArrayList<Contest>();
+		final List<Contest> contests = new ArrayList<Contest>();
 		contests.add(c1);
 
-		Option option = new Option();
+		final Option option = new Option();
 		option.setId("oId1");
-		List<Option> options = new ArrayList<Option>();
+		final List<Option> options = new ArrayList<Option>();
 		options.add(option);
 
-		Attribute attribute = new Attribute();
+		final Attribute attribute = new Attribute();
 		attribute.setId("aId1");
-		List<Attribute> attributes = new ArrayList<Attribute>();
+		final List<Attribute> attributes = new ArrayList<Attribute>();
 		attributes.add(attribute);
 
-		List<String> attributeIds = new ArrayList<String>();
+		final List<String> attributeIds = new ArrayList<String>();
 		attributeIds.add("attribute1");
 
-		String ballotBoxId = "bbId1";
-		BallotBox bb1 = new BallotBox();
+		final String ballotBoxId = "bbId1";
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId(ballotBoxId);
 		bb1.setElectionEvent(ee1);
-		List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
+		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
 		ballotBoxes.add(bb1);
 
-		String votingCardSetId = "vcsId1";
-		VotingCardSet vcs1 = new VotingCardSet();
+		final String votingCardSetId = "vcsId1";
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setId(votingCardSetId);
 		vcs1.setElectionEvent(ee1);
-		List<VotingCardSet> votingCardSets = new ArrayList<VotingCardSet>();
+		final List<VotingCardSet> votingCardSets = new ArrayList<VotingCardSet>();
 		votingCardSets.add(vcs1);
 
-		String electoralAuthorityId = "eaId1";
-		ElectoralAuthority ea1 = new ElectoralAuthority();
+		final String electoralAuthorityId = "eaId1";
+		final ElectoralAuthority ea1 = new ElectoralAuthority();
 		ea1.setId(electoralAuthorityId);
 		ea1.setElectionEvent(ee1);
-		List<ElectoralAuthority> electoralAuthorities = new ArrayList<ElectoralAuthority>();
+		final List<ElectoralAuthority> electoralAuthorities = new ArrayList<ElectoralAuthority>();
 		electoralAuthorities.add(ea1);
 
 		/* Stubbing the exportData */
@@ -363,7 +363,7 @@ public class ExportServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findByElectionEvent(ee1)).thenReturn(null);
 
 		/* Execution */
-		ExportData exportData = classUnderTest.getExportForElectionEventsForTenant(tenantId);
+		final ExportData exportData = classUnderTest.getExportForElectionEventsForTenant(tenantId);
 
 		/* Assertions */
 		assertNotNull(exportData.getTenant());
@@ -395,15 +395,15 @@ public class ExportServiceImplTest {
 	public void testGetExportForElectionEventsForTenantNull() {
 
 		/* Preparation */
-		String tenantId = "100";
-		Tenant tenant = new Tenant();
+		final String tenantId = "100";
+		final Tenant tenant = new Tenant();
 		tenant.setId(tenantId);
 
 		/* Expectations */
 		Mockito.when(mockTenantService.getTenantById("non_existant")).thenReturn(tenant);
 
 		/* Execution */
-		ExportData exportData = classUnderTest.getExportForElectionEventsForTenant(tenantId);
+		final ExportData exportData = classUnderTest.getExportForElectionEventsForTenant(tenantId);
 
 		/* Verifications */
 		Mockito.verify(mockTenantService).getTenantById(tenantId);

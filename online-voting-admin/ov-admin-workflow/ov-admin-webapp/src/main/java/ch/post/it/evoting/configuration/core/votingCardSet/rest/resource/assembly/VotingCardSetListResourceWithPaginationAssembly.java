@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.rest.resource.assembly;
 
@@ -69,7 +69,7 @@ public class VotingCardSetListResourceWithPaginationAssembly {
 	 */
 	public VotingCardSetListResourceWithPagination toResource() {
 
-		VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination = buildList();
+		final VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination = buildList();
 
 		buildPagination(votingCardSetListResourceWithPagination);
 
@@ -83,15 +83,15 @@ public class VotingCardSetListResourceWithPaginationAssembly {
 	 */
 	private VotingCardSetListResourceWithPagination buildList() {
 
-		List<VotingCardSet> votingCardSets = votingCardSetPage.getVotingCardSets();
+		final List<VotingCardSet> votingCardSets = votingCardSetPage.getVotingCardSets();
 
-		VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination = new VotingCardSetListResourceWithPagination();
+		final VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination = new VotingCardSetListResourceWithPagination();
 
 		votingCardSetListResourceWithPagination.setElectionEventTitle(votingCardSetPage.getElectionEventTitle());
 
 		votingCardSetListResourceWithPagination.setResourceType(VOTING_CARD_SET);
 
-		for (VotingCardSet votingCardSet : votingCardSets) {
+		for (final VotingCardSet votingCardSet : votingCardSets) {
 			buildFields(votingCardSetListResourceWithPagination, votingCardSet);
 		}
 
@@ -103,14 +103,13 @@ public class VotingCardSetListResourceWithPaginationAssembly {
 	/**
 	 * Builds the basic fields.
 	 *
-	 * @param votingCardSetListResourceWithPagination the voting card set list resource with
-	 *                                                pagination
+	 * @param votingCardSetListResourceWithPagination the voting card set list resource with pagination
 	 * @param votingCardSet                           the voting card set
 	 */
 	private void buildFields(final VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination,
 			final VotingCardSet votingCardSet) {
 
-		VotingCardSetResource votingCardSetResource = new VotingCardSetResource();
+		final VotingCardSetResource votingCardSetResource = new VotingCardSetResource();
 
 		buildBasicFields(votingCardSetResource, votingCardSet);
 
@@ -172,7 +171,7 @@ public class VotingCardSetListResourceWithPaginationAssembly {
 	 * @param votingCardSet         the voting card set
 	 */
 	private void buildRequestNumber(final VotingCardSetResource votingCardSetResource, final VotingCardSet votingCardSet) {
-		Integer number = votingCardSet.getRequestedVotingCardsNumber();
+		final Integer number = votingCardSet.getRequestedVotingCardsNumber();
 		if (number == null) {
 			votingCardSetResource.setRequestedVotingCardsNumber("");
 		} else {
@@ -183,8 +182,7 @@ public class VotingCardSetListResourceWithPaginationAssembly {
 	/**
 	 * Builds the pagination.
 	 *
-	 * @param votingCardSetListResourceWithPagination the voting card set list resource with
-	 *                                                pagination
+	 * @param votingCardSetListResourceWithPagination the voting card set list resource with pagination
 	 */
 	private void buildPagination(final VotingCardSetListResourceWithPagination votingCardSetListResourceWithPagination) {
 
@@ -194,8 +192,8 @@ public class VotingCardSetListResourceWithPaginationAssembly {
 
 		votingCardSetListResourceWithPagination.getPagination().setCount(votingCardSetPage.getTotalElements());
 
-		StringBuilder fields = new StringBuilder();
-		StringBuilder ordering = new StringBuilder();
+		final StringBuilder fields = new StringBuilder();
+		final StringBuilder ordering = new StringBuilder();
 
 		buildFieldAndOrder(fields, ordering);
 
@@ -214,11 +212,11 @@ public class VotingCardSetListResourceWithPaginationAssembly {
 		boolean fieldError = false;
 		boolean orderError = false;
 
-		String[] orderFieldNamesStrArray = paginationInfo.getOrderFieldNamesStrArray();
-		String[] orderFieldNames = Arrays.copyOf(orderFieldNamesStrArray, orderFieldNamesStrArray.length);
+		final String[] orderFieldNamesStrArray = paginationInfo.getOrderFieldNamesStrArray();
+		final String[] orderFieldNames = Arrays.copyOf(orderFieldNamesStrArray, orderFieldNamesStrArray.length);
 
-		String[] orderDirectionsStrArray = paginationInfo.getOrderDirectionsStrArray();
-		String[] orderDirections = Arrays.copyOf(orderDirectionsStrArray, orderDirectionsStrArray.length);
+		final String[] orderDirectionsStrArray = paginationInfo.getOrderDirectionsStrArray();
+		final String[] orderDirections = Arrays.copyOf(orderDirectionsStrArray, orderDirectionsStrArray.length);
 
 		for (int i = 0; i < orderFieldNames.length; i++) {
 
@@ -260,7 +258,7 @@ public class VotingCardSetListResourceWithPaginationAssembly {
 				field = OrderFieldMapper.mapFromBackendToClient(enumField);
 			}
 			// Locale
-		} catch (IllegalArgumentException iae) {
+		} catch (final IllegalArgumentException iae) {
 			LogUtil.warn(iae, "Error trying to build the field.");
 			return null;
 		}
@@ -277,7 +275,7 @@ public class VotingCardSetListResourceWithPaginationAssembly {
 		String order = null;
 		try {
 			order = OrderDirection.valueOf(enumOrder.toUpperCase(locale)).getDirectionName().toUpperCase(locale);
-		} catch (IllegalArgumentException iae) {
+		} catch (final IllegalArgumentException iae) {
 			LogUtil.warn(iae, "Error trying to build the order.");
 			return null;
 		}

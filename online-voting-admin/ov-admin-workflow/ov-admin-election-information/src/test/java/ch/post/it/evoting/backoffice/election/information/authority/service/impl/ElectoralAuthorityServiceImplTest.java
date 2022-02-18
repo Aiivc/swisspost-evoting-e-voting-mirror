@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -127,8 +127,8 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testGetElectoralAuthoritiesHappyPath1() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -136,13 +136,13 @@ public class ElectoralAuthorityServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<ElectoralAuthority> page = new PageImpl<ElectoralAuthority>(electoralAuthorities, pageRequest, 2);
+		final Sort sort = new Sort(orders);
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Page<ElectoralAuthority> page = new PageImpl<ElectoralAuthority>(electoralAuthorities, pageRequest, 2);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
@@ -150,7 +150,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findByElectionEvent(electionEvent, pageRequest)).thenReturn(page);
 
 		/* Execution */
-		ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
+		final ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
 		Mockito.verify(mockElectionEventRepository).findOne("1");
@@ -173,8 +173,8 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testGetElectoralAuthoritiesNullElectionEvent() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -186,7 +186,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(null);
 
 		/* Execution */
-		ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
+		final ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
 		Mockito.verify(mockElectionEventRepository).findOne("1");
@@ -204,8 +204,8 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testGetElectoralAuthoritiesNullElectoralAuthorities() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -213,12 +213,12 @@ public class ElectoralAuthorityServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Sort sort = new Sort(orders);
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
@@ -226,7 +226,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findByElectionEvent(electionEvent, pageRequest)).thenReturn(null);
 
 		/* Execution */
-		ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
+		final ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
 		Mockito.verify(mockElectionEventRepository).findOne("1");
@@ -246,8 +246,8 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testGetElectoralAuthoritiesFindElectionException() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -259,7 +259,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenThrow(PropertyReferenceException.class);
 
 		/* Execution */
-		ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
+		final ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
 		Mockito.verify(mockElectionEventRepository).findOne("1");
@@ -278,8 +278,8 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testGetElectoralAuthoritiesFindElectoralAuthoritiesException() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -287,12 +287,12 @@ public class ElectoralAuthorityServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Sort sort = new Sort(orders);
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
@@ -300,7 +300,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findByElectionEvent(electionEvent, pageRequest)).thenThrow(PropertyReferenceException.class);
 
 		/* Execution */
-		ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
+		final ElectoralAuthorityPage result = classUnderTest.getElectoralAuthorities("1", pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
 		Mockito.verify(mockElectionEventRepository).findOne("1");
@@ -319,26 +319,26 @@ public class ElectoralAuthorityServiceImplTest {
 	@Test
 	public void testCreateElectoralAuthorityHappyPath1() {
 		/* Preparation */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold("1");
 		requestData.setElectionEventId(electionEventId);
 
-		List<BoardMember> boardMembers = new ArrayList<BoardMember>();
-		BoardMember boardMember = new BoardMember();
+		final List<BoardMember> boardMembers = new ArrayList<BoardMember>();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos Raptis");
 		boardMember.setOrder(0);
 		boardMembers.add(boardMember);
 		requestData.setElectoralBoardMembers(boardMembers);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
@@ -349,7 +349,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.save(Mockito.any(ElectoralAuthority.class))).thenReturn(mockElectoralAuthority);
 
 		/* Execution */
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
 
 		/* Verify */
 		assertNotNull(createElectoralAuthorityResponse);
@@ -371,24 +371,24 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testCreateElectoralAuthorityHappyPath2NoDescription() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final String electionEventId = "1";
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold("1");
 		requestData.setElectionEventId(electionEventId);
 
-		List<BoardMember> boardMembers = new ArrayList<BoardMember>();
-		BoardMember boardMember = new BoardMember();
+		final List<BoardMember> boardMembers = new ArrayList<BoardMember>();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos Raptis");
 		boardMember.setOrder(0);
 		boardMembers.add(boardMember);
 		requestData.setElectoralBoardMembers(boardMembers);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
@@ -399,7 +399,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.save(Mockito.any(ElectoralAuthority.class))).thenReturn(mockElectoralAuthority);
 
 		/* Execution */
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
 
 		/* Verify */
 		assertNotNull(createElectoralAuthorityResponse);
@@ -421,24 +421,24 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testCreateElectoralAuthorityHappyPath3NoAlias() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final String electionEventId = "1";
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold("1");
 		requestData.setElectionEventId(electionEventId);
 
-		List<BoardMember> boardMembers = new ArrayList<BoardMember>();
-		BoardMember boardMember = new BoardMember();
+		final List<BoardMember> boardMembers = new ArrayList<BoardMember>();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos Raptis");
 		boardMember.setOrder(0);
 		boardMembers.add(boardMember);
 		requestData.setElectoralBoardMembers(boardMembers);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
@@ -449,7 +449,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.save(Mockito.any(ElectoralAuthority.class))).thenReturn(mockElectoralAuthority);
 
 		/* Execution */
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
 
 		/* Verify */
 		assertNotNull(createElectoralAuthorityResponse);
@@ -471,24 +471,24 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testCreateElectoralAuthorityNoCounterTest1() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final String electionEventId = "1";
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold("1");
 		requestData.setElectionEventId(electionEventId);
 
-		List<BoardMember> boardMembers = new ArrayList<BoardMember>();
-		BoardMember boardMember = new BoardMember();
+		final List<BoardMember> boardMembers = new ArrayList<BoardMember>();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos Raptis");
 		boardMember.setOrder(0);
 		boardMembers.add(boardMember);
 		requestData.setElectoralBoardMembers(boardMembers);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
@@ -497,7 +497,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(null);
 
 		/* Execution */
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
 
 		/* Verify */
 		assertNotNull(createElectoralAuthorityResponse);
@@ -517,21 +517,21 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testCreateElectoralAuthorityNullElectionEvent() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final String electionEventId = "1";
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setMinimumThreshold("1");
 		requestData.setElectionEventId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(null);
 
 		/* Execution */
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
 
 		/* Verify */
 		assertNotNull(createElectoralAuthorityResponse);
@@ -549,24 +549,24 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testCreateElectoralAuthorityNullTitle() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final String electionEventId = "1";
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setMinimumThreshold("1");
 		requestData.setElectionEventId(electionEventId);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
 
 		/* Execution */
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
 
 		/* Verify */
 		assertNotNull(createElectoralAuthorityResponse);
@@ -585,33 +585,33 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testCreateElectoralAuthorityNullThreshold() {
 
 		/* Preparation */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold(null);
 		requestData.setElectionEventId(electionEventId);
 
-		List<BoardMember> boardMembers = new ArrayList<BoardMember>();
-		BoardMember boardMember = new BoardMember();
+		final List<BoardMember> boardMembers = new ArrayList<BoardMember>();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos Raptis");
 		boardMember.setOrder(0);
 		boardMembers.add(boardMember);
 		requestData.setElectoralBoardMembers(boardMembers);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
 
 		/* Execution */
-		CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
+		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = classUnderTest.createElectoralAuthority(requestData);
 
 		/* Verify */
 		assertNotNull(createElectoralAuthorityResponse);
@@ -631,14 +631,14 @@ public class ElectoralAuthorityServiceImplTest {
 	@Test
 	public void testGetElectoralAuthorityByIdHappyPath1() throws Exception {
 		/* Preparation */
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(prepareElectoralAuthority());
 
 		/* Execution */
-		ElectoralAuthorityData result = classUnderTest.getElectoralAuthorityById("1");
+		final ElectoralAuthorityData result = classUnderTest.getElectoralAuthorityById("1");
 
 		assertNotNull(result);
 		assertNotNull(result.getElectoralAuthorities());
@@ -662,7 +662,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(null);
 
 		/* Execution */
-		ElectoralAuthorityData result = classUnderTest.getElectoralAuthorityById("1");
+		final ElectoralAuthorityData result = classUnderTest.getElectoralAuthorityById("1");
 
 		assertNotNull(result);
 		assertEquals(0, result.getElectoralAuthorities().size());
@@ -679,20 +679,20 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testUpdateElectoralAuthorityHappyPathTest1() {
 
 		/* Preparation */
-		CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
 		request.setAlias("Alias");
 		request.setDescription("Description");
 		request.setTitle("Title1");
 		request.setElectionEventId("1");
 		request.setMinimumThreshold("1");
-		List<BoardMember> boardMembers = new ArrayList<BoardMember>();
-		BoardMember boardMember = new BoardMember();
+		final List<BoardMember> boardMembers = new ArrayList<BoardMember>();
+		final BoardMember boardMember = new BoardMember();
 		boardMember.setMemberName("Nikos Raptis");
 		boardMember.setOrder(0);
 		boardMembers.add(boardMember);
 		request.setElectoralBoardMembers(boardMembers);
 
-		ElectoralAuthority electoralAuthority = prepareElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = prepareElectoralAuthority();
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(electoralAuthority);
@@ -700,7 +700,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.save(electoralAuthority)).thenReturn(electoralAuthority);
 
 		/* Execution */
-		ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(request, "1");
+		final ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(request, "1");
 
 		/* Verify */
 		Mockito.verify(mockElectoralBoardMemberRepository).delete(electoralAuthority.getElectoralBoardMembers());
@@ -716,13 +716,13 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testUpdateElectoralAuthorityTitleFieldTest1() {
 
 		/* Preparation */
-		CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
 		request.setAlias("Alias");
 		request.setDescription("Description");
 		request.setElectionEventId("1");
 		request.setMinimumThreshold("1");
 
-		ElectoralAuthority electoralAuthority = prepareElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = prepareElectoralAuthority();
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(electoralAuthority);
@@ -730,7 +730,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.save(electoralAuthority)).thenReturn(electoralAuthority);
 
 		/* Execution */
-		ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(request, "1");
+		final ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(request, "1");
 
 		assertNotNull(result);
 		assertEquals("system.electoralAuthority.could.not.update", result.getErrors().get(0).getCode());
@@ -745,13 +745,13 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testUpdateElectoralAuthorityNullRequestTest1() {
 
 		/* Preparation */
-		CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
 		request.setAlias("Alias");
 		request.setTitle("Title1");
 		request.setDescription("Description");
 		request.setElectionEventId("1");
 
-		ElectoralAuthority electoralAuthority = prepareElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = prepareElectoralAuthority();
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(electoralAuthority);
@@ -759,7 +759,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.save(electoralAuthority)).thenReturn(electoralAuthority);
 
 		/* Execution */
-		ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(null, "1");
+		final ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(null, "1");
 
 		assertNotNull(result);
 		assertEquals("entity.not.found", result.getErrors().get(0).getCode());
@@ -774,7 +774,7 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testUpdateElectoralAuthorityNullAuthorityTest1() {
 
 		/* Preparation */
-		CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
 		request.setAlias("Alias");
 		request.setTitle("Title1");
 		request.setDescription("Description");
@@ -783,7 +783,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(null);
 
 		/* Execution */
-		ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(request, "1");
+		final ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(request, "1");
 
 		assertNotNull(result);
 		assertEquals("entity.not.found", result.getErrors().get(0).getCode());
@@ -798,12 +798,12 @@ public class ElectoralAuthorityServiceImplTest {
 	public void testUpdateElectoralAuthorityLocked() {
 
 		/* Preparation */
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setAlias("Alias");
 		requestData.setDescription("Description");
 		requestData.setElectionEventId("1");
 
-		ElectoralAuthority electoralAuthority = prepareElectoralAuthority(true);
+		final ElectoralAuthority electoralAuthority = prepareElectoralAuthority(true);
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(electoralAuthority);
@@ -811,7 +811,7 @@ public class ElectoralAuthorityServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.save(electoralAuthority)).thenReturn(electoralAuthority);
 
 		/* Execution */
-		ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(requestData, "1");
+		final ElectoralAuthorityData result = classUnderTest.updateElectoralAuthorityById(requestData, "1");
 
 		assertNotNull(result);
 		assertEquals("electoralAuthority.could.not.update", result.getErrors().get(0).getCode());
@@ -826,7 +826,7 @@ public class ElectoralAuthorityServiceImplTest {
 	 * @return the electoral authority
 	 */
 	private ElectoralAuthority prepareElectoralAuthority(final boolean locked) {
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
 		electionEvent.setId("1");
@@ -837,7 +837,7 @@ public class ElectoralAuthorityServiceImplTest {
 		electionEvent.setLastModified(date.getTime());
 		electionEvent.setTitle("Title 1");
 
-		ElectoralAuthority b1 = new ElectoralAuthority();
+		final ElectoralAuthority b1 = new ElectoralAuthority();
 		b1.setId("1");
 		b1.setAlias("Alias1");
 		b1.setDescription("desc1");
@@ -859,7 +859,7 @@ public class ElectoralAuthorityServiceImplTest {
 	 * @return the electoralAuthority
 	 */
 	private ElectoralAuthority prepareElectoralAuthority() {
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
 		electionEvent.setId("1");
@@ -870,12 +870,12 @@ public class ElectoralAuthorityServiceImplTest {
 		electionEvent.setLastModified(date.getTime());
 		electionEvent.setTitle("Title 1");
 
-		ElectoralBoardMember electoralBoardMember = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember = new ElectoralBoardMember();
 		electoralBoardMember.setId("x");
 		electoralBoardMember.setName("X Name");
 		electoralBoardMember.setOrder(0);
 
-		ElectoralAuthority ea1 = new ElectoralAuthority();
+		final ElectoralAuthority ea1 = new ElectoralAuthority();
 		ea1.setId("1");
 		ea1.setAlias("Alias1");
 		ea1.setDescription("dec1");
@@ -892,7 +892,7 @@ public class ElectoralAuthorityServiceImplTest {
 	 * Prepare electoral authorities.
 	 */
 	private void prepareElectoralAuthorities() {
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
 		electionEvent.setId("1");
@@ -903,7 +903,7 @@ public class ElectoralAuthorityServiceImplTest {
 		electionEvent.setLastModified(date.getTime());
 		electionEvent.setTitle("Title 1");
 
-		ElectoralAuthority ea1 = new ElectoralAuthority();
+		final ElectoralAuthority ea1 = new ElectoralAuthority();
 		ea1.setId("1");
 		ea1.setAlias("Alias1");
 		ea1.setDescription("dec1");
@@ -913,7 +913,7 @@ public class ElectoralAuthorityServiceImplTest {
 		ea1.setStatus(Status.NEW);
 		ea1.setMinimumThreshold(1);
 
-		ElectoralAuthority ea2 = new ElectoralAuthority();
+		final ElectoralAuthority ea2 = new ElectoralAuthority();
 		ea2.setId("2");
 		ea2.setAlias("Alias2");
 		ea2.setDescription("dec2");

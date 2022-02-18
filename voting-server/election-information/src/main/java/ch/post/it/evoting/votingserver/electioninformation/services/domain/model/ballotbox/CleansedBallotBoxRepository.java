@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox;
 
@@ -11,7 +11,6 @@ import javax.ejb.Local;
 import javax.persistence.EntityManager;
 
 import ch.post.it.evoting.domain.election.model.ballotbox.BallotBoxId;
-import ch.post.it.evoting.domain.election.model.vote.EncryptedVote;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.CleansedBallotBoxRepositoryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.domain.model.BaseRepository;
@@ -122,5 +121,5 @@ public interface CleansedBallotBoxRepository extends BaseRepository<CleansedBall
 	 * @param size        size of the vote set
 	 * @return a stream with the requested votes
 	 */
-	Stream<EncryptedVote> getVoteSet(BallotBoxId ballotBoxId, int offset, int size);
+	Stream<String> getVoteSet(BallotBoxId ballotBoxId, int offset, int size);
 }

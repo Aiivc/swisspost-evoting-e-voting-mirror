@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.translation.impl;
 
@@ -33,8 +33,8 @@ public class BallotTranslator implements Translator {
 			throw new TranslationException("Cannot translate an instance of " + translatable.getClass());
 		}
 
-		Ballot ballot = (Ballot) translatable;
-		Ballot translatedBallot = new Ballot();
+		final Ballot ballot = (Ballot) translatable;
+		final Ballot translatedBallot = new Ballot();
 
 		/*
 		 * TODO: When real translation implemented take them from DB - Now just copy

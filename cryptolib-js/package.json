@@ -2,11 +2,11 @@
   "name": "cryptolib-js",
   "license": "(c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.",
   "private": true,
-  "version": "0.12.3",
+  "version": "0.13.0",
   "scripts": {
     "force-resolutions": "npx npm-force-resolutions",
     "compile": "eslint src/**/**.js",
-    "test": "karma start test/karma-run-1.conf.js && karma start test/karma-run-2.conf.js",
+    "test": "karma start test/karma-run-1.conf.js",
     "coverage:report": "nyc report --report-dir=coverage --reporter=lcov --reporter=text -t coverage/unit-run",
     "test:coverage": "npm run test && npm run coverage:report"
   },

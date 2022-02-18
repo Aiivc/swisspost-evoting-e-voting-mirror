@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class AdministrationAuthorityTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
-		AdministrationAuthority administrationAuthority2 = administrationAuthority1;
+		final AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority2 = administrationAuthority1;
 
 		/* Execution */
-		boolean result = administrationAuthority1.equals(administrationAuthority2);
+		final boolean result = administrationAuthority1.equals(administrationAuthority2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class AdministrationAuthorityTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
 		administrationAuthority1.setId("1");
-		AdministrationAuthority administrationAuthority2 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority2 = new AdministrationAuthority();
 		administrationAuthority2.setId("1");
 
 		/* Execution */
-		boolean result = administrationAuthority1.equals(administrationAuthority2);
+		final boolean result = administrationAuthority1.equals(administrationAuthority2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class AdministrationAuthorityTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
 		administrationAuthority1.setId("1");
-		AdministrationAuthority administrationAuthority2 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority2 = new AdministrationAuthority();
 		administrationAuthority2.setId("2");
 
 		/* Execution */
-		boolean result = administrationAuthority1.equals(administrationAuthority2);
+		final boolean result = administrationAuthority1.equals(administrationAuthority2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class AdministrationAuthorityTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
-		AdministrationAuthority administrationAuthority2 = null;
+		final AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority2 = null;
 
 		/* Execution */
-		boolean result = administrationAuthority1.equals(administrationAuthority2);
+		final boolean result = administrationAuthority1.equals(administrationAuthority2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class AdministrationAuthorityTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
 		administrationAuthority1.setId("1");
-		AdministrationAuthority administrationAuthority2 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority2 = new AdministrationAuthority();
 		administrationAuthority2.setId("1");
 
 		/* Execution */
-		boolean result = administrationAuthority1.hashCode() == administrationAuthority2.hashCode();
+		final boolean result = administrationAuthority1.hashCode() == administrationAuthority2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class AdministrationAuthorityTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority1 = new AdministrationAuthority();
 		administrationAuthority1.setId("1");
-		AdministrationAuthority administrationAuthority2 = new AdministrationAuthority();
+		final AdministrationAuthority administrationAuthority2 = new AdministrationAuthority();
 		administrationAuthority2.setId("2");
 
 		/* Execution */
-		boolean result = administrationAuthority1.hashCode() == administrationAuthority2.hashCode();
+		final boolean result = administrationAuthority1.hashCode() == administrationAuthority2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

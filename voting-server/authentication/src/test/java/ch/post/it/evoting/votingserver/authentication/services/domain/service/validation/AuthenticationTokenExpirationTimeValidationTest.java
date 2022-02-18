@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.service.validation;
 
@@ -37,9 +37,9 @@ public class AuthenticationTokenExpirationTimeValidationTest {
 
 	@Test
 	public void givenAuthenticationTokenWhenValidTimestampThenValidationSuccess() throws ResourceNotFoundException {
-		String tenantId = "1";
-		String electionEventId = "1";
-		String votingCardId = "1";
+		final String tenantId = "1";
+		final String electionEventId = "1";
+		final String votingCardId = "1";
 
 		final String now = String.valueOf(System.currentTimeMillis());
 		when(authenticationTokenMock.getTimestamp()).thenReturn(now);
@@ -52,9 +52,9 @@ public class AuthenticationTokenExpirationTimeValidationTest {
 
 	@Test
 	public void givenAuthenticationTokenWhenNegativeTimestampThenValidationFail() throws ResourceNotFoundException {
-		String tenantId = "1";
-		String electionEventId = "1";
-		String votingCardId = "1";
+		final String tenantId = "1";
+		final String electionEventId = "1";
+		final String votingCardId = "1";
 
 		when(authenticationTokenMock.getTimestamp()).thenReturn(String.valueOf(Long.MIN_VALUE));
 		when(authenticationContentServiceMock.getAuthenticationContent(anyString(), anyString())).thenReturn(authenticationContentMock);
@@ -65,9 +65,9 @@ public class AuthenticationTokenExpirationTimeValidationTest {
 
 	@Test
 	public void givenAuthenticationTokenWhenNegativeDifferenceTimestampThenValidationFail() throws ResourceNotFoundException {
-		String tenantId = "1";
-		String electionEventId = "1";
-		String votingCardId = "1";
+		final String tenantId = "1";
+		final String electionEventId = "1";
+		final String votingCardId = "1";
 
 		when(authenticationTokenMock.getTimestamp()).thenReturn(String.valueOf(Long.MAX_VALUE));
 		when(authenticationContentServiceMock.getAuthenticationContent(anyString(), anyString())).thenReturn(authenticationContentMock);
@@ -78,9 +78,9 @@ public class AuthenticationTokenExpirationTimeValidationTest {
 
 	@Test
 	public void testAuthenticationTokenIsNotStillValid() throws ResourceNotFoundException {
-		String tenantId = "1";
-		String electionEventId = "1";
-		String votingCardId = "1";
+		final String tenantId = "1";
+		final String electionEventId = "1";
+		final String votingCardId = "1";
 
 		final String someTimeAgo = String.valueOf(System.currentTimeMillis() - 1000L);
 		when(authenticationTokenMock.getTimestamp()).thenReturn(someTimeAgo);

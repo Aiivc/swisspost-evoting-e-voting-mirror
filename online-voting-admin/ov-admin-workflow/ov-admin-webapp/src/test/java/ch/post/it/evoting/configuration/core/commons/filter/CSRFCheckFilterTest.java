@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.filter;
 
@@ -73,10 +73,10 @@ public class CSRFCheckFilterTest {
 	public void testDoFilterInternalHappyPath() throws ServletException, IOException {
 
 		/* Preparation */
-		StringBuffer requestedUrl = new StringBuffer();
+		final StringBuffer requestedUrl = new StringBuffer();
 		requestedUrl.append("requested_url");
 
-		AuthorizationProfile authorizationProfile = new AuthorizationProfile();
+		final AuthorizationProfile authorizationProfile = new AuthorizationProfile();
 		authorizationProfile.setFirstName("Nikos");
 		authorizationProfile.setToken("token_value");
 		authorizationProfile.setUsername("admin");
@@ -111,10 +111,10 @@ public class CSRFCheckFilterTest {
 	public void testDoFilterInternalUserTokenNotMatchRequested() throws ServletException, IOException {
 
 		/* Preparation */
-		StringBuffer requestedUrl = new StringBuffer();
+		final StringBuffer requestedUrl = new StringBuffer();
 		requestedUrl.append("requested_url");
 
-		AuthorizationProfile authorizationProfile = new AuthorizationProfile();
+		final AuthorizationProfile authorizationProfile = new AuthorizationProfile();
 		authorizationProfile.setFirstName("Nikos");
 		authorizationProfile.setToken("token_value");
 		authorizationProfile.setUsername("admin");
@@ -149,10 +149,10 @@ public class CSRFCheckFilterTest {
 	public void testDoFilterInternalNullUserToken() throws ServletException, IOException {
 
 		/* Preparation */
-		StringBuffer requestedUrl = new StringBuffer();
+		final StringBuffer requestedUrl = new StringBuffer();
 		requestedUrl.append("requested_url");
 
-		AuthorizationProfile authorizationProfile = new AuthorizationProfile();
+		final AuthorizationProfile authorizationProfile = new AuthorizationProfile();
 		authorizationProfile.setFirstName("Nikos");
 		authorizationProfile.setToken(null);
 		authorizationProfile.setUsername("admin");
@@ -187,10 +187,10 @@ public class CSRFCheckFilterTest {
 	public void testDoFilterInternalAuthorizationProfileNull() throws ServletException, IOException {
 
 		/* Preparation */
-		StringBuffer requestedUrl = new StringBuffer();
+		final StringBuffer requestedUrl = new StringBuffer();
 		requestedUrl.append("requested_url");
 
-		AuthorizationProfile authorizationProfile = null;
+		final AuthorizationProfile authorizationProfile = null;
 
 		/* Expectations */
 		Mockito.when(mockHttpServletRequest.getHeader("X-CSRF-TOKEN")).thenReturn("token_value");
@@ -222,10 +222,10 @@ public class CSRFCheckFilterTest {
 	public void testDoFilterInternalCsrfHeaderValueNull() throws ServletException, IOException {
 
 		/* Preparation */
-		StringBuffer requestedUrl = new StringBuffer();
+		final StringBuffer requestedUrl = new StringBuffer();
 		requestedUrl.append("requested_url");
 
-		AuthorizationProfile authorizationProfile = new AuthorizationProfile();
+		final AuthorizationProfile authorizationProfile = new AuthorizationProfile();
 		authorizationProfile.setFirstName("Nikos");
 		authorizationProfile.setToken("token_value");
 		authorizationProfile.setUsername("admin");

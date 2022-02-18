@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.beans.exceptions;
 
@@ -18,7 +18,7 @@ public class AuthTokenValidationException extends RuntimeException {
 		this.errorType = errorType;
 	}
 
-	public AuthTokenValidationException(final ValidationErrorType errorType, String message) {
+	public AuthTokenValidationException(final ValidationErrorType errorType, final String message) {
 		super(message);
 		this.errorType = errorType;
 	}

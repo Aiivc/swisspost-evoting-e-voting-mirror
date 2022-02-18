@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.application;
 
@@ -64,23 +64,23 @@ public class SystemInterfacesPropertyProvider implements ApplicationListener<Con
 	@Transactional
 	public void onApplicationEvent(final ContextRefreshedEvent event) {
 
-		String voterMaterialContextUrl = PropertiesLoader.getProperty(VOTER_MATERIAL_CONTEXT_URL_PROPERTY);
+		final String voterMaterialContextUrl = PropertiesLoader.getProperty(VOTER_MATERIAL_CONTEXT_URL_PROPERTY);
 
-		String voterMaterialCredentialsPath = PropertiesLoader.getProperty(VOTER_MATERIAL_CREDENTIALS_PATH_PROPERTY);
+		final String voterMaterialCredentialsPath = PropertiesLoader.getProperty(VOTER_MATERIAL_CREDENTIALS_PATH_PROPERTY);
 
-		String voterWorkflowContextUrl = PropertiesLoader.getProperty(VOTING_WORKFLOW_CONTEXT_URL_PROPERTY);
+		final String voterWorkflowContextUrl = PropertiesLoader.getProperty(VOTING_WORKFLOW_CONTEXT_URL_PROPERTY);
 
-		String voterWorkflowPath = PropertiesLoader.getProperty(VOTING_WORKFLOW_INFORMATIONS_PATH_PROPERTY);
+		final String voterWorkflowPath = PropertiesLoader.getProperty(VOTING_WORKFLOW_INFORMATIONS_PATH_PROPERTY);
 
-		String extendedAuthenticationContextUrl = PropertiesLoader.getProperty(EXTENDED_AUTHENTICATION_CONTEXT_URL_PROPERTY);
+		final String extendedAuthenticationContextUrl = PropertiesLoader.getProperty(EXTENDED_AUTHENTICATION_CONTEXT_URL_PROPERTY);
 
-		String mixDecryptContextUrl = PropertiesLoader.getProperty(OR_CONTEXT_URL);
-		String mixDecryptProcessPath = PropertiesLoader.getProperty(MIXING_DECRYPTION_PROCESS_PATH_PROPERTY);
+		final String mixDecryptContextUrl = PropertiesLoader.getProperty(OR_CONTEXT_URL);
+		final String mixDecryptProcessPath = PropertiesLoader.getProperty(MIXING_DECRYPTION_PROCESS_PATH_PROPERTY);
 
-		String choiceCodesContextUrl = PropertiesLoader.getProperty(OR_CONTEXT_URL);
-		String choiceCodesProcessPath = PropertiesLoader.getProperty(CHOICE_CODES_PROCESS_PATH_PROPERTY);
+		final String choiceCodesContextUrl = PropertiesLoader.getProperty(OR_CONTEXT_URL);
+		final String choiceCodesProcessPath = PropertiesLoader.getProperty(CHOICE_CODES_PROCESS_PATH_PROPERTY);
 
-		GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
+		final GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
 		generalSettings.setVoterMaterialContextUrl(voterMaterialContextUrl);
 		generalSettings.setVoterMaterialCredentialsPath(voterMaterialCredentialsPath);
 		generalSettings.setVotingWorkflowContextUrl(voterWorkflowContextUrl);

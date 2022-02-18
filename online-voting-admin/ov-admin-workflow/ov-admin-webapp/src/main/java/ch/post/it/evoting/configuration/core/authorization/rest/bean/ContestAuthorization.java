@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authorization.rest.bean;
 
@@ -34,7 +34,7 @@ public class ContestAuthorization implements EntityAuthorization {
 	 */
 	@Override
 	@JsonProperty("contest")
-	public void setEntityPermissions(List<String> entityPermissions) {
+	public void setEntityPermissions(final List<String> entityPermissions) {
 		contestPermissions = entityPermissions;
 	}
 }

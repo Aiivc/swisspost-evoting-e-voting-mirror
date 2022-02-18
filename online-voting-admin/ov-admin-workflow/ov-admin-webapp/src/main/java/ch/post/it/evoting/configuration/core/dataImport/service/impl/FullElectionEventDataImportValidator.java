@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -85,7 +85,7 @@ class FullElectionEventDataImportValidator {
 			return;
 		}
 
-		for (ElectionEventImport electionEventImport : fullElectionEventDataImportRequest.getElectionEvents()) {
+		for (final ElectionEventImport electionEventImport : fullElectionEventDataImportRequest.getElectionEvents()) {
 
 			validateEntityIds(electionEventImport, errors);
 			validateElectionEventDates(electionEventImport, errors);
@@ -105,7 +105,7 @@ class FullElectionEventDataImportValidator {
 	private void loopAndValidateBallotBoxDates(final ElectionEventImport electionEventImport, final Errors errors) {
 
 		if (electionEventImport.getBallotBoxes() != null) {
-			for (BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
+			for (final BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
 				validateBallotBoxDates(ballotBoxImport, errors);
 			}
 		}
@@ -120,7 +120,7 @@ class FullElectionEventDataImportValidator {
 	private void loopAndValidateBallotBoxGracePeriod(final ElectionEventImport electionEventImport, final Errors errors) {
 
 		if (electionEventImport.getBallotBoxes() != null) {
-			for (BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
+			for (final BallotBoxImport ballotBoxImport : electionEventImport.getBallotBoxes()) {
 				validateBallotBoxGracePeriod(ballotBoxImport, electionEventImport, errors);
 			}
 		}
@@ -138,7 +138,7 @@ class FullElectionEventDataImportValidator {
 			return;
 		}
 
-		for (TranslationImport translationImport : electionEventImport.getTranslations()) {
+		for (final TranslationImport translationImport : electionEventImport.getTranslations()) {
 
 			if (translationImport.getEntityId() == null || translationImport.getEntityId().isEmpty()) {
 				errors.rejectValue("entityId", "translation.entity.id.null.or.empty");
@@ -161,7 +161,7 @@ class FullElectionEventDataImportValidator {
 		boolean contestFound = false;
 
 		if (electionEventImport.getContests() != null) {
-			for (ContestImport contestImport : electionEventImport.getContests()) {
+			for (final ContestImport contestImport : electionEventImport.getContests()) {
 
 				if (translationImport.getEntityId().equals(contestImport.getEntityId())) {
 					contestFound = true;
@@ -226,7 +226,7 @@ class FullElectionEventDataImportValidator {
 			fromDate = importDateFormat.parse(electionEventImport.getDateFrom());
 
 			electionEventImport.setDateFrom(systemDateFormat.format(fromDate));
-		} catch (ParseException e) {
+		} catch (final ParseException e) {
 			errors.rejectValue("dateFrom", "election.event.dateFrom.invalidFormat");
 		}
 	}
@@ -248,7 +248,7 @@ class FullElectionEventDataImportValidator {
 			toDate = importDateFormat.parse(electionEventImport.getDateTo());
 
 			electionEventImport.setDateTo(systemDateFormat.format(toDate));
-		} catch (ParseException e) {
+		} catch (final ParseException e) {
 			errors.rejectValue("dateTo", "election.event.dateTo.invalidFormat");
 		}
 	}
@@ -273,7 +273,7 @@ class FullElectionEventDataImportValidator {
 			return;
 		}
 
-		int integerElectionEventGracePeriod = Integer.parseInt(gracePeriod);
+		final int integerElectionEventGracePeriod = Integer.parseInt(gracePeriod);
 
 		if (integerElectionEventGracePeriod < GRACE_PERIOD_MIN) {
 			LogUtil.error("Grace period is less than minimum " + GRACE_PERIOD_MIN + ".");
@@ -363,9 +363,9 @@ class FullElectionEventDataImportValidator {
 	 * @param ballotBoxImport the ballot box import
 	 * @param errors          the errors
 	 */
-	private void validateBallotBoxGracePeriod(final BallotBoxImport ballotBoxImport, ElectionEventImport electionEventImport, final Errors errors) {
+	private void validateBallotBoxGracePeriod(final BallotBoxImport ballotBoxImport, final ElectionEventImport electionEventImport, final Errors errors) {
 
-		String bbGracePeriod = ballotBoxImport.getGracePeriod();
+		final String bbGracePeriod = ballotBoxImport.getGracePeriod();
 
 		if (bbGracePeriod == null || bbGracePeriod.isEmpty()) {
 			ballotBoxImport.setGracePeriod(electionEventImport.getGracePeriod());
@@ -375,7 +375,7 @@ class FullElectionEventDataImportValidator {
 				return;
 			}
 
-			int integerBBGracePeriod = Integer.parseInt(bbGracePeriod);
+			final int integerBBGracePeriod = Integer.parseInt(bbGracePeriod);
 
 			if (integerBBGracePeriod < GRACE_PERIOD_MIN) {
 				LogUtil.error("Grace period is less than minimum " + GRACE_PERIOD_MIN + ".");
@@ -383,7 +383,7 @@ class FullElectionEventDataImportValidator {
 				return;
 			}
 
-			int integerEEGracePeriod = Integer.parseInt(electionEventImport.getGracePeriod());
+			final int integerEEGracePeriod = Integer.parseInt(electionEventImport.getGracePeriod());
 
 			if (integerBBGracePeriod > integerEEGracePeriod) {
 				LogUtil.error("Ballot box grace period is longer than election event one");
@@ -411,7 +411,7 @@ class FullElectionEventDataImportValidator {
 			fromDate = importDateFormat.parse(ballotBoxImport.getDateFrom());
 
 			ballotBoxImport.setDateFrom(systemDateFormat.format(fromDate));
-		} catch (ParseException e) {
+		} catch (final ParseException e) {
 			errors.rejectValue("dateFrom", "ballotBox.dateFrom.invalidFormat");
 		}
 	}
@@ -433,7 +433,7 @@ class FullElectionEventDataImportValidator {
 			toDate = importDateFormat.parse(ballotBoxImport.getDateTo());
 
 			ballotBoxImport.setDateTo(systemDateFormat.format(toDate));
-		} catch (ParseException e) {
+		} catch (final ParseException e) {
 			errors.rejectValue("dateTo", "ballotBox.dateTo.invalidFormat");
 		}
 	}

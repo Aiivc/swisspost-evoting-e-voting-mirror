@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.representation.impl;
 
@@ -66,19 +66,19 @@ public class ElectionRepresentationServiceImplTest {
 	@Before
 	public void setup() throws ParseException {
 		MockitoAnnotations.initMocks(this);
-		ElectionEvent electionEvent = generateElectionEvent();
+		final ElectionEvent electionEvent = generateElectionEvent();
 		Mockito.doReturn(electionEvent).when(electionEventRepository).findOne("51");
 		Mockito.doReturn(generateOption()).when(optionRepository).findOne("candidate");
 	}
 
-	private Representation generateRepresentation(BigInteger id) {
-		Representation representation = new Representation();
+	private Representation generateRepresentation(final BigInteger id) {
+		final Representation representation = new Representation();
 		representation.getPrimaryKey().setId(id);
 		return representation;
 	}
 
 	private Option generateOption() throws ParseException {
-		Option option = new Option();
+		final Option option = new Option();
 		option.setId("candidate");
 		option.setCreated(new SimpleDateFormat("yyyy-MM-dd").parse("2015-12-12"));
 		option.setModified(new SimpleDateFormat("yyyy-MM-dd").parse("2015-12-12"));
@@ -87,7 +87,7 @@ public class ElectionRepresentationServiceImplTest {
 	}
 
 	private Attribute generateAttribute(final String id, final Boolean correctness, final Integer order, final String alias, final String dataType) {
-		Attribute result = new Attribute();
+		final Attribute result = new Attribute();
 		result.setId(id);
 		result.setCorrectness(correctness);
 		result.setOrder(order);
@@ -98,9 +98,9 @@ public class ElectionRepresentationServiceImplTest {
 	}
 
 	private ElectionEvent generateElectionEvent() throws ParseException {
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
-		Tenant tenant = new Tenant();
+		final Tenant tenant = new Tenant();
 		tenant.setId("100");
 		electionEvent.setTenant(tenant);
 		electionEvent.setTitle("New Event 51");
@@ -114,7 +114,7 @@ public class ElectionRepresentationServiceImplTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEvent.setGracePeriod(5555);
 
-		ElectionEventSettings electionEventSettings = new ElectionEventSettings();
+		final ElectionEventSettings electionEventSettings = new ElectionEventSettings();
 		electionEventSettings.setId("51");
 		electionEventSettings.setCertificatesValidityPeriod(1);
 		electionEventSettings.setChallengeLength(16);
@@ -127,7 +127,7 @@ public class ElectionRepresentationServiceImplTest {
 		electionEventSettings.setWriteInAlphabet(
 				"IyAnKCksLS4vMDEyMzQ1Njc4OUFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXrCoMKixaDFocW9xb7FksWTxbjDgMOBw4LDg8OEw4XDhsOHw4jDicOKw4vDjMONw47Dj8OQw5HDksOTw5TDlcOWw5jDmcOaw5vDnMOdw57Dn8Ogw6HDosOjw6TDpcOmw6fDqMOpw6rDq8Osw63DrsOvw7DDscOyw7PDtMO1w7bDuMO5w7rDu8O8w73DvsO");
 
-		EncryptionParameters encryptionParameters = new EncryptionParameters();
+		final EncryptionParameters encryptionParameters = new EncryptionParameters();
 
 		encryptionParameters.setEncryptionParameterP(
 				"16370518994319586760319791526293535327576438646782139419846004180837103527129035954742043590609421369665944746587885814920851694546456891767644945459124422553763416586515339978014154452159687109161090635367600349264934924141746082060353483306855352192358732451955232000593777554431798981574529854314651092086488426390776811367125009551346089319315111509277347117467107914073639456805159094562593954195960531136052208019343392906816001017488051366518122404819967204601427304267380238263913892658950281593755894747339126531018026798982785331079065126375455293409065540731646939808640273393855256230820509217411510058759");
@@ -144,13 +144,13 @@ public class ElectionRepresentationServiceImplTest {
 	@Test
 	public void assignElectionRepresentations_Prime11() {
 
-		ElectionEvent electionEvent = electionEventRepository.findOne("51");
-		Option option = optionRepository.findOne("candidate");
+		final ElectionEvent electionEvent = electionEventRepository.findOne("51");
+		final Option option = optionRepository.findOne("candidate");
 		Mockito.doReturn(Arrays.asList(generateRepresentation(BigInteger.valueOf(11)), generateRepresentation(BigInteger.valueOf(13)),
-				generateRepresentation(BigInteger.valueOf(23)), generateRepresentation(BigInteger.valueOf(37)),
-				generateRepresentation(BigInteger.valueOf(53)), generateRepresentation(BigInteger.valueOf(59)),
-				generateRepresentation(BigInteger.valueOf(67)), generateRepresentation(BigInteger.valueOf(73)),
-				generateRepresentation(BigInteger.valueOf(83)), generateRepresentation(BigInteger.valueOf(89)))).when(representationRepository)
+						generateRepresentation(BigInteger.valueOf(23)), generateRepresentation(BigInteger.valueOf(37)),
+						generateRepresentation(BigInteger.valueOf(53)), generateRepresentation(BigInteger.valueOf(59)),
+						generateRepresentation(BigInteger.valueOf(67)), generateRepresentation(BigInteger.valueOf(73)),
+						generateRepresentation(BigInteger.valueOf(83)), generateRepresentation(BigInteger.valueOf(89)))).when(representationRepository)
 				.findLowestAvailableRepresentationByElectionEvent(any(ElectionEvent.class), any(String.class), any(BigInteger.class),
 						any(Pageable.class));
 
@@ -163,14 +163,14 @@ public class ElectionRepresentationServiceImplTest {
 	@Test
 	public void assignElectionRepresentations_Prime37() {
 
-		ElectionEvent electionEvent = electionEventRepository.findOne("51");
-		Option option = optionRepository.findOne("candidate");
+		final ElectionEvent electionEvent = electionEventRepository.findOne("51");
+		final Option option = optionRepository.findOne("candidate");
 
 		Mockito.doReturn(Arrays.asList(generateRepresentation(BigInteger.valueOf(7)), generateRepresentation(BigInteger.valueOf(19)),
-				generateRepresentation(BigInteger.valueOf(31)), generateRepresentation(BigInteger.valueOf(37)),
-				generateRepresentation(BigInteger.valueOf(53)), generateRepresentation(BigInteger.valueOf(59)),
-				generateRepresentation(BigInteger.valueOf(67)), generateRepresentation(BigInteger.valueOf(73)),
-				generateRepresentation(BigInteger.valueOf(83)), generateRepresentation(BigInteger.valueOf(89)))).when(representationRepository)
+						generateRepresentation(BigInteger.valueOf(31)), generateRepresentation(BigInteger.valueOf(37)),
+						generateRepresentation(BigInteger.valueOf(53)), generateRepresentation(BigInteger.valueOf(59)),
+						generateRepresentation(BigInteger.valueOf(67)), generateRepresentation(BigInteger.valueOf(73)),
+						generateRepresentation(BigInteger.valueOf(83)), generateRepresentation(BigInteger.valueOf(89)))).when(representationRepository)
 				.findLowestAvailableRepresentationByElectionEvent(any(ElectionEvent.class), any(String.class), any(BigInteger.class),
 						any(Pageable.class));
 
@@ -183,8 +183,8 @@ public class ElectionRepresentationServiceImplTest {
 	@Test
 	public void assignElectionRepresentations_No_More_Primes_Left() {
 
-		ElectionEvent electionEvent = electionEventRepository.findOne("51");
-		Option option = optionRepository.findOne("candidate");
+		final ElectionEvent electionEvent = electionEventRepository.findOne("51");
+		final Option option = optionRepository.findOne("candidate");
 		Mockito.doReturn(new ArrayList<>()).when(representationRepository)
 				.findLowestAvailableRepresentationByElectionEvent(any(ElectionEvent.class), any(String.class), any(BigInteger.class),
 						any(Pageable.class));

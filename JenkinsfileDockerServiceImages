@@ -1,6 +1,6 @@
 #!groovy
 /*
- * Copyright 2021 by Swiss Post, Information Technology Services
+ * Copyright 2022 by Swiss Post, Information Technology Services
 *
 */
 
@@ -31,7 +31,7 @@ pipeline {
 		ansiColor('xterm')
 		timestamps()
 	}
-	
+
 	parameters {
 		string(name: 'COMPONENTS_VERSION', defaultValue: 'latest', description: 'Set to the desired version.')
 	}
@@ -126,21 +126,13 @@ pipeline {
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/config-tools:${COMPONENTS_VERSION} -f tools/Dockerfile ./tools/"
 					sh "docker push docker.tools.post.ch/ev/config-tools:${COMPONENTS_VERSION}"
 
-					//SDM-CRYPTO
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/sdm-crypto:${COMPONENTS_VERSION} -f secure-data-manager/config-generator/config-webapp/Dockerfile ./secure-data-manager/config-generator/config-webapp/"
-					sh "docker push docker.tools.post.ch/ev/sdm-crypto:${COMPONENTS_VERSION}"
+					//SDM-BACKEND
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg VERSION=${COMPONENTS_VERSION} -t docker.tools.post.ch/ev/sdm-backend:${COMPONENTS_VERSION} -f secure-data-manager/backend/Dockerfile ./secure-data-manager/backend/"
+					sh "docker push docker.tools.post.ch/ev/sdm-backend:${COMPONENTS_VERSION}"
 
-					//SDM-REST
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg VERSION=${COMPONENTS_VERSION} -t docker.tools.post.ch/ev/sdm-rest:${COMPONENTS_VERSION} -f secure-data-manager/secure-data-manager-backend/web-services/Dockerfile ./secure-data-manager/secure-data-manager-backend/web-services/"
-					sh "docker push docker.tools.post.ch/ev/sdm-rest:${COMPONENTS_VERSION}"
-
-					//RETURN-CODES
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/return-codes:${COMPONENTS_VERSION} -f control-components/return-codes-service/Dockerfile ./control-components/return-codes-service/"
-					sh "docker push docker.tools.post.ch/ev/return-codes:${COMPONENTS_VERSION}"
-
-					//DISTRIBUTED-MIXING
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/distributed-mixing:${COMPONENTS_VERSION} -f control-components/distributed-mixing-service/Dockerfile ./control-components/distributed-mixing-service/"
-					sh "docker push docker.tools.post.ch/ev/distributed-mixing:${COMPONENTS_VERSION}"
+					//CONTROL-COMPONENTS
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/control-components:${COMPONENTS_VERSION} -f control-components/Dockerfile ./control-components/"
+					sh "docker push docker.tools.post.ch/ev/control-components:${COMPONENTS_VERSION}"
 
 					//H2
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION} -f database/h2.dockerfile ./database/"
@@ -191,6 +183,11 @@ pipeline {
 		}
 		failure {
 			sendBuildMail(projectName: PROJECT_NAME, message: 'Hi, the docker services build has failed!!', onError: true, toCommitters: true)
+
+			script {
+				if (env.BRANCH_NAME == 'master' || env.BRANCH_NAME == 'develop')
+					office365ConnectorSend message: "**Jenkins build is broken:**<br> Check console output at $BUILD_URL to view the results.", webhookUrl: 'https://postchag.webhook.office.com/webhookb2/1b25b8a0-5358-4a0d-85a6-c619f1c215e0@3ae7c479-0cf1-47f4-8f84-929f364eff67/IncomingWebhook/b2af48935ba44042a6bd2b3d35444826/931ef1e6-141f-407b-bb51-90169ca9c9bf'
+			}
 		}
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox;
 
@@ -19,7 +19,7 @@ public class AdditionalData {
 	 * @param key   - the key.
 	 * @param value - the value.
 	 */
-	public AdditionalData(String key, String value) {
+	public AdditionalData(final String key, final String value) {
 		this.key = key;
 		this.value = value;
 	}
@@ -38,7 +38,7 @@ public class AdditionalData {
 	 *
 	 * @param key The key to set.
 	 */
-	public void setKey(String key) {
+	public void setKey(final String key) {
 		this.key = key;
 	}
 
@@ -56,7 +56,7 @@ public class AdditionalData {
 	 *
 	 * @param value The value to set.
 	 */
-	public void setValue(String value) {
+	public void setValue(final String value) {
 		this.value = value;
 	}
 }

@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.cryptoadapters;
 
+import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -65,18 +66,32 @@ public final class CryptoAdapters {
 		return new ElGamalMultiRecipientPrivateKey(privateKeyElements);
 	}
 
+	/*
+		Converts an ElGamalPublicKey to an ElGamalMultiRecipientPublicKey.
+	 */
+	public static ElGamalMultiRecipientPublicKey convert(final ElGamalPublicKey elGamalPublicKey) {
+		checkNotNull(elGamalPublicKey);
+
+		final ZpGroupElement generator = elGamalPublicKey.getGroup().getGenerator();
+		final GqGroup gqGroup = new GqGroup(generator.getP(), generator.getQ(), generator.getValue());
+
+		return elGamalPublicKey.getKeys().stream()
+				.map(key -> CryptoAdapters.convert(key, gqGroup))
+				.collect(Collectors.collectingAndThen(Collectors.toList(), ElGamalMultiRecipientPublicKey::new));
+	}
+
 	/**
 	 * Converts a cryptolib ZpGroupElement to a GqElement.
 	 *
-	 * @param cryptolibElement   the element to convert
-	 * @param cryptolibGenerator the generator of the group
+	 * @param cryptolibElement the element to convert
+	 * @param gqGroup          the gq group
 	 * @return a GqElement with value the same as the cryptolibElement and the group defined by the generator element.
 	 */
-	public static GqElement convert(ZpGroupElement cryptolibElement, ZpGroupElement cryptolibGenerator) {
+	public static GqElement convert(ZpGroupElement cryptolibElement, GqGroup gqGroup) {
 		checkNotNull(cryptolibElement);
-		checkNotNull(cryptolibGenerator);
-		GqGroup group = new GqGroup(cryptolibGenerator.getP(), cryptolibGenerator.getQ(), cryptolibGenerator.getValue());
-		return GqElement.create(cryptolibElement.getValue(), group);
+		checkNotNull(gqGroup);
+
+		return GqElementFactory.fromValue(cryptolibElement.getValue(), gqGroup);
 	}
 
 	/*
@@ -86,7 +101,8 @@ public final class CryptoAdapters {
 		checkNotNull(cryptolibPrivateKey);
 
 		final ZpGroupElement generatorCryptolib = cryptolibPrivateKey.getGroup().getGenerator();
-		final GqElement generator = convert(generatorCryptolib, generatorCryptolib);
+		final GqGroup gqGroup = new GqGroup(generatorCryptolib.getP(), generatorCryptolib.getQ(), generatorCryptolib.getValue());
+		final GqElement generator = convert(generatorCryptolib, gqGroup);
 
 		final ElGamalMultiRecipientPrivateKey privateKey = convert(cryptolibPrivateKey);
 
@@ -94,9 +110,12 @@ public final class CryptoAdapters {
 	}
 
 	public static ElGamalMultiRecipientCiphertext convert(final ElGamalCiphertext cryptolibCiphertext, final ZpSubgroup cryptolibGroup) {
-		final ZpGroupElement groupGenerator = cryptolibGroup.getGenerator();
-		final GqElement gamma = CryptoAdapters.convert(cryptolibCiphertext.getGamma(), groupGenerator);
-		final List<GqElement> phis = cryptolibCiphertext.getPhis().stream().map(phi -> CryptoAdapters.convert(phi, groupGenerator))
+		final ZpGroupElement generator = cryptolibGroup.getGenerator();
+		final GqGroup group = new GqGroup(generator.getP(), generator.getQ(), generator.getValue());
+
+		final GqElement gamma = CryptoAdapters.convert(cryptolibCiphertext.getGamma(), group);
+
+		final List<GqElement> phis = cryptolibCiphertext.getPhis().stream().map(phi -> CryptoAdapters.convert(phi, group))
 				.collect(Collectors.toList());
 
 		return ElGamalMultiRecipientCiphertext.create(gamma, phis);

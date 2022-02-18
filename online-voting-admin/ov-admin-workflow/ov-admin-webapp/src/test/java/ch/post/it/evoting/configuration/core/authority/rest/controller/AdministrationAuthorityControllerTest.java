@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.rest.controller;
 
@@ -91,19 +91,19 @@ public class AdministrationAuthorityControllerTest {
 	@Test
 	public void testCreateAdministrationAuthorityHappyPath() {
 		// Preparation
-		CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
+		final CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
 		requestData.setTitle("Title 1");
 		requestData.setAlias("Alias 1");
 		requestData.setDescription("Description 1");
 
-		CreateAdministrationAuthorityResponse response = new CreateAdministrationAuthorityResponse();
+		final CreateAdministrationAuthorityResponse response = new CreateAdministrationAuthorityResponse();
 		response.setId("1");
 
 		// Expectations
 		when(mockAdministrationAuthorityProxy.createAdministrationAuthority(requestData)).thenReturn(response);
 
 		// Execution
-		ResponseEntity<CreateAdministrationAuthorityResponse> responseEntity = classUnderTest.createAdministrationAuthority(requestData);
+		final ResponseEntity<CreateAdministrationAuthorityResponse> responseEntity = classUnderTest.createAdministrationAuthority(requestData);
 
 		// Verifications
 		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
@@ -116,21 +116,21 @@ public class AdministrationAuthorityControllerTest {
 	@Test
 	public void testCreateAdministrationAuthorityWithErrors() {
 		// Preparation
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		CreateUpdateAdministrationAuthorityRequest createUpdateAdministrationAuthorityRequest = new CreateUpdateAdministrationAuthorityRequest();
+		final CreateUpdateAdministrationAuthorityRequest createUpdateAdministrationAuthorityRequest = new CreateUpdateAdministrationAuthorityRequest();
 
-		CreateAdministrationAuthorityResponse response = new CreateAdministrationAuthorityResponse();
+		final CreateAdministrationAuthorityResponse response = new CreateAdministrationAuthorityResponse();
 		response.setId("1");
 
-		List<ResponseError> responseErrors = response.getErrors();
+		final List<ResponseError> responseErrors = response.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -138,7 +138,7 @@ public class AdministrationAuthorityControllerTest {
 		when(mockAdministrationAuthorityProxy.createAdministrationAuthority(createUpdateAdministrationAuthorityRequest)).thenReturn(response);
 
 		// Execution
-		ResponseEntity<CreateAdministrationAuthorityResponse> responseEntity = classUnderTest
+		final ResponseEntity<CreateAdministrationAuthorityResponse> responseEntity = classUnderTest
 				.createAdministrationAuthority(createUpdateAdministrationAuthorityRequest);
 
 		// Verifications
@@ -155,21 +155,21 @@ public class AdministrationAuthorityControllerTest {
 	@Test
 	public void testCreateAdministrationAuthorityNotFound() {
 		// Preparation
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("system.code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		CreateUpdateAdministrationAuthorityRequest createUpdateAdministrationAuthorityRequest = new CreateUpdateAdministrationAuthorityRequest();
+		final CreateUpdateAdministrationAuthorityRequest createUpdateAdministrationAuthorityRequest = new CreateUpdateAdministrationAuthorityRequest();
 
-		CreateAdministrationAuthorityResponse response = new CreateAdministrationAuthorityResponse();
+		final CreateAdministrationAuthorityResponse response = new CreateAdministrationAuthorityResponse();
 		response.setId("1");
 
-		List<ResponseError> responseErrors = response.getErrors();
+		final List<ResponseError> responseErrors = response.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -177,7 +177,7 @@ public class AdministrationAuthorityControllerTest {
 		when(mockAdministrationAuthorityProxy.createAdministrationAuthority(createUpdateAdministrationAuthorityRequest)).thenReturn(response);
 
 		// Execution
-		ResponseEntity<CreateAdministrationAuthorityResponse> responseEntity = classUnderTest
+		final ResponseEntity<CreateAdministrationAuthorityResponse> responseEntity = classUnderTest
 				.createAdministrationAuthority(createUpdateAdministrationAuthorityRequest);
 
 		// Verifications
@@ -195,18 +195,18 @@ public class AdministrationAuthorityControllerTest {
 	public void testUpdateAdministrationAuthoritiesErrors400() {
 
 		/* Prepare Data */
-		CreateUpdateAdministrationAuthorityRequest request = new CreateUpdateAdministrationAuthorityRequest();
+		final CreateUpdateAdministrationAuthorityRequest request = new CreateUpdateAdministrationAuthorityRequest();
 		request.setTitle("title");
 		request.setAlias("alias");
 		request.setDescription("Description 1");
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
+		final AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
 		administrationAuthorityListResource.getErrors().add(error);
 
 		/* Expectations */
@@ -214,7 +214,7 @@ public class AdministrationAuthorityControllerTest {
 				.thenReturn(administrationAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.updateAdministrationAuthorities(request, "id", "100");
+		final ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.updateAdministrationAuthorities(request, "id", "100");
 
 		/* Verify */
 		assertNotNull(result);
@@ -231,18 +231,18 @@ public class AdministrationAuthorityControllerTest {
 	public void testUpdateAdministrationAuthoritiesErrors404() {
 
 		/* Prepare Data */
-		CreateUpdateAdministrationAuthorityRequest request = new CreateUpdateAdministrationAuthorityRequest();
+		final CreateUpdateAdministrationAuthorityRequest request = new CreateUpdateAdministrationAuthorityRequest();
 		request.setTitle("title");
 		request.setAlias("alias");
 		request.setDescription("Description 1");
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("system.code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
+		final AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
 		administrationAuthorityListResource.getErrors().add(error);
 
 		/* Expectations */
@@ -250,7 +250,7 @@ public class AdministrationAuthorityControllerTest {
 				.thenReturn(administrationAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.updateAdministrationAuthorities(request, "id", "100");
+		final ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.updateAdministrationAuthorities(request, "id", "100");
 
 		/* Verify */
 		assertNotNull(result);
@@ -267,13 +267,13 @@ public class AdministrationAuthorityControllerTest {
 	public void testUpdateAdministrationAuthoritiesHappyPath1() {
 
 		/* Prepare Data */
-		CreateUpdateAdministrationAuthorityRequest request = new CreateUpdateAdministrationAuthorityRequest();
+		final CreateUpdateAdministrationAuthorityRequest request = new CreateUpdateAdministrationAuthorityRequest();
 		request.setTitle("title");
 		request.setAlias("alias");
 		request.setDescription("Description 1");
 
-		AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
-		AdministrationAuthorityResource administrationAuthorityResource = new AdministrationAuthorityResource();
+		final AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
+		final AdministrationAuthorityResource administrationAuthorityResource = new AdministrationAuthorityResource();
 		administrationAuthorityResource.setAlias("alias");
 		administrationAuthorityResource.setTitle("title");
 		administrationAuthorityResource.setDescription("desc");
@@ -286,7 +286,7 @@ public class AdministrationAuthorityControllerTest {
 				.thenReturn(administrationAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.updateAdministrationAuthorities(request, "id", "100");
+		final ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.updateAdministrationAuthorities(request, "id", "100");
 
 		assertNotNull(result.getBody());
 		assertEquals("alias", result.getBody().getEntities().get(0).getAlias());
@@ -299,13 +299,13 @@ public class AdministrationAuthorityControllerTest {
 	@Test
 	public void testGetAdministrationAuthoritiesHappyPath() {
 		/* Prepare Data */
-		AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
+		final AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
 
 		/* Expectations */
 		Mockito.when(mockAdministrationAuthorityProxy.getAdministrationAuthorities("id", "100")).thenReturn(administrationAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.getAdministrationAuthorities("id", "100");
+		final ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.getAdministrationAuthorities("id", "100");
 
 		/* Verify */
 		Mockito.verify(mockAdministrationAuthorityProxy).getAdministrationAuthorities("id", "100");
@@ -320,17 +320,17 @@ public class AdministrationAuthorityControllerTest {
 	@Test
 	public void testGetAdministrationAuthoritiesHappyWithErrors400() {
 		/* Prepare Data */
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
-		List<ResponseError> responseErrors = administrationAuthorityListResource.getErrors();
+		final AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
+		final List<ResponseError> responseErrors = administrationAuthorityListResource.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -338,7 +338,7 @@ public class AdministrationAuthorityControllerTest {
 		Mockito.when(mockAdministrationAuthorityProxy.getAdministrationAuthorities("id", "100")).thenReturn(administrationAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.getAdministrationAuthorities("id", "100");
+		final ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.getAdministrationAuthorities("id", "100");
 
 		/* Verify */
 		Mockito.verify(mockAdministrationAuthorityProxy).getAdministrationAuthorities("id", "100");
@@ -357,18 +357,18 @@ public class AdministrationAuthorityControllerTest {
 	@Test
 	public void testGetAdministrationAuthoritiesHappyWithErrors404() {
 		/* Prepare Data */
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("system.code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
+		final AdministrationAuthorityListResource administrationAuthorityListResource = new AdministrationAuthorityListResource();
 
-		List<ResponseError> responseErrors = administrationAuthorityListResource.getErrors();
+		final List<ResponseError> responseErrors = administrationAuthorityListResource.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -376,7 +376,7 @@ public class AdministrationAuthorityControllerTest {
 		Mockito.when(mockAdministrationAuthorityProxy.getAdministrationAuthorities("id", "100")).thenReturn(administrationAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.getAdministrationAuthorities("id", "100");
+		final ResponseEntity<AdministrationAuthorityListResource> result = classUnderTest.getAdministrationAuthorities("id", "100");
 
 		/* Verify */
 		Mockito.verify(mockAdministrationAuthorityProxy).getAdministrationAuthorities("id", "100");
@@ -396,12 +396,12 @@ public class AdministrationAuthorityControllerTest {
 	public void testRemoveAdministrationAuthoritiesHappyPath() {
 
 		/* Prepare Data */
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
-		List<String> idsToRemove = new ArrayList<String>();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> idsToRemove = new ArrayList<String>();
 		idsToRemove.add("x");
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeAdministrationAuthoritiesResponse.setResourceType("AdministrationAuthority");
 
 		/* Expectations */
@@ -409,7 +409,7 @@ public class AdministrationAuthorityControllerTest {
 				.thenReturn(removeAdministrationAuthoritiesResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -423,12 +423,12 @@ public class AdministrationAuthorityControllerTest {
 	public void testRemoveAdministrationAuthoritiesWithErrors() {
 
 		/* Prepare Data */
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
-		List<String> idsToRemove = new ArrayList<String>();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> idsToRemove = new ArrayList<String>();
 		idsToRemove.add("x");
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 
-		RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeAdministrationAuthoritiesResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
@@ -436,7 +436,7 @@ public class AdministrationAuthorityControllerTest {
 				.thenReturn(removeAdministrationAuthoritiesResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAdministrationAuthorities(entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -450,9 +450,9 @@ public class AdministrationAuthorityControllerTest {
 	public void testHasBindingsHappyPath() {
 
 		/* Prepare Data */
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("AdministrationAuthority");
 		hasBindingsResponse.setHasBindings(true);
 
@@ -460,7 +460,7 @@ public class AdministrationAuthorityControllerTest {
 		Mockito.when(mockAdministrationAuthorityRemoveProxy.hasBindings(entitiesToRemove)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(entitiesToRemove);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockAdministrationAuthorityRemoveProxy).hasBindings(entitiesToRemove);
@@ -478,9 +478,9 @@ public class AdministrationAuthorityControllerTest {
 	public void testHasBindingsWithErrors() {
 
 		/* Prepare Data */
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("AdministrationAuthority");
 		hasBindingsResponse.setHasBindings(false);
 		hasBindingsResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -489,7 +489,7 @@ public class AdministrationAuthorityControllerTest {
 		Mockito.when(mockAdministrationAuthorityRemoveProxy.hasBindings(entitiesToRemove)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(entitiesToRemove);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockAdministrationAuthorityRemoveProxy).hasBindings(entitiesToRemove);
@@ -509,16 +509,16 @@ public class AdministrationAuthorityControllerTest {
 	@Test
 	public void testLockAdministrationAuthoritiesHappyPath() {
 		/* Prepare Data */
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("AdministrationAuthority");
 
 		/* Expectations */
 		Mockito.when(mockAdministrationAuthorityLockProxy.lockAdministrationAuthorities(entitiesToLock)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockAdministrationAuthorityLockProxy).lockAdministrationAuthorities(entitiesToLock);
@@ -535,9 +535,9 @@ public class AdministrationAuthorityControllerTest {
 	@Test
 	public void testLockAdministrationAuthoritiesWithErrors() {
 		/* Prepare Data */
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("AdministrationAuthority");
 		lockEntitiesResponse.setNumberOfEntitiesNotFound(1);
 		lockEntitiesResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -546,7 +546,7 @@ public class AdministrationAuthorityControllerTest {
 		Mockito.when(mockAdministrationAuthorityLockProxy.lockAdministrationAuthorities(entitiesToLock)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAdministrationAuthorities(entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockAdministrationAuthorityLockProxy).lockAdministrationAuthorities(entitiesToLock);

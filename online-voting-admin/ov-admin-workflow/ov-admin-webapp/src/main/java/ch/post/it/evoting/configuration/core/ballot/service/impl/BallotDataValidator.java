@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.service.impl;
 
@@ -90,7 +90,7 @@ public class BallotDataValidator {
 
 		checkIfLocked(id, errors);
 
-		List<String> boundBallotBoxIds = createUpdateBallotRequest.getBoundBallotBoxIds();
+		final List<String> boundBallotBoxIds = createUpdateBallotRequest.getBoundBallotBoxIds();
 		ballotBindingsValidator.validateThatBoundBallotBoxIdsContainLockedEntity(id, boundBallotBoxIds, errors);
 
 		validate(createUpdateBallotRequest, errors);
@@ -121,7 +121,7 @@ public class BallotDataValidator {
 	 * @param title  the title
 	 * @param errors the errors
 	 */
-	private void validateTitle(String title, final Errors errors) {
+	private void validateTitle(final String title, final Errors errors) {
 
 		if (title == null) {
 			LogUtil.error("Title is null.");
@@ -135,7 +135,7 @@ public class BallotDataValidator {
 			return;
 		}
 
-		String trimTitle = title.trim();
+		final String trimTitle = title.trim();
 
 		if (trimTitle.length() == 0) {
 			LogUtil.error("Title is empty.");
@@ -145,7 +145,7 @@ public class BallotDataValidator {
 			errors.rejectValue("title", "ballot.title.tooLong");
 		}
 
-		String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (titleWihtoutHtmlTags.length() != trimTitle.length()) {
 			LogUtil.error("No html tags allowed: " + trimTitle);
 			errors.rejectValue("title", "ballot.title.htmlTags");
@@ -159,7 +159,7 @@ public class BallotDataValidator {
 	 * @param mode   the mode
 	 * @param errors the errors
 	 */
-	private void validateAlias(String alias, final String mode, final Errors errors) {
+	private void validateAlias(final String alias, final String mode, final Errors errors) {
 
 		if (alias == null) {
 			if (mode.equals(UPDATE)) {
@@ -175,14 +175,14 @@ public class BallotDataValidator {
 			return;
 		}
 
-		String trimAlias = alias.trim();
+		final String trimAlias = alias.trim();
 
 		if (trimAlias.length() > ALIAS_MAX_LENGTH) {
 			LogUtil.error("Alias is too long.");
 			errors.rejectValue("alias", "ballot.alias.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimAlias.length()) {
 			LogUtil.error("No html tags allowed: " + trimAlias);
 			errors.rejectValue("alias", "ballot.alias.htmlTags");
@@ -196,7 +196,7 @@ public class BallotDataValidator {
 	 * @param mode        the mode
 	 * @param errors      the errors
 	 */
-	private void validateDescription(String description, final String mode, final Errors errors) {
+	private void validateDescription(final String description, final String mode, final Errors errors) {
 
 		if (description == null) {
 			if (mode.equals(UPDATE)) {
@@ -206,14 +206,14 @@ public class BallotDataValidator {
 			return;
 		}
 
-		String trimDescription = description.trim();
+		final String trimDescription = description.trim();
 
 		if (trimDescription.length() > DESCRIPTION_MAX_LENGTH) {
 			LogUtil.error("Description is too long.");
 			errors.rejectValue("description", "ballot.description.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimDescription.length()) {
 			LogUtil.error("No html tags allowed: " + trimDescription);
 			errors.rejectValue("description", "ballot.description.htmlTags");
@@ -229,7 +229,7 @@ public class BallotDataValidator {
 	 */
 	private void doBoundContestIdsValidation(final String electionEventId, final List<String> boundContestIds, final Errors errors) {
 
-		for (String boundContestId : boundContestIds) {
+		for (final String boundContestId : boundContestIds) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(boundContestId)) {
 				LogUtil.error("Field contains illegal character.");
@@ -237,11 +237,11 @@ public class BallotDataValidator {
 				return;
 			}
 
-			ContestData contestData = contestService.getContestById(boundContestId);
+			final ContestData contestData = contestService.getContestById(boundContestId);
 
 			if (contestData.getErrors().isEmpty()) {
 
-				Contest contest = contestData.getContests().get(0);
+				final Contest contest = contestData.getContests().get(0);
 				if (!electionEventId.equals(contest.getElectionEvent().getId())) {
 					LogUtil.error("Error getting contest. Id: " + boundContestId);
 					errors.rejectValue("id", "ballot.bind.contest.error.in.election.id");
@@ -264,7 +264,7 @@ public class BallotDataValidator {
 	 */
 	private void doBoundBallotBoxIdsValidation(final String electionEventId, final List<String> boundBallotBoxIds, final Errors errors) {
 
-		for (String boundBallotBoxId : boundBallotBoxIds) {
+		for (final String boundBallotBoxId : boundBallotBoxIds) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(boundBallotBoxId)) {
 				LogUtil.error("Field contains illegal character.");
@@ -272,11 +272,11 @@ public class BallotDataValidator {
 				return;
 			}
 
-			BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(boundBallotBoxId);
+			final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(boundBallotBoxId);
 
 			if (ballotBoxData.getErrors().isEmpty()) {
 
-				BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
+				final BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
 				if (!electionEventId.equals(ballotBox.getElectionEvent().getId())) {
 					LogUtil.error("Error getting ballot box. Id: " + boundBallotBoxId);
 					errors.rejectValue("id", "ballot.bind.ballotbox.error.in.election.id");
@@ -308,13 +308,13 @@ public class BallotDataValidator {
 			return;
 		}
 
-		BallotData ballotData = ballotService.getBallotById(id);
+		final BallotData ballotData = ballotService.getBallotById(id);
 
 		if (!ballotData.getErrors().isEmpty()) {
 			return;
 		}
 
-		Ballot ballot = ballotData.getBallots().get(0);
+		final Ballot ballot = ballotData.getBallots().get(0);
 
 		if (ballot.getStatus().equals(Status.LOCKED)) {
 			LogUtil.error("Cannot update because ballot is locked. ID: " + ballot.getId());

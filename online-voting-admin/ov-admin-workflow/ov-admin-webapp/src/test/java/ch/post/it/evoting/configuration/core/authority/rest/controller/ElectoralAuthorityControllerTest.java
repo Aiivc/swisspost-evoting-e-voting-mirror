@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.rest.controller;
 
@@ -100,13 +100,13 @@ public class ElectoralAuthorityControllerTest {
 	public void testGetElectoralAuthoritiesListHappyPath() throws Exception {
 
 		// Preparation
-		String electionEventId = "1";
-		String offset = "0";
-		String orderDirections = "ASC";
-		String orderFieldNames = "title";
-		String size = "10";
+		final String electionEventId = "1";
+		final String offset = "0";
+		final String orderDirections = "ASC";
+		final String orderFieldNames = "title";
+		final String size = "10";
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
 		// Expectations
 		PowerMockito.whenNew(PaginationInfo.class).withArguments(offset, size, orderFieldNames, orderDirections).thenReturn(paginationInfo);
@@ -115,7 +115,7 @@ public class ElectoralAuthorityControllerTest {
 				.thenReturn(mockElectoralAuthorityListResourceWithPagination);
 
 		// Execution
-		ResponseEntity<ElectoralAuthorityListResourceWithPagination> result = classUnderTest
+		final ResponseEntity<ElectoralAuthorityListResourceWithPagination> result = classUnderTest
 				.getElectoralAuthorityList(electionEventId, offset, orderDirections, orderFieldNames, size);
 
 		// Verifications
@@ -132,21 +132,21 @@ public class ElectoralAuthorityControllerTest {
 	@Test
 	public void testCreateElectoralAuthorityHappyPath() {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setTitle("Title 1");
 		requestData.setAlias("Alias 1");
 		requestData.setDescription("Description 1");
 
-		CreateElectoralAuthorityResponse response = new CreateElectoralAuthorityResponse();
+		final CreateElectoralAuthorityResponse response = new CreateElectoralAuthorityResponse();
 		response.setId("1");
 
 		// Expectations
 		when(mockElectoralAuthorityProxy.createElectoralAuthority(requestData)).thenReturn(response);
 
 		// Execution
-		ResponseEntity<CreateElectoralAuthorityResponse> responseEntity = classUnderTest.createElectoralAuthority(requestData, electionEventId);
+		final ResponseEntity<CreateElectoralAuthorityResponse> responseEntity = classUnderTest.createElectoralAuthority(requestData, electionEventId);
 
 		// Verifications
 		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());
@@ -159,22 +159,22 @@ public class ElectoralAuthorityControllerTest {
 	@Test
 	public void testCreateElectoralAuthorityWithErrors() {
 		// Preparation
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		CreateUpdateElectoralAuthorityRequest createUpdateElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest createUpdateElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
 		createUpdateElectoralAuthorityRequest.setElectionEventId("1");
 
-		CreateElectoralAuthorityResponse response = new CreateElectoralAuthorityResponse();
+		final CreateElectoralAuthorityResponse response = new CreateElectoralAuthorityResponse();
 		response.setId("1");
 
-		List<ResponseError> responseErrors = response.getErrors();
+		final List<ResponseError> responseErrors = response.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -182,7 +182,7 @@ public class ElectoralAuthorityControllerTest {
 		when(mockElectoralAuthorityProxy.createElectoralAuthority(createUpdateElectoralAuthorityRequest)).thenReturn(response);
 
 		// Execution
-		ResponseEntity<CreateElectoralAuthorityResponse> responseEntity = classUnderTest
+		final ResponseEntity<CreateElectoralAuthorityResponse> responseEntity = classUnderTest
 				.createElectoralAuthority(createUpdateElectoralAuthorityRequest, "1");
 
 		// Verifications
@@ -199,22 +199,22 @@ public class ElectoralAuthorityControllerTest {
 	@Test
 	public void testCreateElectoralAuthorityNotFound() {
 		// Preparation
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("system.code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		CreateUpdateElectoralAuthorityRequest createUpdateElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest createUpdateElectoralAuthorityRequest = new CreateUpdateElectoralAuthorityRequest();
 		createUpdateElectoralAuthorityRequest.setElectionEventId("1");
 
-		CreateElectoralAuthorityResponse response = new CreateElectoralAuthorityResponse();
+		final CreateElectoralAuthorityResponse response = new CreateElectoralAuthorityResponse();
 		response.setId("1");
 
-		List<ResponseError> responseErrors = response.getErrors();
+		final List<ResponseError> responseErrors = response.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -222,7 +222,7 @@ public class ElectoralAuthorityControllerTest {
 		when(mockElectoralAuthorityProxy.createElectoralAuthority(createUpdateElectoralAuthorityRequest)).thenReturn(response);
 
 		// Execution
-		ResponseEntity<CreateElectoralAuthorityResponse> responseEntity = classUnderTest
+		final ResponseEntity<CreateElectoralAuthorityResponse> responseEntity = classUnderTest
 				.createElectoralAuthority(createUpdateElectoralAuthorityRequest, "1");
 
 		// Verifications
@@ -239,16 +239,16 @@ public class ElectoralAuthorityControllerTest {
 	@Test
 	public void testGetElectoralAuthoritiesHappyPath() {
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
+		final ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
 		electoralAuthorityListResource.setElectionEventTitle("EE Title");
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityProxy.getElectoralAuthorities("id", "100", electionEventId)).thenReturn(electoralAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.getElectoralAuthorities("id", "100", electionEventId);
+		final ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.getElectoralAuthorities("id", "100", electionEventId);
 
 		/* Verify */
 		Mockito.verify(mockElectoralAuthorityProxy).getElectoralAuthorities("id", "100", electionEventId);
@@ -263,19 +263,19 @@ public class ElectoralAuthorityControllerTest {
 	@Test
 	public void testGetElectoralAuthoritiesHappyWithErrors404() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final String electionEventId = "1";
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("system.code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
+		final ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
 
-		List<ResponseError> responseErrors = electoralAuthorityListResource.getErrors();
+		final List<ResponseError> responseErrors = electoralAuthorityListResource.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -283,7 +283,7 @@ public class ElectoralAuthorityControllerTest {
 		Mockito.when(mockElectoralAuthorityProxy.getElectoralAuthorities("id", "100", electionEventId)).thenReturn(electoralAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.getElectoralAuthorities("id", "100", electionEventId);
+		final ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.getElectoralAuthorities("id", "100", electionEventId);
 
 		/* Verify */
 		Mockito.verify(mockElectoralAuthorityProxy).getElectoralAuthorities("id", "100", electionEventId);
@@ -302,18 +302,18 @@ public class ElectoralAuthorityControllerTest {
 	@Test
 	public void testGetElectoralAuthoritiesHappyWithErrors400() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final String electionEventId = "1";
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
-		List<ResponseError> responseErrors = electoralAuthorityListResource.getErrors();
+		final ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
+		final List<ResponseError> responseErrors = electoralAuthorityListResource.getErrors();
 
-		for (ResponseError responseError : errors) {
+		for (final ResponseError responseError : errors) {
 			responseErrors.add(responseError);
 		}
 
@@ -321,7 +321,7 @@ public class ElectoralAuthorityControllerTest {
 		Mockito.when(mockElectoralAuthorityProxy.getElectoralAuthorities("id", "100", electionEventId)).thenReturn(electoralAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.getElectoralAuthorities("id", "100", electionEventId);
+		final ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.getElectoralAuthorities("id", "100", electionEventId);
 
 		/* Verify */
 		Mockito.verify(mockElectoralAuthorityProxy).getElectoralAuthorities("id", "100", electionEventId);
@@ -341,13 +341,13 @@ public class ElectoralAuthorityControllerTest {
 	public void testUpdateElectoralAuthoritiesHappyPath1() {
 
 		/* Prepare Data */
-		CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
 		request.setTitle("title");
 		request.setAlias("alias");
 		request.setDescription("Description 1");
 
-		ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
-		ElectoralAuthorityResource electoralAuthorityResource = new ElectoralAuthorityResource();
+		final ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
+		final ElectoralAuthorityResource electoralAuthorityResource = new ElectoralAuthorityResource();
 		electoralAuthorityResource.setAlias("alias");
 		electoralAuthorityResource.setTitle("title");
 		electoralAuthorityResource.setDescription("desc");
@@ -359,7 +359,7 @@ public class ElectoralAuthorityControllerTest {
 		Mockito.when(mockElectoralAuthorityProxy.updateElectoralAuthorities(request, "id", "100")).thenReturn(electoralAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.updateElectoralAuthorities(request, "id", "100", "1");
+		final ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.updateElectoralAuthorities(request, "id", "100", "1");
 
 		assertNotNull(result.getBody());
 		assertEquals("alias", result.getBody().getEntities().get(0).getAlias());
@@ -373,25 +373,25 @@ public class ElectoralAuthorityControllerTest {
 	public void testUpdateElectoralAuthoritiesErrors404() {
 
 		/* Prepare Data */
-		CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
 		request.setTitle("title");
 		request.setAlias("alias");
 		request.setDescription("Description 1");
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("system.code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
+		final ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
 		electoralAuthorityListResource.getErrors().add(error);
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityProxy.updateElectoralAuthorities(request, "id", "100")).thenReturn(electoralAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.updateElectoralAuthorities(request, "id", "100", "1");
+		final ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.updateElectoralAuthorities(request, "id", "100", "1");
 
 		/* Verify */
 		assertNotNull(result);
@@ -408,25 +408,25 @@ public class ElectoralAuthorityControllerTest {
 	public void testUpdateElectoralAuthoritiesErrors400() {
 
 		/* Prepare Data */
-		CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
+		final CreateUpdateElectoralAuthorityRequest request = new CreateUpdateElectoralAuthorityRequest();
 		request.setTitle("title");
 		request.setAlias("alias");
 		request.setDescription("Description 1");
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		ResponseError error = new ResponseError();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final ResponseError error = new ResponseError();
 		error.setCode("code");
 		error.setField("field");
 		error.setResource("resource");
 		errors.add(error);
 
-		ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
+		final ElectoralAuthorityListResource electoralAuthorityListResource = new ElectoralAuthorityListResource();
 		electoralAuthorityListResource.getErrors().add(error);
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityProxy.updateElectoralAuthorities(request, "id", "100")).thenReturn(electoralAuthorityListResource);
 
 		/* Execute */
-		ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.updateElectoralAuthorities(request, "id", "100", "1");
+		final ResponseEntity<ElectoralAuthorityListResource> result = classUnderTest.updateElectoralAuthorities(request, "id", "100", "1");
 
 		/* Verify */
 		assertNotNull(result);
@@ -443,13 +443,13 @@ public class ElectoralAuthorityControllerTest {
 	public void testRemoveElectoralAuthoritiesHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
-		List<String> idsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> idsToRemove = new ArrayList<String>();
 		idsToRemove.add("x");
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeElectoralAuthoritiesResponse.setResourceType("ElectoralAuthority");
 
 		/* Expectations */
@@ -457,7 +457,7 @@ public class ElectoralAuthorityControllerTest {
 				.thenReturn(removeElectoralAuthoritiesResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeElectoralAuthorities(electionEventId, entitiesToRemove);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeElectoralAuthorities(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -471,13 +471,13 @@ public class ElectoralAuthorityControllerTest {
 	public void testRemoveElectoralAuthoritiesWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
-		List<String> idsToRemove = new ArrayList<String>();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final List<String> idsToRemove = new ArrayList<String>();
 		idsToRemove.add("x");
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeElectoralAuthoritiesResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
@@ -485,7 +485,7 @@ public class ElectoralAuthorityControllerTest {
 				.thenReturn(removeElectoralAuthoritiesResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeElectoralAuthorities(electionEventId, entitiesToRemove);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeElectoralAuthorities(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		assertNotNull(result);
@@ -499,10 +499,10 @@ public class ElectoralAuthorityControllerTest {
 	public void testHasBindingsHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("ElectoralAuthority");
 		hasBindingsResponse.setHasBindings(true);
 
@@ -510,7 +510,7 @@ public class ElectoralAuthorityControllerTest {
 		Mockito.when(mockElectoralAuthorityRemoveProxy.hasBindings(electionEventId, entitiesToRemove)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRemoveProxy).hasBindings(electionEventId, entitiesToRemove);
@@ -528,10 +528,10 @@ public class ElectoralAuthorityControllerTest {
 	public void testHasBindingsWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final String electionEventId = "1";
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("ElectoralAuthority");
 		hasBindingsResponse.setHasBindings(false);
 		hasBindingsResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -540,7 +540,7 @@ public class ElectoralAuthorityControllerTest {
 		Mockito.when(mockElectoralAuthorityRemoveProxy.hasBindings(electionEventId, entitiesToRemove)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindings(electionEventId, entitiesToRemove);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRemoveProxy).hasBindings(electionEventId, entitiesToRemove);
@@ -560,17 +560,17 @@ public class ElectoralAuthorityControllerTest {
 	@Test
 	public void testLockElectoralAuthoritiesHappyPath() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("ElectoralAuthority");
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityLockProxy.lockElectoralAuthorities(electionEventId, entitiesToLock)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockElectoralAuthorities(electionEventId, entitiesToLock);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockElectoralAuthorities(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityLockProxy).lockElectoralAuthorities(electionEventId, entitiesToLock);
@@ -587,10 +587,10 @@ public class ElectoralAuthorityControllerTest {
 	@Test
 	public void testLockElectoralAuthoritiesWithErrors() {
 		/* Prepare Data */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("ElectoralAuthority");
 		lockEntitiesResponse.setNumberOfEntitiesNotFound(1);
 		lockEntitiesResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -599,7 +599,7 @@ public class ElectoralAuthorityControllerTest {
 		Mockito.when(mockElectoralAuthorityLockProxy.lockElectoralAuthorities(electionEventId, entitiesToLock)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockElectoralAuthorities(electionEventId, entitiesToLock);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockElectoralAuthorities(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityLockProxy).lockElectoralAuthorities(electionEventId, entitiesToLock);
@@ -621,15 +621,15 @@ public class ElectoralAuthorityControllerTest {
 	public void testRemoveAllElectoralAuthoritiesHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
+		final String electionEventId = "1";
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeElectoralAuthoritiesResponse.setResourceType("ElectoralAuthority");
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRemoveProxy.removeAllElectoralAuthorities(electionEventId)).thenReturn(removeElectoralAuthoritiesResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllElectoralAuthorities(electionEventId);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllElectoralAuthorities(electionEventId);
 
 		/* Verification */
 		assertNotNull(result);
@@ -643,15 +643,15 @@ public class ElectoralAuthorityControllerTest {
 	public void testRemoveAllElectoralAuthoritiesWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
+		final String electionEventId = "1";
+		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = new RemoveEntitiesResponse();
 		removeElectoralAuthoritiesResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRemoveProxy.removeAllElectoralAuthorities(electionEventId)).thenReturn(removeElectoralAuthoritiesResponse);
 
 		/* Execution */
-		ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllElectoralAuthorities(electionEventId);
+		final ResponseEntity<RemoveEntitiesResponse> result = classUnderTest.removeAllElectoralAuthorities(electionEventId);
 
 		/* Verification */
 		assertNotNull(result);
@@ -665,9 +665,9 @@ public class ElectoralAuthorityControllerTest {
 	public void testHasBindingsAllHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("ElectoralAuthority");
 		hasBindingsResponse.setHasBindings(true);
 
@@ -675,7 +675,7 @@ public class ElectoralAuthorityControllerTest {
 		Mockito.when(mockElectoralAuthorityRemoveProxy.hasBindingsAll(electionEventId)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRemoveProxy).hasBindingsAll(electionEventId);
@@ -693,9 +693,9 @@ public class ElectoralAuthorityControllerTest {
 	public void testHasBindingsAllWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("ElectoralAuthority");
 		hasBindingsResponse.setHasBindings(false);
 		hasBindingsResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -704,7 +704,7 @@ public class ElectoralAuthorityControllerTest {
 		Mockito.when(mockElectoralAuthorityRemoveProxy.hasBindingsAll(electionEventId)).thenReturn(hasBindingsResponse);
 
 		/* Execution */
-		ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
+		final ResponseEntity<HasBindingsResponse> result = classUnderTest.hasBindingsAll(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRemoveProxy).hasBindingsAll(electionEventId);
@@ -725,15 +725,15 @@ public class ElectoralAuthorityControllerTest {
 	public void testAllLockElectoralAuthoritiesHappyPath() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final String electionEventId = "1";
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("ElectoralAuthority");
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityLockProxy.lockAllElectoralAuthorities(electionEventId)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllElectoralAuthorities(electionEventId);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllElectoralAuthorities(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityLockProxy).lockAllElectoralAuthorities(electionEventId);
@@ -751,8 +751,8 @@ public class ElectoralAuthorityControllerTest {
 	public void testLockAllElectoralAuthoritiesWithErrors() {
 
 		/* Prepare Data */
-		String electionEventId = "1";
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final String electionEventId = "1";
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("ElectoralAuthority");
 		lockEntitiesResponse.setNumberOfEntitiesNotFound(1);
 		lockEntitiesResponse.getErrors().add(ResponseError.createError("resource", "field", "code"));
@@ -761,7 +761,7 @@ public class ElectoralAuthorityControllerTest {
 		Mockito.when(mockElectoralAuthorityLockProxy.lockAllElectoralAuthorities(electionEventId)).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllElectoralAuthorities(electionEventId);
+		final ResponseEntity<LockEntitiesResponse> result = classUnderTest.lockAllElectoralAuthorities(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityLockProxy).lockAllElectoralAuthorities(electionEventId);

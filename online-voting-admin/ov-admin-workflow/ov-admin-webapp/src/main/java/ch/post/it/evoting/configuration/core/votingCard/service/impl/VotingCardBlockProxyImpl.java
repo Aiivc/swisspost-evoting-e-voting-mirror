@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCard.service.impl;
 
@@ -81,7 +81,7 @@ public class VotingCardBlockProxyImpl implements VotingCardBlockProxy {
 
 		LogUtil.debug(ActionOnResource.UPDATE, "Blocking voting cards...");
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		BlockEntitiesResponse blockEntitiesResponse = new BlockEntitiesResponse();
 
@@ -111,31 +111,31 @@ public class VotingCardBlockProxyImpl implements VotingCardBlockProxy {
 
 		try {
 
-			String pathVotes = votingCardsContextUrlBuilder.getPathVotingWorkflowVotes();
-			String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
-			String electionEventId = electionEventData.getElectionEvents().get(0).getId();
+			final String pathVotes = votingCardsContextUrlBuilder.getPathVotingWorkflowVotes();
+			final String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
+			final String electionEventId = electionEventData.getElectionEvents().get(0).getId();
 
-			List<VotingCardStatusRequest> votingCardStatusRequests = buildStatusRequestData(entitiesToBlock.getIdsToBlock());
+			final List<VotingCardStatusRequest> votingCardStatusRequests = buildStatusRequestData(entitiesToBlock.getIdsToBlock());
 
 			LogUtil.debug("Retrieving PrivateKey for signing the request...");
 
-			PrivateKey privateKey = keyStoreService.getPrivateKey();
+			final PrivateKey privateKey = keyStoreService.getPrivateKey();
 
 			LogUtil.debug("URL (pathVotes) to be called: " + pathVotes);
 
-			Retrofit client = RestClientConnectionManager.getInstance()
+			final Retrofit client = RestClientConnectionManager.getInstance()
 					.getRestClientWithInterceptor(pathVotes, privateKey, NodeIdentifier.ADMIN_PORTAL);
 
-			VotingWorkflowVotingClient votingWorkflowVotingClient = client.create(VotingWorkflowVotingClient.class);
+			final VotingWorkflowVotingClient votingWorkflowVotingClient = client.create(VotingWorkflowVotingClient.class);
 
 			LogUtil.debug("Calling destination end point for blocking Voting Cards...");
 
-			ResponseBody processResponse = RetrofitConsumer
+			final ResponseBody processResponse = RetrofitConsumer
 					.processResponse(votingWorkflowVotingClient.blockVotingCards(tenantId, electionEventId, votingCardStatusRequests));
 
 			blockEntitiesResponse = buildBlockEntitiesResponse(processResponse);
 
-		} catch (IllegalArgumentException | IOException | RestClientException | RetrofitException e) {
+		} catch (final IllegalArgumentException | IOException | RestClientException | RetrofitException e) {
 			handleExceptions(e, blockEntitiesResponse.getErrors());
 		}
 
@@ -163,10 +163,10 @@ public class VotingCardBlockProxyImpl implements VotingCardBlockProxy {
 	 */
 	private List<VotingCardStatusRequest> buildStatusRequestData(final List<String> votingCardIds) {
 
-		List<VotingCardStatusRequest> votingCardStatusRequests = new ArrayList<>();
+		final List<VotingCardStatusRequest> votingCardStatusRequests = new ArrayList<>();
 
-		for (String votingCardResourceId : votingCardIds) {
-			VotingCardStatusRequest votingCardStatusRequest = new VotingCardStatusRequest();
+		for (final String votingCardResourceId : votingCardIds) {
+			final VotingCardStatusRequest votingCardStatusRequest = new VotingCardStatusRequest();
 			votingCardStatusRequest.setId(votingCardResourceId);
 			votingCardStatusRequests.add(votingCardStatusRequest);
 		}
@@ -186,19 +186,19 @@ public class VotingCardBlockProxyImpl implements VotingCardBlockProxy {
 	private BlockEntitiesResponse buildBlockEntitiesResponse(final ResponseBody votingCardsStatusResponse)
 			throws JsonParseException, JsonMappingException, IOException {
 
-		BlockEntitiesResponse blockEntitiesResponse = new BlockEntitiesResponse();
+		final BlockEntitiesResponse blockEntitiesResponse = new BlockEntitiesResponse();
 		blockEntitiesResponse.setResourceType(VOTING_CARD_RESOURSE_TYPE);
 
-		String responseBody = getBodyFromResponse(votingCardsStatusResponse);
+		final String responseBody = getBodyFromResponse(votingCardsStatusResponse);
 
-		Object votingCardsStatusJson = new JSONTokener(responseBody).nextValue();
+		final Object votingCardsStatusJson = new JSONTokener(responseBody).nextValue();
 
 		int notBlockedCounter = 0;
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
 		if (votingCardsStatusJson instanceof JSONObject) {
-			VotingCardStatus votingCardStatus = mapper.readValue(responseBody, VotingCardStatus.class);
+			final VotingCardStatus votingCardStatus = mapper.readValue(responseBody, VotingCardStatus.class);
 
 			if ("BLOCKED".equals(votingCardStatus.getStatus())) {
 				LogUtil.info(ActionOnResource.BLOCK, "OBJECT_ID=" + votingCardStatus.getVotingCardId() + " Voting card was blocked.");
@@ -209,9 +209,9 @@ public class VotingCardBlockProxyImpl implements VotingCardBlockProxy {
 			}
 
 		} else if (votingCardsStatusJson instanceof JSONArray) {
-			VotingCardStatus[] votingCardStatuses = mapper.readValue(responseBody, VotingCardStatus[].class);
+			final VotingCardStatus[] votingCardStatuses = mapper.readValue(responseBody, VotingCardStatus[].class);
 
-			for (VotingCardStatus votingCardStatus : votingCardStatuses) {
+			for (final VotingCardStatus votingCardStatus : votingCardStatuses) {
 
 				if ("BLOCKED".equals(votingCardStatus.getStatus())) {
 					LogUtil.info(ActionOnResource.BLOCK, "OBJECT_ID=" + votingCardStatus.getVotingCardId() + " Voting card was blocked.");
@@ -231,11 +231,11 @@ public class VotingCardBlockProxyImpl implements VotingCardBlockProxy {
 	private String getBodyFromResponse(final ResponseBody response) {
 		String result = "";
 
-		try (InputStream responseStream = response.byteStream();
-				InputStreamReader responseReader = new InputStreamReader(responseStream);
-				BufferedReader reader = new BufferedReader(responseReader)) {
-			StringBuilder out = new StringBuilder();
-			String newLine = System.getProperty("line.separator");
+		try (final InputStream responseStream = response.byteStream();
+				final InputStreamReader responseReader = new InputStreamReader(responseStream);
+				final BufferedReader reader = new BufferedReader(responseReader)) {
+			final StringBuilder out = new StringBuilder();
+			final String newLine = System.getProperty("line.separator");
 			String line;
 			while ((line = reader.readLine()) != null) {
 				out.append(line);
@@ -244,7 +244,7 @@ public class VotingCardBlockProxyImpl implements VotingCardBlockProxy {
 
 			result = out.toString();
 
-		} catch (IOException ex) {
+		} catch (final IOException ex) {
 			LogUtil.error(ex, "Error trying to get body from response.");
 		}
 		return result;

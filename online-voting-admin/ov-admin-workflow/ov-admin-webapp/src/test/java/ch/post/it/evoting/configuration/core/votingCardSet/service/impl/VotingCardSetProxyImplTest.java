@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.service.impl;
 
@@ -113,10 +113,10 @@ public class VotingCardSetProxyImplTest {
 	@Before
 	public void setup() {
 
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 		ee.setAlias("AliasEE");
 		ee.setStatus(Status.NEW);
@@ -125,13 +125,13 @@ public class VotingCardSetProxyImplTest {
 		ee.setLastModified(date.getTime());
 		ee.setTitle("Title EE");
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("100");
 
-		BallotBox bb2 = new BallotBox();
+		final BallotBox bb2 = new BallotBox();
 		bb2.setId("200");
 
-		VotingCardSet vcs1 = new VotingCardSet();
+		final VotingCardSet vcs1 = new VotingCardSet();
 		vcs1.setId("1");
 		vcs1.setAlias("AliasBB1");
 		vcs1.setStatus(Status.NEW);
@@ -142,7 +142,7 @@ public class VotingCardSetProxyImplTest {
 		vcs1.setElectionEvent(ee);
 		vcs1.setBallotBox(bb1);
 
-		VotingCardSet vcs2 = new VotingCardSet();
+		final VotingCardSet vcs2 = new VotingCardSet();
 		vcs2.setId("2");
 		vcs2.setAlias("AliasBB2");
 		vcs2.setStatus(Status.NEW);
@@ -172,12 +172,12 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationHappyPathTest1() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
@@ -196,22 +196,22 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationVotingCardSetPageNull() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockVotingCardSetService
-				.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+						.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
 				.thenReturn(null);
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
@@ -230,18 +230,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationNormalMultiFieldsTest2() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,modificationdate";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,modificationdate";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -259,18 +259,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationMultiFieldsMissingDirectionTest3() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title,modificationdate";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title,modificationdate";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -288,18 +288,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationMultiDirectionMissingFieldTest4() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -316,18 +316,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationSingleFieldInvalidFieldTest5() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -345,18 +345,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationMultiFieldsInvalidSecondFieldTest6() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "title, invalid";
-		String orderDirections = "DESC,ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "title, invalid";
+		final String orderDirections = "DESC,ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -374,18 +374,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationMultiFieldsInvalidFirstFieldTest7() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "ASC,DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "ASC,DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -403,18 +403,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest8() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "DESC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "DESC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -431,18 +431,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationMultiFieldsInvalidFirstFieldMissingOrderTest9() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = "";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = "";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -460,18 +460,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationMultiFieldsInvalidFirstFieldNullOrderTest10() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "invalid, title";
-		String orderDirections = null;
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "invalid, title";
+		final String orderDirections = null;
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -489,18 +489,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationMultiFieldsNullFieldTest11() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -518,18 +518,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationMultiFieldsMissingFieldTest12() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = "";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = "";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -552,18 +552,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationBothFieldDirectionNullTest15() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "5";
-		String orderFieldNames = null;
-		String orderDirections = null;
+		final String pageNumber = "0";
+		final String pageSize = "5";
+		final String orderFieldNames = null;
+		final String orderDirections = null;
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -586,18 +586,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationNegativepageNumberest16t() {
 
 		/* Prepare Data */
-		String pageNumber = "-1";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "-1";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -619,18 +619,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationNegativePageSizeTest17() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -652,18 +652,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationNullpageNumberTest18() {
 
 		/* Prepare Data */
-		String pageNumber = null;
-		String pageSize = "-5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = null;
+		final String pageSize = "-5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -685,18 +685,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationNullPageSizeTest19() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = null;
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = null;
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -718,18 +718,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationBigpageNumberTest20() {
 
 		/* Prepare Data */
-		String pageNumber = "1834589347580934905703427570423756846704754075895656765";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "1834589347580934905703427570423756846704754075895656765";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -751,18 +751,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationInvalidpageNumberTest21() {
 
 		/* Prepare Data */
-		String pageNumber = "dfs";
-		String pageSize = "5";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "dfs";
+		final String pageSize = "5";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -784,18 +784,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationBigPageSizeTest22() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "1834589347580934905703427570423756846704754075895656765";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "1834589347580934905703427570423756846704754075895656765";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -817,18 +817,18 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetsWithPaginationInvalidPageSizeTest23() {
 
 		/* Prepare Data */
-		String pageNumber = "0";
-		String pageSize = "sdfd";
-		String orderFieldNames = "title";
-		String orderDirections = "ASC";
+		final String pageNumber = "0";
+		final String pageSize = "sdfd";
+		final String orderFieldNames = "title";
+		final String orderDirections = "ASC";
 
-		PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
 		executeCommonMocks();
 
 		/* Execution */
-		VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
+		final VotingCardSetListResourceWithPagination result = classUnderTest.getVotingCardSetsWithPagination("1", paginationInfo);
 
 		/* Verify */
 		verifyCommonMocks();
@@ -852,15 +852,15 @@ public class VotingCardSetProxyImplTest {
 	public void testCreateVotingCardSetHappyPath() throws Exception {
 
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
+		final CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setTitle("Title");
 		requestData.setAlias("Alias");
 		requestData.setDescription("Description");
 		requestData.setElectionEventId(electionEventId);
 
-		CreateVotingCardSetResponse response = new CreateVotingCardSetResponse();
+		final CreateVotingCardSetResponse response = new CreateVotingCardSetResponse();
 		response.setId("1");
 
 		// Expectations
@@ -885,8 +885,8 @@ public class VotingCardSetProxyImplTest {
 	@Test
 	public void testGetVotingCardSetHappyPath1() throws Exception {
 		/* Prepare Data */
-		ElectionEvent electionEvent = new ElectionEvent();
-		Date date = new Date();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Date date = new Date();
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(date);
 		electionEvent.setDateFrom(date);
@@ -897,8 +897,8 @@ public class VotingCardSetProxyImplTest {
 		electionEvent.setId("100");
 		electionEvent.setStatus(Status.NEW);
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setAlias("alias");
 		votingCardSet.setCreated(date);
 		votingCardSet.setDescription("desc");
@@ -909,7 +909,7 @@ public class VotingCardSetProxyImplTest {
 		votingCardSetData.getVotingCardSets().add(votingCardSet);
 		votingCardSetData.setElectionEventTitle("title");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("100")).thenReturn(electionEventData);
@@ -919,7 +919,7 @@ public class VotingCardSetProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		VotingCardSetListResource votingCardSetListResource = classUnderTest.getVotingCardSets("id", "100", "100");
+		final VotingCardSetListResource votingCardSetListResource = classUnderTest.getVotingCardSets("id", "100", "100");
 
 		/* Verify */
 		Mockito.verify(mockVotingCardSetService, Mockito.times(1)).getVotingCardSetById("100");
@@ -942,13 +942,13 @@ public class VotingCardSetProxyImplTest {
 	@Test
 	public void testGetVotingCardSetsNotSelectableFieldTest1() {
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(electionEventData);
 
 		/* Execution */
-		VotingCardSetListResource votingCardSetListResource = classUnderTest.getVotingCardSets("wrongField", "100", "1");
+		final VotingCardSetListResource votingCardSetListResource = classUnderTest.getVotingCardSets("wrongField", "100", "1");
 
 		assertNotNull(votingCardSetListResource);
 		assertEquals("votingCardSet.field.not.supported", votingCardSetListResource.getErrors().get(0).getCode());
@@ -965,8 +965,8 @@ public class VotingCardSetProxyImplTest {
 	public void testGetVotingCardSetReturnedElectionEventIdNotMatch() throws Exception {
 		/* Prepare Data */
 
-		ElectionEvent electionEvent = new ElectionEvent();
-		Date date = new Date();
+		final ElectionEvent electionEvent = new ElectionEvent();
+		final Date date = new Date();
 		electionEvent.setAlias("alias");
 		electionEvent.setCreated(date);
 		electionEvent.setDateFrom(date);
@@ -977,8 +977,8 @@ public class VotingCardSetProxyImplTest {
 		electionEvent.setId("Other Id");
 		electionEvent.setStatus(Status.NEW);
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setAlias("alias");
 		votingCardSet.setCreated(date);
 		votingCardSet.setDescription("desc");
@@ -989,7 +989,7 @@ public class VotingCardSetProxyImplTest {
 		votingCardSetData.getVotingCardSets().add(votingCardSet);
 		votingCardSetData.setElectionEventTitle("title");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("100")).thenReturn(electionEventData);
@@ -997,7 +997,7 @@ public class VotingCardSetProxyImplTest {
 		Mockito.when(mockVotingCardSetService.getVotingCardSetById("100")).thenReturn(votingCardSetData);
 
 		/* Execution */
-		VotingCardSetListResource votingCardSetListResource = classUnderTest.getVotingCardSets("id", "100", "100");
+		final VotingCardSetListResource votingCardSetListResource = classUnderTest.getVotingCardSets("id", "100", "100");
 
 		/* Verify */
 		Mockito.verify(mockVotingCardSetService, Mockito.times(1)).getVotingCardSetById("100");
@@ -1016,13 +1016,13 @@ public class VotingCardSetProxyImplTest {
 	@Test
 	public void testUpdateVotingCardSetHappyPath1() throws Exception {
 		/* Prepare Data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("eeID");
 		electionEvent.setTitle("eeTitle");
 
-		String electionEventId = electionEvent.getId();
+		final String electionEventId = electionEvent.getId();
 
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("vcsID");
 		votingCardSet.setAlias("vcsAlias");
 		votingCardSet.setTitle("vcsTitle");
@@ -1032,10 +1032,10 @@ public class VotingCardSetProxyImplTest {
 		votingCardSet.setStatus(Status.NEW);
 		votingCardSet.setElectionEvent(electionEvent);
 
-		BallotBox ballotBox = new BallotBox();
-		Calendar calBBFrom = Calendar.getInstance();
+		final BallotBox ballotBox = new BallotBox();
+		final Calendar calBBFrom = Calendar.getInstance();
 		calBBFrom.set(2015, 5, 20, 10, 30);
-		Calendar calBBTo = Calendar.getInstance();
+		final Calendar calBBTo = Calendar.getInstance();
 		calBBTo.set(2016, 5, 20, 10, 30);
 		ballotBox.setId("bbID");
 		ballotBox.setAlias("bbAlias");
@@ -1049,19 +1049,19 @@ public class VotingCardSetProxyImplTest {
 		ballotBox.setElectionEvent(electionEvent);
 		votingCardSet.setBallotBox(ballotBox);
 
-		String votingCardSetId = votingCardSet.getId();
+		final String votingCardSetId = votingCardSet.getId();
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
 		votingCardSetData.getVotingCardSets().add(votingCardSet);
 		votingCardSetData.setElectionEventTitle(electionEvent.getTitle());
 
-		CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
+		final CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setRequestedVotingCardsNumber("1000");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("eeID")).thenReturn(electionEventData);
@@ -1071,7 +1071,7 @@ public class VotingCardSetProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		VotingCardSetListResource VotingCardSetListResource = classUnderTest
+		final VotingCardSetListResource VotingCardSetListResource = classUnderTest
 				.updateVotingCardSets(requestData, "id", votingCardSetId, electionEventId);
 
 		/* Verify */
@@ -1096,10 +1096,10 @@ public class VotingCardSetProxyImplTest {
 	@Test
 	public void testUpdateVotingCardSetNotSupportedSelectableField() throws Exception {
 		/* Prepare Data */
-		CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
+		final CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
 
 		/* Execution */
-		VotingCardSetListResource VotingCardSetListResource = classUnderTest.updateVotingCardSets(requestData, "invalid", "100", "1");
+		final VotingCardSetListResource VotingCardSetListResource = classUnderTest.updateVotingCardSets(requestData, "invalid", "100", "1");
 
 		/* Verify */
 		assertNotNull(VotingCardSetListResource);
@@ -1117,13 +1117,13 @@ public class VotingCardSetProxyImplTest {
 	public void testUpdateVotingCardSetReturnedElectionEventTitleDontMatch() throws Exception {
 
 		/* Prepare Data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("eeID");
 		electionEvent.setTitle("eeTitle");
 
-		String electionEventId = electionEvent.getId();
+		final String electionEventId = electionEvent.getId();
 
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("vcsID");
 		votingCardSet.setAlias("vcsAlias");
 		votingCardSet.setTitle("vcsTitle");
@@ -1133,21 +1133,21 @@ public class VotingCardSetProxyImplTest {
 		votingCardSet.setStatus(Status.NEW);
 		votingCardSet.setElectionEvent(electionEvent);
 
-		String votingCardSetId = votingCardSet.getId();
+		final String votingCardSetId = votingCardSet.getId();
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
 		votingCardSetData.getVotingCardSets().add(votingCardSet);
 		votingCardSetData.setElectionEventTitle(electionEvent.getTitle());
 		// we set a different election event title
 		votingCardSetData.setElectionEventTitle("different title");
 
-		CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
+		final CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setRequestedVotingCardsNumber("1000");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("eeID")).thenReturn(electionEventData);
@@ -1157,7 +1157,7 @@ public class VotingCardSetProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		VotingCardSetListResource votingCardSetListResource = classUnderTest
+		final VotingCardSetListResource votingCardSetListResource = classUnderTest
 				.updateVotingCardSets(requestData, "id", votingCardSetId, electionEventId);
 
 		/* Verify */
@@ -1178,13 +1178,13 @@ public class VotingCardSetProxyImplTest {
 	public void testUpdateVotingCardSetReturnedElectionEventIdDontMatch() throws Exception {
 
 		/* Prepare Data */
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("eeID");
 		electionEvent.setTitle("eeTitle");
 
-		String electionEventId = electionEvent.getId();
+		final String electionEventId = electionEvent.getId();
 
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("vcsID");
 		votingCardSet.setAlias("vcsAlias");
 		votingCardSet.setTitle("vcsTitle");
@@ -1194,13 +1194,13 @@ public class VotingCardSetProxyImplTest {
 		votingCardSet.setStatus(Status.NEW);
 		votingCardSet.setElectionEvent(electionEvent);
 
-		String votingCardSetId = votingCardSet.getId();
+		final String votingCardSetId = votingCardSet.getId();
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
 		votingCardSetData.getVotingCardSets().add(votingCardSet);
 		votingCardSetData.setElectionEventTitle(electionEvent.getTitle());
 
-		CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
+		final CreateUpdateVotingCardSetRequest requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
@@ -1209,11 +1209,11 @@ public class VotingCardSetProxyImplTest {
 		/*
 		 * We assume that the returned voting card set data is from a different election event
 		 */
-		ElectionEvent diffElectionEvent = new ElectionEvent();
+		final ElectionEvent diffElectionEvent = new ElectionEvent();
 		diffElectionEvent.setId("diffEeID");
 		votingCardSet.setElectionEvent(diffElectionEvent);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("eeID")).thenReturn(electionEventData);
@@ -1225,7 +1225,7 @@ public class VotingCardSetProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
-		VotingCardSetListResource VotingCardSetListResource = classUnderTest
+		final VotingCardSetListResource VotingCardSetListResource = classUnderTest
 				.updateVotingCardSets(requestData, "id", votingCardSetId, electionEventId);
 
 		/* Verify */
@@ -1245,7 +1245,7 @@ public class VotingCardSetProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockVotingCardSetService
-				.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+						.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
 				.thenReturn(votingCardSetPage);
 	}
 
@@ -1288,7 +1288,7 @@ public class VotingCardSetProxyImplTest {
 		assertThat(votingCardSetListResourceWithPagination.getEntities(),
 				hasItems(hasProperty("electionEventId", is("1")), hasProperty("electionEventId", is("1"))));
 
-		ListPagination constestListPagination = votingCardSetListResourceWithPagination.getPagination();
+		final ListPagination constestListPagination = votingCardSetListResourceWithPagination.getPagination();
 
 		assertEquals("title", votingCardSetListResourceWithPagination.getElectionEventTitle());
 
@@ -1303,7 +1303,7 @@ public class VotingCardSetProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest2(final VotingCardSetListResourceWithPagination result) {
-		ListSorting votingCardSetListSorting = result.getSort();
+		final ListSorting votingCardSetListSorting = result.getSort();
 		assertEquals("title,modificationDate", votingCardSetListSorting.getOrderFieldName());
 		assertEquals("ASC,DESC", votingCardSetListSorting.getOrderDirection());
 	}
@@ -1314,7 +1314,7 @@ public class VotingCardSetProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertTest3(final VotingCardSetListResourceWithPagination result) {
-		ListSorting votingCardSetListSorting = result.getSort();
+		final ListSorting votingCardSetListSorting = result.getSort();
 		assertEquals("title,modificationDate", votingCardSetListSorting.getOrderFieldName());
 		assertEquals("ASC,ASC", votingCardSetListSorting.getOrderDirection());
 
@@ -1326,7 +1326,7 @@ public class VotingCardSetProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultASC(final VotingCardSetListResourceWithPagination result) {
-		ListSorting votingCardSetListSorting = result.getSort();
+		final ListSorting votingCardSetListSorting = result.getSort();
 		assertEquals("title", votingCardSetListSorting.getOrderFieldName());
 		assertEquals("ASC", votingCardSetListSorting.getOrderDirection());
 	}
@@ -1337,7 +1337,7 @@ public class VotingCardSetProxyImplTest {
 	 * @param result the result
 	 */
 	private void assertDefaultDESC(final VotingCardSetListResourceWithPagination result) {
-		ListSorting votingCardSetListSorting = result.getSort();
+		final ListSorting votingCardSetListSorting = result.getSort();
 		assertEquals("title", votingCardSetListSorting.getOrderFieldName());
 		assertEquals("DESC", votingCardSetListSorting.getOrderDirection());
 	}

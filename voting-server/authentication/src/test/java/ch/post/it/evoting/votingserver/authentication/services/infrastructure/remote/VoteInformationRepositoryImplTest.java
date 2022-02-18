@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.infrastructure.remote;
 
@@ -55,7 +55,7 @@ public class VoteInformationRepositoryImplTest {
 	public void findByTenantIdElectionEventIdCredentialId() throws ResourceNotFoundException, IOException {
 
 		@SuppressWarnings("unchecked")
-		Call<VoterInformation> callMock = (Call<VoterInformation>) Mockito.mock(Call.class);
+		final Call<VoterInformation> callMock = (Call<VoterInformation>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(retrofit2.Response.success(voterInformationMock));
 
 		when(voterMaterialClient.getVoterInformation(any(), anyString(), anyString(), anyString(), anyString())).thenReturn(callMock);

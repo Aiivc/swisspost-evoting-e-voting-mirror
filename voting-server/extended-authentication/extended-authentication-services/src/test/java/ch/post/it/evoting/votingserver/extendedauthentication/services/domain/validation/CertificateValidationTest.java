@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.domain.validation;
 
@@ -73,7 +73,7 @@ public class CertificateValidationTest extends ValidationTest {
 	public void testThrowingCryptoLibException() throws IOException, GeneralCryptoLibException {
 		expectedException.expect(ExtendedAuthValidationException.class);
 		final AuthenticationToken token = generateToken(TENANT_ID, ELECTION_EVENT_ID);
-		String wronCertificate = "THIS_IS_NOT_A_CERTICATE_BUT_OTHER_THING";
+		final String wronCertificate = "THIS_IS_NOT_A_CERTICATE_BUT_OTHER_THING";
 		validation.validateCertificate(wronCertificate, token);
 
 	}

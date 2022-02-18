@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.contest.service.bean;
 
@@ -55,8 +55,7 @@ public class CreateContestRequest {
 	private String fullBlank;
 
 	/**
-	 * The extra data type values. These values represent different values for the extra data that
-	 * contest attributes can include.
+	 * The extra data type values. These values represent different values for the extra data that contest attributes can include.
 	 */
 	private Set<ExtraDataTypeValue> extraDataTypeValues;
 
@@ -192,7 +191,7 @@ public class CreateContestRequest {
 	 *
 	 * @param fullBlank the full blank value to set
 	 */
-	public void setFullBlank(String fullBlank) {
+	public void setFullBlank(final String fullBlank) {
 		this.fullBlank = fullBlank;
 	}
 
@@ -210,7 +209,7 @@ public class CreateContestRequest {
 	 *
 	 * @param template the template to set
 	 */
-	public void setTemplate(String template) {
+	public void setTemplate(final String template) {
 		this.template = template;
 	}
 
@@ -218,7 +217,7 @@ public class CreateContestRequest {
 		return extraDataTypeValues;
 	}
 
-	public void setExtraDataTypeValues(Set<ExtraDataTypeValue> extraDataTypeValues) {
+	public void setExtraDataTypeValues(final Set<ExtraDataTypeValue> extraDataTypeValues) {
 		this.extraDataTypeValues = extraDataTypeValues;
 	}
 
@@ -226,7 +225,7 @@ public class CreateContestRequest {
 		return attributes;
 	}
 
-	public void setAttributes(Set<Attribute> attributes) {
+	public void setAttributes(final Set<Attribute> attributes) {
 		this.attributes = attributes;
 	}
 
@@ -234,7 +233,7 @@ public class CreateContestRequest {
 		return questions;
 	}
 
-	public void setQuestions(Set<Question> questions) {
+	public void setQuestions(final Set<Question> questions) {
 		this.questions = questions;
 	}
 

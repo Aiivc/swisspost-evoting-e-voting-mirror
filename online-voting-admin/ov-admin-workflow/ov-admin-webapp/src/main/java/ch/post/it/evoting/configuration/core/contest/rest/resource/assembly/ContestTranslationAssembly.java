@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.rest.resource.assembly;
 
@@ -69,15 +69,15 @@ public class ContestTranslationAssembly {
 	 */
 	public void contestTranslationsToResource(final Contest contest, final ContestRESTResource contestResource) {
 
-		List<Locale> locales = electionEventTranslationService.getTranslationLocales(contest.getElectionEvent().getId());
+		final List<Locale> locales = electionEventTranslationService.getTranslationLocales(contest.getElectionEvent().getId());
 
-		for (Locale locale : locales) {
+		for (final Locale locale : locales) {
 
 			if (locale.equals(localeService.getCurrentTranslationLocale())) {
 				continue;
 			}
 
-			Contest translatedContest = (Contest) contestTranslator.translate(contest, locale);
+			final Contest translatedContest = (Contest) contestTranslator.translate(contest, locale);
 
 			if (translatedContest == null) {
 				buildEmptyTranslationsForContest(contest, contestResource, locale);
@@ -86,8 +86,8 @@ public class ContestTranslationAssembly {
 
 			translateAttributes(contest.getAttributes(), locale, translatedContest.getAttributes());
 
-			for (Question question : contest.getQuestions()) {
-				Question translatedQuestion = questionTranslator.translate(question, locale);
+			for (final Question question : contest.getQuestions()) {
+				final Question translatedQuestion = questionTranslator.translate(question, locale);
 				if (translatedQuestion != null) {
 					translatedContest.getQuestions().add(translatedQuestion);
 				}
@@ -97,9 +97,9 @@ public class ContestTranslationAssembly {
 
 	}
 
-	private void translateAttributes(final Set<Attribute> attributes, Locale locale, Set<Attribute> translatedAttributes) {
-		for (Attribute attribute : attributes) {
-			Attribute translatedAttribute = attributeTranslator.translate(attribute, locale);
+	private void translateAttributes(final Set<Attribute> attributes, final Locale locale, final Set<Attribute> translatedAttributes) {
+		for (final Attribute attribute : attributes) {
+			final Attribute translatedAttribute = attributeTranslator.translate(attribute, locale);
 			if (translatedAttribute != null) {
 				translateAttributes(attribute.getStructureRelations(), locale, translatedAttribute.getStructureRelations());
 				translatedAttributes.add(translatedAttribute);
@@ -116,7 +116,7 @@ public class ContestTranslationAssembly {
 	 */
 	private void buildEmptyTranslationsForContest(final Contest contest, final ContestRESTResource contestResource, final Locale locale) {
 
-		ContestTranslationRESTResource contestTranslationResource = new ContestTranslationRESTResource();
+		final ContestTranslationRESTResource contestTranslationResource = new ContestTranslationRESTResource();
 		contestTranslationResource.setLocale(locale.toLanguageTag());
 		contestTranslationResource.setId(contest.getId());
 		contestTranslationResource.setTitle(EMPTY);
@@ -125,17 +125,17 @@ public class ContestTranslationAssembly {
 
 		buildEmptyExtraDataTypes(contestResource, contestTranslationResource);
 
-		for (AttributeRESTData attribute : contestResource.getAttributes()) {
+		for (final AttributeRESTData attribute : contestResource.getAttributes()) {
 
-			AttributeRESTData emptyAttribute = buildEmptyAttribute(attribute);
+			final AttributeRESTData emptyAttribute = buildEmptyAttribute(attribute);
 
 			contestTranslationResource.getAttributes().add(emptyAttribute);
 
 		}
 
-		for (QuestionRESTData question : contestResource.getQuestions()) {
+		for (final QuestionRESTData question : contestResource.getQuestions()) {
 
-			QuestionRESTData emptyQuestion = buildEmptyQuestion(question);
+			final QuestionRESTData emptyQuestion = buildEmptyQuestion(question);
 
 			contestTranslationResource.getQuestions().add(emptyQuestion);
 		}
@@ -146,11 +146,11 @@ public class ContestTranslationAssembly {
 	private void buildEmptyExtraDataTypes(final ContestRESTResource contestResource,
 			final ContestTranslationRESTResource contestTranslationResource) {
 
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = contestResource.getExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = contestResource.getExtraDataTypes();
 
-		for (Map.Entry<String, List<ExtraDataTypeValueRESTData>> entry : extraDataTypes.entrySet()) {
-			for (ExtraDataTypeValueRESTData extraDataTypeValue : entry.getValue()) {
-				ExtraDataTypeValueRESTData emptyExtraDataTypeValueRESTData = new ExtraDataTypeValueRESTData();
+		for (final Map.Entry<String, List<ExtraDataTypeValueRESTData>> entry : extraDataTypes.entrySet()) {
+			for (final ExtraDataTypeValueRESTData extraDataTypeValue : entry.getValue()) {
+				final ExtraDataTypeValueRESTData emptyExtraDataTypeValueRESTData = new ExtraDataTypeValueRESTData();
 				emptyExtraDataTypeValueRESTData.setId(extraDataTypeValue.getId());
 				emptyExtraDataTypeValueRESTData.setName(EMPTY);
 				emptyExtraDataTypeValueRESTData.setKey(extraDataTypeValue.getKey());
@@ -167,20 +167,20 @@ public class ContestTranslationAssembly {
 
 	private AttributeRESTData buildEmptyAttribute(final AttributeRESTData attribute) {
 
-		AttributeRESTData emptyAttribute = new AttributeRESTData();
+		final AttributeRESTData emptyAttribute = new AttributeRESTData();
 
 		emptyAttribute.setId(attribute.getId());
 		emptyAttribute.setAlias(attribute.getAlias());
 
-		for (AttributeExtraDataValueRESTData attributeData : attribute.getAttributeExtraDataValues()) {
+		for (final AttributeExtraDataValueRESTData attributeData : attribute.getAttributeExtraDataValues()) {
 
-			AttributeExtraDataValueRESTData emptyAttributeData = new AttributeExtraDataValueRESTData();
+			final AttributeExtraDataValueRESTData emptyAttributeData = new AttributeExtraDataValueRESTData();
 			emptyAttributeData.setId(attributeData.getId());
 			emptyAttributeData.setText(EMPTY);
 
 			emptyAttribute.getAttributeExtraDataValues().add(emptyAttributeData);
 		}
-		for (AttributeRESTData childAttribute : attribute.getChildren()) {
+		for (final AttributeRESTData childAttribute : attribute.getChildren()) {
 
 			emptyAttribute.getChildren().add(buildEmptyAttribute(childAttribute));
 
@@ -190,7 +190,7 @@ public class ContestTranslationAssembly {
 	}
 
 	private QuestionRESTData buildEmptyQuestion(final QuestionRESTData question) {
-		QuestionRESTData emptyQuestion = new QuestionRESTData();
+		final QuestionRESTData emptyQuestion = new QuestionRESTData();
 		emptyQuestion.setId(question.getId());
 		emptyQuestion.setAlias(question.getAlias());
 		emptyQuestion.setBlankText(EMPTY);
@@ -206,7 +206,7 @@ public class ContestTranslationAssembly {
 	 */
 	private void buildContestTranslations(final Contest translatedContest, final ContestRESTResource contestResource, final Locale locale) {
 
-		ContestTranslationRESTResource contestTranslationResource = new ContestTranslationRESTResource();
+		final ContestTranslationRESTResource contestTranslationResource = new ContestTranslationRESTResource();
 		contestTranslationResource.setLocale(locale.toLanguageTag());
 		contestTranslationResource.setId(translatedContest.getId());
 		contestTranslationResource.setTitle(translatedContest.getTitle() == null ? EMPTY : translatedContest.getTitle());
@@ -216,20 +216,20 @@ public class ContestTranslationAssembly {
 
 		buildTranslatedExtraDataTypes(translatedContest.getExtraDataTypeValues(), contestTranslationResource);
 
-		List<Attribute> attributesList = new ArrayList<>(translatedContest.getAttributes());
+		final List<Attribute> attributesList = new ArrayList<>(translatedContest.getAttributes());
 		attributesList.sort(ATTRIBUTE_COMPARATOR);
 
-		for (Attribute attribute : attributesList) {
+		for (final Attribute attribute : attributesList) {
 
-			AttributeRESTData translatedAttribute = buildTranslatedAttribute(attribute);
+			final AttributeRESTData translatedAttribute = buildTranslatedAttribute(attribute);
 
 			contestTranslationResource.getAttributes().add(translatedAttribute);
 
 		}
 
-		for (Question question : translatedContest.getQuestions()) {
+		for (final Question question : translatedContest.getQuestions()) {
 
-			QuestionRESTData translatedQuestion = buildTranslatedQuestion(question);
+			final QuestionRESTData translatedQuestion = buildTranslatedQuestion(question);
 
 			contestTranslationResource.getQuestions().add(translatedQuestion);
 		}
@@ -237,14 +237,14 @@ public class ContestTranslationAssembly {
 		contestResource.getTranslations().add(contestTranslationResource);
 	}
 
-	private void buildTranslatedExtraDataTypes(Set<ExtraDataTypeValue> extraDataTypeValues,
-			ContestTranslationRESTResource contestTranslationResource) {
+	private void buildTranslatedExtraDataTypes(final Set<ExtraDataTypeValue> extraDataTypeValues,
+			final ContestTranslationRESTResource contestTranslationResource) {
 
-		Map<String, List<ExtraDataTypeValueRESTData>> contestExtraDataTypes = contestTranslationResource.getExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> contestExtraDataTypes = contestTranslationResource.getExtraDataTypes();
 
-		for (ExtraDataTypeValue extraDataTypeValue : extraDataTypeValues) {
+		for (final ExtraDataTypeValue extraDataTypeValue : extraDataTypeValues) {
 
-			ExtraDataTypeValueRESTData emptyExtraDataTypeValueRESTData = new ExtraDataTypeValueRESTData();
+			final ExtraDataTypeValueRESTData emptyExtraDataTypeValueRESTData = new ExtraDataTypeValueRESTData();
 			emptyExtraDataTypeValueRESTData.setId(extraDataTypeValue.getId());
 			emptyExtraDataTypeValueRESTData.setName(extraDataTypeValue.getValue() == null ? EMPTY : extraDataTypeValue.getValue());
 			emptyExtraDataTypeValueRESTData.setKey(extraDataTypeValue.getKey());
@@ -263,25 +263,25 @@ public class ContestTranslationAssembly {
 
 	}
 
-	private AttributeRESTData buildTranslatedAttribute(Attribute attribute) {
-		AttributeRESTData translatedAttribute = new AttributeRESTData();
+	private AttributeRESTData buildTranslatedAttribute(final Attribute attribute) {
+		final AttributeRESTData translatedAttribute = new AttributeRESTData();
 
 		translatedAttribute.setId(attribute.getId());
 		translatedAttribute.setAlias(attribute.getAlias());
 
-		Set<AttributeData> attributesData = attribute.getAttributeData();
+		final Set<AttributeData> attributesData = attribute.getAttributeData();
 
-		for (AttributeData attributeData : attributesData) {
-			AttributeExtraDataValueRESTData translatedAttributeData = new AttributeExtraDataValueRESTData();
+		for (final AttributeData attributeData : attributesData) {
+			final AttributeExtraDataValueRESTData translatedAttributeData = new AttributeExtraDataValueRESTData();
 			translatedAttributeData.setId(attributeData.getId());
 			translatedAttributeData.setText(attributeData.getValue() == null ? EMPTY : attributeData.getValue());
 			translatedAttribute.getAttributeExtraDataValues().add(translatedAttributeData);
 		}
 
-		List<Attribute> childrenCurrentNodeList = new ArrayList<>(attribute.getStructureRelations());
+		final List<Attribute> childrenCurrentNodeList = new ArrayList<>(attribute.getStructureRelations());
 		childrenCurrentNodeList.sort(ATTRIBUTE_COMPARATOR);
 
-		for (Attribute childAttribute : childrenCurrentNodeList) {
+		for (final Attribute childAttribute : childrenCurrentNodeList) {
 
 			translatedAttribute.getChildren().add(buildTranslatedAttribute(childAttribute));
 
@@ -290,11 +290,11 @@ public class ContestTranslationAssembly {
 		return translatedAttribute;
 	}
 
-	private QuestionRESTData buildTranslatedQuestion(Question question) {
-		QuestionRESTData translatedQuestion = new QuestionRESTData();
+	private QuestionRESTData buildTranslatedQuestion(final Question question) {
+		final QuestionRESTData translatedQuestion = new QuestionRESTData();
 		translatedQuestion.setId(question.getId());
 		translatedQuestion.setAlias(question.getAttribute().getAlias());
-		String blankText = question.getBlankAttribute().getAttributeData().iterator().next().getValue();
+		final String blankText = question.getBlankAttribute().getAttributeData().iterator().next().getValue();
 		translatedQuestion.setBlankText(blankText == null ? EMPTY : blankText);
 		return translatedQuestion;
 	}

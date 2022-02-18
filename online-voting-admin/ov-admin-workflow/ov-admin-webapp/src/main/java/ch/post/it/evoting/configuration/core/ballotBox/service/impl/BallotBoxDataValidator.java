@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -142,11 +142,11 @@ public class BallotBoxDataValidator {
 	 * @param electionEventData
 	 */
 	public void validateConsideringLocks(final CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest, final String id, final Errors errors,
-			ElectionEventData electionEventData) {
+			final ElectionEventData electionEventData) {
 
 		checkIfLocked(id, errors);
 
-		List<String> boundVotingCardSetIds = createUpdateBallotBoxRequest.getBoundVotingCardSetIds();
+		final List<String> boundVotingCardSetIds = createUpdateBallotBoxRequest.getBoundVotingCardSetIds();
 		ballotBoxBindingsValidator.validateThatBoundVotingCardSetIdsContainLockedEntity(id, boundVotingCardSetIds, errors);
 
 		validate(createUpdateBallotBoxRequest, errors, electionEventData);
@@ -159,14 +159,14 @@ public class BallotBoxDataValidator {
 	 * @param errors                       the errors
 	 * @param electionEventData
 	 */
-	public void validate(final CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest, final Errors errors, ElectionEventData electionEventData) {
+	public void validate(final CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest, final Errors errors, final ElectionEventData electionEventData) {
 
-		String mode = createUpdateBallotBoxRequest.getMode();
+		final String mode = createUpdateBallotBoxRequest.getMode();
 		validateTitle(createUpdateBallotBoxRequest.getTitle(), errors);
 		validateAlias(createUpdateBallotBoxRequest.getAlias(), mode, errors);
 		validateDescription(createUpdateBallotBoxRequest.getDescription(), mode, errors);
 
-		String ballotBoxTimeZone = createUpdateBallotBoxRequest.getTimeZone();
+		final String ballotBoxTimeZone = createUpdateBallotBoxRequest.getTimeZone();
 
 		validateTimeZone(ballotBoxTimeZone, errors);
 
@@ -174,25 +174,25 @@ public class BallotBoxDataValidator {
 
 		validateBallotBoxGracePeriod(createUpdateBallotBoxRequest, errors);
 
-		String electionEventId = createUpdateBallotBoxRequest.getElectionEventId();
+		final String electionEventId = createUpdateBallotBoxRequest.getElectionEventId();
 
 		doBoundVotingCardSetIdsValidation(electionEventId, createUpdateBallotBoxRequest.getBoundVotingCardSetIds(), errors);
 
 		// Validate that the "From" date is before the "To" date.
-		Date ballotBoxDateFrom = ballotBoxDateRangesValidator.validateDate("dateFrom", createUpdateBallotBoxRequest.getDateFrom(), errors);
+		final Date ballotBoxDateFrom = ballotBoxDateRangesValidator.validateDate("dateFrom", createUpdateBallotBoxRequest.getDateFrom(), errors);
 
-		Date ballotBoxDateTo = ballotBoxDateRangesValidator.validateDate("dateTo", createUpdateBallotBoxRequest.getDateTo(), errors);
+		final Date ballotBoxDateTo = ballotBoxDateRangesValidator.validateDate("dateTo", createUpdateBallotBoxRequest.getDateTo(), errors);
 
 		if (ballotBoxDateFrom == null || ballotBoxDateTo == null) {
 			errors.rejectValue("date", "ballotBox.date.incorrect");
 			return;
 		} else {
 			ballotBoxDateRangesValidator.validateFromAndTo(ballotBoxDateFrom, ballotBoxDateTo, errors);
-			List<ElectionEvent> electionEvents = electionEventData.getElectionEvents();
-			Date offsetAwareBallotBoxDateTo = new Date(LocalDateTime.ofInstant(ballotBoxDateTo.toInstant(), ZoneId.of(ZoneOffset.UTC.getId()))
+			final List<ElectionEvent> electionEvents = electionEventData.getElectionEvents();
+			final Date offsetAwareBallotBoxDateTo = new Date(LocalDateTime.ofInstant(ballotBoxDateTo.toInstant(), ZoneId.of(ZoneOffset.UTC.getId()))
 					.toInstant(ZoneOffset.of(ballotBoxTimeZone)).toEpochMilli());
-			for (ElectionEvent electionEvent : electionEvents) {
-				Date offsetAwareElectionEventDateTo = new Date(
+			for (final ElectionEvent electionEvent : electionEvents) {
+				final Date offsetAwareElectionEventDateTo = new Date(
 						LocalDateTime.ofInstant(electionEvent.getDateTo().toInstant(), ZoneId.of(ZoneOffset.UTC.getId()))
 								.toInstant(ZoneOffset.of(electionEvent.getTimeZone())).toEpochMilli());
 				ballotBoxDateRangesValidator
@@ -215,12 +215,12 @@ public class BallotBoxDataValidator {
 	 */
 	void doBoundVotingCardSetIdsValidation(final String electionEventId, final List<String> votingCardSetIds, final Errors errors) {
 
-		for (String boundVotingCardSetId : votingCardSetIds) {
-			VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(boundVotingCardSetId);
+		for (final String boundVotingCardSetId : votingCardSetIds) {
+			final VotingCardSetData votingCardSetData = votingCardSetService.getVotingCardSetById(boundVotingCardSetId);
 
 			if (votingCardSetData.getErrors().isEmpty()) {
 
-				VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
+				final VotingCardSet votingCardSet = votingCardSetData.getVotingCardSets().get(0);
 				if (!electionEventId.equals(votingCardSet.getElectionEvent().getId())) {
 					LogUtil.error("Error getting voting card set. Id: " + boundVotingCardSetId);
 					errors.rejectValue("id", "ballotBox.bind.votingCardSet.error.in.election.id");
@@ -256,13 +256,13 @@ public class BallotBoxDataValidator {
 
 		try {
 			DateTimeZone.forID(timeZone);
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			LogUtil.error(e, "Time zone has invalid format.");
 			errors.rejectValue("timeZone", "ballotBox.timeZone.invalid.format");
 			return;
 		}
 
-		for (TimeZoneOffset offset : TimeZoneOffset.values()) {
+		for (final TimeZoneOffset offset : TimeZoneOffset.values()) {
 
 			if (offset.getTimeZoneOffset().equals(timeZone)) {
 				return;
@@ -279,7 +279,7 @@ public class BallotBoxDataValidator {
 	 * @param title  the title
 	 * @param errors the errors
 	 */
-	private void validateTitle(String title, final Errors errors) {
+	private void validateTitle(final String title, final Errors errors) {
 
 		if (title == null) {
 			LogUtil.error("Title is null.");
@@ -293,7 +293,7 @@ public class BallotBoxDataValidator {
 			return;
 		}
 
-		String trimTitle = title.trim();
+		final String trimTitle = title.trim();
 
 		if (trimTitle.length() == 0) {
 			LogUtil.error("Title is empty.");
@@ -303,7 +303,7 @@ public class BallotBoxDataValidator {
 			errors.rejectValue("title", "ballotBox.title.tooLong");
 		}
 
-		String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (titleWihtoutHtmlTags.length() != trimTitle.length()) {
 			LogUtil.error("No html tags allowed: " + trimTitle);
 			errors.rejectValue("title", "ballotBox.title.htmlTags");
@@ -317,7 +317,7 @@ public class BallotBoxDataValidator {
 	 * @param mode   the mode
 	 * @param errors the errors
 	 */
-	private void validateAlias(String alias, final String mode, final Errors errors) {
+	private void validateAlias(final String alias, final String mode, final Errors errors) {
 
 		if (alias == null) {
 			if (mode.equals(UPDATE)) {
@@ -333,14 +333,14 @@ public class BallotBoxDataValidator {
 			return;
 		}
 
-		String trimAlias = alias.trim();
+		final String trimAlias = alias.trim();
 
 		if (trimAlias.length() > ALIAS_MAX_LENGTH) {
 			LogUtil.error("Alias is too long.");
 			errors.rejectValue("alias", "ballotBox.alias.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimAlias.length()) {
 			LogUtil.error("No html tags allowed: " + trimAlias);
 			errors.rejectValue("alias", "ballotBox.alias.htmlTags");
@@ -354,7 +354,7 @@ public class BallotBoxDataValidator {
 	 * @param mode        the mode
 	 * @param errors      the errors
 	 */
-	private void validateDescription(String description, final String mode, final Errors errors) {
+	private void validateDescription(final String description, final String mode, final Errors errors) {
 
 		if (description == null) {
 			if (mode.equals(UPDATE)) {
@@ -364,14 +364,14 @@ public class BallotBoxDataValidator {
 			return;
 		}
 
-		String trimDescription = description.trim();
+		final String trimDescription = description.trim();
 
 		if (trimDescription.length() > DESCRIPTION_MAX_LENGTH) {
 			LogUtil.error("Description is too long.");
 			errors.rejectValue("description", "ballotBox.description.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimDescription.length()) {
 			LogUtil.error("No html tags allowed: " + trimDescription);
 			errors.rejectValue("description", "ballotBox.description.htmlTags");
@@ -445,7 +445,7 @@ public class BallotBoxDataValidator {
 
 		if (mode.equals(UPDATE)) {
 
-			BallotData ballotData = ballotService.getBallotById(boundBallotId);
+			final BallotData ballotData = ballotService.getBallotById(boundBallotId);
 
 			if (ballotData == null) {
 				LogUtil.error("Invalid ballot id to bound: " + boundBallotId);
@@ -454,7 +454,7 @@ public class BallotBoxDataValidator {
 			}
 
 			if (ballotData.getErrors().isEmpty()) {
-				String returnedElectionEventId = ballotData.getBallots().get(0).getElectionEvent().getId();
+				final String returnedElectionEventId = ballotData.getBallots().get(0).getElectionEvent().getId();
 				checkElectionEventOfBoundObject(electionEventId, returnedElectionEventId, "ballot", errors);
 				return;
 			}
@@ -507,7 +507,7 @@ public class BallotBoxDataValidator {
 
 		if (mode.equals(UPDATE)) {
 
-			ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(electoralAuthorityId);
+			final ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(electoralAuthorityId);
 
 			if (electoralAuthorityData == null) {
 				LogUtil.error("Invalid electoralAuthorityId id to bound: " + electoralAuthorityId);
@@ -516,7 +516,7 @@ public class BallotBoxDataValidator {
 			}
 
 			if (electoralAuthorityData.getErrors().isEmpty()) {
-				String returnedElectionEventId = electoralAuthorityData.getElectoralAuthorities().get(0).getElectionEvent().getId();
+				final String returnedElectionEventId = electoralAuthorityData.getElectoralAuthorities().get(0).getElectionEvent().getId();
 				checkElectionEventOfBoundObject(electionEventId, returnedElectionEventId, "electoralAuthority", errors);
 				return;
 			}
@@ -562,13 +562,13 @@ public class BallotBoxDataValidator {
 			return;
 		}
 
-		BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(id);
+		final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(id);
 
 		if (!ballotBoxData.getErrors().isEmpty()) {
 			return;
 		}
 
-		BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
+		final BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
 
 		if (ballotBox.getStatus().equals(Status.LOCKED)) {
 			LogUtil.error("Cannot update because Ballox Box is locked. ID: " + ballotBox.getId());
@@ -584,24 +584,24 @@ public class BallotBoxDataValidator {
 	 */
 	private void validateBallotBoxGracePeriod(final CreateUpdateBallotBoxRequest createUpdateBallotBoxRequest, final Errors errors) {
 
-		String bbGracePeriod = createUpdateBallotBoxRequest.getGracePeriod();
-		String eeId = createUpdateBallotBoxRequest.getElectionEventId();
+		final String bbGracePeriod = createUpdateBallotBoxRequest.getGracePeriod();
+		final String eeId = createUpdateBallotBoxRequest.getElectionEventId();
 
 		if (!checkBallotBoxGracePeriod(createUpdateBallotBoxRequest.getGracePeriod(), errors)) {
 			return;
 		}
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(eeId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(eeId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Error trying to obtain election event with ID " + eeId);
 			errors.addAllErrors((Errors) electionEventData.getErrors());
 			return;
 		}
-		ElectionEvent ee = electionEventData.getElectionEvents().get(0);
-		Integer eeGracePeriod = ee.getGracePeriod();
+		final ElectionEvent ee = electionEventData.getElectionEvents().get(0);
+		final Integer eeGracePeriod = ee.getGracePeriod();
 
-		int intBBGracePeriod = Integer.parseInt(bbGracePeriod);
+		final int intBBGracePeriod = Integer.parseInt(bbGracePeriod);
 		if (intBBGracePeriod > eeGracePeriod) {
 			LogUtil.error("Ballot box grace period is longer than election event one.");
 			errors.rejectValue("ballotBoxGracePeriod", "ballotBox.gracePeriod.longerThanElectionEventGracePeriod");

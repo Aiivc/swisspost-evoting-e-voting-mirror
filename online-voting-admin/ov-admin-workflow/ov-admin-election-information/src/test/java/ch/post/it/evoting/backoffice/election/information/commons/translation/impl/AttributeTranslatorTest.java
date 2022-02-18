@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.translation.impl;
 
@@ -37,8 +37,8 @@ public class AttributeTranslatorTest {
 	public void testTranslate() {
 
 		/* Preparation */
-		Locale locale = new Locale("en", "US");
-		Contest contest = prepareContest();
+		final Locale locale = new Locale("en", "US");
+		final Contest contest = prepareContest();
 		contest.addContestTranslations(prepareContestTranslations(contest));
 
 		/* Execution */
@@ -65,7 +65,7 @@ public class AttributeTranslatorTest {
 	}
 
 	private Contest prepareContest() {
-		Contest contest = new Contest();
+		final Contest contest = new Contest();
 		contest.setId("0d5ce");
 		contest.setExplanationText("Explanation Text");
 		contest.setLanguageTag("fr-FR");
@@ -73,7 +73,7 @@ public class AttributeTranslatorTest {
 		contest.setAlias("alias");
 		contest.setDescription("Description");
 
-		Set<Attribute> attributes = new LinkedHashSet<>();
+		final Set<Attribute> attributes = new LinkedHashSet<>();
 
 		attributeQuestion = generateAttribute("f9f3b581f27a43789f42f4841002d319", true, 0, "dd-ab", "NONE");
 		attributeQuestion.setExtraDataType("question");
@@ -84,7 +84,7 @@ public class AttributeTranslatorTest {
 
 		contest.getExtraDataTypeValues().add(dataValue);
 
-		Attribute attributeAnswer1 = generateAttribute("95331a0df37e44299a28d64d9ca6ba2e", false, 0, "dd-ab1", "NONE");
+		final Attribute attributeAnswer1 = generateAttribute("95331a0df37e44299a28d64d9ca6ba2e", false, 0, "dd-ab1", "NONE");
 		attributeAnswer1.setExtraDataType("answer");
 		dataValue = createExtraDataTypeValue("435759", "text", contest, "fr-FR", 0, "answer");
 		data = createAttributeData(dataValue, "a03831", "Oui", attributeAnswer1);
@@ -99,7 +99,7 @@ public class AttributeTranslatorTest {
 
 		attributeQuestion.setExtraDataType("fakeToTestSort");
 		dataValue = createExtraDataTypeValue("43Fake", "fakeKey", contest, "fr-FR", 1, "answer");
-		AttributeData fakeData = createAttributeData(dataValue, "daFake", "Fake", attributeAnswer2);
+		final AttributeData fakeData = createAttributeData(dataValue, "daFake", "Fake", attributeAnswer2);
 
 		contest.getExtraDataTypeValues().add(dataValue);
 
@@ -120,9 +120,9 @@ public class AttributeTranslatorTest {
 		attributeQuestion.getStructureRelations().add(attributeAnswer1);
 		attributeQuestion.getStructureRelations().add(attributeAnswer2);
 
-		Question question = generateQuestion("50e2e005c2c0413a96cd6b36e659fae0", 1, 0, 1, 0, attributeQuestion, attributeBlank);
+		final Question question = generateQuestion("50e2e005c2c0413a96cd6b36e659fae0", 1, 0, 1, 0, attributeQuestion, attributeBlank);
 
-		Set<Question> questions = new HashSet<>();
+		final Set<Question> questions = new HashSet<>();
 		questions.add(question);
 		contest.setQuestions(questions);
 
@@ -133,7 +133,7 @@ public class AttributeTranslatorTest {
 	}
 
 	private AttributeData createAttributeData(final ExtraDataTypeValue dataValue, final String id, final String value, final Attribute attribute) {
-		AttributeData data = new AttributeData();
+		final AttributeData data = new AttributeData();
 		data.setId(id);
 		data.setValue(value);
 		data.setAttribute(attribute);
@@ -143,7 +143,7 @@ public class AttributeTranslatorTest {
 
 	private ExtraDataTypeValue createExtraDataTypeValue(final String id, final String value, final Contest contest, final String langTag,
 			final Integer order, final String type) {
-		ExtraDataTypeValue dataValue = new ExtraDataTypeValue();
+		final ExtraDataTypeValue dataValue = new ExtraDataTypeValue();
 		dataValue.setId(id);
 		dataValue.setValue(value);
 		dataValue.setContest(contest);
@@ -154,7 +154,7 @@ public class AttributeTranslatorTest {
 	}
 
 	private Set<ContestTranslation> prepareContestTranslations(final Contest contest) {
-		Set<ContestTranslation> result = new HashSet<>();
+		final Set<ContestTranslation> result = new HashSet<>();
 
 		result.add(generateContestTranslation("1", "en-US", "b4f8afb4d56b449cbcd1ae28b94300ee", "BLANK", "vote blanc en"));
 		result.add(generateContestTranslation("2", "fr-FR", "b4f8afb4d56b449cbcd1ae28b94300ee", "BLANK", "vote blanc fr"));
@@ -194,7 +194,7 @@ public class AttributeTranslatorTest {
 
 	private ContestTranslation generateContestTranslation(final String id, final String localeTag, final String objectId, final String translationKey,
 			final String translationValue) {
-		ContestTranslation translation1 = new ContestTranslation();
+		final ContestTranslation translation1 = new ContestTranslation();
 		translation1.setId(id);
 		translation1.setLocaleTag(localeTag);
 		translation1.setObjectId(objectId);
@@ -206,7 +206,7 @@ public class AttributeTranslatorTest {
 	private Question generateQuestion(final String id, final Integer max, final Integer min, final Integer accumulation, final Integer writeIn,
 			final Attribute attribute, final Attribute blankAttribute) {
 
-		Question result = new Question();
+		final Question result = new Question();
 		result.setId(id);
 		result.setMax(max);
 		result.setMin(min);
@@ -219,7 +219,7 @@ public class AttributeTranslatorTest {
 	}
 
 	private Attribute generateAttribute(final String id, final Boolean correctness, final Integer order, final String alias, final String dataType) {
-		Attribute result = new Attribute();
+		final Attribute result = new Attribute();
 		result.setId(id);
 		result.setCorrectness(correctness);
 		result.setOrder(order);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCardSet.service.impl;
 
@@ -275,7 +275,7 @@ public class VotingCardSetDataValidatorTest {
 	@Test
 	public void testValidateWithErrors4NullBallotBoxData() throws ParseException {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setTitle("Title");
@@ -286,12 +286,12 @@ public class VotingCardSetDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("15/07/2015 19:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("15/07/2015 19:15");
 		electionEvent.setDateFrom(dateFrom);
 		electionEvent.setDateTo(dateTo);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -311,7 +311,7 @@ public class VotingCardSetDataValidatorTest {
 	@Test
 	public void testValidateWithErrors5CreateModeAndBindBallotBox() throws ParseException {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setTitle("Title");
@@ -322,12 +322,12 @@ public class VotingCardSetDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("15/07/2015 19:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("15/07/2015 19:15");
 		electionEvent.setDateFrom(dateFrom);
 		electionEvent.setDateTo(dateTo);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -347,7 +347,7 @@ public class VotingCardSetDataValidatorTest {
 	@Test
 	public void testValidateWithErrors6WrongElectionEventForBallot() throws ParseException {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setTitle("Title");
@@ -359,18 +359,18 @@ public class VotingCardSetDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("15/07/2015 19:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("15/07/2015 19:15");
 		electionEvent.setDateFrom(dateFrom);
 		electionEvent.setDateTo(dateTo);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
-		BallotBox ballotBox = new BallotBox();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.setElectionEvent(electionEvent);
 		ballotBoxData.getBallotBoxes().add(ballotBox);
@@ -396,7 +396,7 @@ public class VotingCardSetDataValidatorTest {
 	@Test
 	public void testValidateWithErrors7NotFoundBallot() throws ParseException {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setTitle("Title");
@@ -408,17 +408,17 @@ public class VotingCardSetDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("15/07/2015 19:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("15/07/2015 19:15");
 		electionEvent.setDateFrom(dateFrom);
 		electionEvent.setDateTo(dateTo);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
@@ -442,7 +442,7 @@ public class VotingCardSetDataValidatorTest {
 	@Test
 	public void testValidateWithErrors8() throws ParseException {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setTitle(" ");
@@ -450,12 +450,12 @@ public class VotingCardSetDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("15/07/2015 19:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("15/07/2015 19:15");
 		electionEvent.setDateFrom(dateFrom);
 		electionEvent.setDateTo(dateTo);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -477,7 +477,7 @@ public class VotingCardSetDataValidatorTest {
 	@Test
 	public void testValidateWithoutErrorsCheckIfLockedIdNull() throws ParseException {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setTitle("Title");
@@ -488,12 +488,12 @@ public class VotingCardSetDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("15/07/2015 19:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("15/07/2015 19:15");
 		electionEvent.setDateFrom(dateFrom);
 		electionEvent.setDateTo(dateTo);
 		electionEventData.getElectionEvents().add(electionEvent);
@@ -515,7 +515,7 @@ public class VotingCardSetDataValidatorTest {
 	@Test
 	public void testValidateWithoutErrorsAndUnlocked() throws ParseException {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setTitle("Title");
@@ -526,18 +526,18 @@ public class VotingCardSetDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("15/07/2015 19:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("15/07/2015 19:15");
 		electionEvent.setDateFrom(dateFrom);
 		electionEvent.setDateTo(dateTo);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("vcid");
 		votingCardSet.setStatus(Status.NEW);
 		votingCardSetData.getVotingCardSets().add(votingCardSet);
@@ -562,7 +562,7 @@ public class VotingCardSetDataValidatorTest {
 	@Test
 	public void testValidateWithLockedVotingCardSet() throws ParseException {
 		// Preparation
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		requestData = new CreateUpdateVotingCardSetRequest();
 		requestData.setTitle("Title");
@@ -573,18 +573,18 @@ public class VotingCardSetDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		ElectionEventData electionEventData = new ElectionEventData();
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("15/07/2015 19:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("15/07/2015 19:15");
 		electionEvent.setDateFrom(dateFrom);
 		electionEvent.setDateTo(dateTo);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		VotingCardSetData votingCardSetData = new VotingCardSetData();
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSetData votingCardSetData = new VotingCardSetData();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("vcid");
 		votingCardSet.setStatus(Status.LOCKED);
 		votingCardSetData.getVotingCardSets().add(votingCardSet);

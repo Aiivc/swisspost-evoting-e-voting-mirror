@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -26,7 +26,7 @@ public abstract class BallotBoxRepositoryDecorator implements BallotBoxRepositor
 	private BallotBoxRepository ballotBoxRepository;
 
 	@Override
-	public BallotBox save(BallotBox ballotBox) throws DuplicateEntryException {
+	public BallotBox save(final BallotBox ballotBox) throws DuplicateEntryException {
 		return ballotBoxRepository.save(ballotBox);
 	}
 
@@ -34,7 +34,7 @@ public abstract class BallotBoxRepositoryDecorator implements BallotBoxRepositor
 	 * @see BallotBoxRepository#findByTenantIdElectionEventIdVotingCardId(String, String, String)
 	 */
 	@Override
-	public BallotBox findByTenantIdElectionEventIdVotingCardId(String tenantId, String electionEventId, String votingCardId)
+	public BallotBox findByTenantIdElectionEventIdVotingCardId(final String tenantId, final String electionEventId, final String votingCardId)
 			throws ResourceNotFoundException {
 		return ballotBoxRepository.findByTenantIdElectionEventIdVotingCardId(tenantId, electionEventId, votingCardId);
 	}
@@ -50,7 +50,7 @@ public abstract class BallotBoxRepositoryDecorator implements BallotBoxRepositor
 	 * @see BallotBoxRepository#findByTenantIdElectionEventIdBallotBoxId(String, String, String)
 	 */
 	@Override
-	public List<BallotBox> findByTenantIdElectionEventIdBallotBoxId(String tenantId, String electionEventId, String ballotBoxId) {
+	public List<BallotBox> findByTenantIdElectionEventIdBallotBoxId(final String tenantId, final String electionEventId, final String ballotBoxId) {
 		return ballotBoxRepository.findByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId);
 	}
 

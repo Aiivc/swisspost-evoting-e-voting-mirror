@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.security.login;
 
@@ -79,7 +79,7 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
 
 		LogUtil.info("Attempting authentication...");
 
-		String header = request.getHeader("Content-Type");
+		final String header = request.getHeader("Content-Type");
 
 		if (header == null || !header.contains("application/json")) {
 			LogUtil.info("Invalid Content-Type header: " + header);
@@ -88,7 +88,7 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
 			return null;
 		}
 
-		LoginRequest loginRequest = buildLoginRequest(request);
+		final LoginRequest loginRequest = buildLoginRequest(request);
 		jsonUsername = loginRequest.getUsername();
 		jsonPw = loginRequest.getPassword();
 
@@ -106,11 +106,11 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
 			throw new AuthenticationServiceException("Invalid characters in username");
 		}
 
-		String transformedPassword = jsonPw;
+		final String transformedPassword = jsonPw;
 
 		LogUtil.info("Candidate Username: " + jsonUsername);
 
-		UsernamePasswordAuthenticationToken authRequest;
+		final UsernamePasswordAuthenticationToken authRequest;
 
 		authRequest = validateAndPreparePwdEncryption(response, transformedPassword);
 
@@ -132,9 +132,9 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
 	 */
 	private boolean isUsernameInvalidFormat(final String userName) {
 
-		boolean invalid;
+		final boolean invalid;
 
-		FieldStrictnessValidator fieldStrictnessValidator = (FieldStrictnessValidator) ApplicationContextAwareCore
+		final FieldStrictnessValidator fieldStrictnessValidator = (FieldStrictnessValidator) ApplicationContextAwareCore
 				.getBean(FieldStrictnessValidator.class);
 
 		invalid = fieldStrictnessValidator.fieldContainsIllegalCharacter(userName) || fieldStrictnessValidator
@@ -150,12 +150,12 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
 	 * @param transformedPassword the transformed password
 	 * @return the username password authentication token
 	 */
-	private UsernamePasswordAuthenticationToken validateAndPreparePwdEncryption(final HttpServletResponse response, String transformedPassword) {
+	private UsernamePasswordAuthenticationToken validateAndPreparePwdEncryption(final HttpServletResponse response, final String transformedPassword) {
 
 		String pbkdf = transformedPassword;
 
 		try {
-			PKBDFProxy pKBDFProxy = (PKBDFProxy) ApplicationContextAwareCore.getBean(PKBDFProxy.class);
+			final PKBDFProxy pKBDFProxy = (PKBDFProxy) ApplicationContextAwareCore.getBean(PKBDFProxy.class);
 
 			if (pKBDFProxy == null) {
 				LogUtil.error("Cannot use cryprolib in password encrypion...");
@@ -163,7 +163,7 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
 				return null;
 			}
 
-			UserService userService = (UserService) ApplicationContextAwareCore.getBean(UserService.class);
+			final UserService userService = (UserService) ApplicationContextAwareCore.getBean(UserService.class);
 
 			if (userService == null) {
 				LogUtil.error("Cannot get user service...");
@@ -171,7 +171,7 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
 				return null;
 			}
 
-			User user = userService.findByUsername(jsonUsername);
+			final User user = userService.findByUsername(jsonUsername);
 			if (user == null) {
 				LogUtil.error("Cannot find user...");
 				response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
@@ -180,7 +180,7 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
 
 			pbkdf = pKBDFProxy.createPBKDF(jsonPw, user.getSalt());
 
-		} catch (GeneralCryptoLibException ex) {
+		} catch (final GeneralCryptoLibException ex) {
 			LogUtil.error(ex, "Cannot use cryprolib in password encrypion...");
 			response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 			return null;
@@ -200,26 +200,26 @@ public class CustomUsernamePasswordAuthenticationFilter extends UsernamePassword
 		LoginRequest loginRequest = null;
 
 		try {
-			StringBuilder sb = new StringBuilder();
+			final StringBuilder sb = new StringBuilder();
 			String line;
-			BufferedReader reader = request.getReader();
+			final BufferedReader reader = request.getReader();
 
 			while ((line = reader.readLine()) != null) {
 				sb.append(line);
 			}
 
 			// JSON transformation
-			ObjectMapper mapper = new ObjectMapper();
+			final ObjectMapper mapper = new ObjectMapper();
 
 			loginRequest = mapper.readValue(sb.toString(), LoginRequest.class);
 
-		} catch (JsonParseException ex) {
+		} catch (final JsonParseException ex) {
 			LogUtil.error(ex, "JsonParseException: " + ex.getMessage());
 			throw new AuthenticationServiceException("JsonParseException: " + ex.getMessage());
-		} catch (JsonMappingException ex) {
+		} catch (final JsonMappingException ex) {
 			LogUtil.error(ex, "JsonParseException: " + ex.getMessage());
 			throw new AuthenticationServiceException("JsonMappingException: " + ex.getMessage());
-		} catch (IOException ex) {
+		} catch (final IOException ex) {
 			LogUtil.error(ex, "IOException: " + ex.getMessage());
 			throw new AuthenticationServiceException("IOException: " + ex.getMessage());
 		}

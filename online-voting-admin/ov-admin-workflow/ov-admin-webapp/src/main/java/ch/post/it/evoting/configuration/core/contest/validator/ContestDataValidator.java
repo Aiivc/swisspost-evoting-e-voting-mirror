@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.validator;
 
@@ -181,7 +181,7 @@ public class ContestDataValidator {
 	 */
 	private void validateQuestions(final List<AttributeRESTData> attributesRequestData, final List<QuestionRESTData> questions, final Errors errors) {
 
-		List<String> allowedChoices = attributesRequestData.stream().map(AttributeRESTData::getAlias).collect(toList());
+		final List<String> allowedChoices = attributesRequestData.stream().map(AttributeRESTData::getAlias).collect(toList());
 
 		contestQuestionsValidator.validate(questions, allowedChoices, errors);
 	}
@@ -192,7 +192,7 @@ public class ContestDataValidator {
 	 * @param title  the title
 	 * @param errors the errors
 	 */
-	private void validateTitle(String title, final Errors errors) {
+	private void validateTitle(final String title, final Errors errors) {
 
 		if (StringUtils.isEmpty(title)) {
 			LogUtil.error("Title is null.");
@@ -206,7 +206,7 @@ public class ContestDataValidator {
 			return;
 		}
 
-		String trimTitle = title.trim();
+		final String trimTitle = title.trim();
 
 		if (trimTitle.length() == 0) {
 			LogUtil.error("Title is empty.");
@@ -216,7 +216,7 @@ public class ContestDataValidator {
 			errors.rejectValue("title", "contest.title.tooLong");
 		}
 
-		String titleWithoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String titleWithoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (titleWithoutHtmlTags.length() != trimTitle.length()) {
 			LogUtil.error("No html tags allowed: " + trimTitle);
 			errors.rejectValue("title", "contest.title.htmlTags");
@@ -229,7 +229,7 @@ public class ContestDataValidator {
 	 * @param alias  the alias
 	 * @param errors the errors
 	 */
-	private void validateAlias(String alias, final Errors errors) {
+	private void validateAlias(final String alias, final Errors errors) {
 
 		if (StringUtils.isEmpty(alias)) {
 			LogUtil.error("Alias is null.");
@@ -243,14 +243,14 @@ public class ContestDataValidator {
 			return;
 		}
 
-		String trimAlias = alias.trim();
+		final String trimAlias = alias.trim();
 
 		if (trimAlias.length() > ALIAS_MAX_LENGTH) {
 			LogUtil.error("Alias is too long.");
 			errors.rejectValue("alias", "contest.alias.tooLong");
 		}
 
-		String withoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String withoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (withoutHtmlTags.length() != trimAlias.length()) {
 			LogUtil.error("No html tags allowed: " + trimAlias);
 			errors.rejectValue("alias", "contest.alias.htmlTags");
@@ -263,20 +263,20 @@ public class ContestDataValidator {
 	 * @param description the description
 	 * @param errors      the errors
 	 */
-	private void validateDescription(String description, final Errors errors) {
+	private void validateDescription(final String description, final Errors errors) {
 
 		if (StringUtils.isEmpty(description)) {
 			return;
 		}
 
-		String trimDescription = description.trim();
+		final String trimDescription = description.trim();
 
 		if (trimDescription.length() > DESCRIPTION_MAX_LENGTH) {
 			LogUtil.error("Description is too long.");
 			errors.rejectValue("description", "contest.description.tooLong");
 		}
 
-		String withoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String withoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (withoutHtmlTags.length() != trimDescription.length()) {
 			LogUtil.error("No html tags allowed: " + trimDescription);
 			errors.rejectValue("description", "contest.description.htmlTags");
@@ -289,7 +289,7 @@ public class ContestDataValidator {
 	 * @param template the description
 	 * @param errors   the errors
 	 */
-	private void validateTemplate(String template, final Errors errors) {
+	private void validateTemplate(final String template, final Errors errors) {
 
 		if (StringUtils.isEmpty(template)) {
 			LogUtil.error("Contest template is null.");
@@ -303,14 +303,14 @@ public class ContestDataValidator {
 			return;
 		}
 
-		String trimTemplate = template.trim();
+		final String trimTemplate = template.trim();
 
 		if (trimTemplate.length() > TEMPLATE_MAX_LENGTH) {
 			LogUtil.error("Template is too long.");
 			errors.rejectValue("template", "contest.template.tooLong");
 		}
 
-		String withoutHtmlTags = trimTemplate.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String withoutHtmlTags = trimTemplate.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (withoutHtmlTags.length() != trimTemplate.length()) {
 			LogUtil.error("No html tags allowed: " + trimTemplate);
 			errors.rejectValue("template", "contest.template.htmlTags");
@@ -323,7 +323,7 @@ public class ContestDataValidator {
 	 * @param explanationText the explanation text
 	 * @param errors          the errors
 	 */
-	private void validateExplanationText(String explanationText, final Errors errors) {
+	private void validateExplanationText(final String explanationText, final Errors errors) {
 
 		if (StringUtils.isEmpty(explanationText)) {
 			return;
@@ -335,14 +335,14 @@ public class ContestDataValidator {
 			return;
 		}
 
-		String trimExplanationText = explanationText.trim();
+		final String trimExplanationText = explanationText.trim();
 
 		if (trimExplanationText.length() > EXPLANATION_TEXT_MAX_LENGTH) {
 			LogUtil.error("Explanation  is too long.");
 			errors.rejectValue("explanationText", "contest.explanationText.tooLong");
 		}
 
-		String withoutHtmlTags = trimExplanationText.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String withoutHtmlTags = trimExplanationText.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (withoutHtmlTags.length() != trimExplanationText.length()) {
 			LogUtil.error("No html tags allowed: " + trimExplanationText);
 			errors.rejectValue("explanationText", "contest.explanationText.htmlTags");
@@ -355,7 +355,7 @@ public class ContestDataValidator {
 	 * @param fullBlank the full blank
 	 * @param errors    the errors
 	 */
-	private void validateFullBlank(String fullBlank, final Errors errors) {
+	private void validateFullBlank(final String fullBlank, final Errors errors) {
 
 		if (StringUtils.isEmpty(fullBlank)) {
 			LogUtil.error("FullBlank is null.");
@@ -369,7 +369,7 @@ public class ContestDataValidator {
 			return;
 		}
 
-		String trimFullBlank = fullBlank.trim();
+		final String trimFullBlank = fullBlank.trim();
 
 		if (trimFullBlank.length() > 0 && !"true".equals(trimFullBlank) && !"false".equals(trimFullBlank)) {
 			LogUtil.error("Full blank is invalid.");
@@ -386,7 +386,7 @@ public class ContestDataValidator {
 
 		if (extraDataTypes != null && !extraDataTypes.isEmpty()) {
 
-			for (Map.Entry<String, List<ExtraDataTypeValueRESTData>> extraDataType : extraDataTypes.entrySet()) {
+			for (final Map.Entry<String, List<ExtraDataTypeValueRESTData>> extraDataType : extraDataTypes.entrySet()) {
 
 				if (validateExtraDataTypeName(extraDataType.getKey(), errors)) {
 
@@ -406,7 +406,7 @@ public class ContestDataValidator {
 	 * @param extraDataTypeName the type name
 	 * @param errors            the errors
 	 */
-	private boolean validateExtraDataTypeName(String extraDataTypeName, final Errors errors) {
+	private boolean validateExtraDataTypeName(final String extraDataTypeName, final Errors errors) {
 
 		if (StringUtils.isEmpty(extraDataTypeName)) {
 			LogUtil.error("Extra data type name is null.");
@@ -420,7 +420,7 @@ public class ContestDataValidator {
 			return false;
 		}
 
-		String trimExtraDataTypeName = extraDataTypeName.trim();
+		final String trimExtraDataTypeName = extraDataTypeName.trim();
 
 		if (trimExtraDataTypeName.length() > EXTRA_DATA_TYPE_NAME_MAX_LENGTH) {
 			LogUtil.error(String.format("Extra data type name: %s is too long.", trimExtraDataTypeName));
@@ -428,7 +428,7 @@ public class ContestDataValidator {
 			return false;
 		}
 
-		String withoutHtmlTags = trimExtraDataTypeName.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String withoutHtmlTags = trimExtraDataTypeName.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (withoutHtmlTags.length() != trimExtraDataTypeName.length()) {
 			LogUtil.error("No html tags allowed: " + trimExtraDataTypeName);
 			errors.rejectValue("extraDataTypeName", "contest.extraDataTypeName.contains.htmlTags");
@@ -470,7 +470,7 @@ public class ContestDataValidator {
 				errors.rejectValue("extraDataTypeValue", "contest.extraDataTypeValue.name.tooLong");
 			}
 
-			String nameWithoutHtmlTags = extraDataTypeValueName.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+			final String nameWithoutHtmlTags = extraDataTypeValueName.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 			if (nameWithoutHtmlTags.length() != extraDataTypeValueName.length()) {
 				LogUtil.error("No html tags allowed: " + extraDataTypeValueName);
 				errors.rejectValue("extraDataTypeValue", "contest.extraDataTypeValue.name.contains.htmlTags");
@@ -495,7 +495,7 @@ public class ContestDataValidator {
 				errors.rejectValue("extraDataTypeValue", "contest.extraDataTypeValue.key.tooLong");
 			}
 
-			String keyWithoutHtmlTags = extraDataTypeValueKey.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+			final String keyWithoutHtmlTags = extraDataTypeValueKey.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 			if (keyWithoutHtmlTags.length() != extraDataTypeValueKey.length()) {
 				LogUtil.error("No html tags allowed: " + extraDataTypeValueKey);
 				errors.rejectValue("extraDataTypeValue", "contest.extraDataTypeValue.key.contains.htmlTags");
@@ -507,16 +507,16 @@ public class ContestDataValidator {
 
 	private void validateExtraDataTypeValueKeyUniqueness(final List<ExtraDataTypeValueRESTData> extraDataTypeValues, final Errors errors) {
 
-		Set<String> uniqueKeys = new HashSet<>();
+		final Set<String> uniqueKeys = new HashSet<>();
 
 		if (extraDataTypeValues == null || extraDataTypeValues.isEmpty()) {
 			return;
 		}
 
-		for (ExtraDataTypeValueRESTData extraDataTypeValue : extraDataTypeValues) {
-			String extraDataTypeValueKey = extraDataTypeValue.getKey();
+		for (final ExtraDataTypeValueRESTData extraDataTypeValue : extraDataTypeValues) {
+			final String extraDataTypeValueKey = extraDataTypeValue.getKey();
 
-			boolean isUnique = uniqueKeys.add(extraDataTypeValueKey);
+			final boolean isUnique = uniqueKeys.add(extraDataTypeValueKey);
 
 			if (!isUnique) {
 				LogUtil.error("Extra data type value key is not unique: " + extraDataTypeValueKey);
@@ -535,11 +535,11 @@ public class ContestDataValidator {
 	 */
 	private void doBoundBallotIdsValidation(final String electionEventId, final List<String> boundBallotIds, final Errors errors) {
 
-		for (String boundBallotId : boundBallotIds) {
-			BallotData ballotData = ballotService.getBallotById(boundBallotId);
+		for (final String boundBallotId : boundBallotIds) {
+			final BallotData ballotData = ballotService.getBallotById(boundBallotId);
 
 			if (ballotData.getErrors().isEmpty()) {
-				Ballot ballot = ballotData.getBallots().get(0);
+				final Ballot ballot = ballotData.getBallots().get(0);
 				if (!electionEventId.equals(ballot.getElectionEvent().getId())) {
 					LogUtil.error("Error getting ballot. Id: " + boundBallotId);
 					errors.rejectValue("id", "contest.bind.ballot.error.in.election.id");
@@ -558,13 +558,13 @@ public class ContestDataValidator {
 			return;
 		}
 
-		ContestData contestData = contestService.getContestById(id);
+		final ContestData contestData = contestService.getContestById(id);
 
 		if (contestData.getErrors().isEmpty()) {
 
 			checkIfLocked(contestData, errors);
 
-			List<String> boundBallotIds = createUpdateContestRESTRequest.getBoundBallotIds();
+			final List<String> boundBallotIds = createUpdateContestRESTRequest.getBoundBallotIds();
 			contestBindingsValidator.validateThatBindingBallotsAreNotLocked(boundBallotIds, errors);
 		}
 
@@ -574,7 +574,7 @@ public class ContestDataValidator {
 
 	private void checkIfLocked(final ContestData contestData, final Errors errors) {
 
-		Contest contest = contestData.getContests().get(0);
+		final Contest contest = contestData.getContests().get(0);
 
 		if (contest.getStatus().equals(Status.LOCKED)) {
 			LogUtil.error(

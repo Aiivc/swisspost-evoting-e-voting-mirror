@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 module.exports = angular
@@ -18,7 +18,6 @@ module.exports = angular
 			$state,
 			$modal,
 			sessionService,
-			precomputer,
 			gettext,
 			contestTypes,
 			ContestService,
@@ -172,91 +171,73 @@ module.exports = angular
 
 				$scope.data.processing = true;
 
-				precomputer.whenReady().then(
-					function (precomputerValues) {
-						ovWorker
-							.getPrecomputedPartialChoiceCodes()
-							.then(function (precomputedPCC) {
+				const correctness = $rootScope.ballot.correctnessIds;
 
-								const correctness = $rootScope.ballot.correctnessIds;
+				ovApi
+					.sendVote(
+						primes,
+						correctness
+					)
+					.then(
+						function (choiceCodes) {
+							setProgress('step2', 'success');
+							sessionService.setChoiceCodes(choiceCodes);
+							sessionService.setState('sent');
+							$state.go('validate');
+						},
+						function (error) {
+							if ([401, 412, 422].indexOf(error.httpStatus) > -1) {
+								sessionService.validationHasError = true;
+								sessionService.validationErrorMsg =
+									'AUTH_TOKEN_EXPIRED';
+								$state.go('identification');
 
-								ovApi
-									.sendVote(
-										primes,
-										precomputerValues.encrypterValues,
-										precomputedPCC,
-										precomputerValues.proofValues,
-										correctness
-									)
-									.then(
-										function (choiceCodes) {
-											setProgress('step2', 'success');
-											sessionService.setChoiceCodes(choiceCodes);
-											sessionService.setState('sent');
-											$state.go('validate');
-										},
-										function (error) {
-											if ([401, 412, 422].indexOf(error.httpStatus) > -1) {
-												sessionService.validationHasError = true;
-												sessionService.validationErrorMsg =
-													'AUTH_TOKEN_EXPIRED';
-												$state.go('identification');
+								return;
+							}
 
-												return;
-											}
+							$scope.data.processing = false;
+							$rootScope.safeApply(function () {
+								if (error.validationError) {
+									$scope.errors.validationHasError = true;
+									$scope.errors.validationErrorMsg =
+										error.validationError.validationErrorType;
+									$scope.errors.validationErrorArgs =
+										error.validationError.errorArgs;
 
-											$scope.data.processing = false;
-											$rootScope.safeApply(function () {
-												if (error.validationError) {
-													$scope.errors.validationHasError = true;
-													$scope.errors.validationErrorMsg =
-														error.validationError.validationErrorType;
-													$scope.errors.validationErrorArgs =
-														error.validationError.errorArgs;
+									if (
+										$scope.errors.validationErrorMsg ===
+										'AUTH_TOKEN_EXPIRED'
+									) {
+										sessionService.validationHasError = true;
+										sessionService.validationErrorMsg =
+											$scope.errors.validationErrorMsg;
+										sessionService.setState('');
+										$state.go('identification');
 
-													if (
-														$scope.errors.validationErrorMsg ===
-														'AUTH_TOKEN_EXPIRED'
-													) {
-														sessionService.validationHasError = true;
-														sessionService.validationErrorMsg =
-															$scope.errors.validationErrorMsg;
-														sessionService.setState('');
-														$state.go('identification');
+										return;
+									}
 
-														return;
-													}
-
-													if (
-														$scope.errors.validationErrorArgs[0] === 'BLOCKED'
-													) {
-														$scope.errors.validationHasError = true;
-														$scope.errors.validationErrorMsg = 'BLOCKED';
-													}
-												} else if (error === 0) {
-													$scope.errors.validationHasError = true;
-													$scope.errors.validationErrorMsg = 'CONNECTION_ERROR';
-												} else {
-													$scope.errors.voteFailed = true;
-												}
-											});
-										},
-										function () {
-											$rootScope.safeApply(function () {
-												setProgress('step1', 'success');
-												setProgress('step2', 'running');
-											});
-										},
-									);
+									if (
+										$scope.errors.validationErrorArgs[0] === 'BLOCKED'
+									) {
+										$scope.errors.validationHasError = true;
+										$scope.errors.validationErrorMsg = 'BLOCKED';
+									}
+								} else if (error === 0) {
+									$scope.errors.validationHasError = true;
+									$scope.errors.validationErrorMsg = 'CONNECTION_ERROR';
+								} else {
+									$scope.errors.voteFailed = true;
+								}
 							});
-					},
-					function () {
-						$scope.data.processing = false;
-						$rootScope.safeApply(function () {
-							$scope.errors.voteFailed = true;
-						});
-					},
-				);
+						},
+						function () {
+							$rootScope.safeApply(function () {
+								setProgress('step1', 'success');
+								setProgress('step2', 'running');
+							});
+						},
+					);
 			};
 
 			$scope.sendVote = function () {

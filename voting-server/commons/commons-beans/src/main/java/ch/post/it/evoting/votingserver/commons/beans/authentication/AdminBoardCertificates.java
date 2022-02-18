@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.beans.authentication;
 
@@ -8,7 +8,7 @@ public class AdminBoardCertificates {
 	// Object representing a the certificates in json format.
 	private String certificates;
 
-	public AdminBoardCertificates(String certificates) {
+	public AdminBoardCertificates(final String certificates) {
 		this.certificates = certificates;
 	}
 
@@ -16,7 +16,7 @@ public class AdminBoardCertificates {
 		return certificates;
 	}
 
-	public void setCertificates(String certificates) {
+	public void setCertificates(final String certificates) {
 		this.certificates = certificates;
 	}
 }

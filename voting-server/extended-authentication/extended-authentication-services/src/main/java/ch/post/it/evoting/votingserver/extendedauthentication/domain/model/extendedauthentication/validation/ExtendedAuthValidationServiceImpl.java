@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.domain.model.extendedauthentication.validation;
 
@@ -41,8 +41,7 @@ import io.jsonwebtoken.SignatureException;
 import io.jsonwebtoken.UnsupportedJwtException;
 
 /**
- * This service provides the functionality to validateToken a authentication token based on the
- * predefined rules.
+ * This service provides the functionality to validateToken a authentication token based on the predefined rules.
  */
 @Stateless
 public class ExtendedAuthValidationServiceImpl implements ExtendedAuthValidationService {
@@ -68,8 +67,8 @@ public class ExtendedAuthValidationServiceImpl implements ExtendedAuthValidation
 
 	@Inject
 	@Any
-	void setValidations(Instance<CertificateValidation> instance) {
-		for (CertificateValidation validation : instance) {
+	void setValidations(final Instance<CertificateValidation> instance) {
+		for (final CertificateValidation validation : instance) {
 			validations.add(validation);
 		}
 	}
@@ -78,7 +77,7 @@ public class ExtendedAuthValidationServiceImpl implements ExtendedAuthValidation
 	 * @see ExtendedAuthValidationService#validateToken(String, String, AuthenticationToken)
 	 */
 	@Override
-	public boolean validateToken(String tenantId, String electionEventId, AuthenticationToken authenticationToken) {
+	public boolean validateToken(final String tenantId, final String electionEventId, final AuthenticationToken authenticationToken) {
 
 		try {
 
@@ -89,7 +88,7 @@ public class ExtendedAuthValidationServiceImpl implements ExtendedAuthValidation
 				throw new AuthTokenValidationException(ValidationErrorType.FAILED);
 			}
 
-		} catch (AuthTokenRepositoryException e) {
+		} catch (final AuthTokenRepositoryException e) {
 			LOGGER.error(ERROR_VALIDATING_THE_TOKEN, e);
 			throw new AuthTokenValidationException(ValidationErrorType.FAILED);
 		}
@@ -100,25 +99,23 @@ public class ExtendedAuthValidationServiceImpl implements ExtendedAuthValidation
 	 * @see ExtendedAuthValidationService#validateCertificate(String, AuthenticationToken)
 	 */
 	@Override
-	public boolean validateCertificate(String certificate, AuthenticationToken authenticationToken) {
-		for (CertificateValidation validation : validations) {
+	public boolean validateCertificate(final String certificate, final AuthenticationToken authenticationToken) {
+		for (final CertificateValidation validation : validations) {
 			validation.validateCertificate(certificate, authenticationToken);
 		}
 		return true;
 	}
 
 	/**
-	 * @see ExtendedAuthValidationService#verifySignature(ExtendedAuthenticationUpdateRequest,
-	 * AuthenticationToken) (ExtendedAuthenticationUpdateRequest) (String, AuthenticationToken)
-	 * This verification comes from a plain json signed in javascript. In this scenario is
-	 * possible to simply deserialize the object using directly the map that the signature
-	 * contains. In other scenarios may be better to include the whole signed object in a single
-	 * entry of the map(e.g. "signedObject") , and during the verifying process try to claim the
-	 * object using that key
+	 * @see ExtendedAuthValidationService#verifySignature(ExtendedAuthenticationUpdateRequest, AuthenticationToken)
+	 * (ExtendedAuthenticationUpdateRequest) (String, AuthenticationToken) This verification comes from a plain json signed in javascript. In this
+	 * scenario is possible to simply deserialize the object using directly the map that the signature contains. In other scenarios may be better to
+	 * include the whole signed object in a single entry of the map(e.g. "signedObject") , and during the verifying process try to claim the object
+	 * using that key
 	 */
 	@Override
-	public ExtendedAuthenticationUpdate verifySignature(ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest,
-			AuthenticationToken authenticationToken) {
+	public ExtendedAuthenticationUpdate verifySignature(final ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest,
+			final AuthenticationToken authenticationToken) {
 
 		try {
 			final Certificate certificate = PemUtils.certificateFromPem(extendedAuthenticationUpdateRequest.getCertificate());
@@ -129,34 +126,33 @@ public class ExtendedAuthValidationServiceImpl implements ExtendedAuthValidation
 
 			if (!verify.getAuthenticationTokenSignature().equals(authenticationToken.getSignature())) {
 
-				String errMsg = "The signature has not been properly verified";
+				final String errMsg = "The signature has not been properly verified";
 				LOGGER.error(errMsg);
 				throw new ExtendedAuthValidationException(ValidationErrorType.INVALID_SIGNATURE);
 			}
 			return verify;
 
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			LOGGER.error("error reading the PEM certificate");
 			throw new ExtendedAuthValidationException(ValidationErrorType.INVALID_CERTIFICATE, e);
-		} catch (SignatureException | IllegalStateException | UnsupportedJwtException | ExpiredJwtException e) {
+		} catch (final SignatureException | IllegalStateException | UnsupportedJwtException | ExpiredJwtException e) {
 			throw new ExtendedAuthValidationException(ValidationErrorType.INVALID_SIGNATURE, e);
 		}
 
 	}
 
 	/**
-	 * @see ExtendedAuthValidationService#validateTokenWithAuthIdAndCredentialId(AuthenticationToken,
-	 * ExtendedAuthenticationUpdate, String, String)
+	 * @see ExtendedAuthValidationService#validateTokenWithAuthIdAndCredentialId(AuthenticationToken, ExtendedAuthenticationUpdate, String, String)
 	 */
 	@Override
-	public void validateTokenWithAuthIdAndCredentialId(AuthenticationToken authenticationToken,
-			ExtendedAuthenticationUpdate extendedAuthenticationUpdate, String tenantId, String electionEventId)
+	public void validateTokenWithAuthIdAndCredentialId(final AuthenticationToken authenticationToken,
+			final ExtendedAuthenticationUpdate extendedAuthenticationUpdate, final String tenantId, final String electionEventId)
 			throws ResourceNotFoundException, ApplicationException {
 
 		final ExtendedAuthentication extendedAuthentication = extendedAuthenticationService
 				.retrieveExistingExtendedAuthenticationForRead(tenantId, extendedAuthenticationUpdate.getOldAuthID(), electionEventId);
 		if (!extendedAuthentication.getCredentialId().equals(authenticationToken.getVoterInformation().getCredentialId())) {
-			String errMsg = "INVALID CREDENTIAL ID IN AUTHID";
+			final String errMsg = "INVALID CREDENTIAL ID IN AUTHID";
 			LOGGER.error(errMsg);
 			throw new ExtendedAuthValidationException(ValidationErrorType.INVALID_CREDENTIAL_ID_IN_AUTHID);
 		}
@@ -167,25 +163,25 @@ public class ExtendedAuthValidationServiceImpl implements ExtendedAuthValidation
 	 * @inheritDoc
 	 */
 	@Override
-	public void validateCertificateChain(String tenantId, String electionEventId, String certificate, AuthenticationToken authenticationToken) {
+	public void validateCertificateChain(final String tenantId, final String electionEventId, final String certificate, final AuthenticationToken authenticationToken) {
 
-		CertificateChainValidationRequest certificateChainValidationRequest = new CertificateChainValidationRequest();
+		final CertificateChainValidationRequest certificateChainValidationRequest = new CertificateChainValidationRequest();
 		certificateChainValidationRequest.setCertificateContent(certificate);
 
 		try {
-			ValidationResult validationResult = RetrofitConsumer
+			final ValidationResult validationResult = RetrofitConsumer
 					.processResponse(auRestClient.validateCertificateChain(tenantId, electionEventId, certificateChainValidationRequest));
 
 			if (validationResult.isResult()) {
 				LOGGER.info("The certificate chain is VALID.");
 			} else {
-				String errMsg = "The certificate chain is INVALID.";
+				final String errMsg = "The certificate chain is INVALID.";
 				LOGGER.error(errMsg);
 				throw new ExtendedAuthValidationException(ValidationErrorType.INVALID_CERTIFICATE_CHAIN);
 			}
 
-		} catch (RetrofitException error) {
-			String errMsg = "Validate certificate chain failed: " + error;
+		} catch (final RetrofitException error) {
+			final String errMsg = "Validate certificate chain failed: " + error;
 			LOGGER.error(errMsg);
 			throw new ExtendedAuthValidationException(ValidationErrorType.FAILED);
 		}

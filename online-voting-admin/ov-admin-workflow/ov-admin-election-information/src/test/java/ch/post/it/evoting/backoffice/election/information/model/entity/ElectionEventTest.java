@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class ElectionEventTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		ElectionEvent electionEvent1 = new ElectionEvent();
-		ElectionEvent electionEvent2 = electionEvent1;
+		final ElectionEvent electionEvent1 = new ElectionEvent();
+		final ElectionEvent electionEvent2 = electionEvent1;
 
 		/* Execution */
-		boolean result = electionEvent1.equals(electionEvent2);
+		final boolean result = electionEvent1.equals(electionEvent2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class ElectionEventTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		ElectionEvent electionEvent1 = new ElectionEvent();
+		final ElectionEvent electionEvent1 = new ElectionEvent();
 		electionEvent1.setId("1");
-		ElectionEvent electionEvent2 = new ElectionEvent();
+		final ElectionEvent electionEvent2 = new ElectionEvent();
 		electionEvent2.setId("1");
 
 		/* Execution */
-		boolean result = electionEvent1.equals(electionEvent2);
+		final boolean result = electionEvent1.equals(electionEvent2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class ElectionEventTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		ElectionEvent electionEvent1 = new ElectionEvent();
+		final ElectionEvent electionEvent1 = new ElectionEvent();
 		electionEvent1.setId("1");
-		ElectionEvent electionEvent2 = new ElectionEvent();
+		final ElectionEvent electionEvent2 = new ElectionEvent();
 		electionEvent2.setId("2");
 
 		/* Execution */
-		boolean result = electionEvent1.equals(electionEvent2);
+		final boolean result = electionEvent1.equals(electionEvent2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class ElectionEventTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		ElectionEvent electionEvent1 = new ElectionEvent();
-		ElectionEvent electionEvent2 = null;
+		final ElectionEvent electionEvent1 = new ElectionEvent();
+		final ElectionEvent electionEvent2 = null;
 
 		/* Execution */
-		boolean result = electionEvent1.equals(electionEvent2);
+		final boolean result = electionEvent1.equals(electionEvent2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class ElectionEventTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		ElectionEvent electionEvent1 = new ElectionEvent();
+		final ElectionEvent electionEvent1 = new ElectionEvent();
 		electionEvent1.setId("1");
-		ElectionEvent electionEvent2 = new ElectionEvent();
+		final ElectionEvent electionEvent2 = new ElectionEvent();
 		electionEvent2.setId("1");
 
 		/* Execution */
-		boolean result = electionEvent1.hashCode() == electionEvent2.hashCode();
+		final boolean result = electionEvent1.hashCode() == electionEvent2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class ElectionEventTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		ElectionEvent electionEvent1 = new ElectionEvent();
+		final ElectionEvent electionEvent1 = new ElectionEvent();
 		electionEvent1.setId("1");
-		ElectionEvent electionEvent2 = new ElectionEvent();
+		final ElectionEvent electionEvent2 = new ElectionEvent();
 		electionEvent2.setId("2");
 
 		/* Execution */
-		boolean result = electionEvent1.hashCode() == electionEvent2.hashCode();
+		final boolean result = electionEvent1.hashCode() == electionEvent2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

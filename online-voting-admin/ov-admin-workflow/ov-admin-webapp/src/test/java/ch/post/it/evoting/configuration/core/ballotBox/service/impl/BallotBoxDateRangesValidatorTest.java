@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -69,7 +69,7 @@ public class BallotBoxDateRangesValidatorTest {
 	public void testValidateDateValid() {
 
 		// Preparation
-		String dateStr = "10/07/2010 20:15";
+		final String dateStr = "10/07/2010 20:15";
 		classUnderTest = new BallotBoxDateRangesValidator(mockLocaleService, mockFieldStrictnessValidator);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -92,8 +92,8 @@ public class BallotBoxDateRangesValidatorTest {
 	public void testValidateDateInvalid1() {
 
 		// Preparation
-		String field = "dateTo";
-		String dateStr = "50/07/2010 20:15";
+		final String field = "dateTo";
+		final String dateStr = "50/07/2010 20:15";
 		classUnderTest = new BallotBoxDateRangesValidator(mockLocaleService, mockFieldStrictnessValidator);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -117,8 +117,8 @@ public class BallotBoxDateRangesValidatorTest {
 	public void testValidateDateInvalid2() {
 
 		// Preparation
-		String field = "dateTo";
-		String dateStr = "1/07/2010 10:1";
+		final String field = "dateTo";
+		final String dateStr = "1/07/2010 10:1";
 		classUnderTest = new BallotBoxDateRangesValidator(mockLocaleService, mockFieldStrictnessValidator);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -144,9 +144,9 @@ public class BallotBoxDateRangesValidatorTest {
 	public void testValidateFromAndToWrong1() throws ParseException {
 
 		// Preparation
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("15/01/2015 19:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("15/01/2015 19:15");
 		classUnderTest = new BallotBoxDateRangesValidator(mockLocaleService, mockFieldStrictnessValidator);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -171,9 +171,9 @@ public class BallotBoxDateRangesValidatorTest {
 	public void testValidateFromAndToWrong2() throws ParseException {
 
 		// Preparation
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateFrom = df.parse("12/05/2015 10:15");
-		Date dateTo = df.parse("12/05/2015 10:15");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateFrom = df.parse("12/05/2015 10:15");
+		final Date dateTo = df.parse("12/05/2015 10:15");
 		classUnderTest = new BallotBoxDateRangesValidator(mockLocaleService, mockFieldStrictnessValidator);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -193,9 +193,9 @@ public class BallotBoxDateRangesValidatorTest {
 	public void testValidateToAndToWrong1() throws ParseException {
 
 		// Preparation
-		DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
-		Date dateTo1 = df.parse("12/05/2015 10:15");
-		Date dateTo2 = df.parse("12/05/2015 10:14");
+		final DateFormat df = new SimpleDateFormat("dd/MM/yyyy HH:mm");
+		final Date dateTo1 = df.parse("12/05/2015 10:15");
+		final Date dateTo2 = df.parse("12/05/2015 10:14");
 		classUnderTest = new BallotBoxDateRangesValidator(mockLocaleService, mockFieldStrictnessValidator);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -209,7 +209,7 @@ public class BallotBoxDateRangesValidatorTest {
 		// Verifications
 		assertEquals(2, customAbstractBindingResult.getFieldErrors().size());
 		assertEquals("ballotBox.dateTo.after.election.dateTo", customAbstractBindingResult.getFieldError("BallotBoxDateTo").getCode());
-		String code = customAbstractBindingResult.getFieldError("ElectionDateTo").getCode();
+		final String code = customAbstractBindingResult.getFieldError("ElectionDateTo").getCode();
 		assertTrue(code.contains("2015-05-12T08:14"));
 	}
 }

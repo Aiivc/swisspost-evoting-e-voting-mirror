@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule;
 
@@ -47,57 +47,57 @@ public class VoteCertificateChainValidationRuleTest {
 
 	@Test
 	public void validateOK() throws ResourceNotFoundException, GeneralCryptoLibException {
-		ElectionInformationContent electionInformationContent = new ElectionInformationContent();
+		final ElectionInformationContent electionInformationContent = new ElectionInformationContent();
 		electionInformationContent.setId(100);
 		electionInformationContent.setTenantId("100");
 		electionInformationContent.setElectionEventId("100");
 		electionInformationContent.setJson(json);
 		when(electionInformationContentRepositoryMock.findByTenantIdElectionEventId(anyString(), anyString())).thenReturn(electionInformationContent);
 
-		Vote vote = new Vote();
+		final Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("100");
 		vote.setCertificate(cert);
 
-		ValidationError result = voteCertChainValidationRule.execute(vote);
+		final ValidationError result = voteCertChainValidationRule.execute(vote);
 
 		assertEquals(result.getValidationErrorType(), ValidationErrorType.SUCCESS);
 	}
 
 	@Test
 	public void validateCanNotBeParsedCert() throws ResourceNotFoundException, GeneralCryptoLibException {
-		ElectionInformationContent electionInformationContent = new ElectionInformationContent();
+		final ElectionInformationContent electionInformationContent = new ElectionInformationContent();
 		electionInformationContent.setId(100);
 		electionInformationContent.setTenantId("100");
 		electionInformationContent.setElectionEventId("100");
 		electionInformationContent.setJson(json);
 		when(electionInformationContentRepositoryMock.findByTenantIdElectionEventId(anyString(), anyString())).thenReturn(electionInformationContent);
 
-		Vote vote = new Vote();
+		final Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("100");
 		vote.setCertificate(certInvalidFormat);
 
-		ValidationError result = voteCertChainValidationRule.execute(vote);
+		final ValidationError result = voteCertChainValidationRule.execute(vote);
 
 		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
 	}
 
 	@Test
 	public void validateInvalidCert() throws ResourceNotFoundException, GeneralCryptoLibException {
-		ElectionInformationContent electionInformationContent = new ElectionInformationContent();
+		final ElectionInformationContent electionInformationContent = new ElectionInformationContent();
 		electionInformationContent.setId(100);
 		electionInformationContent.setTenantId("100");
 		electionInformationContent.setElectionEventId("100");
 		electionInformationContent.setJson(json);
 		when(electionInformationContentRepositoryMock.findByTenantIdElectionEventId(anyString(), anyString())).thenReturn(electionInformationContent);
 
-		Vote vote = new Vote();
+		final Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("100");
 		vote.setCertificate(certInvalid);
 
-		ValidationError result = voteCertChainValidationRule.execute(vote);
+		final ValidationError result = voteCertChainValidationRule.execute(vote);
 
 		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
 	}

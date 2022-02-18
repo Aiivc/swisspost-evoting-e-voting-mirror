@@ -1,12 +1,10 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /* jshint maxlen: 666  */
 const certificateService = require('cryptolib-js/src/certificate').newService();
 const asymmetricService = require('cryptolib-js/src/asymmetric').newService();
 const codec = require('cryptolib-js/src/codec');
-const mathematicalService = require('cryptolib-js/src/mathematical').newService();
-const arrayCompressor = mathematicalService.newArrayCompressor();
 
 module.exports = (function () {
 	'use strict';

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -85,8 +85,8 @@ public class AdministrationAuthorityDataValidatorTest {
 	public void testValidateWithoutErrors() throws ParseException {
 
 		// Preparation
-		String electionEventId = "eeID";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "eeID";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 		requestData = new CreateUpdateAdministrationAuthorityRequest();
 
@@ -95,7 +95,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setDescription("description");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -124,7 +124,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setDescription("description");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		requestData.getAdministrationBoardMembers().add(bm);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -153,7 +153,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setAlias("alias0000000000000000000000000000000000000000000000");
 		requestData.setDescription(
 				"description0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
 		bm.setOrder(1000000);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -186,7 +186,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setTitle("<Tit>le<");
 		requestData.setAlias("a<li>as");
 		requestData.setDescription("<description>");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("<Pa>nos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -218,18 +218,18 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setTitle("Title");
 		requestData.setAlias("alias");
 		requestData.setDescription("description");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
-		String electionEventId = "bb1";
+		final String electionEventId = "bb1";
 		requestData.getBoundElectionEventIds().add(electionEventId);
 		requestData.setMinimumThreshold("1");
 
-		ElectionEvent bb = new ElectionEvent();
+		final ElectionEvent bb = new ElectionEvent();
 		bb.setId(electionEventId);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getElectionEvents().add(bb);
 		electionEventData.getErrors().add(new ResponseError());
 
@@ -261,7 +261,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("<Pa>nos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -291,7 +291,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setAlias(null);
 		requestData.setDescription(null);
 		requestData.setMode("update");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("<Pa>nos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -323,7 +323,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold(null);
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -351,7 +351,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("0");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -379,7 +379,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -407,7 +407,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("2147483647");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -435,7 +435,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("2147483648");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -464,7 +464,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("d");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);
@@ -493,7 +493,7 @@ public class AdministrationAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("2");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getAdministrationBoardMembers().add(bm);

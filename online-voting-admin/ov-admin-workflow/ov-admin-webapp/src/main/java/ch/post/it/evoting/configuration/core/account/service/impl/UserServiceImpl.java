@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.account.service.impl;
 
@@ -69,10 +69,10 @@ public class UserServiceImpl implements UserService {
 
 		LogUtil.info("Updating user profile ");
 
-		User user = _userRepository.findByUsernameIgnoreCase(userName);
+		final User user = _userRepository.findByUsernameIgnoreCase(userName);
 
-		byte[] passInMd5 = MessageDigest.getInstance("MD5").digest(updateProfileRequest.getNewPassword().getBytes(StandardCharsets.UTF_8));
-		String passInHex = Hex.encodeHexString(passInMd5);
+		final byte[] passInMd5 = MessageDigest.getInstance("MD5").digest(updateProfileRequest.getNewPassword().getBytes(StandardCharsets.UTF_8));
+		final String passInHex = Hex.encodeHexString(passInMd5);
 		final String derivedPassword = pkbdfProxy.createPBKDF(passInHex, user.getSalt());
 		user.setPassword(derivedPassword);
 		user.setPasswordActivated(true);

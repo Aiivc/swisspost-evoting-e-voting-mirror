@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
@@ -47,9 +47,9 @@ public class ElectionEventTranslationService {
 	 */
 	public ContentLocaleSettingsResource getContentLocaleSettings(final String electionEventId) {
 
-		ContentLocaleSettingsResource contentLocaleSettingsResource = new ContentLocaleSettingsResource();
+		final ContentLocaleSettingsResource contentLocaleSettingsResource = new ContentLocaleSettingsResource();
 
-		ElectionEventSettings electionEventSettings = validateAndGetElectionEventSettings(electionEventId, contentLocaleSettingsResource);
+		final ElectionEventSettings electionEventSettings = validateAndGetElectionEventSettings(electionEventId, contentLocaleSettingsResource);
 
 		if (electionEventSettings == null) {
 			return contentLocaleSettingsResource;
@@ -57,14 +57,14 @@ public class ElectionEventTranslationService {
 
 		contentLocaleSettingsResource.setResourceType(ELECTION_EVENT);
 
-		String[] localeTags = electionEventSettings.getSupportedTranslationLocales().split(",");
+		final String[] localeTags = electionEventSettings.getSupportedTranslationLocales().split(",");
 
 		contentLocaleSettingsResource.setDefaultContentLocale(localeService.getCurrentTranslationLocale().toLanguageTag());
 
-		Locale currentLocale = localeService.getCurrentTranslationLocale();
+		final Locale currentLocale = localeService.getCurrentTranslationLocale();
 		contentLocaleSettingsResource.getSupportedContentLocales().add(currentLocale.toLanguageTag());
 
-		for (String localeTag : localeTags) {
+		for (final String localeTag : localeTags) {
 
 			if (localeTag.equals(currentLocale.toLanguageTag())) {
 				continue;
@@ -88,15 +88,15 @@ public class ElectionEventTranslationService {
 	 */
 	public List<Locale> getTranslationLocales(final String electionEventId) {
 
-		ElectionEventSettings electionEventSettings = getElectionEventSettings(electionEventId);
-		List<Locale> locales = new ArrayList<Locale>();
-		String[] localeTags;
+		final ElectionEventSettings electionEventSettings = getElectionEventSettings(electionEventId);
+		final List<Locale> locales = new ArrayList<Locale>();
+		final String[] localeTags;
 
 		if (electionEventSettings != null) {
 			localeTags = electionEventSettings.getSupportedTranslationLocales().split(",");
 
-			for (String localeTag : localeTags) {
-				Locale locale = Locale.forLanguageTag(localeTag);
+			for (final String localeTag : localeTags) {
+				final Locale locale = Locale.forLanguageTag(localeTag);
 				locales.add(locale);
 			}
 		}
@@ -114,7 +114,7 @@ public class ElectionEventTranslationService {
 	private ElectionEventSettings validateAndGetElectionEventSettings(final String electionEventId,
 			final ContentLocaleSettingsResource contentLocaleSettingsResource) {
 
-		ElectionEventSettings electionEventSettings = getElectionEventSettings(electionEventId);
+		final ElectionEventSettings electionEventSettings = getElectionEventSettings(electionEventId);
 
 		if (electionEventSettings == null) {
 			contentLocaleSettingsResource.getErrors().add(ResponseError.createError("N/A", "N/A", "N/A"));
@@ -138,7 +138,7 @@ public class ElectionEventTranslationService {
 	 */
 	private ElectionEventSettings getElectionEventSettings(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			return null;

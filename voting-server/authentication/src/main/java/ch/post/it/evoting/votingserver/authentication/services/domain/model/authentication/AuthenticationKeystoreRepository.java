@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication;
 
@@ -16,13 +16,12 @@ public class AuthenticationKeystoreRepository implements KeystoreRepository {
 	private AuthenticationContentService authenticationContentService;
 
 	/**
-	 * @see KeystoreRepository#getJsonByTenantEEID(String,
-	 * String)
+	 * @see KeystoreRepository#getJsonByTenantEEID(String, String)
 	 */
 	@Override
-	public String getJsonByTenantEEID(String tenantId, String electionEventId) throws ResourceNotFoundException {
+	public String getJsonByTenantEEID(final String tenantId, final String electionEventId) throws ResourceNotFoundException {
 
-		AuthenticationContent authenticationContent = authenticationContentService.getAuthenticationContent(tenantId, electionEventId);
+		final AuthenticationContent authenticationContent = authenticationContentService.getAuthenticationContent(tenantId, electionEventId);
 
 		return authenticationContent.getKeystore().toString();
 	}

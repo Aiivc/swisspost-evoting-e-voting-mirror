@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -30,15 +30,15 @@ class AttributeExportResourceListBuilder {
 
 		LogUtil.info("Building list of AttributeExportResource...");
 
-		List<AttributeExportResource> attributeExportResource = new ArrayList<>();
+		final List<AttributeExportResource> attributeExportResource = new ArrayList<>();
 
-		List<Attribute> sortedAttributes = sortAttributes(attributes);
+		final List<Attribute> sortedAttributes = sortAttributes(attributes);
 
-		Map<String, Set<String>> attributeIdRelated = buildRelated(questions, sortedAttributes);
+		final Map<String, Set<String>> attributeIdRelated = buildRelated(questions, sortedAttributes);
 
-		for (Attribute attribute : sortedAttributes) {
+		for (final Attribute attribute : sortedAttributes) {
 
-			AttributeExportResource resource = new AttributeExportResource();
+			final AttributeExportResource resource = new AttributeExportResource();
 			resource.setId(attribute.getId());
 			resource.setAlias(attribute.getAlias());
 			resource.setCorrectness(attribute.getCorrectness().equals(1) ? "true" : "false");
@@ -54,15 +54,15 @@ class AttributeExportResourceListBuilder {
 	}
 
 	private Map<String, Set<String>> buildRelated(final Set<Question> questions, final List<Attribute> sortedAttributes) {
-		Map<String, Set<String>> result = extractStructuralRelatedIdsForEachAttributeId(sortedAttributes);
+		final Map<String, Set<String>> result = extractStructuralRelatedIdsForEachAttributeId(sortedAttributes);
 		extractVotingRelatedIdsForEachAttributeId(result, questions);
 		return result;
 	}
 
 	private Map<String, Set<String>> extractStructuralRelatedIdsForEachAttributeId(final List<Attribute> attributes) {
-		Map<String, Set<String>> result = new HashMap<>();
-		for (Attribute parent : attributes) {
-			for (Attribute child : parent.getStructureRelations()) {
+		final Map<String, Set<String>> result = new HashMap<>();
+		for (final Attribute parent : attributes) {
+			for (final Attribute child : parent.getStructureRelations()) {
 				result.putIfAbsent(child.getId(), new HashSet<>());
 				result.get(child.getId()).add(parent.getId());
 			}
@@ -71,19 +71,19 @@ class AttributeExportResourceListBuilder {
 	}
 
 	private void extractVotingRelatedIdsForEachAttributeId(final Map<String, Set<String>> attributeIdRelated, final Set<Question> questions) {
-		for (Question question : questions) {
-			String parentId = question.getAttribute().getId();
+		for (final Question question : questions) {
+			final String parentId = question.getAttribute().getId();
 
-			String blankChildId = question.getBlankAttribute().getId();
+			final String blankChildId = question.getBlankAttribute().getId();
 			attributeIdRelated.putIfAbsent(blankChildId, new HashSet<>());
 			attributeIdRelated.get(blankChildId).add(parentId);
 
-			String writeInChildId = question.getWriteInAttribute().getId();
+			final String writeInChildId = question.getWriteInAttribute().getId();
 			attributeIdRelated.putIfAbsent(writeInChildId, new HashSet<>());
 			attributeIdRelated.get(writeInChildId).add(parentId);
 
-			for (Option option : question.getOptions()) {
-				String optionChildId = option.getAttribute().getId();
+			for (final Option option : question.getOptions()) {
+				final String optionChildId = option.getAttribute().getId();
 				attributeIdRelated.putIfAbsent(optionChildId, new HashSet<>());
 				attributeIdRelated.get(optionChildId).add(parentId);
 			}
@@ -92,17 +92,17 @@ class AttributeExportResourceListBuilder {
 
 	private List<Attribute> sortAttributes(final Set<Attribute> originalAttributes) {
 
-		Set<Attribute> attributes = new HashSet<>(originalAttributes);
+		final Set<Attribute> attributes = new HashSet<>(originalAttributes);
 
-		LinkedList<Attribute> rootAttributes = extractRootAttributesFrom(attributes);
+		final LinkedList<Attribute> rootAttributes = extractRootAttributesFrom(attributes);
 
 		attributes.removeAll(rootAttributes);
 
 		sortByOrder(rootAttributes);
 
-		Queue<Attribute> attrQueue = rootAttributes;
+		final Queue<Attribute> attrQueue = rootAttributes;
 
-		List<Attribute> result = new ArrayList<>();
+		final List<Attribute> result = new ArrayList<>();
 
 		while (!attrQueue.isEmpty()) {
 			sort(attrQueue, attributes, result);
@@ -113,9 +113,9 @@ class AttributeExportResourceListBuilder {
 
 	private void sort(final Queue<Attribute> attrQueue, final Set<Attribute> attributes, final List<Attribute> result) {
 
-		Attribute parent = attrQueue.poll();
+		final Attribute parent = attrQueue.poll();
 
-		List<Attribute> children = new ArrayList<>(parent.getStructureRelations());
+		final List<Attribute> children = new ArrayList<>(parent.getStructureRelations());
 		attributes.removeAll(children);
 		sortByOrder(children);
 		attrQueue.addAll(children);
@@ -128,8 +128,8 @@ class AttributeExportResourceListBuilder {
 	}
 
 	private LinkedList<Attribute> extractRootAttributesFrom(final Set<Attribute> attributes) {
-		Set<Attribute> potentialRoots = new HashSet<>(attributes);
-		for (Attribute parent : attributes) {
+		final Set<Attribute> potentialRoots = new HashSet<>(attributes);
+		for (final Attribute parent : attributes) {
 			// remove children
 			potentialRoots.removeAll(parent.getStructureRelations());
 		}

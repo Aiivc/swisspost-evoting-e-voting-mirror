@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
@@ -89,8 +89,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testGetNotBoundBallotBoxesForElectoralAuthorityHappyPath() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -98,17 +98,17 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		List<Order> orders = new ArrayList<Order>();
+		final List<Order> orders = new ArrayList<Order>();
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<BallotBox> page = new PageImpl<BallotBox>(ballotBoxes, pageRequest, 2);
+		final Sort sort = new Sort(orders);
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Page<BallotBox> page = new PageImpl<BallotBox>(ballotBoxes, pageRequest, 2);
 
-		String electionEventId = electoralAuthority.getElectionEvent().getId();
-		String electoralAuthorityId = electoralAuthority.getId();
-		List<String> excludedBallotBoxIds = new ArrayList<String>();
+		final String electionEventId = electoralAuthority.getElectionEvent().getId();
+		final String electoralAuthorityId = electoralAuthority.getId();
+		final List<String> excludedBallotBoxIds = new ArrayList<String>();
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(electoralAuthority);
@@ -117,7 +117,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 				.thenReturn(page);
 
 		/* Execution */
-		BallotBoxPage result = classUnderTest
+		final BallotBoxPage result = classUnderTest
 				.getNotBoundBallotBoxesForElectoralAuthority(electoralAuthorityId, excludedBallotBoxIds, pageNumber, pageSize, orderFieldNames,
 						orderDirections);
 
@@ -139,8 +139,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testGetNotBoundBallotBoxesForElectoralAuthorityNullElectoralAuthority() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -148,23 +148,23 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<BallotBox> page = new PageImpl<BallotBox>(ballotBoxes, pageRequest, 2);
+		final Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Page<BallotBox> page = new PageImpl<BallotBox>(ballotBoxes, pageRequest, 2);
 
-		String electionEventId = electoralAuthority.getElectionEvent().getId();
-		String electoralAuthorityId = electoralAuthority.getId();
-		List<String> excludedBallotBoxIds = new ArrayList<String>();
+		final String electionEventId = electoralAuthority.getElectionEvent().getId();
+		final String electoralAuthorityId = electoralAuthority.getId();
+		final List<String> excludedBallotBoxIds = new ArrayList<String>();
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(null);
 
 		Mockito.when(mockBallotBoxRepository
-				.findNotBoundToElectoralAuthorityBallotBoxes(electionEventId, electoralAuthorityId, excludedBallotBoxIds, pageRequest))
+						.findNotBoundToElectoralAuthorityBallotBoxes(electionEventId, electoralAuthorityId, excludedBallotBoxIds, pageRequest))
 				.thenReturn(page);
 
 		/* Execution */
-		BallotBoxPage result = classUnderTest
+		final BallotBoxPage result = classUnderTest
 				.getNotBoundBallotBoxesForElectoralAuthority(electoralAuthorityId, excludedBallotBoxIds, pageNumber, pageSize, orderFieldNames,
 						orderDirections);
 
@@ -183,8 +183,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testGetNotBoundBallotBoxesForElectoralAuthorityNullElectionEvent() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -192,17 +192,17 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		String electoralAuthorityId = electoralAuthority.getId();
-		List<String> excludedBallotBoxIds = new ArrayList<String>();
+		final String electoralAuthorityId = electoralAuthority.getId();
+		final List<String> excludedBallotBoxIds = new ArrayList<String>();
 
-		ElectoralAuthority electoralAuthorityWithNoElectionEvent = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthorityWithNoElectionEvent = new ElectoralAuthority();
 		electoralAuthorityWithNoElectionEvent.setId("1");
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(electoralAuthorityWithNoElectionEvent);
 
 		/* Execution */
-		BallotBoxPage result = classUnderTest
+		final BallotBoxPage result = classUnderTest
 				.getNotBoundBallotBoxesForElectoralAuthority(electoralAuthorityId, excludedBallotBoxIds, pageNumber, pageSize, orderFieldNames,
 						orderDirections);
 
@@ -221,8 +221,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testGetNotBoundBallotBoxesForElectoralAuthorityNullPage() {
 
 		/* Preparation */
-		int pageNumber = 0;
-		int pageSize = 5;
+		final int pageNumber = 0;
+		final int pageSize = 5;
 
 		final String[] orderFieldNames = new String[1];
 		orderFieldNames[0] = "title";
@@ -230,22 +230,22 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
+		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
 
-		String electionEventId = electoralAuthority.getElectionEvent().getId();
-		String electoralAuthorityId = electoralAuthority.getId();
-		List<String> excludedBallotBoxIds = new ArrayList<String>();
+		final String electionEventId = electoralAuthority.getElectionEvent().getId();
+		final String electoralAuthorityId = electoralAuthority.getId();
+		final List<String> excludedBallotBoxIds = new ArrayList<String>();
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne("1")).thenReturn(electoralAuthority);
 
 		Mockito.when(mockBallotBoxRepository
-				.findNotBoundToElectoralAuthorityBallotBoxes(electionEventId, electoralAuthorityId, excludedBallotBoxIds, pageRequest))
+						.findNotBoundToElectoralAuthorityBallotBoxes(electionEventId, electoralAuthorityId, excludedBallotBoxIds, pageRequest))
 				.thenReturn(null);
 
 		/* Execution */
-		BallotBoxPage result = classUnderTest
+		final BallotBoxPage result = classUnderTest
 				.getNotBoundBallotBoxesForElectoralAuthority(electoralAuthorityId, excludedBallotBoxIds, pageNumber, pageSize, orderFieldNames,
 						orderDirections);
 
@@ -264,16 +264,16 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testBindBallotBoxesAlreadyBoundToTheSameElectoralAuthority() {
 
 		/* Preparation */
-		String electoralAuthorityId = "1";
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final String electoralAuthorityId = "1";
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId(electoralAuthorityId);
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 
-		Date now = Calendar.getInstance().getTime();
+		final Date now = Calendar.getInstance().getTime();
 
-		BallotBox ballotBox1 = new BallotBox();
+		final BallotBox ballotBox1 = new BallotBox();
 		ballotBox1.setId("1");
 		ballotBox1.setElectionEvent(ee);
 		ballotBox1.setCreated(now);
@@ -282,7 +282,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		ballotBox1.setDateTo(now);
 		ballotBox1.setElectoralAuthority(electoralAuthority);
 
-		BallotBox ballotBox2 = new BallotBox();
+		final BallotBox ballotBox2 = new BallotBox();
 		ballotBox2.setId("2");
 		ballotBox2.setElectionEvent(ee);
 		ballotBox2.setCreated(now);
@@ -291,7 +291,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		ballotBox2.setDateTo(now);
 		ballotBox2.setElectoralAuthority(electoralAuthority);
 
-		List<String> ballotBoxIds = new ArrayList<String>();
+		final List<String> ballotBoxIds = new ArrayList<String>();
 		ballotBoxIds.add("1");
 		ballotBoxIds.add("2");
 
@@ -301,7 +301,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne(Mockito.anyString())).thenReturn(ballotBox1).thenReturn(ballotBox2);
 
 		/* Execution */
-		Set<BallotBox> results = classUnderTest.bindBallotBoxesToElectoralAuthority(electoralAuthorityId, ballotBoxIds);
+		final Set<BallotBox> results = classUnderTest.bindBallotBoxesToElectoralAuthority(electoralAuthorityId, ballotBoxIds);
 
 		/* Verification */
 		assertNotNull(results);
@@ -311,7 +311,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 
 		Mockito.verify(mockBallotBoxRepository, Mockito.times(2)).findOne(Mockito.anyString());
 
-		for (BallotBox bb : results) {
+		for (final BallotBox bb : results) {
 			if (bb.getId().equals("1")) {
 				assertEquals(ee, bb.getElectionEvent());
 				assertEquals(now, ballotBox1.getCreated());
@@ -341,19 +341,19 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testBindBallotBoxesAlreadyBoundToOtherElectoralAuthority() {
 
 		/* Preparation */
-		String electoralAuthorityId = "1";
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final String electoralAuthorityId = "1";
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId(electoralAuthorityId);
 
-		ElectoralAuthority otherElectoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority otherElectoralAuthority = new ElectoralAuthority();
 		otherElectoralAuthority.setId("100");
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 
-		Date now = Calendar.getInstance().getTime();
+		final Date now = Calendar.getInstance().getTime();
 
-		BallotBox ballotBox1 = new BallotBox();
+		final BallotBox ballotBox1 = new BallotBox();
 		ballotBox1.setId("1");
 		ballotBox1.setElectionEvent(ee);
 		ballotBox1.setCreated(now);
@@ -362,7 +362,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		ballotBox1.setDateTo(now);
 		ballotBox1.setElectoralAuthority(otherElectoralAuthority);
 
-		BallotBox ballotBox2 = new BallotBox();
+		final BallotBox ballotBox2 = new BallotBox();
 		ballotBox2.setId("2");
 		ballotBox2.setElectionEvent(ee);
 		ballotBox2.setCreated(now);
@@ -371,7 +371,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		ballotBox2.setDateTo(now);
 		ballotBox2.setElectoralAuthority(otherElectoralAuthority);
 
-		List<String> ballotBoxIds = new ArrayList<String>();
+		final List<String> ballotBoxIds = new ArrayList<String>();
 		ballotBoxIds.add("1");
 		ballotBoxIds.add("2");
 
@@ -381,7 +381,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne(Mockito.anyString())).thenReturn(ballotBox1).thenReturn(ballotBox2);
 
 		/* Execution */
-		Set<BallotBox> results = classUnderTest.bindBallotBoxesToElectoralAuthority(electoralAuthorityId, ballotBoxIds);
+		final Set<BallotBox> results = classUnderTest.bindBallotBoxesToElectoralAuthority(electoralAuthorityId, ballotBoxIds);
 
 		/* Verification */
 
@@ -392,7 +392,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		assertNotNull(results);
 		assertEquals(2, results.size());
 
-		for (BallotBox bb : results) {
+		for (final BallotBox bb : results) {
 			if (bb.getId().equals("1")) {
 				assertEquals(ee, bb.getElectionEvent());
 				assertEquals(now, ballotBox1.getCreated());
@@ -422,14 +422,14 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testBindUnboundBallotBoxesToElectoralAuthority() {
 
 		/* Preparation */
-		String electoralAuthorityId = "1";
+		final String electoralAuthorityId = "1";
 
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("1");
 
-		Date now = Calendar.getInstance().getTime();
+		final Date now = Calendar.getInstance().getTime();
 
-		BallotBox ballotBox1 = new BallotBox();
+		final BallotBox ballotBox1 = new BallotBox();
 		ballotBox1.setId("1");
 		ballotBox1.setElectionEvent(ee);
 		ballotBox1.setCreated(now);
@@ -437,7 +437,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		ballotBox1.setDateFrom(now);
 		ballotBox1.setDateTo(now);
 
-		BallotBox ballotBox2 = new BallotBox();
+		final BallotBox ballotBox2 = new BallotBox();
 		ballotBox2.setId("2");
 		ballotBox2.setElectionEvent(ee);
 		ballotBox2.setCreated(now);
@@ -445,7 +445,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		ballotBox2.setDateFrom(now);
 		ballotBox2.setDateTo(now);
 
-		List<String> ballotBoxIds = new ArrayList<String>();
+		final List<String> ballotBoxIds = new ArrayList<String>();
 		ballotBoxIds.add("1");
 		ballotBoxIds.add("2");
 
@@ -455,7 +455,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne(Mockito.anyString())).thenReturn(ballotBox1).thenReturn(ballotBox2);
 
 		/* Execution */
-		Set<BallotBox> results = classUnderTest.bindBallotBoxesToElectoralAuthority(electoralAuthorityId, ballotBoxIds);
+		final Set<BallotBox> results = classUnderTest.bindBallotBoxesToElectoralAuthority(electoralAuthorityId, ballotBoxIds);
 
 		/* Verification */
 
@@ -466,7 +466,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 		assertNotNull(results);
 		assertEquals(2, results.size());
 
-		for (BallotBox bb : results) {
+		for (final BallotBox bb : results) {
 			if (bb.getId().equals("1")) {
 				assertEquals(ee, bb.getElectionEvent());
 				assertEquals(now, ballotBox1.getCreated());
@@ -496,9 +496,9 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testBindBallotBoxesToElectoralAuthorityBallotNotFound() {
 
 		/* Preparation */
-		String electoralAuthorityId = "1";
+		final String electoralAuthorityId = "1";
 
-		List<String> ballotBoxIds = new ArrayList<String>();
+		final List<String> ballotBoxIds = new ArrayList<String>();
 		ballotBoxIds.add("1");
 		ballotBoxIds.add("2");
 
@@ -520,11 +520,11 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testBindBallotBoxesToElectoralAuthorityNotFound() {
 
 		/* Preparation */
-		String electoralAuthorityId = "1";
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final String electoralAuthorityId = "1";
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId(electoralAuthorityId);
 
-		List<String> ballotBoxIds = new ArrayList<String>();
+		final List<String> ballotBoxIds = new ArrayList<String>();
 		ballotBoxIds.add("1");
 		ballotBoxIds.add("2");
 
@@ -549,11 +549,11 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testUnbindBallotBallotBoxesHappyPath() {
 
 		/* Preparation */
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("2");
 
-		String electoralAuthorityId = "1";
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final String electoralAuthorityId = "1";
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("1");
 		electoralAuthority.getBallotBoxes().add(ballotBox);
 
@@ -578,11 +578,11 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testUnbindBallotBallotBoxesNullElectoralAuthority() {
 
 		/* Preparation */
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("2");
 
-		String electoralAuthorityId = "1";
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final String electoralAuthorityId = "1";
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("1");
 		electoralAuthority.getBallotBoxes().add(ballotBox);
 
@@ -605,8 +605,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testUnbindBallotBallotBoxesEmptyBallotBoxes() {
 
 		/* Preparation */
-		String electoralAuthorityId = "1";
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final String electoralAuthorityId = "1";
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("1");
 
 		/* Expectations */
@@ -626,12 +626,12 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	public void testBindElectoralAuthorityToBallotBoxHappyPath1() {
 
 		/* Preparation */
-		String electoralAuthorityId = "bID";
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final String electoralAuthorityId = "bID";
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId(electoralAuthorityId);
 
-		String ballotBoxId = "bbID";
-		BallotBox ballotBox = new BallotBox();
+		final String ballotBoxId = "bbID";
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId(ballotBoxId);
 
 		/* Expectations */
@@ -651,7 +651,7 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	 */
 	private ElectoralAuthority prepareElectoralAuthority() {
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("eeID");
 		electionEvent.setTitle("eeTitle");
 
@@ -665,13 +665,13 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImplTest {
 	 * Prepare ballot boxes.
 	 */
 	private void prepareBallotBoxes() {
-		Calendar date = Calendar.getInstance();
+		final Calendar date = Calendar.getInstance();
 		date.set(2015, 0, 1);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setId("1");
 
-		BallotBox bb2 = new BallotBox();
+		final BallotBox bb2 = new BallotBox();
 		bb2.setId("2");
 
 		ballotBoxes.add(bb1);

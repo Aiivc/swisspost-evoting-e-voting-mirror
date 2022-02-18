@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.service;
 
@@ -17,7 +17,7 @@ import javax.inject.Inject;
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.cryptolib.returncode.VoterCodesService;
-import ch.post.it.evoting.cryptoprimitives.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
@@ -72,7 +72,7 @@ public class ExtractCRCService {
 
 		final int psi = longChoiceReturnCodeShares.get(0).size();
 		final GqGroup gqGroup = longChoiceReturnCodeShares.get(0).getGroup();
-		final GqElement identity = GqElement.create(BigInteger.ONE, gqGroup);
+		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
 		final String ee = vote.getElectionEventId();
 		final String vc_id = verificationCardId;
 

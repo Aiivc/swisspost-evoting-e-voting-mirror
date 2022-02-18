@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication;
 
@@ -54,25 +54,25 @@ public class AuthenticationPasswordForObjectRepository implements PasswordForObj
 	@Override
 	public String getByTenantEEIDObjectId(final String tenantId, final String electionEventId, final String id) throws ResourceNotFoundException {
 
-		String cacheKey = constructCacheKey(tenantId, electionEventId);
+		final String cacheKey = constructCacheKey(tenantId, electionEventId);
 
-		String cachedPassword = passwordCache.get(cacheKey);
+		final String cachedPassword = passwordCache.get(cacheKey);
 		if ((cachedPassword != null) && (!cachedPassword.isEmpty())) {
 			return cachedPassword;
 		}
 
 		// recover from db
-		AuthenticationContent authenticationContent = repository.findByTenantIdElectionEventId(tenantId, electionEventId);
+		final AuthenticationContent authenticationContent = repository.findByTenantIdElectionEventId(tenantId, electionEventId);
 
 		// convert to json object
-		JsonObject object = JsonUtils.getJsonObject(authenticationContent.getJson());
+		final JsonObject object = JsonUtils.getJsonObject(authenticationContent.getJson());
 
-		String passwordFromDB = object.getString(AUTHENTICATION_TOKEN_SIGNER_PW);
+		final String passwordFromDB = object.getString(AUTHENTICATION_TOKEN_SIGNER_PW);
 
-		String decryptedString;
+		final String decryptedString;
 		try {
 			decryptedString = decryptedPassword(tenantId, passwordFromDB);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new ResourceNotFoundException(
 					"Error while trying to recover tenant system password to decrypt the auth token signer keystore password", e);
 		}
@@ -84,9 +84,9 @@ public class AuthenticationPasswordForObjectRepository implements PasswordForObj
 
 	private String decryptedPassword(final String tenantId, final String passwordFromDB) throws GeneralCryptoLibException {
 
-		PasswordEncrypter passwordEncrypter = new PasswordEncrypter(asymmetricService);
+		final PasswordEncrypter passwordEncrypter = new PasswordEncrypter(asymmetricService);
 
-		PrivateKey privateKey = auTenantSystemKeys.getEncryptionPrivateKey(tenantId);
+		final PrivateKey privateKey = auTenantSystemKeys.getEncryptionPrivateKey(tenantId);
 
 		return passwordEncrypter.decryptPassword(passwordFromDB, privateKey);
 	}

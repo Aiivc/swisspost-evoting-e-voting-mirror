@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.healthCheck.rest.controller;
 
@@ -47,7 +47,7 @@ public class HealthCheckControllerTest {
 	public void testHealthCheckGood() {
 
 		// Execution
-		ResponseEntity<String> responseEntity = classUnderTest.healthCheck();
+		final ResponseEntity<String> responseEntity = classUnderTest.healthCheck();
 
 		// Verifications
 		assertEquals(HttpStatus.OK, responseEntity.getStatusCode());

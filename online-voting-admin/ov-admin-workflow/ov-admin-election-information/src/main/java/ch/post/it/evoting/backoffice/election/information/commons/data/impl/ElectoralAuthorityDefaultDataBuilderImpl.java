@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.data.impl;
 
@@ -30,17 +30,17 @@ public class ElectoralAuthorityDefaultDataBuilderImpl implements ElectoralAuthor
 	@Override
 	public ElectoralAuthority buildElectoralAuthority(final ElectionEvent electionEvent, final Date currentDate) {
 
-		ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember1 = new ElectoralBoardMember();
 		electoralBoardMember1.setId(PrimaryKeyGenerator.generate());
 		electoralBoardMember1.setName("Member 1");
 		electoralBoardMember1.setOrder(0);
 
-		ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
+		final ElectoralBoardMember electoralBoardMember2 = new ElectoralBoardMember();
 		electoralBoardMember2.setId(PrimaryKeyGenerator.generate());
 		electoralBoardMember2.setName("Member 2");
 		electoralBoardMember2.setOrder(1);
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId(PrimaryKeyGenerator.generate());
 		electoralAuthority.setTitle("Default Electoral Authority Title");
 		electoralAuthority.setAlias("Default EA Alias");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.config.commands.primes;
 
@@ -9,6 +9,7 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupElement;
 
@@ -35,9 +36,10 @@ public final class PrimeGroupMembersProvider {
 			final BigInteger encryptionParameterG) {
 		final GqGroup gqGroup = new GqGroup(encryptionParameterP, encryptionParameterQ, encryptionParameterG);
 
-		final List<BigInteger> primesList = gqGroup.getSmallPrimeGroupMembers(OMEGA).stream().map(GroupElement::getValue).collect(Collectors.toList());
+		final List<BigInteger> primesList = GqElement.GqElementFactory.getSmallPrimeGroupMembers(gqGroup, OMEGA).stream().map(GroupElement::getValue)
+				.collect(Collectors.toList());
 
-		if (primesList.stream().skip((long)OMEGA-PHI).reduce(BigInteger.ONE, BigInteger::multiply).compareTo(encryptionParameterP) >= 0) {
+		if (primesList.stream().skip((long) OMEGA - PHI).reduce(BigInteger.ONE, BigInteger::multiply).compareTo(encryptionParameterP) >= 0) {
 			throw new IllegalStateException("The product of the last phi primes is not smaller than p");
 		}
 		return primesList;

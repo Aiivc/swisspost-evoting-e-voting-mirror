@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.ws.operation;
 
@@ -33,9 +33,6 @@ import org.slf4j.Logger;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.domain.returncodes.ChoiceCodesVerificationDecryptResPayload;
-import ch.post.it.evoting.domain.returncodes.LongReturnCodesSharePayload;
-import ch.post.it.evoting.domain.returncodes.ReturnCodesInput;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
@@ -45,11 +42,9 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.model.computedvalues.ChoiceCodesComputationStatus;
-import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesDecryptionContributionsService;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesGenerationContributionsService;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesKeyGenerationService;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesKeysResponse;
-import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesVerificationContributionsService;
 
 @Path(ChoiceCodesResource.RESOURCE_PATH)
 @Stateless(name = "or-ChoiceCodesResource")
@@ -58,15 +53,11 @@ public class ChoiceCodesResource {
 	/* Base path to resource */
 	static final String RESOURCE_PATH = "choicecodes";
 
-	static final String PATH_COMPUTE_VOTING_CONTRIBUTIONS = "tenant/{tenantId}/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}/computeVotingContributions";
-
 	static final String PATH_COMPUTE_GENERATION_CONTRIBUTIONS_REQUEST = "computeGenerationContributions";
 
 	static final String PATH_COMPUTE_GENERATION_CONTRIBUTIONS_RETRIEVAL = "tenant/{tenantId}/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/chunkId/{chunkId}/computeGenerationContributions";
 
 	static final String PATH_COMPUTE_GENERATION_CONTRIBUTIONS_STATUS = "tenant/{tenantId}/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/generationContributions/status";
-
-	static final String PATH_DECRYPT_CONTRIBUTIONS = "tenant/{tenantId}/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}/decryptContributions";
 
 	static final String PATH_KEYS = "tenant/{tenantId}/electionevent/{electionEventId}/keys";
 
@@ -89,49 +80,10 @@ public class ChoiceCodesResource {
 	private TrackIdInstance trackIdInstance;
 
 	@Inject
-	private ChoiceCodesDecryptionContributionsService choiceCodesDecryptionContributionsService;
-
-	@Inject
-	private ChoiceCodesVerificationContributionsService choiceCodesVerificationContributionsService;
-
-	@Inject
 	private ChoiceCodesGenerationContributionsService choiceCodesGenerationContributionsService;
 
 	@Inject
 	private ChoiceCodesKeyGenerationService choiceCodesKeyGenerationService;
-
-	@POST
-	@Path(PATH_COMPUTE_VOTING_CONTRIBUTIONS)
-	@Consumes(MediaType.APPLICATION_JSON)
-	@Produces(MediaType.APPLICATION_JSON)
-	public Response getChoiceCodeNodesComputeForVotingContributions(
-			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-			final String trackingId,
-			@PathParam(PATH_PARAMETER_TENANT_ID)
-			final String tenantId,
-			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@PathParam(PATH_PARAMETER_VERIFICATION_CARD_SET_ID)
-			final String verificationCardSetId,
-			@PathParam(PATH_PARAMETER_VERIFICATION_CARD_ID)
-			final String verificationCardId,
-			@NotNull
-			final ReturnCodesInput partialCodes,
-			@Context
-			final HttpServletRequest request) throws ApplicationException, ResourceNotFoundException {
-
-		trackIdInstance.setTrackId(trackingId);
-
-		validateParameters(tenantId, electionEventId, verificationCardId);
-
-		logger.info("Requesting collection of the choice codes voting phase compute contributions for tenant {} electionEventId {} "
-				+ "verificationCardSetId {} and verificationCardId {}", tenantId, electionEventId, verificationCardSetId, verificationCardId);
-
-		final List<LongReturnCodesSharePayload> result = choiceCodesVerificationContributionsService
-				.request(trackingId, electionEventId, verificationCardSetId, verificationCardId, partialCodes);
-
-		return Response.ok().entity(result).build();
-	}
 
 	@POST
 	@Path(PATH_COMPUTE_GENERATION_CONTRIBUTIONS_REQUEST)
@@ -242,40 +194,6 @@ public class ChoiceCodesResource {
 			logger.error("Resource not found matching the received parameters", e);
 			return Response.status(Status.NOT_FOUND).build();
 		}
-	}
-
-	@POST
-	@Path(PATH_DECRYPT_CONTRIBUTIONS)
-	@Consumes(MediaType.APPLICATION_JSON)
-	@Produces(MediaType.APPLICATION_JSON)
-	public Response getChoiceCodeNodesDecryptContributions(
-			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-			final String trackingId,
-			@PathParam(PATH_PARAMETER_TENANT_ID)
-			final String tenantId,
-			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@PathParam(PATH_PARAMETER_VERIFICATION_CARD_SET_ID)
-			final String verificationCardSetId,
-			@PathParam(PATH_PARAMETER_VERIFICATION_CARD_ID)
-			final String verificationCardId,
-			@NotNull
-			final ReturnCodesInput partialCodes,
-			@Context
-			final HttpServletRequest request) throws ApplicationException, ResourceNotFoundException {
-
-		trackIdInstance.setTrackId(trackingId);
-
-		validateParameters(tenantId, electionEventId, verificationCardId);
-
-		logger.info("Requesting collection of the choice codes decrypt contributions for tenant {} electionEventId {} " + "and verificationCardId {}",
-				tenantId, electionEventId, verificationCardId);
-
-		final List<ChoiceCodesVerificationDecryptResPayload> result = choiceCodesDecryptionContributionsService
-				.requestChoiceCodesDecryptionContributionsSync(trackingId, tenantId, electionEventId, verificationCardSetId, verificationCardId,
-						partialCodes);
-
-		return Response.ok().entity(result).build();
 	}
 
 	@POST

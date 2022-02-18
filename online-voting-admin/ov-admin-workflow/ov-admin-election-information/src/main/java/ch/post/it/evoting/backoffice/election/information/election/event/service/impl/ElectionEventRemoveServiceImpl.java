@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
@@ -45,10 +45,10 @@ public class ElectionEventRemoveServiceImpl implements ElectionEventRemoveServic
 	@Override
 	public HasBindingsData hasBindings(final List<String> electionEventIds) {
 
-		HasBindingsData hasBindingsData = new HasBindingsData();
+		final HasBindingsData hasBindingsData = new HasBindingsData();
 		hasBindingsData.setHasBindings(false);
 
-		for (String electionEventId : electionEventIds) {
+		for (final String electionEventId : electionEventIds) {
 
 			if (electionEventId != null) {
 
@@ -72,7 +72,7 @@ public class ElectionEventRemoveServiceImpl implements ElectionEventRemoveServic
 	@Override
 	public List<String> deleteElectionEvents(final List<String> electionEventsToDelete) {
 
-		List<String> notDeleted = new ArrayList<String>();
+		final List<String> notDeleted = new ArrayList<String>();
 
 		if (electionEventsToDelete == null) {
 			LogUtil.error("Null election events to delete list");
@@ -92,7 +92,7 @@ public class ElectionEventRemoveServiceImpl implements ElectionEventRemoveServic
 	 */
 	private void loopIdsAndDeleteThem(final List<String> electionEventsToDelete, final List<String> notDeleted) {
 
-		for (String electionEventId : electionEventsToDelete) {
+		for (final String electionEventId : electionEventsToDelete) {
 
 			if (electionEventId == null) {
 				continue;
@@ -105,7 +105,7 @@ public class ElectionEventRemoveServiceImpl implements ElectionEventRemoveServic
 
 			} else {
 
-				ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+				final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
 
 				if (electionEvent == null) {
 					LogUtil.warn("OBJECT_ID=" + electionEventId + " Election event not found");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service;
 
@@ -57,8 +57,8 @@ public class ElectionServiceTest {
 
 	@Test
 	public void electionInDatesTest() throws ResourceNotFoundException {
-		JsonObjectBuilder jsonObject = Json.createObjectBuilder();
-		BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
+		final JsonObjectBuilder jsonObject = Json.createObjectBuilder();
+		final BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
 		jsonObject.add("startDate", now.minusDays(days_4).format(formatter)).add("endDate", now.plusDays(days_4).format(formatter))
 				.add("gracePeriod", seconds_600);
 		ballotBoxInformation.setJson(jsonObject.build().toString());
@@ -70,8 +70,8 @@ public class ElectionServiceTest {
 
 	@Test
 	public void electionBeforeDateFrom() throws ResourceNotFoundException, GeneralCryptoLibException {
-		JsonObjectBuilder jsonObject = Json.createObjectBuilder();
-		BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
+		final JsonObjectBuilder jsonObject = Json.createObjectBuilder();
+		final BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
 		jsonObject.add("startDate", now.plusDays(days_4).format(formatter)).add("endDate", now.plusDays(days_8).format(formatter))
 				.add("gracePeriod", seconds_600);
 		ballotBoxInformation.setJson(jsonObject.build().toString());
@@ -83,8 +83,8 @@ public class ElectionServiceTest {
 
 	@Test
 	public void electionAfterDateTo() throws ResourceNotFoundException {
-		JsonObjectBuilder jsonObject = Json.createObjectBuilder();
-		BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
+		final JsonObjectBuilder jsonObject = Json.createObjectBuilder();
+		final BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
 		jsonObject.add("startDate", now.minusDays(days_8).format(formatter)).add("endDate", now.minusDays(days_4).format(formatter))
 				.add("gracePeriod", seconds_600);
 		ballotBoxInformation.setJson(jsonObject.build().toString());
@@ -97,9 +97,9 @@ public class ElectionServiceTest {
 
 	@Test
 	public void testGracePeriodOK() throws ResourceNotFoundException {
-		ZonedDateTime dateTime = ZonedDateTime.now(ZoneOffset.UTC);
-		JsonObjectBuilder jsonObject = Json.createObjectBuilder();
-		BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
+		final ZonedDateTime dateTime = ZonedDateTime.now(ZoneOffset.UTC);
+		final JsonObjectBuilder jsonObject = Json.createObjectBuilder();
+		final BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
 		jsonObject.add("startDate", dateTime.minusMinutes(minutes_1).format(formatter))
 				.add("endDate", dateTime.minusSeconds(SECONDS_30).format(formatter)).add("gracePeriod", seconds_600);
 		ballotBoxInformation.setJson(jsonObject.build().toString());
@@ -112,9 +112,9 @@ public class ElectionServiceTest {
 
 	@Test
 	public void testGracePeriodKO() throws ResourceNotFoundException {
-		ZonedDateTime dateTime = ZonedDateTime.now(ZoneOffset.UTC);
-		JsonObjectBuilder jsonObject = Json.createObjectBuilder();
-		BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
+		final ZonedDateTime dateTime = ZonedDateTime.now(ZoneOffset.UTC);
+		final JsonObjectBuilder jsonObject = Json.createObjectBuilder();
+		final BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
 		jsonObject.add("startDate", dateTime.minusMinutes(minutes_1).format(formatter))
 				.add("endDate", dateTime.minusSeconds(SECONDS_30).format(formatter)).add("gracePeriod", ZERO);
 		ballotBoxInformation.setJson(jsonObject.build().toString());
@@ -126,11 +126,11 @@ public class ElectionServiceTest {
 
 	@Test
 	public void test_when_election_valid_should_not_log_anything() throws Exception {
-		ZonedDateTime start = ZonedDateTime.now(ZoneOffset.UTC);
-		ZonedDateTime end = start.plus(1, ChronoUnit.YEARS);
+		final ZonedDateTime start = ZonedDateTime.now(ZoneOffset.UTC);
+		final ZonedDateTime end = start.plus(1, ChronoUnit.YEARS);
 
-		JsonObjectBuilder jsonObject = Json.createObjectBuilder();
-		BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
+		final JsonObjectBuilder jsonObject = Json.createObjectBuilder();
+		final BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
 		jsonObject.add("startDate", start.format(formatter)).add("endDate", end.format(formatter)).add("gracePeriod", ZERO);
 		ballotBoxInformation.setJson(jsonObject.build().toString());
 		when(ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString()))
@@ -142,11 +142,11 @@ public class ElectionServiceTest {
 	@Test
 	public void test_when_election_closed_invalid_should_log_event() throws Exception {
 		// election closed 1 minute ago
-		ZonedDateTime start = ZonedDateTime.now(ZoneOffset.UTC).minus(10, ChronoUnit.MINUTES);
-		ZonedDateTime end = start.minus(1, ChronoUnit.MINUTES);
+		final ZonedDateTime start = ZonedDateTime.now(ZoneOffset.UTC).minus(10, ChronoUnit.MINUTES);
+		final ZonedDateTime end = start.minus(1, ChronoUnit.MINUTES);
 
-		JsonObjectBuilder jsonObject = Json.createObjectBuilder();
-		BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
+		final JsonObjectBuilder jsonObject = Json.createObjectBuilder();
+		final BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
 		jsonObject.add("startDate", start.format(formatter)).add("endDate", end.format(formatter)).add("gracePeriod", ZERO);
 		ballotBoxInformation.setJson(jsonObject.build().toString());
 		when(ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString()))
@@ -158,11 +158,11 @@ public class ElectionServiceTest {
 	@Test
 	public void test_when_election_not_started_should_log_event() throws Exception {
 		// election starting 10 minutes from now
-		ZonedDateTime start = ZonedDateTime.now(ZoneOffset.UTC).plus(10, ChronoUnit.MINUTES);
-		ZonedDateTime end = start.plus(10, ChronoUnit.MINUTES);
+		final ZonedDateTime start = ZonedDateTime.now(ZoneOffset.UTC).plus(10, ChronoUnit.MINUTES);
+		final ZonedDateTime end = start.plus(10, ChronoUnit.MINUTES);
 
-		JsonObjectBuilder jsonObject = Json.createObjectBuilder();
-		BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
+		final JsonObjectBuilder jsonObject = Json.createObjectBuilder();
+		final BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
 		jsonObject.add("startDate", start.format(formatter)).add("endDate", end.format(formatter)).add("gracePeriod", ZERO);
 		ballotBoxInformation.setJson(jsonObject.build().toString());
 		when(ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString()))

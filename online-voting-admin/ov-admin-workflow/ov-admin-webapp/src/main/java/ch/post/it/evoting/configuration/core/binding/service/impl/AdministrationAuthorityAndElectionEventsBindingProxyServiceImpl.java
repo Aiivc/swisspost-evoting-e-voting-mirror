@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.binding.service.impl;
 
@@ -75,7 +75,7 @@ public class AdministrationAuthorityAndElectionEventsBindingProxyServiceImpl imp
 	 * @param ballotBoxPage the ballot box page
 	 * @return the election event page
 	 */
-	private ElectionEventPage validateElectionEvents(ElectionEventPage ballotBoxPage) {
+	private ElectionEventPage validateElectionEvents(final ElectionEventPage ballotBoxPage) {
 
 		ElectionEventPage bBoxPage = ballotBoxPage;
 

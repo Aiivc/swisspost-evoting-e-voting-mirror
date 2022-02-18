@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -26,9 +26,9 @@ class EncryptionParametersExportResourceBuilder {
 
 		LogUtil.info("Building EncryptionParametersExportResource...");
 
-		EncryptionParametersExportResource encryptionParametersExportResource = new EncryptionParametersExportResource();
+		final EncryptionParametersExportResource encryptionParametersExportResource = new EncryptionParametersExportResource();
 
-		EncryptionParameters encryptionParameters = electionEvent.getEncryptionParameters();
+		final EncryptionParameters encryptionParameters = electionEvent.getEncryptionParameters();
 
 		encryptionParametersExportResource.setP(encryptionParameters.getEncryptionParameterP());
 		encryptionParametersExportResource.setQ(encryptionParameters.getEncryptionParameterQ());

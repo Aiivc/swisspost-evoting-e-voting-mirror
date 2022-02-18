@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.rest.controller;
 
@@ -97,12 +97,12 @@ public class BallotController {
 			@RequestParam(value = "size", required = false)
 			final String size) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
-		BallotListResourceWithPagination ballotListResourceWithPagination = ballotProxy.getBallotsWithPagination(electionEventId, paginationInfo);
+		final BallotListResourceWithPagination ballotListResourceWithPagination = ballotProxy.getBallotsWithPagination(electionEventId, paginationInfo);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = ballotListResourceWithPagination.getErrors();
+		final List<ResponseError> errors = ballotListResourceWithPagination.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
@@ -129,10 +129,10 @@ public class BallotController {
 			@RequestBody
 			final ExcludedBallots excludedBallots) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(excludedBallots.getOffset(), excludedBallots.getSize(),
+		final PaginationInfo paginationInfo = new PaginationInfo(excludedBallots.getOffset(), excludedBallots.getSize(),
 				excludedBallots.getOrderFieldName(), excludedBallots.getOrderDirection());
 
-		BallotListResourceWithPagination ballotListResourceWithPagination = ballotsContestsBindingService
+		final BallotListResourceWithPagination ballotListResourceWithPagination = ballotsContestsBindingService
 				.getNotBoundBallotsWithPaginationForContest(electionEventId, excludedBallots.getExcludedBallotIds(), paginationInfo);
 
 		LogUtil.info(ActionOnResource.READ, "OUTCOME=" + HttpStatus.OK + "Getting ballot list not bound to contest.");
@@ -159,7 +159,7 @@ public class BallotController {
 			@PathVariable
 			final String electionEventId) {
 
-		BallotListResource ballotListResource = ballotProxy.getBallots(fieldName, fieldValue, electionEventId);
+		final BallotListResource ballotListResource = ballotProxy.getBallots(fieldName, fieldValue, electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
@@ -189,7 +189,7 @@ public class BallotController {
 			final String electionEventId) {
 
 		requestData.setElectionEventId(electionEventId);
-		CreateBallotResponse createBallotResponse = ballotProxy.createBallot(requestData);
+		final CreateBallotResponse createBallotResponse = ballotProxy.createBallot(requestData);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
@@ -241,7 +241,7 @@ public class BallotController {
 
 			LogUtil.info(ActionOnResource.UPDATE, "OUTCOME=" + httpStatus + "Updating ballots by  " + fieldName + "/" + fieldValue);
 
-		} catch (TransactionSystemException rbe) {
+		} catch (final TransactionSystemException rbe) {
 			LogUtil.warn(rbe, "Error trying to update ballots.");
 			httpStatus = HttpStatus.BAD_REQUEST;
 			ballotListResource.getErrors().add(ResponseError.createError("Ballot", "N/A", "system.ballot.could.not.update"));
@@ -266,7 +266,7 @@ public class BallotController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		RemoveEntitiesResponse removeBallotsResponse = ballotRemoveProxy.removeBallots(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse removeBallotsResponse = ballotRemoveProxy.removeBallots(electionEventId, entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -295,7 +295,7 @@ public class BallotController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		HasBindingsResponse hasBindingsResponse = ballotRemoveProxy.hasBindings(electionEventId, entitiesToRemove);
+		final HasBindingsResponse hasBindingsResponse = ballotRemoveProxy.hasBindings(electionEventId, entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -324,7 +324,7 @@ public class BallotController {
 			@RequestBody
 			final EntitiesToLock entitiesToLock) {
 
-		LockEntitiesResponse lockBallotsResponse = ballotLockProxy.lockBallots(electionEventId, entitiesToLock);
+		final LockEntitiesResponse lockBallotsResponse = ballotLockProxy.lockBallots(electionEventId, entitiesToLock);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -350,7 +350,7 @@ public class BallotController {
 			@PathVariable
 			final String electionEventId) {
 
-		RemoveEntitiesResponse removeBallotsResponse = ballotRemoveProxy.removeAllBallots(electionEventId);
+		final RemoveEntitiesResponse removeBallotsResponse = ballotRemoveProxy.removeAllBallots(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -376,7 +376,7 @@ public class BallotController {
 			@PathVariable
 			final String electionEventId) {
 
-		HasBindingsResponse hasBindingsResponse = ballotRemoveProxy.hasBindingsAll(electionEventId);
+		final HasBindingsResponse hasBindingsResponse = ballotRemoveProxy.hasBindingsAll(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -402,7 +402,7 @@ public class BallotController {
 			@PathVariable
 			final String electionEventId) {
 
-		LockEntitiesResponse lockBallotsResponse = ballotLockProxy.lockAllBallots(electionEventId);
+		final LockEntitiesResponse lockBallotsResponse = ballotLockProxy.lockAllBallots(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 

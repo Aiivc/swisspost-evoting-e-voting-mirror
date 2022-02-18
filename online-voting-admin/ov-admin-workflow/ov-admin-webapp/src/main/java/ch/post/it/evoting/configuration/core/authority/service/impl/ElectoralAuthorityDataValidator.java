@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -107,7 +107,7 @@ public class ElectoralAuthorityDataValidator {
 		checkIfLocked(id, errors);
 
 		if (!lockedIgnoreStrategy) {
-			List<String> boundBallotBoxIds = createUpdateElectoralAuthorityRequest.getBoundBallotBoxIds();
+			final List<String> boundBallotBoxIds = createUpdateElectoralAuthorityRequest.getBoundBallotBoxIds();
 			electoralAuthorityBindingsValidator.validateThatBoundElectoralAuthorityIdsContainLockedEntity(id, boundBallotBoxIds, errors);
 		}
 		validate(createUpdateElectoralAuthorityRequest, errors);
@@ -148,7 +148,7 @@ public class ElectoralAuthorityDataValidator {
 			LogUtil.error("Empty electoral board members list");
 			errors.rejectValue("members", "electoralAuthority.board.members.list.empty");
 		} else {
-			for (BoardMember boardMember : boardMembers) {
+			for (final BoardMember boardMember : boardMembers) {
 				validateBoardMemberName(boardMember, errors);
 				validateBoardMemberOrder(boardMember, errors);
 			}
@@ -163,7 +163,7 @@ public class ElectoralAuthorityDataValidator {
 	 */
 	private void validateBoardMemberName(final BoardMember boardMember, final Errors errors) {
 
-		String memberName = boardMember.getMemberName();
+		final String memberName = boardMember.getMemberName();
 
 		if (memberName == null || memberName.trim().length() < 1) {
 			LogUtil.error("Electoral board member name is empty");
@@ -172,7 +172,7 @@ public class ElectoralAuthorityDataValidator {
 			LogUtil.error("Electoral board member name is too long");
 			errors.rejectValue("memberName", "electoralAuthority.board.member.name.tooLong");
 		} else {
-			String wihtoutHtmlTags = memberName.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+			final String wihtoutHtmlTags = memberName.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 
 			if (wihtoutHtmlTags.length() != memberName.length()) {
 				LogUtil.error("No html tags allowed: " + memberName);
@@ -207,12 +207,12 @@ public class ElectoralAuthorityDataValidator {
 	 */
 	private void doBoundBallotBoxIdsValidation(final String electionEventId, final List<String> boundBallotBoxIds, final Errors errors) {
 
-		for (String boundBallotBoxId : boundBallotBoxIds) {
-			BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(boundBallotBoxId);
+		for (final String boundBallotBoxId : boundBallotBoxIds) {
+			final BallotBoxData ballotBoxData = ballotBoxService.getBallotBoxById(boundBallotBoxId);
 
 			if (ballotBoxData.getErrors().isEmpty()) {
 
-				BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
+				final BallotBox ballotBox = ballotBoxData.getBallotBoxes().get(0);
 				if (!electionEventId.equals(ballotBox.getElectionEvent().getId())) {
 					LogUtil.error("Error getting ballot box. Id: " + boundBallotBoxId);
 					errors.rejectValue("ballotBoxId", "electoralAuthority.bind.ballotBox.error.in.election.id");
@@ -238,13 +238,13 @@ public class ElectoralAuthorityDataValidator {
 			return;
 		}
 
-		ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(id);
+		final ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(id);
 
 		if (!electoralAuthorityData.getErrors().isEmpty()) {
 			return;
 		}
 
-		ElectoralAuthority electoralAuthority = electoralAuthorityData.getElectoralAuthorities().get(0);
+		final ElectoralAuthority electoralAuthority = electoralAuthorityData.getElectoralAuthorities().get(0);
 
 		if (electoralAuthority.getStatus().equals(Status.LOCKED)) {
 			LogUtil.error("Cannot update because electoral authority is locked. ID: " + electoralAuthority.getId());
@@ -258,7 +258,7 @@ public class ElectoralAuthorityDataValidator {
 	 * @param title  the title
 	 * @param errors the errors
 	 */
-	private void validateTitle(String title, final Errors errors) {
+	private void validateTitle(final String title, final Errors errors) {
 
 		if (title == null) {
 			LogUtil.error("Title is null.");
@@ -266,7 +266,7 @@ public class ElectoralAuthorityDataValidator {
 			return;
 		}
 
-		String trimTitle = title.trim();
+		final String trimTitle = title.trim();
 
 		if (trimTitle.length() == 0) {
 			LogUtil.error("Title is empty.");
@@ -276,7 +276,7 @@ public class ElectoralAuthorityDataValidator {
 			errors.rejectValue("title", "electoralAuthority.title.tooLong");
 		}
 
-		String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String titleWihtoutHtmlTags = trimTitle.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (titleWihtoutHtmlTags.length() != trimTitle.length()) {
 			LogUtil.error("No html tags allowed: " + trimTitle);
 			errors.rejectValue("title", "electoralAuthority.title.htmlTags");
@@ -290,7 +290,7 @@ public class ElectoralAuthorityDataValidator {
 	 * @param mode   the mode
 	 * @param errors the errors
 	 */
-	private void validateAlias(String alias, final String mode, final Errors errors) {
+	private void validateAlias(final String alias, final String mode, final Errors errors) {
 
 		if (alias == null) {
 			if (mode.equals(UPDATE)) {
@@ -300,14 +300,14 @@ public class ElectoralAuthorityDataValidator {
 			return;
 		}
 
-		String trimAlias = alias.trim();
+		final String trimAlias = alias.trim();
 
 		if (trimAlias.length() > ALIAS_MAX_LENGTH) {
 			LogUtil.error("Alias is too long.");
 			errors.rejectValue("alias", "electoralAuthority.alias.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimAlias.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimAlias.length()) {
 			LogUtil.error("No html tags allowed: " + trimAlias);
 			errors.rejectValue("alias", "electoralAuthority.alias.htmlTags");
@@ -321,7 +321,7 @@ public class ElectoralAuthorityDataValidator {
 	 * @param mode        the mode
 	 * @param errors      the errors
 	 */
-	private void validateDescription(String description, final String mode, final Errors errors) {
+	private void validateDescription(final String description, final String mode, final Errors errors) {
 
 		if (description == null) {
 			if (mode.equals(UPDATE)) {
@@ -331,14 +331,14 @@ public class ElectoralAuthorityDataValidator {
 			return;
 		}
 
-		String trimDescription = description.trim();
+		final String trimDescription = description.trim();
 
 		if (trimDescription.length() > DESCRIPTION_MAX_LENGTH) {
 			LogUtil.error("Description is too long.");
 			errors.rejectValue("description", "electoralAuthority.description.tooLong");
 		}
 
-		String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
+		final String wihtoutHtmlTags = trimDescription.replaceAll(HTML_TAGS_REGEX, EMPTY_STRING);
 		if (wihtoutHtmlTags.length() != trimDescription.length()) {
 			LogUtil.error("No html tags allowed: " + trimDescription);
 			errors.rejectValue("description", "electoralAuthority.description.htmlTags");
@@ -364,7 +364,7 @@ public class ElectoralAuthorityDataValidator {
 			return;
 		}
 
-		int minimumThresholdNumber = Integer.parseInt(minimumThreshold);
+		final int minimumThresholdNumber = Integer.parseInt(minimumThreshold);
 
 		if (minimumThresholdNumber < ONE) {
 			LogUtil.error("Electoral Authority minimum threshold is less than 1.");

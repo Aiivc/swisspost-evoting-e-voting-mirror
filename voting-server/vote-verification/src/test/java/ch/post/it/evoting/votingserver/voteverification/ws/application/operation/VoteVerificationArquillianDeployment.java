@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.ws.application.operation;
 
@@ -23,8 +23,7 @@ import ch.post.it.evoting.votingserver.commons.util.CryptoUtils;
 import ch.post.it.evoting.votingserver.filter.VvTenantFilter;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.health.HealthCheckRegistryProducer;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.VvRemoteCertificateServiceImpl;
-import ch.post.it.evoting.votingserver.voteverification.service.CastCodesServiceImpl;
-import ch.post.it.evoting.votingserver.voteverification.service.ChoiceCodesServiceImpl;
+import ch.post.it.evoting.votingserver.voteverification.service.VoteCastReturnCodeService;
 import ch.post.it.evoting.votingserver.voteverification.service.crypto.CertificateChainValidatorProducer;
 import ch.post.it.evoting.votingserver.voteverification.service.crypto.PrimitivesServiceProducer;
 
@@ -41,12 +40,12 @@ public class VoteVerificationArquillianDeployment {
 	public static WebArchive deploy() throws ArchiveExportException, IllegalArgumentException {
 
 		return ShrinkWrap.create(WebArchive.class, "vv-ws-rest.war").addClasses(VvTenantFilter.class)
-				.addPackages(true, Filters.exclude(CastCodesServiceImpl.class, PrimitivesServiceProducer.class),
+				.addPackages(true, Filters.exclude(VoteCastReturnCodeService.class, PrimitivesServiceProducer.class),
 						"ch.post.it.evoting.votingserver.voteverification").addPackages(true, "org.h2").addPackages(true,
 						Filters.exclude(ResourceNotFoundExceptionHandler.class, GlobalExceptionHandler.class, ValidationExceptionHandler.class,
 								ApplicationExceptionHandler.class, DuplicateEntryExceptionHandler.class, RetrofitErrorHandler.class,
 								ExtendedKeyStoreService.class), "ch.post.it.evoting.votingserver.commons")
-				.deleteClass(VvRemoteCertificateServiceImpl.class).deleteClass(ChoiceCodesServiceImpl.class)
+				.deleteClass(VvRemoteCertificateServiceImpl.class)
 				.addClass(HideVvRemoteCertificateServiceImpl.class).addClass(VoteVerificationArquillianTest.PrimitivesServiceMock.class)
 				.deleteClass(HealthCheckRegistryProducer.class).addPackages(true, "com.fasterxml.jackson.jaxrs")
 				.deleteClass(CertificateChainValidatorProducer.class).addPackages(true, "org.bouncycastle.jce")

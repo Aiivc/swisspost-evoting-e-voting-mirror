@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.service.exception;
 
@@ -15,7 +15,7 @@ public class AuthenticationException extends Exception {
 	 *
 	 * @param message the detail message.
 	 */
-	public AuthenticationException(String message) {
+	public AuthenticationException(final String message) {
 		super(message);
 	}
 
@@ -25,7 +25,7 @@ public class AuthenticationException extends Exception {
 	 * @param message the detail message.
 	 * @param cause   the cause of the exception.
 	 */
-	public AuthenticationException(String message, Throwable cause) {
+	public AuthenticationException(final String message, final Throwable cause) {
 		super(message, cause);
 	}
 }

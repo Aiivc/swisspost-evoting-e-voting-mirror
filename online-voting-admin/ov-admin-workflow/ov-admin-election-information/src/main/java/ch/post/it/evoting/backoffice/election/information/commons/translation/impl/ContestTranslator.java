@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.translation.impl;
 
@@ -32,8 +32,7 @@ public class ContestTranslator implements Translator {
 	/**
 	 * Translates a translatable object.
 	 *
-	 * @param <T>          a type of the object we are going to translate. In this class it should be
-	 *                     {@code Contest}
+	 * @param <T>          a type of the object we are going to translate. In this class it should be {@code Contest}
 	 * @param translatable the translatable
 	 * @param locale       the locale
 	 * @return the translatable translated
@@ -45,9 +44,9 @@ public class ContestTranslator implements Translator {
 			throw new TranslationException("Cannot translate an instance of " + translatable.getClass());
 		}
 
-		Contest contest = (Contest) translatable;
+		final Contest contest = (Contest) translatable;
 
-		Contest translatedContest = new Contest();
+		final Contest translatedContest = new Contest();
 		translatedContest.setId(contest.getId());
 		translatedContest.setAlias(contest.getAlias());
 		translatedContest.setElectionEvent(contest.getElectionEvent());
@@ -57,14 +56,14 @@ public class ContestTranslator implements Translator {
 		translatedContest.setTemplate(contest.getTemplate());
 		translatedContest.setLanguageTag(locale.toLanguageTag());
 
-		String defaultLanguageTag = localeService.getCurrentTranslationLocale().toLanguageTag();
+		final String defaultLanguageTag = localeService.getCurrentTranslationLocale().toLanguageTag();
 
 		if (locale.toLanguageTag().equals(defaultLanguageTag)) {
 			copyContestBasicFields(contest, translatedContest);
 			copyContestExtraDataTypes(contest, translatedContest);
 		} else {
 
-			List<ContestTranslation> translations = contest.getContestTranslations().stream()
+			final List<ContestTranslation> translations = contest.getContestTranslations().stream()
 					.filter(contestTranslation -> locale.toLanguageTag().equals(contestTranslation.getLocaleTag()) && contest.getId()
 							.equals(contestTranslation.getObjectId())).collect(Collectors.toList());
 
@@ -102,9 +101,9 @@ public class ContestTranslator implements Translator {
 
 	private void translateContestBasicFields(final Contest translatedContest, final List<ContestTranslation> translations) {
 
-		String title = findTranslation(translations, ContestTranslationKey.TITLE);
-		String description = findTranslation(translations, ContestTranslationKey.DESCRIPTION);
-		String howToVote = findTranslation(translations, ContestTranslationKey.EXPLANATION_TEXT);
+		final String title = findTranslation(translations, ContestTranslationKey.TITLE);
+		final String description = findTranslation(translations, ContestTranslationKey.DESCRIPTION);
+		final String howToVote = findTranslation(translations, ContestTranslationKey.EXPLANATION_TEXT);
 
 		translatedContest.setTitle(title);
 		translatedContest.setDescription(description);
@@ -113,7 +112,7 @@ public class ContestTranslator implements Translator {
 	}
 
 	private String findTranslation(final List<ContestTranslation> translations, final ContestTranslationKey key) {
-		for (ContestTranslation contestTranslation : translations) {
+		for (final ContestTranslation contestTranslation : translations) {
 			if (key.getTranslationKey().equals(contestTranslation.getTranslationKey())) {
 				return contestTranslation.getTranslationValue();
 			}
@@ -123,8 +122,8 @@ public class ContestTranslator implements Translator {
 
 	private void copyContestExtraDataTypes(final Contest contest, final Contest translatedContest) {
 
-		for (ExtraDataTypeValue extraDataTypeValue : contest.getExtraDataTypeValues()) {
-			ExtraDataTypeValue translatedExtraDataTypeValue = new ExtraDataTypeValue();
+		for (final ExtraDataTypeValue extraDataTypeValue : contest.getExtraDataTypeValues()) {
+			final ExtraDataTypeValue translatedExtraDataTypeValue = new ExtraDataTypeValue();
 			translatedExtraDataTypeValue.setId(extraDataTypeValue.getId());
 			translatedExtraDataTypeValue.setContest(extraDataTypeValue.getContest());
 			translatedExtraDataTypeValue.setType(extraDataTypeValue.getType());
@@ -139,15 +138,15 @@ public class ContestTranslator implements Translator {
 
 	private void translateContestExtraDataTypes(final Contest contest, final Contest translatedContest) {
 
-		for (ExtraDataTypeValue extraDataTypeValue : contest.getExtraDataTypeValues()) {
-			ExtraDataTypeValue translatedExtraDataTypeValue = new ExtraDataTypeValue();
+		for (final ExtraDataTypeValue extraDataTypeValue : contest.getExtraDataTypeValues()) {
+			final ExtraDataTypeValue translatedExtraDataTypeValue = new ExtraDataTypeValue();
 			translatedExtraDataTypeValue.setId(extraDataTypeValue.getId());
 			translatedExtraDataTypeValue.setContest(extraDataTypeValue.getContest());
 			translatedExtraDataTypeValue.setType(extraDataTypeValue.getType());
 			translatedExtraDataTypeValue.setKey(extraDataTypeValue.getKey());
 			translatedExtraDataTypeValue.setOrder(extraDataTypeValue.getOrder());
 
-			Optional<ContestTranslation> extraDataTypeValueTranslation = contest.getContestTranslations().stream()
+			final Optional<ContestTranslation> extraDataTypeValueTranslation = contest.getContestTranslations().stream()
 					.filter(contestTranslation -> translatedContest.getLanguageTag().equals(contestTranslation.getLocaleTag())
 							&& ContestTranslationKey.EXTRA_DATA_TYPE_VALUE.getTranslationKey().equals(contestTranslation.getTranslationKey())
 							&& extraDataTypeValue.getId().equals(contestTranslation.getObjectId())).findAny();

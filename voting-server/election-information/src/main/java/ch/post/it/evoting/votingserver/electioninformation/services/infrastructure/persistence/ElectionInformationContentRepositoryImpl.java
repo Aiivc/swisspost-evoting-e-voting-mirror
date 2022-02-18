@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -26,24 +26,23 @@ public class ElectionInformationContentRepositoryImpl extends BaseRepositoryImpl
 	private static final String PARAMETER_ELECTION_EVENT_ID = "electionEventId";
 
 	/**
-	 * Searches for a election information content with the given tenant and election event. This
-	 * implementation uses database access by executing a SQL-query to select the data to be
-	 * retrieved.
+	 * Searches for a election information content with the given tenant and election event. This implementation uses database access by executing a
+	 * SQL-query to select the data to be retrieved.
 	 *
 	 * @param tenantId        - the identifier of the tenant.
 	 * @param electionEventId - the identifier of the election event.
 	 * @return a entity representing the election information content.
 	 */
 	@Override
-	public ElectionInformationContent findByTenantIdElectionEventId(String tenantId, String electionEventId) throws ResourceNotFoundException {
-		TypedQuery<ElectionInformationContent> query = entityManager
+	public ElectionInformationContent findByTenantIdElectionEventId(final String tenantId, final String electionEventId) throws ResourceNotFoundException {
+		final TypedQuery<ElectionInformationContent> query = entityManager
 				.createQuery("SELECT e FROM ElectionInformationContent e WHERE e.tenantId = :tenantId AND e.electionEventId = :electionEventId",
 						ElectionInformationContent.class);
 		query.setParameter(PARAMETER_TENANT_ID, tenantId);
 		query.setParameter(PARAMETER_ELECTION_EVENT_ID, electionEventId);
 		try {
 			return query.getSingleResult();
-		} catch (NoResultException e) {
+		} catch (final NoResultException e) {
 			throw new ResourceNotFoundException("", e);
 		}
 	}

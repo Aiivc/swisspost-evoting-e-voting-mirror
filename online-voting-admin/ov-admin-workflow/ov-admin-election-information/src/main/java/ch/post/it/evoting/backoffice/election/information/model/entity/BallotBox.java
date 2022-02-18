@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -408,7 +408,7 @@ public class BallotBox implements Translatable, Countable, Serializable {
 	 * @param gracePeriod
 	 */
 
-	public void setGracePeriod(Integer gracePeriod) {
+	public void setGracePeriod(final Integer gracePeriod) {
 		this.gracePeriod = gracePeriod;
 	}
 
@@ -494,7 +494,7 @@ public class BallotBox implements Translatable, Countable, Serializable {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -516,7 +516,7 @@ public class BallotBox implements Translatable, Countable, Serializable {
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			BallotBox other = (BallotBox) obj;
+			final BallotBox other = (BallotBox) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;

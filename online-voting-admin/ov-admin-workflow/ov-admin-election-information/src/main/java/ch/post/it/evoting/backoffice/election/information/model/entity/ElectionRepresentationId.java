@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -40,7 +40,7 @@ public class ElectionRepresentationId implements Serializable {
 		return electionEvent;
 	}
 
-	public void setElectionEvent(ElectionEvent electionEvent) {
+	public void setElectionEvent(final ElectionEvent electionEvent) {
 		this.electionEvent = electionEvent;
 	}
 
@@ -48,12 +48,12 @@ public class ElectionRepresentationId implements Serializable {
 		return representation;
 	}
 
-	public void setRepresentation(Representation representation) {
+	public void setRepresentation(final Representation representation) {
 		this.representation = representation;
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -63,7 +63,7 @@ public class ElectionRepresentationId implements Serializable {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		ElectionRepresentationId other = (ElectionRepresentationId) obj;
+		final ElectionRepresentationId other = (ElectionRepresentationId) obj;
 		if (electionEvent == null) {
 			if (other.electionEvent != null) {
 				return false;

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.domain.model.content;
 
@@ -86,7 +86,7 @@ public class VerificationContent {
 	 *
 	 * @param json The json ballot to set.
 	 */
-	public void setJson(String json) {
+	public void setJson(final String json) {
 		this.json = json;
 	}
 
@@ -104,7 +104,7 @@ public class VerificationContent {
 	 *
 	 * @param id The id to set.
 	 */
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -122,7 +122,7 @@ public class VerificationContent {
 	 *
 	 * @param tenantId The tenantId to set.
 	 */
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -140,7 +140,7 @@ public class VerificationContent {
 	 *
 	 * @param electionEventId The electionEventId to set.
 	 */
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -158,7 +158,7 @@ public class VerificationContent {
 	 *
 	 * @param verificationCardSetId The verificationCardSetId to set.
 	 */
-	public void setVerificationCardSetId(String verificationCardSetId) {
+	public void setVerificationCardSetId(final String verificationCardSetId) {
 		this.verificationCardSetId = verificationCardSetId;
 	}
 

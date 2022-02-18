@@ -40,13 +40,6 @@
 		/>
 
 		<Engine name="Catalina" defaultHost="localhost" jvmRoute="au-ws-rest011">
-			<Realm className="org.apache.catalina.realm.LockOutRealm">
-				<Realm className="org.apache.catalina.realm.UserDatabaseRealm"
-							 resourceName="UserDatabase"
-							 digest="sha-256"
-				/>
-			</Realm>
-
 			<Host name="localhost"
 						appBase="webapps"
 						unpackWARs="true"

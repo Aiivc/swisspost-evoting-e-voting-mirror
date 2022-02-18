@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -41,17 +41,17 @@ class BallotBoxExportResourceListBuilder {
 
 		LogUtil.info("Building list of BallotBoxExportResource...");
 
-		List<BallotBoxExportResource> ballotBoxExportResources = new ArrayList<BallotBoxExportResource>();
+		final List<BallotBoxExportResource> ballotBoxExportResources = new ArrayList<BallotBoxExportResource>();
 
-		List<BallotBox> ballotBoxes = exportData.getBallotBoxes();
+		final List<BallotBox> ballotBoxes = exportData.getBallotBoxes();
 
-		for (BallotBox ballotBox : ballotBoxes) {
+		for (final BallotBox ballotBox : ballotBoxes) {
 
 			if (isExportLockSettingSetAndStatusNotLocked(ballotBox)) {
 				continue;
 			}
 
-			BallotBoxExportResource ballotBoxExportResource = new BallotBoxExportResource();
+			final BallotBoxExportResource ballotBoxExportResource = new BallotBoxExportResource();
 
 			ballotBoxExportResource.setId(ballotBox.getId());
 			ballotBoxExportResource.setDefaultTitle(ballotBox.getTitle());

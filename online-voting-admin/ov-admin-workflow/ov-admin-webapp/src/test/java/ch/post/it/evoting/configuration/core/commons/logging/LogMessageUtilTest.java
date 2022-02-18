@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.logging;
 
@@ -57,8 +57,8 @@ public class LogMessageUtilTest {
 	public void testHandleLogMessages() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
-		String message = "OUTCOME=200Creating ballot.";
+		final List<String> messageList = new ArrayList<String>();
+		final String message = "OUTCOME=200Creating ballot.";
 
 		/* Execution */
 		LogMessageUtil.handleLogMessage(messageList, message);
@@ -76,8 +76,8 @@ public class LogMessageUtilTest {
 	public void testAddRoles() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
-		String roles = "ADMIN,USER";
+		final List<String> messageList = new ArrayList<String>();
+		final String roles = "ADMIN,USER";
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getSession(false)).thenReturn(mockSession);
@@ -98,7 +98,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForElectionEvent1() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events//has_bindings");
@@ -119,7 +119,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForElectionEvent1Negative() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events//ballots/id");
@@ -138,7 +138,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForElectionEvent2() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api////election_events/id/myID");
@@ -159,7 +159,7 @@ public class LogMessageUtilTest {
 	public void testAddBallotElectionEventIdAndObjectId1() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api///election_events///hgehaethe/ballots///asdf");
@@ -180,7 +180,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForBallot2() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api//election_events/hgehaethe/ballots///id/myID");
@@ -201,7 +201,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForBallotBox1() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api//election_events/hgehaethe///ballot_boxes");
@@ -222,7 +222,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForBallotBox2() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events///hgehaethe/ballot_boxes//id////myID");
@@ -243,7 +243,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForContest() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events///hgehaethe/contests///proportional_representatio");
@@ -264,7 +264,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForContestWrong1() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events//hgehaethe/contests//proportional_representation");
@@ -283,7 +283,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForContestWrong2() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events////hgehaethe///contests///votation");
@@ -302,7 +302,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForVotation1() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events/asdgasgeqe///contests/votation//fsadg");
@@ -323,7 +323,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForVotation2() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events///asdgasgeqe/contests/votation///id///myID");
@@ -344,7 +344,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForPropRep1() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("///api////election_events//hgehaethe/contests/proportional_representation");
@@ -365,7 +365,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForPropRep2() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api///election_events/hgehaethe///contests/proportional_representation/id/myID");
@@ -386,7 +386,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForElectoralAuthority1() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events//hgehaethe/electoral_authorities");
@@ -407,7 +407,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForElectoralAuthority2() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api/election_events/hgehaethe///electoral_authorities/id/myID");
@@ -428,7 +428,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForVotingCardSet1() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("///api///election_events/hgehaethe/voting_card_sets///brfa");
@@ -449,7 +449,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForVotingCardSet2() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api////election_events/hgehaethe/voting_card_sets///id///myID");
@@ -470,7 +470,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForVotingCard() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("///api///election_events/hgehaethe/voting_cards/block");
@@ -491,7 +491,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForAdministrationAuthority1() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api//administration_authorities");
@@ -512,7 +512,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForAdministrationAuthority2() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api///administration_authorities/id///myID");
@@ -533,7 +533,7 @@ public class LogMessageUtilTest {
 	public void testAddElectionEventIdAndObjectIdForTenant() {
 
 		/* Preparation */
-		List<String> messageList = new ArrayList<String>();
+		final List<String> messageList = new ArrayList<String>();
 
 		/* Stubbing */
 		Mockito.when(mockRequest.getRequestURI()).thenReturn("/api//export/tenants//id/myID");

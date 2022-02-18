@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.locale;
 
@@ -39,7 +39,7 @@ public class DateTimeHelper {
 			languageTag = locale.toLanguageTag();
 		}
 
-		DateFormat dateTimeFormat = new SimpleDateFormat(SupportedLocale.getDateAndTimeFormatForLanguageTag(languageTag), locale);
+		final DateFormat dateTimeFormat = new SimpleDateFormat(SupportedLocale.getDateAndTimeFormatForLanguageTag(languageTag), locale);
 
 		return dateTimeFormat.format(date);
 	}
@@ -52,14 +52,14 @@ public class DateTimeHelper {
 	 */
 	public static String getDateFormattedToUTCWithISO(final Date date) {
 
-		LocalDateTime dt = LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
-		ZoneId zone = ZoneId.systemDefault();
-		ZonedDateTime zdt = dt.atZone(zone);
-		ZoneOffset offset = zdt.getOffset();
+		final LocalDateTime dt = LocalDateTime.ofInstant(date.toInstant(), ZoneId.systemDefault());
+		final ZoneId zone = ZoneId.systemDefault();
+		final ZonedDateTime zdt = dt.atZone(zone);
+		final ZoneOffset offset = zdt.getOffset();
 
-		Date dateInUTC = convertDateToUTCDate(date, offset.toString());
+		final Date dateInUTC = convertDateToUTCDate(date, offset.toString());
 
-		String formatted = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.UK).format(dateInUTC);
+		final String formatted = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.UK).format(dateInUTC);
 
 		return new StringBuffer(formatted).append("Z").toString();
 	}
@@ -73,13 +73,13 @@ public class DateTimeHelper {
 	 */
 	public static boolean isDatePartTheSame(final Calendar dateFrom, final Calendar dateTo) {
 
-		int yearBB = dateFrom.get(Calendar.YEAR);
-		int monthBB = dateFrom.get(Calendar.MONTH);
-		int dayBB = dateFrom.get(Calendar.DAY_OF_MONTH);
+		final int yearBB = dateFrom.get(Calendar.YEAR);
+		final int monthBB = dateFrom.get(Calendar.MONTH);
+		final int dayBB = dateFrom.get(Calendar.DAY_OF_MONTH);
 
-		int yearEE = dateTo.get(Calendar.YEAR);
-		int monthEE = dateTo.get(Calendar.MONTH);
-		int dayEE = dateTo.get(Calendar.DAY_OF_MONTH);
+		final int yearEE = dateTo.get(Calendar.YEAR);
+		final int monthEE = dateTo.get(Calendar.MONTH);
+		final int dayEE = dateTo.get(Calendar.DAY_OF_MONTH);
 
 		return yearBB == yearEE && monthBB == monthEE && dayBB == dayEE;
 	}
@@ -94,8 +94,8 @@ public class DateTimeHelper {
 	 */
 	public static String convertDateToUTC(final Date date, final String timeZoneStr, final Locale formattedByLocale) {
 
-		TimeZone timeZone = TimeZone.getTimeZone("GMT" + timeZoneStr);
-		Calendar calendar = Calendar.getInstance();
+		final TimeZone timeZone = TimeZone.getTimeZone("GMT" + timeZoneStr);
+		final Calendar calendar = Calendar.getInstance();
 
 		calendar.setTimeZone(timeZone);
 		calendar.setTime(date);
@@ -118,8 +118,8 @@ public class DateTimeHelper {
 	 */
 	public static Date convertDateToUTCDate(final Date date, final String timeZoneStr) {
 
-		TimeZone timeZone = TimeZone.getTimeZone("GMT" + timeZoneStr);
-		Calendar calendar = Calendar.getInstance();
+		final TimeZone timeZone = TimeZone.getTimeZone("GMT" + timeZoneStr);
+		final Calendar calendar = Calendar.getInstance();
 
 		calendar.setTimeZone(timeZone);
 		calendar.setTime(date);

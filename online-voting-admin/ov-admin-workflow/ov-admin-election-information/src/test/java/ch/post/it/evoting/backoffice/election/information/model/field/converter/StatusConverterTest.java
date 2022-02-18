@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.field.converter;
 
@@ -33,7 +33,7 @@ public class StatusConverterTest {
 	 */
 	@Test
 	public void testConvertToDatabaseColumn() {
-		Integer result = classUnderTest.convertToDatabaseColumn(Status.NEW);
+		final Integer result = classUnderTest.convertToDatabaseColumn(Status.NEW);
 
 		assertEquals(new Integer(1), result);
 	}
@@ -43,7 +43,7 @@ public class StatusConverterTest {
 	 */
 	@Test
 	public void testConvertToEntityAttribute() {
-		Status result = classUnderTest.convertToEntityAttribute(new Integer(1));
+		final Status result = classUnderTest.convertToEntityAttribute(new Integer(1));
 		assertEquals(Status.NEW, result);
 	}
 

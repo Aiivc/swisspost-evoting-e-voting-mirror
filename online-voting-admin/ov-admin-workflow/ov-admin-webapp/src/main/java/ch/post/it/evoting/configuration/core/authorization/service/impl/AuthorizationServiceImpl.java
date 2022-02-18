@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authorization.service.impl;
 
@@ -53,22 +53,21 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 	 *
 	 * @param request the request
 	 * @return the authorization profile
-	 * @see ch.post.it.evoting.configuration.core.authorization.service.
-	 * AuthorizationService#getAuthorizationProfile(javax.servlet.http.HttpServletRequest)
+	 * @see ch.post.it.evoting.configuration.core.authorization.service. AuthorizationService#getAuthorizationProfile(javax.servlet.http.HttpServletRequest)
 	 */
 	@Override
 	public AuthorizationProfile getAuthorizationProfile(final HttpServletRequest request) {
 
 		LogUtil.info("Retrieving the authorization profile from the session...");
 
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
 		if (authentication == null || !authentication.isAuthenticated()) {
 			LogUtil.info("Not an authenticated user.");
 			return null;
 		}
 
-		HttpSession session = request.getSession(false);
+		final HttpSession session = request.getSession(false);
 
 		if (session == null) {
 			LogUtil.info("Session is null");
@@ -88,15 +87,15 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 	@Override
 	public AuthorizationProfile updateAuthorizationProfile(final UpdateProfileRequest updateProfileRequest, final HttpServletRequest request) {
 
-		CustomAbstractBindingResult errors = new CustomAbstractBindingResult("CustomBinding");
+		final CustomAbstractBindingResult errors = new CustomAbstractBindingResult("CustomBinding");
 
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
 		if (authentication == null || !authentication.isAuthenticated()) {
 			LogUtil.info("Not an authenticated user.");
 			return null;
 		}
-		HttpSession session = request.getSession(false);
+		final HttpSession session = request.getSession(false);
 
 		if (session == null) {
 			LogUtil.info("Session is null");
@@ -129,7 +128,7 @@ public class AuthorizationServiceImpl implements AuthorizationService {
 				userService.updateUser(updateProfileRequest, authentication.getName());
 				authorizationProfile = (AuthorizationProfile) session.getAttribute("authorizationProfile");
 			}
-		} catch (NoSuchAlgorithmException | GeneralCryptoLibException e) {
+		} catch (final NoSuchAlgorithmException | GeneralCryptoLibException e) {
 			handleExceptions(e, authorizationProfile.getErrors());
 		}
 

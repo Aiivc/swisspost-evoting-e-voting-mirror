@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.ballotbox;
 
@@ -57,8 +57,7 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 	private PrivateKeyForObjectRepository privateKeyRepository;
 
 	/**
-	 * @see BallotBoxService#checkIfBallotBoxesAreEmpty(String,
-	 * String, String)
+	 * @see BallotBoxService#checkIfBallotBoxesAreEmpty(String, String, String)
 	 */
 	@Override
 	public ValidationResult checkIfBallotBoxesAreEmpty(final String tenantId, final String electionEventId, final String ballotBoxId) {
@@ -81,17 +80,17 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 	public void writeEncryptedBallotBox(final OutputStream stream, final String tenantId, final String electionEventId, final String ballotBoxId,
 			final boolean test) throws IOException {
 		LOGGER.info("Retrieving encrypted ballot box box {} for tenant {} and election event {}.", ballotBoxId, tenantId, electionEventId);
-		Signature signature = getSignature(tenantId, electionEventId, ballotBoxId);
+		final Signature signature = getSignature(tenantId, electionEventId, ballotBoxId);
 		writeEncryptedBallotBoxItems(new SignatureOutputStream(stream, signature), tenantId, electionEventId, ballotBoxId);
 		writeSignature(stream, signature);
 	}
 
 	private Signature getSignature(final String tenantId, final String electionEventId, final String ballotBoxId) throws IOException {
-		Signature signature = signatureFactory.newSignature();
+		final Signature signature = signatureFactory.newSignature();
 		try {
-			PrivateKey privateKey = privateKeyRepository.findByTenantEEIDObjectIdAlias(tenantId, electionEventId, ballotBoxId, KEYSTORE_ALIAS);
+			final PrivateKey privateKey = privateKeyRepository.findByTenantEEIDObjectIdAlias(tenantId, electionEventId, ballotBoxId, KEYSTORE_ALIAS);
 			signature.initSign(privateKey);
-		} catch (InvalidKeyException | ResourceNotFoundException | CryptographicOperationException e) {
+		} catch (final InvalidKeyException | ResourceNotFoundException | CryptographicOperationException e) {
 			throw new IOException("Failed to get signature.", e);
 		}
 		return signature;
@@ -99,7 +98,7 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 
 	private void writeEncryptedBallotBoxItems(final OutputStream stream, final String tenantId, final String electionEventId,
 			final String ballotBoxId) throws IOException {
-		try (ExportedBallotBoxItemWriter writer = new ExportedBallotBoxItemWriter(new CloseShieldOutputStream(stream))) {
+		try (final ExportedBallotBoxItemWriter writer = new ExportedBallotBoxItemWriter(new CloseShieldOutputStream(stream))) {
 			int first = 1;
 			int last = PAGE_SIZE;
 			List<ExportedBallotBoxItem> page = ballotBoxRepository
@@ -116,10 +115,10 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 	}
 
 	private void writeSignature(final OutputStream stream, final Signature signature) throws IOException {
-		byte[] base64Signature;
+		final byte[] base64Signature;
 		try {
 			base64Signature = Base64.getEncoder().encode(signature.sign());
-		} catch (SignatureException e) {
+		} catch (final SignatureException e) {
 			throw new IOException("Failed to sign encrypted ballot box.", e);
 		}
 		stream.write(LINE_SEPARATOR);
@@ -136,7 +135,7 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 	 * @throws ResourceNotFoundException
 	 */
 	@Override
-	public boolean checkIfTest(String tenantId, String electionEventId, String ballotBoxId) throws ResourceNotFoundException {
+	public boolean checkIfTest(final String tenantId, final String electionEventId, final String ballotBoxId) throws ResourceNotFoundException {
 		return ballotBoxInformationService.isBallotBoxForTest(tenantId, electionEventId, ballotBoxId);
 	}
 

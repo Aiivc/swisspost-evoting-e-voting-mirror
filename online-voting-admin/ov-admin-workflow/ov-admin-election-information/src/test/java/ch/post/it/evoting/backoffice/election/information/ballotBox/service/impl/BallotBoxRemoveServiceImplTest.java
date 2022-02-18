@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.ballotBox.service.impl;
 
@@ -84,17 +84,17 @@ public class BallotBoxRemoveServiceImplTest {
 	@Test
 	public void testDeleteBallotBoxesHappyPath() {
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<String> ballotBoxesToDelete = new ArrayList<String>();
+		final List<String> ballotBoxesToDelete = new ArrayList<String>();
 		ballotBoxesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("100");
 		ballotBox.setElectionEvent(electionEvent);
 		ballotBox.setStatus(Status.NEW);
@@ -104,7 +104,7 @@ public class BallotBoxRemoveServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
 
 		/* Execution */
-		RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
+		final RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
@@ -125,17 +125,17 @@ public class BallotBoxRemoveServiceImplTest {
 	@Test
 	public void testDeleteBallotBoxesLocked() {
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<String> ballotBoxesToDelete = new ArrayList<String>();
+		final List<String> ballotBoxesToDelete = new ArrayList<String>();
 		ballotBoxesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("100");
 		ballotBox.setElectionEvent(electionEvent);
 		ballotBox.setStatus(Status.LOCKED);
@@ -146,7 +146,7 @@ public class BallotBoxRemoveServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
 
 		/* Execution */
-		RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
+		final RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
@@ -166,17 +166,17 @@ public class BallotBoxRemoveServiceImplTest {
 	public void testDeleteBallotBoxesNotFound() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		List<String> ballotBoxesToDelete = new ArrayList<String>();
+		final List<String> ballotBoxesToDelete = new ArrayList<String>();
 		ballotBoxesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("100");
 		ballotBox.setElectionEvent(electionEvent);
 
@@ -186,7 +186,7 @@ public class BallotBoxRemoveServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(null);
 
 		/* Execution */
-		RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
+		final RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
@@ -205,17 +205,17 @@ public class BallotBoxRemoveServiceImplTest {
 	public void testDeleteBallotBoxesElectionEventIdsNotEqual() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("2");
 
-		List<String> ballotBoxesToDelete = new ArrayList<String>();
+		final List<String> ballotBoxesToDelete = new ArrayList<String>();
 		ballotBoxesToDelete.add("a");
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("100");
 		ballotBox.setElectionEvent(electionEvent);
 
@@ -225,7 +225,7 @@ public class BallotBoxRemoveServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
 
 		/* Execution */
-		RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
+		final RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
@@ -250,14 +250,14 @@ public class BallotBoxRemoveServiceImplTest {
 	public void testHasBindingsHappyPathWithBinding() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		List<String> ballotBoxIds = new ArrayList<String>();
+		final List<String> ballotBoxIds = new ArrayList<String>();
 		ballotBoxIds.add("a");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("100");
 		ballotBox.setElectionEvent(electionEvent);
 
@@ -267,7 +267,7 @@ public class BallotBoxRemoveServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
 
 		/* Execution */
-		HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, ballotBoxIds);
+		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, ballotBoxIds);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");
@@ -284,14 +284,14 @@ public class BallotBoxRemoveServiceImplTest {
 	public void testHasBindingsHappyPathWithoutBinding() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		List<String> ballotBoxIds = new ArrayList<String>();
+		final List<String> ballotBoxIds = new ArrayList<String>();
 		ballotBoxIds.add("a");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("100");
 		ballotBox.setElectionEvent(electionEvent);
 
@@ -301,7 +301,7 @@ public class BallotBoxRemoveServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
 
 		/* Execution */
-		HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, ballotBoxIds);
+		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, ballotBoxIds);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");
@@ -318,16 +318,16 @@ public class BallotBoxRemoveServiceImplTest {
 	public void testHasBindingsHappyPathWithError() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		List<String> ballotBoxIds = new ArrayList<String>();
+		final List<String> ballotBoxIds = new ArrayList<String>();
 		ballotBoxIds.add("a");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("100");
-		ElectionEvent electionEventOther = new ElectionEvent();
+		final ElectionEvent electionEventOther = new ElectionEvent();
 		electionEventOther.setId("otherID");
 		ballotBox.setElectionEvent(electionEventOther);
 
@@ -337,7 +337,7 @@ public class BallotBoxRemoveServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
 
 		/* Execution */
-		HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, ballotBoxIds);
+		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, ballotBoxIds);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");

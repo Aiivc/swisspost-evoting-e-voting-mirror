@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.bean;
 
@@ -21,7 +21,7 @@ public class ChoiceCodesKeysResponse {
 		return choiceCodesGenerationKeys;
 	}
 
-	public void setChoiceCodesGenerationKeys(Map<String, List<String>> choiceCodesGenerationKeys) {
+	public void setChoiceCodesGenerationKeys(final Map<String, List<String>> choiceCodesGenerationKeys) {
 		this.choiceCodesGenerationKeys = choiceCodesGenerationKeys;
 	}
 
@@ -29,7 +29,7 @@ public class ChoiceCodesKeysResponse {
 		return choiceCodesDecryptionKeys;
 	}
 
-	public void setChoiceCodesDecryptionKeys(Map<String, List<String>> choiceCodesDecryptionKeys) {
+	public void setChoiceCodesDecryptionKeys(final Map<String, List<String>> choiceCodesDecryptionKeys) {
 		this.choiceCodesDecryptionKeys = choiceCodesDecryptionKeys;
 	}
 

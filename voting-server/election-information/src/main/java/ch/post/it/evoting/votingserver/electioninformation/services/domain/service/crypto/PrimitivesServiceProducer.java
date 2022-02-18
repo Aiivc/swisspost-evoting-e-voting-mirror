@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.crypto;
 
@@ -27,11 +27,11 @@ public class PrimitivesServiceProducer {
 	@Produces
 	@ApplicationScoped
 	public PrimitivesServiceAPI getInstance() {
-		GenericObjectPoolConfig config = new GenericObjectPoolConfig();
+		final GenericObjectPoolConfig config = new GenericObjectPoolConfig();
 		config.setMaxTotal(Integer.parseInt(System.getenv(MAX_ELEMENTS_CRYPTO_POOL)));
 		try {
 			return PrimitivesServiceFactoryHelper.getFactoryOfThreadSafeServices(config).create();
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new IllegalStateException("Exception while trying to create PrimitivesService", e);
 		}
 	}

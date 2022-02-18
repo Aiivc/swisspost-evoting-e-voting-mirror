@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.rest.resource.assembly;
 
@@ -75,9 +75,9 @@ public class BallotListResourceAssembly {
 	 */
 	private void buildList(final List<Ballot> ballots, final BallotListResource ballotListResource) {
 
-		for (Ballot ballot : ballots) {
+		for (final Ballot ballot : ballots) {
 
-			BallotResource ballotResource = new BallotResource();
+			final BallotResource ballotResource = new BallotResource();
 
 			buildBasicFields(ballotResource, ballot);
 			buildBoundContests(ballotResource, ballot);
@@ -95,20 +95,20 @@ public class BallotListResourceAssembly {
 	 */
 	private void buildBoundContests(final BallotResource ballotResource, final Ballot ballot) {
 
-		Set<ContestsBallots> contestsBallotsSet = ballot.getContestsBallots();
+		final Set<ContestsBallots> contestsBallotsSet = ballot.getContestsBallots();
 
 		if (contestsBallotsSet == null || contestsBallotsSet.isEmpty()) {
 			return;
 		}
 
-		List<ContestsBallots> contestsBallots = new ArrayList<ContestsBallots>(contestsBallotsSet);
+		final List<ContestsBallots> contestsBallots = new ArrayList<ContestsBallots>(contestsBallotsSet);
 
 		Collections.sort(contestsBallots, new ContestsBallotsSort());
 
-		for (ContestsBallots contestsBallot : contestsBallots) {
+		for (final ContestsBallots contestsBallot : contestsBallots) {
 
-			Contest contest = contestsBallot.getPrimaryKey().getContest();
-			ContestRESTResource contestResource = new ContestRESTResource();
+			final Contest contest = contestsBallot.getPrimaryKey().getContest();
+			final ContestRESTResource contestResource = new ContestRESTResource();
 
 			buildBasicContestFields(contestResource, contest);
 			ballotResource.getBoundContests().add(contestResource);
@@ -123,15 +123,15 @@ public class BallotListResourceAssembly {
 	 */
 	private void buildBoundBallotBoxes(final BallotResource ballotResource, final Ballot ballot) {
 
-		Set<BallotBox> ballotBoxes = ballot.getBallotBoxes();
+		final Set<BallotBox> ballotBoxes = ballot.getBallotBoxes();
 
 		if (ballotBoxes == null || ballotBoxes.isEmpty()) {
 			return;
 		}
 
-		for (BallotBox ballotBox : ballotBoxes) {
+		for (final BallotBox ballotBox : ballotBoxes) {
 
-			BallotBoxResource ballotBoxResource = new BallotBoxResource();
+			final BallotBoxResource ballotBoxResource = new BallotBoxResource();
 
 			buildBasicBallotBoxFields(ballotBoxResource, ballotBox);
 			ballotResource.getBoundBallotBoxes().add(ballotBoxResource);
@@ -152,7 +152,7 @@ public class BallotListResourceAssembly {
 		ballotResource.setStatus(ballot.getStatus().getStatusKeyWord());
 		ballotResource.setElectionEventId(ballot.getElectionEvent().getId());
 
-		String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(ballot.getLastModified());
+		final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(ballot.getLastModified());
 		ballotResource.setModificationDate(formattedDate);
 	}
 
@@ -171,7 +171,7 @@ public class BallotListResourceAssembly {
 		contestResource.setStatus(contest.getStatus().getStatusKeyWord());
 		contestResource.setElectionEventId(contest.getElectionEvent().getId());
 
-		String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(contest.getLastModified());
+		final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(contest.getLastModified());
 
 		contestResource.setModificationDate(formattedDate);
 	}
@@ -191,7 +191,7 @@ public class BallotListResourceAssembly {
 		ballotBoxResource.setStatus(ballotBox.getStatus().getStatusKeyWord());
 		ballotBoxResource.setElectionEventId(ballotBox.getElectionEvent().getId());
 
-		String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(ballotBox.getLastModified());
+		final String formattedDate = DateTimeHelper.getDateFormattedToUTCWithISO(ballotBox.getLastModified());
 		ballotBoxResource.setModificationDate(formattedDate);
 
 		BallotBoxDateTimeHelper.buildDateTimeFrom(ballotBoxResource, ballotBox.getDateFrom(), locale);

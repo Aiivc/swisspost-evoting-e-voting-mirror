@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.util;
 
@@ -33,15 +33,15 @@ public final class ValidationUtils {
 	 *                                                                                         status code 422 for unprocessable entity.
 	 * @throws ch.post.it.evoting.votingserver.commons.beans.exceptions.SyntaxErrorException
 	 */
-	public static <T> void validate(T object) throws SyntaxErrorException, SemanticErrorException {
-		ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
-		Validator validator = factory.getValidator();
-		Set<ConstraintViolation<Object>> syntaxErrors = validator.validate(object, SyntaxErrorGroup.class);
+	public static <T> void validate(final T object) throws SyntaxErrorException, SemanticErrorException {
+		final ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+		final Validator validator = factory.getValidator();
+		final Set<ConstraintViolation<Object>> syntaxErrors = validator.validate(object, SyntaxErrorGroup.class);
 		if (!syntaxErrors.isEmpty()) {
 			throw new SyntaxErrorException(syntaxErrors);
 		}
 
-		Set<ConstraintViolation<Object>> semanticErrors = validator.validate(object, SemanticErrorGroup.class);
+		final Set<ConstraintViolation<Object>> semanticErrors = validator.validate(object, SemanticErrorGroup.class);
 		if (!semanticErrors.isEmpty()) {
 			throw new SemanticErrorException(semanticErrors);
 		}

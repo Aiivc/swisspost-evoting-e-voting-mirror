@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.account.service.impl;
 
@@ -42,12 +42,12 @@ public class DerivePasswordApplication {
 		if (args.length != 2) {
 			throw new IllegalArgumentException(format("Invalid arguments: ''{0}''.", Arrays.toString(args)));
 		}
-		String password = args[0];
-		String salt = args[1];
+		final String password = args[0];
+		final String salt = args[1];
 
-		byte[] bytes = password.getBytes(StandardCharsets.UTF_8);
-		byte[] digest = MessageDigest.getInstance("MD5").digest(bytes);
-		String hex = Hex.encodeHexString(digest);
+		final byte[] bytes = password.getBytes(StandardCharsets.UTF_8);
+		final byte[] digest = MessageDigest.getInstance("MD5").digest(bytes);
+		final String hex = Hex.encodeHexString(digest);
 		System.out.println(new PKBDFProxy().createPBKDF(hex, salt));
 	}
 }

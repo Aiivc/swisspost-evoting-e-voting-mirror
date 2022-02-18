@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.domain.validation;
 
@@ -27,7 +27,7 @@ public class AuthTokenCryptoInfo {
 	 *
 	 * @param certificate New value of certificate.
 	 */
-	public void setCertificate(CryptoAPIX509Certificate certificate) {
+	public void setCertificate(final CryptoAPIX509Certificate certificate) {
 		this.certificate = certificate;
 	}
 
@@ -45,7 +45,7 @@ public class AuthTokenCryptoInfo {
 	 *
 	 * @param privateKey New value of privateKey.
 	 */
-	public void setPrivateKey(PrivateKey privateKey) {
+	public void setPrivateKey(final PrivateKey privateKey) {
 		this.privateKey = privateKey;
 	}
 }

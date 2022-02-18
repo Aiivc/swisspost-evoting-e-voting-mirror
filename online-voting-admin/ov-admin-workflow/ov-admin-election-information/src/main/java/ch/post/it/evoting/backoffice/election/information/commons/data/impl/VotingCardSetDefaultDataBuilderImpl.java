@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.data.impl;
 
@@ -31,7 +31,7 @@ public class VotingCardSetDefaultDataBuilderImpl implements VotingCardSetDefault
 	@Override
 	public VotingCardSet buildVotingCardSet(final ElectionEvent electionEvent, final BallotBox ballotBox, final Date currentDate) {
 
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId(PrimaryKeyGenerator.generate());
 		votingCardSet.setVerificationCardSetId(PrimaryKeyGenerator.generate());
 		votingCardSet.setTitle("Default Voting Card Set Title");

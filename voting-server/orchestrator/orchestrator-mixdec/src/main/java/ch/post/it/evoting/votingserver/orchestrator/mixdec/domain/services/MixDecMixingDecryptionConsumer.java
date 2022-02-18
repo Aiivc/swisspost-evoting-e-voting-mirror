@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.services;
 
@@ -11,7 +11,6 @@ import org.slf4j.Logger;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.BallotBoxDetails;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetState;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
@@ -51,14 +50,15 @@ public class MixDecMixingDecryptionConsumer implements MessageListener {
 			return;
 		}
 
-		final BallotBoxDetails ballotBoxDetails = mixnetState.getBallotBoxDetails();
 		final int lastVisitedNode = mixnetState.getNodeToVisit();
+		final String electionEventId = mixnetState.getPayload().getElectionEventId();
+		final String ballotBoxId = mixnetState.getPayload().getBallotBoxId();
 
-		logger.info("Received MixnetState for ballot box {} from node {}", ballotBoxDetails, lastVisitedNode);
+		logger.info("Received MixnetState from node. [electionEventId: {}, ballotBoxId: {}, node {}]", electionEventId, ballotBoxId, lastVisitedNode);
 
 		// Check whether the DTO is reporting an error.
 		if (mixnetState.getMixnetError() == null) {
-			logger.debug("Processing ballot box {} ...", ballotBoxDetails);
+			logger.debug("Processing ballot box... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 			try {
 				// Persist the received MixnetState.
@@ -67,34 +67,35 @@ public class MixDecMixingDecryptionConsumer implements MessageListener {
 				// Check the index of the last visited node.
 				if (lastVisitedNode == 3) {
 					// All nodes have been visited. Store the final results.
-					logger.info("All nodes have been visited for ballot box {}, persisting final result.", ballotBoxDetails);
 					persistFinalResults(mixnetState);
+					logger.info("All nodes have been visited, final result persisted. [electionEventId: {}, ballotBoxId: {}]", electionEventId,
+							ballotBoxId);
 				} else {
 					// If the MixnetState has not yet been through all nodes, send it to the next one.
 					mixnetState.incrementNodeToVisit();
 					mixDecBallotBoxService.sendMessage(mixnetState);
 				}
 			} catch (ApplicationException e) {
-				logger.error("Error mixing payload of ballot box {}.", ballotBoxDetails, e);
+				logger.error("Error mixing payload. [electionEventId: {}, ballotBoxId: {}].", electionEventId, ballotBoxId, e);
 			} catch (MixDecPayloadRepositoryException e) {
-				logger.error("Mixing payload of ballot box {} could not be stored properly.", ballotBoxDetails, e);
+				logger.error("Mixing payload could not be stored properly. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId, e);
 			}
 		} else {
-			logger.warn("MixnetState payload of ballot box {} processing failed: {}", ballotBoxDetails, mixnetState.getMixnetError());
-
-			mixDecBallotBoxService.updateErrorBallotBoxStatus(ballotBoxDetails.getElectionEventId(), ballotBoxDetails.getBallotBoxId(),
+			logger.warn("MixnetState payload processing failed. [electionEventId: {}, ballotBoxId: {} error: {}]", electionEventId, ballotBoxId,
 					mixnetState.getMixnetError());
+
+			mixDecBallotBoxService.updateErrorBallotBoxStatus(electionEventId, ballotBoxId, mixnetState.getMixnetError());
 			try {
 				if (mixnetState.getRetryCount() > 0) {
 					mixnetState.decrementRetryCount();
 					mixDecBallotBoxService.sendMessage(mixnetState);
 				} else {
 					// No retries left.
-					logger.error("Processing payload of ballot box {} will not be further attempted: {}", ballotBoxDetails,
-							mixnetState.getMixnetError());
+					logger.error("Processing payload will not be further attempted. [electionEventId: {}, ballotBoxId: {}, error: {}]",
+							electionEventId, ballotBoxId, mixnetState.getMixnetError());
 				}
 			} catch (ApplicationException e) {
-				logger.error("Error mixing payload of ballot box {}.", ballotBoxDetails, e);
+				logger.error("Error mixing payload of ballot box [electionEventId: {}, ballotBoxId: {}].", electionEventId, ballotBoxId, e);
 			}
 		}
 
@@ -106,15 +107,18 @@ public class MixDecMixingDecryptionConsumer implements MessageListener {
 	 * @param mixnetState the data as coming out from an online mixing node.
 	 */
 	private void persistPartialResults(final MixnetState mixnetState) throws MixDecPayloadRepositoryException {
-		final BallotBoxDetails ballotBoxDetails = mixnetState.getBallotBoxDetails();
+		final String electionEventId = mixnetState.getPayload().getElectionEventId();
+		final String ballotBoxId = mixnetState.getPayload().getBallotBoxId();
 		final int nodeToVisit = mixnetState.getNodeToVisit();
 
-		logger.debug("Storing mixing and decryption results for ballot box {} from node {}...", ballotBoxDetails, nodeToVisit);
+		logger.debug("Storing mixing and decryption results from node... [electionEventId: {}, ballotBoxId: {}, node {}]", electionEventId,
+				ballotBoxId, nodeToVisit);
 		try {
 			mixDecPayloadRepository.save(mixnetState, false);
-			logger.info("Mixing and decryption results for ballot box {} from node {} have been stored", ballotBoxDetails, nodeToVisit);
+			logger.info("Mixing and decryption results from node have been stored. [electionEventId: {}, ballotBoxId: {}, node {}]", electionEventId,
+					ballotBoxId, nodeToVisit);
 		} catch (DuplicateEntryException e) {
-			logger.warn("Node {} output for ballot box {} is already stored", nodeToVisit, ballotBoxDetails);
+			logger.warn("Node output is already stored. [electionEventId: {}, ballotBoxId: {}, node: {}]", electionEventId, ballotBoxId, nodeToVisit);
 		}
 	}
 
@@ -124,12 +128,13 @@ public class MixDecMixingDecryptionConsumer implements MessageListener {
 	 * @param mixnetState the data as coming out from the last online mixing node.
 	 */
 	private void persistFinalResults(final MixnetState mixnetState) {
-		final BallotBoxDetails ballotBoxDetails = mixnetState.getBallotBoxDetails();
+		final String electionEventId = mixnetState.getPayload().getElectionEventId();
+		final String ballotBoxId = mixnetState.getPayload().getBallotBoxId();
 
-		logger.debug("Storing final mixing and decryption results for ballot box {}...", ballotBoxDetails);
+		logger.debug("Storing final mixing and decryption results... [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		mixDecBallotBoxService.updateProcessedBallotBoxStatus(ballotBoxDetails.getElectionEventId(), ballotBoxDetails.getBallotBoxId());
-		logger.info("Ballot box {} has been fully processed and persisted.", ballotBoxDetails);
+		mixDecBallotBoxService.updateProcessedBallotBoxStatus(electionEventId, ballotBoxId);
+		logger.info("Ballot box has been fully processed and persisted. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 	}
 
 }

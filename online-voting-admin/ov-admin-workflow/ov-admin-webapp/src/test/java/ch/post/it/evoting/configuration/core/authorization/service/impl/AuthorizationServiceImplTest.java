@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authorization.service.impl;
 
@@ -151,7 +151,7 @@ public class AuthorizationServiceImplTest {
 		when(mockAuthentication.isAuthenticated()).thenReturn(false);
 
 		// executing
-		AuthorizationProfile authorizationProfile = classUnderTest.getAuthorizationProfile(mockRequest);
+		final AuthorizationProfile authorizationProfile = classUnderTest.getAuthorizationProfile(mockRequest);
 
 		// verifying
 		assertNull(authorizationProfile);
@@ -169,7 +169,7 @@ public class AuthorizationServiceImplTest {
 		when(mockSecurityContext.getAuthentication()).thenReturn(null);
 
 		// executing
-		AuthorizationProfile authorizationProfile = classUnderTest.getAuthorizationProfile(mockRequest);
+		final AuthorizationProfile authorizationProfile = classUnderTest.getAuthorizationProfile(mockRequest);
 
 		// verifying
 		assertNull(authorizationProfile);
@@ -191,7 +191,7 @@ public class AuthorizationServiceImplTest {
 		when(mockRequest.getSession(false)).thenReturn(null);
 
 		// executing
-		AuthorizationProfile authorizationProfile = classUnderTest.getAuthorizationProfile(mockRequest);
+		final AuthorizationProfile authorizationProfile = classUnderTest.getAuthorizationProfile(mockRequest);
 
 		// verifying
 		assertNull(authorizationProfile);
@@ -207,7 +207,7 @@ public class AuthorizationServiceImplTest {
 		when(SecurityContextHolder.getContext()).thenReturn(mockSecurityContext);
 		when(mockSecurityContext.getAuthentication()).thenReturn(null);
 
-		AuthorizationProfile authorizationProfile = classUnderTest.updateAuthorizationProfile(updateProfileRequestMock, mockRequest);
+		final AuthorizationProfile authorizationProfile = classUnderTest.updateAuthorizationProfile(updateProfileRequestMock, mockRequest);
 
 		assertNull(authorizationProfile);
 
@@ -219,8 +219,8 @@ public class AuthorizationServiceImplTest {
 	@Test
 	public void testUpdateProfileOK() throws Exception {
 
-		String userId = "";
-		String mail = "email@scytl.com";
+		final String userId = "";
+		final String mail = "email@scytl.com";
 
 		// Expectations
 		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(errors);
@@ -239,7 +239,7 @@ public class AuthorizationServiceImplTest {
 		Whitebox.setInternalState(classUnderTest, "userService", userServiceMock);
 		Whitebox.setInternalState(classUnderTest, "profileValidator", profileValidatorMock);
 
-		AuthorizationProfile authorizationProfile = classUnderTest.updateAuthorizationProfile(updateProfileRequestMock, mockRequest);
+		final AuthorizationProfile authorizationProfile = classUnderTest.updateAuthorizationProfile(updateProfileRequestMock, mockRequest);
 
 		// verifying
 		Mockito.verify(userServiceMock).updateUser(updateProfileRequestMock, userId);

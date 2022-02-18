@@ -1,7 +1,8 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /* eslint no-var: 0 */
+/* global OV */
 
 const _ = require('lodash');
 

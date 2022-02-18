@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.beans.challenge;
 
@@ -9,8 +9,7 @@ import javax.validation.constraints.NotNull;
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
 
 /**
- * Class representing the challenge information including server challenge message and client
- * challenge message.
+ * Class representing the challenge information including server challenge message and client challenge message.
  */
 public class ChallengeInformation {
 
@@ -43,7 +42,7 @@ public class ChallengeInformation {
 	 *
 	 * @param serverChallengeMessage The serverChallengeMessage to set.
 	 */
-	public void setServerChallengeMessage(ServerChallengeMessage serverChallengeMessage) {
+	public void setServerChallengeMessage(final ServerChallengeMessage serverChallengeMessage) {
 		this.serverChallengeMessage = serverChallengeMessage;
 	}
 
@@ -61,7 +60,7 @@ public class ChallengeInformation {
 	 *
 	 * @param clientChallengeMessage The clientChallengeMessage to set.
 	 */
-	public void setClientChallengeMessage(ClientChallengeMessage clientChallengeMessage) {
+	public void setClientChallengeMessage(final ClientChallengeMessage clientChallengeMessage) {
 		this.clientChallengeMessage = clientChallengeMessage;
 	}
 
@@ -79,7 +78,7 @@ public class ChallengeInformation {
 	 *
 	 * @param certificate The certificate to set.
 	 */
-	public void setCertificate(String certificate) {
+	public void setCertificate(final String certificate) {
 		this.certificate = certificate;
 	}
 
@@ -97,7 +96,7 @@ public class ChallengeInformation {
 	 *
 	 * @param credentialId The credentialId to set.
 	 */
-	public void setCredentialId(String credentialId) {
+	public void setCredentialId(final String credentialId) {
 		this.credentialId = credentialId;
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCard.service.impl;
 
@@ -57,8 +57,8 @@ public class VotingCardsContextUrlBuilderTest {
 
 		/* Preparation */
 
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setVoterMaterialContextUrl("http://vm");
 		generalSettings.setVoterMaterialCredentialsPath("/informations");
 		generalSettingsData.setGeneralSettings(generalSettings);
@@ -68,7 +68,7 @@ public class VotingCardsContextUrlBuilderTest {
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		String url = classUnderTest.getPathVoterMaterialVotes();
+		final String url = classUnderTest.getPathVoterMaterialVotes();
 
 		/* Verification */
 
@@ -86,8 +86,8 @@ public class VotingCardsContextUrlBuilderTest {
 
 		/* Preparation */
 
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setVotingWorkflowContextUrl("http://vw");
 		generalSettings.setVotingWorkflowInformationsPath("/votes");
 		generalSettingsData.setGeneralSettings(generalSettings);
@@ -96,7 +96,7 @@ public class VotingCardsContextUrlBuilderTest {
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		String url = classUnderTest.getPathVotingWorkflowVotes();
+		final String url = classUnderTest.getPathVotingWorkflowVotes();
 
 		/* Verification */
 
@@ -114,8 +114,8 @@ public class VotingCardsContextUrlBuilderTest {
 
 		/* Preparation */
 
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setVotingWorkflowContextUrl("http://vw");
 		generalSettings.setVotingWorkflowInformationsPath("/votes");
 		generalSettingsData.setGeneralSettings(generalSettings);
@@ -125,7 +125,7 @@ public class VotingCardsContextUrlBuilderTest {
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		String url = classUnderTest.getPathVotingWorkflowVotes();
+		final String url = classUnderTest.getPathVotingWorkflowVotes();
 
 		/* Verification */
 		Mockito.verify(mockGeneralSettingsService).getGeneralSettings();

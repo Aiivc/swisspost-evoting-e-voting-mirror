@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -40,17 +40,17 @@ class AdministrationAuthorityExportResourceListBuilder {
 
 		LogUtil.info("Building list of AdministrationAuthorityExportResource...");
 
-		List<AdministrationAuthorityExportResource> administrationAuthorityExportResources = new ArrayList<AdministrationAuthorityExportResource>();
+		final List<AdministrationAuthorityExportResource> administrationAuthorityExportResources = new ArrayList<AdministrationAuthorityExportResource>();
 
-		List<AdministrationAuthority> administrationAuthorities = exportData.getAdministrationAuthorities();
+		final List<AdministrationAuthority> administrationAuthorities = exportData.getAdministrationAuthorities();
 
-		for (AdministrationAuthority administrationAuthority : administrationAuthorities) {
+		for (final AdministrationAuthority administrationAuthority : administrationAuthorities) {
 
 			if (isExportLockSettingSetAndStatusNotLocked(administrationAuthority)) {
 				continue;
 			}
 
-			AdministrationAuthorityExportResource administrationAuthorityExportResource = new AdministrationAuthorityExportResource();
+			final AdministrationAuthorityExportResource administrationAuthorityExportResource = new AdministrationAuthorityExportResource();
 
 			administrationAuthorityExportResource.setId(administrationAuthority.getId());
 			administrationAuthorityExportResource.setDefaultTitle(administrationAuthority.getTitle());
@@ -59,14 +59,14 @@ class AdministrationAuthorityExportResourceListBuilder {
 			administrationAuthorityExportResource.setMinimumThreshold(administrationAuthority.getMinimumThreshold().toString());
 			administrationAuthorityExportResource.setStatus(administrationAuthority.getStatus());
 
-			List<AdministrationBoardMember> administrationBoardMembers = new ArrayList<AdministrationBoardMember>(
+			final List<AdministrationBoardMember> administrationBoardMembers = new ArrayList<AdministrationBoardMember>(
 					administrationAuthority.getAdministrationBoardMembers());
 
 			Collections.sort(administrationBoardMembers, new AdministrationBoardMemberSort());
 
-			List<String> administrationBoardMemberNames = new ArrayList<String>();
+			final List<String> administrationBoardMemberNames = new ArrayList<String>();
 
-			for (AdministrationBoardMember administrationBoardMember : administrationBoardMembers) {
+			for (final AdministrationBoardMember administrationBoardMember : administrationBoardMembers) {
 				administrationBoardMemberNames.add(administrationBoardMember.getName());
 			}
 

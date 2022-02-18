@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.infrastructure.persistence;
 
@@ -56,7 +56,7 @@ public class AuTenantKeystoreRepositoryImplTest {
 	public void checkIfKeystoreExists() {
 
 		when(managerMock.createQuery(anyString(), eq(TenantKeystore.class))).thenReturn(typedQueryMock);
-		List<TenantKeystore> list = Arrays.asList(new TenantKeystore());
+		final List<TenantKeystore> list = Arrays.asList(new TenantKeystore());
 		when(typedQueryMock.getResultList()).thenReturn(list);
 		assertTrue(sut.checkIfKeystoreExists(TENANT_ID, KEY_TYPE));
 
@@ -75,7 +75,7 @@ public class AuTenantKeystoreRepositoryImplTest {
 	public void getTenantKeystore() {
 
 		when(managerMock.createQuery(anyString(), eq(TenantKeystore.class))).thenReturn(typedQueryMock);
-		List<TenantKeystore> list = Arrays.asList(tenantKeystoreMock);
+		final List<TenantKeystore> list = Arrays.asList(tenantKeystoreMock);
 		when(tenantKeystoreMock.getKeyType()).thenReturn(KEY_TYPE);
 		when(typedQueryMock.getResultList()).thenReturn(list);
 		final TenantKeystoreEntity byTenantAndType = sut.getByTenantAndType(TENANT_ID, KEY_TYPE);

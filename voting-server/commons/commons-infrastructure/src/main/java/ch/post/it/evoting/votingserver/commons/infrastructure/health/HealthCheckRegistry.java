@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.health;
 
@@ -47,7 +47,7 @@ public class HealthCheckRegistry {
 	 */
 	public HealthCheckStatus runAllChecks() {
 
-		Map<HealthCheckValidationType, HealthCheck.HealthCheckResult> results = new EnumMap<>(HealthCheckValidationType.class);
+		final Map<HealthCheckValidationType, HealthCheck.HealthCheckResult> results = new EnumMap<>(HealthCheckValidationType.class);
 
 		registry.forEach((key, value) -> results.put(key, value.execute()));
 		return new HealthCheckStatus(results);
@@ -59,9 +59,9 @@ public class HealthCheckRegistry {
 	 * @param validationsToSkip
 	 * @return
 	 */
-	public HealthCheckStatus runChecksDifferentFrom(List<HealthCheckValidationType> validationsToSkip) {
+	public HealthCheckStatus runChecksDifferentFrom(final List<HealthCheckValidationType> validationsToSkip) {
 
-		Map<HealthCheckValidationType, HealthCheck.HealthCheckResult> results = new EnumMap<>(HealthCheckValidationType.class);
+		final Map<HealthCheckValidationType, HealthCheck.HealthCheckResult> results = new EnumMap<>(HealthCheckValidationType.class);
 
 		registry.entrySet().stream().filter(entry -> !validationsToSkip.contains(entry.getKey()))
 				.forEach(entry -> results.put(entry.getKey(), entry.getValue().execute()));

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -26,7 +26,7 @@ public class VotingCardSetDataImportTransformer {
 	public CreateUpdateVotingCardSetRequest fromImportToBallotBoxCreateRequest(final VotingCardSetImport votingCardSetImport,
 			final String electionEventId) {
 
-		CreateUpdateVotingCardSetRequest createUpdateVotingCardSetRequest = new CreateUpdateVotingCardSetRequest();
+		final CreateUpdateVotingCardSetRequest createUpdateVotingCardSetRequest = new CreateUpdateVotingCardSetRequest();
 
 		createUpdateVotingCardSetRequest.setTitle(votingCardSetImport.getTitle());
 		createUpdateVotingCardSetRequest.setAlias(votingCardSetImport.getAlias());
@@ -50,7 +50,7 @@ public class VotingCardSetDataImportTransformer {
 			final Map<String, String> ballotBoxIdsAliasCreated, final String electionEventId) {
 
 		// Update VotingCardSet
-		CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = new CreateUpdateVotingCardSetRequest();
+		final CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = new CreateUpdateVotingCardSetRequest();
 
 		updateVotingCardSetRequest.setTitle(votingCardSetImport.getTitle());
 		updateVotingCardSetRequest.setAlias(votingCardSetImport.getAlias());
@@ -58,7 +58,7 @@ public class VotingCardSetDataImportTransformer {
 		updateVotingCardSetRequest.setRequestedVotingCardsNumber(votingCardSetImport.getNumberOfVotingCardsToGenerate());
 		if (votingCardSetImport.getBallotBox() != null) {
 
-			String boundBallotBoxId = ballotBoxIdsAliasCreated.get(votingCardSetImport.getBallotBox().getEntityId());
+			final String boundBallotBoxId = ballotBoxIdsAliasCreated.get(votingCardSetImport.getBallotBox().getEntityId());
 
 			if (boundBallotBoxId != null) {
 				updateVotingCardSetRequest.setBoundBallotBoxId(boundBallotBoxId);

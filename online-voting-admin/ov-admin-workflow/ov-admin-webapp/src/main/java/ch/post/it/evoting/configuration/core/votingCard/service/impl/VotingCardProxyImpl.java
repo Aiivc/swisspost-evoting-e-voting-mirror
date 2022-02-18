@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCard.service.impl;
 
@@ -93,7 +93,7 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 	 * @return the voting card resources
 	 */
 	@Override
-	public VotingCardListResourceWithPagination searchVotingCards(final String electionEventId, String idSearchTerm,
+	public VotingCardListResourceWithPagination searchVotingCards(final String electionEventId, final String idSearchTerm,
 			final PaginationInfo paginationInfo) {
 
 		String searchTerm = idSearchTerm;
@@ -103,13 +103,13 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 				"Searching voting cards with id term: " + searchTerm + ", pagination offset " + paginationInfo.getFinalOffset() + " and size "
 						+ paginationInfo.getFinalLimit());
 
-		VotingCardListResourceWithPagination votingCardListResource = new VotingCardListResourceWithPagination();
+		final VotingCardListResourceWithPagination votingCardListResource = new VotingCardListResourceWithPagination();
 
 		if (searchTerm == null) {
 			searchTerm = "";
 		}
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			votingCardListResource.setErrors(electionEventData.getErrors());
@@ -130,9 +130,9 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 	 * @param paginationInfo         the pagination info
 	 */
 	private void performSearchOfVotingCardsAndHandleResults(final ElectionEventData electionEventData,
-			final VotingCardListResourceWithPagination votingCardListResource, String idSearchTerm, final PaginationInfo paginationInfo) {
+			final VotingCardListResourceWithPagination votingCardListResource, final String idSearchTerm, final PaginationInfo paginationInfo) {
 		try {
-			String searchTerm = encodeUnreservedCharacters(idSearchTerm);
+			final String searchTerm = encodeUnreservedCharacters(idSearchTerm);
 
 			doSearchForVotingCards(electionEventData.getElectionEvents().get(0).getId(), votingCardListResource, electionEventData, searchTerm,
 					paginationInfo.getFinalOffset(), paginationInfo.getFinalLimit());
@@ -141,7 +141,7 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 
 			votingCardListResource.setResourceType(VOTING_CARD_RESOURCE_TYPE);
 
-		} catch (IllegalArgumentException | IOException | RestClientException ex) {
+		} catch (final IllegalArgumentException | IOException | RestClientException ex) {
 			handleExceptions(ex, votingCardListResource.getErrors());
 		}
 	}
@@ -154,10 +154,10 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 	 */
 	private List<VotingCardStatusRequest> buildStatusRequestData(final List<String> votingCardIds) {
 
-		List<VotingCardStatusRequest> votingCardStatusRequests = new ArrayList<>();
+		final List<VotingCardStatusRequest> votingCardStatusRequests = new ArrayList<>();
 
-		for (String votingCardResourceId : votingCardIds) {
-			VotingCardStatusRequest votingCardStatusRequest = new VotingCardStatusRequest();
+		for (final String votingCardResourceId : votingCardIds) {
+			final VotingCardStatusRequest votingCardStatusRequest = new VotingCardStatusRequest();
 			votingCardStatusRequest.setId(votingCardResourceId);
 			votingCardStatusRequests.add(votingCardStatusRequest);
 		}
@@ -173,9 +173,9 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 	 */
 	private List<String> extractIdFromVotingCardResources(final List<VotingCardResource> VotingCardResources) {
 
-		List<String> ids = new ArrayList<>();
+		final List<String> ids = new ArrayList<>();
 
-		for (VotingCardResource votingCardResource : VotingCardResources) {
+		for (final VotingCardResource votingCardResource : VotingCardResources) {
 			ids.add(votingCardResource.getResourceId());
 		}
 
@@ -189,7 +189,7 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 	 * @return the string
 	 * @throws UnsupportedEncodingException the unsupported encoding exception
 	 */
-	private String encodeUnreservedCharacters(String idSearchTerm) throws UnsupportedEncodingException {
+	private String encodeUnreservedCharacters(final String idSearchTerm) throws UnsupportedEncodingException {
 
 		String searchTerm = idSearchTerm;
 
@@ -240,27 +240,27 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 			final ElectionEventData electionEventData, final String idSearchTerm, final int offset, final int limit)
 			throws JsonParseException, JsonMappingException, IOException {
 
-		String url = votingCardsContextUrlBuilder.getPathVoterMaterialVotes();
-		String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
+		final String url = votingCardsContextUrlBuilder.getPathVoterMaterialVotes();
+		final String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
 
 		LogUtil.debug("Retrieving PrivateKey for signing the request...");
 
-		PrivateKey privateKey = keyStoreService.getPrivateKey();
+		final PrivateKey privateKey = keyStoreService.getPrivateKey();
 
 		LogUtil.debug("URL (pathVotes) to be called: " + url);
 
-		Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithInterceptor(url, privateKey, NodeIdentifier.ADMIN_PORTAL);
+		final Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithInterceptor(url, privateKey, NodeIdentifier.ADMIN_PORTAL);
 
-		VoterMaterialVotingClient voterMaterialVotingClient = client.create(VoterMaterialVotingClient.class);
+		final VoterMaterialVotingClient voterMaterialVotingClient = client.create(VoterMaterialVotingClient.class);
 
 		LogUtil.debug("Calling destination end point for getting status of Voting Cards...");
 
-		try (ResponseBody processResponse = RetrofitConsumer
+		try (final ResponseBody processResponse = RetrofitConsumer
 				.processResponse(voterMaterialVotingClient.searchVotingCards(tenantId, electionEventId, idSearchTerm, offset, limit))) {
 
 			castToVotingCards(electionEventId, processResponse.byteStream(), votingCardListResource);
 
-		} catch (RetrofitException e) {
+		} catch (final RetrofitException e) {
 			throw new IOException(e);
 		}
 	}
@@ -282,38 +282,38 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 			return;
 		}
 
-		String pathVotes = votingCardsContextUrlBuilder.getPathVotingWorkflowVotes();
-		String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
-		String electionEventId = electionEventData.getElectionEvents().get(0).getId();
+		final String pathVotes = votingCardsContextUrlBuilder.getPathVotingWorkflowVotes();
+		final String tenantId = electionEventData.getElectionEvents().get(0).getTenant().getId();
+		final String electionEventId = electionEventData.getElectionEvents().get(0).getId();
 
 		LogUtil.debug("Retrieving PrivateKey for signing the request...");
 
-		PrivateKey privateKey = keyStoreService.getPrivateKey();
+		final PrivateKey privateKey = keyStoreService.getPrivateKey();
 
 		LogUtil.debug("URL (pathVotes) to be called: " + pathVotes);
 
-		Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithInterceptor(pathVotes, privateKey, NodeIdentifier.ADMIN_PORTAL);
+		final Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithInterceptor(pathVotes, privateKey, NodeIdentifier.ADMIN_PORTAL);
 
-		VotingWorkflowVotingClient votingWorkflowVotingClient = client.create(VotingWorkflowVotingClient.class);
+		final VotingWorkflowVotingClient votingWorkflowVotingClient = client.create(VotingWorkflowVotingClient.class);
 
 		LogUtil.debug("Calling destination end point for getting status of Voting Cards...");
-		List<String> extractIdFromVotingCardResources = extractIdFromVotingCardResources(votingCardListResource.getEntities());
-		List<VotingCardStatusRequest> buildStatusRequestData = buildStatusRequestData(extractIdFromVotingCardResources);
+		final List<String> extractIdFromVotingCardResources = extractIdFromVotingCardResources(votingCardListResource.getEntities());
+		final List<VotingCardStatusRequest> buildStatusRequestData = buildStatusRequestData(extractIdFromVotingCardResources);
 
-		try (ResponseBody processResponse = RetrofitConsumer
+		try (final ResponseBody processResponse = RetrofitConsumer
 				.processResponse(votingWorkflowVotingClient.getVotingCardStatus(tenantId, electionEventId, buildStatusRequestData))) {
 
-			StringWriter writer = new StringWriter();
+			final StringWriter writer = new StringWriter();
 			IOUtils.copy(processResponse.byteStream(), writer, StandardCharsets.UTF_8);
 
-			String responseBody = writer.toString();
-			Object votingCardsStatusJson = new JSONTokener(responseBody).nextValue();
+			final String responseBody = writer.toString();
+			final Object votingCardsStatusJson = new JSONTokener(responseBody).nextValue();
 			if (votingCardsStatusJson instanceof JSONObject) {
 				castToSingleVotingCardStatus(responseBody, votingCardListResource);
 			} else if (votingCardsStatusJson instanceof JSONArray) {
 				castToMultipleVotingCardsStatus(responseBody, votingCardListResource);
 			}
-		} catch (RetrofitException e) {
+		} catch (final RetrofitException e) {
 			throw new IOException(e);
 		}
 
@@ -332,16 +332,16 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 	private void castToVotingCards(final String electionEventId, final InputStream votingCardsResponse,
 			final VotingCardListResourceWithPagination votingCardListResource) throws JsonParseException, JsonMappingException, IOException {
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-		VotingCardList votingCardList = mapper.readValue(votingCardsResponse, VotingCardList.class);
+		final VotingCardList votingCardList = mapper.readValue(votingCardsResponse, VotingCardList.class);
 
 		if (votingCardList.getVotingCards() == null) {
 			return;
 		}
 
-		for (VotingCard votingCard : votingCardList.getVotingCards()) {
-			VotingCardResource votingCardResource = new VotingCardResource();
+		for (final VotingCard votingCard : votingCardList.getVotingCards()) {
+			final VotingCardResource votingCardResource = new VotingCardResource();
 			votingCardResource.setResourceId(votingCard.getId());
 			votingCardResource.setElectionEventId(electionEventId);
 			votingCardResource.setVotingCardSetId(votingCard.getVotingCardSetId());
@@ -366,10 +366,10 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 	private void castToSingleVotingCardStatus(final String votingCardsStatusResponse,
 			final VotingCardListResourceWithPagination votingCardListResource) throws IOException {
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-		VotingCardStatus votingCardStatus = mapper.readValue(votingCardsStatusResponse, VotingCardStatus.class);
+		final VotingCardStatus votingCardStatus = mapper.readValue(votingCardsStatusResponse, VotingCardStatus.class);
 
 		if (votingCardStatus == null) {
 			return;
@@ -377,7 +377,7 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 
 		LogUtil.info(ActionOnResource.READ, "Voting cards status get succeed. Number 1");
 
-		for (VotingCardResource votingCardResource : votingCardListResource.getEntities()) {
+		for (final VotingCardResource votingCardResource : votingCardListResource.getEntities()) {
 			if (votingCardResource.getResourceId().equals(votingCardStatus.getVotingCardId())) {
 				mapToRealStatus(votingCardResource, votingCardStatus.getStatus());
 			}
@@ -397,16 +397,16 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 	private void castToMultipleVotingCardsStatus(final String votingCardsStatusResponse,
 			final VotingCardListResourceWithPagination votingCardListResource) throws IOException {
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
 
-		List<VotingCardStatus> votingCardStatuses = Arrays.asList(mapper.readValue(votingCardsStatusResponse, VotingCardStatus[].class));
+		final List<VotingCardStatus> votingCardStatuses = Arrays.asList(mapper.readValue(votingCardsStatusResponse, VotingCardStatus[].class));
 
 		LogUtil.info(ActionOnResource.READ, "Voting cards search succeed. Number " + votingCardStatuses.size());
 
-		for (VotingCardResource votingCardResource : votingCardListResource.getEntities()) {
+		for (final VotingCardResource votingCardResource : votingCardListResource.getEntities()) {
 
-			for (VotingCardStatus votingCardStatus : votingCardStatuses) {
+			for (final VotingCardStatus votingCardStatus : votingCardStatuses) {
 
 				if (votingCardResource.getResourceId().equals(votingCardStatus.getVotingCardId())) {
 					mapToRealStatus(votingCardResource, votingCardStatus.getStatus());

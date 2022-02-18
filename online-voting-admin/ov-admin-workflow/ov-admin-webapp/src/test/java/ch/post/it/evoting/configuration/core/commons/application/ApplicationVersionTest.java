@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.application;
 
@@ -69,7 +69,7 @@ public class ApplicationVersionTest {
 		Mockito.when(mockProperties.get("Specification-Version")).thenReturn("version");
 
 		/* Execution */
-		String version = ApplicationVersion.getVersion();
+		final String version = ApplicationVersion.getVersion();
 
 		/* Verification */
 		Mockito.verify(mockServletContext).getResourceAsStream("/META-INF/MANIFEST.MF");

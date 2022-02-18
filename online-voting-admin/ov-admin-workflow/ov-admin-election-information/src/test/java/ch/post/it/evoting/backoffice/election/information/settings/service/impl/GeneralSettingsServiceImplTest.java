@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.settings.service.impl;
 
@@ -52,7 +52,7 @@ public class GeneralSettingsServiceImplTest {
 	public void testGetGeneralSettings() {
 
 		/* Preparation */
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setId("0");
 		generalSettings.setDefaultAuthTokenExpirationTime(0);
 		generalSettings.setDefaultCertificatesValidityPeriod(1);
@@ -68,7 +68,7 @@ public class GeneralSettingsServiceImplTest {
 		Mockito.when(mockGeneralSettingsRepository.findOne("0")).thenReturn(generalSettings);
 
 		/* Execution */
-		GeneralSettingsData generalSettingsData = classUnderTest.getGeneralSettings();
+		final GeneralSettingsData generalSettingsData = classUnderTest.getGeneralSettings();
 
 		/* Verification */
 		Mockito.verify(mockGeneralSettingsRepository).findOne("0");

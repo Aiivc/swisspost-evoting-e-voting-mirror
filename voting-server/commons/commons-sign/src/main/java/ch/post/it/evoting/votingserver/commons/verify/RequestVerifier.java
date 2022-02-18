@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.verify;
 
@@ -24,12 +24,12 @@ public class RequestVerifier {
 			return false;
 		}
 
-		AsymmetricService asymmetricService = new AsymmetricService();
+		final AsymmetricService asymmetricService = new AsymmetricService();
 
-		byte[] objectBytes = signedRequestContent.getBytes();
+		final byte[] objectBytes = signedRequestContent.getBytes();
 
-		PrimitivesServiceAPI primitivesService = new PrimitivesService();
-		byte[] objectHash = primitivesService.getHash(objectBytes);
+		final PrimitivesServiceAPI primitivesService = new PrimitivesService();
+		final byte[] objectHash = primitivesService.getHash(objectBytes);
 
 		return asymmetricService.verifySignature(signatureBytes, publicKey, objectHash);
 

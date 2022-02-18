@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.csv;
 
@@ -66,7 +66,7 @@ public final class CsvObjectReader {
 	}
 
 	private static ObjectReader newCsvObjectReader(final Class<?> valueClass, final char columnSeparator, final String... columnNames) {
-		CsvMapper mapper = new CsvMapper();
+		final CsvMapper mapper = new CsvMapper();
 		CsvSchema schema = mapper.schemaFor(valueClass).withColumnSeparator(columnSeparator);
 		if (columnNames.length > 0) {
 			schema = schema.sortedBy(columnNames);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.remote.client;
 
@@ -17,20 +17,20 @@ public class RetrofitException extends ResourceNotFoundException {
 
 	private Optional<ResponseBody> errorMsg = Optional.ofNullable(null);
 
-	public RetrofitException(String message, Throwable cause) {
+	public RetrofitException(final String message, final Throwable cause) {
 		super(message, cause);
 	}
 
-	public RetrofitException(int httpCode, String message, Throwable cause) {
+	public RetrofitException(final int httpCode, final String message, final Throwable cause) {
 		super(message, cause);
 		this.httpCode = httpCode;
 	}
 
-	public RetrofitException(String message) {
+	public RetrofitException(final String message) {
 		super(message);
 	}
 
-	public RetrofitException(int httpCode, ResponseBody body) {
+	public RetrofitException(final int httpCode, final ResponseBody body) {
 		super(Integer.toString(httpCode));
 		errorMsg = Optional.ofNullable(body);
 		this.httpCode = httpCode;

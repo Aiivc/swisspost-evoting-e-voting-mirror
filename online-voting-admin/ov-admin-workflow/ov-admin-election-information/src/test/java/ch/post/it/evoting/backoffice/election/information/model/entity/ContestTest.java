@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class ContestTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		Contest contest1 = new Contest();
-		Contest contest2 = contest1;
+		final Contest contest1 = new Contest();
+		final Contest contest2 = contest1;
 
 		/* Execution */
-		boolean result = contest1.equals(contest2);
+		final boolean result = contest1.equals(contest2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class ContestTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		Contest contest1 = new Contest();
+		final Contest contest1 = new Contest();
 		contest1.setId("1");
-		Contest contest2 = new Contest();
+		final Contest contest2 = new Contest();
 		contest2.setId("1");
 
 		/* Execution */
-		boolean result = contest1.equals(contest2);
+		final boolean result = contest1.equals(contest2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class ContestTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		Contest contest1 = new Contest();
+		final Contest contest1 = new Contest();
 		contest1.setId("1");
-		Contest contest2 = new Contest();
+		final Contest contest2 = new Contest();
 		contest2.setId("2");
 
 		/* Execution */
-		boolean result = contest1.equals(contest2);
+		final boolean result = contest1.equals(contest2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class ContestTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		Contest contest1 = new Contest();
-		Contest contest2 = null;
+		final Contest contest1 = new Contest();
+		final Contest contest2 = null;
 
 		/* Execution */
-		boolean result = contest1.equals(contest2);
+		final boolean result = contest1.equals(contest2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class ContestTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		Contest contest1 = new Contest();
+		final Contest contest1 = new Contest();
 		contest1.setId("1");
-		Contest contest2 = new Contest();
+		final Contest contest2 = new Contest();
 		contest2.setId("1");
 
 		/* Execution */
-		boolean result = contest1.hashCode() == contest2.hashCode();
+		final boolean result = contest1.hashCode() == contest2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class ContestTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		Contest contest1 = new Contest();
+		final Contest contest1 = new Contest();
 		contest1.setId("1");
-		Contest contest2 = new Contest();
+		final Contest contest2 = new Contest();
 		contest2.setId("2");
 
 		/* Execution */
-		boolean result = contest1.hashCode() == contest2.hashCode();
+		final boolean result = contest1.hashCode() == contest2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

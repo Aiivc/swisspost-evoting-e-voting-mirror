@@ -42,8 +42,7 @@ In the tally phase, the Secure Data Manager provides the following functionaliti
 
 ## Usage
 
-The Secure Data Manager has a SpringBoot backend and an AngularJS frontend, deployed on NW.js (previously known as node-webkit). The frontend interacts with the Secure Data Manager backends via HTTP calls. The config-generator web application
-runs on a Tomcat server. Spring-Batch is used for batch processing during the configuration phase.
+The Secure Data Manager has a SpringBoot backend and an AngularJS frontend, deployed on NW.js (previously known as node-webkit). The frontend interacts with the Secure Data Manager backends via HTTP calls. Spring-Batch is used for batch processing during the configuration phase.
 
 In general, the Secure Data Manager heeds web application security best practices when appropriate. However, we do not enforce authentication between the application's frontend and backend parts, and we omit HTTP security headers. Please note that while the Secure Data Manager uses web technologies for the user interface, the Secure Data Manager Backend accepts only local traffic. If the adversary controls the Secure Data Manager instance, he could access the internal file system, and sniffing the local HTTP traffic would be pointless. To prevent an attacker from controlling a Secure Data Manager instance, we implement the operational safeguards described above.
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -33,15 +33,15 @@ public class BallotDataImportTransformerTest {
 	public void testFromImportToBallotCreateRequest() {
 
 		/* Preparation */
-		String electionEventId = "eeID";
+		final String electionEventId = "eeID";
 
-		BallotImport ballotImport = new BallotImport();
+		final BallotImport ballotImport = new BallotImport();
 		ballotImport.setTitle("title");
 		ballotImport.setAlias("alias");
 		ballotImport.setDescription("description");
 
 		/* Execution */
-		CreateUpdateBallotRequest createUpdateBallotRequest = classUnderTest.fromImportToBallotCreateRequest(ballotImport, electionEventId);
+		final CreateUpdateBallotRequest createUpdateBallotRequest = classUnderTest.fromImportToBallotCreateRequest(ballotImport, electionEventId);
 
 		/* Verifications */
 		assertEquals(ballotImport.getTitle(), createUpdateBallotRequest.getTitle());
@@ -59,25 +59,25 @@ public class BallotDataImportTransformerTest {
 	public void testFromImportToBallotUpdateRequest() {
 
 		/* Preparation */
-		String electionEventId = "eeID";
+		final String electionEventId = "eeID";
 
-		BallotImport ballotImport = new BallotImport();
+		final BallotImport ballotImport = new BallotImport();
 		ballotImport.setTitle("title");
 		ballotImport.setAlias("alias");
 		ballotImport.setDescription("description");
 
-		ImportedObjectRelation contest = new ImportedObjectRelation();
+		final ImportedObjectRelation contest = new ImportedObjectRelation();
 		contest.setEntityId("entityId");
 
-		List<ImportedObjectRelation> contests = new ArrayList<ImportedObjectRelation>();
+		final List<ImportedObjectRelation> contests = new ArrayList<ImportedObjectRelation>();
 		contests.add(contest);
 		ballotImport.setContests(contests);
 
-		Map<String, String> contestIdsAliasCreated = new HashMap<String, String>();
+		final Map<String, String> contestIdsAliasCreated = new HashMap<String, String>();
 		contestIdsAliasCreated.put("entityId", "boundContestId");
 
 		/* Execution */
-		CreateUpdateBallotRequest updateBallotRequest = classUnderTest
+		final CreateUpdateBallotRequest updateBallotRequest = classUnderTest
 				.fromImportToBallotUpdateRequest(ballotImport, contestIdsAliasCreated, electionEventId);
 
 		/* Verifications */

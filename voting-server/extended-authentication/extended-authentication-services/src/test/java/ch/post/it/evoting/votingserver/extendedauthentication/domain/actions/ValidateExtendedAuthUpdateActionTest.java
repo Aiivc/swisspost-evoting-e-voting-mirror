@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.domain.actions;
 
@@ -41,9 +41,9 @@ public class ValidateExtendedAuthUpdateActionTest {
 	@Test
 	public void validateHappyPath() throws ApplicationException, ResourceNotFoundException {
 
-		ExtendedAuthenticationUpdate mockExtendedAuthenticationUpdate = new ExtendedAuthenticationUpdate();
+		final ExtendedAuthenticationUpdate mockExtendedAuthenticationUpdate = new ExtendedAuthenticationUpdate();
 
-		ExtendedAuthenticationUpdateRequest mockExtendedAuthenticationUpdateRequest = new ExtendedAuthenticationUpdateRequest();
+		final ExtendedAuthenticationUpdateRequest mockExtendedAuthenticationUpdateRequest = new ExtendedAuthenticationUpdateRequest();
 
 		when(mockExtendedAuthValidationService.verifySignature(anyObject(), anyObject())).thenReturn(mockExtendedAuthenticationUpdate);
 

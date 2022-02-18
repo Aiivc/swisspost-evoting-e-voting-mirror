@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.certificate;
 
@@ -19,7 +19,7 @@ public class X509CertificateService {
 		factory = CertificateFactory.getInstance("X.509");
 	}
 
-	public X509Certificate generateCertificate(InputStream inputStream) throws CertificateException {
+	public X509Certificate generateCertificate(final InputStream inputStream) throws CertificateException {
 		return (X509Certificate) factory.generateCertificate(inputStream);
 	}
 }

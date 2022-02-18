@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.domain.model.platform;
 
@@ -58,7 +58,7 @@ public class PlatformCAEntity {
 	 *
 	 * @param platformName New value of platformName.
 	 */
-	public void setPlatformName(String platformName) {
+	public void setPlatformName(final String platformName) {
 		this.platformName = platformName;
 	}
 
@@ -76,7 +76,7 @@ public class PlatformCAEntity {
 	 *
 	 * @param certificateName New value of certificateName.
 	 */
-	public void setCertificateName(String certificateName) {
+	public void setCertificateName(final String certificateName) {
 		this.certificateName = certificateName;
 	}
 
@@ -94,7 +94,7 @@ public class PlatformCAEntity {
 	 *
 	 * @param certificateContent New value of certificateContent.
 	 */
-	public void setCertificateContent(String certificateContent) {
+	public void setCertificateContent(final String certificateContent) {
 		this.certificateContent = certificateContent;
 	}
 }

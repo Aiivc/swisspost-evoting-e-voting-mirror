@@ -1,5 +1,5 @@
 # Control Components
-The control components generate the return codes, shuffle the encrypted votes, and decrypt them at the end of the election. We assume that there are four control components and at least one (per type) is trustworthy. There are two types of control components:
+The control components generate the return codes, shuffle the encrypted votes, and decrypt them at the end of the election. We assume that there are four control components and at least one (per type) is trustworthy. There are two types of control component modules:
 
 | Name     | Description    | 
 | --------|---------|
@@ -7,7 +7,7 @@ The control components generate the return codes, shuffle the encrypted votes, a
 | **Mixing Control Component** | Mix and partially decrypt ciphertexts in the ballot box.  |
 
 ## Usage
-The control components are packaged as standalone SpringBoot applications.
+The control components modules are packaged in a single standalone SpringBoot applications.
 
 ## Development
 

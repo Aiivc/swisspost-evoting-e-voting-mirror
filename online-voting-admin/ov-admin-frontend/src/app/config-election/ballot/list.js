@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 module.exports = function (
 	$scope,
@@ -163,16 +163,16 @@ module.exports = function (
 						var lockMessage =
 							ballotLockedDiff > 0
 								? translationService.getString(
-								translationService.gettext(
-									'{{locked}} out of {{total}} ballot(s) locked.',
-								),
-								{
-									locked: ballotLockedDiff,
-									total: idsToLock.length,
-								},
+									translationService.gettext(
+										'{{locked}} out of {{total}} ballot(s) locked.',
+									),
+									{
+										locked: ballotLockedDiff,
+										total: idsToLock.length,
+									},
 								)
 								: translationService.getString(
-								translationService.gettext('No ballots were locked.'),
+									translationService.gettext('No ballots were locked.'),
 								);
 						if (data.numberOfEntitiesNotReady > 0) {
 							_.remove($scope.listView.selectedItems, function (item) {

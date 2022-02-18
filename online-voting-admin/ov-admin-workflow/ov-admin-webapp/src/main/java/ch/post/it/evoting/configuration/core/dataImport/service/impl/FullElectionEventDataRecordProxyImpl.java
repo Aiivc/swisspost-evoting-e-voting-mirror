@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -65,7 +65,7 @@ public class FullElectionEventDataRecordProxyImpl implements FullElectionEventDa
 	public CreateFullElectionEventDataRecordResponse createFullElectionEventDataRecord(final String filename, final String content,
 			final FullElectionEventImportResponse fullElectionEventImportResponse, final ImportEntityCounterHolder importEntityCounterHolder) {
 
-		CreateFullElectionEventDataRecordRequest createFullElectionEventDataRecordRequest = buildCreateRequest(filename, content,
+		final CreateFullElectionEventDataRecordRequest createFullElectionEventDataRecordRequest = buildCreateRequest(filename, content,
 				fullElectionEventImportResponse, importEntityCounterHolder);
 
 		return fullElectionEventDataRecordService.createFullElectionEventDataRecord(createFullElectionEventDataRecordRequest);
@@ -100,7 +100,7 @@ public class FullElectionEventDataRecordProxyImpl implements FullElectionEventDa
 	 * @param importRecordPage the import record page
 	 * @return the import record page
 	 */
-	private ImportRecordPage validateImportRecords(ImportRecordPage importRecordPage) {
+	private ImportRecordPage validateImportRecords(final ImportRecordPage importRecordPage) {
 
 		ImportRecordPage impRecordPage = importRecordPage;
 
@@ -123,7 +123,7 @@ public class FullElectionEventDataRecordProxyImpl implements FullElectionEventDa
 	private CreateFullElectionEventDataRecordRequest buildCreateRequest(final String filename, final String content,
 			final FullElectionEventImportResponse fullElectionEventImportResponse, final ImportEntityCounterHolder importEntityCounterHolder) {
 
-		CreateFullElectionEventDataRecordRequest createFullElectionEventDataRecordRequest = new CreateFullElectionEventDataRecordRequest();
+		final CreateFullElectionEventDataRecordRequest createFullElectionEventDataRecordRequest = new CreateFullElectionEventDataRecordRequest();
 		createFullElectionEventDataRecordRequest.setFilename(filename);
 
 		if (!fullElectionEventImportResponse.getErrors().isEmpty()) {
@@ -155,7 +155,7 @@ public class FullElectionEventDataRecordProxyImpl implements FullElectionEventDa
 	private String buildLog(final String filename, final FullElectionEventImportResponse fullElectionEventImportResponse,
 			final ImportEntityCounterHolder importEntityCounterHolder) {
 
-		StringBuilder logRecords = new StringBuilder(128);
+		final StringBuilder logRecords = new StringBuilder(128);
 
 		if (!fullElectionEventImportResponse.getErrors().isEmpty()) {
 			buildErrors(fullElectionEventImportResponse, logRecords, filename);
@@ -215,7 +215,7 @@ public class FullElectionEventDataRecordProxyImpl implements FullElectionEventDa
 		logRecords.append(new Date().toString());
 		logRecords.append("\nErrors\n-------------------------------------\n");
 
-		for (ResponseError responseError : fullElectionEventImportResponse.getErrors()) {
+		for (final ResponseError responseError : fullElectionEventImportResponse.getErrors()) {
 
 			if (responseError.getResource() != null) {
 				logRecords.append("Resource: ");

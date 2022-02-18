@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.votingCard.service.impl;
 
@@ -28,14 +28,14 @@ public class VotingCardsContextUrlBuilder {
 	 */
 	public String getPathVotingWorkflowVotes() {
 
-		GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
+		final GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
 
 		return generalSettings.getVotingWorkflowContextUrl() + generalSettings.getVotingWorkflowInformationsPath();
 	}
 
 	public String getPathVoterMaterialVotes() {
 
-		GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
+		final GeneralSettings generalSettings = generalSettingsService.getGeneralSettings().getGeneralSettings();
 
 		return generalSettings.getVoterMaterialContextUrl() + generalSettings.getVoterMaterialCredentialsPath();
 	}

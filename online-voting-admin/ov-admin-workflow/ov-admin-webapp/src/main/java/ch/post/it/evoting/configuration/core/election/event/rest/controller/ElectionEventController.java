@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.election.event.rest.controller;
 
@@ -116,9 +116,9 @@ public class ElectionEventController {
 			@RequestParam(value = "size", required = false)
 			final String size) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
-		ElectionEventListResourceWithPagination electionEventListResource = electionProxy.getElectionEventsWithPagination(paginationInfo);
+		final ElectionEventListResourceWithPagination electionEventListResource = electionProxy.getElectionEventsWithPagination(paginationInfo);
 
 		LogUtil.info(ActionOnResource.READ, "OUTCOME=" + HttpStatus.OK + "Getting the election event list.");
 
@@ -141,7 +141,7 @@ public class ElectionEventController {
 			@PathVariable
 			final String fieldValue) {
 
-		ElectionEventListResource electionEventListResource = electionProxy.getElectionEvents(fieldName, fieldValue);
+		final ElectionEventListResource electionEventListResource = electionProxy.getElectionEvents(fieldName, fieldValue);
 		HttpStatus httpStatus = HttpStatus.OK;
 
 		if (electionEventListResource.getErrors() != null && !electionEventListResource.getErrors().isEmpty()) {
@@ -175,10 +175,10 @@ public class ElectionEventController {
 			@RequestParam("representationFileSignature")
 			final MultipartFile representationFileSignature) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 		CreateElectionEventResponse createElectionEventResponse = new CreateElectionEventResponse();
 
-		CreateUpdateElectionEventRequest requestData = extractCreateUpdateElectionEventRequest(requestJsonData, errors);
+		final CreateUpdateElectionEventRequest requestData = extractCreateUpdateElectionEventRequest(requestJsonData, errors);
 
 		extractEncryptionParametersAndRepresentationsFromRequest(requestData, encryptionParametersJWTFile, representationFile,
 				representationFileSignature, errors);
@@ -214,7 +214,7 @@ public class ElectionEventController {
 			@PathVariable
 			final String electionEventId) {
 
-		ElectionEventOverview electionEventOverview = electionProxy.getElectionEventOverview(electionEventId);
+		final ElectionEventOverview electionEventOverview = electionProxy.getElectionEventOverview(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 
@@ -257,7 +257,7 @@ public class ElectionEventController {
 				httpStatus = resolveError(electionEventListResource.getErrors());
 				return new ResponseEntity<ElectionEventListResource>(electionEventListResource, httpStatus);
 			}
-		} catch (TransactionSystemException rbe) {
+		} catch (final TransactionSystemException rbe) {
 			LogUtil.warn(rbe, "Error trying to update election events.");
 			httpStatus = HttpStatus.BAD_REQUEST;
 			electionEventListResource.getErrors().add(ResponseError.createError("ElectionEvent", "N/A", "system.election.event.could.not.update"));
@@ -281,7 +281,7 @@ public class ElectionEventController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		RemoveEntitiesResponse removeElectionEventsResponse = electionEventRemoveProxy.removeElectionEvents(entitiesToRemove);
+		final RemoveEntitiesResponse removeElectionEventsResponse = electionEventRemoveProxy.removeElectionEvents(entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -307,7 +307,7 @@ public class ElectionEventController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		HasBindingsResponse hasBindingsResponse = electionEventRemoveProxy.hasBindings(entitiesToRemove);
+		final HasBindingsResponse hasBindingsResponse = electionEventRemoveProxy.hasBindings(entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -336,10 +336,10 @@ public class ElectionEventController {
 			@RequestBody
 			final ExcludedElectionEvents excludedElectionEvents) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(excludedElectionEvents.getOffset(), excludedElectionEvents.getSize(),
+		final PaginationInfo paginationInfo = new PaginationInfo(excludedElectionEvents.getOffset(), excludedElectionEvents.getSize(),
 				excludedElectionEvents.getOrderFieldName(), excludedElectionEvents.getOrderDirection());
 
-		ElectionEventListResourceWithPagination ballotBoxListResourceWithPagination = administrationAuthorityAndElectionEventsBindingProxyService
+		final ElectionEventListResourceWithPagination ballotBoxListResourceWithPagination = administrationAuthorityAndElectionEventsBindingProxyService
 				.getNotBoundElectionEventsWithPaginationForAdministrationAuthority(administrationAuthorityId,
 						excludedElectionEvents.getExcludedElectionEventIds(), paginationInfo);
 
@@ -361,7 +361,7 @@ public class ElectionEventController {
 			@RequestBody
 			final EntitiesToLock entitiesToLock) {
 
-		LockEntitiesResponse lockBallotBoxesResponse = electionEventLockProxy.lockElectionEvents(entitiesToLock);
+		final LockEntitiesResponse lockBallotBoxesResponse = electionEventLockProxy.lockElectionEvents(entitiesToLock);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -387,7 +387,7 @@ public class ElectionEventController {
 			@PathVariable
 			final String electionEventId) {
 
-		ContentLocaleSettingsResource contentLocaleSettingsResource = electionEventTranslationService.getContentLocaleSettings(electionEventId);
+		final ContentLocaleSettingsResource contentLocaleSettingsResource = electionEventTranslationService.getContentLocaleSettings(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.BAD_REQUEST;
 
@@ -410,7 +410,7 @@ public class ElectionEventController {
 
 		HttpStatus status = HttpStatus.BAD_REQUEST;
 
-		for (ResponseError error : errors) {
+		for (final ResponseError error : errors) {
 			if (error.getCode().startsWith("system.")) {
 				status = HttpStatus.NOT_FOUND;
 				break;
@@ -424,7 +424,7 @@ public class ElectionEventController {
 	 *
 	 * @param requestData
 	 */
-	private void updateRequestDataToAddTenantId(CreateUpdateElectionEventRequest requestData) {
+	private void updateRequestDataToAddTenantId(final CreateUpdateElectionEventRequest requestData) {
 		if (requestData.getTenantId() == null || requestData.getTenantId().isEmpty()) {
 			requestData.setTenantId(PropertiesLoader.getProperty(ConfigPropertiesNames.TENANT_ID.getNameKeyword()));
 		}
@@ -451,8 +451,8 @@ public class ElectionEventController {
 		}
 	}
 
-	private CreateUpdateElectionEventRequest extractCreateUpdateElectionEventRequest(String jsonData, final List<ResponseError> errors) {
-		ObjectMapper mapper = new ObjectMapper();
+	private CreateUpdateElectionEventRequest extractCreateUpdateElectionEventRequest(final String jsonData, final List<ResponseError> errors) {
+		final ObjectMapper mapper = new ObjectMapper();
 
 		if (jsonData == null || jsonData.isEmpty()) {
 			LogUtil.error("Create ElectionEvent with empty json file");
@@ -463,9 +463,9 @@ public class ElectionEventController {
 		try {
 			return mapper.readValue(jsonData, CreateUpdateElectionEventRequest.class);
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			if (e instanceof JsonMappingException) {
-				JsonMappingException jme = (JsonMappingException) e;
+				final JsonMappingException jme = (JsonMappingException) e;
 				handleJsonMappingException(jme, errors);
 			} else {
 				errors.add(ResponseError.createError("import", "N/A", "import.json.invalid.file.structure"));
@@ -476,7 +476,7 @@ public class ElectionEventController {
 		}
 	}
 
-	private void extractEncryptionParametersAndRepresentationsFromRequest(CreateUpdateElectionEventRequest requestData,
+	private void extractEncryptionParametersAndRepresentationsFromRequest(final CreateUpdateElectionEventRequest requestData,
 			final MultipartFile encryptionParametersJWTFile, final MultipartFile representationsFile,
 			final MultipartFile representationsFileSignature, final List<ResponseError> errors) {
 
@@ -498,13 +498,13 @@ public class ElectionEventController {
 			return;
 		}
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		try {
-			JsonNode signatureNode = mapper.readTree(encryptionParametersJWTFile.getBytes()).path("signature");
-			String jwtPublicDataBase64 = signatureNode.asText().split("\\.")[1];
-			JsonNode objectToSignNode = mapper.readTree(Base64.getDecoder().decode(jwtPublicDataBase64)).path("objectToSign");
+			final JsonNode signatureNode = mapper.readTree(encryptionParametersJWTFile.getBytes()).path("signature");
+			final String jwtPublicDataBase64 = signatureNode.asText().split("\\.")[1];
+			final JsonNode objectToSignNode = mapper.readTree(Base64.getDecoder().decode(jwtPublicDataBase64)).path("objectToSign");
 
-			EncriptionParametersImportRequest encriptionParametersImportRequest = mapper
+			final EncriptionParametersImportRequest encriptionParametersImportRequest = mapper
 					.treeToValue(objectToSignNode, EncriptionParametersImportRequest.class);
 
 			requestData.setQ(encriptionParametersImportRequest.getQ());
@@ -516,9 +516,9 @@ public class ElectionEventController {
 			requestData.setRepresentationsFileSignature(representationsFileSignature.getBytes());
 			requestData.setEncryptionParametersFile(encryptionParametersJWTFile.getBytes());
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			if (e instanceof JsonMappingException) {
-				JsonMappingException jme = (JsonMappingException) e;
+				final JsonMappingException jme = (JsonMappingException) e;
 				handleJsonMappingException(jme, errors);
 			} else {
 				LogUtil.error(e, "Parsing of encryption parameters file failed");
@@ -528,10 +528,10 @@ public class ElectionEventController {
 		}
 
 		try {
-			Stream<String> representations = new BufferedReader(new InputStreamReader(representationsFile.getInputStream())).lines();
+			final Stream<String> representations = new BufferedReader(new InputStreamReader(representationsFile.getInputStream())).lines();
 			requestData.setRepresentations(representations);
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			LogUtil.error(e, "Import Failed! Error happened processing the Representations file");
 			errors.add(ResponseError.createError("import", "N/A", "import.representation.file.invalid"));
 		}

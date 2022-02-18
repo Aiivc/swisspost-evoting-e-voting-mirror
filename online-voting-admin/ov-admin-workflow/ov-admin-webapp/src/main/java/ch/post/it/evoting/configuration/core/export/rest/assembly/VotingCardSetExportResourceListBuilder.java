@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -39,17 +39,17 @@ class VotingCardSetExportResourceListBuilder {
 
 		LogUtil.info("Building list of VotingCardSetExportResource...");
 
-		List<VotingCardSetExportResource> votingCardSetExportResources = new ArrayList<>();
+		final List<VotingCardSetExportResource> votingCardSetExportResources = new ArrayList<>();
 
-		List<VotingCardSet> votingCardSets = exportData.getVotingCardSets();
+		final List<VotingCardSet> votingCardSets = exportData.getVotingCardSets();
 
-		for (VotingCardSet votingCardSet : votingCardSets) {
+		for (final VotingCardSet votingCardSet : votingCardSets) {
 
 			if (isExportLockSettingSetAndStatusNotLocked(votingCardSet)) {
 				continue;
 			}
 
-			VotingCardSetExportResource votingCardSetExportResource = new VotingCardSetExportResource();
+			final VotingCardSetExportResource votingCardSetExportResource = new VotingCardSetExportResource();
 
 			votingCardSetExportResource.setId(votingCardSet.getId());
 			votingCardSetExportResource.setDefaultTitle(votingCardSet.getTitle());

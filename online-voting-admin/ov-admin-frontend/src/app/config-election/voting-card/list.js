@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 module.exports = function (
 	$scope,
@@ -108,13 +108,13 @@ module.exports = function (
 							var blockMessage =
 								votingCardsBlockedDiff > 0
 									? translationService.getString(
-									translationService.gettext(
-										'{{locked}} out of {{total}} voting card(s) blocked.',
-									),
-									{
-										locked: votingCardsBlockedDiff,
-										total: idsToBlock.length,
-									},
+										translationService.gettext(
+											'{{locked}} out of {{total}} voting card(s) blocked.',
+										),
+										{
+											locked: votingCardsBlockedDiff,
+											total: idsToBlock.length,
+										},
 									)
 									: translationService.gettext('No voting cards were blocked.');
 							toast.simple(blockMessage, translationService.gettext('OK'));

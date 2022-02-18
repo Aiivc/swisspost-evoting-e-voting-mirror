@@ -1,8 +1,9 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.returncodes;
 
+import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Objects;
@@ -14,16 +15,16 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.cryptoprimitives.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.GqGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 
 @JsonDeserialize(as = LongChoiceReturnCodesShare.class)
-@JsonPropertyOrder({ "correlationId", "electionEventId", "verificationCardSetId", "verificationCardId", "requestId", "isCastCode",
+@JsonPropertyOrder({ "correlationId", "electionEventId", "verificationCardSetId", "verificationCardId", "requestId", "isCastCode", "nodeId",
 		"longChoiceReturnCodeShare", "voterChoiceReturnCodeGenerationPublicKey", "exponentiationProof" })
 public class LongChoiceReturnCodesShare extends LongReturnCodesShare {
 
@@ -49,6 +50,8 @@ public class LongChoiceReturnCodesShare extends LongReturnCodesShare {
 			final String verificationCardId,
 			@JsonProperty("requestId")
 			final String requestId,
+			@JsonProperty(value = "nodeId")
+			final int nodeId,
 			@JsonProperty("longChoiceReturnCodeShare")
 			final GroupVector<GqElement, GqGroup> longChoiceReturnCodeShare,
 			@JsonProperty("voterChoiceReturnCodeGenerationPublicKey")
@@ -57,7 +60,7 @@ public class LongChoiceReturnCodesShare extends LongReturnCodesShare {
 			final ExponentiationProof exponentiationProof) {
 
 		super(checkNotNull(correlationId), checkNotNull(electionEventId), checkNotNull(verificationCardSetId), checkNotNull(verificationCardId),
-				checkNotNull(requestId), false);
+				checkNotNull(requestId), false, nodeId);
 		this.longChoiceReturnCodeShare = checkNotNull(longChoiceReturnCodeShare);
 		this.voterChoiceReturnCodeGenerationPublicKey = checkNotNull(voterChoiceReturnCodeGenerationPublicKey);
 		this.exponentiationProof = checkNotNull(exponentiationProof);
@@ -78,8 +81,8 @@ public class LongChoiceReturnCodesShare extends LongReturnCodesShare {
 	@Override
 	public ImmutableList<Hashable> toHashableForm() {
 		return ImmutableList.of(HashableString.from(getElectionEventId()), HashableString.from(getVerificationCardSetId()),
-				HashableString.from(getVerificationCardId()), HashableString.from(getRequestId()), longChoiceReturnCodeShare,
-				voterChoiceReturnCodeGenerationPublicKey, exponentiationProof);
+				HashableString.from(getVerificationCardId()), HashableString.from(getRequestId()), HashableString.from(integerToString(getNodeId())),
+				longChoiceReturnCodeShare, voterChoiceReturnCodeGenerationPublicKey, exponentiationProof);
 	}
 
 	@Override

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.locale.impl;
 
@@ -65,7 +65,7 @@ public class LocaleServiceImplTest {
 		Mockito.when(mockedHttpSession.getAttribute("userLocaleTag")).thenReturn("en-GB");
 
 		/* Execution */
-		Locale result = classUnderTest.getCurrentUserLocale();
+		final Locale result = classUnderTest.getCurrentUserLocale();
 		assertEquals(Locale.UK, result);
 
 		/* Verify */
@@ -82,7 +82,7 @@ public class LocaleServiceImplTest {
 		Mockito.when(mockedHttpSession.getAttribute("translationLocaleTag")).thenReturn("en-GB");
 
 		/* Execution */
-		Locale result = classUnderTest.getCurrentTranslationLocale();
+		final Locale result = classUnderTest.getCurrentTranslationLocale();
 		assertEquals(Locale.UK, result);
 
 		/* Verify */
@@ -99,7 +99,7 @@ public class LocaleServiceImplTest {
 		Mockito.when(mockedHttpSession.getAttribute("translationLocaleTag")).thenReturn("en-US");
 
 		/* Execution */
-		Locale result = classUnderTest.getCurrentTranslationLocale();
+		final Locale result = classUnderTest.getCurrentTranslationLocale();
 		assertEquals(Locale.UK, result);
 
 		/* Verify */
@@ -116,7 +116,7 @@ public class LocaleServiceImplTest {
 		Mockito.when(mockedHttpSession.getAttribute("userLocaleTag")).thenReturn("en-US");
 
 		/* Execution */
-		Locale result = classUnderTest.getCurrentUserLocale();
+		final Locale result = classUnderTest.getCurrentUserLocale();
 		assertEquals(Locale.UK, result);
 
 		/* Verify */
@@ -130,8 +130,8 @@ public class LocaleServiceImplTest {
 	public void testGetCurrentUserLocaleSessionNotSet() {
 
 		/* Preparation */
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setDefaultTranslationLocale("en-GB");
 		generalSettingsData.setGeneralSettings(generalSettings);
 
@@ -139,7 +139,7 @@ public class LocaleServiceImplTest {
 		Mockito.when(mockedHttpSession.getAttribute("userLocaleTag")).thenReturn(null);
 
 		/* Execution */
-		Locale result = classUnderTest.getCurrentUserLocale();
+		final Locale result = classUnderTest.getCurrentUserLocale();
 		assertEquals(Locale.UK, result);
 
 		/* Verify */
@@ -153,8 +153,8 @@ public class LocaleServiceImplTest {
 	public void testGetCurrentTranslationLocaleSessionNotSet() {
 
 		/* Preparation */
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setDefaultTranslationLocale("en-GB");
 		generalSettingsData.setGeneralSettings(generalSettings);
 
@@ -164,7 +164,7 @@ public class LocaleServiceImplTest {
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		Locale result = classUnderTest.getCurrentTranslationLocale();
+		final Locale result = classUnderTest.getCurrentTranslationLocale();
 		assertEquals(Locale.UK, result);
 
 		/* Verify */
@@ -184,7 +184,7 @@ public class LocaleServiceImplTest {
 		Mockito.when(mockedHttpSession.getAttribute("translationLocaleTag")).thenReturn("en-GB");
 
 		/* Execution */
-		Locale result = classUnderTest.getCurrentUserLocale();
+		final Locale result = classUnderTest.getCurrentUserLocale();
 		assertEquals(Locale.UK, result);
 
 		/* Verify */
@@ -197,7 +197,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidEnGBDateStringValid() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12/2013 13:13", "en-GB");
+		final boolean result = classUnderTest.isValidDateString("31/12/2013 13:13", "en-GB");
 		assertEquals(true, result);
 	}
 
@@ -207,7 +207,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidFrCHDateStringValid() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12/2013 13:13", "fr-CH");
+		final boolean result = classUnderTest.isValidDateString("31/12/2013 13:13", "fr-CH");
 		assertEquals(true, result);
 	}
 
@@ -217,7 +217,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidEnGBDateStringInvalid1() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12/2013", "en-GB");
+		final boolean result = classUnderTest.isValidDateString("31/12/2013", "en-GB");
 		assertEquals(false, result);
 	}
 
@@ -227,7 +227,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidEnGBDateStringInvalid2() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12", "en-GB");
+		final boolean result = classUnderTest.isValidDateString("31/12", "en-GB");
 		assertEquals(false, result);
 	}
 
@@ -237,7 +237,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidEnGBDateStringInvalid3() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12/2013 12", "en-GB");
+		final boolean result = classUnderTest.isValidDateString("31/12/2013 12", "en-GB");
 		assertEquals(false, result);
 	}
 
@@ -247,7 +247,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidEnGBDateStringInvalid4() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12/2013 12:12", "xxxx");
+		final boolean result = classUnderTest.isValidDateString("31/12/2013 12:12", "xxxx");
 		assertEquals(false, result);
 	}
 
@@ -257,7 +257,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidFrCHDateStringInvalid1() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12/2013", "fr-CH");
+		final boolean result = classUnderTest.isValidDateString("31/12/2013", "fr-CH");
 		assertEquals(false, result);
 	}
 
@@ -267,7 +267,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidFrCHDateStringInvalid2() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12", "fr-CH");
+		final boolean result = classUnderTest.isValidDateString("31/12", "fr-CH");
 		assertEquals(false, result);
 	}
 
@@ -277,7 +277,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidFrCHDateStringInvalid3() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12/2013 12", "fr-CH");
+		final boolean result = classUnderTest.isValidDateString("31/12/2013 12", "fr-CH");
 		assertEquals(false, result);
 	}
 
@@ -287,7 +287,7 @@ public class LocaleServiceImplTest {
 	@Test
 	public void testIsValidFrCHDateStringInvalid4() {
 		/* Execution */
-		boolean result = classUnderTest.isValidDateString("31/12/2013 12:12", "xxxx");
+		final boolean result = classUnderTest.isValidDateString("31/12/2013 12:12", "xxxx");
 		assertEquals(false, result);
 	}
 }

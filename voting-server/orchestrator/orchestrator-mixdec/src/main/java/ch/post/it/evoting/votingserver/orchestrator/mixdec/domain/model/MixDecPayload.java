@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.model;
 
@@ -42,6 +42,10 @@ public class MixDecPayload {
 		return payload;
 	}
 
+	public void setPayload(final byte[] payload) {
+		this.payload = payload;
+	}
+
 	public boolean isInitial() {
 		return initial;
 	}
@@ -50,11 +54,7 @@ public class MixDecPayload {
 		this.initial = initial;
 	}
 
-	public void setPayload(byte[] payload) {
-		this.payload = payload;
-	}
-
-	public void setId(MixDecId id) {
+	public void setId(final MixDecId id) {
 		this.id = id;
 	}
 

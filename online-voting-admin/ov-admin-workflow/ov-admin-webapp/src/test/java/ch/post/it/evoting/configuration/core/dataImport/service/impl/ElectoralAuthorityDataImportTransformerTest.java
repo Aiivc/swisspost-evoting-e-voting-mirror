@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -24,21 +24,21 @@ public class ElectoralAuthorityDataImportTransformerTest {
 	public void testFromImportToElectoralAuthorityCreateRequest() {
 
 		/* Preparation */
-		String electionEventId = "eeID";
+		final String electionEventId = "eeID";
 
-		ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
+		final ElectoralAuthorityImport electoralAuthorityImport = new ElectoralAuthorityImport();
 		electoralAuthorityImport.setTitle("title");
 		electoralAuthorityImport.setAlias("alias");
 		electoralAuthorityImport.setDescription("description");
 		electoralAuthorityImport.setMinimumThreshold("minimumThreshold");
 
-		List<String> electoralBoard = new ArrayList<String>();
+		final List<String> electoralBoard = new ArrayList<String>();
 		electoralBoard.add("memberName");
 
 		electoralAuthorityImport.setElectoralBoard(electoralBoard);
 
 		/* Execution */
-		CreateUpdateElectoralAuthorityRequest createUpdateElectoralAuthorityRequest = classUnderTest
+		final CreateUpdateElectoralAuthorityRequest createUpdateElectoralAuthorityRequest = classUnderTest
 				.fromImportToElectoralAuthorityCreateRequest(electoralAuthorityImport, electionEventId);
 
 		/* Verifications */

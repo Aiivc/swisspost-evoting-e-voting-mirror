@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election.model.ballotbox;
 
@@ -24,11 +24,14 @@ public class BallotBoxIdImpl implements BallotBoxId {
 	@JsonCreator
 	public BallotBoxIdImpl(
 			@JsonProperty("tenantId")
-					String tenantId,
+			final
+			String tenantId,
 			@JsonProperty("electionEventId")
-					String electionEventId,
+			final
+			String electionEventId,
 			@JsonProperty("ballotBoxId")
-					String id) {
+			final
+			String id) {
 		this.tenantId = Objects.requireNonNull(tenantId, "The tenant identifier cannot be null");
 		this.electionEventId = Objects.requireNonNull(electionEventId, "The election event identifier cannot be null");
 		this.id = Objects.requireNonNull(id, "The ballot box identifier cannot be null");
@@ -56,7 +59,7 @@ public class BallotBoxIdImpl implements BallotBoxId {
 	}
 
 	@Override
-	public boolean equals(Object other) {
+	public boolean equals(final Object other) {
 		if (null == other) {
 			return false;
 		}

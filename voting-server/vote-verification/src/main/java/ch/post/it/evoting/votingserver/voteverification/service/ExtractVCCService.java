@@ -1,9 +1,10 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -66,7 +67,7 @@ public class ExtractVCCService {
 
 		// Variables.
 		final GqGroup gqGroup = longVoteCastReturnCodeShares.get(0).getGroup();
-		final GqElement identity = GqElement.create(BigInteger.ONE, gqGroup);
+		final GqElement identity = GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
 		final String vc_id = verificationCardId;
 		final String ee = electionEventId;
 

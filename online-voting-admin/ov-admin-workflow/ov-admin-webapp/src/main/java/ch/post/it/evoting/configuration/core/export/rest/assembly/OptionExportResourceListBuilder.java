@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -31,17 +31,17 @@ class OptionExportResourceListBuilder {
 	@Autowired
 	private ElectionRepresentationRepository electionRepresentationRepository;
 
-	static List<Set<Option>> splitSetIntoBatches(Set<Option> options, int maxOptionsPerBatch) {
+	static List<Set<Option>> splitSetIntoBatches(final Set<Option> options, final int maxOptionsPerBatch) {
 		// partitionsCount = (division without remainder) + (if there is remainder then add 1, else add
 		// 0)
-		int partitionsCount = (options.size() + maxOptionsPerBatch - 1) / maxOptionsPerBatch;
-		List<Set<Option>> splitSets = new ArrayList<Set<Option>>(partitionsCount);
+		final int partitionsCount = (options.size() + maxOptionsPerBatch - 1) / maxOptionsPerBatch;
+		final List<Set<Option>> splitSets = new ArrayList<Set<Option>>(partitionsCount);
 		for (int i = 0; i < partitionsCount; i++) {
 			splitSets.add(new HashSet<Option>());
 		}
 
 		int index = 0;
-		for (Option object : options) {
+		for (final Option object : options) {
 			splitSets.get(index++ % partitionsCount).add(object);
 		}
 		return splitSets;
@@ -51,13 +51,13 @@ class OptionExportResourceListBuilder {
 
 		LogUtil.info("Building list of OptionExportResource...");
 
-		List<OptionExportResource> optionExportResources = new ArrayList<>();
+		final List<OptionExportResource> optionExportResources = new ArrayList<>();
 
-		for (Question question : questions) {
-			Set<Option> options = question.getOptions();
-			List<ElectionRepresentation> retrieveOptionRepresentation = retrieveOptionRepresentation(options);
-			for (Option option : options) {
-				OptionExportResource resource = new OptionExportResource();
+		for (final Question question : questions) {
+			final Set<Option> options = question.getOptions();
+			final List<ElectionRepresentation> retrieveOptionRepresentation = retrieveOptionRepresentation(options);
+			for (final Option option : options) {
+				final OptionExportResource resource = new OptionExportResource();
 				resource.setId(option.getId());
 				resource.setAttribute(option.getAttribute().getId());
 				resource.setRepresentation(retrieveOptionRepresentation(retrieveOptionRepresentation, option).toString());
@@ -68,9 +68,9 @@ class OptionExportResourceListBuilder {
 		return optionExportResources;
 	}
 
-	private BigInteger retrieveOptionRepresentation(List<ElectionRepresentation> electionRepresentations, Option option) {
+	private BigInteger retrieveOptionRepresentation(final List<ElectionRepresentation> electionRepresentations, final Option option) {
 		ElectionRepresentation foundElectionRepresentation = null;
-		for (ElectionRepresentation electionRepresentation : electionRepresentations) {
+		for (final ElectionRepresentation electionRepresentation : electionRepresentations) {
 			if (electionRepresentation.getOption().equals(option)) {
 				if (foundElectionRepresentation != null) {
 					throwInvalidRepresentationAssignationError(option);
@@ -85,19 +85,19 @@ class OptionExportResourceListBuilder {
 		return foundElectionRepresentation.getPrimaryKey().getRepresentation().getPrimaryKey().getId();
 	}
 
-	private void throwInvalidRepresentationAssignationError(Option option) {
-		SDMExportException sDMExportException = new SDMExportException("Invalid election representation assignation for option: " + option.getId());
+	private void throwInvalidRepresentationAssignationError(final Option option) {
+		final SDMExportException sDMExportException = new SDMExportException("Invalid election representation assignation for option: " + option.getId());
 		sDMExportException.setCode("not.unique.option.representation");
 		throw sDMExportException;
 	}
 
-	private List<ElectionRepresentation> retrieveOptionRepresentation(Set<Option> options) {
+	private List<ElectionRepresentation> retrieveOptionRepresentation(final Set<Option> options) {
 		if (options.size() <= MAXIMUM_OPTION_NUMBER_IN_A_CONTAINS_QUERY) {
 			return electionRepresentationRepository.findByOptionIn(options);
 		} else {
-			List<ElectionRepresentation> toBeReturned = new ArrayList<>();
-			List<Set<Option>> splitSetIntoBatches = splitSetIntoBatches(options, MAXIMUM_OPTION_NUMBER_IN_A_CONTAINS_QUERY);
-			for (Set<Option> set : splitSetIntoBatches) {
+			final List<ElectionRepresentation> toBeReturned = new ArrayList<>();
+			final List<Set<Option>> splitSetIntoBatches = splitSetIntoBatches(options, MAXIMUM_OPTION_NUMBER_IN_A_CONTAINS_QUERY);
+			for (final Set<Option> set : splitSetIntoBatches) {
 				toBeReturned.addAll(electionRepresentationRepository.findByOptionIn(set));
 			}
 			return toBeReturned;

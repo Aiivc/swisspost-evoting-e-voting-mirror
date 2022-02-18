@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.domain.actions;
 
@@ -23,9 +23,8 @@ public class ValidateExtendedAuthUpdateAction {
 	private ExtendedAuthValidationService extendedAuthValidationService;
 
 	/**
-	 * Validates the information received prior to trying the update of an extended authentication
-	 * entry. The validations affect the authentication token, the verification of signature of the
-	 * request, and also the credential ID provided both in the token and certificate used for
+	 * Validates the information received prior to trying the update of an extended authentication entry. The validations affect the authentication
+	 * token, the verification of signature of the request, and also the credential ID provided both in the token and certificate used for
 	 * verification. It also verifies the certificate chain.
 	 *
 	 * @param tenantId                            Tenant ID.
@@ -36,10 +35,10 @@ public class ValidateExtendedAuthUpdateAction {
 	 * @throws ResourceNotFoundException
 	 * @throws ApplicationException
 	 */
-	public ExtendedAuthenticationUpdate validate(String tenantId, String electionEventId, AuthenticationToken authenticationToken,
-			ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest) throws ResourceNotFoundException, ApplicationException {
+	public ExtendedAuthenticationUpdate validate(final String tenantId, final String electionEventId, final AuthenticationToken authenticationToken,
+			final ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest) throws ResourceNotFoundException, ApplicationException {
 
-		ExtendedAuthenticationUpdate extendedAuthenticationUpdate = extendedAuthValidationService
+		final ExtendedAuthenticationUpdate extendedAuthenticationUpdate = extendedAuthValidationService
 				.verifySignature(extendedAuthenticationUpdateRequest, authenticationToken);
 
 		extendedAuthValidationService.validateToken(tenantId, electionEventId, authenticationToken);

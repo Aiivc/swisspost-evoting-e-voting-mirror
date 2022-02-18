@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.rest.resource;
 
@@ -93,7 +93,7 @@ public class TranslationTextImport {
 		return extraDataTypes;
 	}
 
-	public void setExtraDataTypes(Map<String, List<ExtraDataTypeValueImport>> extraDataTypes) {
+	public void setExtraDataTypes(final Map<String, List<ExtraDataTypeValueImport>> extraDataTypes) {
 		this.extraDataTypes = extraDataTypes;
 	}
 
@@ -101,7 +101,7 @@ public class TranslationTextImport {
 		return attributes;
 	}
 
-	public void setAttributes(List<AttributeImport> attributes) {
+	public void setAttributes(final List<AttributeImport> attributes) {
 		this.attributes = attributes;
 	}
 
@@ -109,7 +109,7 @@ public class TranslationTextImport {
 		return questions;
 	}
 
-	public void setQuestions(List<QuestionImport> questions) {
+	public void setQuestions(final List<QuestionImport> questions) {
 		this.questions = questions;
 	}
 }

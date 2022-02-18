@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -79,19 +79,19 @@ public class ElectoralAuthorityRemoveProxyImpl implements ElectoralAuthorityRemo
 
 		LogUtil.debug(ActionOnResource.READ, "Checking if the electoral authorities have bindings with ballot boxes...");
 
-		HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
+		final HasBindingsResponse hasBindingsResponse = new HasBindingsResponse();
 		hasBindingsResponse.setResourceType("ElectoralAuthority");
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			hasBindingsResponse.getErrors().add(error);
 			return hasBindingsResponse;
 		}
 
-		List<String> electoralAuthoritiesToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> electoralAuthoritiesToRemove = entitiesToRemove.getIdsToRemove();
 
-		HasBindingsData hasBindingsData = electoralAuthorityRemoveService.hasBindings(electionEventId, electoralAuthoritiesToRemove);
+		final HasBindingsData hasBindingsData = electoralAuthorityRemoveService.hasBindings(electionEventId, electoralAuthoritiesToRemove);
 
 		hasBindingsResponse.setHasBindings(hasBindingsData.getHasBindings());
 		hasBindingsResponse.setErrors(hasBindingsData.getErrors());
@@ -125,22 +125,22 @@ public class ElectoralAuthorityRemoveProxyImpl implements ElectoralAuthorityRemo
 
 		LogUtil.debug(ActionOnResource.DELETE, "Removing electoral authorities...");
 
-		List<String> idsLocked = new ArrayList<String>();
-		List<String> idsWithLockedChildren = new ArrayList<String>();
-		List<String> idsNotDeleted = new ArrayList<String>();
+		final List<String> idsLocked = new ArrayList<String>();
+		final List<String> idsWithLockedChildren = new ArrayList<String>();
+		final List<String> idsNotDeleted = new ArrayList<String>();
 
-		int initialNumberOfIdsToRemove = entitiesToRemove.getIdsToRemove().size();
+		final int initialNumberOfIdsToRemove = entitiesToRemove.getIdsToRemove().size();
 
-		List<ResponseError> errors = validateRemove(electionEventId, entitiesToRemove, idsLocked, idsWithLockedChildren);
+		final List<ResponseError> errors = validateRemove(electionEventId, entitiesToRemove, idsLocked, idsWithLockedChildren);
 
-		List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
+		final List<String> idsToRemove = entitiesToRemove.getIdsToRemove();
 
-		for (String idLocked : idsLocked) {
+		for (final String idLocked : idsLocked) {
 			idsToRemove.remove(idLocked);
 			idsNotDeleted.add(idLocked);
 		}
 
-		for (String idWithLockedChildren : idsWithLockedChildren) {
+		for (final String idWithLockedChildren : idsWithLockedChildren) {
 			idsToRemove.remove(idWithLockedChildren);
 			idsNotDeleted.add(idWithLockedChildren);
 		}
@@ -187,9 +187,9 @@ public class ElectoralAuthorityRemoveProxyImpl implements ElectoralAuthorityRemo
 	 */
 	private EntitiesToRemove prepareAllEntitiesToRemove(final String electionEventId) {
 
-		List<String> idsToRemove = electoralAuthorityRepository.findElectoralAuthorityIdsForElectionEvent(electionEventId);
+		final List<String> idsToRemove = electoralAuthorityRepository.findElectoralAuthorityIdsForElectionEvent(electionEventId);
 
-		EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
+		final EntitiesToRemove entitiesToRemove = new EntitiesToRemove();
 		entitiesToRemove.setIdsToRemove(idsToRemove);
 		entitiesToRemove.setIgnoreLocked(true);
 
@@ -208,9 +208,9 @@ public class ElectoralAuthorityRemoveProxyImpl implements ElectoralAuthorityRemo
 	private List<ResponseError> validateRemove(final String electionEventId, final EntitiesToRemove entitiesToRemove, final List<String> idsLocked,
 			final List<String> idsWithLockedChildren) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		ResponseError error = electionEventExists(electionEventId);
+		final ResponseError error = electionEventExists(electionEventId);
 
 		if (error != null) {
 			errors.add(error);
@@ -223,7 +223,7 @@ public class ElectoralAuthorityRemoveProxyImpl implements ElectoralAuthorityRemo
 
 		LogUtil.debug("Ignore locked flag is " + entitiesToRemove.isIgnoreLocked());
 
-		for (String idToRemove : entitiesToRemove.getIdsToRemove()) {
+		for (final String idToRemove : entitiesToRemove.getIdsToRemove()) {
 
 			if (fieldStrictnessValidator.fieldContainsIllegalCharacter(idToRemove)) {
 				LogUtil.error("Field contains illegal character.");
@@ -231,13 +231,13 @@ public class ElectoralAuthorityRemoveProxyImpl implements ElectoralAuthorityRemo
 				continue;
 			}
 
-			ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(idToRemove);
+			final ElectoralAuthorityData electoralAuthorityData = electoralAuthorityService.getElectoralAuthorityById(idToRemove);
 
 			if (!electoralAuthorityData.getErrors().isEmpty()) {
 				continue;
 			}
 
-			ElectoralAuthority electoralAuthority = electoralAuthorityData.getElectoralAuthorities().get(0);
+			final ElectoralAuthority electoralAuthority = electoralAuthorityData.getElectoralAuthorities().get(0);
 
 			validateLockAndDependencies(electoralAuthority, idsLocked, idToRemove, entitiesToRemove, idsWithLockedChildren, errors);
 
@@ -286,7 +286,7 @@ public class ElectoralAuthorityRemoveProxyImpl implements ElectoralAuthorityRemo
 	 */
 	private ResponseError electionEventExists(final String electionEventId) {
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			LogUtil.error("Invalid election event" + electionEventId);
@@ -304,9 +304,9 @@ public class ElectoralAuthorityRemoveProxyImpl implements ElectoralAuthorityRemo
 	 */
 	private boolean hasElectoralAuthorityLockedBoundBallotBoxes(final ElectoralAuthority electoralAuthority) {
 
-		Set<BallotBox> ballotBoxes = electoralAuthority.getBallotBoxes();
+		final Set<BallotBox> ballotBoxes = electoralAuthority.getBallotBoxes();
 
-		for (BallotBox ballotBox : ballotBoxes) {
+		for (final BallotBox ballotBox : ballotBoxes) {
 			if (ballotBox.getStatus().equals(Status.LOCKED)) {
 				return true;
 			}

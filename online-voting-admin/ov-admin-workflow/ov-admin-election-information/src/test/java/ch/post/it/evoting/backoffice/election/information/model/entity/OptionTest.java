@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class OptionTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		Option option1 = new Option();
-		Option option2 = option1;
+		final Option option1 = new Option();
+		final Option option2 = option1;
 
 		/* Execution */
-		boolean result = option1.equals(option2);
+		final boolean result = option1.equals(option2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class OptionTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		Option option1 = new Option();
+		final Option option1 = new Option();
 		option1.setId("1");
-		Option option2 = new Option();
+		final Option option2 = new Option();
 		option2.setId("1");
 
 		/* Execution */
-		boolean result = option1.equals(option2);
+		final boolean result = option1.equals(option2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class OptionTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		Option option1 = new Option();
+		final Option option1 = new Option();
 		option1.setId("1");
-		Option option2 = new Option();
+		final Option option2 = new Option();
 		option2.setId("2");
 
 		/* Execution */
-		boolean result = option1.equals(option2);
+		final boolean result = option1.equals(option2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class OptionTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		Option option1 = new Option();
-		Option option2 = null;
+		final Option option1 = new Option();
+		final Option option2 = null;
 
 		/* Execution */
-		boolean result = option1.equals(option2);
+		final boolean result = option1.equals(option2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class OptionTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		Option option1 = new Option();
+		final Option option1 = new Option();
 		option1.setId("1");
-		Option option2 = new Option();
+		final Option option2 = new Option();
 		option2.setId("1");
 
 		/* Execution */
-		boolean result = option1.hashCode() == option2.hashCode();
+		final boolean result = option1.hashCode() == option2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class OptionTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		Option option1 = new Option();
+		final Option option1 = new Option();
 		option1.setId("1");
-		Option option2 = new Option();
+		final Option option2 = new Option();
 		option2.setId("2");
 
 		/* Execution */
-		boolean result = option1.hashCode() == option2.hashCode();
+		final boolean result = option1.hashCode() == option2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

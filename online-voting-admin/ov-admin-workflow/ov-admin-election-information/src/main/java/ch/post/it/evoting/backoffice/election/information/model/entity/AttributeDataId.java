@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -40,7 +40,7 @@ public class AttributeDataId implements Serializable {
 	 *
 	 * @param attribute the attribute to set.
 	 */
-	public void setAttribute(Attribute attribute) {
+	public void setAttribute(final Attribute attribute) {
 		this.attribute = attribute;
 	}
 
@@ -58,7 +58,7 @@ public class AttributeDataId implements Serializable {
 	 *
 	 * @param extraDataTypeValue the extraDataTypeValue to set.
 	 */
-	public void setExtraDataTypeValue(ExtraDataTypeValue extraDataTypeValue) {
+	public void setExtraDataTypeValue(final ExtraDataTypeValue extraDataTypeValue) {
 		this.extraDataTypeValue = extraDataTypeValue;
 	}
 

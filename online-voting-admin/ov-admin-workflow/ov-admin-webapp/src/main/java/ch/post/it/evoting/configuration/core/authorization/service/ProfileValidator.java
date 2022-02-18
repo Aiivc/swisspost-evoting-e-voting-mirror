@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authorization.service;
 
@@ -70,7 +70,7 @@ public class ProfileValidator {
 	public void validate(final UpdateProfileRequest updateProfileRequest, final Errors errors)
 			throws NoSuchAlgorithmException, GeneralCryptoLibException {
 
-		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		final Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 		if (authentication == null || !authentication.isAuthenticated()) {
 			return;
 		}
@@ -81,7 +81,7 @@ public class ProfileValidator {
 			return;
 		}
 
-		User user = userService.findByUsername(authentication.getName());
+		final User user = userService.findByUsername(authentication.getName());
 
 		validateCurrentPassword(user, updateProfileRequest.getCurrentPassword(), errors);
 
@@ -126,8 +126,8 @@ public class ProfileValidator {
 	private void validateCurrentPassword(final User user, final String currentPassword, final Errors errors)
 			throws NoSuchAlgorithmException, GeneralCryptoLibException {
 
-		byte[] passInMd5 = MessageDigest.getInstance("MD5").digest(currentPassword.getBytes(StandardCharsets.UTF_8));
-		String passInHex = Hex.encodeHexString(passInMd5);
+		final byte[] passInMd5 = MessageDigest.getInstance("MD5").digest(currentPassword.getBytes(StandardCharsets.UTF_8));
+		final String passInHex = Hex.encodeHexString(passInMd5);
 		final String derivedPassword = pkbdfProxy.createPBKDF(passInHex, user.getSalt());
 
 		if (!user.getPassword().equals(derivedPassword)) {
@@ -194,9 +194,9 @@ public class ProfileValidator {
 		}
 	}
 
-	private boolean containsPattern(String text, String regex) {
-		Pattern pattern = Pattern.compile(regex);
-		Matcher matcher = pattern.matcher(text);
+	private boolean containsPattern(final String text, final String regex) {
+		final Pattern pattern = Pattern.compile(regex);
+		final Matcher matcher = pattern.matcher(text);
 		return matcher.find();
 	}
 

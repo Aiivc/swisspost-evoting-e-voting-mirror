@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
@@ -53,20 +53,20 @@ public class ElectionEventLockServiceImplTest {
 	public void testLockElectionEventsHappyPath() {
 
 		/* Preparation */
-		List<String> electionEventsToLock = new ArrayList<String>();
+		final List<String> electionEventsToLock = new ArrayList<String>();
 		electionEventsToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
+		final List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
 		electionEvents.add(electionEvent);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findAll(electionEventsToLock)).thenReturn(electionEvents);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectionEvents(electionEventsToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectionEvents(electionEventsToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventRepository).findAll(electionEventsToLock);
@@ -82,20 +82,20 @@ public class ElectionEventLockServiceImplTest {
 	public void testLockElectionEventsAlreadyLocked() {
 
 		/* Preparation */
-		List<String> electionEventsToLock = new ArrayList<String>();
+		final List<String> electionEventsToLock = new ArrayList<String>();
 		electionEventsToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
+		final List<ElectionEvent> electionEvents = new ArrayList<ElectionEvent>();
 		electionEvents.add(electionEvent);
 
 		/* Expectations */
 		Mockito.when(mockElectionEventRepository.findAll(electionEventsToLock)).thenReturn(electionEvents);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectionEvents(electionEventsToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectionEvents(electionEventsToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventRepository).findAll(electionEventsToLock);

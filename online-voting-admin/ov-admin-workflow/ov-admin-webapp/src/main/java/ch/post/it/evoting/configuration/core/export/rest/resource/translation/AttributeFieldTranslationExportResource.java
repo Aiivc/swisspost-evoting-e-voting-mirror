@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.resource.translation;
 
@@ -15,7 +15,7 @@ public class AttributeFieldTranslationExportResource extends ArrayList<Map<Strin
 
 	private static final long serialVersionUID = 3834478964407817494L;
 
-	private AttributeFieldTranslationExportResource(ArrayList<Map<String, String>> source) {
+	private AttributeFieldTranslationExportResource(final ArrayList<Map<String, String>> source) {
 		super(source);
 	}
 
@@ -23,7 +23,7 @@ public class AttributeFieldTranslationExportResource extends ArrayList<Map<Strin
 
 		private final Map<Integer, Map<String, String>> dataEntries = new TreeMap<>();
 
-		public void append(Integer dataOrder, String key, String value) {
+		public void append(final Integer dataOrder, final String key, final String value) {
 			dataEntries.put(dataOrder, Collections.singletonMap(key, value));
 		}
 

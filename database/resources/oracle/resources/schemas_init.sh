@@ -59,10 +59,10 @@ fi;
 
 # Generate schema names
 schemas=(admin_portal authentication certificate_registry election_information extended_authentication key_translation
-orchestrator vote_verification voter_material voting_workflow)
+message_broker_orchestrator orchestrator vote_verification voter_material voting_workflow)
 
-control_components=(1 2 3)
-control_components_schemas=(return_codes distributed_mixing)
+control_components=(1 2 3 4)
+control_components_schemas=(control_component)
 for control_component in ${control_components[@]}
 do
   for control_components_schema in ${control_components_schemas[@]}
@@ -70,7 +70,6 @@ do
     schemas+=(${control_components_schema}_${control_component})
   done
 done
-schemas+=(return_codes_4)
 
 generateSchemasFile $OUTPUT_FILE schemas
 

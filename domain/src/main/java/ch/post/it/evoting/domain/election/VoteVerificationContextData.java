@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.election;
 
@@ -19,7 +19,7 @@ public class VoteVerificationContextData {
 		return electoralAuthorityId;
 	}
 
-	public void setElectoralAuthorityId(String electoralAuthorityId) {
+	public void setElectoralAuthorityId(final String electoralAuthorityId) {
 		this.electoralAuthorityId = electoralAuthorityId;
 	}
 
@@ -51,7 +51,7 @@ public class VoteVerificationContextData {
 		return nonCombinedChoiceCodesEncryptionPublicKeys;
 	}
 
-	public void setNonCombinedChoiceCodesEncryptionPublicKeys(String nonCombinedChoiceCodesEncryptionPublicKeys) {
+	public void setNonCombinedChoiceCodesEncryptionPublicKeys(final String nonCombinedChoiceCodesEncryptionPublicKeys) {
 		this.nonCombinedChoiceCodesEncryptionPublicKeys = nonCombinedChoiceCodesEncryptionPublicKeys;
 	}
 }

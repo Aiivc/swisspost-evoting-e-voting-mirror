@@ -6,7 +6,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>0.12.3.0</version>
+	<version>0.13.0.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -22,7 +22,7 @@
 		<maven-javadoc-plugin.version>3.2.0</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.0-M4</maven-release-plugin.version>
 
-		<project.build.outputTimestamp>2022-01-17T17:06:54+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2022-02-18T17:20:40+02:00</project.build.outputTimestamp>
 
 		<!-- Sonar -->
 		<sonar.scm.disabled>true</sonar.scm.disabled>
@@ -39,6 +39,7 @@
 		<module>evoting-dependencies</module>
 		<module>cryptolib</module>
 		<module>domain</module>
+		<module>distributed-processing</module>
 		<module>logger</module>
 		<module>voting-server</module>
 		<module>control-components</module>

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service;
 
@@ -67,17 +67,17 @@ public class VoteValidationServiceTest {
 
 	@Before
 	public void setup() {
-		Ballot ballotMock = new Ballot();
+		final Ballot ballotMock = new Ballot();
 		ballotMock.setId(100);
 		ballotMock.setBallotId("100");
 		ballotMock.setTenantId("100");
-		String jsonEscapedBallotMock = "{\"id\":\"100\", \"elections\":[{\"id\":\"100\", \"type\":\"election\"}]}";
+		final String jsonEscapedBallotMock = "{\"id\":\"100\", \"elections\":[{\"id\":\"100\", \"type\":\"election\"}]}";
 		ballotMock.setJson(jsonEscapedBallotMock);
 
-		BallotElection ballotElection = new BallotElection();
-		HashSet<Election> electionsSet = new HashSet<>();
-		Election election = new Election();
-		String electionIdMock = "1";
+		final BallotElection ballotElection = new BallotElection();
+		final HashSet<Election> electionsSet = new HashSet<>();
+		final Election election = new Election();
+		final String electionIdMock = "1";
 		election.setId(electionIdMock);
 		electionsSet.add(election);
 		ballotElection.setContests(electionsSet);
@@ -122,11 +122,11 @@ public class VoteValidationServiceTest {
 
 	@Test
 	public void validateVoteFailedRulesListEmpty() throws ApplicationException, ResourceNotFoundException {
-		ValidationError validationError = new ValidationError();
+		final ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.SUCCESS);
 		when(ruleExecutor.execute(any(), any(Vote.class))).thenReturn(validationError);
 
-		ValidationResult result = validationService.validate(voteMock, tenantIdMock, electionEventIdMock, ballotIdMock);
+		final ValidationResult result = validationService.validate(voteMock, tenantIdMock, electionEventIdMock, ballotIdMock);
 		assertTrue(result.isResult());
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.commons.locale.impl;
 
@@ -43,13 +43,13 @@ public class LocaleServiceImpl implements LocaleService {
 	 */
 	@Override
 	public Locale getCurrentTranslationLocale() {
-		Locale locale;
+		final Locale locale;
 
 		if (httpSession == null || httpSession.getAttribute("translationLocaleTag") == null) {
-			GeneralSettingsData generalSettingsData = generalSettingsService.getGeneralSettings();
+			final GeneralSettingsData generalSettingsData = generalSettingsService.getGeneralSettings();
 			locale = Locale.forLanguageTag(generalSettingsData.getGeneralSettings().getDefaultTranslationLocale());
 		} else {
-			String localeTag = (String) httpSession.getAttribute("translationLocaleTag");
+			final String localeTag = (String) httpSession.getAttribute("translationLocaleTag");
 			if (SupportedLocale.isSupported(localeTag)) {
 				locale = Locale.forLanguageTag(localeTag);
 			} else {
@@ -69,18 +69,18 @@ public class LocaleServiceImpl implements LocaleService {
 	@Override
 	public List<Locale> getDefaultTranslationLocales() {
 
-		List<Locale> locales = new ArrayList<Locale>();
+		final List<Locale> locales = new ArrayList<Locale>();
 
 		if (generalSettingsService.getGeneralSettings().getGeneralSettings().getDefaultSupportedTranslationLocales() == null) {
 			return locales;
 		}
 
-		String[] localeTags = generalSettingsService.getGeneralSettings().getGeneralSettings().getDefaultSupportedTranslationLocales().split(",");
+		final String[] localeTags = generalSettingsService.getGeneralSettings().getGeneralSettings().getDefaultSupportedTranslationLocales().split(",");
 
-		Locale currentLocale = getCurrentTranslationLocale();
+		final Locale currentLocale = getCurrentTranslationLocale();
 		locales.add(currentLocale);
 
-		for (String localeTag : localeTags) {
+		for (final String localeTag : localeTags) {
 
 			if (!localeTag.equals(currentLocale.toLanguageTag()) && !locales.contains(Locale.forLanguageTag(localeTag))) {
 
@@ -98,12 +98,12 @@ public class LocaleServiceImpl implements LocaleService {
 	 */
 	@Override
 	public Locale getCurrentUserLocale() {
-		Locale locale;
+		final Locale locale;
 
 		if (httpSession == null || httpSession.getAttribute("userLocaleTag") == null) {
 			locale = Locale.forLanguageTag(SupportedLocale.getDefaultLocale());
 		} else {
-			String localeTag = (String) httpSession.getAttribute("userLocaleTag");
+			final String localeTag = (String) httpSession.getAttribute("userLocaleTag");
 
 			if (SupportedLocale.isSupported(localeTag)) {
 				locale = Locale.forLanguageTag(localeTag);
@@ -142,22 +142,22 @@ public class LocaleServiceImpl implements LocaleService {
 	 */
 	private boolean isValidDateStringEnGB(final String dateStr) {
 
-		boolean result;
-		String[] dateParts = dateStr.split("/");
+		final boolean result;
+		final String[] dateParts = dateStr.split("/");
 
 		if (dateParts.length != 3) {
 			return false;
 		}
 
-		String yearsAndTime = dateParts[2];
-		String[] yearsAndTimeParts = yearsAndTime.split(" ");
+		final String yearsAndTime = dateParts[2];
+		final String[] yearsAndTimeParts = yearsAndTime.split(" ");
 
 		if (yearsAndTimeParts.length != 2) {
 			return false;
 		}
 
-		String time = yearsAndTimeParts[1];
-		String[] timeParts = time.split(":");
+		final String time = yearsAndTimeParts[1];
+		final String[] timeParts = time.split(":");
 
 		if (timeParts.length != 2) {
 			return false;
@@ -176,22 +176,22 @@ public class LocaleServiceImpl implements LocaleService {
 	 */
 	private boolean isValidDateStringFrCH(final String dateStr) {
 
-		boolean result;
-		String[] dateParts = dateStr.split("/");
+		final boolean result;
+		final String[] dateParts = dateStr.split("/");
 
 		if (dateParts.length != 3) {
 			return false;
 		}
 
-		String yearsAndTime = dateParts[2];
-		String[] yearsAndTimeParts = yearsAndTime.split(" ");
+		final String yearsAndTime = dateParts[2];
+		final String[] yearsAndTimeParts = yearsAndTime.split(" ");
 
 		if (yearsAndTimeParts.length != 2) {
 			return false;
 		}
 
-		String time = yearsAndTimeParts[1];
-		String[] timeParts = time.split(":");
+		final String time = yearsAndTimeParts[1];
+		final String[] timeParts = time.split(":");
 
 		if (timeParts.length != 2) {
 			return false;
@@ -214,12 +214,12 @@ public class LocaleServiceImpl implements LocaleService {
 
 		boolean valid = true;
 
-		String hours = timeParts[0];
-		String minutes = timeParts[1];
+		final String hours = timeParts[0];
+		final String minutes = timeParts[1];
 
-		String days = dateParts[0];
-		String months = dateParts[1];
-		String years = yearsAndTimeParts[0];
+		final String days = dateParts[0];
+		final String months = dateParts[1];
+		final String years = yearsAndTimeParts[0];
 
 		if (days.length() > 2 || months.length() > 2 || years.length() != 4 || hours.length() != 2 || minutes.length() != 2) {
 			valid = false;
@@ -240,12 +240,12 @@ public class LocaleServiceImpl implements LocaleService {
 
 		boolean valid = true;
 
-		String hours = timeParts[0];
-		String minutes = timeParts[1];
+		final String hours = timeParts[0];
+		final String minutes = timeParts[1];
 
-		String days = dateParts[0];
-		String months = dateParts[1];
-		String years = yearsAndTimeParts[0];
+		final String days = dateParts[0];
+		final String months = dateParts[1];
+		final String years = yearsAndTimeParts[0];
 
 		if (days.length() > 2 || months.length() > 2 || years.length() != 4 || hours.length() != 2 || minutes.length() != 2) {
 			valid = false;

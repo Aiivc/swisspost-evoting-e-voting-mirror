@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.service.impl;
 
@@ -33,7 +33,7 @@ public enum ContestSelectableField {
 	 * @return the by field name
 	 */
 	public static ContestSelectableField getByFieldName(final String fieldName) {
-		for (ContestSelectableField field : ContestSelectableField.values()) {
+		for (final ContestSelectableField field : ContestSelectableField.values()) {
 			if (field.getFieldName().equals(fieldName)) {
 				return field;
 			}

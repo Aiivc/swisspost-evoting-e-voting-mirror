@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.authority.service.impl;
 
@@ -105,8 +105,8 @@ public class ElectoralAuthorityDataValidatorTest {
 	public void testValidateWithoutErrors() throws ParseException {
 
 		// Preparation
-		String electionEventId = "eeID";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "eeID";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 		requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setElectionEventId(electionEventId);
@@ -115,17 +115,17 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setDescription("description");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
-		String ballotBoxId = "bb1";
+		final String ballotBoxId = "bb1";
 		requestData.getBoundBallotBoxIds().add(ballotBoxId);
-		BallotBox bb = new BallotBox();
+		final BallotBox bb = new BallotBox();
 		bb.setId(ballotBoxId);
 		bb.setElectionEvent(electionEvent);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -155,7 +155,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setDescription("description");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		requestData.getElectoralBoardMembers().add(bm);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -186,7 +186,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setAlias("alias0000000000000000000000000000000000000000000000");
 		requestData.setDescription(
 				"description0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000");
 		bm.setOrder(1000000);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -221,7 +221,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setTitle("<Tit>le<");
 		requestData.setAlias("a<li>as");
 		requestData.setDescription("<description>");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("<Pa>nos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -256,7 +256,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("1");
 
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("<Pa>nos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -288,7 +288,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setAlias(null);
 		requestData.setDescription(null);
 		requestData.setMode("update");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("<Pa>nos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -322,7 +322,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold(null);
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -352,7 +352,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("0");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -382,7 +382,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -412,7 +412,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("2147483647");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -442,7 +442,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("2147483648");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -472,7 +472,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("d");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -502,7 +502,7 @@ public class ElectoralAuthorityDataValidatorTest {
 		requestData.setDescription("Descr");
 		requestData.setMode("update");
 		requestData.setMinimumThreshold("2");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
@@ -555,27 +555,27 @@ public class ElectoralAuthorityDataValidatorTest {
 	public void testValidateWithErrors4() throws ParseException {
 
 		// Preparation
-		String electionEventId = "eeID";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "eeID";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 		requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setElectionEventId(electionEventId);
 		requestData.setTitle("Title");
 		requestData.setAlias("alias");
 		requestData.setDescription("description");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
-		String ballotBoxId = "bb1";
+		final String ballotBoxId = "bb1";
 		requestData.getBoundBallotBoxIds().add(ballotBoxId);
 		requestData.setMinimumThreshold("1");
 
-		BallotBox bb = new BallotBox();
+		final BallotBox bb = new BallotBox();
 		bb.setId(ballotBoxId);
 		bb.setElectionEvent(new ElectionEvent());
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
@@ -600,27 +600,27 @@ public class ElectoralAuthorityDataValidatorTest {
 	public void testValidateWithErrors5() throws ParseException {
 
 		// Preparation
-		String electionEventId = "eeID";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "eeID";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 		requestData = new CreateUpdateElectoralAuthorityRequest();
 		requestData.setElectionEventId(electionEventId);
 		requestData.setTitle("Title");
 		requestData.setAlias("alias");
 		requestData.setDescription("description");
-		BoardMember bm = new BoardMember();
+		final BoardMember bm = new BoardMember();
 		bm.setMemberName("Panos");
 		bm.setOrder(0);
 		requestData.getElectoralBoardMembers().add(bm);
-		String ballotBoxId = "bb1";
+		final String ballotBoxId = "bb1";
 		requestData.getBoundBallotBoxIds().add(ballotBoxId);
 		requestData.setMinimumThreshold("1");
 
-		BallotBox bb = new BallotBox();
+		final BallotBox bb = new BallotBox();
 		bb.setId(ballotBoxId);
 		bb.setElectionEvent(electionEvent);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb);
 		ballotBoxData.getErrors().add(new ResponseError());
 
@@ -644,22 +644,22 @@ public class ElectoralAuthorityDataValidatorTest {
 	public void testValidateConsideringLocksElectoralAuthorityUnlocked() {
 
 		// Preparation
-		String electoralAuthorityId = "ea1";
-		ElectoralAuthority ea1 = new ElectoralAuthority();
+		final String electoralAuthorityId = "ea1";
+		final ElectoralAuthority ea1 = new ElectoralAuthority();
 		ea1.setStatus(Status.NEW);
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
 		electoralAuthorityData.getElectoralAuthorities().add(ea1);
 
-		String electionEventId = "ee1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "ee1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setElectionEvent(electionEvent);
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		requestData = new CreateUpdateElectoralAuthorityRequest();
-		List<String> boundBallotBoxIds = new ArrayList<String>();
+		final List<String> boundBallotBoxIds = new ArrayList<String>();
 		boundBallotBoxIds.add("bb1");
 		requestData.setBoundBallotBoxIds(boundBallotBoxIds);
 		requestData.setElectionEventId(electionEventId);
@@ -680,7 +680,7 @@ public class ElectoralAuthorityDataValidatorTest {
 
 		FieldError fe = null;
 
-		for (FieldError fieldError : customAbstractBindingResult.getFieldErrors()) {
+		for (final FieldError fieldError : customAbstractBindingResult.getFieldErrors()) {
 			if (fieldError.getField().equals("id")) {
 				fe = fieldError;
 				break;
@@ -697,22 +697,22 @@ public class ElectoralAuthorityDataValidatorTest {
 	public void testValidateConsideringLocksElectoralAuthorityLocked() {
 
 		// Preparation
-		String electoralAuthorityId = "ea1";
-		ElectoralAuthority ea1 = new ElectoralAuthority();
+		final String electoralAuthorityId = "ea1";
+		final ElectoralAuthority ea1 = new ElectoralAuthority();
 		ea1.setStatus(Status.LOCKED);
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
 		electoralAuthorityData.getElectoralAuthorities().add(ea1);
 
-		String electionEventId = "ee1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "ee1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setElectionEvent(electionEvent);
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		requestData = new CreateUpdateElectoralAuthorityRequest();
-		List<String> boundBallotBoxIds = new ArrayList<String>();
+		final List<String> boundBallotBoxIds = new ArrayList<String>();
 		boundBallotBoxIds.add("bb1");
 		requestData.setBoundBallotBoxIds(boundBallotBoxIds);
 		requestData.setElectionEventId(electionEventId);
@@ -733,7 +733,7 @@ public class ElectoralAuthorityDataValidatorTest {
 
 		FieldError fe = null;
 
-		for (FieldError fieldError : customAbstractBindingResult.getFieldErrors()) {
+		for (final FieldError fieldError : customAbstractBindingResult.getFieldErrors()) {
 			if (fieldError.getField().equals("id")) {
 				fe = fieldError;
 				break;
@@ -750,18 +750,18 @@ public class ElectoralAuthorityDataValidatorTest {
 	public void testValidateConsideringLocksElectoralAuthorityIdNull() {
 
 		// Preparation
-		String electoralAuthorityId = null;
+		final String electoralAuthorityId = null;
 
-		String electionEventId = "ee1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "ee1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setElectionEvent(electionEvent);
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		requestData = new CreateUpdateElectoralAuthorityRequest();
-		List<String> boundBallotBoxIds = new ArrayList<String>();
+		final List<String> boundBallotBoxIds = new ArrayList<String>();
 		boundBallotBoxIds.add("bb1");
 		requestData.setBoundBallotBoxIds(boundBallotBoxIds);
 		requestData.setElectionEventId(electionEventId);
@@ -781,7 +781,7 @@ public class ElectoralAuthorityDataValidatorTest {
 
 		FieldError fe = null;
 
-		for (FieldError fieldError : customAbstractBindingResult.getFieldErrors()) {
+		for (final FieldError fieldError : customAbstractBindingResult.getFieldErrors()) {
 			if (fieldError.getField().equals("id")) {
 				fe = fieldError;
 				break;
@@ -798,20 +798,20 @@ public class ElectoralAuthorityDataValidatorTest {
 	public void testValidateConsideringLocksElectoralAuthorityIdInvalid() {
 
 		// Preparation
-		String electoralAuthorityId = "ea1";
-		ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
+		final String electoralAuthorityId = "ea1";
+		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
 		electoralAuthorityData.getErrors().add(new ResponseError());
 
-		String electionEventId = "ee1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "ee1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setElectionEvent(electionEvent);
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		requestData = new CreateUpdateElectoralAuthorityRequest();
-		List<String> boundBallotBoxIds = new ArrayList<String>();
+		final List<String> boundBallotBoxIds = new ArrayList<String>();
 		boundBallotBoxIds.add("bb1");
 		requestData.setBoundBallotBoxIds(boundBallotBoxIds);
 		requestData.setElectionEventId(electionEventId);
@@ -832,7 +832,7 @@ public class ElectoralAuthorityDataValidatorTest {
 
 		FieldError fe = null;
 
-		for (FieldError fieldError : customAbstractBindingResult.getFieldErrors()) {
+		for (final FieldError fieldError : customAbstractBindingResult.getFieldErrors()) {
 			if (fieldError.getField().equals("id")) {
 				fe = fieldError;
 				break;

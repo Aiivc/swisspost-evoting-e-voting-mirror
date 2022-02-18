@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.service.impl;
 
@@ -116,20 +116,20 @@ public class ContestProxyImpl implements ContestProxy {
 
 	@Override
 	@Transactional
-	public ContestListRESTResource getContests(String fieldName, String fieldValue, String electionEventId) {
+	public ContestListRESTResource getContests(final String fieldName, final String fieldValue, final String electionEventId) {
 		ContestListRESTResource contestListResource = new ContestListRESTResource();
 
 		if (!electionEventExists(electionEventId, contestListResource)) {
 			return contestListResource;
 		}
 
-		ContestSelectableField contestSelectableField = ContestSelectableField.getByFieldName(fieldName);
+		final ContestSelectableField contestSelectableField = ContestSelectableField.getByFieldName(fieldName);
 
 		if (contestSelectableField == null) {
 			contestListResource.getErrors().add(ResponseError.createError(CONTEST, fieldName, "contest.field.not.supported"));
 			LogUtil.error("contest.field.not.supported");
 		} else if ("id".equals(contestSelectableField.getFieldName())) {
-			ContestData contestData = contestService.getContestById(fieldValue);
+			final ContestData contestData = contestService.getContestById(fieldValue);
 
 			contestListResource = validateGetContestResponse(contestData, contestListResource, electionEventId);
 		}
@@ -137,7 +137,7 @@ public class ContestProxyImpl implements ContestProxy {
 		return contestListResource;
 	}
 
-	private ContestListRESTResource validateGetContestResponse(final ContestData contestData, ContestListRESTResource contestListResource,
+	private ContestListRESTResource validateGetContestResponse(final ContestData contestData, final ContestListRESTResource contestListResource,
 			final String electionEventIdForPrefect) {
 
 		if (!contestData.getErrors().isEmpty()) {
@@ -145,7 +145,7 @@ public class ContestProxyImpl implements ContestProxy {
 			return contestListResource;
 		}
 
-		String returnedElectionEventId = contestData.getContests().get(0).getElectionEvent().getId();
+		final String returnedElectionEventId = contestData.getContests().get(0).getElectionEvent().getId();
 		ContestListRESTResource cListResourceAssembly = contestListResource;
 
 		if (isElectionEventIdMatchTheRequested(electionEventIdForPrefect, returnedElectionEventId)) {
@@ -159,12 +159,12 @@ public class ContestProxyImpl implements ContestProxy {
 
 	@Override
 	@Transactional
-	public CreateContestResponse createContest(CreateUpdateContestRESTRequest requestData) {
+	public CreateContestResponse createContest(final CreateUpdateContestRESTRequest requestData) {
 
 		CreateContestResponse createContestResponse = new CreateContestResponse();
 
 		try {
-			AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+			final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 			contestDataValidator.validate(requestData, customAbstractBindingResult);
 
@@ -177,10 +177,10 @@ public class ContestProxyImpl implements ContestProxy {
 
 			} else {
 
-				CreateContestRequest createContestRequest = contestRequestBuilder.buildCreate(requestData);
+				final CreateContestRequest createContestRequest = contestRequestBuilder.buildCreate(requestData);
 				createContestResponse = contestService.createContest(createContestRequest);
 			}
-		} catch (ContestException contestException) {
+		} catch (final ContestException contestException) {
 			createContestResponse.setMessage(contestException.getMessage());
 			createContestResponse.getErrors().add(ResponseError.createError(CONTEST, "N/A", "contest.create.error"));
 			LogUtil.error(contestException, "contest.create.error");
@@ -195,7 +195,7 @@ public class ContestProxyImpl implements ContestProxy {
 	 * @param contestPage the contest page
 	 * @return the contest page
 	 */
-	private ContestPage validateContests(ContestPage contestPage) {
+	private ContestPage validateContests(final ContestPage contestPage) {
 
 		ContestPage cPage = contestPage;
 
@@ -226,9 +226,9 @@ public class ContestProxyImpl implements ContestProxy {
 			return;
 		}
 
-		String returnedElectionEventId = contestData.getContests().get(0).getElectionEvent().getId();
+		final String returnedElectionEventId = contestData.getContests().get(0).getElectionEvent().getId();
 
-		String returnedElectionEventTitle = contestData.getContests().get(0).getElectionEvent().getTitle();
+		final String returnedElectionEventTitle = contestData.getContests().get(0).getElectionEvent().getTitle();
 
 		if (!isElectionEventIdMatchTheRequested(electionEventIdForContest, returnedElectionEventId)) {
 			contestListResource.getErrors().add(ResponseError.createError(CONTEST, "electionEventId", "contest.election.event.id.error"));
@@ -274,7 +274,7 @@ public class ContestProxyImpl implements ContestProxy {
 	private boolean electionEventExists(final String electionEventId, final ContestListRESTResource contestListResource) {
 		boolean exists = true;
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			contestListResource.setErrors(electionEventData.getErrors());
@@ -286,12 +286,12 @@ public class ContestProxyImpl implements ContestProxy {
 
 	@Override
 	@Transactional
-	public ContestListRESTResource updateContests(CreateUpdateContestRESTRequest requestData, String fieldName, String fieldValue,
-			String electionEventId) {
+	public ContestListRESTResource updateContests(final CreateUpdateContestRESTRequest requestData, final String fieldName, final String fieldValue,
+			final String electionEventId) {
 		ContestListRESTResource contestListResource = new ContestListRESTResource();
 
 		requestData.setMode(UPDATE);
-		ContestSelectableField contestSelectableField = ContestSelectableField.getByFieldName(fieldName);
+		final ContestSelectableField contestSelectableField = ContestSelectableField.getByFieldName(fieldName);
 
 		if (contestSelectableField == null) {
 			contestListResource.getErrors().add(ResponseError.createError(CONTEST, fieldName, "contest." + fieldName + ".field.not.supported"));
@@ -307,7 +307,7 @@ public class ContestProxyImpl implements ContestProxy {
 	private ContestListRESTResource validateAndSendUpdateRequest(final CreateUpdateContestRESTRequest requestData,
 			final ContestListRESTResource contestListResource, final String contestId, final String electionEventId) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		if (!electionEventExists(electionEventId, contestListResource)) {
 			return contestListResource;
@@ -321,17 +321,17 @@ public class ContestProxyImpl implements ContestProxy {
 			LogUtil.error("Updating Contest failed...");
 		} else {
 
-			ContestData contestData = contestService.getContestToUpdate(requestData.getElectionEventId(), contestId);
+			final ContestData contestData = contestService.getContestToUpdate(requestData.getElectionEventId(), contestId);
 
 			if (contestData.getErrors().isEmpty()) {
 
-				Contest existingContest = contestData.getContests().get(0);
+				final Contest existingContest = contestData.getContests().get(0);
 
-				UpdateContestRequest updateContestRequest = contestRequestBuilder.buildUpdate(requestData, contestId);
+				final UpdateContestRequest updateContestRequest = contestRequestBuilder.buildUpdate(requestData, contestId);
 
-				Set<Attribute> attributesToRemove = getOrphanAttributes(existingContest, updateContestRequest);
+				final Set<Attribute> attributesToRemove = getOrphanAttributes(existingContest, updateContestRequest);
 
-				Set<ExtraDataTypeValue> extraDataTypeValues = getOrphanExtraDataTypes(existingContest, updateContestRequest);
+				final Set<ExtraDataTypeValue> extraDataTypeValues = getOrphanExtraDataTypes(existingContest, updateContestRequest);
 				contestService.buildAndSaveContest(updateContestRequest, existingContest);
 
 				contestService.deleteOrphanAttributes(attributesToRemove);
@@ -346,12 +346,12 @@ public class ContestProxyImpl implements ContestProxy {
 
 	@Override
 	@Transactional
-	public ContestListRESTResource updateContestTranslations(CreateUpdateContestRESTRequest requestData, String fieldName, String fieldValue,
-			String electionEventId) {
+	public ContestListRESTResource updateContestTranslations(final CreateUpdateContestRESTRequest requestData, final String fieldName, final String fieldValue,
+			final String electionEventId) {
 		ContestListRESTResource contestListResource = new ContestListRESTResource();
 
 		requestData.setMode(UPDATE);
-		ContestSelectableField contestSelectableField = ContestSelectableField.getByFieldName(fieldName);
+		final ContestSelectableField contestSelectableField = ContestSelectableField.getByFieldName(fieldName);
 
 		if (contestSelectableField == null) {
 			contestListResource.getErrors().add(ResponseError.createError(CONTEST, fieldName, "contest." + fieldName + ".field.not.supported"));
@@ -370,15 +370,15 @@ public class ContestProxyImpl implements ContestProxy {
 		if (!electionEventExists(electionEventId, contestListResource)) {
 			return contestListResource;
 		}
-		AbstractBindingResult customAbstractBindingResult = getValidationConsideringLocks(requestData, contestId, electionEventId);
+		final AbstractBindingResult customAbstractBindingResult = getValidationConsideringLocks(requestData, contestId, electionEventId);
 
 		if (customAbstractBindingResult.hasFieldErrors()) {
 			ErrorResults.buildResponseErrors(contestListResource.getErrors(), CONTEST, customAbstractBindingResult.getFieldErrors());
 			LogUtil.error("Updating Contest failed...");
 		} else {
-			UpdateContestRequest updateVotationRequest = contestRequestBuilder.buildUpdateTranslations(requestData, contestId);
+			final UpdateContestRequest updateVotationRequest = contestRequestBuilder.buildUpdateTranslations(requestData, contestId);
 
-			ContestData contestData = contestService.updateContestTranslationsById(updateVotationRequest, contestId);
+			final ContestData contestData = contestService.updateContestTranslationsById(updateVotationRequest, contestId);
 
 			convertUpdateResponse(contestData, contestListResource, electionEventId);
 		}
@@ -387,23 +387,23 @@ public class ContestProxyImpl implements ContestProxy {
 
 	private Set<Attribute> getOrphanAttributes(final Contest existingContest, final UpdateContestRequest updateContestRequest) {
 
-		Set<Attribute> updatedAttributes = new HashSet<>();
+		final Set<Attribute> updatedAttributes = new HashSet<>();
 
-		Set<Question> questions = updateContestRequest.getQuestions();
+		final Set<Question> questions = updateContestRequest.getQuestions();
 
-		for (Question question : questions) {
+		for (final Question question : questions) {
 			updatedAttributes.add(question.getWriteInAttribute());
 			updatedAttributes.add(question.getAttribute());
 			updatedAttributes.add(question.getBlankAttribute());
 		}
 
-		Set<Attribute> attributesToUpdate = AttributesUtil.getAttributesAndTheirChildren(updateContestRequest.getAttributes());
+		final Set<Attribute> attributesToUpdate = AttributesUtil.getAttributesAndTheirChildren(updateContestRequest.getAttributes());
 
 		updatedAttributes.addAll(attributesToUpdate);
 
-		Set<Attribute> contestAttributes = existingContest.getAttributes();
+		final Set<Attribute> contestAttributes = existingContest.getAttributes();
 
-		Set<Attribute> orphanAttributes = new HashSet<>(contestAttributes);
+		final Set<Attribute> orphanAttributes = new HashSet<>(contestAttributes);
 		orphanAttributes.removeAll(updatedAttributes);
 
 		return orphanAttributes;
@@ -411,17 +411,17 @@ public class ContestProxyImpl implements ContestProxy {
 
 	private Set<ExtraDataTypeValue> getOrphanExtraDataTypes(final Contest existingContest, final UpdateContestRequest updateContestRequest) {
 
-		Set<ExtraDataTypeValue> existingExtraDataTypeValues = existingContest.getExtraDataTypeValues();
+		final Set<ExtraDataTypeValue> existingExtraDataTypeValues = existingContest.getExtraDataTypeValues();
 
-		Set<ExtraDataTypeValue> orphanExtraDataTypes = new HashSet<>(existingExtraDataTypeValues);
+		final Set<ExtraDataTypeValue> orphanExtraDataTypes = new HashSet<>(existingExtraDataTypeValues);
 		orphanExtraDataTypes.removeAll(updateContestRequest.getExtraDataTypeValues());
 
 		return orphanExtraDataTypes;
 	}
 
-	private AbstractBindingResult getValidationConsideringLocks(CreateUpdateContestRESTRequest requestData, String contestId,
-			String electionEventId) {
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+	private AbstractBindingResult getValidationConsideringLocks(final CreateUpdateContestRESTRequest requestData, final String contestId,
+			final String electionEventId) {
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 		requestData.setElectionEventId(electionEventId);
 		contestDataValidator.validateConsideringLocks(requestData, contestId, customAbstractBindingResult);
 		return customAbstractBindingResult;

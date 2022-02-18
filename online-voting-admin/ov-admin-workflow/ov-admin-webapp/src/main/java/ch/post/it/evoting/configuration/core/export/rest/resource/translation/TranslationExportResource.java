@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.resource.translation;
 
@@ -84,7 +84,7 @@ public class TranslationExportResource implements Comparable<TranslationExportRe
 	 *
 	 * @param status the status to set
 	 */
-	public void setStatus(Status status) {
+	public void setStatus(final Status status) {
 		this.status = status;
 	}
 
@@ -97,8 +97,8 @@ public class TranslationExportResource implements Comparable<TranslationExportRe
 	 */
 	@Override
 	public int compareTo(final TranslationExportResource other) {
-		String otherOrderInt = other.getBallot().getId();
-		String thisOrderInt = getBallot().getId();
+		final String otherOrderInt = other.getBallot().getId();
+		final String thisOrderInt = getBallot().getId();
 		return thisOrderInt.compareTo(otherOrderInt);
 	}
 
@@ -110,7 +110,7 @@ public class TranslationExportResource implements Comparable<TranslationExportRe
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((ballot.getId() == null) ? 0 : ballot.getId().hashCode());
 		return result;
@@ -132,7 +132,7 @@ public class TranslationExportResource implements Comparable<TranslationExportRe
 		} else if (obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			TranslationExportResource other = (TranslationExportResource) obj;
+			final TranslationExportResource other = (TranslationExportResource) obj;
 			if (ballot.getId() == null) {
 				if (other.ballot.getId() != null) {
 					equals = false;

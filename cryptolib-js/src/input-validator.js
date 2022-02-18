@@ -374,35 +374,6 @@ module.exports = {
     },
 
     /**
-     * Checks if two arrays contain the same number of values.
-     *
-     * @function checkArrayLengthsEqual
-     * @private
-     * @param {Array}
-     *            array1 The first array to check.
-     * @param {string}
-     *            label1 The error message label for the first array.
-     * @param {Array}
-     *            array2 The second array to check.
-     * @param {string}
-     *            label2 The error message label for the second array.
-     * @throws {TypeError}
-     *             If one or both arrays are not valid or they do not contain
-     *             the same number of values.
-     */
-    checkArrayLengthsEqual: function (array1, label1, array2, label2) {
-        this.checkIsArray(array1, label1);
-        this.checkIsArray(array2, label2);
-
-        const array1Length = array1.length;
-        const array2Length = array2.length;
-
-        if (array1Length !== array2Length) {
-            throw new TypeError(`Expected array length of ${label1} to equal array length of ${label2}: ${array2Length} ; Found: ${array1Length}`);
-        }
-    },
-
-    /**
      * Checks if a value is a non-empty Array object.
      *
      * @function checkIsNonEmptyArray
@@ -554,41 +525,6 @@ module.exports = {
     },
 
     /**
-     * Checks the validity of an ElGamalPublicKey object.
-     *
-     * @function checkElGamalPublicKey
-     * @private
-     * @param {ElGamalPublicKey}
-     *            publicKey The object to check.
-     * @param {string}
-     *            label The error message label for the object.
-     * @param {Zpsubgroup}
-     *            [group] Optional parameter pertaining to a Zp subgroup. If
-     *            this option is provided, the modulus and order of the public
-     *            key will be checked against those of the group.
-     * @throws {TypeError}
-     *             If the ElGamalPublicKey object is not valid.
-     */
-    checkElGamalPublicKey: function (publicKey, label, group) {
-        this.checkIsObjectWithProperties(publicKey, label);
-
-        if (typeof group !== 'undefined') {
-            const groupP = group.p;
-            const groupQ = group.q;
-
-            const publicKeyP = publicKey.group.p;
-            if (!publicKeyP.equals(groupP)) {
-                throw new TypeError(`Expected modulus p of ${label} ${EQUAL_MODULUS} ${groupP} ; Found: ${publicKeyP}`);
-            }
-
-            const publicKeyQ = publicKey.group.q;
-            if (!publicKeyQ.equals(groupQ)) {
-                throw new TypeError(`${EXPECTED_ORDER} ${label} ${EQUAL_ORDER} ${groupQ} ; Found: ${publicKeyQ}`);
-            }
-        }
-    },
-
-    /**
      * Checks the validity of an ElGamalPrivateKey object.
      *
      * @function checkElGamalPrivateKey
@@ -614,49 +550,6 @@ module.exports = {
             if (!privateKeyQ.equals(groupQ)) {
                 throw new TypeError(`${EXPECTED_ORDER} ${label} ${EQUAL_ORDER} ${groupQ} ; Found: ${privateKeyQ}`);
             }
-        }
-    },
-
-    /**
-     * Checks the validity of an ElGamalEncryptedElements object.
-     *
-     * @function checkElGamalEncryptedElements
-     * @private
-     * @param {ElGamalEncryptedElements}
-     *            encryptedElements The object to check.
-     * @param {string}
-     *            label The error message label for the object.
-     * @param {Zpsubgroup}
-     *            [group] Optional parameter pertaining to a Zp subgroup. If
-     *            this option is provided, the modulus and order of the value's
-     *            secret and ElGamal encrypted elements will be checked against
-     *            those of the group.
-     * @throws {TypeError}
-     *             If the ElGamalEncryptedElements object is not valid.
-     */
-    checkElGamalEncryptedElements: function (encryptedElements, label, group) {
-        this.checkIsObjectWithProperties(encryptedElements, label);
-
-        if (typeof group !== 'undefined') {
-            const groupP = group.p;
-            const groupQ = group.q;
-
-            const gamma = encryptedElements.gamma;
-
-            const gammaP = gamma.p;
-            if (!gammaP.equals(groupP)) {
-                throw new TypeError(`Expected modulus p of gamma element of ${label} ${EQUAL_MODULUS} ${groupP} ; Found: ${gammaP}`);
-            }
-
-            const gammaQ = gamma.q;
-            if (!gammaQ.equals(groupQ)) {
-                throw new TypeError(`Expected order q of gamma element of ${label} ${EQUAL_ORDER} ${groupQ} ; Found: ${gammaQ}`);
-            }
-        }
-
-        const secret = encryptedElements.secret;
-        if (typeof secret !== 'undefined') {
-            this.checkExponent(secret, group);
         }
     },
 

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class GeneralSettingsTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		GeneralSettings generalSettings1 = new GeneralSettings();
-		GeneralSettings generalSettings2 = generalSettings1;
+		final GeneralSettings generalSettings1 = new GeneralSettings();
+		final GeneralSettings generalSettings2 = generalSettings1;
 
 		/* Execution */
-		boolean result = generalSettings1.equals(generalSettings2);
+		final boolean result = generalSettings1.equals(generalSettings2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class GeneralSettingsTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		GeneralSettings generalSettings1 = new GeneralSettings();
+		final GeneralSettings generalSettings1 = new GeneralSettings();
 		generalSettings1.setId("1");
-		GeneralSettings generalSettings2 = new GeneralSettings();
+		final GeneralSettings generalSettings2 = new GeneralSettings();
 		generalSettings2.setId("1");
 
 		/* Execution */
-		boolean result = generalSettings1.equals(generalSettings2);
+		final boolean result = generalSettings1.equals(generalSettings2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class GeneralSettingsTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		GeneralSettings generalSettings1 = new GeneralSettings();
+		final GeneralSettings generalSettings1 = new GeneralSettings();
 		generalSettings1.setId("1");
-		GeneralSettings generalSettings2 = new GeneralSettings();
+		final GeneralSettings generalSettings2 = new GeneralSettings();
 		generalSettings2.setId("2");
 
 		/* Execution */
-		boolean result = generalSettings1.equals(generalSettings2);
+		final boolean result = generalSettings1.equals(generalSettings2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class GeneralSettingsTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		GeneralSettings generalSettings1 = new GeneralSettings();
-		GeneralSettings generalSettings2 = null;
+		final GeneralSettings generalSettings1 = new GeneralSettings();
+		final GeneralSettings generalSettings2 = null;
 
 		/* Execution */
-		boolean result = generalSettings1.equals(generalSettings2);
+		final boolean result = generalSettings1.equals(generalSettings2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class GeneralSettingsTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		GeneralSettings generalSettings1 = new GeneralSettings();
+		final GeneralSettings generalSettings1 = new GeneralSettings();
 		generalSettings1.setId("1");
-		GeneralSettings generalSettings2 = new GeneralSettings();
+		final GeneralSettings generalSettings2 = new GeneralSettings();
 		generalSettings2.setId("1");
 
 		/* Execution */
-		boolean result = generalSettings1.hashCode() == generalSettings2.hashCode();
+		final boolean result = generalSettings1.hashCode() == generalSettings2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class GeneralSettingsTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		GeneralSettings generalSettings1 = new GeneralSettings();
+		final GeneralSettings generalSettings1 = new GeneralSettings();
 		generalSettings1.setId("1");
-		GeneralSettings generalSettings2 = new GeneralSettings();
+		final GeneralSettings generalSettings2 = new GeneralSettings();
 		generalSettings2.setId("2");
 
 		/* Execution */
-		boolean result = generalSettings1.hashCode() == generalSettings2.hashCode();
+		final boolean result = generalSettings1.hashCode() == generalSettings2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.infrastructure.persistence;
 
@@ -23,10 +23,10 @@ public class PlatformCertificateRepositoryImpl extends BaseRepositoryImpl<Platfo
 
 	@Override
 	public PlatformCAEntity getRootCACertificate() throws ResourceNotFoundException {
-		TypedQuery<PlatformCertificate> query = entityManager.createQuery("SELECT a FROM PlatformCertificate a", PlatformCertificate.class);
+		final TypedQuery<PlatformCertificate> query = entityManager.createQuery("SELECT a FROM PlatformCertificate a", PlatformCertificate.class);
 		try {
 			return query.getResultList().get(0);
-		} catch (NoResultException e) {
+		} catch (final NoResultException e) {
 
 			throw new ResourceNotFoundException("", e);
 		}

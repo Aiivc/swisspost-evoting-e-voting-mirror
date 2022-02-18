@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.controller;
 
@@ -54,7 +54,7 @@ public class ExportController {
 		CommonErrorResponse commonErrorResponse = null;
 		try {
 			sDMTenantExportResource = exportProxy.getExportOfElectionEvents(tenantId);
-		} catch (SDMExportException sDMExportException) {
+		} catch (final SDMExportException sDMExportException) {
 			LogUtil.error(sDMExportException, sDMExportException.getMessage());
 			commonErrorResponse = new CommonErrorResponse();
 			commonErrorResponse.setMessage(sDMExportException.getMessage());

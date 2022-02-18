@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.settings.service.impl;
 
@@ -52,7 +52,7 @@ public class ElectionEventSettingsServiceImpl implements ElectionEventSettingsSe
 			return null;
 		}
 
-		ElectionEventSettings electionEventSettings = new ElectionEventSettings();
+		final ElectionEventSettings electionEventSettings = new ElectionEventSettings();
 
 		electionEventSettings.setId(PrimaryKeyGenerator.generate());
 		electionEventSettings.setAuthTokenExpirationTime(generalSettings.getDefaultAuthTokenExpirationTime());

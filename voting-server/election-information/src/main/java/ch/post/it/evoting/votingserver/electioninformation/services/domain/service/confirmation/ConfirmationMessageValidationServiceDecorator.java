@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation;
 
@@ -22,14 +22,11 @@ public class ConfirmationMessageValidationServiceDecorator implements Confirmati
 	private ConfirmationMessageValidationService confirmationMessageValidationService;
 
 	/**
-	 * @see ConfirmationMessageValidationService#validateConfirmationMessage(String,
-	 * String, String,
-	 * ConfirmationInformation,
-	 * AuthenticationToken)
+	 * @see ConfirmationMessageValidationService#validateConfirmationMessage(String, String, String, ConfirmationInformation, AuthenticationToken)
 	 */
 	@Override
-	public ConfirmationInformationResult validateConfirmationMessage(String tenantId, String electionEventId, String votingCardId,
-			ConfirmationInformation confirmationInformation, AuthenticationToken authenticationToken) {
+	public ConfirmationInformationResult validateConfirmationMessage(final String tenantId, final String electionEventId, final String votingCardId,
+			final ConfirmationInformation confirmationInformation, final AuthenticationToken authenticationToken) {
 		return confirmationMessageValidationService
 				.validateConfirmationMessage(tenantId, electionEventId, votingCardId, confirmationInformation, authenticationToken);
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation;
 
@@ -85,7 +85,7 @@ public class ConfirmationMessageCertificateChainValidationTest {
 		when(electionInformationContentRepository.findByTenantIdElectionEventId(anyString(), anyString())).thenReturn(electionInformationContent);
 
 		final CryptoAPIX509Certificate certificate = getCertificate();
-		String certificateAsString = new String(certificate.getPemEncoded(), StandardCharsets.UTF_8);
+		final String certificateAsString = new String(certificate.getPemEncoded(), StandardCharsets.UTF_8);
 
 		final String json = getJson(certificateAsString);
 		when(electionInformationContent.getJson()).thenReturn(json);
@@ -111,7 +111,7 @@ public class ConfirmationMessageCertificateChainValidationTest {
 		when(electionInformationContentRepository.findByTenantIdElectionEventId(anyString(), anyString())).thenReturn(electionInformationContent);
 
 		final CryptoAPIX509Certificate certificate = getCertificate();
-		String certificateAsString = new String(certificate.getPemEncoded(), StandardCharsets.UTF_8);
+		final String certificateAsString = new String(certificate.getPemEncoded(), StandardCharsets.UTF_8);
 
 		final String json = getJson(certificateAsString);
 		when(electionInformationContent.getJson()).thenReturn(json);
@@ -132,7 +132,7 @@ public class ConfirmationMessageCertificateChainValidationTest {
 		when(electionInformationContentRepository.findByTenantIdElectionEventId(anyString(), anyString())).thenReturn(electionInformationContent);
 
 		final CryptoAPIX509Certificate certificate = getCertificate();
-		String certificateAsString = new String(certificate.getPemEncoded(), StandardCharsets.UTF_8);
+		final String certificateAsString = new String(certificate.getPemEncoded(), StandardCharsets.UTF_8);
 
 		final String json = getJson(certificateAsString);
 		when(electionInformationContent.getJson()).thenReturn(json);
@@ -158,7 +158,7 @@ public class ConfirmationMessageCertificateChainValidationTest {
 		when(electionInformationContentRepository.findByTenantIdElectionEventId(anyString(), anyString())).thenReturn(electionInformationContent);
 
 		final CryptoAPIX509Certificate certificate = getCertificate();
-		String certificateAsString = new String(certificate.getPemEncoded(), StandardCharsets.UTF_8);
+		final String certificateAsString = new String(certificate.getPemEncoded(), StandardCharsets.UTF_8);
 
 		final String json = getJson(certificateAsString);
 		when(electionInformationContent.getJson()).thenReturn(json);
@@ -191,7 +191,7 @@ public class ConfirmationMessageCertificateChainValidationTest {
 
 	}
 
-	private String getJson(String certificate) {
+	private String getJson(final String certificate) {
 
 		return Json.createObjectBuilder().add(CREDENTIALS_CA, certificate).add(ELECTION_ROOT_CA, certificate).build().toString();
 

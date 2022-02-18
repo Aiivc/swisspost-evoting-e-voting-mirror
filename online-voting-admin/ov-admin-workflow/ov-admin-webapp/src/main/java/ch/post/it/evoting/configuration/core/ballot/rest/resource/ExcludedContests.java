@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.rest.resource;
 
@@ -50,7 +50,7 @@ public class ExcludedContests {
 	 *
 	 * @param excludedContests the new excluded contest ids
 	 */
-	public void setExcludedContestIds(List<String> excludedContests) {
+	public void setExcludedContestIds(final List<String> excludedContests) {
 		this.excludedContestIds = excludedContests;
 	}
 
@@ -68,7 +68,7 @@ public class ExcludedContests {
 	 *
 	 * @param offset the offset to set
 	 */
-	public void setOffset(String offset) {
+	public void setOffset(final String offset) {
 		this.offset = offset;
 	}
 
@@ -86,7 +86,7 @@ public class ExcludedContests {
 	 *
 	 * @param orderDirection the orderDirection to set
 	 */
-	public void setOrderDirection(String orderDirection) {
+	public void setOrderDirection(final String orderDirection) {
 		this.orderDirection = orderDirection;
 	}
 
@@ -104,7 +104,7 @@ public class ExcludedContests {
 	 *
 	 * @param orderFieldName the orderFieldName to set
 	 */
-	public void setOrderFieldName(String orderFieldName) {
+	public void setOrderFieldName(final String orderFieldName) {
 		this.orderFieldName = orderFieldName;
 	}
 
@@ -122,7 +122,7 @@ public class ExcludedContests {
 	 *
 	 * @param size the size to set
 	 */
-	public void setSize(String size) {
+	public void setSize(final String size) {
 		this.size = size;
 	}
 }

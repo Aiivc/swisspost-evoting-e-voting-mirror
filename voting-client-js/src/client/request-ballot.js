@@ -1,14 +1,12 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /* global require */
 /* global OV */
 
 const codec = require('cryptolib-js/src/codec');
-
 const XMLHttpRequest = XMLHttpRequest || require('xhr2');
-const mathematicalService = require('cryptolib-js/src/mathematical').newService();
-const arrayCompressor = mathematicalService.newArrayCompressor();
+const parsePrimitivesParams = require("../parsers/primitives-params");
 
 module.exports = (function () {
 	'use strict';
@@ -107,9 +105,6 @@ module.exports = (function () {
 			),
 		);
 
-		// parse and store encryption parameters
-		session('encParams', OV.parseEncryptionParams(tokensResponse));
-
 		// store the verification card set data
 		session('verificationCardSet', tokensResponse.verificationCardSet);
 
@@ -138,6 +133,12 @@ module.exports = (function () {
 				jsrsasign.jws.JWS.parse(item.signedObject).payloadObj.objectToSign,
 			);
 		});
+
+		// Primitives params
+		session(
+			'primitivesParams',
+			parsePrimitivesParams(tokensResponse, session('keystoreSymmetricEncryptionKey'))
+		);
 
 		return {
 			ballot: ballot,

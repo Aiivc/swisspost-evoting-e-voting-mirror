@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -58,7 +58,7 @@ public class ContestsBallots implements Serializable {
 	 *
 	 * @param contestOrder the contestOrder to set
 	 */
-	public void setContestOrder(Integer contestOrder) {
+	public void setContestOrder(final Integer contestOrder) {
 		this.contestOrder = contestOrder;
 	}
 
@@ -89,7 +89,7 @@ public class ContestsBallots implements Serializable {
 		} else if (Objects.isNull(primaryKey) || Objects.isNull(obj) || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			ContestsBallots other = (ContestsBallots) obj;
+			final ContestsBallots other = (ContestsBallots) obj;
 
 			if (!primaryKey.equals(other.primaryKey)) {
 				equals = false;

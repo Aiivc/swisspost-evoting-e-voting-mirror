@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.model.repository.impl;
 
@@ -38,14 +38,14 @@ public class UserRepositoryImpl implements UserRepositoryCustom {
 	}
 
 	@Override
-	public List<User> findAll(int offset, int limit, String orderFieldName, String orderFieldDirection) {
+	public List<User> findAll(final int offset, final int limit, final String orderFieldName, final String orderFieldDirection) {
 		String queryString = "from User ";
 
 		if (orderFieldName != null && orderFieldDirection != null) {
 			queryString += "order by " + orderFieldName + " " + orderFieldDirection;
 		}
 
-		TypedQuery<User> query = entityManager.createQuery(queryString, User.class);
+		final TypedQuery<User> query = entityManager.createQuery(queryString, User.class);
 		query.setFirstResult(offset * limit);
 		query.setMaxResults(limit);
 
@@ -53,11 +53,11 @@ public class UserRepositoryImpl implements UserRepositoryCustom {
 	}
 
 	@Override
-	public Role findRoleByName(String roleName) {
-		TypedQuery<Role> query = entityManager.createQuery("from Role where name = :roleName ", Role.class);
+	public Role findRoleByName(final String roleName) {
+		final TypedQuery<Role> query = entityManager.createQuery("from Role where name = :roleName ", Role.class);
 		query.setParameter("roleName", roleName);
 
-		List<Role> roleList = query.getResultList();
+		final List<Role> roleList = query.getResultList();
 
 		if (roleList.size() == 1) {
 			return roleList.get(0);
@@ -67,11 +67,11 @@ public class UserRepositoryImpl implements UserRepositoryCustom {
 	}
 
 	@Override
-	public List<User> find(String fieldName, String fieldValue) {
-		TypedQuery<User> query = entityManager.createQuery("from User where " + fieldName + " = :fieldValue ", User.class);
+	public List<User> find(final String fieldName, final String fieldValue) {
+		final TypedQuery<User> query = entityManager.createQuery("from User where " + fieldName + " = :fieldValue ", User.class);
 		query.setParameter("fieldValue", fieldValue);
 
-		List<User> userList = query.getResultList();
+		final List<User> userList = query.getResultList();
 
 		return userList;
 	}

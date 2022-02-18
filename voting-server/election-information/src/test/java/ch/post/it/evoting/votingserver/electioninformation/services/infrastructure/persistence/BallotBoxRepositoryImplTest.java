@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
@@ -56,8 +56,7 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.votingcard.VotingCardWriter;
 
 /**
- * The class <code>VoteRepositoryImplTest</code> contains tests for the class
- * {@link <code>VoteRepositoryImpl</code>}
+ * The class <code>VoteRepositoryImplTest</code> contains tests for the class {@link <code>VoteRepositoryImpl</code>}
  */
 @RunWith(MockitoJUnitRunner.class)
 public class BallotBoxRepositoryImplTest {
@@ -86,9 +85,9 @@ public class BallotBoxRepositoryImplTest {
 
 	@Test
 	public void saveBBNull() throws DuplicateEntryException {
-		Vote vote = null;
-		String authenticationToken = null;
-		ComputeResults computeResults = null;
+		final Vote vote = null;
+		final String authenticationToken = null;
+		final ComputeResults computeResults = null;
 
 		expectedException.expect(NullPointerException.class);
 
@@ -97,23 +96,23 @@ public class BallotBoxRepositoryImplTest {
 
 	@Test
 	public void saveBBFailedPersistenceException() throws DuplicateEntryException {
-		String ballotId = "";
-		String ballotBoxId = "";
-		String tenantId = "";
+		final String ballotId = "";
+		final String ballotBoxId = "";
+		final String tenantId = "";
 
-		Vote vote = new Vote();
+		final Vote vote = new Vote();
 		vote.setTenantId(tenantId);
 		vote.setBallotId(ballotId);
 		vote.setBallotBoxId(ballotBoxId);
 		vote.setEncryptedOptions(encryptedOptions);
 
-		ComputeResults computationResults = new ComputeResults();
+		final ComputeResults computationResults = new ComputeResults();
 		computationResults.setComputationResults("computationResults");
 		computationResults.setDecryptionResults("decryptionResults");
 
-		String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
+		final String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
 
-		String exceptionMessage = "Persistence Exception Message";
+		final String exceptionMessage = "Persistence Exception Message";
 		doThrow(new PersistenceException(exceptionMessage)).when(ballotBoxRepository).save(any(BallotBox.class));
 
 		expectedException.expect(PersistenceException.class);
@@ -124,21 +123,21 @@ public class BallotBoxRepositoryImplTest {
 
 	@Test
 	public void saveBB() throws DuplicateEntryException {
-		String ballotId = "ballotId";
-		String ballotBoxId = "ballotBoxId";
-		String tenantId = "tenantId";
+		final String ballotId = "ballotId";
+		final String ballotBoxId = "ballotBoxId";
+		final String tenantId = "tenantId";
 
-		Vote vote = new Vote();
+		final Vote vote = new Vote();
 		vote.setTenantId(tenantId);
 		vote.setBallotId(ballotId);
 		vote.setBallotBoxId(ballotBoxId);
 		vote.setEncryptedOptions(encryptedOptions);
 
-		ComputeResults computationResults = new ComputeResults();
+		final ComputeResults computationResults = new ComputeResults();
 		computationResults.setComputationResults("computationResults");
 		computationResults.setDecryptionResults("decryptionResults");
 
-		String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
+		final String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
 
 		doReturn(new BallotBox()).when(ballotBoxRepository).save(any(BallotBox.class));
 
@@ -147,25 +146,25 @@ public class BallotBoxRepositoryImplTest {
 
 	@Test
 	public void saveBBAdditionalData() throws DuplicateEntryException {
-		String ballotId = "ballotId";
-		String ballotBoxId = "ballotBoxId";
-		String tenantId = "tenantId";
+		final String ballotId = "ballotId";
+		final String ballotBoxId = "ballotBoxId";
+		final String tenantId = "tenantId";
 
-		Vote vote = new Vote();
+		final Vote vote = new Vote();
 		vote.setTenantId(tenantId);
 		vote.setBallotId(ballotId);
 		vote.setBallotBoxId(ballotBoxId);
 		vote.setEncryptedOptions(encryptedOptions);
 
-		ComputeResults computationResults = new ComputeResults();
+		final ComputeResults computationResults = new ComputeResults();
 		computationResults.setComputationResults("computationResults");
 		computationResults.setDecryptionResults("decryptionResults");
 
-		String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
+		final String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
 
-		List<AdditionalData> additionalData = new ArrayList<>();
-		String key = "key1";
-		String value = "value1";
+		final List<AdditionalData> additionalData = new ArrayList<>();
+		final String key = "key1";
+		final String value = "value1";
 		additionalData.add(new AdditionalData(key, value));
 
 		doReturn(new BallotBox()).when(ballotBoxRepository).save(any(BallotBox.class));
@@ -175,23 +174,23 @@ public class BallotBoxRepositoryImplTest {
 
 	@Test
 	public void saveBBEmptyAdditionalData() throws DuplicateEntryException {
-		String ballotId = "ballotId";
-		String ballotBoxId = "ballotBoxId";
-		String tenantId = "tenantId";
+		final String ballotId = "ballotId";
+		final String ballotBoxId = "ballotBoxId";
+		final String tenantId = "tenantId";
 
-		Vote vote = new Vote();
+		final Vote vote = new Vote();
 		vote.setTenantId(tenantId);
 		vote.setBallotId(ballotId);
 		vote.setBallotBoxId(ballotBoxId);
 		vote.setEncryptedOptions(encryptedOptions);
 
-		ComputeResults computationResults = new ComputeResults();
+		final ComputeResults computationResults = new ComputeResults();
 		computationResults.setComputationResults("computationResults");
 		computationResults.setDecryptionResults("decryptionResults");
 
-		String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
+		final String authenticationToken = "{\"id\":\"fF8vg9sZna6OXhVtDHL1Vw==\",\"voterInformation\":{\"tenantId\":\"100\",\"electionEventId\":\"100\",\"votingCardId\":\"b421dc7d1bb50fd06c3327d126113818\",\"ballotId\":\"100\",\"credentialId\":\"100\",\"verificationCardId\":\"100\",\"ballotBoxId\":\"100\",\"votingCardSetId\":\"100\",\"verificationCardSetId\":\"100\"},\"timestamp\":\"${__time()}\",\"signature\":\"US669kapfNwGrc3LeoZoTbTT80zarHNnsR0KelfPiC0MlvFZjMVWnEcdH+DEcf6HSXYVbn6MhwmGacOYwu2c/zDPTc1GUE3lDiqwkfc0EQp1+SMwNrKxEJWqk8sUe1cApnUmwWzBQsypxycqsayu8yVg/RtVqzHv/JrIoDG7d3Cdw43NisvJBgHmDNNpmnj7ZJJzJRz+eh8REC8x3bHSxLARwjqFtW1+2ugQJfs1eGwN4blBkHTK5rbulZ+h8R5dw/nXXxsq80gZSX359mo3kxaa6OF6Pt4sVwju5BHceQse6gIkSs8Ol1d9nbyRxOsyXbEYvo0NW9ei7TrIzmwYbA==\"}";
 
-		List<AdditionalData> additionalData = new ArrayList<>();
+		final List<AdditionalData> additionalData = new ArrayList<>();
 
 		doReturn(new BallotBox()).when(ballotBoxRepository).save(any(BallotBox.class));
 
@@ -202,13 +201,13 @@ public class BallotBoxRepositoryImplTest {
 	public void findByTenantIdElectionEventIdVotingCardId() throws ResourceNotFoundException {
 		when(entityManagerMock.createQuery(anyString(), eq(BallotBox.class))).thenReturn(queryBBMock);
 		when(queryBBMock.setParameter(anyString(), anyString())).thenReturn(queryBBMock);
-		ArrayList<BallotBox> result = new ArrayList<>();
+		final ArrayList<BallotBox> result = new ArrayList<>();
 		result.add(new BallotBox());
 		when(queryBBMock.getResultList()).thenReturn(result);
 
-		String tenantId = "2";
-		String votingCardId = "2";
-		String electionEventId = "2";
+		final String tenantId = "2";
+		final String votingCardId = "2";
+		final String electionEventId = "2";
 		assertNotNull(ballotBoxRepository.findByTenantIdElectionEventIdVotingCardId(tenantId, electionEventId, votingCardId));
 	}
 
@@ -216,14 +215,14 @@ public class BallotBoxRepositoryImplTest {
 	public void findByTenantIdElectionEventIdVotingCardIdNotFound() throws ResourceNotFoundException {
 		when(entityManagerMock.createQuery(anyString(), eq(BallotBox.class))).thenReturn(queryBBMock);
 		when(queryBBMock.setParameter(anyString(), anyString())).thenReturn(queryBBMock);
-		ArrayList<BallotBox> result = new ArrayList<>();
+		final ArrayList<BallotBox> result = new ArrayList<>();
 		when(queryBBMock.getResultList()).thenReturn(result);
 
 		expectedException.expect(ResourceNotFoundException.class);
 
-		String tenantId = "2";
-		String votingCardId = "2";
-		String electionEventId = "2";
+		final String tenantId = "2";
+		final String votingCardId = "2";
+		final String electionEventId = "2";
 		ballotBoxRepository.findByTenantIdElectionEventIdVotingCardId(tenantId, electionEventId, votingCardId);
 	}
 
@@ -231,13 +230,13 @@ public class BallotBoxRepositoryImplTest {
 	public void findByTenantIdElectionEventIdNotEmpty() {
 		when(entityManagerMock.createQuery(anyString(), eq(BallotBox.class))).thenReturn(queryBBMock);
 		when(queryBBMock.setParameter(anyString(), anyString())).thenReturn(queryBBMock);
-		ArrayList<BallotBox> result = new ArrayList<>();
+		final ArrayList<BallotBox> result = new ArrayList<>();
 		result.add(new BallotBox());
 		when(queryBBMock.getResultList()).thenReturn(result);
 
-		String tenantId = "2";
-		String electionEventId = "2";
-		String ballotBoxId = "3";
+		final String tenantId = "2";
+		final String electionEventId = "2";
+		final String ballotBoxId = "3";
 		assertNotNull(ballotBoxRepository.findByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId));
 		assertFalse(ballotBoxRepository.findByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId).isEmpty());
 	}
@@ -248,9 +247,9 @@ public class BallotBoxRepositoryImplTest {
 		when(queryBBMock.setParameter(anyString(), anyString())).thenReturn(queryBBMock);
 		when(queryBBMock.getResultList()).thenReturn(new ArrayList<>());
 
-		String tenantId = "2";
-		String electionEventId = "2";
-		String ballotBoxId = "3";
+		final String tenantId = "2";
+		final String electionEventId = "2";
+		final String ballotBoxId = "3";
 		assertNotNull(ballotBoxRepository.findByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId));
 		assertTrue(ballotBoxRepository.findByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId).isEmpty());
 	}
@@ -259,19 +258,19 @@ public class BallotBoxRepositoryImplTest {
 	public void writeUsedVotingCardsReturnsEmptyIfNoVotesFound() throws Exception {
 
 		// given
-		Session mockSession = mock(Session.class);
+		final Session mockSession = mock(Session.class);
 		when(entityManagerMock.unwrap(eq(Session.class))).thenReturn(mockSession);
-		NativeQuery mockQuery = mock(NativeQuery.class);
+		final NativeQuery mockQuery = mock(NativeQuery.class);
 		when(mockQuery.setParameter(anyInt(), any())).thenReturn(mockQuery);
-		ScrollableResults mockResults = mock(ScrollableResults.class);
+		final ScrollableResults mockResults = mock(ScrollableResults.class);
 		when(mockResults.next()).thenReturn(false);
 		when(mockQuery.scroll(any(ScrollMode.class))).thenReturn(mockResults);
 		when(mockSession.createQuery(anyString())).thenReturn(mockQuery);
 
-		ByteArrayOutputStream baos = new ByteArrayOutputStream();
-		VotingCardWriter writer = spy(new VotingCardWriter(baos));
-		String tenantId = "100";
-		String electionEventId = "100";
+		final ByteArrayOutputStream baos = new ByteArrayOutputStream();
+		final VotingCardWriter writer = spy(new VotingCardWriter(baos));
+		final String tenantId = "100";
+		final String electionEventId = "100";
 		// when
 		ballotBoxRepository.findAndWriteUsedVotingCards(tenantId, electionEventId, writer);
 		writer.close();
@@ -288,27 +287,27 @@ public class BallotBoxRepositoryImplTest {
 	public void writeUsedVotingCardsReturnsSomethingIfVotesFound() throws Exception {
 
 		// given
-		Session mockSession = mock(Session.class);
+		final Session mockSession = mock(Session.class);
 		when(entityManagerMock.unwrap(eq(Session.class))).thenReturn(mockSession);
-		NativeQuery mockQuery = mock(NativeQuery.class);
+		final NativeQuery mockQuery = mock(NativeQuery.class);
 		when(mockQuery.setParameter(anyInt(), any())).thenReturn(mockQuery);
-		ScrollableResults mockResults = mock(ScrollableResults.class);
+		final ScrollableResults mockResults = mock(ScrollableResults.class);
 		when(mockResults.next()).thenReturn(true).thenReturn(false);
 		when(mockResults.get(eq(0))).thenReturn(VOTING_CARD_ID);
 		when(mockQuery.scroll(any(ScrollMode.class))).thenReturn(mockResults);
 		when(mockSession.createQuery(anyString())).thenReturn(mockQuery);
 
-		ByteArrayOutputStream baos = new ByteArrayOutputStream();
-		VotingCardWriter writer = spy(new VotingCardWriter(baos));
-		String tenantId = "100";
-		String electionEventId = "100";
+		final ByteArrayOutputStream baos = new ByteArrayOutputStream();
+		final VotingCardWriter writer = spy(new VotingCardWriter(baos));
+		final String tenantId = "100";
+		final String electionEventId = "100";
 
 		// when
 		ballotBoxRepository.findAndWriteUsedVotingCards(tenantId, electionEventId, writer);
 		writer.close();
 		final byte[] bytes = baos.toByteArray();
 		// i'm assuming that we write text data (csv)
-		String actualVotingCardId = new String(bytes, StandardCharsets.UTF_8);
+		final String actualVotingCardId = new String(bytes, StandardCharsets.UTF_8);
 
 		// then (csv writer always writes value + newline)
 		verify(writer, times(1)).write(any());

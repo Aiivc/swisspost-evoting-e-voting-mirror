@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.ballotbox;
 
@@ -7,14 +7,14 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Helper to fit a collection into partitions of a suggested size. The minimum size for a partition
- * is the recommended size, if enough elements are present; the maximum is (minimumSize * 2) - 1.
+ * Helper to fit a collection into partitions of a suggested size. The minimum size for a partition is the recommended size, if enough elements are
+ * present; the maximum is (minimumSize * 2) - 1.
  */
 class PartitionCalculator {
 
 	private final int minimumRecommendedPartitionSize;
 
-	PartitionCalculator(int minimumRecommendedPartitionSize) {
+	PartitionCalculator(final int minimumRecommendedPartitionSize) {
 		if (minimumRecommendedPartitionSize < 1) {
 			throw new IllegalArgumentException("The minimum partition size must be a positive integer");
 		}
@@ -28,7 +28,7 @@ class PartitionCalculator {
 	 * @param totalItems the total items to partition
 	 * @return a map with each partition's size
 	 */
-	private int getPartitionCount(int totalItems) {
+	private int getPartitionCount(final int totalItems) {
 		// Calculate the partition count.
 		int count = totalItems / minimumRecommendedPartitionSize;
 		if (count == 0) {
@@ -37,12 +37,12 @@ class PartitionCalculator {
 		return count;
 	}
 
-	Map<Integer, PartitionDetails> getPartitionDetails(int totalItems) {
+	Map<Integer, PartitionDetails> getPartitionDetails(final int totalItems) {
 		// Calculate the partition count.
-		int partitionCount = getPartitionCount(totalItems);
+		final int partitionCount = getPartitionCount(totalItems);
 
 		// Create a map to hold the partitions.
-		Map<Integer, PartitionDetails> partitionDetails = new ConcurrentHashMap<>(partitionCount);
+		final Map<Integer, PartitionDetails> partitionDetails = new ConcurrentHashMap<>(partitionCount);
 
 		// Start filling up the partitions, if there are items.
 		if (totalItems > 0) {
@@ -52,9 +52,9 @@ class PartitionCalculator {
 						.put(partitionIndex, new PartitionDetails(partitionIndex * minimumRecommendedPartitionSize, minimumRecommendedPartitionSize));
 			}
 			// Find out any extra items that should be added to the last partition.
-			int remainingItems = totalItems - (partitionCount * minimumRecommendedPartitionSize);
+			final int remainingItems = totalItems - (partitionCount * minimumRecommendedPartitionSize);
 			if (remainingItems > 0) {
-				PartitionDetails lastPartitionDetails = partitionDetails.get(partitionCount - 1);
+				final PartitionDetails lastPartitionDetails = partitionDetails.get(partitionCount - 1);
 				// Add the remainder of the collection to the last page.
 				partitionDetails.put(partitionCount - 1,
 						new PartitionDetails(lastPartitionDetails.getOffset(), lastPartitionDetails.getSize() + remainingItems));
@@ -73,7 +73,7 @@ class PartitionCalculator {
 
 		private final int size;
 
-		PartitionDetails(int offset, int size) {
+		PartitionDetails(final int offset, final int size) {
 			this.offset = offset;
 			this.size = size;
 		}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.transformer;
 
@@ -31,17 +31,17 @@ public class ExtraDataTypesTransformer {
 	@Autowired
 	private ExtraDataTypeValueRepository extraDataTypeValueRepository;
 
-	public Set<ExtraDataTypeValue> fromExtraDataTypesToExtraDataTypeValues(Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
+	public Set<ExtraDataTypeValue> fromExtraDataTypesToExtraDataTypeValues(final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes) {
 
-		Set<ExtraDataTypeValue> extraDataTypeValues = new HashSet<>();
+		final Set<ExtraDataTypeValue> extraDataTypeValues = new HashSet<>();
 
-		for (Map.Entry<String, List<ExtraDataTypeValueRESTData>> extraDataTypeEntry : extraDataTypes.entrySet()) {
+		for (final Map.Entry<String, List<ExtraDataTypeValueRESTData>> extraDataTypeEntry : extraDataTypes.entrySet()) {
 
-			List<ExtraDataTypeValueRESTData> typeValues = extraDataTypeEntry.getValue();
-			String type = extraDataTypeEntry.getKey();
+			final List<ExtraDataTypeValueRESTData> typeValues = extraDataTypeEntry.getValue();
+			final String type = extraDataTypeEntry.getKey();
 
 			int valuesOrder = 0;
-			for (ExtraDataTypeValueRESTData extraDataTypeValueRequestData : typeValues) {
+			for (final ExtraDataTypeValueRESTData extraDataTypeValueRequestData : typeValues) {
 
 				ExtraDataTypeValue extraDataTypeValue = null;
 
@@ -68,13 +68,13 @@ public class ExtraDataTypesTransformer {
 		return extraDataTypeValues;
 	}
 
-	public Map<String, List<ExtraDataTypeValueRESTData>> fromExtraDataTypeValuesToExtraDataTypes(Set<ExtraDataTypeValue> extraDataTypeValues) {
+	public Map<String, List<ExtraDataTypeValueRESTData>> fromExtraDataTypeValuesToExtraDataTypes(final Set<ExtraDataTypeValue> extraDataTypeValues) {
 
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = new HashMap<>();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypes = new HashMap<>();
 
-		for (ExtraDataTypeValue extraDataTypeValue : extraDataTypeValues) {
+		for (final ExtraDataTypeValue extraDataTypeValue : extraDataTypeValues) {
 
-			ExtraDataTypeValueRESTData extraDataTypeValueRESTData = new ExtraDataTypeValueRESTData();
+			final ExtraDataTypeValueRESTData extraDataTypeValueRESTData = new ExtraDataTypeValueRESTData();
 
 			extraDataTypeValueRESTData.setId(extraDataTypeValue.getId());
 			extraDataTypeValueRESTData.setOrder(extraDataTypeValue.getOrder());
@@ -88,7 +88,7 @@ public class ExtraDataTypesTransformer {
 			extraDataTypes.get(extraDataTypeValue.getType()).add(extraDataTypeValueRESTData);
 		}
 
-		for (Map.Entry<String, List<ExtraDataTypeValueRESTData>> entry : extraDataTypes.entrySet()) {
+		for (final Map.Entry<String, List<ExtraDataTypeValueRESTData>> entry : extraDataTypes.entrySet()) {
 			Collections.sort(entry.getValue(), COMPARATOR);
 		}
 

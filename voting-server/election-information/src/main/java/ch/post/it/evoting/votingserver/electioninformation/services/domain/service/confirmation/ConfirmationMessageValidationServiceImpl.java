@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation;
 
@@ -32,27 +32,27 @@ public class ConfirmationMessageValidationServiceImpl implements ConfirmationMes
 
 	@Inject
 	@Any
-	void setValidations(Instance<ConfirmationMessageValidation> instance) {
-		for (ConfirmationMessageValidation validation : instance) {
+	void setValidations(final Instance<ConfirmationMessageValidation> instance) {
+		for (final ConfirmationMessageValidation validation : instance) {
 			validations.add(validation);
 		}
 	}
 
 	@Override
-	public ConfirmationInformationResult validateConfirmationMessage(String tenantId, String electionEventId, String votingCardId,
-			ConfirmationInformation confirmationInformation, AuthenticationToken authenticationToken) {
+	public ConfirmationInformationResult validateConfirmationMessage(final String tenantId, final String electionEventId, final String votingCardId,
+			final ConfirmationInformation confirmationInformation, final AuthenticationToken authenticationToken) {
 
 		LOGGER.info(I18N.getMessage("ConfirmationMessageValidationService.validate.start"));
 
 		// result of validation
-		ConfirmationInformationResult confirmationInformationResult = new ConfirmationInformationResult();
+		final ConfirmationInformationResult confirmationInformationResult = new ConfirmationInformationResult();
 		confirmationInformationResult.setValid(true);
 		confirmationInformationResult.setElectionEventId(electionEventId);
 		confirmationInformationResult.setVotingCardId(votingCardId);
 
 		// execute validations
-		for (ConfirmationMessageValidation validation : validations) {
-			ValidationError validationErrorResult = validation
+		for (final ConfirmationMessageValidation validation : validations) {
+			final ValidationError validationErrorResult = validation
 					.execute(tenantId, electionEventId, votingCardId, confirmationInformation, authenticationToken);
 			if (validationErrorResult.getValidationErrorType().equals(ValidationErrorType.SUCCESS)) {
 				LOGGER.info(I18N.getMessage("ConfirmationMessageValidationService.validate.validationSuccess"),

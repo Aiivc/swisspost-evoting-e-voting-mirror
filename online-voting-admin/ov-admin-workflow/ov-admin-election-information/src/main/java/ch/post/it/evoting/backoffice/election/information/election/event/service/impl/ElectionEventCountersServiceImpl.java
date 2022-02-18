@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
@@ -74,7 +74,7 @@ public class ElectionEventCountersServiceImpl implements ElectionEventCountersSe
 	@Override
 	public ElectionEventCounters initialize(final ElectionEvent electionEvent) {
 
-		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
+		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setElectionEvent(electionEvent);
 		electionEventCounters.setId(PrimaryKeyGenerator.generate());
 		electionEvent.setElectionEventCounters(electionEventCounters);
@@ -91,27 +91,27 @@ public class ElectionEventCountersServiceImpl implements ElectionEventCountersSe
 	public void updateCount(final ElectionEventCounters electionEventCounters, final Countable countable) {
 
 		if (countable instanceof Contest) {
-			Contest contest = (Contest) countable;
+			final Contest contest = (Contest) countable;
 			updateContestsCount(electionEventCounters, contest);
 		}
 
 		if (countable instanceof Ballot) {
-			Ballot ballot = (Ballot) countable;
+			final Ballot ballot = (Ballot) countable;
 			updateBallotsCount(electionEventCounters, ballot);
 		}
 
 		if (countable instanceof BallotBox) {
-			BallotBox ballotBox = (BallotBox) countable;
+			final BallotBox ballotBox = (BallotBox) countable;
 			updateBallotBoxesCount(electionEventCounters, ballotBox);
 		}
 
 		if (countable instanceof VotingCardSet) {
-			VotingCardSet votingCardSet = (VotingCardSet) countable;
+			final VotingCardSet votingCardSet = (VotingCardSet) countable;
 			updateVotingCardSetsCount(electionEventCounters, votingCardSet);
 		}
 
 		if (countable instanceof ElectoralAuthority) {
-			ElectoralAuthority electoralAuthority = (ElectoralAuthority) countable;
+			final ElectoralAuthority electoralAuthority = (ElectoralAuthority) countable;
 			updateElectoralAuthoritiesCount(electionEventCounters, electoralAuthority);
 		}
 	}
@@ -124,7 +124,7 @@ public class ElectionEventCountersServiceImpl implements ElectionEventCountersSe
 	 */
 	private void updateContestsCount(final ElectionEventCounters electionEventCounters, final Contest contest) {
 
-		int newContestCount = contestRepository.countByElectionEvent(contest.getElectionEvent()).intValue();
+		final int newContestCount = contestRepository.countByElectionEvent(contest.getElectionEvent()).intValue();
 
 		electionEventCounters.setContestsCount(newContestCount);
 		electionEventCountersRepository.save(electionEventCounters);
@@ -137,7 +137,7 @@ public class ElectionEventCountersServiceImpl implements ElectionEventCountersSe
 	 * @param ballot                the ballot
 	 */
 	private void updateBallotsCount(final ElectionEventCounters electionEventCounters, final Ballot ballot) {
-		int newBallotsCount = ballotRepository.countByElectionEvent(ballot.getElectionEvent()).intValue();
+		final int newBallotsCount = ballotRepository.countByElectionEvent(ballot.getElectionEvent()).intValue();
 
 		electionEventCounters.setBallotsCount(newBallotsCount);
 		electionEventCountersRepository.save(electionEventCounters);
@@ -150,7 +150,7 @@ public class ElectionEventCountersServiceImpl implements ElectionEventCountersSe
 	 * @param ballotBox             the ballot box
 	 */
 	private void updateBallotBoxesCount(final ElectionEventCounters electionEventCounters, final BallotBox ballotBox) {
-		int newBallotBoxesCount = ballotBoxRepository.countByElectionEvent(ballotBox.getElectionEvent()).intValue();
+		final int newBallotBoxesCount = ballotBoxRepository.countByElectionEvent(ballotBox.getElectionEvent()).intValue();
 
 		electionEventCounters.setBallotBoxesCount(newBallotBoxesCount);
 		electionEventCountersRepository.save(electionEventCounters);
@@ -163,7 +163,7 @@ public class ElectionEventCountersServiceImpl implements ElectionEventCountersSe
 	 * @param votingCardSet         the voting card set
 	 */
 	private void updateVotingCardSetsCount(final ElectionEventCounters electionEventCounters, final VotingCardSet votingCardSet) {
-		int newVotingCardSetsCount = votingCardSetRepository.countByElectionEvent(votingCardSet.getElectionEvent()).intValue();
+		final int newVotingCardSetsCount = votingCardSetRepository.countByElectionEvent(votingCardSet.getElectionEvent()).intValue();
 
 		electionEventCounters.setVotingCardSetsCount(newVotingCardSetsCount);
 		electionEventCountersRepository.save(electionEventCounters);
@@ -176,7 +176,7 @@ public class ElectionEventCountersServiceImpl implements ElectionEventCountersSe
 	 * @param electoralAuthority    the electoral authority
 	 */
 	private void updateElectoralAuthoritiesCount(final ElectionEventCounters electionEventCounters, final ElectoralAuthority electoralAuthority) {
-		int newVotingCardSetsCount = electoralAuthorityRepository.countByElectionEvent(electoralAuthority.getElectionEvent()).intValue();
+		final int newVotingCardSetsCount = electoralAuthorityRepository.countByElectionEvent(electoralAuthority.getElectionEvent()).intValue();
 
 		electionEventCounters.setElectionAuthoritiesCount(newVotingCardSetsCount);
 		electionEventCountersRepository.save(electionEventCounters);

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -43,21 +43,21 @@ class ElectionEventExportResourceListBuilder {
 
 		LogUtil.info("Building list of ElectionEventExportResource...");
 
-		List<ElectionEventExportResource> electionEventExportResources = new ArrayList<ElectionEventExportResource>();
+		final List<ElectionEventExportResource> electionEventExportResources = new ArrayList<ElectionEventExportResource>();
 
-		List<ElectionEvent> electionEvents = exportData.getElectionEvents();
+		final List<ElectionEvent> electionEvents = exportData.getElectionEvents();
 
 		if (electionEvents == null) {
 			return electionEventExportResources;
 		}
 
-		for (ElectionEvent electionEvent : electionEvents) {
+		for (final ElectionEvent electionEvent : electionEvents) {
 
 			if (isExportLockSettingSetAndStatusNotLocked(electionEvent)) {
 				continue;
 			}
 
-			ElectionEventExportResource electionEventExportResource = new ElectionEventExportResource();
+			final ElectionEventExportResource electionEventExportResource = new ElectionEventExportResource();
 
 			electionEventExportResource.setId(electionEvent.getId());
 			electionEventExportResource.setDefaultTitle(electionEvent.getTitle());
@@ -69,7 +69,7 @@ class ElectionEventExportResourceListBuilder {
 
 			electionEventExportResource.setGracePeriod(String.valueOf(electionEvent.getGracePeriod()));
 
-			AdministrationAuthority administrationAuthority = electionEvent.getAdministrationAuthority();
+			final AdministrationAuthority administrationAuthority = electionEvent.getAdministrationAuthority();
 
 			if (administrationAuthority != null) {
 				electionEventExportResource.getAdministrationAuthority().setId(administrationAuthority.getId());

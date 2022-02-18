@@ -1,9 +1,10 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.ws.application.execution;
 
 import java.io.IOException;
+import java.util.Base64;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -140,10 +141,14 @@ public class CastCodeResource {
 		trackIdInstance.setTrackId(trackingId);
 
 		// get the cast code from the repository.
-		VoteCastCode voteCastCode = voteCastCodeRepository.findByTenantIdElectionEventIdVotingCardId(tenantId, electionEventId, votingCardId);
+		final VoteCastCode voteCastCode = voteCastCodeRepository.findByTenantIdElectionEventIdVotingCardId(tenantId, electionEventId, votingCardId);
+
+		final ShortVoteCastReturnCodeAndComputeResults shortVoteCastReturnCodeAndComputeResults = new ShortVoteCastReturnCodeAndComputeResults();
+		shortVoteCastReturnCodeAndComputeResults.setShortVoteCastReturnCode(voteCastCode.getVoteCastCode());
+		shortVoteCastReturnCodeAndComputeResults.setComputationResults(Base64.getEncoder().encodeToString(voteCastCode.getComputationResults()));
 
 		// returns the vote cast code
-		return Response.ok(voteCastCode).build();
+		return Response.ok(shortVoteCastReturnCodeAndComputeResults).build();
 	}
 
 	@GET

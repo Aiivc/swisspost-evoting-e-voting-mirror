@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.domain.model.verification;
 
@@ -104,7 +104,7 @@ public class Verification {
 	 * @param id The id to set.
 	 */
 	@JsonIgnore
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -124,7 +124,7 @@ public class Verification {
 	 * @param tenantId The tenantId to set.
 	 */
 	@JsonProperty
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -143,7 +143,7 @@ public class Verification {
 	 *
 	 * @param electionEventId The electionEventId to set.
 	 */
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -161,7 +161,7 @@ public class Verification {
 	 *
 	 * @param verificationCardId the new verification card id
 	 */
-	public void setVerificationCardId(String verificationCardId) {
+	public void setVerificationCardId(final String verificationCardId) {
 		this.verificationCardId = verificationCardId;
 	}
 
@@ -179,7 +179,7 @@ public class Verification {
 	 *
 	 * @param verificationCardKeystore The masking value to set
 	 */
-	public void setVerificationCardKeystore(String verificationCardKeystore) {
+	public void setVerificationCardKeystore(final String verificationCardKeystore) {
 		this.verificationCardKeystore = verificationCardKeystore;
 	}
 
@@ -197,7 +197,7 @@ public class Verification {
 	 *
 	 * @param signedVerificationPublicKey The signedVerificationPublicKey to set
 	 */
-	public void setSignedVerificationPublicKey(String signedVerificationPublicKey) {
+	public void setSignedVerificationPublicKey(final String signedVerificationPublicKey) {
 		this.signedVerificationPublicKey = signedVerificationPublicKey;
 	}
 
@@ -215,7 +215,7 @@ public class Verification {
 	 *
 	 * @param verificationCardSetId The verificationCardSetId to set.
 	 */
-	public void setVerificationCardSetId(String verificationCardSetId) {
+	public void setVerificationCardSetId(final String verificationCardSetId) {
 		this.verificationCardSetId = verificationCardSetId;
 	}
 }

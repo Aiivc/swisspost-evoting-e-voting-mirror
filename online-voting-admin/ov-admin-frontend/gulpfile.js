@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 const gulp = require('gulp');
 const del = require('del');
@@ -100,7 +100,6 @@ gulp.task('dev',
 		notificationTask('dev:notify', '\uD83C\uDF89 Success!', 'App is up and running!');
 		return handleTaskSequenceError(done);
 	});
-
 
 
 /**

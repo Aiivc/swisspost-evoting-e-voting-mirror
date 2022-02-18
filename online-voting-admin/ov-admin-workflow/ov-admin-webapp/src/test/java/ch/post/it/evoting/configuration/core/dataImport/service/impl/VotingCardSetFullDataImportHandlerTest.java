@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /*
  *
@@ -66,41 +66,41 @@ public class VotingCardSetFullDataImportHandlerTest {
 	public void testDoVotingCardSetCreateHappyPath() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
-		VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
+		final VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
 		votingCardSetImport.setAlias("aias");
 		votingCardSetImport.setDescription("descr");
 		votingCardSetImport.setEntityId("extId1");
 		votingCardSetImport.setNumberOfVotingCardsToGenerate("10");
 		votingCardSetImport.setTitle("title");
 
-		List<VotingCardSetImport> votingCardSets = new ArrayList<VotingCardSetImport>();
+		final List<VotingCardSetImport> votingCardSets = new ArrayList<VotingCardSetImport>();
 		votingCardSets.add(votingCardSetImport);
 		electionEventImport.setVotingCardSets(votingCardSets);
 
-		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotBoxIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		Map<String, String> votingCardSetIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> votingCardSetIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotBoxIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateVotingCardSetResponse createVotingCardSetResponse = new CreateVotingCardSetResponse();
+		final CreateVotingCardSetResponse createVotingCardSetResponse = new CreateVotingCardSetResponse();
 		createVotingCardSetResponse.setId("id1");
 
-		VotingCardSetListResource votingCardSetListResource = new VotingCardSetListResource();
+		final VotingCardSetListResource votingCardSetListResource = new VotingCardSetListResource();
 
-		CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = new CreateUpdateVotingCardSetRequest();
+		final CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = new CreateUpdateVotingCardSetRequest();
 
 		/* Expectations */
 		Mockito.when(mockVotingCardSetProxy.createVotingCardSet(Mockito.any(CreateUpdateVotingCardSetRequest.class)))
 				.thenReturn(createVotingCardSetResponse);
 
 		Mockito.when(mockVotingCardSetDataImportTransformer
-				.fromImportToBallotBoxUpdateRequest(votingCardSetImport, ballotBoxIdsAndExternalIdsRelations, electionEventId))
+						.fromImportToBallotBoxUpdateRequest(votingCardSetImport, ballotBoxIdsAndExternalIdsRelations, electionEventId))
 				.thenReturn(updateVotingCardSetRequest);
 
 		Mockito.when(mockVotingCardSetProxy.updateVotingCardSets(updateVotingCardSetRequest, "id", "id1", electionEventId))
@@ -123,29 +123,29 @@ public class VotingCardSetFullDataImportHandlerTest {
 	public void testDoVotingCardSetCreateWithErrors1() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
-		VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
+		final VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
 		votingCardSetImport.setAlias("aias");
 		votingCardSetImport.setDescription("descr");
 		votingCardSetImport.setEntityId("extId1");
 		votingCardSetImport.setNumberOfVotingCardsToGenerate("10");
 		votingCardSetImport.setTitle("title");
 
-		List<VotingCardSetImport> votingCardSets = new ArrayList<VotingCardSetImport>();
+		final List<VotingCardSetImport> votingCardSets = new ArrayList<VotingCardSetImport>();
 		votingCardSets.add(votingCardSetImport);
 		electionEventImport.setVotingCardSets(votingCardSets);
 
-		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotBoxIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		Map<String, String> votingCardSetIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> votingCardSetIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotBoxIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateVotingCardSetResponse createVotingCardSetResponse = new CreateVotingCardSetResponse();
+		final CreateVotingCardSetResponse createVotingCardSetResponse = new CreateVotingCardSetResponse();
 		createVotingCardSetResponse.getErrors().add(ResponseError.createError("test", "test", "test"));
 
 		/* Expectations */
@@ -166,42 +166,42 @@ public class VotingCardSetFullDataImportHandlerTest {
 	public void testDoVotingCardSetCreateWithError2() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
-		VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
+		final VotingCardSetImport votingCardSetImport = new VotingCardSetImport();
 		votingCardSetImport.setAlias("aias");
 		votingCardSetImport.setDescription("descr");
 		votingCardSetImport.setEntityId("extId1");
 		votingCardSetImport.setNumberOfVotingCardsToGenerate("10");
 		votingCardSetImport.setTitle("title");
 
-		List<VotingCardSetImport> votingCardSets = new ArrayList<VotingCardSetImport>();
+		final List<VotingCardSetImport> votingCardSets = new ArrayList<VotingCardSetImport>();
 		votingCardSets.add(votingCardSetImport);
 		electionEventImport.setVotingCardSets(votingCardSets);
 
-		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotBoxIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		Map<String, String> votingCardSetIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> votingCardSetIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotBoxIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
-		CreateVotingCardSetResponse createVotingCardSetResponse = new CreateVotingCardSetResponse();
+		final CreateVotingCardSetResponse createVotingCardSetResponse = new CreateVotingCardSetResponse();
 		createVotingCardSetResponse.setId("id1");
 
-		VotingCardSetListResource votingCardSetListResource = new VotingCardSetListResource();
+		final VotingCardSetListResource votingCardSetListResource = new VotingCardSetListResource();
 		votingCardSetListResource.getErrors().add(ResponseError.createError("test", "test", "test"));
 
-		CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = new CreateUpdateVotingCardSetRequest();
+		final CreateUpdateVotingCardSetRequest updateVotingCardSetRequest = new CreateUpdateVotingCardSetRequest();
 
 		/* Expectations */
 		Mockito.when(mockVotingCardSetProxy.createVotingCardSet(Mockito.any(CreateUpdateVotingCardSetRequest.class)))
 				.thenReturn(createVotingCardSetResponse);
 
 		Mockito.when(mockVotingCardSetDataImportTransformer
-				.fromImportToBallotBoxUpdateRequest(votingCardSetImport, ballotBoxIdsAndExternalIdsRelations, electionEventId))
+						.fromImportToBallotBoxUpdateRequest(votingCardSetImport, ballotBoxIdsAndExternalIdsRelations, electionEventId))
 				.thenReturn(updateVotingCardSetRequest);
 
 		Mockito.when(mockVotingCardSetProxy.updateVotingCardSets(updateVotingCardSetRequest, "id", "id1", electionEventId))
@@ -224,17 +224,17 @@ public class VotingCardSetFullDataImportHandlerTest {
 	public void testDoVotingCardSetCreateNoVotingCards() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 
-		Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> ballotBoxIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotBoxIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		Map<String, String> votingCardSetIdsAndExternalIdsRelations = new HashMap<String, String>();
+		final Map<String, String> votingCardSetIdsAndExternalIdsRelations = new HashMap<String, String>();
 		ballotBoxIdsAndExternalIdsRelations.put("extId1", "id1");
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
 
-		String electionEventId = "1";
+		final String electionEventId = "1";
 
 		/* Execution */
 		classUnderTest.doVotingCardSetCreate(electionEventImport, electionEventId, votingCardSetIdsAndExternalIdsRelations,

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.certificateregistry.services.domain.model.certificate;
 
@@ -67,7 +67,7 @@ public class CertificateEntity extends PlatformCAEntity {
 	 *
 	 * @param id New value of The identifier for this ballot..
 	 */
-	public void setId(Long id) {
+	public void setId(final Long id) {
 		this.id = id;
 	}
 
@@ -83,10 +83,9 @@ public class CertificateEntity extends PlatformCAEntity {
 	/**
 	 * Sets the identifier of an election event for the current certificate..
 	 *
-	 * @param electionEventId New value of The identifier of an election event for the current
-	 *                        certificate..
+	 * @param electionEventId New value of The identifier of an election event for the current certificate..
 	 */
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -104,7 +103,7 @@ public class CertificateEntity extends PlatformCAEntity {
 	 *
 	 * @param tenantId New value of The identifier of a tenant for the current certificate..
 	 */
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 

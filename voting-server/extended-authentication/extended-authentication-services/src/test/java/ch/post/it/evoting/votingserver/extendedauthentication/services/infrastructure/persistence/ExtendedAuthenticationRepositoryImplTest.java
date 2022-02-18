@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.persistence;
 
@@ -50,10 +50,10 @@ public class ExtendedAuthenticationRepositoryImplTest {
 
 	@Test
 	public void find() throws Exception {
-		ExtendedAuthentication extendedAuthentication = buildAndSave(VOTING_CARD_ID_2);
+		final ExtendedAuthentication extendedAuthentication = buildAndSave(VOTING_CARD_ID_2);
 		transactionHelper.executeInTransaction(new VoidRunnable() {
 			@Override
-			public void doRun(EntityManager entityManager) throws Exception {
+			public void doRun(final EntityManager entityManager) throws Exception {
 
 				extendedAuthenticationFromDb = extendedAuthenticationRepository.getForUpdate(TENANT_ID, VOTING_CARD_ID_2, ELECTION_EVENT);
 			}
@@ -68,10 +68,10 @@ public class ExtendedAuthenticationRepositoryImplTest {
 
 	@Test
 	public void getWithoutLockingSuccessful() throws Exception {
-		ExtendedAuthentication extendedAuthentication = buildAndSave(VOTING_CARD_ID_2);
+		final ExtendedAuthentication extendedAuthentication = buildAndSave(VOTING_CARD_ID_2);
 		transactionHelper.executeInTransaction(new VoidRunnable() {
 			@Override
-			public void doRun(EntityManager entityManager) throws Exception {
+			public void doRun(final EntityManager entityManager) throws Exception {
 
 				extendedAuthenticationFromDb = extendedAuthenticationRepository.getForRead(TENANT_ID, VOTING_CARD_ID_2, ELECTION_EVENT);
 			}
@@ -89,7 +89,7 @@ public class ExtendedAuthenticationRepositoryImplTest {
 		buildAndSave("Voting Card Id");
 		transactionHelper.executeInTransaction(new VoidRunnable() {
 			@Override
-			public void doRun(EntityManager entityManager) throws Exception {
+			public void doRun(final EntityManager entityManager) throws Exception {
 				extendedAuthenticationFromDb = extendedAuthenticationRepository.getForUpdate(TENANT_ID, "NOT_IN_DB", ELECTION_EVENT);
 			}
 		});
@@ -98,10 +98,10 @@ public class ExtendedAuthenticationRepositoryImplTest {
 
 	@Test
 	public void update() throws Exception {
-		ExtendedAuthentication extendedAuthentication = buildAndSave(VOTING_CARD_ID_2);
+		final ExtendedAuthentication extendedAuthentication = buildAndSave(VOTING_CARD_ID_2);
 		transactionHelper.executeInTransaction(new VoidRunnable() {
 			@Override
-			public void doRun(EntityManager entityManager) throws Exception {
+			public void doRun(final EntityManager entityManager) throws Exception {
 				extendedAuthenticationFromDb = extendedAuthenticationRepository.getForUpdate(TENANT_ID, VOTING_CARD_ID_2, ELECTION_EVENT);
 			}
 		});
@@ -115,14 +115,14 @@ public class ExtendedAuthenticationRepositoryImplTest {
 
 		transactionHelper.executeInTransaction(new VoidRunnable() {
 			@Override
-			public void doRun(EntityManager entityManager) throws Exception {
+			public void doRun(final EntityManager entityManager) throws Exception {
 				extendedAuthenticationFromDb = extendedAuthenticationRepository.getForUpdate(TENANT_ID, VOTING_CARD_ID_2, ELECTION_EVENT);
 				extendedAuthenticationRepository.delete(extendedAuthenticationFromDb.get());
 			}
 		});
 		transactionHelper.executeInTransaction(new VoidRunnable() {
 			@Override
-			public void doRun(EntityManager entityManager) throws Exception {
+			public void doRun(final EntityManager entityManager) throws Exception {
 				extendedAuthenticationFromDb = extendedAuthenticationRepository.getForUpdate(TENANT_ID, VOTING_CARD_ID_2, ELECTION_EVENT);
 			}
 		});
@@ -137,14 +137,14 @@ public class ExtendedAuthenticationRepositoryImplTest {
 
 		transactionHelper.executeInTransaction(new VoidRunnable() {
 			@Override
-			public void doRun(EntityManager entityManager) throws Exception {
-				Optional<ExtendedAuthentication> ea = extendedAuthenticationRepository.getForRead("notFound", "notFound", "notFound");
+			public void doRun(final EntityManager entityManager) throws Exception {
+				final Optional<ExtendedAuthentication> ea = extendedAuthenticationRepository.getForRead("notFound", "notFound", "notFound");
 				Assert.assertFalse(ea.isPresent());
 			}
 		});
 	}
 
-	private ExtendedAuthentication buildAndSave(String votingCardId2) {
+	private ExtendedAuthentication buildAndSave(final String votingCardId2) {
 		return new ExtendedAuthenticationTestdataBuilder(entityManager).withEncryptedStartVotingKey(ENCRYPTED_START_VOTING_KEY)
 				.withVotingCardId2(votingCardId2).withTenantId(TENANT_ID).withElectionEvent(ELECTION_EVENT).withAttempts(0)
 				.withCredentialId(CREDENTIAL_ID).buildAndSave();

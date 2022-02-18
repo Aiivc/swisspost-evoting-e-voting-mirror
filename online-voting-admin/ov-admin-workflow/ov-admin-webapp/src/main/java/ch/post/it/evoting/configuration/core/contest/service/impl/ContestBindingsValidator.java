@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.service.impl;
 
@@ -36,9 +36,9 @@ public class ContestBindingsValidator {
 
 		LogUtil.debug("Validates that the bound ballots are not in state Locked");
 
-		for (String ballotId : boundBallotIds) {
+		for (final String ballotId : boundBallotIds) {
 
-			BallotData ballotData = ballotService.getBallotById(ballotId);
+			final BallotData ballotData = ballotService.getBallotById(ballotId);
 
 			if (!ballotData.getErrors().isEmpty()) {
 				return;

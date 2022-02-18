@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.dataImport.service.impl;
 
@@ -42,7 +42,7 @@ public class ElectionEventDataImportTransformerTest {
 	public void testFromImportToElectionEventCreateRequest() {
 
 		/* Preparation */
-		ElectionEventImport electionEventImport = new ElectionEventImport();
+		final ElectionEventImport electionEventImport = new ElectionEventImport();
 		electionEventImport.setTitle("title");
 		electionEventImport.setAlias("alias");
 		electionEventImport.setDescription("description");
@@ -50,7 +50,7 @@ public class ElectionEventDataImportTransformerTest {
 		electionEventImport.setDateTo("dateTo");
 		electionEventImport.setGracePeriod("4444");
 
-		EncriptionParametersImportRequest encriptionParametersImportRequest = new EncriptionParametersImportRequest();
+		final EncriptionParametersImportRequest encriptionParametersImportRequest = new EncriptionParametersImportRequest();
 		encriptionParametersImportRequest.setG("3");
 		encriptionParametersImportRequest.setP("101326835539267656086096702810971872183173872962478082855344632027744072632843");
 		encriptionParametersImportRequest.setQ("50663417769633828043048351405485936091586936481239041427672316013872036316421");
@@ -58,7 +58,7 @@ public class ElectionEventDataImportTransformerTest {
 
 
 		/* Execution */
-		CreateUpdateElectionEventRequest createUpdateElectionEventRequest = classUnderTest
+		final CreateUpdateElectionEventRequest createUpdateElectionEventRequest = classUnderTest
 				.fromImportToElectionEventCreateRequest(electionEventImport, encriptionParametersImportRequest, Stream.of("3", "5", "7", "11"),
 						"some_data".getBytes(StandardCharsets.UTF_8), "some_data".getBytes(StandardCharsets.UTF_8),
 						"some_data".getBytes(StandardCharsets.UTF_8));

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
@@ -55,37 +55,37 @@ public class VotingCardSetExportResourceListBuilderTest {
 	public void testBuild() {
 
 		/* Preparation */
-		VotingCardSet votingCardSet = new VotingCardSet();
+		final VotingCardSet votingCardSet = new VotingCardSet();
 		votingCardSet.setId("myID");
 		votingCardSet.setTitle("title");
 		votingCardSet.setDescription("description");
 		votingCardSet.setAlias("alias");
 		votingCardSet.setRequestedVotingCardsNumber(200);
 		votingCardSet.setStatus(Status.LOCKED);
-		ElectionEvent ee = new ElectionEvent();
+		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("eeId");
 		votingCardSet.setElectionEvent(ee);
 
-		List<VotingCardSet> votingCardSets = new ArrayList<VotingCardSet>();
+		final List<VotingCardSet> votingCardSets = new ArrayList<VotingCardSet>();
 
 		votingCardSets.add(votingCardSet);
 
-		ExportData exportData = new ExportData();
+		final ExportData exportData = new ExportData();
 		exportData.getVotingCardSets().add(votingCardSet);
 
-		GeneralSettings generalSettings = new GeneralSettings();
+		final GeneralSettings generalSettings = new GeneralSettings();
 		generalSettings.setExportOnlyLocked(true);
-		GeneralSettingsData generalSettingsData = new GeneralSettingsData();
+		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
 		/* Expectations */
 		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
 		/* Execution */
-		List<VotingCardSetExportResource> votingCardSetExportResources = classUnderTest.build(exportData);
+		final List<VotingCardSetExportResource> votingCardSetExportResources = classUnderTest.build(exportData);
 
 		/* Verifications */
-		VotingCardSetExportResource votingCardSetExportResource = votingCardSetExportResources.get(0);
+		final VotingCardSetExportResource votingCardSetExportResource = votingCardSetExportResources.get(0);
 
 		assertEquals("myID", votingCardSetExportResource.getId());
 		assertEquals("title", votingCardSetExportResource.getDefaultTitle());

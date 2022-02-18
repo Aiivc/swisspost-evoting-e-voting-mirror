@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.log;
 
@@ -41,12 +41,12 @@ public class EiContextListener implements ServletContextListener {
 
 		LOGGER.info(CONTEXT + " - context initialized, will attempt to activate tenant if data exists in DB");
 
-		TenantActivator tenantActivator = new TenantActivator(tenantKeystoreRepository, eiTenantSystemKeys, CONTEXT);
+		final TenantActivator tenantActivator = new TenantActivator(tenantKeystoreRepository, eiTenantSystemKeys, CONTEXT);
 
-		List<String> tenantIDsActivatedTenants = tenantActivator.activateTenantsFromDbAndFiles();
+		final List<String> tenantIDsActivatedTenants = tenantActivator.activateTenantsFromDbAndFiles();
 
 		LOGGER.info(CONTEXT + " - completed tenant activation process");
-		for (String tenantID : tenantIDsActivatedTenants) {
+		for (final String tenantID : tenantIDsActivatedTenants) {
 			LOGGER.info(CONTEXT + " - activated tenant: {}", tenantID);
 		}
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.service.impl;
 
@@ -43,9 +43,9 @@ public class ContestTranslationBuilderImpl implements ContestTranslationBuilder 
 	public Set<ContestTranslation> buildTranslation(final String contestId, final UpdateContestRequest updateContestRequest,
 			final List<ContestTranslationRESTResource> contestTranslationResources) {
 
-		Set<ContestTranslation> contestTranslations = new HashSet<>();
+		final Set<ContestTranslation> contestTranslations = new HashSet<>();
 
-		for (ContestTranslationRESTResource contestTranslationResource : contestTranslationResources) {
+		for (final ContestTranslationRESTResource contestTranslationResource : contestTranslationResources) {
 
 			buildBasicFieldsTranslations(contestId, contestTranslationResource, contestTranslations);
 
@@ -59,40 +59,40 @@ public class ContestTranslationBuilderImpl implements ContestTranslationBuilder 
 		return contestTranslations;
 	}
 
-	private void buildExtraDataTypeTranslations(UpdateContestRequest updateContestRequest, ContestTranslationRESTResource contestTranslationResource,
-			Set<ContestTranslation> contestTranslations) {
+	private void buildExtraDataTypeTranslations(final UpdateContestRequest updateContestRequest, final ContestTranslationRESTResource contestTranslationResource,
+			final Set<ContestTranslation> contestTranslations) {
 
-		Set<ExtraDataTypeValue> extraDataTypeValues = updateContestRequest.getExtraDataTypeValues();
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypeValuesTranslations = contestTranslationResource.getExtraDataTypes();
+		final Set<ExtraDataTypeValue> extraDataTypeValues = updateContestRequest.getExtraDataTypeValues();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypeValuesTranslations = contestTranslationResource.getExtraDataTypes();
 
-		for (ExtraDataTypeValue extraDataTypeValue : extraDataTypeValues) {
+		for (final ExtraDataTypeValue extraDataTypeValue : extraDataTypeValues) {
 
-			ContestTranslation ExtraDataTypeValueDataTranslation = new ContestTranslation();
+			final ContestTranslation ExtraDataTypeValueDataTranslation = new ContestTranslation();
 			ExtraDataTypeValueDataTranslation.setId(PrimaryKeyGenerator.generate());
 			ExtraDataTypeValueDataTranslation.setObjectId(extraDataTypeValue.getId());
 			ExtraDataTypeValueDataTranslation.setTranslationKey(ContestTranslationKey.EXTRA_DATA_TYPE_VALUE.getTranslationKey());
-			String translationValue = extraDataTypeValuesTranslations.get(extraDataTypeValue.getType()).get(extraDataTypeValue.getOrder()).getName();
+			final String translationValue = extraDataTypeValuesTranslations.get(extraDataTypeValue.getType()).get(extraDataTypeValue.getOrder()).getName();
 			ExtraDataTypeValueDataTranslation.setTranslationValue(translationValue);
 			ExtraDataTypeValueDataTranslation.setLocaleTag(contestTranslationResource.getLocale());
 			contestTranslations.add(ExtraDataTypeValueDataTranslation);
 		}
 	}
 
-	private void buildQuestionsTranslations(UpdateContestRequest updateContestRequest, ContestTranslationRESTResource contestTranslationResource,
-			Set<ContestTranslation> contestTranslations) {
+	private void buildQuestionsTranslations(final UpdateContestRequest updateContestRequest, final ContestTranslationRESTResource contestTranslationResource,
+			final Set<ContestTranslation> contestTranslations) {
 
-		Set<Question> questions = updateContestRequest.getQuestions();
+		final Set<Question> questions = updateContestRequest.getQuestions();
 
-		List<QuestionRESTData> questionsTranslations = contestTranslationResource.getQuestions();
+		final List<QuestionRESTData> questionsTranslations = contestTranslationResource.getQuestions();
 
-		String locale = contestTranslationResource.getLocale();
+		final String locale = contestTranslationResource.getLocale();
 
-		for (Question question : questions) {
+		for (final Question question : questions) {
 
-			for (QuestionRESTData questionRESTData : questionsTranslations) {
+			for (final QuestionRESTData questionRESTData : questionsTranslations) {
 
 				if (question.getAttribute().getAlias().equals(questionRESTData.getAlias())) {
-					ContestTranslation blankAttributeDataTranslation = new ContestTranslation();
+					final ContestTranslation blankAttributeDataTranslation = new ContestTranslation();
 					blankAttributeDataTranslation.setId(PrimaryKeyGenerator.generate());
 					blankAttributeDataTranslation.setObjectId(question.getBlankAttribute().getId());
 					blankAttributeDataTranslation.setTranslationKey(SystemExtraDataTypes.BLANK.name());
@@ -115,7 +115,7 @@ public class ContestTranslationBuilderImpl implements ContestTranslationBuilder 
 	private void buildBasicFieldsTranslations(final String contestId, final ContestTranslationRESTResource contestTranslationResource,
 			final Set<ContestTranslation> contestTranslations) {
 
-		ContestTranslation contestTitleTranslation = new ContestTranslation();
+		final ContestTranslation contestTitleTranslation = new ContestTranslation();
 		contestTitleTranslation.setId(PrimaryKeyGenerator.generate());
 		contestTitleTranslation.setObjectId(contestId);
 		contestTitleTranslation.setTranslationKey(ContestTranslationKey.TITLE.getTranslationKey());
@@ -123,7 +123,7 @@ public class ContestTranslationBuilderImpl implements ContestTranslationBuilder 
 		contestTitleTranslation.setLocaleTag(contestTranslationResource.getLocale());
 		contestTranslations.add(contestTitleTranslation);
 
-		ContestTranslation contestDescriptionTranslation = new ContestTranslation();
+		final ContestTranslation contestDescriptionTranslation = new ContestTranslation();
 		contestDescriptionTranslation.setId(PrimaryKeyGenerator.generate());
 		contestDescriptionTranslation.setObjectId(contestId);
 		contestDescriptionTranslation.setTranslationKey(ContestTranslationKey.DESCRIPTION.getTranslationKey());
@@ -131,7 +131,7 @@ public class ContestTranslationBuilderImpl implements ContestTranslationBuilder 
 		contestDescriptionTranslation.setLocaleTag(contestTranslationResource.getLocale());
 		contestTranslations.add(contestDescriptionTranslation);
 
-		ContestTranslation contestExplanationTextTranslation = new ContestTranslation();
+		final ContestTranslation contestExplanationTextTranslation = new ContestTranslation();
 		contestExplanationTextTranslation.setId(PrimaryKeyGenerator.generate());
 		contestExplanationTextTranslation.setObjectId(contestId);
 		contestExplanationTextTranslation.setTranslationKey(ContestTranslationKey.EXPLANATION_TEXT.getTranslationKey());
@@ -143,25 +143,25 @@ public class ContestTranslationBuilderImpl implements ContestTranslationBuilder 
 	private void buildAttributesDataTranslations(final UpdateContestRequest updateContestRequest,
 			final ContestTranslationRESTResource contestTranslationResource, final Set<ContestTranslation> contestTranslations) {
 
-		Set<Attribute> attributes = updateContestRequest.getAttributes();
+		final Set<Attribute> attributes = updateContestRequest.getAttributes();
 
-		List<AttributeRESTData> attributesTranslations = contestTranslationResource.getAttributes();
+		final List<AttributeRESTData> attributesTranslations = contestTranslationResource.getAttributes();
 
-		Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypesTranslations = contestTranslationResource.getExtraDataTypes();
+		final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypesTranslations = contestTranslationResource.getExtraDataTypes();
 
-		String locale = contestTranslationResource.getLocale();
+		final String locale = contestTranslationResource.getLocale();
 
 		buildAttributesDataTranslations(attributes, attributesTranslations, extraDataTypesTranslations, locale, contestTranslations);
 
 	}
 
 	private void buildAttributesDataTranslations(final Set<Attribute> attributes, final List<AttributeRESTData> attributesTranslations,
-			Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypesTranslations, String locale,
+			final Map<String, List<ExtraDataTypeValueRESTData>> extraDataTypesTranslations, final String locale,
 			final Set<ContestTranslation> contestTranslations) {
 
-		for (Attribute attribute : attributes) {
+		for (final Attribute attribute : attributes) {
 
-			AttributeRESTData attributeTranslation = attributesTranslations.get(attribute.getOrder());
+			final AttributeRESTData attributeTranslation = attributesTranslations.get(attribute.getOrder());
 
 			buildAttributeDataTranslations(attribute, attributeTranslation, locale, contestTranslations);
 
@@ -170,15 +170,15 @@ public class ContestTranslationBuilderImpl implements ContestTranslationBuilder 
 		}
 	}
 
-	private void buildAttributeDataTranslations(final Attribute attribute, final AttributeRESTData attributeTranslation, String locale,
+	private void buildAttributeDataTranslations(final Attribute attribute, final AttributeRESTData attributeTranslation, final String locale,
 			final Set<ContestTranslation> contestTranslations) {
 
-		for (AttributeData attributeDataValue : attribute.getAttributeData()) {
-			ContestTranslation attributeDataTranslation = new ContestTranslation();
+		for (final AttributeData attributeDataValue : attribute.getAttributeData()) {
+			final ContestTranslation attributeDataTranslation = new ContestTranslation();
 			attributeDataTranslation.setId(PrimaryKeyGenerator.generate());
 			attributeDataTranslation.setObjectId(attribute.getId());
-			String translationKey = attributeDataValue.getExtraDataTypeValue().getValue();
-			String translationValue = attributeTranslation.getAttributeExtraDataValues().get(attributeDataValue.getExtraDataTypeValue().getOrder())
+			final String translationKey = attributeDataValue.getExtraDataTypeValue().getValue();
+			final String translationValue = attributeTranslation.getAttributeExtraDataValues().get(attributeDataValue.getExtraDataTypeValue().getOrder())
 					.getText();
 			attributeDataTranslation.setTranslationKey(translationKey);
 			attributeDataTranslation.setTranslationValue(translationValue);

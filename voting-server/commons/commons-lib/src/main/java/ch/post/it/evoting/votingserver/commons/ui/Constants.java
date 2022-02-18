@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.ui;
 
@@ -81,8 +81,6 @@ public final class Constants {
 
 	public static final String PARAMETER_PATH_VERIFICATIONCARDSETDATA = "pathVerificationcardsetdata";
 
-	public static final String PARAMETER_PATH_VERIFICATIONCARDDERIVEDKEYS = "pathVerificationcardderivedkeys";
-
 	public static final String PARAMETER_PATH_EXT_AUTH = "extAuthPath";
 
 	public static final String PARAMETER_PATH_TOKENS = "pathTokens";
@@ -112,8 +110,6 @@ public final class Constants {
 	public static final String PARAMETER_PATH_CAST_CODE = "pathCastCode";
 
 	public static final String PARAMETER_PATH_VOTE = "pathVote";
-
-	public static final String PATH_ORCHESTRATOR = "pathOrchestrator";
 
 	public static final String VERIFICATION_CARD_ID = "verificationCardId";
 
@@ -158,6 +154,8 @@ public final class Constants {
 	public static final String VV = "VV";
 
 	public static final String OR = "OR";
+
+	public static final String MO = "MO";
 
 	public static final String PARAMETER_PATH_CONFIRMATIONS = "pathConfirmations";
 

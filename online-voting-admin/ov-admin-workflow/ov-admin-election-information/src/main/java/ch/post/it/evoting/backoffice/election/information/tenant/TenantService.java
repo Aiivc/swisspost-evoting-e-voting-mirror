@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.tenant;
 
@@ -14,8 +14,7 @@ public interface TenantService {
 	 * Retrieves the Tenant according to specified ID parameter.
 	 *
 	 * @param tenantId The Tenant ID.
-	 * @return Tenant object. @see
-	 * {@link ch.post.it.evoting.backoffice.election.information.model.entity}
+	 * @return Tenant object. @see {@link ch.post.it.evoting.backoffice.election.information.model.entity}
 	 * @throws InvalidParameterException
 	 * @throws ElectionEventException
 	 */

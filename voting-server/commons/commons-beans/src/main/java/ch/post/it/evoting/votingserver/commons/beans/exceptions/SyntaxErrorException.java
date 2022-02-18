@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.beans.exceptions;
 
@@ -22,7 +22,7 @@ public class SyntaxErrorException extends ValidationException {
 	 * @param <T>                  the type of constraint violation.
 	 * @param constraintViolations - the list of constraints violated.
 	 */
-	public SyntaxErrorException(Set<? extends ConstraintViolation<Object>> constraintViolations) {
+	public SyntaxErrorException(final Set<? extends ConstraintViolation<Object>> constraintViolations) {
 		super(constraintViolations);
 	}
 }

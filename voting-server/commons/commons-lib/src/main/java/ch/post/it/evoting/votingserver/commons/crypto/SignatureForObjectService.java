@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.commons.crypto;
 
@@ -37,7 +37,7 @@ public class SignatureForObjectService {
 	 * @param asymmetricService    - the asymmetric service instance.
 	 * @param privateKeyRepository - the private key repository instance.
 	 */
-	public SignatureForObjectService(AsymmetricServiceAPI asymmetricService, PrivateKeyForObjectRepository privateKeyRepository) {
+	public SignatureForObjectService(final AsymmetricServiceAPI asymmetricService, final PrivateKeyForObjectRepository privateKeyRepository) {
 		this.asymmetricService = asymmetricService;
 		this.privateKeyRepository = privateKeyRepository;
 	}
@@ -55,16 +55,16 @@ public class SignatureForObjectService {
 	 * @throws CryptographicOperationException if an error occurs during the signature operation or recovering the private key
 	 * @throws ResourceNotFoundException       if the private key identified by this tenant, election event id and alias can not be found
 	 */
-	public byte[] sign(String tenantId, String eeId, String objectId, String alias, String... data)
+	public byte[] sign(final String tenantId, final String eeId, final String objectId, final String alias, final String... data)
 			throws CryptographicOperationException, ResourceNotFoundException {
 
-		PrivateKey privateKey = privateKeyRepository.findByTenantEEIDObjectIdAlias(tenantId, eeId, objectId, alias);
+		final PrivateKey privateKey = privateKeyRepository.findByTenantEEIDObjectIdAlias(tenantId, eeId, objectId, alias);
 
-		byte[] signatureInput = StringUtils.join(data).getBytes(StandardCharsets.UTF_8);
+		final byte[] signatureInput = StringUtils.join(data).getBytes(StandardCharsets.UTF_8);
 
 		try {
 			return asymmetricService.sign(privateKey, signatureInput);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptographicOperationException("Error performing a signature:", e);
 		}
 	}
@@ -77,13 +77,13 @@ public class SignatureForObjectService {
 	 * @return a Public Key
 	 * @throws GeneralCryptoLibException
 	 */
-	public PublicKey getPublicKeyByAliasInCertificateChain(Certificate[] certChain, String alias) throws GeneralCryptoLibException {
+	public PublicKey getPublicKeyByAliasInCertificateChain(final Certificate[] certChain, final String alias) throws GeneralCryptoLibException {
 
 		PublicKey result = null;
-		for (Certificate c : certChain) {
-			CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate((X509Certificate) c);
-			X509DistinguishedName subject = wrappedCertificate.getSubjectDn();
-			String name = subject.getCommonName();
+		for (final Certificate c : certChain) {
+			final CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate((X509Certificate) c);
+			final X509DistinguishedName subject = wrappedCertificate.getSubjectDn();
+			final String name = subject.getCommonName();
 			if (name.equals(alias)) {
 				result = c.getPublicKey();
 				break;
@@ -100,24 +100,24 @@ public class SignatureForObjectService {
 	 * @throws GeneralCryptoLibException
 	 * @throws CryptographicOperationException
 	 */
-	public Map<String, String> getCertificatesAsMap(Certificate[] certChain) throws GeneralCryptoLibException, CryptographicOperationException {
+	public Map<String, String> getCertificatesAsMap(final Certificate[] certChain) throws GeneralCryptoLibException, CryptographicOperationException {
 
-		Map<String, String> certChainMap = new HashMap<>();
+		final Map<String, String> certChainMap = new HashMap<>();
 		try {
-			for (Certificate certificate : certChain) {
-				String certString = String.format("-----BEGIN CERTIFICATE-----%s-----END CERTIFICATE-----",
+			for (final Certificate certificate : certChain) {
+				final String certString = String.format("-----BEGIN CERTIFICATE-----%s-----END CERTIFICATE-----",
 						Base64.getEncoder().encodeToString(certificate.getEncoded()));
 
-				CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate((X509Certificate) certificate);
-				X509DistinguishedName subject = wrappedCertificate.getSubjectDn();
-				String name = subject.getCommonName();
+				final CryptoX509Certificate wrappedCertificate = new CryptoX509Certificate((X509Certificate) certificate);
+				final X509DistinguishedName subject = wrappedCertificate.getSubjectDn();
+				final String name = subject.getCommonName();
 
 				certChainMap.put(name, certString);
 
 			}
 
 			return certChainMap;
-		} catch (CertificateException e) {
+		} catch (final CertificateException e) {
 			throw new CryptographicOperationException("An error occured encoding a certificate object:", e);
 		}
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.domain.utils;
 
@@ -28,7 +28,7 @@ public class BeanUtils {
 
 	public static AuthenticationToken createAuthenticationToken() {
 
-		VoterInformation voterInformation = new VoterInformation();
+		final VoterInformation voterInformation = new VoterInformation();
 		voterInformation.setElectionEventId(ELECTION_EVENT_ID);
 		voterInformation.setTenantId(TENANT_ID);
 		voterInformation.setBallotBoxId(BALLOT_BOX_ID);
@@ -38,7 +38,7 @@ public class BeanUtils {
 		voterInformation.setVerificationCardSetId(VERIFICATION_CARD_SET_ID);
 		voterInformation.setVotingCardId(VOTING_CARD_ID);
 		voterInformation.setVotingCardSetId(VOTING_CARD_SET_ID);
-		AuthenticationToken token = new AuthenticationToken();
+		final AuthenticationToken token = new AuthenticationToken();
 		token.setVoterInformation(voterInformation);
 		return token;
 

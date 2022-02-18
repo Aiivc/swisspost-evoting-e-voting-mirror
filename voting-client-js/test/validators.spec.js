@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 /* global OV */
 /* jshint maxlen: 6666 */
@@ -44,11 +44,5 @@ describe('Validators api', function () {
 				},
 			});
 		}).toThrow(new Error(errorMessage));
-	});
-
-	it('should parse a ballot box response', function () {
-		expect(function () {
-			OV.parseEncryptionParams(TD.authResponse);
-		}).not.toThrow();
 	});
 });

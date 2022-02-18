@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 
 module.exports = angular
@@ -19,7 +19,7 @@ module.exports = angular
 		$scope.data = {
 			voteCastCode: sessionService.voteCastCode
 		};
-		$scope.voteCastCodeFormated = [
+		$scope.voteCastReturnCodeFormatted = [
 			$scope.data.voteCastCode.toString().slice(0, 4),
 			' ',
 			$scope.data.voteCastCode.toString().slice(4),

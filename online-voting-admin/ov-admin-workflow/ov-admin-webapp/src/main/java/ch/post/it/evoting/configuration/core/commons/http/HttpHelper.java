@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.commons.http;
 
@@ -24,7 +24,7 @@ public class HttpHelper {
 
 		HttpStatus status = HttpStatus.BAD_REQUEST;
 
-		for (ResponseError error : errors) {
+		for (final ResponseError error : errors) {
 			if (error.getCode().startsWith("system.")) {
 				status = HttpStatus.NOT_FOUND;
 				break;

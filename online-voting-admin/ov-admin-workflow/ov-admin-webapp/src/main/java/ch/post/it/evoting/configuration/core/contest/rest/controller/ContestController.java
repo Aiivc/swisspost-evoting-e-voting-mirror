@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.contest.rest.controller;
 
@@ -96,13 +96,13 @@ public class ContestController {
 			@RequestParam(value = "size", required = false)
 			final String size) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
+		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
-		ContestListRESTResourceWithPagination contestListResourceWithPagination = contestProxy
+		final ContestListRESTResourceWithPagination contestListResourceWithPagination = contestProxy
 				.getContestsWithPagination(electionEventId, paginationInfo);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = contestListResourceWithPagination.getErrors();
+		final List<ResponseError> errors = contestListResourceWithPagination.getErrors();
 
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
@@ -129,14 +129,14 @@ public class ContestController {
 			@RequestBody
 			final ExcludedContests excludedContests) {
 
-		PaginationInfo paginationInfo = new PaginationInfo(excludedContests.getOffset(), excludedContests.getSize(),
+		final PaginationInfo paginationInfo = new PaginationInfo(excludedContests.getOffset(), excludedContests.getSize(),
 				excludedContests.getOrderFieldName(), excludedContests.getOrderDirection());
 
-		ContestListRESTResourceWithPagination contestListResourceWithPagination = ballotsContestsBindingService
+		final ContestListRESTResourceWithPagination contestListResourceWithPagination = ballotsContestsBindingService
 				.getNotBoundContestsWithPaginationForBallot(electionEventId, excludedContests.getExcludedContestIds(), paginationInfo);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = contestListResourceWithPagination.getErrors();
+		final List<ResponseError> errors = contestListResourceWithPagination.getErrors();
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
 		}
@@ -161,10 +161,10 @@ public class ContestController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		RemoveEntitiesResponse removeContestsResponse = contestRemoveProxy.removeContests(electionEventId, entitiesToRemove);
+		final RemoveEntitiesResponse removeContestsResponse = contestRemoveProxy.removeContests(electionEventId, entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = removeContestsResponse.getErrors();
+		final List<ResponseError> errors = removeContestsResponse.getErrors();
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
 		}
@@ -190,10 +190,10 @@ public class ContestController {
 			@RequestBody
 			final EntitiesToRemove entitiesToRemove) {
 
-		HasBindingsResponse hasBindingsResponse = contestRemoveProxy.hasBindings(electionEventId, entitiesToRemove);
+		final HasBindingsResponse hasBindingsResponse = contestRemoveProxy.hasBindings(electionEventId, entitiesToRemove);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = hasBindingsResponse.getErrors();
+		final List<ResponseError> errors = hasBindingsResponse.getErrors();
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
 		}
@@ -219,10 +219,10 @@ public class ContestController {
 			@RequestBody
 			final EntitiesToLock entitiesToLock) {
 
-		LockEntitiesResponse lockContestsResponse = contestLockProxy.lockContests(electionEventId, entitiesToLock);
+		final LockEntitiesResponse lockContestsResponse = contestLockProxy.lockContests(electionEventId, entitiesToLock);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = lockContestsResponse.getErrors();
+		final List<ResponseError> errors = lockContestsResponse.getErrors();
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
 		}
@@ -245,10 +245,10 @@ public class ContestController {
 			@PathVariable
 			final String electionEventId) {
 
-		RemoveEntitiesResponse removeContestsResponse = contestRemoveProxy.removeAllContests(electionEventId);
+		final RemoveEntitiesResponse removeContestsResponse = contestRemoveProxy.removeAllContests(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = removeContestsResponse.getErrors();
+		final List<ResponseError> errors = removeContestsResponse.getErrors();
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
 		}
@@ -271,10 +271,10 @@ public class ContestController {
 			@PathVariable
 			final String electionEventId) {
 
-		HasBindingsResponse hasBindingsResponse = contestRemoveProxy.hasBindingsAll(electionEventId);
+		final HasBindingsResponse hasBindingsResponse = contestRemoveProxy.hasBindingsAll(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = hasBindingsResponse.getErrors();
+		final List<ResponseError> errors = hasBindingsResponse.getErrors();
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
 		}
@@ -297,10 +297,10 @@ public class ContestController {
 			@PathVariable
 			final String electionEventId) {
 
-		LockEntitiesResponse lockContestsResponse = contestLockProxy.lockAllContests(electionEventId);
+		final LockEntitiesResponse lockContestsResponse = contestLockProxy.lockAllContests(electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = lockContestsResponse.getErrors();
+		final List<ResponseError> errors = lockContestsResponse.getErrors();
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
 		}
@@ -327,10 +327,10 @@ public class ContestController {
 
 		LogUtil.info(ActionOnResource.CREATE, "Creating contest");
 
-		CreateContestResponse createContestResponse = contestProxy.createContest(requestData);
+		final CreateContestResponse createContestResponse = contestProxy.createContest(requestData);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = createContestResponse.getErrors();
+		final List<ResponseError> errors = createContestResponse.getErrors();
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
 		}
@@ -362,10 +362,10 @@ public class ContestController {
 
 		LogUtil.info(ActionOnResource.CREATE, "Creating contest");
 
-		ContestListRESTResource contestListRESTResource = contestProxy.updateContests(requestData, fieldName, fieldValue, electionEventId);
+		final ContestListRESTResource contestListRESTResource = contestProxy.updateContests(requestData, fieldName, fieldValue, electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.OK;
-		List<ResponseError> errors = contestListRESTResource.getErrors();
+		final List<ResponseError> errors = contestListRESTResource.getErrors();
 		if (errors != null && !errors.isEmpty()) {
 			httpStatus = HttpHelper.resolveError(errors);
 		}
@@ -394,7 +394,7 @@ public class ContestController {
 			@PathVariable
 			final String electionEventId) {
 
-		ContestListRESTResource contestListResource = contestProxy.getContests(fieldName, fieldValue, electionEventId);
+		final ContestListRESTResource contestListResource = contestProxy.getContests(fieldName, fieldValue, electionEventId);
 
 		HttpStatus httpStatus = HttpStatus.OK;
 

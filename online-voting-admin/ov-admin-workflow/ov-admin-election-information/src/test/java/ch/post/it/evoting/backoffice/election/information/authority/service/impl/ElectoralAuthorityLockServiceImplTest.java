@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
@@ -63,28 +63,28 @@ public class ElectoralAuthorityLockServiceImplTest {
 	public void testLockElectoralAuthoritiesHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String electoralAuthorityId = "EA1";
+		final String electionEventId = "1";
+		final String electoralAuthorityId = "EA1";
 
-		List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
-		List<String> mixDecryptKeys = new ArrayList<>();
+		final List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
+		final List<String> mixDecryptKeys = new ArrayList<>();
 		mixDecryptKeys.add("key1");
 		mixDecryptKeys.add("key2");
-		Map<String, List<String>> electoralAuthorityToMixDecryptKeys = new HashMap<>();
+		final Map<String, List<String>> electoralAuthorityToMixDecryptKeys = new HashMap<>();
 		electoralAuthorityToMixDecryptKeys.put(electoralAuthorityId, mixDecryptKeys);
 
-		MixDecKeysResponse mixDecKeysResponse = new MixDecKeysResponse();
+		final MixDecKeysResponse mixDecKeysResponse = new MixDecKeysResponse();
 		mixDecKeysResponse.setElectoralAuthorityMixDecryptKeys(electoralAuthorityToMixDecryptKeys);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId(electoralAuthorityId);
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthority.setStatus(Status.NEW);
 
-		List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
+		final List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
 		electoralAuthorities.add(electoralAuthority);
 
 		/* Expectations */
@@ -95,7 +95,7 @@ public class ElectoralAuthorityLockServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findAll(electoralAuthorityIds)).thenReturn(electoralAuthorities);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectoralAuthorities(electionEventId, electoralAuthorityIds);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectoralAuthorities(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRepository).findOne(electoralAuthorityId);
@@ -116,27 +116,27 @@ public class ElectoralAuthorityLockServiceImplTest {
 	public void testLockElectoralAuthoritiesNotFound() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String electoralAuthorityId = "EA1";
-		List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
-		List<String> mixDecryptKeys = new ArrayList<>();
+		final String electionEventId = "1";
+		final String electoralAuthorityId = "EA1";
+		final List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
+		final List<String> mixDecryptKeys = new ArrayList<>();
 		mixDecryptKeys.add("key1");
 		mixDecryptKeys.add("key2");
-		Map<String, List<String>> electoralAuthorityToMixDecryptKeys = new HashMap<>();
+		final Map<String, List<String>> electoralAuthorityToMixDecryptKeys = new HashMap<>();
 		electoralAuthorityToMixDecryptKeys.put(electoralAuthorityId, mixDecryptKeys);
 
-		MixDecKeysResponse mixDecKeysResponse = new MixDecKeysResponse();
+		final MixDecKeysResponse mixDecKeysResponse = new MixDecKeysResponse();
 		mixDecKeysResponse.setElectoralAuthorityMixDecryptKeys(electoralAuthorityToMixDecryptKeys);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId(electoralAuthorityId);
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthority.setStatus(Status.NEW);
 
-		List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
+		final List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
 		electoralAuthorities.add(electoralAuthority);
 
 		/* Expectations */
@@ -145,7 +145,7 @@ public class ElectoralAuthorityLockServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findAll(electoralAuthorityIds)).thenReturn(new ArrayList<>());
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectoralAuthorities(electionEventId, electoralAuthorityIds);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectoralAuthorities(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRepository).findOne(electoralAuthorityId);
@@ -164,33 +164,33 @@ public class ElectoralAuthorityLockServiceImplTest {
 	public void testLockElectoralAuthoritiesDifferentElectionEventId() {
 
 		/* Preparation */
-		String electionEventId = "2";
-		String electoralAuthorityId = "EA1";
-		List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
-		List<String> mixDecryptKeys = new ArrayList<>();
+		final String electionEventId = "2";
+		final String electoralAuthorityId = "EA1";
+		final List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
+		final List<String> mixDecryptKeys = new ArrayList<>();
 		mixDecryptKeys.add("key1");
 		mixDecryptKeys.add("key2");
-		Map<String, List<String>> electoralAuthorityToMixDecryptKeys = new HashMap<>();
+		final Map<String, List<String>> electoralAuthorityToMixDecryptKeys = new HashMap<>();
 		electoralAuthorityToMixDecryptKeys.put(electoralAuthorityId, mixDecryptKeys);
 
-		MixDecKeysResponse mixDecKeysResponse = new MixDecKeysResponse();
+		final MixDecKeysResponse mixDecKeysResponse = new MixDecKeysResponse();
 		mixDecKeysResponse.setElectoralAuthorityMixDecryptKeys(electoralAuthorityToMixDecryptKeys);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("1");
 		electoralAuthority.setElectionEvent(electionEvent);
 
-		List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
+		final List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
 		electoralAuthorities.add(electoralAuthority);
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne(electoralAuthorityId)).thenReturn(electoralAuthority);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectoralAuthorities(electionEventId, electoralAuthorityIds);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectoralAuthorities(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRepository).findOne(electoralAuthorityId);
@@ -212,27 +212,27 @@ public class ElectoralAuthorityLockServiceImplTest {
 	public void testLockElectoralAuthoritiesAlreadyLocked() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		String electoralAuthorityId = "EA1";
-		List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
-		List<String> mixDecryptKeys = new ArrayList<>();
+		final String electionEventId = "1";
+		final String electoralAuthorityId = "EA1";
+		final List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
+		final List<String> mixDecryptKeys = new ArrayList<>();
 		mixDecryptKeys.add("key1");
 		mixDecryptKeys.add("key2");
-		Map<String, List<String>> electoralAuthorityToMixDecryptKeys = new HashMap<>();
+		final Map<String, List<String>> electoralAuthorityToMixDecryptKeys = new HashMap<>();
 		electoralAuthorityToMixDecryptKeys.put(electoralAuthorityId, mixDecryptKeys);
 
-		MixDecKeysResponse mixDecKeysResponse = new MixDecKeysResponse();
+		final MixDecKeysResponse mixDecKeysResponse = new MixDecKeysResponse();
 		mixDecKeysResponse.setElectoralAuthorityMixDecryptKeys(electoralAuthorityToMixDecryptKeys);
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectoralAuthority electoralAuthority = new ElectoralAuthority();
+		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId(electoralAuthorityId);
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthority.setStatus(Status.LOCKED);
 
-		List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
+		final List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
 		electoralAuthorities.add(electoralAuthority);
 
 		/* Expectations */
@@ -241,7 +241,7 @@ public class ElectoralAuthorityLockServiceImplTest {
 		Mockito.when(mockElectoralAuthorityRepository.findAll(electoralAuthorityIds)).thenReturn(electoralAuthorities);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectoralAuthorities(electionEventId, electoralAuthorityIds);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectoralAuthorities(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
 		Mockito.verify(mockElectoralAuthorityRepository).findOne(electoralAuthorityId);

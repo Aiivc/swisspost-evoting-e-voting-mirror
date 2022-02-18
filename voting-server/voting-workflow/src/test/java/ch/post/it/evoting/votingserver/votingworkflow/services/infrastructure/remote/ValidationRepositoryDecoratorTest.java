@@ -1,9 +1,10 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.mockito.Mockito.when;
 
 import org.junit.BeforeClass;
@@ -37,7 +38,7 @@ public class ValidationRepositoryDecoratorTest {
 
 	@BeforeClass
 	public static void setup() {
-		MockitoAnnotations.initMocks(ValidationRepositoryDecoratorTest.class);
+		MockitoAnnotations.openMocks(ValidationRepositoryDecoratorTest.class);
 	}
 
 	@Test
@@ -81,48 +82,6 @@ public class ValidationRepositoryDecoratorTest {
 		when(validationRepository.validateElectionDatesInEI(tenantId, electionEventId, ballotBoxId))
 				.thenThrow(new ResourceNotFoundException("exception"));
 		rut.validateElectionDatesInEI(tenantId, electionEventId, ballotBoxId);
-	}
-
-	@Test
-	public void testValidateVoteInVVSuccessful() throws ResourceNotFoundException {
-		String tenantId = "100";
-		String electionEventId = "1";
-		Vote voteMock = new Vote();
-
-		ValidationResult validationResultMock = new ValidationResult();
-		validationResultMock.setResult(true);
-		validationResultMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
-
-		when(validationRepository.validateVoteInVV(tenantId, electionEventId, voteMock)).thenReturn(validationResultMock);
-		ValidationResult validationResult = rut.validateVoteInVV(tenantId, electionEventId, voteMock);
-
-		assertEquals(validationResultMock.isResult(), validationResult.isResult());
-	}
-
-	@Test
-	public void testValidateVoteInVVResultFalseSuccessful() throws ResourceNotFoundException {
-		String tenantId = "100";
-		String electionEventId = "1";
-		Vote voteMock = new Vote();
-
-		ValidationResult validationResultMock = new ValidationResult();
-		validationResultMock.setResult(false);
-		validationResultMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
-
-		when(validationRepository.validateVoteInVV(tenantId, electionEventId, voteMock)).thenReturn(validationResultMock);
-		ValidationResult validationResult = rut.validateVoteInVV(tenantId, electionEventId, voteMock);
-
-		assertEquals(validationResultMock.isResult(), validationResult.isResult());
-	}
-
-	@Test(expected = ResourceNotFoundException.class)
-	public void testValidateVoteInVVResultNotFoundException() throws ResourceNotFoundException {
-		String tenantId = "100";
-		String electionEventId = "1";
-		Vote voteMock = new Vote();
-
-		when(validationRepository.validateVoteInVV(tenantId, electionEventId, voteMock)).thenThrow(new ResourceNotFoundException("exception"));
-		rut.validateVoteInVV(tenantId, electionEventId, voteMock);
 	}
 
 	@Test
@@ -226,6 +185,6 @@ public class ValidationRepositoryDecoratorTest {
 		when(validationRepository.validateVote(tenantId, electionEventId, voteMock)).thenThrow(error);
 		ValidationVoteResult validationResult = rut.validateVote(tenantId, electionEventId, voteMock);
 
-		assertEquals(false, validationResult.isValid());
+		assertFalse(validationResult.isValid());
 	}
 }

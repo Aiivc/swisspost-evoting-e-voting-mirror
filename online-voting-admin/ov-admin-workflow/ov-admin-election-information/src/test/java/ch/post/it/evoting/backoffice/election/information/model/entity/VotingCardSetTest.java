@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -20,11 +20,11 @@ public class VotingCardSetTest {
 	public void testEqualsSameReference() {
 
 		/* Preparation */
-		VotingCardSet votingCardSet1 = new VotingCardSet();
-		VotingCardSet votingCardSet2 = votingCardSet1;
+		final VotingCardSet votingCardSet1 = new VotingCardSet();
+		final VotingCardSet votingCardSet2 = votingCardSet1;
 
 		/* Execution */
-		boolean result = votingCardSet1.equals(votingCardSet2);
+		final boolean result = votingCardSet1.equals(votingCardSet2);
 
 		/* Verification */
 		assertTrue(result);
@@ -37,13 +37,13 @@ public class VotingCardSetTest {
 	public void testEqualsDifferentReferenceSameId() {
 
 		/* Preparation */
-		VotingCardSet votingCardSet1 = new VotingCardSet();
+		final VotingCardSet votingCardSet1 = new VotingCardSet();
 		votingCardSet1.setId("1");
-		VotingCardSet votingCardSet2 = new VotingCardSet();
+		final VotingCardSet votingCardSet2 = new VotingCardSet();
 		votingCardSet2.setId("1");
 
 		/* Execution */
-		boolean result = votingCardSet1.equals(votingCardSet2);
+		final boolean result = votingCardSet1.equals(votingCardSet2);
 
 		/* Verification */
 		assertTrue(result);
@@ -56,13 +56,13 @@ public class VotingCardSetTest {
 	public void testEqualsDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		VotingCardSet votingCardSet1 = new VotingCardSet();
+		final VotingCardSet votingCardSet1 = new VotingCardSet();
 		votingCardSet1.setId("1");
-		VotingCardSet votingCardSet2 = new VotingCardSet();
+		final VotingCardSet votingCardSet2 = new VotingCardSet();
 		votingCardSet2.setId("2");
 
 		/* Execution */
-		boolean result = votingCardSet1.equals(votingCardSet2);
+		final boolean result = votingCardSet1.equals(votingCardSet2);
 
 		/* Verification */
 		assertFalse(result);
@@ -75,11 +75,11 @@ public class VotingCardSetTest {
 	public void testEqualsToNull() {
 
 		/* Preparation */
-		VotingCardSet votingCardSet1 = new VotingCardSet();
-		VotingCardSet votingCardSet2 = null;
+		final VotingCardSet votingCardSet1 = new VotingCardSet();
+		final VotingCardSet votingCardSet2 = null;
 
 		/* Execution */
-		boolean result = votingCardSet1.equals(votingCardSet2);
+		final boolean result = votingCardSet1.equals(votingCardSet2);
 
 		/* Verification */
 		assertFalse(result);
@@ -92,13 +92,13 @@ public class VotingCardSetTest {
 	public void testHashCodeDifferentReferenceSameId() {
 
 		/* Preparation */
-		VotingCardSet votingCardSet1 = new VotingCardSet();
+		final VotingCardSet votingCardSet1 = new VotingCardSet();
 		votingCardSet1.setId("1");
-		VotingCardSet votingCardSet2 = new VotingCardSet();
+		final VotingCardSet votingCardSet2 = new VotingCardSet();
 		votingCardSet2.setId("1");
 
 		/* Execution */
-		boolean result = votingCardSet1.hashCode() == votingCardSet2.hashCode();
+		final boolean result = votingCardSet1.hashCode() == votingCardSet2.hashCode();
 
 		/* Verification */
 		assertTrue(result);
@@ -111,13 +111,13 @@ public class VotingCardSetTest {
 	public void testHashCodeDifferentReferenceDifferentId() {
 
 		/* Preparation */
-		VotingCardSet votingCardSet1 = new VotingCardSet();
+		final VotingCardSet votingCardSet1 = new VotingCardSet();
 		votingCardSet1.setId("1");
-		VotingCardSet votingCardSet2 = new VotingCardSet();
+		final VotingCardSet votingCardSet2 = new VotingCardSet();
 		votingCardSet2.setId("2");
 
 		/* Execution */
-		boolean result = votingCardSet1.hashCode() == votingCardSet2.hashCode();
+		final boolean result = votingCardSet1.hashCode() == votingCardSet2.hashCode();
 
 		/* Verification */
 		assertFalse(result);

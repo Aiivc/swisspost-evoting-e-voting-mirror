@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
@@ -94,29 +94,29 @@ public class BallotBoxLockProxyImplTest {
 
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		Ballot b1 = new Ballot();
+		final Ballot b1 = new Ballot();
 		b1.setStatus(Status.LOCKED);
 
-		ElectoralAuthority ea1 = new ElectoralAuthority();
+		final ElectoralAuthority ea1 = new ElectoralAuthority();
 		ea1.setStatus(Status.LOCKED);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setBallot(b1);
 		bb1.setElectoralAuthority(ea1);
 		bb1.setElectionEvent(electionEvent);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		/* Expectations */
@@ -127,7 +127,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -149,24 +149,24 @@ public class BallotBoxLockProxyImplTest {
 	public void testLockBallotBoxesDifferentElectionEvent() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("differentID");
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setBallot(new Ballot());
 		bb1.setElectoralAuthority(new ElectoralAuthority());
 		bb1.setElectionEvent(electionEvent);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		/* Expectations */
@@ -177,7 +177,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -196,28 +196,27 @@ public class BallotBoxLockProxyImplTest {
 	}
 
 	/**
-	 * Test lock ballot boxes no ballot no electoral authority from form. The flag
-	 * isIgnoreNotBoundToParents is false
+	 * Test lock ballot boxes no ballot no electoral authority from form. The flag isIgnoreNotBoundToParents is false
 	 */
 	@Test
 	public void testLockBallotBoxesNoBallotNoElectoralAuthorityFromForm() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setElectionEvent(electionEvent);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		/* Expectations */
@@ -226,7 +225,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("a")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -255,28 +254,28 @@ public class BallotBoxLockProxyImplTest {
 	public void testLockBallotBoxesBallotNotLockedElectoralAuthorityNotLockedFromForm() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		Ballot b1 = new Ballot();
+		final Ballot b1 = new Ballot();
 		b1.setStatus(Status.NEW);
-		ElectoralAuthority ea1 = new ElectoralAuthority();
+		final ElectoralAuthority ea1 = new ElectoralAuthority();
 		ea1.setStatus(Status.NEW);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setElectionEvent(electionEvent);
 		bb1.setBallot(b1);
 		bb1.setElectoralAuthority(ea1);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		/* Expectations */
@@ -285,7 +284,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("a")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -308,29 +307,28 @@ public class BallotBoxLockProxyImplTest {
 	}
 
 	/**
-	 * Test lock ballot boxes no ballot no electoral authority from list. The flag
-	 * isIgnoreNotBoundToParents is true
+	 * Test lock ballot boxes no ballot no electoral authority from list. The flag isIgnoreNotBoundToParents is true
 	 */
 	@Test
 	public void testLockBallotBoxesNoBallotNoElectoralAuthorityFromList() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 		entitiesToLock.setIgnoreNotBoundToLockedEntities(true);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setElectionEvent(electionEvent);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
 		/* Expectations */
@@ -341,7 +339,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -364,35 +362,35 @@ public class BallotBoxLockProxyImplTest {
 	public void testLockBallotBoxesSomeWithAndOthersWithoutLockedParentsFromList() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("bb1");
 		entitiesToLock.getIdsToLock().add("bb2");
 		entitiesToLock.setIgnoreNotBoundToLockedEntities(true);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setElectionEvent(electionEvent);
-		BallotBoxData ballotBoxData1 = new BallotBoxData();
+		final BallotBoxData ballotBoxData1 = new BallotBoxData();
 		ballotBoxData1.getBallotBoxes().add(bb1);
 
-		Ballot b2 = new Ballot();
+		final Ballot b2 = new Ballot();
 		b2.setStatus(Status.LOCKED);
-		ElectoralAuthority ea2 = new ElectoralAuthority();
+		final ElectoralAuthority ea2 = new ElectoralAuthority();
 		ea2.setStatus(Status.LOCKED);
 
-		BallotBox bb2 = new BallotBox();
+		final BallotBox bb2 = new BallotBox();
 		bb2.setElectionEvent(electionEvent);
 		bb2.setBallot(b2);
 		bb2.setElectoralAuthority(ea2);
 
-		BallotBoxData ballotBoxData2 = new BallotBoxData();
+		final BallotBoxData ballotBoxData2 = new BallotBoxData();
 		ballotBoxData2.getBallotBoxes().add(bb2);
 
 		/* Expectations */
@@ -405,7 +403,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -428,29 +426,29 @@ public class BallotBoxLockProxyImplTest {
 	public void testLockBallotBoxesWithtUnlockedParentsFromList() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("bb2");
 		entitiesToLock.setIgnoreNotBoundToLockedEntities(true);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		Ballot b2 = new Ballot();
+		final Ballot b2 = new Ballot();
 		b2.setStatus(Status.NEW);
-		ElectoralAuthority ea2 = new ElectoralAuthority();
+		final ElectoralAuthority ea2 = new ElectoralAuthority();
 		ea2.setStatus(Status.NEW);
 
-		BallotBox bb2 = new BallotBox();
+		final BallotBox bb2 = new BallotBox();
 		bb2.setElectionEvent(electionEvent);
 		bb2.setBallot(b2);
 		bb2.setElectoralAuthority(ea2);
 
-		BallotBoxData ballotBoxData2 = new BallotBoxData();
+		final BallotBoxData ballotBoxData2 = new BallotBoxData();
 		ballotBoxData2.getBallotBoxes().add(bb2);
 
 		/* Expectations */
@@ -461,7 +459,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -484,18 +482,18 @@ public class BallotBoxLockProxyImplTest {
 	public void testLockBallotBoxesElectionEventDoesNotExist() {
 
 		/* Preparations */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -516,13 +514,13 @@ public class BallotBoxLockProxyImplTest {
 	public void testLockBallotBoxesInvalidBallotBoxId() {
 
 		/* Preparations */
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
@@ -531,7 +529,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("a")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -554,17 +552,17 @@ public class BallotBoxLockProxyImplTest {
 	public void testLockBallotBoxesInvalidIdIgnoreTrue() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		EntitiesToLock entitiesToLock = new EntitiesToLock();
+		final String electionEventId = "1";
+		final EntitiesToLock entitiesToLock = new EntitiesToLock();
 		entitiesToLock.getIdsToLock().add("a");
 		entitiesToLock.setIgnoreDeleted(true);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
@@ -575,7 +573,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
+		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -597,16 +595,16 @@ public class BallotBoxLockProxyImplTest {
 	public void testUnLockBallotBoxesHappyPath() {
 
 		/* Preparations */
-		UnlockEntitiesResponse unlockEntitiesResponse = new UnlockEntitiesResponse();
+		final UnlockEntitiesResponse unlockEntitiesResponse = new UnlockEntitiesResponse();
 		unlockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		EntitiesToUnlock entitiesToUnlock = new EntitiesToUnlock();
+		final String electionEventId = "1";
+		final EntitiesToUnlock entitiesToUnlock = new EntitiesToUnlock();
 		entitiesToUnlock.getIdsToUnlock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
@@ -617,7 +615,7 @@ public class BallotBoxLockProxyImplTest {
 				.thenReturn(unlockEntitiesResponse);
 
 		/* Execution */
-		UnlockEntitiesResponse result = classUnderTest.unlockBallotBoxes(electionEventId, entitiesToUnlock);
+		final UnlockEntitiesResponse result = classUnderTest.unlockBallotBoxes(electionEventId, entitiesToUnlock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -640,18 +638,18 @@ public class BallotBoxLockProxyImplTest {
 	public void testUnLockBallotBoxesElectionEventDoesNotExist() {
 
 		/* Preparations */
-		String electionEventId = "1";
-		EntitiesToUnlock entitiesToUnlock = new EntitiesToUnlock();
+		final String electionEventId = "1";
+		final EntitiesToUnlock entitiesToUnlock = new EntitiesToUnlock();
 		entitiesToUnlock.getIdsToUnlock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 		electionEventData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
 		/* Execution */
-		UnlockEntitiesResponse result = classUnderTest.unlockBallotBoxes(electionEventId, entitiesToUnlock);
+		final UnlockEntitiesResponse result = classUnderTest.unlockBallotBoxes(electionEventId, entitiesToUnlock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -673,13 +671,13 @@ public class BallotBoxLockProxyImplTest {
 	public void testUnlockBallotBoxesInvalidBallotBoxId() {
 
 		/* Preparations */
-		String electionEventId = "1";
-		EntitiesToUnlock entitiesToUnlock = new EntitiesToUnlock();
+		final String electionEventId = "1";
+		final EntitiesToUnlock entitiesToUnlock = new EntitiesToUnlock();
 		entitiesToUnlock.getIdsToUnlock().add("a");
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
@@ -688,7 +686,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxService.getBallotBoxById("a")).thenReturn(ballotBoxData);
 
 		/* Execution */
-		UnlockEntitiesResponse result = classUnderTest.unlockBallotBoxes(electionEventId, entitiesToUnlock);
+		final UnlockEntitiesResponse result = classUnderTest.unlockBallotBoxes(electionEventId, entitiesToUnlock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -712,17 +710,17 @@ public class BallotBoxLockProxyImplTest {
 	public void testUnlockBallotBoxesInvalidIdIgnoreTrue() {
 
 		/* Preparations */
-		UnlockEntitiesResponse unlockEntitiesResponse = new UnlockEntitiesResponse();
+		final UnlockEntitiesResponse unlockEntitiesResponse = new UnlockEntitiesResponse();
 		unlockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		EntitiesToUnlock entitiesToUnlock = new EntitiesToUnlock();
+		final String electionEventId = "1";
+		final EntitiesToUnlock entitiesToUnlock = new EntitiesToUnlock();
 		entitiesToUnlock.getIdsToUnlock().add("a");
 		entitiesToUnlock.setIgnoreDeleted(true);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getErrors().add(ResponseError.createError("test1", "test2", "test3"));
 
 		/* Expectations */
@@ -734,7 +732,7 @@ public class BallotBoxLockProxyImplTest {
 				.thenReturn(unlockEntitiesResponse);
 
 		/* Execution */
-		UnlockEntitiesResponse result = classUnderTest.unlockBallotBoxes(electionEventId, entitiesToUnlock);
+		final UnlockEntitiesResponse result = classUnderTest.unlockBallotBoxes(electionEventId, entitiesToUnlock);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
@@ -757,30 +755,30 @@ public class BallotBoxLockProxyImplTest {
 	public void testLockAllBallotBoxesHappyPath() {
 
 		/* Preparations */
-		LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
+		final LockEntitiesResponse lockEntitiesResponse = new LockEntitiesResponse();
 		lockEntitiesResponse.setResourceType("BallotBox");
 
-		String electionEventId = "1";
-		ElectionEvent electionEvent = new ElectionEvent();
+		final String electionEventId = "1";
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		ElectionEventData electionEventData = new ElectionEventData();
+		final ElectionEventData electionEventData = new ElectionEventData();
 
-		Ballot b1 = new Ballot();
+		final Ballot b1 = new Ballot();
 		b1.setStatus(Status.LOCKED);
 
-		ElectoralAuthority ea1 = new ElectoralAuthority();
+		final ElectoralAuthority ea1 = new ElectoralAuthority();
 		ea1.setStatus(Status.LOCKED);
 
-		BallotBox bb1 = new BallotBox();
+		final BallotBox bb1 = new BallotBox();
 		bb1.setBallot(b1);
 		bb1.setElectoralAuthority(ea1);
 		bb1.setElectionEvent(electionEvent);
 
-		BallotBoxData ballotBoxData = new BallotBoxData();
+		final BallotBoxData ballotBoxData = new BallotBoxData();
 		ballotBoxData.getBallotBoxes().add(bb1);
 
-		List<String> idsToLock = new ArrayList<String>();
+		final List<String> idsToLock = new ArrayList<String>();
 		idsToLock.add("a");
 
 		/* Expectations */
@@ -792,7 +790,7 @@ public class BallotBoxLockProxyImplTest {
 		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(Mockito.anyString(), Mockito.anyListOf(String.class))).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
-		LockEntitiesResponse result = classUnderTest.lockAllBallotBoxes(electionEventId);
+		final LockEntitiesResponse result = classUnderTest.lockAllBallotBoxes(electionEventId);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);

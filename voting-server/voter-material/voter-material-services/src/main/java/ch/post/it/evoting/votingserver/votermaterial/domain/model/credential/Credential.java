@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.votermaterial.domain.model.credential;
 
@@ -88,7 +88,7 @@ public class Credential {
 	 * @param id The id to set.
 	 */
 	@JsonIgnore
-	public void setId(Integer id) {
+	public void setId(final Integer id) {
 		this.id = id;
 	}
 
@@ -108,7 +108,7 @@ public class Credential {
 	 * @param tenantId The tenantId to set.
 	 */
 	@JsonProperty
-	public void setTenantId(String tenantId) {
+	public void setTenantId(final String tenantId) {
 		this.tenantId = tenantId;
 	}
 
@@ -128,7 +128,7 @@ public class Credential {
 	 * @param electionEventId The electionEventId to set.
 	 */
 	@JsonProperty
-	public void setElectionEventId(String electionEventId) {
+	public void setElectionEventId(final String electionEventId) {
 		this.electionEventId = electionEventId;
 	}
 
@@ -147,7 +147,7 @@ public class Credential {
 	 *
 	 * @param credentialId the new credential id
 	 */
-	public void setCredentialId(String credentialId) {
+	public void setCredentialId(final String credentialId) {
 		this.credentialId = credentialId;
 	}
 
@@ -167,7 +167,7 @@ public class Credential {
 	 * @param data the new data
 	 */
 	@JsonProperty
-	public void setData(String data) {
+	public void setData(final String data) {
 		this.data = data;
 	}
 }

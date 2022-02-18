@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.model.entity;
 
@@ -439,7 +439,7 @@ public class GeneralSettings {
 	 */
 	@Override
 	public int hashCode() {
-		int prime = 31;
+		final int prime = 31;
 		int result = 1;
 		result = prime * result + ((id == null) ? 0 : id.hashCode());
 		return result;
@@ -461,7 +461,7 @@ public class GeneralSettings {
 		} else if (id == null || obj == null || getClass() != obj.getClass()) {
 			equals = false;
 		} else {
-			GeneralSettings other = (GeneralSettings) obj;
+			final GeneralSettings other = (GeneralSettings) obj;
 
 			if (!id.equals(other.id)) {
 				equals = false;
@@ -493,7 +493,7 @@ public class GeneralSettings {
 		return mixDecryptContextUrl;
 	}
 
-	public void setMixDecryptContextUrl(String mixDecryptContextUrl) {
+	public void setMixDecryptContextUrl(final String mixDecryptContextUrl) {
 		this.mixDecryptContextUrl = mixDecryptContextUrl;
 	}
 
@@ -501,7 +501,7 @@ public class GeneralSettings {
 		return mixDecryptProcessPath;
 	}
 
-	public void setMixDecryptProcessPath(String mixDecryptProcessPath) {
+	public void setMixDecryptProcessPath(final String mixDecryptProcessPath) {
 		this.mixDecryptProcessPath = mixDecryptProcessPath;
 	}
 
@@ -509,7 +509,7 @@ public class GeneralSettings {
 		return choiceCodesContextUrl;
 	}
 
-	public void setChoiceCodesContextUrl(String choiceCodesContextUrl) {
+	public void setChoiceCodesContextUrl(final String choiceCodesContextUrl) {
 		this.choiceCodesContextUrl = choiceCodesContextUrl;
 	}
 
@@ -517,7 +517,7 @@ public class GeneralSettings {
 		return choiceCodesProcessPath;
 	}
 
-	public void setChoiceCodesProcessPath(String choiceCodesProcessPath) {
+	public void setChoiceCodesProcessPath(final String choiceCodesProcessPath) {
 		this.choiceCodesProcessPath = choiceCodesProcessPath;
 	}
 
@@ -525,7 +525,7 @@ public class GeneralSettings {
 		return defaultWriteInAlphabet;
 	}
 
-	public void setDefaultWriteInAlphabet(String defaultWriteInAlphabet) {
+	public void setDefaultWriteInAlphabet(final String defaultWriteInAlphabet) {
 		this.defaultWriteInAlphabet = defaultWriteInAlphabet;
 	}
 

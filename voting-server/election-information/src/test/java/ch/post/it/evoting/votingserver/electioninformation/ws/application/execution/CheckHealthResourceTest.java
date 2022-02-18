@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.ws.application.execution;
 
@@ -47,7 +47,7 @@ public class CheckHealthResourceTest extends JerseyTest {
 		MockitoAnnotations.initMocks(this);
 
 		// injection
-		AbstractBinder binder = new AbstractBinder() {
+		final AbstractBinder binder = new AbstractBinder() {
 			@Override
 			protected void configure() {
 				bind(healthCheckRegistry).to(HealthCheckRegistry.class);
@@ -62,9 +62,9 @@ public class CheckHealthResourceTest extends JerseyTest {
 	@Test
 	public void whenHealthChecksAreHealthyShouldReturnOK() {
 		// given
-		HashMap<HealthCheckValidationType, HealthCheck.HealthCheckResult> healthCheckResults = new HashMap<>();
+		final HashMap<HealthCheckValidationType, HealthCheck.HealthCheckResult> healthCheckResults = new HashMap<>();
 		healthCheckResults.put(HealthCheckValidationType.DATABASE, HealthCheck.HealthCheckResult.healthy());
-		HealthCheckStatus status = new HealthCheckStatus(healthCheckResults);
+		final HealthCheckStatus status = new HealthCheckStatus(healthCheckResults);
 		when(healthCheckRegistry.runAllChecks()).thenReturn(status);
 
 		// when
@@ -77,10 +77,10 @@ public class CheckHealthResourceTest extends JerseyTest {
 	@Test
 	public void whenHealthAnyCheckIsUnHealthyShouldReturnServiceUnavailable() {
 		// given
-		HashMap<HealthCheckValidationType, HealthCheck.HealthCheckResult> healthCheckResults = new HashMap<>();
+		final HashMap<HealthCheckValidationType, HealthCheck.HealthCheckResult> healthCheckResults = new HashMap<>();
 		healthCheckResults.put(HealthCheckValidationType.DATABASE, HealthCheck.HealthCheckResult.healthy());
 		healthCheckResults.put(HealthCheckValidationType.LOGGING_INITIALIZED, HealthCheck.HealthCheckResult.unhealthy("unhealthy check"));
-		HealthCheckStatus status = new HealthCheckStatus(healthCheckResults);
+		final HealthCheckStatus status = new HealthCheckStatus(healthCheckResults);
 		when(healthCheckRegistry.runAllChecks()).thenReturn(status);
 
 		// when
@@ -93,10 +93,10 @@ public class CheckHealthResourceTest extends JerseyTest {
 	@Test
 	public void testIfServiceRunning() {
 		// given
-		HashMap<HealthCheckValidationType, HealthCheck.HealthCheckResult> healthCheckResults = new HashMap<>();
+		final HashMap<HealthCheckValidationType, HealthCheck.HealthCheckResult> healthCheckResults = new HashMap<>();
 		healthCheckResults.put(HealthCheckValidationType.DATABASE, HealthCheck.HealthCheckResult.healthy());
-		HealthCheckStatus status = new HealthCheckStatus(healthCheckResults);
-		List<HealthCheckValidationType> validationsToSkip = Arrays.asList(HealthCheckValidationType.LOGGING_INITIALIZED);
+		final HealthCheckStatus status = new HealthCheckStatus(healthCheckResults);
+		final List<HealthCheckValidationType> validationsToSkip = Arrays.asList(HealthCheckValidationType.LOGGING_INITIALIZED);
 		when(healthCheckRegistry.runChecksDifferentFrom(validationsToSkip)).thenReturn(status);
 
 		// when

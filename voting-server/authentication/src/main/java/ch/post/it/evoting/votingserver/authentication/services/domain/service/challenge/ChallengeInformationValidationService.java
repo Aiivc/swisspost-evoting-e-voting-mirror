@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.service.challenge;
 
@@ -22,8 +22,7 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFound
 import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 
 /**
- * This service provides the functionality to validate a challenge information based on the
- * predefined rules.
+ * This service provides the functionality to validate a challenge information based on the predefined rules.
  */
 @Stateless
 public class ChallengeInformationValidationService {
@@ -34,8 +33,8 @@ public class ChallengeInformationValidationService {
 
 	@Inject
 	@Any
-	void setValidations(Instance<ChallengeInformationValidation> instance) {
-		for (ChallengeInformationValidation validation : instance) {
+	void setValidations(final Instance<ChallengeInformationValidation> instance) {
+		for (final ChallengeInformationValidation validation : instance) {
 			validations.put(validation.getOrder(), validation);
 		}
 	}
@@ -51,16 +50,16 @@ public class ChallengeInformationValidationService {
 	 * @throws ResourceNotFoundException
 	 * @throws CryptographicOperationException
 	 */
-	public ValidationResult validate(String tenantId, String electionEventId, String votingCardId, ChallengeInformation challengeInformation)
+	public ValidationResult validate(final String tenantId, final String electionEventId, final String votingCardId, final ChallengeInformation challengeInformation)
 			throws ResourceNotFoundException, CryptographicOperationException {
 		LOGGER.info(I18N.getMessage("ChallengeInformationValidationService.validate.start"));
 
 		// result of validation
-		ValidationResult validationResult = new ValidationResult();
+		final ValidationResult validationResult = new ValidationResult();
 		validationResult.setResult(true);
 
 		// execute validations
-		for (ChallengeInformationValidation validation : validations.values()) {
+		for (final ChallengeInformationValidation validation : validations.values()) {
 			if (validation.execute(tenantId, electionEventId, votingCardId, challengeInformation)) {
 				LOGGER.info(I18N.getMessage("ChallengeInformationValidationService.validate.validationSuccess"),
 						validation.getClass().getSimpleName());

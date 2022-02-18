@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.votingCardSet.service.impl;
 
@@ -57,15 +57,15 @@ public class VotingCardSetRemoveServiceImpl implements VotingCardSetRemoveServic
 	@Transactional
 	public RemoveEntitiesResponse deleteVotingCardSets(final String electionEventId, final List<String> votingCardSetsToDelete) {
 
-		List<ResponseError> errors = new ArrayList<ResponseError>();
-		RemoveEntitiesResponse removeEntitiesResponse = new RemoveEntitiesResponse();
+		final List<ResponseError> errors = new ArrayList<ResponseError>();
+		final RemoveEntitiesResponse removeEntitiesResponse = new RemoveEntitiesResponse();
 		removeEntitiesResponse.setResourceType("VotingCardSet");
 
 		if (votingCardSetsToDelete == null) {
 			return removeEntitiesResponse;
 		}
 
-		ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
+		final ElectionEventCounters electionEventCounters = electionEventCountersRepository.findByElectionEventId(electionEventId);
 
 		if (hasVotingCardSetFromDifferentElectionEvent(electionEventId, votingCardSetsToDelete, errors)) {
 			removeEntitiesResponse.setErrors(errors);
@@ -91,12 +91,12 @@ public class VotingCardSetRemoveServiceImpl implements VotingCardSetRemoveServic
 		boolean has = false;
 		String electionEventIdOther;
 
-		for (String votingCardSetId : votingCardSetIds) {
+		for (final String votingCardSetId : votingCardSetIds) {
 			if (votingCardSetId == null) {
 				continue;
 			}
 
-			VotingCardSet votingCardSetToDelete = votingCardSetRepository.findOne(votingCardSetId);
+			final VotingCardSet votingCardSetToDelete = votingCardSetRepository.findOne(votingCardSetId);
 
 			if (votingCardSetToDelete == null) {
 				continue;
@@ -124,13 +124,13 @@ public class VotingCardSetRemoveServiceImpl implements VotingCardSetRemoveServic
 	private void loopIdsAndDeleteThem(final List<String> votingCardSetsToDelete, final String electionEventId,
 			final ElectionEventCounters electionEventCounters) {
 
-		for (String vcsId : votingCardSetsToDelete) {
+		for (final String vcsId : votingCardSetsToDelete) {
 
 			if (vcsId == null) {
 				continue;
 			}
 
-			VotingCardSet votingCardSetToDelete = votingCardSetRepository.findOne(vcsId);
+			final VotingCardSet votingCardSetToDelete = votingCardSetRepository.findOne(vcsId);
 
 			if (votingCardSetToDelete == null) {
 				LogUtil.error("OBJECT_ID=" + vcsId + " Voting card set for election event " + electionEventId + " not found");

@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.configuration.core.ballot.service.impl;
 
@@ -101,7 +101,7 @@ public class BallotProxyImpl implements BallotProxy {
 	@Transactional
 	public CreateBallotResponse createBallot(final CreateUpdateBallotRequest requestData) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		CreateBallotResponse createBallotResponse = new CreateBallotResponse();
 
@@ -133,7 +133,7 @@ public class BallotProxyImpl implements BallotProxy {
 		BallotListResource ballotListResource = new BallotListResource();
 
 		requestData.setMode(UPDATE);
-		BallotSelectableField ballotSelectableField = BallotSelectableField.getByFieldName(fieldName);
+		final BallotSelectableField ballotSelectableField = BallotSelectableField.getByFieldName(fieldName);
 
 		if (ballotSelectableField == null) {
 			ballotListResource.getErrors().add(ResponseError.createError(BALLOT, fieldName, "ballot." + fieldName + ".field.not.supported"));
@@ -163,10 +163,10 @@ public class BallotProxyImpl implements BallotProxy {
 			return ballotListResource;
 		}
 
-		BallotSelectableField ballotSelectableField = BallotSelectableField.getByFieldName(fieldName);
+		final BallotSelectableField ballotSelectableField = BallotSelectableField.getByFieldName(fieldName);
 
 		if (ballotSelectableField == null) {
-			ResponseError error = new ResponseError();
+			final ResponseError error = new ResponseError();
 			error.setResource(BALLOT);
 			error.setField(fieldName);
 			error.setCode("ballot.field.not.supported");
@@ -175,7 +175,7 @@ public class BallotProxyImpl implements BallotProxy {
 
 			ballotListResource.getErrors().add(error);
 		} else if ("id".equals(ballotSelectableField.getFieldName())) {
-			BallotData ballotData = ballotService.getBallotById(fieldValue);
+			final BallotData ballotData = ballotService.getBallotById(fieldValue);
 
 			ballotListResource = validateGetBallotsResponse(ballotData, ballotListResource, electionEventId);
 		}
@@ -195,7 +195,7 @@ public class BallotProxyImpl implements BallotProxy {
 	private BallotListResource validateAndSendUpdateRequest(final CreateUpdateBallotRequest requestData, final BallotListResource ballotListResource,
 			final String ballotId, final String electionEventId) {
 
-		AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
+		final AbstractBindingResult customAbstractBindingResult = ErrorResults.createAbstractBindingResult();
 
 		if (!electionEventExists(electionEventId, ballotListResource)) {
 			return ballotListResource;
@@ -209,7 +209,7 @@ public class BallotProxyImpl implements BallotProxy {
 			LogUtil.error("Updating Ballot has errors");
 		} else {
 
-			BallotData ballotData = ballotService.updateBallotById(requestData, ballotId);
+			final BallotData ballotData = ballotService.updateBallotById(requestData, ballotId);
 
 			convertUpdateResponse(ballotData, ballotListResource, electionEventId);
 
@@ -234,7 +234,7 @@ public class BallotProxyImpl implements BallotProxy {
 			return ballotListResource;
 		}
 
-		BallotListResourceAssembly ballotListResourceAssembly = new BallotListResourceAssembly(localeService.getCurrentUserLocale(),
+		final BallotListResourceAssembly ballotListResourceAssembly = new BallotListResourceAssembly(localeService.getCurrentUserLocale(),
 				ballotListResource);
 
 		return ballotListResourceAssembly.toResource(ballotData);
@@ -255,9 +255,9 @@ public class BallotProxyImpl implements BallotProxy {
 			return;
 		}
 
-		String returnedElectionEventId = ballotData.getBallots().get(0).getElectionEvent().getId();
+		final String returnedElectionEventId = ballotData.getBallots().get(0).getElectionEvent().getId();
 
-		String returnedElectionEventTitle = ballotData.getBallots().get(0).getElectionEvent().getTitle();
+		final String returnedElectionEventTitle = ballotData.getBallots().get(0).getElectionEvent().getTitle();
 
 		if (!isElectionEventIdMatchTheRequested(electionEventIdForBallot, returnedElectionEventId)) {
 			ballotListResource.getErrors().add(ResponseError.createError(BALLOT, "electionEventId", "ballot.election.event.id.error"));
@@ -291,7 +291,7 @@ public class BallotProxyImpl implements BallotProxy {
 	 * @param ballotPage the ballot page
 	 * @return the ballot page
 	 */
-	private BallotPage validateBallots(BallotPage ballotPage) {
+	private BallotPage validateBallots(final BallotPage ballotPage) {
 
 		BallotPage bPage = ballotPage;
 
@@ -310,23 +310,23 @@ public class BallotProxyImpl implements BallotProxy {
 	 * @param electionEventIdForBallot the election event id for ballot
 	 * @return the ballot list resource
 	 */
-	private BallotListResource validateGetBallotsResponse(final BallotData ballotData, BallotListResource ballotListResource,
+	private BallotListResource validateGetBallotsResponse(final BallotData ballotData, final BallotListResource ballotListResource,
 			final String electionEventIdForBallot) {
 
 		if (!ballotData.getErrors().isEmpty()) {
-			List<ResponseError> errors = ballotListResource.getErrors();
+			final List<ResponseError> errors = ballotListResource.getErrors();
 
-			for (ResponseError responseError : ballotData.getErrors()) {
+			for (final ResponseError responseError : ballotData.getErrors()) {
 				errors.add(responseError);
 			}
 			return ballotListResource;
 		}
 
-		String returnedElectionEventId = ballotData.getBallots().get(0).getElectionEvent().getId();
+		final String returnedElectionEventId = ballotData.getBallots().get(0).getElectionEvent().getId();
 		BallotListResource bListResource = ballotListResource;
 
 		if (isElectionEventIdMatchTheRequested(electionEventIdForBallot, returnedElectionEventId)) {
-			BallotListResourceAssembly ballotListResourceAssembly = new BallotListResourceAssembly(localeService.getCurrentUserLocale(),
+			final BallotListResourceAssembly ballotListResourceAssembly = new BallotListResourceAssembly(localeService.getCurrentUserLocale(),
 					bListResource);
 			bListResource = ballotListResourceAssembly.toResource(ballotData);
 		} else {
@@ -361,7 +361,7 @@ public class BallotProxyImpl implements BallotProxy {
 	private boolean electionEventExists(final String electionEventId, final BallotListResource ballotListResource) {
 		boolean exists = true;
 
-		ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
+		final ElectionEventData electionEventData = electionEventService.getElectionEventById(electionEventId);
 
 		if (!electionEventData.getErrors().isEmpty()) {
 			ballotListResource.setErrors(electionEventData.getErrors());

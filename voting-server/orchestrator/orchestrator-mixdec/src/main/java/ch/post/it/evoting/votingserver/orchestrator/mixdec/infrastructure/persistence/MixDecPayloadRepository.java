@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.orchestrator.mixdec.infrastructure.persistence;
 
@@ -22,7 +22,6 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.BallotBoxDetails;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetState;
 import ch.post.it.evoting.domain.election.exceptions.LambdaException;
@@ -48,9 +47,6 @@ public class MixDecPayloadRepository extends BaseRepositoryImpl<MixDecPayload, M
 	public MixDecPayload save(final MixnetState mixnetState, final boolean isInitial)
 			throws DuplicateEntryException, MixDecPayloadRepositoryException {
 		// Create a partial results object from the mixing DTO and store it.
-		final BallotBoxDetails ballotBoxDetails = mixnetState.getBallotBoxDetails();
-		MixDecId id = new MixDecId(ballotBoxDetails.getElectionEventId(), ballotBoxDetails.getBallotBoxId(),
-				String.valueOf(mixnetState.getNodeToVisit()));
 
 		LOGGER.info("Starting to serialize mixnetState payload...");
 
@@ -64,6 +60,8 @@ public class MixDecPayloadRepository extends BaseRepositoryImpl<MixDecPayload, M
 
 		LOGGER.debug("Storing node output ({} bytes)...", serializedPayload.length);
 
+		MixDecId id = new MixDecId(payload.getElectionEventId(), payload.getBallotBoxId(),
+				String.valueOf(mixnetState.getNodeToVisit()));
 		final MixDecPayload entity = new MixDecPayload();
 		entity.setId(id);
 		entity.setPayload(serializedPayload);

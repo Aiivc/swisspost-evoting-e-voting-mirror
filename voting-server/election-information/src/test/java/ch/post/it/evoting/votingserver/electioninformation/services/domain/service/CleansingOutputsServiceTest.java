@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.service;
 
@@ -104,11 +104,11 @@ public class CleansingOutputsServiceTest {
 	/**
 	 * Creates and fills a list with the provided number of successful votes instances.
 	 */
-	private static List<SuccessfulVote> createSuccessfulVotes(int numberOfSuccessfulVotes) {
-		List<SuccessfulVote> successfulVotes = new ArrayList<>();
+	private static List<SuccessfulVote> createSuccessfulVotes(final int numberOfSuccessfulVotes) {
+		final List<SuccessfulVote> successfulVotes = new ArrayList<>();
 
 		for (int i = 0; i < numberOfSuccessfulVotes; i++) {
-			SuccessfulVote successfulVote = new SuccessfulVote();
+			final SuccessfulVote successfulVote = new SuccessfulVote();
 			successfulVote.setTimestamp(ZonedDateTime.now());
 			successfulVote.setTenantId(TEST_TENANT_ID);
 			successfulVote.setElectionEventId(TEST_ELECTION_EVENT_ID);
@@ -122,10 +122,10 @@ public class CleansingOutputsServiceTest {
 	/**
 	 * Creates and fills a list with the provided number of vote instances.
 	 */
-	private static List<BallotBox> createVotes(int numberOfVotes) {
-		List<BallotBox> votes = new ArrayList<>();
+	private static List<BallotBox> createVotes(final int numberOfVotes) {
+		final List<BallotBox> votes = new ArrayList<>();
 		for (int i = 0; i < numberOfVotes; i++) {
-			BallotBox vote = new BallotBox();
+			final BallotBox vote = new BallotBox();
 			vote.setVote(TEST_VOTE);
 			vote.setBallotBoxId(BALLOT_BOX_ID);
 			vote.setElectionEventId(ELECTION_EVENT_ID);
@@ -140,14 +140,14 @@ public class CleansingOutputsServiceTest {
 	/**
 	 * Get a list of successful vote instances.
 	 */
-	private static List<SuccessfulVote> getSuccessfulVotesPage(int numberOfElements) {
+	private static List<SuccessfulVote> getSuccessfulVotesPage(final int numberOfElements) {
 		return successfulVotes.subList(0, numberOfElements);
 	}
 
 	/**
 	 * Get a list of vote instances.
 	 */
-	private static List<BallotBox> getVotesPage(int numberOfElements) {
+	private static List<BallotBox> getVotesPage(final int numberOfElements) {
 		return votes.subList(0, numberOfElements);
 	}
 
@@ -162,78 +162,78 @@ public class CleansingOutputsServiceTest {
 
 	@Test
 	public void testWriteSuccessfulVotesLessThanOnePage() throws IOException {
-		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		List<SuccessfulVote> successfulVotesPage1 = getSuccessfulVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE - 1);
+		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		final List<SuccessfulVote> successfulVotesPage1 = getSuccessfulVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE - 1);
 
 		when(successfulVotesRepository.getSuccessfulVotes(anyString(), anyString(), anyString(), anyInt(), anyInt())).thenReturn(successfulVotesPage1)
 				.thenReturn(Collections.emptyList());
 
 		cleansingOutputsService.writeSuccessfulVotes(outputStream, TENANT_ID, TEST_ELECTION_EVENT_ID, BALLOT_BOX_ID);
 
-		int numberOfWrittenVotes = getNumberOfWrittenVotes(outputStream);
+		final int numberOfWrittenVotes = getNumberOfWrittenVotes(outputStream);
 
 		assertEquals(successfulVotesPage1.size(), numberOfWrittenVotes);
 	}
 
 	@Test
 	public void testWriteSuccessfulVotesMoreThanOnePage() throws IOException {
-		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		List<SuccessfulVote> successfulVotesPage1 = getSuccessfulVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE);
-		List<SuccessfulVote> successfulVotesPage2 = getSuccessfulVotesPage(20);
+		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		final List<SuccessfulVote> successfulVotesPage1 = getSuccessfulVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE);
+		final List<SuccessfulVote> successfulVotesPage2 = getSuccessfulVotesPage(20);
 
 		when(successfulVotesRepository.getSuccessfulVotes(anyString(), anyString(), anyString(), anyInt(), anyInt())).thenReturn(successfulVotesPage1)
 				.thenReturn(successfulVotesPage2).thenReturn(Collections.emptyList());
 
 		cleansingOutputsService.writeSuccessfulVotes(outputStream, TENANT_ID, TEST_ELECTION_EVENT_ID, BALLOT_BOX_ID);
 
-		int numberOfWrittenVotes = getNumberOfWrittenVotes(outputStream);
+		final int numberOfWrittenVotes = getNumberOfWrittenVotes(outputStream);
 
 		assertEquals(successfulVotesPage1.size() + successfulVotesPage2.size(), numberOfWrittenVotes);
 	}
 
 	@Test
 	public void testWriteFailedVotesLessThanOnePage() throws IOException {
-		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		List<BallotBox> failedVotes = getVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE - 1);
+		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		final List<BallotBox> failedVotes = getVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE - 1);
 
 		when(ballotBoxRepository.getFailedVotes(anyString(), anyString(), anyString(), anyInt(), anyInt())).thenReturn(failedVotes)
 				.thenReturn(Collections.emptyList());
 
 		cleansingOutputsService.writeFailedVotes(outputStream, TENANT_ID, TEST_ELECTION_EVENT_ID, BALLOT_BOX_ID);
 
-		int numberOfWrittenVotes = getNumberOfWrittenVotes(outputStream);
+		final int numberOfWrittenVotes = getNumberOfWrittenVotes(outputStream);
 
 		assertEquals(failedVotes.size(), numberOfWrittenVotes);
 	}
 
 	@Test
 	public void testWriteFailedVotesMoreThanOnePage() throws IOException {
-		ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
-		List<BallotBox> votesPage1 = getVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE - 1);
-		List<BallotBox> votesPage2 = getVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE - 1);
+		final ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
+		final List<BallotBox> votesPage1 = getVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE - 1);
+		final List<BallotBox> votesPage2 = getVotesPage(SUCCESSFUL_VOTES_PAGE_SIZE - 1);
 
 		when(ballotBoxRepository.getFailedVotes(anyString(), anyString(), anyString(), anyInt(), anyInt())).thenReturn(votesPage1)
 				.thenReturn(votesPage2).thenReturn(Collections.emptyList());
 
 		cleansingOutputsService.writeFailedVotes(outputStream, TENANT_ID, TEST_ELECTION_EVENT_ID, BALLOT_BOX_ID);
 
-		int numberOfWrittenVotes = getNumberOfWrittenVotes(outputStream);
+		final int numberOfWrittenVotes = getNumberOfWrittenVotes(outputStream);
 
 		assertEquals(votesPage1.size() + votesPage2.size(), numberOfWrittenVotes);
 	}
 
-	private int getNumberOfWrittenVotes(ByteArrayOutputStream outputStream) throws IOException {
-		ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(outputStream.toByteArray());
-		StringBuilder stringBuilder = new StringBuilder();
+	private int getNumberOfWrittenVotes(final ByteArrayOutputStream outputStream) throws IOException {
+		final ByteArrayInputStream byteArrayInputStream = new ByteArrayInputStream(outputStream.toByteArray());
+		final StringBuilder stringBuilder = new StringBuilder();
 		String str;
-		try (BufferedReader reader = new BufferedReader(new InputStreamReader(byteArrayInputStream))) {
+		try (final BufferedReader reader = new BufferedReader(new InputStreamReader(byteArrayInputStream))) {
 			while (!Objects.equals(str = reader.readLine(), "")) {
 				// read votes (they are separated from the signature with \n
 				stringBuilder.append(str).append("\n");
 			}
 		}
 		outputStream.close();
-		String[] votes = stringBuilder.toString().split("\n");
+		final String[] votes = stringBuilder.toString().split("\n");
 		return votes.length;
 	}
 }

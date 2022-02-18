@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2021 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.backoffice.election.information.ballotBox.service.impl;
 
@@ -56,18 +56,18 @@ public class BallotBoxLockServiceImplTest {
 	public void testLockBallotBoxesHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotBoxesToLock = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotBoxesToLock = new ArrayList<String>();
 		ballotBoxesToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.setElectionEvent(electionEvent);
 
-		List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
+		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
@@ -76,7 +76,7 @@ public class BallotBoxLockServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToLock)).thenReturn(ballotBoxes);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");
@@ -97,19 +97,19 @@ public class BallotBoxLockServiceImplTest {
 	public void testLockBallotBoxesAlreadyLocked() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotBoxesToLock = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotBoxesToLock = new ArrayList<String>();
 		ballotBoxesToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.setStatus(Status.LOCKED);
 		ballotBox.setElectionEvent(electionEvent);
 
-		List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
+		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
@@ -118,7 +118,7 @@ public class BallotBoxLockServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToLock)).thenReturn(ballotBoxes);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");
@@ -138,18 +138,18 @@ public class BallotBoxLockServiceImplTest {
 	public void testLockBallotBoxesNotFound() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotBoxesToLock = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotBoxesToLock = new ArrayList<String>();
 		ballotBoxesToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.setElectionEvent(electionEvent);
 
-		List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
+		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
@@ -158,7 +158,7 @@ public class BallotBoxLockServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToLock)).thenReturn(ballotBoxes);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");
@@ -178,25 +178,25 @@ public class BallotBoxLockServiceImplTest {
 	public void testLockBallotBoxesDifferentElectionEventId() {
 
 		/* Preparation */
-		String electionEventId = "2";
-		List<String> ballotBoxesToLock = new ArrayList<String>();
+		final String electionEventId = "2";
+		final List<String> ballotBoxesToLock = new ArrayList<String>();
 		ballotBoxesToLock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.setElectionEvent(electionEvent);
 
-		List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
+		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
 
 		/* Execution */
-		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
+		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");
@@ -218,18 +218,18 @@ public class BallotBoxLockServiceImplTest {
 	public void testUnlockBallotBoxesHappyPath() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotBoxesToUnlock = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotBoxesToUnlock = new ArrayList<String>();
 		ballotBoxesToUnlock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.setElectionEvent(electionEvent);
 
-		List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
+		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
@@ -238,7 +238,7 @@ public class BallotBoxLockServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToUnlock)).thenReturn(ballotBoxes);
 
 		/* Execution */
-		UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
+		final UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");
@@ -259,18 +259,18 @@ public class BallotBoxLockServiceImplTest {
 	public void testUnlockBallotBoxesNotFound() {
 
 		/* Preparation */
-		String electionEventId = "1";
-		List<String> ballotBoxesToUnlock = new ArrayList<String>();
+		final String electionEventId = "1";
+		final List<String> ballotBoxesToUnlock = new ArrayList<String>();
 		ballotBoxesToUnlock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.setElectionEvent(electionEvent);
 
-		List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
+		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
@@ -279,7 +279,7 @@ public class BallotBoxLockServiceImplTest {
 		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToUnlock)).thenReturn(ballotBoxes);
 
 		/* Execution */
-		UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
+		final UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");
@@ -300,25 +300,25 @@ public class BallotBoxLockServiceImplTest {
 	public void testUnlockBallotBoxesDifferentElectionEventId() {
 
 		/* Preparation */
-		String electionEventId = "2";
-		List<String> ballotBoxesToUnlock = new ArrayList<String>();
+		final String electionEventId = "2";
+		final List<String> ballotBoxesToUnlock = new ArrayList<String>();
 		ballotBoxesToUnlock.add("a");
 
-		ElectionEvent electionEvent = new ElectionEvent();
+		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
 
-		BallotBox ballotBox = new BallotBox();
+		final BallotBox ballotBox = new BallotBox();
 		ballotBox.setId("1");
 		ballotBox.setElectionEvent(electionEvent);
 
-		List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
+		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
 		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
 
 		/* Execution */
-		UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
+		final UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
 
 		/* Verification */
 		Mockito.verify(mockBallotBoxRepository).findOne("a");

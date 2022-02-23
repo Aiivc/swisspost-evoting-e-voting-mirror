@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.secretsharing.shamir;
 
@@ -64,7 +64,7 @@ public class ShamirShare implements Share {
 			return false;
 		}
 
-		ShamirShare that = (ShamirShare) obj;
+		final ShamirShare that = (ShamirShare) obj;
 
 		if (numberOfSecrets != that.getNumberOfSecrets()) {
 			return false;

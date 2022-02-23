@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.admin</groupId>
 		<artifactId>ov-admin-workflow</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<artifactId>ov-admin-webapp</artifactId>
@@ -308,7 +307,6 @@
 
 	</dependencies>
 
-
 	<build>
 
 		<!-- The name of the war file and of the deployed directory under webapps -->
@@ -321,10 +319,10 @@
 				<artifactId>maven-dependency-plugin</artifactId>
 				<executions>
 					<execution>
-						<phase>prepare-package</phase>
 						<goals>
 							<goal>unpack</goal>
 						</goals>
+						<phase>prepare-package</phase>
 						<configuration>
 							<artifactItems>
 								<artifactItem>
@@ -348,9 +346,7 @@
 				<configuration>
 					<webResources>
 						<resource>
-							<directory>
-								${project.build.directory}/frontend/ov-admin-frontend-${project.version}/release
-							</directory>
+							<directory>${project.build.directory}/frontend/ov-admin-frontend-${project.version}/release</directory>
 							<targetPath>app</targetPath>
 						</resource>
 					</webResources>
@@ -394,10 +390,10 @@
 				</configuration>
 				<executions>
 					<execution>
-						<phase>compile</phase>
 						<goals>
 							<goal>generate</goal>
 						</goals>
+						<phase>compile</phase>
 					</execution>
 				</executions>
 			</plugin>

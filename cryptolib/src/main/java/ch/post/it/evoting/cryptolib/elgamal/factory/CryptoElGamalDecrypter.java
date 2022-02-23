@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.factory;
 
@@ -47,9 +47,9 @@ public final class CryptoElGamalDecrypter implements CryptoAPIElGamalDecrypter {
 			validateGroupMembership(ciphertext);
 		}
 
-		ElGamalPrivateKey keysAfterCompression = compressKeysIfNecessary(elGamalPrivateKey, ciphertext.getPhis().size());
+		final ElGamalPrivateKey keysAfterCompression = compressKeysIfNecessary(elGamalPrivateKey, ciphertext.getPhis().size());
 
-		List<ZpGroupElement> plaintext = new ArrayList<>(keysAfterCompression.getKeys().size());
+		final List<ZpGroupElement> plaintext = new ArrayList<>(keysAfterCompression.getKeys().size());
 
 		// Perform decryption
 		Exponent negatedExponent;
@@ -68,15 +68,15 @@ public final class CryptoElGamalDecrypter implements CryptoAPIElGamalDecrypter {
 	private ElGamalPrivateKey compressKeysIfNecessary(final ElGamalPrivateKey elGamalPrivateKey, final int numMessages)
 			throws GeneralCryptoLibException {
 
-		List<Exponent> keys = elGamalPrivateKey.getKeys();
+		final List<Exponent> keys = elGamalPrivateKey.getKeys();
 
 		if (keys.size() <= numMessages) {
 			return elGamalPrivateKey;
 		}
 
-		ExponentCompressor<ZpSubgroup> compressor = new ExponentCompressor<>(this.elGamalPrivateKey.getGroup());
+		final ExponentCompressor<ZpSubgroup> compressor = new ExponentCompressor<>(this.elGamalPrivateKey.getGroup());
 
-		List<Exponent> listWithCompressedFinalElement = compressor.buildListWithCompressedFinalElement(numMessages, keys);
+		final List<Exponent> listWithCompressedFinalElement = compressor.buildListWithCompressedFinalElement(numMessages, keys);
 
 		return new ElGamalPrivateKey(listWithCompressedFinalElement, this.elGamalPrivateKey.getGroup());
 	}

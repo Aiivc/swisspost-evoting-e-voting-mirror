@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.cryptoapi;
 
@@ -41,7 +41,7 @@ public interface Ciphertext {
 	 * @return the phi values.
 	 */
 	default List<ZpGroupElement> getPhis() {
-		List<ZpGroupElement> elements = getElements();
+		final List<ZpGroupElement> elements = getElements();
 		return unmodifiableList(elements.subList(1, elements.size()));
 	}
 
@@ -73,9 +73,9 @@ public interface Ciphertext {
 		}
 
 		final List<ZpGroupElement> phis = getPhis();
-		int numPhis = phis.size();
+		final int numPhis = phis.size();
 		final List<ZpGroupElement> otherPhis = otherCiphertext.getPhis();
-		int numOtherPhis = otherPhis.size();
+		final int numOtherPhis = otherPhis.size();
 		if (numPhis != numOtherPhis) {
 			throw new GeneralCryptoLibException(String.format("Ciphertexts of different lengths. This: %d other: %d", numPhis, numOtherPhis));
 		}
@@ -108,7 +108,7 @@ public interface Ciphertext {
 
 		final List<ZpGroupElement> phis = getPhis();
 		final List<ZpGroupElement> phisExponentiated = new ArrayList<>();
-		for (ZpGroupElement phi : phis) {
+		for (final ZpGroupElement phi : phis) {
 			phisExponentiated.add(phi.exponentiate(exponent));
 		}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.factory.builders;
 
@@ -68,16 +68,16 @@ public class BouncyCastleX509CertificateBuilder implements X509CertificateBuilde
 		this.subjectDn = subjectDn;
 
 		// Create subject public key info instance with subject public key.
-		SubjectPublicKeyInfo subjPubKeyInfo = SubjectPublicKeyInfo.getInstance(subjectPublicKey.getEncoded());
+		final SubjectPublicKeyInfo subjPubKeyInfo = SubjectPublicKeyInfo.getInstance(subjectPublicKey.getEncoded());
 
 		// Generate the X509 name builders.
 		generateSubjectX500Builder();
 
 		// Generate serial number.
-		BigInteger serialNumber;
+		final BigInteger serialNumber;
 		try {
 			serialNumber = cryptoIntegerRandom.genRandomIntegerByBits(X509CertificateConstants.CERTIFICATE_SERIAL_NUMBER_MAX_BIT_LENGTH);
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException(e);
 		}
 
@@ -86,7 +86,7 @@ public class BouncyCastleX509CertificateBuilder implements X509CertificateBuilde
 				validityDates.getNotAfter(), subjectX509NameBuilder.build(), subjPubKeyInfo);
 	}
 
-	public static Principal getPrincipalIssuerDn(X509DistinguishedName issuerDn) {
+	public static Principal getPrincipalIssuerDn(final X509DistinguishedName issuerDn) {
 		return new X500Principal(createNameBuilder(issuerDn).build().toString());
 	}
 
@@ -96,8 +96,8 @@ public class BouncyCastleX509CertificateBuilder implements X509CertificateBuilde
 	 * @param distinguishedName the DN used to populate the name builder
 	 * @return a populated name builder
 	 */
-	private static X500NameBuilder createNameBuilder(X509DistinguishedName distinguishedName) {
-		X500NameBuilder nameBuilder = new X500NameBuilder(BCStyle.INSTANCE);
+	private static X500NameBuilder createNameBuilder(final X509DistinguishedName distinguishedName) {
+		final X500NameBuilder nameBuilder = new X500NameBuilder(BCStyle.INSTANCE);
 		if (!isEmpty(distinguishedName.getCountry())) {
 			nameBuilder.addRDN(BCStyle.C, distinguishedName.getCountry());
 		}
@@ -123,7 +123,7 @@ public class BouncyCastleX509CertificateBuilder implements X509CertificateBuilde
 	 * @param string the string to test
 	 * @return whether the string is considered to be empty
 	 */
-	private static boolean isEmpty(String string) {
+	private static boolean isEmpty(final String string) {
 		if (null == string) {
 			return true;
 		}
@@ -135,9 +135,9 @@ public class BouncyCastleX509CertificateBuilder implements X509CertificateBuilde
 	public X509Certificate build(final PrivateKey issuerPrivateKey) {
 
 		// Create certificate signer instance with issuer private key.
-		ContentSigner signer;
+		final ContentSigner signer;
 
-		JcaContentSignerBuilder jcaContentSignerBuilder = new JcaContentSignerBuilder(signatureAlgorithm);
+		final JcaContentSignerBuilder jcaContentSignerBuilder = new JcaContentSignerBuilder(signatureAlgorithm);
 
 		try {
 
@@ -147,21 +147,21 @@ public class BouncyCastleX509CertificateBuilder implements X509CertificateBuilde
 
 			signer = jcaContentSignerBuilder.build(issuerPrivateKey);
 
-		} catch (OperatorCreationException e) {
+		} catch (final OperatorCreationException e) {
 			throw new CryptoLibException(CREATE_CERTIFICATE_SIGNER_ERROR_MESSAGE, e);
 		}
 
 		// Generate certificate.
 		try {
 			return new JcaX509CertificateConverter().setProvider(new BouncyCastleProvider()).getCertificate(certBuilder.build(signer));
-		} catch (CertificateException e) {
+		} catch (final CertificateException e) {
 			throw new CryptoLibException(BUILD_CERTIFICATE_ERROR_MESSAGE, e);
 		}
 	}
 
 	@Override
 	public void addExtension(final AbstractCertificateExtension extension) {
-		ExtensionBuilder extensionBuilder = new ExtensionBuilder(certBuilder);
+		final ExtensionBuilder extensionBuilder = new ExtensionBuilder(certBuilder);
 
 		extensionBuilder.addExtension(extension);
 	}

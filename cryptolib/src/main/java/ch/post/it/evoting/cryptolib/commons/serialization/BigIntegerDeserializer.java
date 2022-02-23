@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.serialization;
 
@@ -19,9 +19,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class BigIntegerDeserializer extends JsonDeserializer<BigInteger> {
 
 	@Override
-	public BigInteger deserialize(JsonParser jsonParser, DeserializationContext context) throws IOException {
+	public BigInteger deserialize(final JsonParser jsonParser, final DeserializationContext context) throws IOException {
 
-		String text = jsonParser.getText().trim();
+		final String text = jsonParser.getText().trim();
 		if (text.length() == 0) {
 			return null;
 		} else {

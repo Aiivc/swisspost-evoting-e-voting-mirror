@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.derivation.factory;
 
@@ -29,12 +29,12 @@ class CryptoKDFDeriverTest {
 	@Test
 	void testThatDerivesKeyForKDF2SHA256BCProviderKL128() throws GeneralCryptoLibException {
 
-		CryptoKDFDeriver cryptoKDFDeriver = _cryptoKeyDeriverFactory.createKDFDeriver();
+		final CryptoKDFDeriver cryptoKDFDeriver = _cryptoKeyDeriverFactory.createKDFDeriver();
 
-		CryptoAPIDerivedKey cryptoKDFDerivedKey;
+		final CryptoAPIDerivedKey cryptoKDFDerivedKey;
 		cryptoKDFDerivedKey = cryptoKDFDeriver.deriveKey(DatatypeConverter.parseHexBinary(SEED_AS_HEX), KEY_BYTE_LENGTH);
 
-		String derivedKeyAsHex = DatatypeConverter.printHexBinary(cryptoKDFDerivedKey.getEncoded()).toLowerCase();
+		final String derivedKeyAsHex = DatatypeConverter.printHexBinary(cryptoKDFDerivedKey.getEncoded()).toLowerCase();
 
 		Assertions.assertNotNull(cryptoKDFDerivedKey);
 		Assertions.assertEquals(KEY_BYTE_LENGTH, cryptoKDFDerivedKey.getEncoded().length);
@@ -43,7 +43,7 @@ class CryptoKDFDeriverTest {
 
 	@Test
 	void createCryptoKDFDeriverTest() throws GeneralCryptoLibException {
-		CryptoKDFDeriver cryptoKDFDeriver = new CryptoKDFDeriver(ConfigKDFDerivationParameters.MGF1_SHA256_BC);
+		final CryptoKDFDeriver cryptoKDFDeriver = new CryptoKDFDeriver(ConfigKDFDerivationParameters.MGF1_SHA256_BC);
 		Assertions.assertNotNull(cryptoKDFDeriver);
 	}
 

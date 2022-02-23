@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.signer.configuration;
 
@@ -46,9 +46,9 @@ public class DigitalSignerPolicyFromProperties implements DigitalSignerPolicy {
 	 * @param properties the properties that define the policy.
 	 * @throws CryptoLibException if {@code helper} or properties are invalid.
 	 */
-	public DigitalSignerPolicyFromProperties(Properties properties) {
+	public DigitalSignerPolicyFromProperties(final Properties properties) {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper(properties);
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper(properties);
 		try {
 			signerAlgorithmAndSpec = ConfigDigitalSignerAlgorithmAndSpec
 					.valueOf(helper.getNotBlankOrDefaultPropertyValue(ASYMMETRIC_SIGNER_KEY, DEFAULT_ASYMMETRIC_SIGNER.name()));
@@ -58,7 +58,7 @@ public class DigitalSignerPolicyFromProperties implements DigitalSignerPolicy {
 					helper.getNotBlankOrDefaultOSDependentPropertyValue(ASYMMETRIC_SIGNER_SECURE_RANDOM_KEY, DEFAULT_UNIX_SECURE_RANDOM.name(),
 							DEFAULT_WINDOWS_SECURE_RANDOM.name()));
 
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

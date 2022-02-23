@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.factory;
 
@@ -16,52 +16,52 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 	private final Map<Owner, String> passwords = new HashMap<>();
 
 	@Override
-	public byte[] get(char[] password) {
-		KeyAndCounter keyAndCounter = keyAndCounters.get(new String(password));
+	public byte[] get(final char[] password) {
+		final KeyAndCounter keyAndCounter = keyAndCounters.get(new String(password));
 		return keyAndCounter != null ? keyAndCounter.key : null;
 	}
 
 	@Override
-	public void putForElGamalPrivateKey(String alias, char[] password, byte[] key) {
+	public void putForElGamalPrivateKey(final String alias, final char[] password, final byte[] key) {
 		put(Owner.newElGamalPrivateKeyInstance(alias), password, key);
 	}
 
 	@Override
-	public void putForKeyStore(char[] password, byte[] key) {
+	public void putForKeyStore(final char[] password, final byte[] key) {
 		put(Owner.getKeyStoreInstance(), password, key);
 	}
 
 	@Override
-	public void putForPrivateKey(String alias, char[] password, byte[] key) {
+	public void putForPrivateKey(final String alias, final char[] password, final byte[] key) {
 		put(Owner.newPrivateKeyInstance(alias), password, key);
 	}
 
 	@Override
-	public void putForSecretKey(String alias, char[] password, byte[] key) {
+	public void putForSecretKey(final String alias, final char[] password, final byte[] key) {
 		put(Owner.newSecretKeyInstance(alias), password, key);
 	}
 
 	@Override
-	public void removeForElGamalPrivateKey(String alias) {
+	public void removeForElGamalPrivateKey(final String alias) {
 		remove(Owner.newElGamalPrivateKeyInstance(alias));
 	}
 
 	@Override
-	public void removeForPrivateKey(String alias) {
+	public void removeForPrivateKey(final String alias) {
 		remove(Owner.newPrivateKeyInstance(alias));
 	}
 
 	@Override
-	public void removeForSecretKey(String alias) {
+	public void removeForSecretKey(final String alias) {
 		remove(Owner.newSecretKeyInstance(alias));
 	}
 
-	private void put(Owner owner, char[] password, byte[] key) {
-		String newPassword = new String(password);
-		String oldPassword = passwords.put(owner, newPassword);
+	private void put(final Owner owner, final char[] password, final byte[] key) {
+		final String newPassword = new String(password);
+		final String oldPassword = passwords.put(owner, newPassword);
 		if (!newPassword.equals(oldPassword)) {
 			if (oldPassword != null) {
-				KeyAndCounter keyAndCounter = keyAndCounters.get(oldPassword);
+				final KeyAndCounter keyAndCounter = keyAndCounters.get(oldPassword);
 				if (keyAndCounter != null && --keyAndCounter.counter == 0) {
 					keyAndCounters.remove(oldPassword);
 				}
@@ -75,10 +75,10 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 		}
 	}
 
-	private void remove(Owner owner) {
-		String password = passwords.remove(owner);
+	private void remove(final Owner owner) {
+		final String password = passwords.remove(owner);
 		if (password != null) {
-			KeyAndCounter keyAndCounter = keyAndCounters.get(password);
+			final KeyAndCounter keyAndCounter = keyAndCounters.get(password);
 			if (keyAndCounter != null && --keyAndCounter.counter == 0) {
 				keyAndCounters.remove(password);
 			}
@@ -97,7 +97,7 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 
 		int counter;
 
-		KeyAndCounter(byte[] key) {
+		KeyAndCounter(final byte[] key) {
 			this.key = key;
 		}
 	}
@@ -109,7 +109,7 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 
 		private final String alias;
 
-		private Owner(OwnerType type, String alias) {
+		private Owner(final OwnerType type, final String alias) {
 			this.type = type;
 			this.alias = alias;
 		}
@@ -118,20 +118,20 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 			return KEY_STORE_INSTANCE;
 		}
 
-		static Owner newElGamalPrivateKeyInstance(String alias) {
+		static Owner newElGamalPrivateKeyInstance(final String alias) {
 			return new Owner(OwnerType.EL_GAMAL_PRIVATE_KEY, alias);
 		}
 
-		static Owner newPrivateKeyInstance(String alias) {
+		static Owner newPrivateKeyInstance(final String alias) {
 			return new Owner(OwnerType.PRIVATE_KEY, alias);
 		}
 
-		static Owner newSecretKeyInstance(String alias) {
+		static Owner newSecretKeyInstance(final String alias) {
 			return new Owner(OwnerType.SECRET_KEY, alias);
 		}
 
 		@Override
-		public boolean equals(Object obj) {
+		public boolean equals(final Object obj) {
 			if (this == obj) {
 				return true;
 			}
@@ -141,7 +141,7 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 			if (getClass() != obj.getClass()) {
 				return false;
 			}
-			Owner other = (Owner) obj;
+			final Owner other = (Owner) obj;
 			if (alias == null) {
 				if (other.alias != null) {
 					return false;

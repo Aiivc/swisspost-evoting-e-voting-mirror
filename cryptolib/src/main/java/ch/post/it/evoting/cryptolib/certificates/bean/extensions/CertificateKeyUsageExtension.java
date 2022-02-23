@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.bean.extensions;
 
@@ -76,7 +76,7 @@ public class CertificateKeyUsageExtension extends AbstractCertificateExtension {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -86,7 +86,7 @@ public class CertificateKeyUsageExtension extends AbstractCertificateExtension {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		CertificateKeyUsageExtension other = (CertificateKeyUsageExtension) obj;
+		final CertificateKeyUsageExtension other = (CertificateKeyUsageExtension) obj;
 		if (certificateKeyUsages == null) {
 			if (other.certificateKeyUsages != null) {
 				return false;

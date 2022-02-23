@@ -1,17 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
-		<artifactId>commons</artifactId>
 		<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-		<version>0.13.0.0</version>
+		<artifactId>commons</artifactId>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<artifactId>arquillian-dependencies</artifactId>
 	<name>Arquillian dependencies</name>
+
+	<properties>
+		<arquillian-tomee.version>1.7.5</arquillian-tomee.version>
+		<arquillian.version>1.5.0.Final</arquillian.version>
+		<arquillian-suite.version>1.1.4</arquillian-suite.version>
+		<arquillian-extension.version>1.0.0.Alpha1</arquillian-extension.version>
+		<arquillian-resteasy-jackson2-provider.version>3.0.19.Final</arquillian-resteasy-jackson2-provider.version>
+	</properties>
 
 	<dependencyManagement>
 		<dependencies>
@@ -19,8 +26,8 @@
 				<groupId>org.jboss.arquillian</groupId>
 				<artifactId>arquillian-bom</artifactId>
 				<version>${arquillian.version}</version>
-				<scope>import</scope>
 				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
@@ -91,13 +98,5 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
-
-	<properties>
-		<arquillian-tomee.version>1.7.5</arquillian-tomee.version>
-		<arquillian.version>1.5.0.Final</arquillian.version>
-		<arquillian-suite.version>1.1.4</arquillian-suite.version>
-		<arquillian-extension.version>1.0.0.Alpha1</arquillian-extension.version>
-		<arquillian-resteasy-jackson2-provider.version>3.0.19.Final</arquillian-resteasy-jackson2-provider.version>
-	</properties>
 
 </project>

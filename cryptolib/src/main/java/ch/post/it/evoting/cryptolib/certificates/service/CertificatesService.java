@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.service;
 
@@ -38,7 +38,7 @@ public class CertificatesService extends CryptolibService implements Certificate
 	 */
 	public CertificatesService() {
 
-		X509CertificateGeneratorFactory x509CertificateGeneratorFactory = new X509CertificateGeneratorFactory();
+		final X509CertificateGeneratorFactory x509CertificateGeneratorFactory = new X509CertificateGeneratorFactory();
 
 		x509CertificateGenerator = x509CertificateGeneratorFactory.create();
 	}
@@ -93,10 +93,10 @@ public class CertificatesService extends CryptolibService implements Certificate
 	}
 
 	@Override
-	public PKCS10CertificationRequest generate(PublicKey publickey, PrivateKey privatekey, X500Principal subject) throws GeneralCryptoLibException {
+	public PKCS10CertificationRequest generate(final PublicKey publickey, final PrivateKey privatekey, final X500Principal subject) throws GeneralCryptoLibException {
 		try {
 			return new CSRGenerator().generate(publickey, privatekey, subject);
-		} catch (OperatorCreationException e) {
+		} catch (final OperatorCreationException e) {
 			throw new GeneralCryptoLibException(e);
 		}
 	}

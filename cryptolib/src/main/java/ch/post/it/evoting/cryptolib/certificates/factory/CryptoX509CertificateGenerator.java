@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.factory;
 
@@ -64,7 +64,7 @@ public class CryptoX509CertificateGenerator {
 
 		// Add certificate extensions to builder. Convert to Set to remove duplicates if any.
 		final Set<AbstractCertificateExtension> extensionSet = new HashSet<>(Arrays.asList(extensions));
-		for (AbstractCertificateExtension extension : extensionSet) {
+		for (final AbstractCertificateExtension extension : extensionSet) {
 			x509CertBuilder.addExtension(extension);
 		}
 
@@ -72,7 +72,7 @@ public class CryptoX509CertificateGenerator {
 	}
 
 	private X509CertificateBuilder createIX509CertificateBuilder(final CertificatePublicData certificateGenerationParameters) {
-		Principal issuerDn;
+		final Principal issuerDn;
 
 		if (certificateGenerationParameters.getIssuerDnPrincipal() != null) {
 			issuerDn = certificateGenerationParameters.getIssuerDnPrincipal();

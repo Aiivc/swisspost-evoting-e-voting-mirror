@@ -1,7 +1,7 @@
 {
 	"name": "ov-secure-data-manager",
 	"version": "0.13.0",
-	"license": "(c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved except the Material Design resources, which were developed by Google",
+	"license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved except the Material Design resources, which were developed by Google",
 	"private": true,
 	"scripts": {
 		"updatePot": "grunt nggettext_extract",

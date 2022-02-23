@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.primes.utils;
 
@@ -46,7 +46,7 @@ public class PrimitivesTestDataGenerator {
 		if (length <= SecureRandomConstants.MAXIMUM_GENERATED_BYTE_ARRAY_LENGTH) {
 			return new PrimitivesService().genRandomBytes(length);
 		} else {
-			byte[] bytes = new byte[length];
+			final byte[] bytes = new byte[length];
 			SECURE_RANDOM.nextBytes(bytes);
 			return bytes;
 		}
@@ -62,9 +62,9 @@ public class PrimitivesTestDataGenerator {
 	 */
 	public static byte[][] getByteArrayArray(final int byteArrayLength, final int numByteArrays) throws GeneralCryptoLibException {
 
-		byte[][] bytesArray = new byte[numByteArrays][byteArrayLength];
+		final byte[][] bytesArray = new byte[numByteArrays][byteArrayLength];
 		for (int i = 0; i < numByteArrays; i++) {
-			byte[] bytes = getByteArray(byteArrayLength);
+			final byte[] bytes = getByteArray(byteArrayLength);
 			bytesArray[i] = bytes;
 		}
 
@@ -80,7 +80,7 @@ public class PrimitivesTestDataGenerator {
 	 */
 	public static Byte[] getByteObjectArray(final int length) throws GeneralCryptoLibException {
 
-		byte[] bytes;
+		final byte[] bytes;
 		if (length <= SecureRandomConstants.MAXIMUM_GENERATED_BYTE_ARRAY_LENGTH) {
 			bytes = new PrimitivesService().genRandomBytes(length);
 		} else {
@@ -88,7 +88,7 @@ public class PrimitivesTestDataGenerator {
 			SECURE_RANDOM.nextBytes(bytes);
 		}
 
-		Byte[] byteObjects = new Byte[length];
+		final Byte[] byteObjects = new Byte[length];
 		for (int i = 0; i < length; i++) {
 			byteObjects[i] = bytes[i];
 		}

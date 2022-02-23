@@ -1,25 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
+	<artifactId>frontend</artifactId>
+	<packaging>pom</packaging>
+	<name>Secure Data Manager - Frontend</name>
 
 	<properties>
 		<jacoco.skip>true</jacoco.skip>
 		<nwjs.target.directory>${project.build.directory}/nwjs/0.51.2-sdk</nwjs.target.directory>
 		<sonar.sources>src,test</sonar.sources>
 	</properties>
-
-	<artifactId>frontend</artifactId>
-	<name>Secure Data Manager - Frontend</name>
-	<packaging>pom</packaging>
 
 	<profiles>
 		<!-- DEFAULT ONLINE PROFILE-->
@@ -53,10 +51,10 @@
 						<executions>
 							<execution>
 								<id>download-nwjs-win64</id>
-								<phase>initialize</phase>
 								<goals>
 									<goal>wget</goal>
 								</goals>
+								<phase>initialize</phase>
 								<configuration>
 									<url>${nwjs.win64.url}</url>
 									<unpack>true</unpack>
@@ -77,10 +75,10 @@
 						<executions>
 							<execution>
 								<id>create-archive</id>
-								<phase>package</phase>
 								<goals>
 									<goal>single</goal>
 								</goals>
+								<phase>package</phase>
 							</execution>
 						</executions>
 					</plugin>
@@ -88,15 +86,15 @@
 						<artifactId>maven-antrun-plugin</artifactId>
 						<executions>
 							<execution>
+								<goals>
+									<goal>run</goal>
+								</goals>
 								<phase>process-sources</phase>
 								<configuration>
 									<target name="building">
 										<move file="${nwjs.target.directory}/${nwjs.win64.name}" tofile="${nwjs.target.directory}/win64"/>
 									</target>
 								</configuration>
-								<goals>
-									<goal>run</goal>
-								</goals>
 							</execution>
 						</executions>
 					</plugin>

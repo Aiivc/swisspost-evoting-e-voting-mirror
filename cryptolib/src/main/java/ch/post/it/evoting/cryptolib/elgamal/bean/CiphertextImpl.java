@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -37,13 +37,17 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 	@JsonCreator
 	public CiphertextImpl(
 			@JsonProperty("gamma")
-					BigInteger value,
+			final
+			BigInteger value,
 			@JsonProperty("phis")
-					BigInteger[] phi,
+			final
+			BigInteger[] phi,
 			@JsonProperty("p")
-					BigInteger p,
+			final
+			BigInteger p,
 			@JsonProperty("q")
-					BigInteger q) throws GeneralCryptoLibException {
+			final
+			BigInteger q) throws GeneralCryptoLibException {
 		gamma = new ZpGroupElement(value, p, q);
 		phis = new ZpGroupElement[phi.length];
 		for (int i = 0; i < phi.length; i++) {
@@ -58,7 +62,7 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 	 * @param phis  the phis, must be non-empty
 	 * @throws GeneralCryptoLibException gamma is null or phis is empty or some phi is null or gamma and phis belong to different groups.
 	 */
-	public CiphertextImpl(ZpGroupElement gamma, List<ZpGroupElement> phis) throws GeneralCryptoLibException {
+	public CiphertextImpl(final ZpGroupElement gamma, final List<ZpGroupElement> phis) throws GeneralCryptoLibException {
 		this(gamma, phis.toArray(new ZpGroupElement[0]));
 	}
 
@@ -70,16 +74,16 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 	 * @param lastPhis the last phis
 	 * @throws GeneralCryptoLibException the gamma is null or some phi is null.
 	 */
-	public CiphertextImpl(ZpGroupElement gamma, ZpGroupElement firstPhi, ZpGroupElement... lastPhis) throws GeneralCryptoLibException {
+	public CiphertextImpl(final ZpGroupElement gamma, final ZpGroupElement firstPhi, final ZpGroupElement... lastPhis) throws GeneralCryptoLibException {
 		this(gamma, joinPhis(firstPhi, lastPhis));
 	}
 
-	private CiphertextImpl(ZpGroupElement gamma, ZpGroupElement[] phis) throws GeneralCryptoLibException {
+	private CiphertextImpl(final ZpGroupElement gamma, final ZpGroupElement[] phis) throws GeneralCryptoLibException {
 		Validate.notNull(gamma, "Gamma");
 		Validate.notNullOrEmptyAndNoNulls(phis, "Phis");
-		BigInteger p = gamma.getP();
-		BigInteger q = gamma.getQ();
-		for (ZpGroupElement phi : phis) {
+		final BigInteger p = gamma.getP();
+		final BigInteger q = gamma.getQ();
+		for (final ZpGroupElement phi : phis) {
 			Validate.isEqual(p, phi.getP(), "P of Gamma", "P of Phi");
 			Validate.isEqual(q, phi.getQ(), "Q of Gamma", "Q of Phi");
 		}
@@ -87,8 +91,8 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 		this.phis = phis;
 	}
 
-	private static ZpGroupElement[] joinPhis(ZpGroupElement firstPhi, ZpGroupElement[] lastPhis) {
-		ZpGroupElement[] phis = new ZpGroupElement[lastPhis.length + 1];
+	private static ZpGroupElement[] joinPhis(final ZpGroupElement firstPhi, final ZpGroupElement[] lastPhis) {
+		final ZpGroupElement[] phis = new ZpGroupElement[lastPhis.length + 1];
 		phis[0] = firstPhi;
 		arraycopy(lastPhis, 0, phis, 1, lastPhis.length);
 		return phis;
@@ -96,7 +100,7 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 
 	@Override
 	public List<ZpGroupElement> getElements() {
-		List<ZpGroupElement> elements = new ArrayList<>(phis.length + 1);
+		final List<ZpGroupElement> elements = new ArrayList<>(phis.length + 1);
 		elements.add(gamma);
 		elements.addAll(asList(phis));
 		return elements;
@@ -118,7 +122,7 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -129,7 +133,7 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 			return false;
 		}
 
-		CiphertextImpl other = (CiphertextImpl) obj;
+		final CiphertextImpl other = (CiphertextImpl) obj;
 
 		return gamma.equals(other.getGamma()) && getPhis().equals(other.getPhis());
 	}
@@ -139,7 +143,7 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 		final int prime = 31;
 		int result = 1;
 		result = prime * result + gamma.hashCode();
-		for (ZpGroupElement phi : phis) {
+		for (final ZpGroupElement phi : phis) {
 			result = prime * result + phi.hashCode();
 		}
 		return result;
@@ -160,9 +164,9 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 			throw new GeneralCryptoLibException("The received ciphertext does not contain an initialized list of phi values");
 		}
 
-		int numPhis = phis.length;
+		final int numPhis = phis.length;
 		final List<ZpGroupElement> otherPhis = otherCiphertext.getPhis();
-		int numOtherPhis = otherPhis.size();
+		final int numOtherPhis = otherPhis.size();
 		if (numPhis != numOtherPhis) {
 			throw new GeneralCryptoLibException(String.format("Ciphertexts of different lengths. This: %d other: %d", numPhis, numOtherPhis));
 		}
@@ -185,7 +189,7 @@ public final class CiphertextImpl extends AbstractJsonSerializable implements Ci
 
 		final ZpGroupElement gammaExponentiated = gamma.exponentiate(exponent);
 
-		int numPhis = phis.length;
+		final int numPhis = phis.length;
 		final ZpGroupElement[] phisExponentiated = new ZpGroupElement[numPhis];
 		for (int i = 0; i < numPhis; i++) {
 			phisExponentiated[i] = phis[i].exponentiate(exponent);

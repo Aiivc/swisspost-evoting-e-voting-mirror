@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.stores.service;
 
@@ -49,10 +49,10 @@ class StoresServiceValidationTest {
 
 		storesServiceForDefaultPolicy = new StoresService();
 
-		int numChars = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH);
+		final int numChars = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH);
 
-		char[] privateKeyPassword = PrimitivesTestDataGenerator.getCharArray64(numChars);
-		String privateKeyAlias = PrimitivesTestDataGenerator.getString32(numChars);
+		final char[] privateKeyPassword = PrimitivesTestDataGenerator.getCharArray64(numChars);
+		final String privateKeyAlias = PrimitivesTestDataGenerator.getString32(numChars);
 
 		keyStorePassword = PrimitivesTestDataGenerator.getCharArray64(numChars);
 
@@ -67,7 +67,7 @@ class StoresServiceValidationTest {
 
 	static Stream<Arguments> loadKeyStore() throws IOException {
 
-		FileInputStream keyStoreInStream = new FileInputStream(PKCS12_KEY_STORE_PATH);
+		final FileInputStream keyStoreInStream = new FileInputStream(PKCS12_KEY_STORE_PATH);
 
 		return Stream.of(arguments(null, keyStoreInStream, keyStorePassword, "Key store type is null."),
 				arguments(KeyStoreType.PKCS12, null, keyStorePassword, "Key store input stream is null."),
@@ -81,31 +81,31 @@ class StoresServiceValidationTest {
 	private static void setUpKeyStore(final char[] privateKeyPassword, final String privateKeyAlias, final char[] keyStorePassword)
 			throws GeneralCryptoLibException, KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException {
 
-		File outputDataDir = new File(TEST_DATA_PATH);
+		final File outputDataDir = new File(TEST_DATA_PATH);
 		if (!outputDataDir.exists()) {
 			outputDataDir.mkdirs();
 		}
 
 		storesServiceForDefaultPolicy = new StoresService();
 
-		KeyStore pkcs12KeyStore = storesServiceForDefaultPolicy.createKeyStore(KeyStoreType.PKCS12);
+		final KeyStore pkcs12KeyStore = storesServiceForDefaultPolicy.createKeyStore(KeyStoreType.PKCS12);
 
-		KeyPair keyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
-		PrivateKey privateKey = keyPair.getPrivate();
+		final KeyPair keyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
+		final PrivateKey privateKey = keyPair.getPrivate();
 
-		CryptoAPIX509Certificate certificate = X509CertificateTestDataGenerator.getRootAuthorityX509Certificate(keyPair);
+		final CryptoAPIX509Certificate certificate = X509CertificateTestDataGenerator.getRootAuthorityX509Certificate(keyPair);
 
-		X509Certificate[] certificateChain = new X509Certificate[1];
+		final X509Certificate[] certificateChain = new X509Certificate[1];
 		certificateChain[0] = certificate.getCertificate();
 		pkcs12KeyStore.setKeyEntry(privateKeyAlias, privateKey, privateKeyPassword, certificateChain);
 
-		FileOutputStream outStream = new FileOutputStream(PKCS12_KEY_STORE_PATH);
+		final FileOutputStream outStream = new FileOutputStream(PKCS12_KEY_STORE_PATH);
 		pkcs12KeyStore.store(outStream, keyStorePassword);
 	}
 
 	@ParameterizedTest
 	@MethodSource("createKeyStore")
-	void testKeyStoreCreationValidation(KeyStoreType type, String errorMsg) {
+	void testKeyStoreCreationValidation(final KeyStoreType type, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> storesServiceForDefaultPolicy.createKeyStore(type));
 		assertEquals(errorMsg, exception.getMessage());
@@ -113,7 +113,7 @@ class StoresServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("loadKeyStore")
-	void testKeyStoreLoadingValidation(KeyStoreType type, InputStream inStream, char[] password, String errorMsg) {
+	void testKeyStoreLoadingValidation(final KeyStoreType type, final InputStream inStream, final char[] password, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> storesServiceForDefaultPolicy.loadKeyStore(type, inStream, password));
 		assertEquals(errorMsg, exception.getMessage());

@@ -9,7 +9,9 @@ ARG MAVEN_URL=https://archive.apache.org/dist/maven/maven-3/3.8.4/binaries/apach
 ARG NODE_URL=https://nodejs.org/dist/v14.17.5/node-v14.17.5-linux-x64.tar.xz
 ARG PHANTOMJS_URL=https://bitbucket.org/ariya/phantomjs/downloads/phantomjs-2.1.1-linux-x86_64.tar.bz2
 ARG CHROMIUM_URL=https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
+ARG YUM_DOCKER_URL=https://download.docker.com/linux/centos/docker-ce.repo
 ARG WINE_BINARIES_CENTOS7_URL
+ARG USE_DOCKER_HOST
 
 #JAVA
 RUN mkdir -p /opt/customtools/java && curl -ksSL -o jdk8.tar.gz $JAVA8_URL && tar xvzf jdk8.tar.gz -C /opt/customtools/java && rm jdk8.tar.gz
@@ -41,6 +43,11 @@ ENV PATH="${JAVA_HOME}bin/:${MAVEN_HOME}bin/:${NODE_HOME}bin:${PHANTOMJS_HOME}bi
 RUN npm install -g grunt-cli@1.3.2 && npm install -g gulp-cli@2.3.0
 
 RUN useradd baseuser
+
+#DOCKER
+RUN if [[ "$USE_DOCKER_HOST" == true ]]; then yum install -y yum-utils && yum-config-manager --setopt=sslverify=false --add-repo $YUM_DOCKER_URL \
+&& yum install --setopt=sslverify=false -y docker-ce-cli && usermod -aG root baseuser; fi
+
 USER baseuser
 
 WORKDIR /home/baseuser

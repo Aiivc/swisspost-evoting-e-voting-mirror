@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.service;
 
@@ -55,9 +55,9 @@ class SymmetricServiceTest {
 	@Test
 	void testWhenSymmetricallyEncryptAndDecryptThenOk() throws GeneralCryptoLibException {
 
-		byte[] encryptedData = symmetricServiceForDefaultPolicy.encrypt(secretKeyForEncryption, data);
+		final byte[] encryptedData = symmetricServiceForDefaultPolicy.encrypt(secretKeyForEncryption, data);
 
-		byte[] decryptedData = symmetricServiceForDefaultPolicy.decrypt(secretKeyForEncryption, encryptedData);
+		final byte[] decryptedData = symmetricServiceForDefaultPolicy.decrypt(secretKeyForEncryption, encryptedData);
 
 		Assertions.assertArrayEquals(decryptedData, data);
 	}
@@ -65,11 +65,11 @@ class SymmetricServiceTest {
 	@Test
 	void testWhenSymmetricallyEncryptAndDecryptWithLargeDataThenOk() throws GeneralCryptoLibException {
 
-		byte[] data = PrimitivesTestDataGenerator.getByteArray(LARGE_DATA_LENGTH);
+		final byte[] data = PrimitivesTestDataGenerator.getByteArray(LARGE_DATA_LENGTH);
 
-		byte[] encryptedData = symmetricServiceForDefaultPolicy.encrypt(secretKeyForEncryption, data);
+		final byte[] encryptedData = symmetricServiceForDefaultPolicy.encrypt(secretKeyForEncryption, data);
 
-		byte[] decryptedData = symmetricServiceForDefaultPolicy.decrypt(secretKeyForEncryption, encryptedData);
+		final byte[] decryptedData = symmetricServiceForDefaultPolicy.decrypt(secretKeyForEncryption, encryptedData);
 
 		Assertions.assertArrayEquals(decryptedData, data);
 	}
@@ -77,9 +77,9 @@ class SymmetricServiceTest {
 	@Test
 	void testWhenGenerateAndVerifyMacThenOk() throws GeneralCryptoLibException {
 
-		byte[] mac = symmetricServiceForDefaultPolicy.getMac(secretKeyForMac, data);
+		final byte[] mac = symmetricServiceForDefaultPolicy.getMac(secretKeyForMac, data);
 
-		boolean verified = symmetricServiceForDefaultPolicy.verifyMac(secretKeyForMac, mac, data);
+		final boolean verified = symmetricServiceForDefaultPolicy.verifyMac(secretKeyForMac, mac, data);
 
 		Assertions.assertTrue(verified);
 	}
@@ -87,12 +87,12 @@ class SymmetricServiceTest {
 	@Test
 	void testWhenGenerateAndVerifyMacForMultipleDataElementsThenOk() throws GeneralCryptoLibException {
 
-		byte[][] dataArray = PrimitivesTestDataGenerator
+		final byte[][] dataArray = PrimitivesTestDataGenerator
 				.getByteArrayArray(dataByteLength, CommonTestDataGenerator.getInt(2, MAXIMUM_DATA_ARRAY_LENGTH));
 
-		byte[] mac = symmetricServiceForDefaultPolicy.getMac(secretKeyForMac, dataArray);
+		final byte[] mac = symmetricServiceForDefaultPolicy.getMac(secretKeyForMac, dataArray);
 
-		boolean verified = symmetricServiceForDefaultPolicy.verifyMac(secretKeyForMac, mac, dataArray);
+		final boolean verified = symmetricServiceForDefaultPolicy.verifyMac(secretKeyForMac, mac, dataArray);
 
 		Assertions.assertTrue(verified);
 	}
@@ -100,9 +100,9 @@ class SymmetricServiceTest {
 	@Test
 	void testWhenGenerateAndVerifyMacFromDataInputStreamThenOk() throws GeneralCryptoLibException, IOException {
 
-		boolean verified;
-		try (InputStream dataInputStream = new ByteArrayInputStream(data)) {
-			byte[] mac = symmetricServiceForDefaultPolicy.getMac(secretKeyForMac, dataInputStream);
+		final boolean verified;
+		try (final InputStream dataInputStream = new ByteArrayInputStream(data)) {
+			final byte[] mac = symmetricServiceForDefaultPolicy.getMac(secretKeyForMac, dataInputStream);
 			dataInputStream.reset();
 			verified = symmetricServiceForDefaultPolicy.verifyMac(secretKeyForMac, mac, dataInputStream);
 		}
@@ -112,9 +112,9 @@ class SymmetricServiceTest {
 	@Test
 	void testWhenGetSecretKeyForEncryptionFromDerivedKeyThenOk() throws GeneralCryptoLibException {
 
-		TestCryptoDerivedKey derivedKeyForEncryption = new TestCryptoDerivedKey(secretKeyForEncryption.getEncoded());
+		final TestCryptoDerivedKey derivedKeyForEncryption = new TestCryptoDerivedKey(secretKeyForEncryption.getEncoded());
 
-		SecretKey secretKey = symmetricServiceForDefaultPolicy.getSecretKeyForEncryptionFromDerivedKey(derivedKeyForEncryption);
+		final SecretKey secretKey = symmetricServiceForDefaultPolicy.getSecretKeyForEncryptionFromDerivedKey(derivedKeyForEncryption);
 
 		Assertions.assertArrayEquals(secretKey.getEncoded(), secretKeyForEncryption.getEncoded());
 	}
@@ -122,9 +122,9 @@ class SymmetricServiceTest {
 	@Test
 	void testWhenGetSecretKeyForMacFromDerivedKeyThenOk() throws GeneralCryptoLibException {
 
-		TestCryptoDerivedKey derivedKeyForMac = new TestCryptoDerivedKey(secretKeyForMac.getEncoded());
+		final TestCryptoDerivedKey derivedKeyForMac = new TestCryptoDerivedKey(secretKeyForMac.getEncoded());
 
-		SecretKey secretKey = symmetricServiceForDefaultPolicy.getSecretKeyForMacFromDerivedKey(derivedKeyForMac);
+		final SecretKey secretKey = symmetricServiceForDefaultPolicy.getSecretKeyForMacFromDerivedKey(derivedKeyForMac);
 
 		Assertions.assertArrayEquals(secretKey.getEncoded(), secretKeyForMac.getEncoded());
 	}
@@ -132,7 +132,7 @@ class SymmetricServiceTest {
 	@Test
 	void testWhenGetSecretKeyForEncryptionFromBytesThenOk() throws GeneralCryptoLibException {
 
-		SecretKey secretKey = symmetricServiceForDefaultPolicy.getSecretKeyForEncryptionFromBytes(secretKeyForEncryption.getEncoded());
+		final SecretKey secretKey = symmetricServiceForDefaultPolicy.getSecretKeyForEncryptionFromBytes(secretKeyForEncryption.getEncoded());
 
 		Assertions.assertArrayEquals(secretKey.getEncoded(), secretKeyForEncryption.getEncoded());
 	}

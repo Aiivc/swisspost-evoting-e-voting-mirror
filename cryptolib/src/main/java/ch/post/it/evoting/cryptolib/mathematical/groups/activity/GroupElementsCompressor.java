@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.activity;
 
@@ -60,7 +60,7 @@ public final class GroupElementsCompressor<E extends GroupElement> {
 		Validate.notNullOrEmptyAndNoNulls(inputList, "Element input list");
 		validateOutputListLength(outputListSize, inputList);
 
-		List<E> listWithCompressedFinalElement = buildFirstPartOfNewList(outputListSize, inputList);
+		final List<E> listWithCompressedFinalElement = buildFirstPartOfNewList(outputListSize, inputList);
 
 		listWithCompressedFinalElement.add(compress(getListElementsToBeCompressed(outputListSize, inputList)));
 
@@ -75,14 +75,14 @@ public final class GroupElementsCompressor<E extends GroupElement> {
 
 	private List<E> buildFirstPartOfNewList(final int numElementsRequiredInNewList, final List<E> inputList) {
 
-		List<E> defensiveInputList = new ArrayList<>(inputList);
+		final List<E> defensiveInputList = new ArrayList<>(inputList);
 
 		return new ArrayList<>(defensiveInputList.subList(0, numElementsRequiredInNewList - 1));
 	}
 
 	private List<E> getListElementsToBeCompressed(final int numElementsRequiredInNewList, final List<E> inputList) {
 
-		List<E> defensiveInputList = new ArrayList<>(inputList);
+		final List<E> defensiveInputList = new ArrayList<>(inputList);
 
 		return new ArrayList<>(defensiveInputList.subList(numElementsRequiredInNewList - 1, defensiveInputList.size()));
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.securerandom.factory;
 
@@ -51,7 +51,7 @@ class CryptoRandomStringTest {
 
 	@Test
 	void whenGiveAnIncorrectLength() {
-		int aboveMaxStringLength = SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH + 1;
+		final int aboveMaxStringLength = SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH + 1;
 
 		final String errorMsg = "Length in characters must be less than or equal to maximum allowed value for secure random Strings: "
 				+ SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH + "; Found " + aboveMaxStringLength;
@@ -95,7 +95,7 @@ class CryptoRandomStringTest {
 
 	@Test
 	void testThatNotGeneratesBytesWhenLengthIsZero() {
-		int lengthInBytes = 0;
+		final int lengthInBytes = 0;
 		final String errorMsg = "Length in characters must be greater than or equal to : 1; Found " + lengthInBytes;
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,

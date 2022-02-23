@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.cipher.factory;
 
@@ -63,12 +63,12 @@ public class CryptoAsymmetricCipher {
 	 */
 	CryptoAsymmetricCipher(final AsymmetricCipherPolicy asymmetricCipherPolicy) throws GeneralCryptoLibException {
 
-		String algorithmModePadding = asymmetricCipherPolicy.getAsymmetricCipherAlgorithmAndSpec().getAlgorithmModePadding();
+		final String algorithmModePadding = asymmetricCipherPolicy.getAsymmetricCipherAlgorithmAndSpec().getAlgorithmModePadding();
 
-		String[] algorithmModePaddingFields = algorithmModePadding.split(CIPHER_SPECIFICATION_DELIMITER);
+		final String[] algorithmModePaddingFields = algorithmModePadding.split(CIPHER_SPECIFICATION_DELIMITER);
 		encryptionMode = algorithmModePaddingFields[ENCRYPTION_MODE_FIELD_INDEX];
 
-		Provider provider = asymmetricCipherPolicy.getAsymmetricCipherAlgorithmAndSpec().getProvider();
+		final Provider provider = asymmetricCipherPolicy.getAsymmetricCipherAlgorithmAndSpec().getProvider();
 
 		secretKeyAlgorithm = asymmetricCipherPolicy.getSecretKeyAlgorithmAndSpec().getAlgorithm();
 
@@ -78,7 +78,7 @@ public class CryptoAsymmetricCipher {
 
 		if (encryptionMode.startsWith(RSA_KEM)) {
 			if (provider == Provider.BOUNCY_CASTLE || provider == Provider.DEFAULT) {
-				DerivationFunction derivationFunction;
+				final DerivationFunction derivationFunction;
 				if (encryptionMode.equals(RSA_KEM_WITH_KDF1_AND_SHA256)) {
 					derivationFunction = new KDF1BytesGenerator(new SHA256Digest());
 				} else if (encryptionMode.equals(RSA_KEM_WITH_KDF2_AND_SHA256)) {
@@ -88,7 +88,7 @@ public class CryptoAsymmetricCipher {
 							"Encryption mode '" + encryptionMode + "' is not supported by the asymmetric cipher cryptographic policy.");
 				}
 
-				SecureRandom secureRandom = new SecureRandomFactory(asymmetricCipherPolicy).createSecureRandom();
+				final SecureRandom secureRandom = new SecureRandomFactory(asymmetricCipherPolicy).createSecureRandom();
 
 				keyEncapsulation = new RSAKeyEncapsulation(derivationFunction, secureRandom);
 			} else {
@@ -103,7 +103,7 @@ public class CryptoAsymmetricCipher {
 				} else {
 					cipher = Cipher.getInstance(algorithmModePadding, provider.getProviderName());
 				}
-			} catch (GeneralSecurityException e) {
+			} catch (final GeneralSecurityException e) {
 				throw new GeneralCryptoLibException(
 						"Could not create asymmetric cipher instance for algorithm/mode/padding '" + algorithmModePadding + "' and provider '"
 								+ provider + "'", e);
@@ -123,10 +123,10 @@ public class CryptoAsymmetricCipher {
 	public byte[] encrypt(final PublicKey publicKey, final byte[] data) throws GeneralCryptoLibException {
 
 		if (encryptionMode.startsWith(RSA_KEM)) {
-			RSAPublicKey rsaPublicKey = (RSAPublicKey) publicKey;
-			int encapsulationByteLength = rsaPublicKey.getModulus().bitLength() / Byte.SIZE;
-			byte[] encapsulatedSecretKey = new byte[encapsulationByteLength];
-			SecretKey secretKey = deriveAndEncapsulateSecretKey(rsaPublicKey, encapsulatedSecretKey);
+			final RSAPublicKey rsaPublicKey = (RSAPublicKey) publicKey;
+			final int encapsulationByteLength = rsaPublicKey.getModulus().bitLength() / Byte.SIZE;
+			final byte[] encapsulatedSecretKey = new byte[encapsulationByteLength];
+			final SecretKey secretKey = deriveAndEncapsulateSecretKey(rsaPublicKey, encapsulatedSecretKey);
 			return ByteArrays.concatenate(encapsulatedSecretKey, encrypt(secretKey, data));
 		} else {
 			initCipherForEncryption(publicKey);
@@ -146,16 +146,16 @@ public class CryptoAsymmetricCipher {
 	 */
 	public byte[] decrypt(final PrivateKey privateKey, final byte[] data) throws GeneralCryptoLibException {
 		if (encryptionMode.startsWith(RSA_KEM)) {
-			RSAPrivateKey rsaPrivateKey = (RSAPrivateKey) privateKey;
-			int encapsulationByteLength = rsaPrivateKey.getModulus().bitLength() / Byte.SIZE;
+			final RSAPrivateKey rsaPrivateKey = (RSAPrivateKey) privateKey;
+			final int encapsulationByteLength = rsaPrivateKey.getModulus().bitLength() / Byte.SIZE;
 
 			if (data.length < encapsulationByteLength) {
 				throw new GeneralCryptoLibException("Data is not a valid RSA-KEM ciphertext.");
 			}
 
-			SecretKey secretKey = decapsulateSecretKey(rsaPrivateKey, data, encapsulationByteLength);
+			final SecretKey secretKey = decapsulateSecretKey(rsaPrivateKey, data, encapsulationByteLength);
 
-			byte[] encryptedData = Arrays.copyOfRange(data, encapsulationByteLength, data.length);
+			final byte[] encryptedData = Arrays.copyOfRange(data, encapsulationByteLength, data.length);
 
 			return decrypt(secretKey, encryptedData);
 		} else {
@@ -172,11 +172,11 @@ public class CryptoAsymmetricCipher {
 	 * @param encapsulatedSecretKey a buffer to contain the encapsulated derived {@link javax.crypto.SecretKey}.
 	 * @return the derived {@link javax.crypto.SecretKey}.
 	 */
-	private SecretKey deriveAndEncapsulateSecretKey(final RSAPublicKey rsaPublicKey, byte[] encapsulatedSecretKey) {
+	private SecretKey deriveAndEncapsulateSecretKey(final RSAPublicKey rsaPublicKey, final byte[] encapsulatedSecretKey) {
 
-		RSAKeyParameters bcRsaPublicKey = new RSAKeyParameters(false, rsaPublicKey.getModulus(), rsaPublicKey.getPublicExponent());
+		final RSAKeyParameters bcRsaPublicKey = new RSAKeyParameters(false, rsaPublicKey.getModulus(), rsaPublicKey.getPublicExponent());
 		keyEncapsulation.init(bcRsaPublicKey);
-		KeyParameter bcSecretKey = (KeyParameter) keyEncapsulation.encrypt(encapsulatedSecretKey, secretKeyByteLength);
+		final KeyParameter bcSecretKey = (KeyParameter) keyEncapsulation.encrypt(encapsulatedSecretKey, secretKeyByteLength);
 
 		return new SecretKeySpec(bcSecretKey.getKey(), secretKeyAlgorithm);
 	}
@@ -193,7 +193,7 @@ public class CryptoAsymmetricCipher {
 
 		try {
 			return symmetricCipher.genAuthenticatedEncryption(secretKey, data);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new GeneralCryptoLibException("Asymmetric cipher with RSA-KEM could not symmetrically encrypt data with derived secret key.", e);
 		}
 	}
@@ -210,12 +210,12 @@ public class CryptoAsymmetricCipher {
 	private SecretKey decapsulateSecretKey(final RSAPrivateKey rsaPrivateKey, final byte[] encapsulatedSecretKeyAndEncryptedData,
 			final int encapsulationByteLength) {
 
-		RSAKeyParameters bcRsaPrivateKey = new RSAKeyParameters(true, rsaPrivateKey.getModulus(), rsaPrivateKey.getPrivateExponent());
+		final RSAKeyParameters bcRsaPrivateKey = new RSAKeyParameters(true, rsaPrivateKey.getModulus(), rsaPrivateKey.getPrivateExponent());
 
-		byte[] encapsulatedSecretKey = Arrays.copyOfRange(encapsulatedSecretKeyAndEncryptedData, 0, encapsulationByteLength);
+		final byte[] encapsulatedSecretKey = Arrays.copyOfRange(encapsulatedSecretKeyAndEncryptedData, 0, encapsulationByteLength);
 
 		keyEncapsulation.init(bcRsaPrivateKey);
-		KeyParameter bcSecretKey = (KeyParameter) keyEncapsulation.decrypt(encapsulatedSecretKey, secretKeyByteLength);
+		final KeyParameter bcSecretKey = (KeyParameter) keyEncapsulation.decrypt(encapsulatedSecretKey, secretKeyByteLength);
 
 		return new SecretKeySpec(bcSecretKey.getKey(), secretKeyAlgorithm);
 	}
@@ -232,7 +232,7 @@ public class CryptoAsymmetricCipher {
 
 		try {
 			return symmetricCipher.getAuthenticatedDecryption(secretKey, encryptedData);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new GeneralCryptoLibException("Asymmetric cipher with RSA-KEM could not symmetrically decrypt data with derived secret key.", e);
 		}
 	}
@@ -246,7 +246,7 @@ public class CryptoAsymmetricCipher {
 	private void initCipherForEncryption(final PublicKey publicKey) throws GeneralCryptoLibException {
 		try {
 			cipher.init(Cipher.ENCRYPT_MODE, publicKey);
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new GeneralCryptoLibException("Could not initialize asymmetric cipher for encryption.", e);
 		}
 	}
@@ -261,7 +261,7 @@ public class CryptoAsymmetricCipher {
 	private byte[] encrypt(final byte[] data) throws GeneralCryptoLibException {
 		try {
 			return cipher.doFinal(data);
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new GeneralCryptoLibException("Could not asymmetrically encrypt data.", e);
 		}
 	}
@@ -275,7 +275,7 @@ public class CryptoAsymmetricCipher {
 	private void initCipherForDecryption(final PrivateKey privateKey) throws GeneralCryptoLibException {
 		try {
 			cipher.init(Cipher.DECRYPT_MODE, privateKey);
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new GeneralCryptoLibException("Could not initialize asymmetric cipher for decryption.", e);
 		}
 	}
@@ -290,7 +290,7 @@ public class CryptoAsymmetricCipher {
 	private byte[] decrypt(final byte[] encryptedData) throws GeneralCryptoLibException {
 		try {
 			return cipher.doFinal(encryptedData);
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new GeneralCryptoLibException("Could not asymmetrically decrypt data.", e);
 		}
 	}

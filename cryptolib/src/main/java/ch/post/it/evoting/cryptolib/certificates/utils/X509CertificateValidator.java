@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -49,7 +49,7 @@ public class X509CertificateValidator {
 		Validate.notNull(cryptoX509Cert, "Certificate to validate");
 		Validate.notNull(validationData, "Validation data");
 		Validate.notNullOrEmpty(validationTypes, "Validation type array");
-		for (X509CertificateValidationType validationType : validationTypes) {
+		for (final X509CertificateValidationType validationType : validationTypes) {
 			Validate.notNull(validationType, "A validation type");
 		}
 
@@ -58,7 +58,7 @@ public class X509CertificateValidator {
 		this.validationData = validationData;
 
 		this.validationTypes = new HashSet<>();
-		for (X509CertificateValidationType validationType : validationTypes) {
+		for (final X509CertificateValidationType validationType : validationTypes) {
 			if (validationType == null) {
 				throw new CryptoLibException("Null certificate validation type provided for certificate content validation.");
 			}
@@ -77,7 +77,7 @@ public class X509CertificateValidator {
 	 */
 	public X509CertificateValidationResult validate() throws GeneralCryptoLibException {
 
-		for (X509CertificateValidationType validationType : validationTypes) {
+		for (final X509CertificateValidationType validationType : validationTypes) {
 			switch (validationType) {
 			case DATE:
 				if (!validateDate()) {
@@ -107,7 +107,7 @@ public class X509CertificateValidator {
 			}
 		}
 
-		X509CertificateValidationType[] tmpFailedValidationTypes = new X509CertificateValidationType[this.failedValidationTypes.size()];
+		final X509CertificateValidationType[] tmpFailedValidationTypes = new X509CertificateValidationType[this.failedValidationTypes.size()];
 		this.failedValidationTypes.toArray(tmpFailedValidationTypes);
 
 		return new X509CertificateValidationResult(this.failedValidationTypes.isEmpty(), tmpFailedValidationTypes);
@@ -115,7 +115,7 @@ public class X509CertificateValidator {
 
 	private boolean validateDate() throws GeneralCryptoLibException {
 
-		Date date = validationData.getDate();
+		final Date date = validationData.getDate();
 
 		Validate.notNull(date, "Validity date of certificate validation data");
 
@@ -124,7 +124,7 @@ public class X509CertificateValidator {
 
 	private boolean validateSubjectDn() throws GeneralCryptoLibException {
 
-		X509DistinguishedName subjectDn = validationData.getSubjectDn();
+		final X509DistinguishedName subjectDn = validationData.getSubjectDn();
 
 		Validate.notNull(subjectDn, "Subject DN of certificate validation data");
 
@@ -133,7 +133,7 @@ public class X509CertificateValidator {
 
 	private boolean validateIssuerDn() throws GeneralCryptoLibException {
 
-		X509DistinguishedName issuerDn = validationData.getIssuerDn();
+		final X509DistinguishedName issuerDn = validationData.getIssuerDn();
 
 		Validate.notNull(issuerDn, "Issuer DN of certificate validation data");
 
@@ -142,7 +142,7 @@ public class X509CertificateValidator {
 
 	private boolean validateKeyType() throws GeneralCryptoLibException {
 
-		X509CertificateType certType = validationData.getCertificateType();
+		final X509CertificateType certType = validationData.getCertificateType();
 
 		Validate.notNull(certType, "Certificate type of certificate validation data");
 
@@ -151,7 +151,7 @@ public class X509CertificateValidator {
 
 	private boolean validateSignature() throws GeneralCryptoLibException {
 
-		PublicKey caPublicKey = validationData.getCaPublicKey();
+		final PublicKey caPublicKey = validationData.getCaPublicKey();
 
 		Validate.notNull(caPublicKey, "CA public key of certificate validation data");
 

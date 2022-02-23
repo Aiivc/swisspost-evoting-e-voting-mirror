@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.bigintegers;
 
@@ -36,7 +36,7 @@ public final class BigIntegers {
 	 * @return the product
 	 * @throws ArithmeticException the modulus is not positive.
 	 */
-	public static BigInteger modMultiply(BigInteger number1, BigInteger number2, BigInteger modulus) {
+	public static BigInteger modMultiply(final BigInteger number1, final BigInteger number2, final BigInteger modulus) {
 		return number1.multiply(number2).mod(modulus);
 	}
 
@@ -50,7 +50,7 @@ public final class BigIntegers {
 	 * @return the value
 	 * @throws ArithmeticException the modulus is not positive or the exponent is negative and the base is not relatively prime to the modulus.
 	 */
-	public static BigInteger modPow(BigInteger base, BigInteger exponent, BigInteger modulus) {
+	public static BigInteger modPow(final BigInteger base, final BigInteger exponent, final BigInteger modulus) {
 		return base.modPow(exponent, modulus);
 	}
 
@@ -61,7 +61,7 @@ public final class BigIntegers {
 	 * @param number2 the second factor
 	 * @return the product.
 	 */
-	public static BigInteger multiply(BigInteger number1, BigInteger number2) {
+	public static BigInteger multiply(final BigInteger number1, final BigInteger number2) {
 		return number1.multiply(number2);
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.test.tools.utils;
 
@@ -64,9 +64,9 @@ public class CommonTestDataGenerator {
 	 * @return the randomly generated string.
 	 */
 	public static char[] getCharArray(final int length, final String allowedChars) {
-		char[] chars = new char[length];
+		final char[] chars = new char[length];
 		for (int i = 0; i < chars.length; i++) {
-			int index = SECURE_RANDOM.nextInt(allowedChars.length());
+			final int index = SECURE_RANDOM.nextInt(allowedChars.length());
 			chars[i] = allowedChars.charAt(index);
 		}
 		return chars;
@@ -79,7 +79,7 @@ public class CommonTestDataGenerator {
 	 * @return the white space string.
 	 */
 	public static String getWhiteSpaceString(final int length) {
-		char[] whiteSpace = new char[length];
+		final char[] whiteSpace = new char[length];
 		fill(whiteSpace, ' ');
 		return new String(whiteSpace);
 	}

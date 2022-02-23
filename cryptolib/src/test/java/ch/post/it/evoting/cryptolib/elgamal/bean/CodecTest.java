@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -30,19 +30,19 @@ class CodecTest {
 
 	@Test
 	void testDecodePrivateKey() throws GeneralCryptoLibException {
-		List<Exponent> exponents = asList(new Exponent(group.getQ(), BigInteger.valueOf(4)), new Exponent(group.getQ(), BigInteger.valueOf(5)));
-		ElGamalPrivateKey expected = new ElGamalPrivateKey(exponents, group);
-		byte[] bytes = Codec.encode(expected);
-		ElGamalPrivateKey actual = Codec.decodePrivateKey(bytes);
+		final List<Exponent> exponents = asList(new Exponent(group.getQ(), BigInteger.valueOf(4)), new Exponent(group.getQ(), BigInteger.valueOf(5)));
+		final ElGamalPrivateKey expected = new ElGamalPrivateKey(exponents, group);
+		final byte[] bytes = Codec.encode(expected);
+		final ElGamalPrivateKey actual = Codec.decodePrivateKey(bytes);
 		Assertions.assertEquals(expected, actual);
 	}
 
 	@Test
 	void testDecodePublicKey() throws GeneralCryptoLibException {
-		List<ZpGroupElement> elements = asList(new ZpGroupElement(BigInteger.valueOf(4), group), new ZpGroupElement(BigInteger.valueOf(8), group));
-		ElGamalPublicKey expected = new ElGamalPublicKey(elements, group);
-		byte[] bytes = Codec.encode(expected);
-		ElGamalPublicKey actual = Codec.decodePublicKey(bytes);
+		final List<ZpGroupElement> elements = asList(new ZpGroupElement(BigInteger.valueOf(4), group), new ZpGroupElement(BigInteger.valueOf(8), group));
+		final ElGamalPublicKey expected = new ElGamalPublicKey(elements, group);
+		final byte[] bytes = Codec.encode(expected);
+		final ElGamalPublicKey actual = Codec.decodePublicKey(bytes);
 		Assertions.assertEquals(expected, actual);
 	}
 }

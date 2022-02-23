@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.utils;
 
@@ -81,7 +81,7 @@ public class SksTestDataGenerator extends BaseExtendedKeyStoreTests {
 	 */
 	public static InputStream getKeyStoreInputStream() {
 
-		String keyStoreFileName = "keystore.sks";
+		final String keyStoreFileName = "keystore.sks";
 
 		return SksTestDataGenerator.class.getResourceAsStream("/" + keyStoreFileName);
 	}
@@ -94,7 +94,7 @@ public class SksTestDataGenerator extends BaseExtendedKeyStoreTests {
 	 */
 	public static String getAlias() throws GeneralCryptoLibException {
 
-		int numAliasChars = CommonTestDataGenerator
+		final int numAliasChars = CommonTestDataGenerator
 				.getInt(ExtendedKeyStoreConstants.MINIMUM_SKS_ENTRY_ALIAS_LENGTH, ExtendedKeyStoreConstants.MAXIMUM_SKS_ENTRY_ALIAS_LENGTH);
 
 		return CommonTestDataGenerator.getString(numAliasChars, ALLOWED_ALIAS_CHARACTERS);
@@ -108,7 +108,7 @@ public class SksTestDataGenerator extends BaseExtendedKeyStoreTests {
 	 */
 	public static char[] getPassword() throws GeneralCryptoLibException {
 
-		int numPasswordChars = CommonTestDataGenerator
+		final int numPasswordChars = CommonTestDataGenerator
 				.getInt(ExtendedKeyStoreConstants.MINIMUM_SKS_PASSWORD_LENGTH, ExtendedKeyStoreConstants.MAXIMUM_SKS_PASSWORD_LENGTH);
 
 		return PrimitivesTestDataGenerator.getCharArray64(numPasswordChars);
@@ -134,9 +134,9 @@ public class SksTestDataGenerator extends BaseExtendedKeyStoreTests {
 	 */
 	public static String getAliasWithIllegalCharacter() throws GeneralCryptoLibException {
 
-		String alias = CommonTestDataGenerator.getString(ExtendedKeyStoreConstants.MAXIMUM_SKS_ENTRY_ALIAS_LENGTH, ALLOWED_ALIAS_CHARACTERS);
+		final String alias = CommonTestDataGenerator.getString(ExtendedKeyStoreConstants.MAXIMUM_SKS_ENTRY_ALIAS_LENGTH, ALLOWED_ALIAS_CHARACTERS);
 
-		StringBuilder builder = new StringBuilder(alias);
+		final StringBuilder builder = new StringBuilder(alias);
 		builder.setCharAt(0, 'Ç');
 
 		return builder.toString();

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.binary;
 
@@ -18,8 +18,8 @@ public final class ByteArrays {
 	 * @param array2 the second array
 	 * @return the byte array.
 	 */
-	public static byte[] concatenate(byte[] array1, byte[] array2) {
-		ByteArrayBuilder builder = new ByteArrayBuilder();
+	public static byte[] concatenate(final byte[] array1, final byte[] array2) {
+		final ByteArrayBuilder builder = new ByteArrayBuilder();
 		return builder.append(array1).append(array2).build();
 	}
 
@@ -31,11 +31,11 @@ public final class ByteArrays {
 	 * @param others the other arrays
 	 * @return the byte array.
 	 */
-	public static byte[] concatenate(byte[] array1, byte[] array2, byte[]... others) {
-		ByteArrayBuilder builder = new ByteArrayBuilder();
+	public static byte[] concatenate(final byte[] array1, final byte[] array2, final byte[]... others) {
+		final ByteArrayBuilder builder = new ByteArrayBuilder();
 		builder.append(array1);
 		builder.append(array2);
-		for (byte[] other : others) {
+		for (final byte[] other : others) {
 			builder.append(other);
 		}
 		return builder.build();
@@ -48,7 +48,7 @@ public final class ByteArrays {
 	 * @param array2 the second array
 	 * @return the arrays are equal.
 	 */
-	public static boolean constantTimeEquals(byte[] array1, byte[] array2) {
+	public static boolean constantTimeEquals(final byte[] array1, final byte[] array2) {
 		if (array1 == null || array2 == null || array1.length != array2.length) {
 			return false;
 		}

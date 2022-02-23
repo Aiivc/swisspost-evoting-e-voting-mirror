@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.service;
 
@@ -37,9 +37,9 @@ public class ExtendedKeyStoreService extends CryptolibService implements KeyStor
 	 * ch.post.it.evoting.cryptolib.commons.configuration.PolicyFromPropertiesHelper#CRYPTOLIB_POLICY_PROPERTIES_FILE_PATH}.
 	 */
 	public ExtendedKeyStoreService() {
-		ExtendedKeyStorePolicy storePolicy = new ExtendedKeyStoreP12PolicyFromProperties();
+		final ExtendedKeyStorePolicy storePolicy = new ExtendedKeyStoreP12PolicyFromProperties();
 
-		ExtendedKeyStoreWithPBKDFGeneratorFactory keyStoreWithPBKDFGeneratorFactory = new ExtendedKeyStoreWithPBKDFGeneratorFactory(storePolicy);
+		final ExtendedKeyStoreWithPBKDFGeneratorFactory keyStoreWithPBKDFGeneratorFactory = new ExtendedKeyStoreWithPBKDFGeneratorFactory(storePolicy);
 		keyStoreWithPBKDFGenerator = keyStoreWithPBKDFGeneratorFactory.create();
 	}
 
@@ -58,13 +58,13 @@ public class ExtendedKeyStoreService extends CryptolibService implements KeyStor
 
 		try {
 			return keyStoreWithPBKDFGenerator.load(in, password.getPassword());
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new GeneralCryptoLibException("Could not load Extended key store.", e);
 		}
 	}
 
 	@Override
-	public CryptoAPIExtendedKeyStore loadKeyStore(InputStream in, char[] password) throws GeneralCryptoLibException {
+	public CryptoAPIExtendedKeyStore loadKeyStore(final InputStream in, final char[] password) throws GeneralCryptoLibException {
 
 		Validate.notNull(in, KEY_STORE_INPUT_STREAM_LABEL);
 		Validate.notNullOrBlank(password, KEY_STORE_PASSWORD_LABEL);
@@ -73,7 +73,7 @@ public class ExtendedKeyStoreService extends CryptolibService implements KeyStor
 	}
 
 	@Override
-	public CryptoAPIExtendedKeyStore loadKeyStore(Path path, char[] password) throws GeneralCryptoLibException, FileNotFoundException {
+	public CryptoAPIExtendedKeyStore loadKeyStore(final Path path, final char[] password) throws GeneralCryptoLibException, FileNotFoundException {
 
 		Validate.notNull(path, "Key store path");
 		Validate.notNullOrBlank(password, KEY_STORE_PASSWORD_LABEL);
@@ -98,7 +98,7 @@ public class ExtendedKeyStoreService extends CryptolibService implements KeyStor
 
 		try {
 			return keyStoreWithPBKDFGenerator.formatKeyStoreToJSON(in);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new GeneralCryptoLibException("Could not format Extended key store to JSON.", e);
 		}
 	}

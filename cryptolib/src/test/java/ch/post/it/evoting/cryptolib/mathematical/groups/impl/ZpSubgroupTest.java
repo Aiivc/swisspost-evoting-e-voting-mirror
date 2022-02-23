@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -42,9 +42,9 @@ class ZpSubgroupTest {
 	@Test
 	void givenAJsonStringThenCreateGroup() throws GeneralCryptoLibException {
 
-		String jsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"g\":\"Ag==\"}}";
+		final String jsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"g\":\"Ag==\"}}";
 
-		ZpSubgroup newGroup = ZpSubgroup.fromJson(jsonStr);
+		final ZpSubgroup newGroup = ZpSubgroup.fromJson(jsonStr);
 
 		assertEquals(newGroup, _groupSmall);
 	}
@@ -52,12 +52,12 @@ class ZpSubgroupTest {
 	@Test
 	void givenAGroupMemberThenCheckMembership() throws GeneralCryptoLibException {
 
-		String errorMessage = "This element should be a group element";
-		boolean expectedResult = true;
+		final String errorMessage = "This element should be a group element";
+		final boolean expectedResult = true;
 
 		// Create a group element member of the group
-		BigInteger value = new BigInteger("1");
-		ZpGroupElement groupMember = new ZpGroupElement(value, _groupSmall);
+		final BigInteger value = new BigInteger("1");
+		final ZpGroupElement groupMember = new ZpGroupElement(value, _groupSmall);
 
 		createElementAndAssertMembership(groupMember, expectedResult, _groupSmall, errorMessage);
 	}
@@ -65,15 +65,15 @@ class ZpSubgroupTest {
 	@Test
 	void givenAnElementWithDifferentPAndQThenCheckMembership() throws GeneralCryptoLibException {
 
-		String errorMessage = "This element should be a group element";
-		boolean expectedResult = false;
+		final String errorMessage = "This element should be a group element";
+		final boolean expectedResult = false;
 
-		BigInteger differentQ = new BigInteger("3");
-		BigInteger differentP = new BigInteger("7");
+		final BigInteger differentQ = new BigInteger("3");
+		final BigInteger differentP = new BigInteger("7");
 
-		ZpSubgroup _group_g2_q3 = new ZpSubgroup(_g, differentP, differentQ);
-		BigInteger value = new BigInteger("1");
-		ZpGroupElement notGroupMember = new ZpGroupElement(value, _group_g2_q3);
+		final ZpSubgroup _group_g2_q3 = new ZpSubgroup(_g, differentP, differentQ);
+		final BigInteger value = new BigInteger("1");
+		final ZpGroupElement notGroupMember = new ZpGroupElement(value, _group_g2_q3);
 
 		createElementAndAssertMembership(notGroupMember, expectedResult, _groupSmall, errorMessage);
 	}
@@ -81,12 +81,12 @@ class ZpSubgroupTest {
 	@Test
 	void givenANonGroupMemberWithPositiveValueThenCheckMembership() throws GeneralCryptoLibException {
 
-		String errorMessage = "This element should not be a group element";
-		boolean expectedResult = false;
+		final String errorMessage = "This element should not be a group element";
+		final boolean expectedResult = false;
 
 		// Create a group element that is not a member of the group
-		BigInteger value = new BigInteger("5");
-		ZpGroupElement groupMember = new ZpGroupElement(value, _groupSmall);
+		final BigInteger value = new BigInteger("5");
+		final ZpGroupElement groupMember = new ZpGroupElement(value, _groupSmall);
 
 		createElementAndAssertMembership(groupMember, expectedResult, _groupSmall, errorMessage);
 	}
@@ -94,7 +94,7 @@ class ZpSubgroupTest {
 	@Test
 	void testGetIdentityElementOnce() throws GeneralCryptoLibException {
 
-		ZpGroupElement identity = new ZpGroupElement(BigInteger.ONE, _groupSmall);
+		final ZpGroupElement identity = new ZpGroupElement(BigInteger.ONE, _groupSmall);
 
 		assertEquals(_groupSmall.getIdentity(), identity, "The element returned is not the expected identity element");
 	}
@@ -102,12 +102,12 @@ class ZpSubgroupTest {
 	@Test
 	void testGetIdentityElementTwice() throws GeneralCryptoLibException {
 
-		String errorMessage = "The %s element returned is not the expected identity element";
+		final String errorMessage = "The %s element returned is not the expected identity element";
 
-		ZpGroupElement identityElement = new ZpGroupElement(BigInteger.ONE, _groupSmall);
+		final ZpGroupElement identityElement = new ZpGroupElement(BigInteger.ONE, _groupSmall);
 
-		ZpGroupElement firstIdentity = _groupSmall.getIdentity();
-		ZpGroupElement secondIdentity = _groupSmall.getIdentity();
+		final ZpGroupElement firstIdentity = _groupSmall.getIdentity();
+		final ZpGroupElement secondIdentity = _groupSmall.getIdentity();
 
 		assertEquals(identityElement, firstIdentity, String.format(errorMessage, "first"));
 		assertEquals(identityElement, secondIdentity, String.format(errorMessage, "second"));
@@ -141,9 +141,9 @@ class ZpSubgroupTest {
 	@Test
 	void testJsonSerializationAndDeserialization() throws GeneralCryptoLibException {
 
-		String jsonStr = _groupSmall.toJson();
+		final String jsonStr = _groupSmall.toJson();
 
-		ZpSubgroup reconstructedGroup = ZpSubgroup.fromJson(jsonStr);
+		final ZpSubgroup reconstructedGroup = ZpSubgroup.fromJson(jsonStr);
 
 		assertEquals(reconstructedGroup, _groupSmall, "The group could not be reconstructed from a JSON string.");
 	}
@@ -151,15 +151,15 @@ class ZpSubgroupTest {
 	@Test
 	void testEqualsDifferentObjectType() throws GeneralCryptoLibException {
 
-		String notAGroup = "I am not a group";
-		String errorMessage = "Expected that objects would not be equals";
+		final String notAGroup = "I am not a group";
+		final String errorMessage = "Expected that objects would not be equals";
 		assertNotEquals(new ZpSubgroup(_g, _p, _q), notAGroup, errorMessage);
 	}
 
 	@Test
 	void testEqualsTrue() throws GeneralCryptoLibException {
 
-		String errorMessage = "Expected that objects would be equals";
+		final String errorMessage = "Expected that objects would be equals";
 		assertEquals(_groupSmall, new ZpSubgroup(_g, _p, _q), errorMessage);
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.api.secretsharing.shamir;
 
@@ -33,7 +33,7 @@ class ShamirShareTest {
 
 	@Test
 	void testEquals() {
-		ShamirShare s0b = new ShamirShare(0, 0, new BigInteger(0, zero), 0, Collections.singletonList(p0));
+		final ShamirShare s0b = new ShamirShare(0, 0, new BigInteger(0, zero), 0, Collections.singletonList(p0));
 
 		Assertions.assertNotEquals(s0, s1);
 		Assertions.assertNotEquals(s1, s0);
@@ -42,7 +42,7 @@ class ShamirShareTest {
 
 	@Test
 	void equalPoints() {
-		Point p1b = new Point(new BigInteger(one), new BigInteger(one));
+		final Point p1b = new Point(new BigInteger(one), new BigInteger(one));
 
 		Assertions.assertEquals(p1, p1b);
 		Assertions.assertNotEquals(p1, p0);

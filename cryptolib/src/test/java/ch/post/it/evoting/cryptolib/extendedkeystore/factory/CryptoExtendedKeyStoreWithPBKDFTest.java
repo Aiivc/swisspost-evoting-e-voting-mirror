@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.factory;
 
@@ -26,7 +26,6 @@ import java.util.Arrays;
 import java.util.stream.Stream;
 
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -87,7 +86,7 @@ class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTests {
 	void setup() throws GeneralSecurityException, IOException, NoSuchFieldException, IllegalAccessException {
 
 		okPrivateKey = BaseExtendedKeyStoreTests.loadPrivateKey("privateKey.pem");
-		X509Certificate okCert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
+		final X509Certificate okCert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
 		okChain = new Certificate[1];
 		okChain[0] = okCert;
 		okDerived = new byte[] { 1, 2, 3, 4, 5 };
@@ -152,7 +151,7 @@ class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTests {
 
 	@Test
 	void setKeyEntryLongPasswordTest() {
-		char[] password = new char[1024];
+		final char[] password = new char[1024];
 		Arrays.fill(password, 'a');
 
 		assertThrows(GeneralCryptoLibException.class, () -> target.setPrivateKeyEntry(okAlias, okPrivateKey, password, okChain));
@@ -172,7 +171,7 @@ class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTests {
 
 	@Test
 	void setKeyEntryEmptyChainTest() {
-		Certificate[] emptyChain = new Certificate[0];
+		final Certificate[] emptyChain = new Certificate[0];
 
 		assertThrows(GeneralCryptoLibException.class, () -> target.setPrivateKeyEntry(okAlias, okPrivateKey, okPassword.getPassword(), emptyChain));
 	}
@@ -212,7 +211,7 @@ class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTests {
 		when(cryptoPBKDFDeriver.deriveKey(okPassword.getPassword(), okSalt)).thenReturn(okPbeKey);
 		when(okPbeKey.getEncoded()).thenReturn(okDerived);
 
-		try (OutputStream mockedOut = new ByteArrayOutputStream()) {
+		try (final OutputStream mockedOut = new ByteArrayOutputStream()) {
 			assertDoesNotThrow(() -> target.store(mockedOut, okPassword.getPassword()));
 		}
 	}
@@ -223,7 +222,7 @@ class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTests {
 		when(okPbeKey.getEncoded()).thenReturn(okDerived);
 		doThrow(new KeyStoreException("test")).when(keystore).store(any(OutputStream.class), any(char[].class));
 
-		try (OutputStream mockedOut = new ByteArrayOutputStream()) {
+		try (final OutputStream mockedOut = new ByteArrayOutputStream()) {
 			assertThrows(CryptoLibException.class, () -> target.store(mockedOut, okPassword.getPassword()));
 		}
 	}

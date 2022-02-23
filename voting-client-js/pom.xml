@@ -1,16 +1,16 @@
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>voting-client-js</artifactId>
-	<version>0.13.0.0</version>
+	<version>0.13.0.1</version>
 	<packaging>pom</packaging>
 	<name>Voting Client (Javascript library)</name>
 
@@ -55,7 +55,7 @@
 			</plugin>
 
 			<plugin>
-			<!-- Unzip shared resources -->
+				<!-- Unzip shared resources -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<executions>
@@ -75,7 +75,6 @@
 					</execution>
 				</executions>
 			</plugin>
-
 
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>

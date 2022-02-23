@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.results;
 
@@ -38,7 +38,7 @@ public class ResultBuilder {
 	 * @param issue the issue to add
 	 * @return the builder, for fluency.
 	 */
-	public synchronized ResultBuilder add(String issue) {
+	public synchronized ResultBuilder add(final String issue) {
 		issues.add(issue);
 
 		return this;
@@ -51,7 +51,7 @@ public class ResultBuilder {
 	 * @param result the result to add
 	 * @return the builder, for fluency.
 	 */
-	public synchronized ResultBuilder add(OperationOutcome<String> result) {
+	public synchronized ResultBuilder add(final OperationOutcome<String> result) {
 		issues.addAll(result.getIssues());
 
 		return this;

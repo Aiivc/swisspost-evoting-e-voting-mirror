@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver</groupId>
 	<artifactId>voting-server</artifactId>
-	<version>0.13.0.0</version>
+	<version>0.13.0.1</version>
 	<packaging>pom</packaging>
 
 	<name>Voting Server</name>
@@ -39,7 +39,8 @@
 		<info.cukes.version>1.2.5</info.cukes.version>
 		<javac.version>1.8</javac.version>
 		<jbosscc-needle.version>2.2</jbosscc-needle.version>
-		<jmockit.version>1.17</jmockit.version> <!-- Old 1.17 needed for some submodules -->
+		<!-- Old 1.17 needed for some submodules -->
+		<jmockit.version>1.17</jmockit.version>
 		<maven.compiler.plugin.version>3.2</maven.compiler.plugin.version>
 		<maven.compiler.source>1.8</maven.compiler.source>
 		<maven.compiler.target>1.8</maven.compiler.target>
@@ -124,7 +125,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-api</artifactId>
+			<artifactId>junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -138,7 +139,6 @@
 			<scope>test</scope>
 		</dependency>
 
-
 	</dependencies>
 
 	<build>
@@ -151,15 +151,6 @@
 					<configuration>
 						<source>${javac.version}</source>
 						<target>${javac.version}</target>
-					</configuration>
-				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-surefire-plugin</artifactId>
-					<version>${surefire.version}</version>
-					<configuration>
-						<skipTests>${skipTests}</skipTests>
-						<argLine>${surefire.extra.args}</argLine>
 					</configuration>
 				</plugin>
 			</plugins>

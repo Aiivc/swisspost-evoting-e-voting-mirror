@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -36,15 +36,15 @@ public class LdapHelper {
 	public String getAttributeFromDistinguishedName(final String distinguishedName, final String attributeType) {
 
 		// Create LDAP name object from distinguished name.
-		LdapName ldapName;
+		final LdapName ldapName;
 		try {
 			ldapName = new LdapName(distinguishedName);
-		} catch (InvalidNameException e) {
+		} catch (final InvalidNameException e) {
 			throw new CryptoLibException(CREATE_LDAP_NAME_OBJECT_FROM_DN_ERROR_MESSAGE + QUOTE + distinguishedName + QUOTE, e);
 		}
 
 		// Retrieve attribute from LDAP name object.
-		for (Rdn relativeDn : ldapName.getRdns()) {
+		for (final Rdn relativeDn : ldapName.getRdns()) {
 			if (relativeDn.getType().equalsIgnoreCase(attributeType)) {
 				return (String) relativeDn.getValue();
 			}

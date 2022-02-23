@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.factory;
 
@@ -31,10 +31,10 @@ public final class X509CertificateGeneratorFactory extends CryptolibFactory {
 	 */
 	public CryptoX509CertificateGenerator create() {
 
-		String algorithm = x509CertGeneratorPolicy.getCertificateAlgorithmAndProvider().getAlgorithm();
-		Provider provider = x509CertGeneratorPolicy.getCertificateAlgorithmAndProvider().getProvider();
+		final String algorithm = x509CertGeneratorPolicy.getCertificateAlgorithmAndProvider().getAlgorithm();
+		final Provider provider = x509CertGeneratorPolicy.getCertificateAlgorithmAndProvider().getProvider();
 
-		SecureRandomFactory secureRandomFactory = new SecureRandomFactory(x509CertGeneratorPolicy);
+		final SecureRandomFactory secureRandomFactory = new SecureRandomFactory(x509CertGeneratorPolicy);
 
 		return new CryptoX509CertificateGenerator(algorithm, provider, secureRandomFactory.createIntegerRandom());
 	}

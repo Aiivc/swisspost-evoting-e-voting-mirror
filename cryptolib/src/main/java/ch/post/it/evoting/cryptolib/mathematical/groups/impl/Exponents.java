@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -35,7 +35,7 @@ public class Exponents {
 
 		Validate.notNull(group, "Zp subgroup");
 
-		BigInteger value = getRandomExponentValue(group.getQ().bitLength(), group.getQ(), cryptoRandomInteger);
+		final BigInteger value = getRandomExponentValue(group.getQ().bitLength(), group.getQ(), cryptoRandomInteger);
 		return new Exponent(group.getQ(), value);
 	}
 
@@ -62,7 +62,7 @@ public class Exponents {
 					"Cannot generate a random value because the bit length of the group parameter q is smaller than " + SHORT_EXPONENT_BIT_LENGTH);
 		}
 
-		BigInteger value = getRandomExponentValue(SHORT_EXPONENT_BIT_LENGTH, group.getQ(), cryptoRandomInteger);
+		final BigInteger value = getRandomExponentValue(SHORT_EXPONENT_BIT_LENGTH, group.getQ(), cryptoRandomInteger);
 
 		return new Exponent(group.getQ(), value);
 	}

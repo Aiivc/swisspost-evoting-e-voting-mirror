@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -44,7 +44,7 @@ public final class ElGamalCiphertext extends BaseElGamalCiphertext<ZpGroupElemen
 	 * @param ciphertext the sequence of the elements, first the {@code gamma}, then the {@code phi} values with the correct order.
 	 * @throws GeneralCryptoLibException if the ciphertext is null, empty or contains one or more null values.
 	 */
-	public ElGamalCiphertext(List<ZpGroupElement> ciphertext) throws GeneralCryptoLibException {
+	public ElGamalCiphertext(final List<ZpGroupElement> ciphertext) throws GeneralCryptoLibException {
 		super(ciphertext);
 	}
 
@@ -55,7 +55,7 @@ public final class ElGamalCiphertext extends BaseElGamalCiphertext<ZpGroupElemen
 	 * @return the instance
 	 * @throws GeneralCryptoLibException failed to deserialize the instance.
 	 */
-	public static ElGamalCiphertext fromJson(String json) throws GeneralCryptoLibException {
+	public static ElGamalCiphertext fromJson(final String json) throws GeneralCryptoLibException {
 		return fromJson(json, ElGamalCiphertext.class);
 	}
 
@@ -67,14 +67,14 @@ public final class ElGamalCiphertext extends BaseElGamalCiphertext<ZpGroupElemen
 	 * @throws GeneralCryptoLibException failed to create the instance.
 	 */
 	@JsonCreator
-	static ElGamalCiphertext fromMemento(Memento memento) throws GeneralCryptoLibException {
+	static ElGamalCiphertext fromMemento(final Memento memento) throws GeneralCryptoLibException {
 		Validate.notNull(memento.gamma, "ElGamal gamma element");
 		Validate.notNullOrEmpty(memento.phis, "List of ElGamal phi elements");
 		Validate.notNull(memento.p, "Zp subgroup p parameter");
 		Validate.notNull(memento.q, "Zp subgroup q parameter");
-		ZpGroupElement gamma = new ZpGroupElement(memento.gamma, memento.p, memento.q);
-		List<ZpGroupElement> phis = new ArrayList<>(memento.phis.size());
-		for (BigInteger phi : memento.phis) {
+		final ZpGroupElement gamma = new ZpGroupElement(memento.gamma, memento.p, memento.q);
+		final List<ZpGroupElement> phis = new ArrayList<>(memento.phis.size());
+		for (final BigInteger phi : memento.phis) {
 			phis.add(new ZpGroupElement(phi, memento.p, memento.q));
 		}
 		return new ElGamalCiphertext(gamma, phis);
@@ -90,7 +90,7 @@ public final class ElGamalCiphertext extends BaseElGamalCiphertext<ZpGroupElemen
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -100,7 +100,7 @@ public final class ElGamalCiphertext extends BaseElGamalCiphertext<ZpGroupElemen
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		ElGamalCiphertext other = (ElGamalCiphertext) obj;
+		final ElGamalCiphertext other = (ElGamalCiphertext) obj;
 		if (gamma == null) {
 			if (other.gamma != null) {
 				return false;
@@ -122,10 +122,10 @@ public final class ElGamalCiphertext extends BaseElGamalCiphertext<ZpGroupElemen
 	 */
 	@JsonValue
 	Memento toMemento() {
-		Memento memento = new Memento();
+		final Memento memento = new Memento();
 		memento.gamma = gamma.getValue();
 		memento.phis = new ArrayList<>(phis.size());
-		for (ZpGroupElement element : phis) {
+		for (final ZpGroupElement element : phis) {
 			memento.phis.add(element.getValue());
 		}
 		memento.p = gamma.getP();

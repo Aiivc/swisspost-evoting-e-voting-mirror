@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.factory.builders;
 
@@ -49,27 +49,27 @@ class BouncyCastleX509CertificateBuilderTest {
 	@BeforeAll
 	public static void setUp() throws GeneralCryptoLibException {
 
-		AsymmetricService asymmetricService = new AsymmetricService();
+		final AsymmetricService asymmetricService = new AsymmetricService();
 
-		KeyPair keyPairForSigning = asymmetricService.getKeyPairForSigning();
+		final KeyPair keyPairForSigning = asymmetricService.getKeyPairForSigning();
 
 		_publicKey = keyPairForSigning.getPublic();
 		_issuerPrivateKey = keyPairForSigning.getPrivate();
 
-		PrimitivesService primitivesService = new PrimitivesService();
+		final PrimitivesService primitivesService = new PrimitivesService();
 
 		_cryptoRandomInteger = (CryptoRandomInteger) primitivesService.getCryptoRandomInteger();
 
-		String commonName = "Test certificate";
-		String country = "XX";
-		String organizationalUnit = "Test";
-		String organization = "Organization";
-		String locality = "Locality";
+		final String commonName = "Test certificate";
+		final String country = "XX";
+		final String organizationalUnit = "Test";
+		final String organization = "Organization";
+		final String locality = "Locality";
 
 		_orderedIssuerDn = new X500Principal(
 				"C=" + country + ",L=" + locality + ",O=" + organization + ",OU=" + organizationalUnit + ",CN=" + commonName);
 
-		X509DistinguishedName.Builder builder = new X509DistinguishedName.Builder(commonName, country);
+		final X509DistinguishedName.Builder builder = new X509DistinguishedName.Builder(commonName, country);
 		builder.addOrganization(organization);
 		builder.addOrganizationalUnit(organizationalUnit);
 		builder.addLocality(locality);
@@ -77,16 +77,16 @@ class BouncyCastleX509CertificateBuilderTest {
 		_subjectDn = builder.build();
 		_issuerDn = builder.build();
 
-		Date notBefore = new Date(System.currentTimeMillis());
-		Calendar calendar = Calendar.getInstance();
+		final Date notBefore = new Date(System.currentTimeMillis());
+		final Calendar calendar = Calendar.getInstance();
 		calendar.add(Calendar.YEAR, 1);
-		Date notAfter = calendar.getTime();
+		final Date notAfter = calendar.getTime();
 
 		_validityDates = new ValidityDates(notBefore, notAfter);
 	}
 
 	private static CertificateData newCertificateData() throws GeneralCryptoLibException {
-		CertificateData data = new CertificateData();
+		final CertificateData data = new CertificateData();
 		data.setSubjectPublicKey(_publicKey);
 		data.setSubjectDn(_subjectDn);
 		data.setValidityDates(_validityDates);
@@ -98,7 +98,7 @@ class BouncyCastleX509CertificateBuilderTest {
 	@Test
 	void whenCreateBouncyCastleX509CertificateBuilderGivenDefaultProviderThenBuild() {
 
-		X509Certificate cert = createAndBuildCertificateWithOrderedIssuerDn(_configDefault);
+		final X509Certificate cert = createAndBuildCertificateWithOrderedIssuerDn(_configDefault);
 
 		Assertions.assertNotNull(cert);
 	}
@@ -106,7 +106,7 @@ class BouncyCastleX509CertificateBuilderTest {
 	@Test
 	void whenCreateBouncyCastleX509CertificateBuilderGivenBCProviderThenBuild() {
 
-		X509Certificate cert = createAndBuildCertificateWithOrderedIssuerDn(_configBC);
+		final X509Certificate cert = createAndBuildCertificateWithOrderedIssuerDn(_configBC);
 
 		Assertions.assertNotNull(cert);
 	}
@@ -118,11 +118,11 @@ class BouncyCastleX509CertificateBuilderTest {
 		final String expectedDN = format("C={0},CN={1}", country, commonName);
 
 		// Only required attributes.
-		X509DistinguishedName.Builder builder = new X509DistinguishedName.Builder(commonName, country);
+		final X509DistinguishedName.Builder builder = new X509DistinguishedName.Builder(commonName, country);
 
 		_subjectDn = builder.build();
 		_orderedIssuerDn = new X500Principal("C=" + country + ",CN=" + commonName);
-		X509Certificate sut = new BouncyCastleX509CertificateBuilder(_configBC.getAlgorithm(), _configBC.getProvider(), _publicKey, _subjectDn,
+		final X509Certificate sut = new BouncyCastleX509CertificateBuilder(_configBC.getAlgorithm(), _configBC.getProvider(), _publicKey, _subjectDn,
 				_orderedIssuerDn, _validityDates, _cryptoRandomInteger).build(_issuerPrivateKey);
 
 		Assertions.assertNotNull(sut);
@@ -132,17 +132,17 @@ class BouncyCastleX509CertificateBuilderTest {
 	@Test
 	void BouncyCastleX509CertificateBuilderKeepsIssuerDnOrdered() {
 
-		X509Certificate cert = createAndBuildCertificateWithOrderedIssuerDn(_configDefault);
+		final X509Certificate cert = createAndBuildCertificateWithOrderedIssuerDn(_configDefault);
 
 		Assertions.assertEquals(_orderedIssuerDn.getName(), cert.getIssuerDN().getName());
 	}
 
 	@Test
 	void WhenCreateCertificateWithOrderedIssuerDn() throws GeneralCryptoLibException {
-		CertificateData data = newCertificateData();
-		CertificatesServiceAPI service = new CertificatesService();
-		CryptoAPIX509Certificate certificate = service.createEncryptionX509Certificate(data, _issuerPrivateKey);
-		X509Certificate cert = certificate.getCertificate();
+		final CertificateData data = newCertificateData();
+		final CertificatesServiceAPI service = new CertificatesService();
+		final CryptoAPIX509Certificate certificate = service.createEncryptionX509Certificate(data, _issuerPrivateKey);
+		final X509Certificate cert = certificate.getCertificate();
 		Assertions.assertEquals(_orderedIssuerDn.getName(), cert.getIssuerDN().getName());
 	}
 
@@ -150,8 +150,8 @@ class BouncyCastleX509CertificateBuilderTest {
 	void testEmtpyFieldsOnDNs() throws GeneralCryptoLibException {
 		final String commonName = "Common Name";
 		final String country = "XX";
-		X509DistinguishedName dn = new X509DistinguishedName.Builder(commonName, country).build();
-		Principal principal = BouncyCastleX509CertificateBuilder.getPrincipalIssuerDn(dn);
+		final X509DistinguishedName dn = new X509DistinguishedName.Builder(commonName, country).build();
+		final Principal principal = BouncyCastleX509CertificateBuilder.getPrincipalIssuerDn(dn);
 		Assertions.assertEquals(principal.getName(), String.format("C=%s,CN=%s", country, commonName));
 	}
 

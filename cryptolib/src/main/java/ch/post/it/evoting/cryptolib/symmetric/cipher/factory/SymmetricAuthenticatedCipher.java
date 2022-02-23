@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.cryptolib.symmetric.cipher.factory;
@@ -44,17 +44,17 @@ public class SymmetricAuthenticatedCipher {
 	SymmetricAuthenticatedCipher(final SymmetricCipherPolicy symmetricCipherPolicy) throws GeneralCryptoLibException {
 
 		// Create symmetric cipher instance.
-		ConfigSymmetricCipherAlgorithmAndSpec symmetricCipherAlgorithmAndSpec = symmetricCipherPolicy.getSymmetricCipherAlgorithmAndSpec();
-		String transformation = symmetricCipherAlgorithmAndSpec.getTransformation();
-		String provider = symmetricCipherAlgorithmAndSpec.getProvider().getProviderName();
+		final ConfigSymmetricCipherAlgorithmAndSpec symmetricCipherAlgorithmAndSpec = symmetricCipherPolicy.getSymmetricCipherAlgorithmAndSpec();
+		final String transformation = symmetricCipherAlgorithmAndSpec.getTransformation();
+		final String provider = symmetricCipherAlgorithmAndSpec.getProvider().getProviderName();
 		try {
 			if (Provider.DEFAULT.equals(symmetricCipherAlgorithmAndSpec.getProvider())) {
 				cipher = Cipher.getInstance(transformation);
 			} else {
 				cipher = Cipher.getInstance(transformation, provider);
 			}
-		} catch (GeneralSecurityException e) {
-			String errorMessage = String.format("Failed to create symmetric cipher in this environment. Attempted to use the provider: %s and the "
+		} catch (final GeneralSecurityException e) {
+			final String errorMessage = String.format("Failed to create symmetric cipher in this environment. Attempted to use the provider: %s and the "
 					+ "algorithm/mode/padding: %s. Error message was %s.", provider, transformation, e.getMessage());
 			throw new GeneralCryptoLibException(errorMessage, e);
 		}
@@ -69,21 +69,21 @@ public class SymmetricAuthenticatedCipher {
 
 		// Retrieve initialization vector byte length. If this property is set
 		// to zero by policy, then retrieve it from the cipher itself.
-		int initVectorBitLengthFromPolicy = symmetricCipherAlgorithmAndSpec.getInitVectorBitLength();
+		final int initVectorBitLengthFromPolicy = symmetricCipherAlgorithmAndSpec.getInitVectorBitLength();
 		if (initVectorBitLengthFromPolicy > 0) {
 			initVectorByteLength = initVectorBitLengthFromPolicy / Byte.SIZE;
 		} else {
 			initVectorByteLength = cipher.getBlockSize();
 		}
 		if (initVectorByteLength <= 0) {
-			String errorMessage = String.format("Initialization vector byte length %s is invalid.", initVectorByteLength);
+			final String errorMessage = String.format("Initialization vector byte length %s is invalid.", initVectorByteLength);
 			throw new GeneralCryptoLibException(errorMessage);
 		}
 
 		// Retrieve authentication tag bit length.
 		authTagBitLength = symmetricCipherAlgorithmAndSpec.getAuthTagBitLength();
 		if (authTagBitLength <= 0) {
-			String errorMessage = String.format("Authentication tag bit length %s must be greater than 0.", authTagBitLength);
+			final String errorMessage = String.format("Authentication tag bit length %s must be greater than 0.", authTagBitLength);
 			throw new GeneralCryptoLibException(errorMessage);
 		}
 	}
@@ -100,10 +100,10 @@ public class SymmetricAuthenticatedCipher {
 
 		validateSecretKeyAlgorithm(secretKey);
 
-		ByteArrayBuilder initializationVectorAndAuthenticatedCiphertext = new ByteArrayBuilder();
+		final ByteArrayBuilder initializationVectorAndAuthenticatedCiphertext = new ByteArrayBuilder();
 
 		// Generate initialization vector.
-		byte[] initVector = primitivesService.genRandomBytes(initVectorByteLength);
+		final byte[] initVector = primitivesService.genRandomBytes(initVectorByteLength);
 		initializationVectorAndAuthenticatedCiphertext.append(initVector);
 
 		// Initialize authenticated symmetric cipher for encryption
@@ -111,18 +111,18 @@ public class SymmetricAuthenticatedCipher {
 			if (EncryptionOperatingMode.GCM.equals(mode)) {
 				cipher.init(Cipher.ENCRYPT_MODE, secretKey, new GCMParameterSpec(authTagBitLength, initVector));
 			} else {
-				String errorMessage = String
+				final String errorMessage = String
 						.format("Encryption operating mode '%s' is not a recognized mode for use with authentication tag generation.", mode);
 				throw new CryptoLibException(errorMessage);
 			}
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new GeneralCryptoLibException("Could not initialize symmetric cipher for encryption.", e);
 		}
 
 		// Generate authenticated encryption of plaintext message
 		try {
 			initializationVectorAndAuthenticatedCiphertext.append(cipher.doFinal(message));
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new GeneralCryptoLibException("Could not symmetrically encrypt message.", e);
 		}
 
@@ -145,26 +145,26 @@ public class SymmetricAuthenticatedCipher {
 		validateAuthenticatedCiphertextLength(initializationVectorAndAuthenticatedCiphertext);
 
 		// Retrieve initialization vector and authenticated ciphertext.
-		byte[] initVector = getInitVector(initializationVectorAndAuthenticatedCiphertext);
-		byte[] authenticatedCiphertext = getAuthenticatedCiphertext(initializationVectorAndAuthenticatedCiphertext);
+		final byte[] initVector = getInitVector(initializationVectorAndAuthenticatedCiphertext);
+		final byte[] authenticatedCiphertext = getAuthenticatedCiphertext(initializationVectorAndAuthenticatedCiphertext);
 
 		// Initialize cipher for authenticated decryption.
 		try {
 			if (EncryptionOperatingMode.GCM.equals(mode)) {
 				cipher.init(Cipher.DECRYPT_MODE, secretKey, new GCMParameterSpec(authTagBitLength, initVector));
 			} else {
-				String errorMessage = String
+				final String errorMessage = String
 						.format("Decryption operating mode '%s' is not a recognized mode for use with authentication tag generation.", mode);
 				throw new CryptoLibException(errorMessage);
 			}
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new GeneralCryptoLibException("Could not initialize symmetric cipher for decryption.", e);
 		}
 
 		// Verify authentication tag, then decrypt data.
 		try {
 			return cipher.doFinal(authenticatedCiphertext);
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new GeneralCryptoLibException("Could not symmetrically decrypt authenticated message.", e);
 		}
 	}
@@ -202,10 +202,10 @@ public class SymmetricAuthenticatedCipher {
 	 */
 	private void validateSecretKeyAlgorithm(final SecretKey key) throws GeneralCryptoLibException {
 
-		String secretKeyAlgorithm = key.getAlgorithm();
+		final String secretKeyAlgorithm = key.getAlgorithm();
 
 		if (!secretKeyAlgorithm.equals(algorithm)) {
-			String errorMsg = String
+			final String errorMsg = String
 					.format("Secret key algorithm '%s' does not match symmetric cipher algorithm '%s'.", secretKeyAlgorithm, algorithm);
 			throw new GeneralCryptoLibException(errorMsg);
 		}
@@ -214,7 +214,7 @@ public class SymmetricAuthenticatedCipher {
 	private void validateAuthenticatedCiphertextLength(final byte[] initializationVectorAndAuthenticatedCiphertext) throws GeneralCryptoLibException {
 
 		if (initializationVectorAndAuthenticatedCiphertext.length <= initVectorByteLength) {
-			String errorMessage = String
+			final String errorMessage = String
 					.format("Byte length %s of byte array concatenation of initialization vector and authenticated ciphertext is less than or "
 									+ "equal to byte length %s of initialization vector.", initializationVectorAndAuthenticatedCiphertext.length,
 							initVectorByteLength);

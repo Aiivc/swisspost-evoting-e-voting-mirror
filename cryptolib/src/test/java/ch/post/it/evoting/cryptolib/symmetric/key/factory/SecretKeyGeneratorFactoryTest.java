@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.key.factory;
 
@@ -66,12 +66,12 @@ class SecretKeyGeneratorFactoryTest {
 	@Test
 	void givenFactoryWhenCreateGeneratorAndSecretKeyThenExpectedKeyAttributes() {
 
-		SecretKey secretKey = secretKeyGeneratorFactory.createGeneratorForEncryption().genSecretKey();
+		final SecretKey secretKey = secretKeyGeneratorFactory.createGeneratorForEncryption().genSecretKey();
 
 		String errorMsg = "The created secret key does not have the expected algorithm";
 		Assertions.assertEquals("AES", secretKey.getAlgorithm(), errorMsg);
 
-		int expectedNumBytes = 128 / Byte.SIZE;
+		final int expectedNumBytes = 128 / Byte.SIZE;
 		errorMsg = "The created secret key does not have the expected length";
 		Assertions.assertEquals(expectedNumBytes, secretKey.getEncoded().length, errorMsg);
 	}
@@ -79,12 +79,12 @@ class SecretKeyGeneratorFactoryTest {
 	@Test
 	void givenFactoryWhenCreateGeneratorAndHmacSecretKeyThenExpectedKeyAttributes() {
 
-		SecretKey secretKey = secretKeyGeneratorFactory.createGeneratorForHmac().genSecretKey();
+		final SecretKey secretKey = secretKeyGeneratorFactory.createGeneratorForHmac().genSecretKey();
 
 		String errorMsg = "The created secret key does not have the expected algorithm";
 		Assertions.assertEquals("HmacSHA256", secretKey.getAlgorithm(), errorMsg);
 
-		int expectedNumBytes = 256 / Byte.SIZE;
+		final int expectedNumBytes = 256 / Byte.SIZE;
 		errorMsg = "The created secret key does not have the expected length";
 		Assertions.assertEquals(expectedNumBytes, secretKey.getEncoded().length, errorMsg);
 	}

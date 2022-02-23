@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.securerandom.factory;
 
@@ -89,9 +89,9 @@ public final class CryptoRandomString implements CryptoAPIRandomString {
 
 	private boolean alphabetHasRepeatedCharacters() {
 
-		Set<Character> setUniqueChars = new HashSet<>();
+		final Set<Character> setUniqueChars = new HashSet<>();
 
-		for (char c : alphabet.toCharArray()) {
+		for (final char c : alphabet.toCharArray()) {
 
 			if (!setUniqueChars.add(c)) {
 				return true;
@@ -107,15 +107,15 @@ public final class CryptoRandomString implements CryptoAPIRandomString {
 		Validate.inRange(lengthInChars, 1, SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH, "Length in characters", "",
 				"maximum allowed value for secure random Strings");
 
-		int numberOfBytes = (int) Math.ceil((alphabetPowerOfTwo * lengthInChars) / (float) Byte.SIZE);
+		final int numberOfBytes = (int) Math.ceil((alphabetPowerOfTwo * lengthInChars) / (float) Byte.SIZE);
 
-		byte[] bytes = new byte[numberOfBytes];
+		final byte[] bytes = new byte[numberOfBytes];
 		secureRandom.nextBytes(bytes);
 		String bitArray = new BigInteger(1, bytes).toString(2);
 
-		int bytesLength = numberOfBytes * Byte.SIZE;
+		final int bytesLength = numberOfBytes * Byte.SIZE;
 
-		StringBuilder stringBuilder = new StringBuilder(bitArray).reverse();
+		final StringBuilder stringBuilder = new StringBuilder(bitArray).reverse();
 
 		while (stringBuilder.length() < bytesLength) {
 			stringBuilder.append('0');
@@ -125,7 +125,7 @@ public final class CryptoRandomString implements CryptoAPIRandomString {
 
 		String c;
 
-		StringBuilder stringBuilderGeneratedString = new StringBuilder();
+		final StringBuilder stringBuilderGeneratedString = new StringBuilder();
 
 		for (int i = 0; i < lengthInChars; i++) {
 

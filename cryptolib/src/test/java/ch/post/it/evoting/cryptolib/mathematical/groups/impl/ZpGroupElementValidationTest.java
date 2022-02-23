@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -35,7 +35,7 @@ class ZpGroupElementValidationTest {
 	@BeforeAll
 	public static void setUp() throws GeneralCryptoLibException {
 
-		GroupLoader zpGroupLoader = new GroupLoader();
+		final GroupLoader zpGroupLoader = new GroupLoader();
 		zpSubgroup = new ZpSubgroup(zpGroupLoader.getG(), zpGroupLoader.getP(), zpGroupLoader.getQ());
 
 		p = zpSubgroup.getP();
@@ -71,12 +71,12 @@ class ZpGroupElementValidationTest {
 
 	static Stream<Arguments> deserializeZpGroupElement() {
 
-		String nullQParamJsonStr = "{\"zpGroupElement\":{\"q\":null,\"p\":\"Fw==\",\"value\":\"Ag==\"}}";
-		String nullElementValueJsonStr = "{\"zpGroupElement\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"value\":null}}";
-		String zeroQParamJsonStr = "{\"zpGroupElement\":{\"q\":\"AA==\",\"p\":\"Fw==\",\"value\":\"Ag==\"}}";
-		String tooLargeQParamJsonStr = "{\"zpGroupElement\":{\"q\":\"Fw==\",\"p\":\"Fw==\",\"value\":\"Ag==\"}}";
-		String zeroElementValueJsonStr = "{\"zpGroupElement\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"value\":\"AA==\"}}";
-		String tooLargeElementValueJsonStr = "{\"zpGroupElement\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"value\":\"Fw==\"}}";
+		final String nullQParamJsonStr = "{\"zpGroupElement\":{\"q\":null,\"p\":\"Fw==\",\"value\":\"Ag==\"}}";
+		final String nullElementValueJsonStr = "{\"zpGroupElement\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"value\":null}}";
+		final String zeroQParamJsonStr = "{\"zpGroupElement\":{\"q\":\"AA==\",\"p\":\"Fw==\",\"value\":\"Ag==\"}}";
+		final String tooLargeQParamJsonStr = "{\"zpGroupElement\":{\"q\":\"Fw==\",\"p\":\"Fw==\",\"value\":\"Ag==\"}}";
+		final String zeroElementValueJsonStr = "{\"zpGroupElement\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"value\":\"AA==\"}}";
+		final String tooLargeElementValueJsonStr = "{\"zpGroupElement\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"value\":\"Fw==\"}}";
 
 		return Stream.of(arguments(null, "ZpGroupElement JSON string is null."), arguments("", "ZpGroupElement JSON string is blank."),
 				arguments("   ", "ZpGroupElement JSON string is blank."), arguments(nullQParamJsonStr, "Zp subgroup q parameter is null."),
@@ -89,21 +89,21 @@ class ZpGroupElementValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createZpGroupElementFromGroup")
-	void testZpGroupElementCreationFromGroupValidation(BigInteger value, ZpSubgroup group, String errorMsg) {
+	void testZpGroupElementCreationFromGroupValidation(final BigInteger value, final ZpSubgroup group, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ZpGroupElement(value, group));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("createZpGroupElementFromParams")
-	void testZpGroupElementCreationFromParamsValidation(BigInteger value, BigInteger p, BigInteger q, String errorMsg) {
+	void testZpGroupElementCreationFromParamsValidation(final BigInteger value, final BigInteger p, final BigInteger q, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ZpGroupElement(value, p, q));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("deserializeZpGroupElement")
-	void testZpGroupElementDeserializationValidation(String jsonStr, String errorMsg) {
+	void testZpGroupElementDeserializationValidation(final String jsonStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> ZpGroupElement.fromJson(jsonStr));
 		assertTrue(exception.getMessage().contains(errorMsg));
 	}

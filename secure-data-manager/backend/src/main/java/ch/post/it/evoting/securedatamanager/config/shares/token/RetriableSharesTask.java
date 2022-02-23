@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.token;
@@ -63,10 +63,10 @@ public class RetriableSharesTask<T> implements Callable<T> {
 		while (true) {
 			try {
 				L.debug("Calling task {}. Try number {}, max {}", task, numberOfRetries - numberOfTriesLeft + 1, numberOfRetries);
-				T t = task.call();
+				final T t = task.call();
 				L.debug("Finished successfully with result {}", t);
 				return t;
-			} catch (TokenException te) {
+			} catch (final TokenException te) {
 				numberOfTriesLeft--;
 				if (numberOfTriesLeft == 0) {
 					throw new SharesRuntimeException(numberOfRetries + " attempts to retry failed at " + timeToWait + "ms interval", te);
@@ -74,12 +74,12 @@ public class RetriableSharesTask<T> implements Callable<T> {
 				try {
 					L.debug("Waiting {} ms before retrying", timeToWait);
 					Thread.sleep(timeToWait);
-				} catch (InterruptedException ie) {
+				} catch (final InterruptedException ie) {
 					// Restore interrupted state...
 					Thread.currentThread().interrupt();
 					L.info("Interrupted", ie);
 				}
-			} catch (Exception e) {
+			} catch (final Exception e) {
 				throw new SharesRuntimeException(e);
 			}
 		}

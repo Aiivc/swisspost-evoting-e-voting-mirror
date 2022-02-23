@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.mac.factory;
 
@@ -40,7 +40,7 @@ public class CryptoMac {
 				macGenerator = Mac.getInstance(macPolicy.getMacAlgorithmAndProvider().getAlgorithm(),
 						macPolicy.getMacAlgorithmAndProvider().getProvider().getProviderName());
 			}
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new CryptoLibException(
 					"Failed to create MAC generator in this environment. Attempted to use the provider: " + macPolicy.getMacAlgorithmAndProvider()
 							.getProvider().getProviderName() + ", and the algorithm: " + macPolicy.getMacAlgorithmAndProvider().getAlgorithm()
@@ -60,7 +60,7 @@ public class CryptoMac {
 
 		initMac(key);
 
-		for (byte[] bs : data) {
+		for (final byte[] bs : data) {
 			macGenerator.update(bs);
 		}
 		return macGenerator.doFinal();
@@ -79,13 +79,13 @@ public class CryptoMac {
 
 		initMac(key);
 
-		byte[] buf = new byte[4096];
+		final byte[] buf = new byte[4096];
 		int len;
 		try {
 			while ((len = in.read(buf)) >= 0) {
 				macGenerator.update(buf, 0, len);
 			}
-		} catch (IllegalStateException | IOException e) {
+		} catch (final IllegalStateException | IOException e) {
 			throw new GeneralCryptoLibException("Exception while updating MAC from input stream", e);
 		}
 
@@ -125,7 +125,7 @@ public class CryptoMac {
 
 		try {
 			macGenerator.init(key);
-		} catch (InvalidKeyException e) {
+		} catch (final InvalidKeyException e) {
 			throw new CryptoLibException(INITIALIZATION_FAILURE_ERROR_MESSAGE, e);
 		}
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.service;
 
@@ -73,21 +73,21 @@ class ElGamalServiceValidationTest {
 
 		elGamalService = new ElGamalService();
 
-		ElGamalPolicyFromProperties policy = new ElGamalPolicyFromProperties();
-		ElGamalFactory elGamalFactory = new ElGamalFactory(policy);
+		final ElGamalPolicyFromProperties policy = new ElGamalPolicyFromProperties();
+		final ElGamalFactory elGamalFactory = new ElGamalFactory(policy);
 		keyPairGenerator = elGamalFactory.createCryptoElGamalKeyPairGenerator();
 
 		whiteSpaceString = CommonTestDataGenerator
 				.getWhiteSpaceString(CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH));
 
-		ZpSubgroup qrSubgroup = MathematicalTestDataGenerator.getQrSubgroup();
+		final ZpSubgroup qrSubgroup = MathematicalTestDataGenerator.getQrSubgroup();
 
 		encryptionParameters = ElGamalTestDataGenerator.getElGamalEncryptionParameters(qrSubgroup);
 
 		numElements = CommonTestDataGenerator.getInt(MIN_NUM_TEST_ELEMENTS, MAX_NUM_TEST_ELEMENTS);
 
 		ElGamalKeyPair elGamalKeyPair = keyPairGenerator.generateKeys(encryptionParameters, numElements);
-		ElGamalPublicKey publicKey = elGamalKeyPair.getPublicKeys();
+		final ElGamalPublicKey publicKey = elGamalKeyPair.getPublicKeys();
 		privateKey = elGamalKeyPair.getPrivateKeys();
 
 		encrypter = elGamalService.createEncrypter(publicKey);
@@ -98,7 +98,7 @@ class ElGamalServiceValidationTest {
 
 		numTooManyElements = numElements + 1;
 
-		ZpSubgroup invalidSubgroup = MathematicalTestDataGenerator.getOtherQrSubgroup();
+		final ZpSubgroup invalidSubgroup = MathematicalTestDataGenerator.getOtherQrSubgroup();
 		publicKeyWithInvalidGroupElements = new ElGamalPublicKey(publicKey.getKeys(), invalidSubgroup);
 		privateKeyWithInvalidGroupElements = new ElGamalPrivateKey(privateKey.getKeys(), invalidSubgroup);
 
@@ -124,9 +124,9 @@ class ElGamalServiceValidationTest {
 		plaintextForShortExponentsWithTooManyElements = MathematicalTestDataGenerator.getZpGroupElements(qrSubgroup, numElements + 1);
 
 		elGamalKeyPair = elGamalService.generateKeyPair(encryptionParameters, numElements + 1);
-		CryptoAPIElGamalEncrypter encrypter = elGamalService.createEncrypter(elGamalKeyPair.getPublicKeys());
+		final CryptoAPIElGamalEncrypter encrypter = elGamalService.createEncrypter(elGamalKeyPair.getPublicKeys());
 		ciphertextWithTooManyElements = encrypter.encryptGroupElements(plaintextWithTooManyElements).getElGamalCiphertext();
-		List<ZpGroupElement> plaintextForShortExponents = MathematicalTestDataGenerator.getZpGroupElements(invalidSubgroup, numElements);
+		final List<ZpGroupElement> plaintextForShortExponents = MathematicalTestDataGenerator.getZpGroupElements(invalidSubgroup, numElements);
 		ciphertextWithInvalidGroupElement = new ElGamalCiphertext(plaintextForShortExponents);
 	}
 
@@ -215,7 +215,7 @@ class ElGamalServiceValidationTest {
 
 	static Stream<Arguments> encryptGroupElementsUsingShortExponentAndPreComputedValues() {
 
-		ElGamalEncrypterValues preComputedValuesFromShortExponents = encrypterForShortExponents.preCompute();
+		final ElGamalEncrypterValues preComputedValuesFromShortExponents = encrypterForShortExponents.preCompute();
 
 		return Stream.of(arguments(null, preComputedValuesFromShortExponents, "List of mathematical group elements to ElGamal encrypt is null."),
 				arguments(emptyPlaintext, preComputedValuesFromShortExponents, "List of mathematical group elements to ElGamal encrypt is empty."),
@@ -242,11 +242,11 @@ class ElGamalServiceValidationTest {
 
 	static Stream<Arguments> deserializeElGamalEncryptionParameters() throws SecurityException, IllegalArgumentException {
 
-		String encryptionParamsWithNullP = "{\"encryptionParams\":{\"g\":\"Ag==\",\"p\":null,\"q\":\"Cw==\"}}";
-		String encryptionParamsWithNullQ = "{\"encryptionParams\":{\"g\":\"Ag==\",\"p\":\"Fw==\",\"q\":null}}";
-		String encryptionParamsWithNullG = "{\"encryptionParams\":{\"g\":null,\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
-		String encryptionParamsWithIncorrectPQRelationship = "{\"encryptionParams\":{\"g\":\"Ag==\",\"q\":\"Fw==\",\"p\":\"Cw==\"}}";
-		String encryptionParamsWithIncorrectPGRelationship = "{\"encryptionParams\":{\"g\":\"Fw==\",\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
+		final String encryptionParamsWithNullP = "{\"encryptionParams\":{\"g\":\"Ag==\",\"p\":null,\"q\":\"Cw==\"}}";
+		final String encryptionParamsWithNullQ = "{\"encryptionParams\":{\"g\":\"Ag==\",\"p\":\"Fw==\",\"q\":null}}";
+		final String encryptionParamsWithNullG = "{\"encryptionParams\":{\"g\":null,\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
+		final String encryptionParamsWithIncorrectPQRelationship = "{\"encryptionParams\":{\"g\":\"Ag==\",\"q\":\"Fw==\",\"p\":\"Cw==\"}}";
+		final String encryptionParamsWithIncorrectPGRelationship = "{\"encryptionParams\":{\"g\":\"Fw==\",\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
 
 		return Stream.of(arguments(null, ElGamalEncryptionParameters.class.getSimpleName() + " JSON string is null."),
 				arguments("", ElGamalEncryptionParameters.class.getSimpleName() + " JSON string is blank."),
@@ -261,10 +261,10 @@ class ElGamalServiceValidationTest {
 
 	static Stream<Arguments> deserializeElGamalPublicKey() {
 
-		String publicKeyWithNullZpSubgroup = "{\"publicKey\":{\"zpSubgroup\":null,\"elements\":[\"Ag==\",\"Ag==\"]}}";
-		String publicKeyWithNullElementList = "{\"publicKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"elements\":null}}";
-		String publicKeyWithEmptyElementList = "{\"publicKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"elements\":[]}}";
-		String publicKeyWithNullInElementList =
+		final String publicKeyWithNullZpSubgroup = "{\"publicKey\":{\"zpSubgroup\":null,\"elements\":[\"Ag==\",\"Ag==\"]}}";
+		final String publicKeyWithNullElementList = "{\"publicKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"elements\":null}}";
+		final String publicKeyWithEmptyElementList = "{\"publicKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"elements\":[]}}";
+		final String publicKeyWithNullInElementList =
 				"{\"publicKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"}," + "\"elements\":[\"Ag==\",null]}}";
 
 		return Stream.of(arguments(null, ElGamalPublicKey.class.getSimpleName() + " JSON string is null."),
@@ -278,10 +278,10 @@ class ElGamalServiceValidationTest {
 
 	static Stream<Arguments> deserializeElGamalPrivateKey() {
 
-		String privateKeyWithNullZpSubgroup = "{\"privateKey\":{\"zpSubgroup\":null,\"exponents\":[\"BA==\",\"BQ==\"]}}";
-		String privateKeyWithNullElementList = "{\"privateKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"exponents\":null}}";
-		String privateKeyWithEmptyElementList = "{\"privateKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"exponents\":[]}}";
-		String privateKeyWithNullInElementList =
+		final String privateKeyWithNullZpSubgroup = "{\"privateKey\":{\"zpSubgroup\":null,\"exponents\":[\"BA==\",\"BQ==\"]}}";
+		final String privateKeyWithNullElementList = "{\"privateKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"exponents\":null}}";
+		final String privateKeyWithEmptyElementList = "{\"privateKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"exponents\":[]}}";
+		final String privateKeyWithNullInElementList =
 				"{\"privateKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"}," + "\"exponents\":[\"BA==\",null]}}";
 
 		return Stream.of(arguments(null, ElGamalPrivateKey.class.getSimpleName() + " JSON string is null."),
@@ -295,12 +295,12 @@ class ElGamalServiceValidationTest {
 
 	static Stream<Arguments> deserializeElGamalCiphertext() {
 
-		String ciphertextWithNullGamma = "{\"ciphertext\":{\"gamma\":null,\"phis\":[\"AQ==\",\"Ag==\"],\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
-		String ciphertextWithNullPhiList = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":null,\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
-		String ciphertextWithEmptyPhiList = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":[],\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
-		String ciphertextWithNullInPhiList = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":[\"AQ==\",null],\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
-		String ciphertextWithNullP = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":[\"AQ==\",\"Ag==\"],\"p\":null,\"q\":\"Cw==\"}}";
-		String ciphertextWithNullQ = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":[\"AQ==\",\"Ag==\"],\"p\":\"Fw==\",\"q\":null}}";
+		final String ciphertextWithNullGamma = "{\"ciphertext\":{\"gamma\":null,\"phis\":[\"AQ==\",\"Ag==\"],\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
+		final String ciphertextWithNullPhiList = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":null,\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
+		final String ciphertextWithEmptyPhiList = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":[],\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
+		final String ciphertextWithNullInPhiList = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":[\"AQ==\",null],\"p\":\"Fw==\",\"q\":\"Cw==\"}}";
+		final String ciphertextWithNullP = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":[\"AQ==\",\"Ag==\"],\"p\":null,\"q\":\"Cw==\"}}";
+		final String ciphertextWithNullQ = "{\"ciphertext\":{\"gamma\":\"AQ==\",\"phis\":[\"AQ==\",\"Ag==\"],\"p\":\"Fw==\",\"q\":null}}";
 
 		return Stream.of(arguments(null, ElGamalCiphertext.class.getSimpleName() + " JSON string is null."),
 				arguments("", ElGamalCiphertext.class.getSimpleName() + " JSON string is blank."),
@@ -315,21 +315,21 @@ class ElGamalServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createElGamalEncrypter")
-	void testElGamalEncrypterCreationValidation(ElGamalPublicKey publicKey, String errorMsg) {
+	void testElGamalEncrypterCreationValidation(final ElGamalPublicKey publicKey, final String errorMsg) {
 		final Exception exception = assertThrows(Exception.class, () -> elGamalService.createEncrypter(publicKey));
 		assertTrue(exception.getMessage().contains(errorMsg));
 	}
 
 	@ParameterizedTest
 	@MethodSource("createElGamalDecrypter")
-	void testElGamalDecrypterCreationValidation(ElGamalPrivateKey privateKey, String errorMsg) {
+	void testElGamalDecrypterCreationValidation(final ElGamalPrivateKey privateKey, final String errorMsg) {
 		final Exception exception = assertThrows(Exception.class, () -> elGamalService.createDecrypter(privateKey));
 		assertTrue(exception.getMessage().contains(errorMsg));
 	}
 
 	@ParameterizedTest
 	@MethodSource("generateKeyPair")
-	void testKeyPairGenerationValidation(ElGamalEncryptionParameters encryptionParameters, int length, String errorMsg) {
+	void testKeyPairGenerationValidation(final ElGamalEncryptionParameters encryptionParameters, final int length, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> keyPairGenerator.generateKeys(encryptionParameters, length));
 		assertEquals(errorMsg, exception.getMessage());
@@ -337,15 +337,15 @@ class ElGamalServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("encryptGroupElements")
-	void testGroupElementsEncryptionValidation(List<ZpGroupElement> messages, String errorMsg) {
+	void testGroupElementsEncryptionValidation(final List<ZpGroupElement> messages, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> encrypter.encryptGroupElements(messages));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("encryptGroupElementsUsingPreComputedValues")
-	void testGroupElementsEncryptionUsingPreComputedValuesValidation(List<ZpGroupElement> messages, ElGamalEncrypterValues preComputedValues,
-			String errorMsg) {
+	void testGroupElementsEncryptionUsingPreComputedValuesValidation(final List<ZpGroupElement> messages, final ElGamalEncrypterValues preComputedValues,
+			final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> encrypter.encryptGroupElements(messages, preComputedValues));
@@ -354,14 +354,15 @@ class ElGamalServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("encryptStrings")
-	void testStringsEncryptionValidation(List<String> messages, String errorMsg) {
+	void testStringsEncryptionValidation(final List<String> messages, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> encrypter.encryptStrings(messages));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("encryptStringsUsingPreComputedValues")
-	void testStringsEncryptionUsingPreComputedValuesValidation(List<String> messages, ElGamalEncrypterValues preComputedValues, String errorMsg) {
+	void testStringsEncryptionUsingPreComputedValuesValidation(
+			final List<String> messages, final ElGamalEncrypterValues preComputedValues, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> encrypter.encryptStrings(messages, preComputedValues));
@@ -370,7 +371,7 @@ class ElGamalServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("encryptGroupElementsUsingShortExponent")
-	void testGroupElementsEncryptionUsingShortExponentValidation(List<ZpGroupElement> messages, String errorMsg) {
+	void testGroupElementsEncryptionUsingShortExponentValidation(final List<ZpGroupElement> messages, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> encrypterForShortExponents.encryptGroupElementsWithShortExponent(messages));
 		assertEquals(errorMsg, exception.getMessage());
@@ -378,8 +379,8 @@ class ElGamalServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("encryptGroupElementsUsingShortExponentAndPreComputedValues")
-	void testGroupElementsEncryptionUsingShortExponentAndPreComputedValuesValidation(List<ZpGroupElement> messages,
-			ElGamalEncrypterValues preComputedValues, String errorMsg) {
+	void testGroupElementsEncryptionUsingShortExponentAndPreComputedValuesValidation(final List<ZpGroupElement> messages,
+			final ElGamalEncrypterValues preComputedValues, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> encrypterForShortExponents.encryptGroupElements(messages, preComputedValues));
@@ -388,7 +389,7 @@ class ElGamalServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("decryptCiphertext")
-	void testCiphertextDecryptionValidation(ElGamalCiphertext ciphertext, String errorMsg) throws GeneralCryptoLibException {
+	void testCiphertextDecryptionValidation(final ElGamalCiphertext ciphertext, final String errorMsg) throws GeneralCryptoLibException {
 		final CryptoAPIElGamalDecrypter decrypter = elGamalService.createDecrypter(privateKey);
 		// We explicitly expect an exception from decrypt() and not createDecrypter()
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> decrypter.decrypt(ciphertext, true));
@@ -397,7 +398,7 @@ class ElGamalServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("deserializeElGamalEncryptionParameters")
-	void testElGamalEncryptionParametersDeserializationValidation(String jsonStr, String errorMsg) {
+	void testElGamalEncryptionParametersDeserializationValidation(final String jsonStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> ElGamalEncryptionParameters.fromJson(jsonStr));
 		assertTrue(exception.getMessage().contains(errorMsg));
@@ -405,21 +406,21 @@ class ElGamalServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("deserializeElGamalPublicKey")
-	void testElGamalPublicKeyDeserializationValidation(String jsonStr, String errorMsg) {
+	void testElGamalPublicKeyDeserializationValidation(final String jsonStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> ElGamalPublicKey.fromJson(jsonStr));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("deserializeElGamalPrivateKey")
-	void testElGamalPrivateKeyDeserializationValidation(String jsonStr, String errorMsg) {
+	void testElGamalPrivateKeyDeserializationValidation(final String jsonStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> ElGamalPrivateKey.fromJson(jsonStr));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("deserializeElGamalCiphertext")
-	void testElGamalCiphertextDeserializationValidation(String jsonStr, String errorMsg) {
+	void testElGamalCiphertextDeserializationValidation(final String jsonStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> ElGamalCiphertext.fromJson(jsonStr));
 		assertEquals(errorMsg, exception.getMessage());
 	}

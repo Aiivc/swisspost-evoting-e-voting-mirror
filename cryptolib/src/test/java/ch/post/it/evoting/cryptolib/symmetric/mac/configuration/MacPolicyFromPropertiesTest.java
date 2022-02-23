@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.mac.configuration;
 
@@ -19,7 +19,7 @@ class MacPolicyFromPropertiesTest {
 
 	@Test
 	void givenPolicyWhenGetMacConfigThenExpectedValues() {
-		ConfigMacAlgorithmAndProvider config = macPolicyFromProperties.getMacAlgorithmAndProvider();
+		final ConfigMacAlgorithmAndProvider config = macPolicyFromProperties.getMacAlgorithmAndProvider();
 
 		assertEquals("HmacSHA256", config.getAlgorithm());
 	}

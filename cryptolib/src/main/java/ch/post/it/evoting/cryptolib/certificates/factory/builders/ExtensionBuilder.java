@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.factory.builders;
 
@@ -47,9 +47,9 @@ class ExtensionBuilder {
 
 		int keyUsageMask = 0;
 
-		Map<CertificateKeyUsage, Integer> keyUsageTranslator = getKeyUsageBouncyCastleTranslator();
+		final Map<CertificateKeyUsage, Integer> keyUsageTranslator = getKeyUsageBouncyCastleTranslator();
 
-		for (CertificateKeyUsage usage : certificateKeyUsages) {
+		for (final CertificateKeyUsage usage : certificateKeyUsages) {
 			keyUsageMask |= keyUsageTranslator.get(usage);
 		}
 
@@ -57,7 +57,7 @@ class ExtensionBuilder {
 	}
 
 	private static Map<CertificateKeyUsage, Integer> getKeyUsageBouncyCastleTranslator() {
-		EnumMap<CertificateKeyUsage, Integer> keyUsageTranslator = new EnumMap<>(CertificateKeyUsage.class);
+		final EnumMap<CertificateKeyUsage, Integer> keyUsageTranslator = new EnumMap<>(CertificateKeyUsage.class);
 
 		keyUsageTranslator.put(CertificateKeyUsage.DIGITAL_SIGNATURE, KeyUsage.digitalSignature);
 		keyUsageTranslator.put(CertificateKeyUsage.NON_REPUDIATION, KeyUsage.nonRepudiation);
@@ -82,14 +82,14 @@ class ExtensionBuilder {
 		try {
 			switch (extension.getExtensionType()) {
 			case BASIC_CONSTRAINTS:
-				BasicConstraintsExtension basicConstraintsExtension = (BasicConstraintsExtension) extension;
+				final BasicConstraintsExtension basicConstraintsExtension = (BasicConstraintsExtension) extension;
 
 				certificateBuilder.addExtension(Extension.basicConstraints, extension.isCritical(),
 						new BasicConstraints(basicConstraintsExtension.isCertificateAuthority()));
 
 				break;
 			case KEY_USAGE:
-				CertificateKeyUsageExtension keyUsageExtension = (CertificateKeyUsageExtension) extension;
+				final CertificateKeyUsageExtension keyUsageExtension = (CertificateKeyUsageExtension) extension;
 
 				certificateBuilder.addExtension(Extension.keyUsage, extension.isCritical(),
 						new KeyUsage(generateKeyUsageMask(keyUsageExtension.getKeyUsages())));
@@ -98,7 +98,7 @@ class ExtensionBuilder {
 			default:
 				break;
 			}
-		} catch (CertIOException e) {
+		} catch (final CertIOException e) {
 			throw new CryptoLibException(ADD_CERTIFICATE_EXTENSION_ERROR_MESSAGE, e);
 		}
 	}

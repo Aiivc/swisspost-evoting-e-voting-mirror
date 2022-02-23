@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.commons</groupId>
@@ -16,11 +14,48 @@
 	<packaging>pom</packaging>
 	<name>Commons</name>
 
+	<modules>
+		<module>commons-lib-persistence</module>
+		<module>commons-lib</module>
+		<module>commons-sign</module>
+		<module>commons-beans</module>
+		<module>commons-infrastructure</module>
+		<module>commons-logging</module>
+		<module>arquillian-dependencies</module>
+		<module>commons-messaging</module>
+	</modules>
+
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<jmockit.version>1.17</jmockit.version> <!-- old 1.17 needed -->
+		<!-- old 1.17 needed -->
+		<jmockit.version>1.17</jmockit.version>
 	</properties>
+
+	<dependencyManagement>
+		<dependencies>
+
+			<dependency>
+				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
+				<artifactId>votingserver-logging</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>info.cukes</groupId>
+				<artifactId>cucumber-junit</artifactId>
+				<version>${info.cukes.version}</version>
+				<scope>test</scope>
+			</dependency>
+			<dependency>
+				<groupId>info.cukes</groupId>
+				<artifactId>cucumber-java</artifactId>
+				<version>${info.cukes.version}</version>
+				<scope>test</scope>
+			</dependency>
+		</dependencies>
+
+	</dependencyManagement>
 
 	<dependencies>
 		<!-- Logging -->
@@ -94,46 +129,15 @@
 
 		<!-- Test dependencies -->
 		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>org.jmockit</groupId>
 			<artifactId>jmockit</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
-
-	<dependencyManagement>
-		<dependencies>
-
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>votingserver-logging</artifactId>
-				<version>${project.version}</version>
-			</dependency>
-
-			<dependency>
-				<groupId>info.cukes</groupId>
-				<artifactId>cucumber-junit</artifactId>
-				<version>${info.cukes.version}</version>
-				<scope>test</scope>
-			</dependency>
-			<dependency>
-				<groupId>info.cukes</groupId>
-				<artifactId>cucumber-java</artifactId>
-				<version>${info.cukes.version}</version>
-				<scope>test</scope>
-			</dependency>
-		</dependencies>
-
-	</dependencyManagement>
-
-	<modules>
-		<module>commons-lib-persistence</module>
-		<module>commons-lib</module>
-		<module>commons-sign</module>
-		<module>commons-beans</module>
-		<module>commons-infrastructure</module>
-		<module>commons-logging</module>
-		<module>arquillian-dependencies</module>
-		<module>commons-messaging</module>
-	</modules>
 
 </project>

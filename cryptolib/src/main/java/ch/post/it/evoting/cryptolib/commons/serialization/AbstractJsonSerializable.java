@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.serialization;
 
@@ -27,7 +27,7 @@ public class AbstractJsonSerializable implements JsonSerializable {
 		MAPPER = new ObjectMapper();
 		MAPPER.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
 		MAPPER.configure(DeserializationFeature.UNWRAP_ROOT_VALUE, true);
-		SimpleModule module = new SimpleModule();
+		final SimpleModule module = new SimpleModule();
 		module.addSerializer(new BigIntegerSerializer());
 		module.addDeserializer(BigInteger.class, new BigIntegerDeserializer());
 		MAPPER.registerModule(module);
@@ -42,18 +42,18 @@ public class AbstractJsonSerializable implements JsonSerializable {
 	 * @return the instance
 	 * @throws GeneralCryptoLibException failed to deserialize the instance.
 	 */
-	protected static <T> T fromJson(String json, Class<T> objectClass) throws GeneralCryptoLibException {
+	protected static <T> T fromJson(final String json, final Class<T> objectClass) throws GeneralCryptoLibException {
 		notNullOrBlank(json, objectClass.getSimpleName() + " JSON string");
 		try {
 			return MAPPER.readValue(json, objectClass);
-		} catch (JsonMappingException e) {
-			Throwable cause = e.getCause();
+		} catch (final JsonMappingException e) {
+			final Throwable cause = e.getCause();
 			if (cause instanceof GeneralCryptoLibException) {
 				throw (GeneralCryptoLibException) cause;
 			} else {
 				throw new GeneralCryptoLibException("Failed to deserialize instance from JSON.", e);
 			}
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new GeneralCryptoLibException("Failed to deserialize instance from JSON.", e);
 		}
 	}
@@ -68,7 +68,7 @@ public class AbstractJsonSerializable implements JsonSerializable {
 	public final String toJson() throws GeneralCryptoLibException {
 		try {
 			return MAPPER.writeValueAsString(this);
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new GeneralCryptoLibException("Failed to serialize instance to JSON.", e);
 		}
 	}

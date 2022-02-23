@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.cipher.factory;
 
@@ -30,11 +30,11 @@ class SymmetricAuthenticatedCipherTest {
 	@BeforeAll
 	public static void setUp() {
 
-		SymmetricService symmetricServiceFromDefaultConstructor = new SymmetricService();
+		final SymmetricService symmetricServiceFromDefaultConstructor = new SymmetricService();
 
 		key = symmetricServiceFromDefaultConstructor.getSecretKeyForEncryption();
 
-		PrimitivesService primitivesService = new PrimitivesService();
+		final PrimitivesService primitivesService = new PrimitivesService();
 
 		data = primitivesService.genRandomBytes(DATA_BYTE_LENGTH);
 
@@ -45,11 +45,11 @@ class SymmetricAuthenticatedCipherTest {
 	@Test
 	void testEncryptAndDecryptDataByteArray() throws GeneralCryptoLibException {
 
-		byte[] encryptedData = symmetricAuthenticatedCipher.genAuthenticatedEncryption(key, data);
+		final byte[] encryptedData = symmetricAuthenticatedCipher.genAuthenticatedEncryption(key, data);
 
-		byte[] initVector = symmetricAuthenticatedCipher.getInitVector(data);
+		final byte[] initVector = symmetricAuthenticatedCipher.getInitVector(data);
 
-		byte[] decryptedData = symmetricAuthenticatedCipher.getAuthenticatedDecryption(key, encryptedData);
+		final byte[] decryptedData = symmetricAuthenticatedCipher.getAuthenticatedDecryption(key, encryptedData);
 
 		Assertions.assertArrayEquals(decryptedData, data);
 

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -49,14 +49,14 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 * @throws GeneralCryptoLibException if the list of private key exponents is null, empty or contains one more null elements, or if the Zp subgroup
 	 *                                   is null.
 	 */
-	public ElGamalPrivateKey(List<Exponent> exponents, ZpSubgroup zpSubgroup) throws GeneralCryptoLibException {
+	public ElGamalPrivateKey(final List<Exponent> exponents, final ZpSubgroup zpSubgroup) throws GeneralCryptoLibException {
 		Validate.notNullOrEmptyAndNoNulls(exponents, "List of ElGamal private key exponents");
 		Validate.notNull(zpSubgroup, "Zp subgroup");
 		this.exponents = exponents.toArray(new Exponent[0]);
 		this.zpSubgroup = zpSubgroup;
 	}
 
-	private ElGamalPrivateKey(Exponent[] exponents, ZpSubgroup zpSubgroup) {
+	private ElGamalPrivateKey(final Exponent[] exponents, final ZpSubgroup zpSubgroup) {
 		this.exponents = exponents;
 		this.zpSubgroup = zpSubgroup;
 	}
@@ -68,7 +68,7 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 * @return the instance
 	 * @throws GeneralCryptoLibException failed to deserialize the instance.
 	 */
-	public static ElGamalPrivateKey fromJson(String json) throws GeneralCryptoLibException {
+	public static ElGamalPrivateKey fromJson(final String json) throws GeneralCryptoLibException {
 		return AbstractJsonSerializable.fromJson(json, ElGamalPrivateKey.class);
 	}
 
@@ -79,7 +79,7 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 * @return the instance
 	 * @throws GeneralCryptoLibException failed to deserialize the instance.
 	 */
-	public static ElGamalPrivateKey fromBytes(byte[] bytes) throws GeneralCryptoLibException {
+	public static ElGamalPrivateKey fromBytes(final byte[] bytes) throws GeneralCryptoLibException {
 		Validate.notNull(bytes, "bytes");
 		return Codec.decodePrivateKey(bytes);
 	}
@@ -93,10 +93,10 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 * @return the "product" key
 	 * @throws GeneralCryptoLibException some of the keys is {@code null} or uses a different group.
 	 */
-	public static ElGamalPrivateKey multiply(ElGamalPrivateKey key1, ElGamalPrivateKey key2, ElGamalPrivateKey... others)
+	public static ElGamalPrivateKey multiply(final ElGamalPrivateKey key1, final ElGamalPrivateKey key2, final ElGamalPrivateKey... others)
 			throws GeneralCryptoLibException {
 		ElGamalPrivateKey product = key1.multiply(key2);
-		for (ElGamalPrivateKey other : others) {
+		for (final ElGamalPrivateKey other : others) {
 			product = product.multiply(other);
 		}
 		return product;
@@ -109,8 +109,8 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 * @return the "product" key
 	 * @throws GeneralCryptoLibException some of the keys is {@code null} or uses a different group.
 	 */
-	public static ElGamalPrivateKey multiply(Collection<ElGamalPrivateKey> keys) throws GeneralCryptoLibException {
-		Iterator<ElGamalPrivateKey> iterator = keys.iterator();
+	public static ElGamalPrivateKey multiply(final Collection<ElGamalPrivateKey> keys) throws GeneralCryptoLibException {
+		final Iterator<ElGamalPrivateKey> iterator = keys.iterator();
 		if (!iterator.hasNext()) {
 			throw new GeneralCryptoLibException("Keys are missing.");
 		}
@@ -129,11 +129,11 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 * @throws GeneralCryptoLibException failed to create the instance.
 	 */
 	@JsonCreator
-	static ElGamalPrivateKey fromMemento(Memento memento) throws GeneralCryptoLibException {
+	static ElGamalPrivateKey fromMemento(final Memento memento) throws GeneralCryptoLibException {
 		Validate.notNullOrEmptyAndNoNulls(memento.exponents, "List of ElGamal private key exponents");
 		Validate.notNull(memento.zpSubgroup, "Zp subgroup");
-		BigInteger q = memento.zpSubgroup.getQ();
-		Exponent[] exponents = new Exponent[memento.exponents.length];
+		final BigInteger q = memento.zpSubgroup.getQ();
+		final Exponent[] exponents = new Exponent[memento.exponents.length];
 		for (int i = 0; i < exponents.length; i++) {
 			exponents[i] = new Exponent(q, memento.exponents[i]);
 		}
@@ -172,13 +172,13 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 * @return the "product" key
 	 * @throws GeneralCryptoLibException the other key is {@code null} or uses a different group.
 	 */
-	public ElGamalPrivateKey multiply(ElGamalPrivateKey other) throws GeneralCryptoLibException {
+	public ElGamalPrivateKey multiply(final ElGamalPrivateKey other) throws GeneralCryptoLibException {
 		Validate.notNull(other, "Other key");
 		if (!zpSubgroup.equals(other.zpSubgroup)) {
 			throw new GeneralCryptoLibException("The other key uses a different group.");
 		}
-		int length = min(exponents.length, other.exponents.length);
-		Exponent[] newExponents = new Exponent[length];
+		final int length = min(exponents.length, other.exponents.length);
+		final Exponent[] newExponents = new Exponent[length];
 		for (int i = 0; i < newExponents.length; i++) {
 			newExponents[i] = exponents[i].add(other.exponents[i]);
 		}
@@ -194,7 +194,7 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 * @return the inverted key.
 	 */
 	public ElGamalPrivateKey invert() {
-		Exponent[] newExponents = new Exponent[exponents.length];
+		final Exponent[] newExponents = new Exponent[exponents.length];
 		for (int i = 0; i < newExponents.length; i++) {
 			newExponents[i] = exponents[i].negate();
 		}
@@ -214,7 +214,7 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 * @return the "quotient" key
 	 * @throws GeneralCryptoLibException the other key is {@code null} or uses a different group.
 	 */
-	public ElGamalPrivateKey divide(ElGamalPrivateKey other) throws GeneralCryptoLibException {
+	public ElGamalPrivateKey divide(final ElGamalPrivateKey other) throws GeneralCryptoLibException {
 		Validate.notNull(other, "Other key");
 		return multiply(other.invert());
 	}
@@ -229,7 +229,7 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -239,7 +239,7 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		ElGamalPrivateKey other = (ElGamalPrivateKey) obj;
+		final ElGamalPrivateKey other = (ElGamalPrivateKey) obj;
 		if (!ObjectArrays.constantTimeEquals(exponents, other.exponents)) {
 			return false;
 		}
@@ -266,7 +266,7 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	 */
 	@JsonValue
 	Memento toMemento() {
-		Memento memento = new Memento();
+		final Memento memento = new Memento();
 		memento.zpSubgroup = zpSubgroup;
 		memento.exponents = new BigInteger[exponents.length];
 		for (int i = 0; i < exponents.length; i++) {

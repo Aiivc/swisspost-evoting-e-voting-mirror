@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.activity;
 
@@ -46,7 +46,7 @@ public final class ExponentCompressor<G extends MathematicalGroup<?>> {
 
 		Validate.isPositive(numExponentsRequiredInNewList, "Number of exponents in output list");
 
-		int numExponentsInExistingList = inputList.size();
+		final int numExponentsInExistingList = inputList.size();
 		if (numExponentsRequiredInNewList > numExponentsInExistingList) {
 			throw new GeneralCryptoLibException("Number of exponents in output list " + numExponentsRequiredInNewList
 					+ " cannot be greater than number of exponents in input list " + numExponentsInExistingList);
@@ -55,7 +55,7 @@ public final class ExponentCompressor<G extends MathematicalGroup<?>> {
 
 	private static List<Exponent> buildFirstPartOfNewList(final int numExponentsRequiredInNewList, final List<Exponent> inputList) {
 
-		List<Exponent> defensiveInputList = new ArrayList<>(inputList);
+		final List<Exponent> defensiveInputList = new ArrayList<>(inputList);
 
 		return new ArrayList<>(defensiveInputList.subList(0, numExponentsRequiredInNewList - 1));
 	}
@@ -102,7 +102,7 @@ public final class ExponentCompressor<G extends MathematicalGroup<?>> {
 		validateExponents(inputList);
 		validateOutputListLength(numExponentsRequiredInNewList, inputList);
 
-		List<Exponent> listWithCompressedFinalElement = buildFirstPartOfNewList(numExponentsRequiredInNewList, inputList);
+		final List<Exponent> listWithCompressedFinalElement = buildFirstPartOfNewList(numExponentsRequiredInNewList, inputList);
 
 		listWithCompressedFinalElement.add(compress(extractListElementsToBeCompressed(numExponentsRequiredInNewList, inputList)));
 
@@ -117,7 +117,7 @@ public final class ExponentCompressor<G extends MathematicalGroup<?>> {
 
 		Validate.notNullOrEmptyAndNoNulls(exponents, "List of exponents");
 
-		for (Exponent exponent : exponents) {
+		for (final Exponent exponent : exponents) {
 			if (!exponent.getQ().equals(group.getQ())) {
 				throw new GeneralCryptoLibException(
 						"List of exponents contains exponent which is not of the expected Zp subgroup order. Exponent: " + exponent + ", Q: " + group

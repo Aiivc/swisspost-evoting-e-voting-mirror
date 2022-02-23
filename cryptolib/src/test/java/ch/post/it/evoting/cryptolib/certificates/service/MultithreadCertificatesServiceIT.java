@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.service;
 
@@ -11,12 +11,10 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.security.Security;
 import java.security.cert.CertificateException;
 import java.security.cert.CertificateFactory;
 import java.security.cert.X509Certificate;
@@ -33,9 +31,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
-import org.bouncycastle.jce.provider.BouncyCastleProvider;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptolib.api.certificates.CertificatesServiceAPI;
@@ -47,47 +42,47 @@ import ch.post.it.evoting.cryptolib.certificates.bean.X509DistinguishedName;
 class MultithreadCertificatesServiceIT {
 	private static final int TASK_COUNT = 1000;
 
-	private static void checkResults(Collection<Future<Void>> futures) {
-		for (Future<Void> future : futures) {
+	private static void checkResults(final Collection<Future<Void>> futures) {
+		for (final Future<Void> future : futures) {
 			try {
 				future.get();
-			} catch (InterruptedException e) {
+			} catch (final InterruptedException e) {
 				Thread.currentThread().interrupt();
 				throw new AssertionError("Test has been interrupted.", e);
-			} catch (ExecutionException e) {
+			} catch (final ExecutionException e) {
 				throw new AssertionError("Test has failed.", e.getCause());
 			}
 		}
 	}
 
 	private static PrivateKey getPrivateKey() throws IOException, NoSuchAlgorithmException, InvalidKeySpecException {
-		StringBuilder pem = new StringBuilder();
-		try (InputStream stream = MultithreadCertificatesServiceIT.class.getResourceAsStream("/privateKey.pem");
-				Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-			char[] buffer = new char[2048];
+		final StringBuilder pem = new StringBuilder();
+		try (final InputStream stream = MultithreadCertificatesServiceIT.class.getResourceAsStream("/privateKey.pem");
+				final Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+			final char[] buffer = new char[2048];
 			int count;
 			while ((count = reader.read(buffer)) != -1) {
 				pem.append(buffer, 0, count);
 			}
 		}
-		String base64 = pem.toString().replaceAll("(-+BEGIN RSA PRIVATE KEY-+\\r?\\n|-+END RSA PRIVATE KEY-+\\r?\\n?)", "");
-		byte[] bytes = Base64.getMimeDecoder().decode(base64);
-		KeySpec spec = new PKCS8EncodedKeySpec(bytes);
-		KeyFactory factory = KeyFactory.getInstance("RSA");
+		final String base64 = pem.toString().replaceAll("(-+BEGIN RSA PRIVATE KEY-+\\r?\\n|-+END RSA PRIVATE KEY-+\\r?\\n?)", "");
+		final byte[] bytes = Base64.getMimeDecoder().decode(base64);
+		final KeySpec spec = new PKCS8EncodedKeySpec(bytes);
+		final KeyFactory factory = KeyFactory.getInstance("RSA");
 		return factory.generatePrivate(spec); // Requires BC provider.
 	}
 
 	private static PublicKey getPublicKey() throws CertificateException, IOException {
-		X509Certificate certificate;
-		CertificateFactory factory = CertificateFactory.getInstance("X.509");
-		try (InputStream stream = MultithreadCertificatesServiceIT.class.getResourceAsStream("/cert.pem")) {
+		final X509Certificate certificate;
+		final CertificateFactory factory = CertificateFactory.getInstance("X.509");
+		try (final InputStream stream = MultithreadCertificatesServiceIT.class.getResourceAsStream("/cert.pem")) {
 			certificate = (X509Certificate) factory.generateCertificate(stream);
 		}
 		return certificate.getPublicKey();
 	}
 
-	private static CertificateData newCertificateData(int index) throws GeneralCryptoLibException, CertificateException, IOException {
-		CertificateData data = new CertificateData();
+	private static CertificateData newCertificateData(final int index) throws GeneralCryptoLibException, CertificateException, IOException {
+		final CertificateData data = new CertificateData();
 		data.setSubjectPublicKey(getPublicKey());
 		data.setIssuerDn(newX509DistinguishedName("issuer" + index));
 		data.setSubjectDn(newX509DistinguishedName("subject" + index));
@@ -96,28 +91,28 @@ class MultithreadCertificatesServiceIT {
 	}
 
 	private static ExecutorService newExecutorService() {
-		int threadCount = Runtime.getRuntime().availableProcessors();
+		final int threadCount = Runtime.getRuntime().availableProcessors();
 		return newFixedThreadPool(threadCount);
 	}
 
-	private static Callable<Void> newTask(CertificatesServiceAPI service, int index)
+	private static Callable<Void> newTask(final CertificatesServiceAPI service, final int index)
 			throws GeneralCryptoLibException, CertificateException, IOException {
-		CertificateData data = newCertificateData(index);
+		final CertificateData data = newCertificateData(index);
 		return () -> {
 			try {
 				service.createEncryptionX509Certificate(data, getPrivateKey());
-			} catch (GeneralCryptoLibException e) {
+			} catch (final GeneralCryptoLibException e) {
 				throw e;
-			} catch (Throwable e) {
+			} catch (final Throwable e) {
 				throw new GeneralCryptoLibException("Failed to call the service.", e);
 			}
 			return null;
 		};
 	}
 
-	private static Collection<Callable<Void>> newTasks(CertificatesServiceAPI service)
+	private static Collection<Callable<Void>> newTasks(final CertificatesServiceAPI service)
 			throws GeneralCryptoLibException, CertificateException, IOException {
-		Collection<Callable<Void>> tasks = new ArrayList<>(TASK_COUNT);
+		final Collection<Callable<Void>> tasks = new ArrayList<>(TASK_COUNT);
 		for (int i = 0; i < TASK_COUNT; i++) {
 			tasks.add(newTask(service, i));
 		}
@@ -128,16 +123,16 @@ class MultithreadCertificatesServiceIT {
 		return new ValidityDates(new Date(), new Date(currentTimeMillis() + 100000));
 	}
 
-	private static X509DistinguishedName newX509DistinguishedName(String commonName) throws GeneralCryptoLibException {
+	private static X509DistinguishedName newX509DistinguishedName(final String commonName) throws GeneralCryptoLibException {
 		return new X509DistinguishedName.Builder(commonName, "ES").build();
 	}
 
-	private static Collection<Future<Void>> runTasks(Collection<Callable<Void>> tasks) {
+	private static Collection<Future<Void>> runTasks(final Collection<Callable<Void>> tasks) {
 		Collection<Future<Void>> futures;
-		ExecutorService executor = newExecutorService();
+		final ExecutorService executor = newExecutorService();
 		try {
 			futures = executor.invokeAll(tasks);
-		} catch (InterruptedException e) {
+		} catch (final InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new AssertionError("Test has been interrupted.", e);
 		} finally {
@@ -146,7 +141,7 @@ class MultithreadCertificatesServiceIT {
 		return futures;
 	}
 
-	private static void test(CertificatesServiceAPI service) throws GeneralCryptoLibException, CertificateException, IOException {
+	private static void test(final CertificatesServiceAPI service) throws GeneralCryptoLibException, CertificateException, IOException {
 		checkResults(runTasks(newTasks(service)));
 	}
 
@@ -157,7 +152,7 @@ class MultithreadCertificatesServiceIT {
 
 	@Test
 	void okWhenThreadSafeServicesUsedPoolOf1Test() throws GeneralCryptoLibException, CertificateException, IOException {
-		GenericObjectPoolConfig config = new GenericObjectPoolConfig();
+		final GenericObjectPoolConfig config = new GenericObjectPoolConfig();
 		config.setMaxTotal(1);
 		test(new PollingCertificatesServiceFactory(config).create());
 	}

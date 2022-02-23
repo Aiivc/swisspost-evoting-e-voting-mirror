@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.shares;
@@ -61,7 +61,7 @@ public class SharesCrypto {
 	public byte[] encryptShare(final byte[] share, final SecretKey shareSecretKey) {
 		try {
 			return symmetricService.encrypt(shareSecretKey, share);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new IllegalStateException("Failed to encrypt share.", e);
 		}
 	}
@@ -76,7 +76,7 @@ public class SharesCrypto {
 	public byte[] signShare(final byte[] encryptedShare, final PrivateKey boardPrivate) {
 		try {
 			return asymmetricService.sign(boardPrivate, encryptedShare);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new IllegalStateException("Failed to sign encrypted share bytes.", e);
 		}
 	}
@@ -94,7 +94,7 @@ public class SharesCrypto {
 
 		try {
 			return asymmetricService.verifySignature(shareSignature, boardPublic, encryptedShare);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new SharesException(e);
 		}
 	}
@@ -109,7 +109,7 @@ public class SharesCrypto {
 	public byte[] decryptShare(final byte[] encryptedShare, final byte[] secretKeyBytes) {
 		try {
 			return symmetricService.decrypt(deserializeSecretKey(secretKeyBytes), encryptedShare);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new IllegalStateException("Failed to decipher the encrypted share.", e);
 		}
 	}

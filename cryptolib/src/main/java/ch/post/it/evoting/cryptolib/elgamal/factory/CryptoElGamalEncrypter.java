@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.factory;
 
@@ -49,9 +49,9 @@ public final class CryptoElGamalEncrypter implements CryptoAPIElGamalEncrypter {
 	private static ElGamalCiphertext compute(final List<ZpGroupElement> messages, final ElGamalCiphertext computationValues)
 			throws GeneralCryptoLibException {
 
-		ElGamalCiphertext compressedComputationValues = getCompressedList(messages.size(), computationValues);
+		final ElGamalCiphertext compressedComputationValues = getCompressedList(messages.size(), computationValues);
 
-		List<ZpGroupElement> phis = new ArrayList<>(messages.size());
+		final List<ZpGroupElement> phis = new ArrayList<>(messages.size());
 
 		// For each element in the array of messages, compute the
 		// following:
@@ -66,15 +66,15 @@ public final class CryptoElGamalEncrypter implements CryptoAPIElGamalEncrypter {
 	private static ElGamalCiphertext getCompressedList(final int numMessages, final ElGamalCiphertext preComputationValues)
 			throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> phis = preComputationValues.getPhis();
+		final List<ZpGroupElement> phis = preComputationValues.getPhis();
 
 		if (phis.size() <= numMessages) {
 			return preComputationValues;
 		}
 
-		GroupElementsCompressor<ZpGroupElement> compressor = new GroupElementsCompressor<>();
+		final GroupElementsCompressor<ZpGroupElement> compressor = new GroupElementsCompressor<>();
 
-		List<ZpGroupElement> compressedList = compressor.buildListWithCompressedFinalElement(numMessages, phis);
+		final List<ZpGroupElement> compressedList = compressor.buildListWithCompressedFinalElement(numMessages, phis);
 
 		return new ElGamalCiphertext(preComputationValues.getGamma(), compressedList);
 	}
@@ -83,7 +83,7 @@ public final class CryptoElGamalEncrypter implements CryptoAPIElGamalEncrypter {
 
 		try {
 			return new BigInteger(stringToParse);
-		} catch (NumberFormatException nfe) {
+		} catch (final NumberFormatException nfe) {
 			throw new CryptoLibException("'" + stringToParse + " 'is not a valid representation of a BigInteger.", nfe);
 		}
 	}
@@ -109,9 +109,9 @@ public final class CryptoElGamalEncrypter implements CryptoAPIElGamalEncrypter {
 	private ElGamalEncrypterValues encryptGroupElements(final List<ZpGroupElement> messages, final boolean useShortExponent)
 			throws GeneralCryptoLibException {
 
-		ElGamalEncrypterValues preComputeValues = preCompute(useShortExponent);
+		final ElGamalEncrypterValues preComputeValues = preCompute(useShortExponent);
 
-		ElGamalCiphertext elGamalCiphertext = compute(messages, preComputeValues.getElGamalCiphertext());
+		final ElGamalCiphertext elGamalCiphertext = compute(messages, preComputeValues.getElGamalCiphertext());
 
 		return new ElGamalEncrypterValues(preComputeValues.getR(), elGamalCiphertext);
 	}
@@ -124,12 +124,12 @@ public final class CryptoElGamalEncrypter implements CryptoAPIElGamalEncrypter {
 		Validate.notGreaterThan(messages.size(), elGamalPublicKeyLength, NUMBER_MATHEMATICAL_GROUP_ELEMENTS_LABEL, ENCRYPTED_PUBLIC_KEY_LENGTH_LABEL);
 		Validate.notNull(preComputedValues, "ElGamal pre-computed values object");
 
-		ElGamalCiphertext preComputedElGamalCiphertext = preComputedValues.getElGamalCiphertext();
+		final ElGamalCiphertext preComputedElGamalCiphertext = preComputedValues.getElGamalCiphertext();
 
 		Validate.notGreaterThan(preComputedElGamalCiphertext.getPhis().size(), elGamalPublicKey.getKeys().size(),
 				"Number of ElGamal pre-computed phi elements ", ENCRYPTED_PUBLIC_KEY_LENGTH_LABEL);
 
-		ElGamalCiphertext elGamalCiphertext = compute(messages, preComputedElGamalCiphertext);
+		final ElGamalCiphertext elGamalCiphertext = compute(messages, preComputedElGamalCiphertext);
 
 		return new ElGamalEncrypterValues(preComputedValues.getR(), elGamalCiphertext);
 	}
@@ -155,12 +155,12 @@ public final class CryptoElGamalEncrypter implements CryptoAPIElGamalEncrypter {
 	}
 
 	private ElGamalEncrypterValues preCompute(final boolean useShortExponent) {
-		List<ZpGroupElement> publicKeys = elGamalPublicKey.getKeys();
-		ZpSubgroup publicKeyGroup = elGamalPublicKey.getGroup();
+		final List<ZpGroupElement> publicKeys = elGamalPublicKey.getKeys();
+		final ZpSubgroup publicKeyGroup = elGamalPublicKey.getGroup();
 
-		Exponent randomExponent;
-		ZpGroupElement gamma;
-		List<ZpGroupElement> prePhis;
+		final Exponent randomExponent;
+		final ZpGroupElement gamma;
+		final List<ZpGroupElement> prePhis;
 
 		try {
 			// Generate a random exponent
@@ -179,18 +179,18 @@ public final class CryptoElGamalEncrypter implements CryptoAPIElGamalEncrypter {
 			ZpGroupElement pubKeyRaised;
 			prePhis = new ArrayList<>(publicKeys.size());
 
-			for (ZpGroupElement publicKey : publicKeys) {
+			for (final ZpGroupElement publicKey : publicKeys) {
 				pubKeyRaised = publicKey.exponentiate(randomExponent);
 				prePhis.add(pubKeyRaised);
 			}
 
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException(e);
 		}
 
 		try {
 			return new ElGamalEncrypterValues(randomExponent, new ElGamalCiphertext(gamma, prePhis));
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException("Could not perform pre-computation of ElGamal encryption values.", e);
 		}
 	}
@@ -198,14 +198,14 @@ public final class CryptoElGamalEncrypter implements CryptoAPIElGamalEncrypter {
 	private List<ZpGroupElement> getListAsZpGroupElements(final List<String> messages) throws GeneralCryptoLibException {
 
 		Validate.notNullOrEmpty(messages, "List of stringified mathematical group elements to ElGamal encrypt");
-		for (String elementStr : messages) {
+		for (final String elementStr : messages) {
 			Validate.notNullOrBlank(elementStr, "A stringified mathematical group element to ElGamal encrypt");
 		}
 		Validate.notGreaterThan(messages.size(), elGamalPublicKeyLength, NUMBER_MATHEMATICAL_GROUP_ELEMENTS_LABEL, ENCRYPTED_PUBLIC_KEY_LENGTH_LABEL);
 
-		List<ZpGroupElement> valuesAsZpGroupElements = new ArrayList<>();
-		for (String elementStr : messages) {
-			BigInteger parsedBigInteger = parseAsBigInteger(elementStr);
+		final List<ZpGroupElement> valuesAsZpGroupElements = new ArrayList<>();
+		for (final String elementStr : messages) {
+			final BigInteger parsedBigInteger = parseAsBigInteger(elementStr);
 			valuesAsZpGroupElements.add(new ZpGroupElement(parsedBigInteger, elGamalPublicKey.getGroup()));
 		}
 

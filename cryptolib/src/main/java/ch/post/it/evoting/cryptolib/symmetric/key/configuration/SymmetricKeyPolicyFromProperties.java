@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.key.configuration;
 
@@ -38,7 +38,7 @@ public final class SymmetricKeyPolicyFromProperties implements SymmetricKeyPolic
 	 */
 	public SymmetricKeyPolicyFromProperties() {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
 		try {
 			secretKeyAlgorithmAndSpec = ConfigSecretKeyAlgorithmAndSpec
 					.valueOf(helper.getNotBlankOrDefaultPropertyValue("symmetric.encryptionsecretkey", DEFAULT_SECRETKEY.name()));
@@ -54,7 +54,7 @@ public final class SymmetricKeyPolicyFromProperties implements SymmetricKeyPolic
 				throw new CryptoLibException("Illegal property value");
 			}
 
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

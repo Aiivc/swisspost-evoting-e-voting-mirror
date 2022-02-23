@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.factory;
 
@@ -18,14 +18,14 @@ class ExtendedKeyStoreWithPBKDFGeneratorFactoryTest extends BaseExtendedKeyStore
 
 	@BeforeEach
 	public void setup() throws GeneralCryptoLibException {
-		ExtendedKeyStorePolicyFromProperties storePolicy = new ExtendedKeyStoreP12PolicyFromProperties();
+		final ExtendedKeyStorePolicyFromProperties storePolicy = new ExtendedKeyStoreP12PolicyFromProperties();
 		_target = new ExtendedKeyStoreWithPBKDFGeneratorFactory(storePolicy);
 	}
 
 	@Test
 	void createTest() {
 
-		ExtendedKeyStoreWithPBKDFGenerator obj = _target.create();
+		final ExtendedKeyStoreWithPBKDFGenerator obj = _target.create();
 		Assertions.assertNotNull(obj, "CryptoStore created should not be null");
 	}
 }

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.messagedigest.configuration;
 
@@ -34,15 +34,15 @@ public class MessageDigestPolicyFromProperties implements MessageDigestPolicy {
 	 * @param properties The properties that define the policy.
 	 * @throws CryptoLibException if the helper or property key is invalid.
 	 */
-	public MessageDigestPolicyFromProperties(Properties properties) {
+	public MessageDigestPolicyFromProperties(final Properties properties) {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper(properties);
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper(properties);
 		try {
 
 			messageDigestAlgorithmAndProvider = ConfigMessageDigestAlgorithmAndProvider
 					.valueOf(helper.getNotBlankOrDefaultPropertyValue(MESSAGE_DIGEST_KEY, DEFAULT_MESSAGE_DIGEST.name()));
 
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

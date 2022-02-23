@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.system;
 
@@ -22,7 +22,7 @@ public enum OperatingSystem {
 	private static OperatingSystem current = OTHER;
 
 	static {
-		String name = System.getProperty("os.name").toLowerCase();
+		final String name = System.getProperty("os.name").toLowerCase();
 		if (name.startsWith("linux") || name.startsWith("mac")) {
 			current = UNIX;
 		} else if (name.startsWith("windows")) {

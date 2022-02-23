@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.cipher.configuration;
 
@@ -34,7 +34,7 @@ public class SymmetricCipherPolicyFromProperties implements SymmetricCipherPolic
 	 */
 	public SymmetricCipherPolicyFromProperties() {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
 		try {
 			secureRandomAlgorithmAndProvider = ConfigSecureRandomAlgorithmAndProvider.valueOf(
 					helper.getNotBlankOrDefaultOSDependentPropertyValue("symmetric.cipher.securerandom", DEFAULT_UNIX_SECURE_RANDOM.name(),
@@ -42,7 +42,7 @@ public class SymmetricCipherPolicyFromProperties implements SymmetricCipherPolic
 
 			cipherAlgorithmAndSpec = ConfigSymmetricCipherAlgorithmAndSpec
 					.valueOf(helper.getNotBlankOrDefaultPropertyValue("symmetric.cipher", DEFAULT_SYMMETRIC_CIPHER.name()));
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

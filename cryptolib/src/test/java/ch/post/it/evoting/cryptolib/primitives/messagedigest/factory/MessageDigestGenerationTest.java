@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.messagedigest.factory;
 
@@ -46,14 +46,14 @@ class MessageDigestGenerationTest {
 
 		int messageDigestByteLength = messageDigest.length;
 
-		int MESSAGE_DIGEST_SHA256_BYTE_LENGTH = 32;
+		final int MESSAGE_DIGEST_SHA256_BYTE_LENGTH = 32;
 		Assertions.assertEquals(messageDigestByteLength, MESSAGE_DIGEST_SHA256_BYTE_LENGTH);
 
 		messageDigest = cryptoMessageDigestSHA512_224.generate(TEST_DATA_1.getBytes(StandardCharsets.UTF_8));
 
 		messageDigestByteLength = messageDigest.length;
 
-		int MESSAGE_DIGEST_SHA512_224_BYTE_LENGTH = 28;
+		final int MESSAGE_DIGEST_SHA512_224_BYTE_LENGTH = 28;
 		Assertions.assertEquals(messageDigestByteLength, MESSAGE_DIGEST_SHA512_224_BYTE_LENGTH);
 	}
 
@@ -78,7 +78,7 @@ class MessageDigestGenerationTest {
 
 		byte[] messageDigest1 = cryptoMessageDigestFromProperties.generate(TEST_DATA_1.getBytes(StandardCharsets.UTF_8));
 
-		String TEST_DATA_2 = "test data 2";
+		final String TEST_DATA_2 = "test data 2";
 		byte[] messageDigest2 = cryptoMessageDigestFromProperties.generate(TEST_DATA_2.getBytes(StandardCharsets.UTF_8));
 
 		Assertions.assertFalse(Arrays.equals(messageDigest1, messageDigest2));
@@ -93,13 +93,13 @@ class MessageDigestGenerationTest {
 	@Test
 	void testHashFromStreamSmallFile() throws GeneralCryptoLibException, IOException {
 
-		byte[] hash;
-		try (InputStream in = constructStreamContainingBytes(1024)) {
+		final byte[] hash;
+		try (final InputStream in = constructStreamContainingBytes(1024)) {
 			hash = cryptoMessageDigestFromProperties.generate(in);
 		}
 
-		String hashBase64 = Base64.getEncoder().encodeToString(hash);
-		String expectedHashBase64 = "eFsHUfwsU9wUpM49gA5p75zhAJ6zJ8z0WK/gnCQsJsk=";
+		final String hashBase64 = Base64.getEncoder().encodeToString(hash);
+		final String expectedHashBase64 = "eFsHUfwsU9wUpM49gA5p75zhAJ6zJ8z0WK/gnCQsJsk=";
 
 		Assertions.assertEquals(expectedHashBase64, hashBase64);
 	}
@@ -107,14 +107,14 @@ class MessageDigestGenerationTest {
 	@Test
 	void testHashFromStreamLargeFile() throws GeneralCryptoLibException, IOException {
 
-		byte[] hash;
-		try (InputStream inStream = constructStreamContainingBytes(5632)) {
+		final byte[] hash;
+		try (final InputStream inStream = constructStreamContainingBytes(5632)) {
 			hash = cryptoMessageDigestFromProperties.generate(inStream);
 		}
 
-		String hashBase64 = Base64.getEncoder().encodeToString(hash);
+		final String hashBase64 = Base64.getEncoder().encodeToString(hash);
 
-		String expectedHashBase64 = "kcjIP7AE3JUkpb+yTfvb8hPGu92BFA+w1x7yL8DKGVY=";
+		final String expectedHashBase64 = "kcjIP7AE3JUkpb+yTfvb8hPGu92BFA+w1x7yL8DKGVY=";
 
 		Assertions.assertEquals(expectedHashBase64, hashBase64);
 	}
@@ -122,22 +122,22 @@ class MessageDigestGenerationTest {
 	@Test
 	void confirmHashGeneratedUsingDifferentMethodsAreEqual() throws GeneralCryptoLibException, IOException {
 
-		byte[] bytes = constructBytes(5632);
-		byte[] hashFromStream;
-		try (InputStream stream = new ByteArrayInputStream(bytes)) {
+		final byte[] bytes = constructBytes(5632);
+		final byte[] hashFromStream;
+		try (final InputStream stream = new ByteArrayInputStream(bytes)) {
 			// get hash using stream
 			hashFromStream = cryptoMessageDigestFromProperties.generate(stream);
 		}
 
 		// get hash by reading all of the bytes at once
-		byte[] hashFromBytes = cryptoMessageDigestFromProperties.generate(bytes);
+		final byte[] hashFromBytes = cryptoMessageDigestFromProperties.generate(bytes);
 
 		// confirm that both hashes are equal
 		Assertions.assertArrayEquals(hashFromStream, hashFromBytes);
 	}
 
-	private byte[] constructBytes(int count) {
-		byte[] bytes = new byte[count];
+	private byte[] constructBytes(final int count) {
+		final byte[] bytes = new byte[count];
 		for (int i = 0; i < bytes.length; i++) {
 			bytes[i] = (byte) i;
 		}

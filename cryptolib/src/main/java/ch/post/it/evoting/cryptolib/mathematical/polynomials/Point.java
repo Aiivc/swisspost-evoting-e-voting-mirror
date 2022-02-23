@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.polynomials;
 
@@ -66,7 +66,7 @@ public final class Point {
 			return false;
 		}
 
-		Point that = (Point) obj;
+		final Point that = (Point) obj;
 
 		if (x != null ? !x.equals(that.getX()) : that.getX() != null) {
 			return false;

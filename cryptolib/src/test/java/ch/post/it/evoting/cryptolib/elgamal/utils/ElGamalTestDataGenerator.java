@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.utils;
 
@@ -63,7 +63,7 @@ public class ElGamalTestDataGenerator {
 	 */
 	public static ElGamalKeyPair getKeyPair(final ZpSubgroup zpSubgroup, final int length) throws GeneralCryptoLibException {
 
-		ElGamalEncryptionParameters encryptionParams = new ElGamalEncryptionParameters(zpSubgroup.getP(), zpSubgroup.getQ(), zpSubgroup.getG());
+		final ElGamalEncryptionParameters encryptionParams = new ElGamalEncryptionParameters(zpSubgroup.getP(), zpSubgroup.getQ(), zpSubgroup.getG());
 
 		return getElGamalService().generateKeyPair(encryptionParams, length);
 	}
@@ -77,7 +77,7 @@ public class ElGamalTestDataGenerator {
 	 */
 	public static Witness getWitness(final ZpSubgroup zpSubgroup) throws GeneralCryptoLibException {
 
-		Exponent randomExponent = MathematicalTestDataGenerator.getExponent(zpSubgroup);
+		final Exponent randomExponent = MathematicalTestDataGenerator.getExponent(zpSubgroup);
 
 		return new WitnessImpl(randomExponent);
 	}
@@ -132,7 +132,7 @@ public class ElGamalTestDataGenerator {
 	 */
 	public static CryptoElGamalEncrypter getEncrypterForShortExponents(final ElGamalPublicKey publicKey) {
 
-		ElGamalFactory elGamalFactory = new ElGamalFactory(getElGamalPolicyForQr2048Group());
+		final ElGamalFactory elGamalFactory = new ElGamalFactory(getElGamalPolicyForQr2048Group());
 
 		return elGamalFactory.createEncrypter(publicKey);
 	}
@@ -146,7 +146,7 @@ public class ElGamalTestDataGenerator {
 	 */
 	public static CryptoElGamalDecrypter getDecrypterForShortExponents(final ElGamalPrivateKey privateKey) {
 
-		ElGamalFactory elGamalFactory = new ElGamalFactory(getElGamalPolicyForQr2048Group());
+		final ElGamalFactory elGamalFactory = new ElGamalFactory(getElGamalPolicyForQr2048Group());
 
 		return elGamalFactory.createDecrypter(privateKey);
 	}
@@ -159,9 +159,9 @@ public class ElGamalTestDataGenerator {
 	 */
 	public static VerifiableElGamalEncryptionParameters getElGamalVerifiableEncryptionParameters() throws GeneralCryptoLibException, IOException {
 
-		String str;
+		final String str;
 
-		try (BufferedReader reader = new BufferedReader(
+		try (final BufferedReader reader = new BufferedReader(
 				new InputStreamReader(Thread.currentThread().getContextClassLoader().getResourceAsStream("verifiable-encryption-parameters.json")))) {
 			str = reader.lines().collect(Collectors.joining());
 		}

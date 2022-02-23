@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -32,7 +32,7 @@ class ExponentsTest extends ExponentTestBase {
 		boolean notLessThanZero = false;
 		boolean lessThanQ = false;
 
-		Exponent randomExponent = Exponents.random(_smallGroup, _cryptoRandomInteger);
+		final Exponent randomExponent = Exponents.random(_smallGroup, _cryptoRandomInteger);
 
 		if (BigInteger.ZERO.compareTo(randomExponent.getValue()) < 1) {
 			notLessThanZero = true;
@@ -47,11 +47,11 @@ class ExponentsTest extends ExponentTestBase {
 
 	@Test
 	void testRandomExponents() throws GeneralCryptoLibException {
-		String errorMessage = "The random exponents should be different";
+		final String errorMessage = "The random exponents should be different";
 
-		Exponent exponent1 = Exponents.random(_largeGroup, _cryptoRandomInteger);
-		Exponent exponent2 = Exponents.random(_largeGroup, _cryptoRandomInteger);
-		Exponent exponent3 = Exponents.random(_largeGroup, _cryptoRandomInteger);
+		final Exponent exponent1 = Exponents.random(_largeGroup, _cryptoRandomInteger);
+		final Exponent exponent2 = Exponents.random(_largeGroup, _cryptoRandomInteger);
+		final Exponent exponent3 = Exponents.random(_largeGroup, _cryptoRandomInteger);
 
 		assertNotEquals(exponent1.getValue(), exponent2.getValue(), errorMessage);
 		assertNotEquals(exponent1.getValue(), exponent3.getValue(), errorMessage);
@@ -60,11 +60,11 @@ class ExponentsTest extends ExponentTestBase {
 
 	@Test
 	void givenTooShortGroupQWhenGenerateShortExponentThenException() throws GeneralCryptoLibException {
-		BigInteger p = new BigInteger("23");
-		BigInteger q = new BigInteger("11");
-		BigInteger g = new BigInteger("2");
-		ZpSubgroup subgroup = new ZpSubgroup(g, p, q);
-		CryptoRandomInteger cryptoRandomInteger = new SecureRandomFactory(getSecureRandomPolicy()).createIntegerRandom();
+		final BigInteger p = new BigInteger("23");
+		final BigInteger q = new BigInteger("11");
+		final BigInteger g = new BigInteger("2");
+		final ZpSubgroup subgroup = new ZpSubgroup(g, p, q);
+		final CryptoRandomInteger cryptoRandomInteger = new SecureRandomFactory(getSecureRandomPolicy()).createIntegerRandom();
 
 		assertThrows(CryptoLibException.class, () -> Exponents.shortRandom(subgroup, cryptoRandomInteger));
 	}

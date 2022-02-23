@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.service;
 
@@ -29,18 +29,18 @@ class MultithreadExtendedKeyStoreServiceIT {
 	private static final char[] PASSWORD = "01234567890abcdefghijk".toCharArray();
 	private static final String ALIAS = "myaliassymmetric-2_";
 
-	private static void assertServiceIsThreadSafe(KeyStoreService service) {
-		int size = Runtime.getRuntime().availableProcessors();
-		Collection<Callable<Void>> tasks = new ArrayList<>(size);
+	private static void assertServiceIsThreadSafe(final KeyStoreService service) {
+		final int size = Runtime.getRuntime().availableProcessors();
+		final Collection<Callable<Void>> tasks = new ArrayList<>(size);
 		for (int i = 0; i < size; i++) {
 			tasks.add(() -> invokeService(service, size * 2));
 		}
 
 		Collection<Future<Void>> futures;
-		ExecutorService executor = Executors.newFixedThreadPool(size);
+		final ExecutorService executor = Executors.newFixedThreadPool(size);
 		try {
 			futures = executor.invokeAll(tasks);
-		} catch (InterruptedException e) {
+		} catch (final InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new AssertionError(e);
 		} finally {
@@ -48,21 +48,21 @@ class MultithreadExtendedKeyStoreServiceIT {
 		}
 
 		try {
-			for (Future<Void> future : futures) {
+			for (final Future<Void> future : futures) {
 				future.get();
 			}
-		} catch (InterruptedException e) {
+		} catch (final InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new AssertionError(e);
-		} catch (ExecutionException e) {
+		} catch (final ExecutionException e) {
 			throw new AssertionError(e.getCause());
 		}
 	}
 
-	private static Void invokeService(KeyStoreService service, int count) throws GeneralCryptoLibException, IOException {
+	private static Void invokeService(final KeyStoreService service, final int count) throws GeneralCryptoLibException, IOException {
 		for (int i = 0; i < count; i++) {
-			CryptoAPIExtendedKeyStore store;
-			try (InputStream stream = MultithreadExtendedKeyStoreServiceIT.class.getResourceAsStream("/keystoreSymmetric.sks")) {
+			final CryptoAPIExtendedKeyStore store;
+			try (final InputStream stream = MultithreadExtendedKeyStoreServiceIT.class.getResourceAsStream("/keystoreSymmetric.sks")) {
 				store = service.loadKeyStore(stream, new PasswordProtection(PASSWORD));
 			}
 			for (int j = 0; j < 10; j++) {
@@ -74,21 +74,21 @@ class MultithreadExtendedKeyStoreServiceIT {
 
 	@Test
 	void okWhenThreadSafeServicesTest() {
-		KeyStoreService service = new ExtendedKeyStoreService();
+		final KeyStoreService service = new ExtendedKeyStoreService();
 		assertServiceIsThreadSafe(service);
 	}
 
 	@Test
 	void okWhenThreadSafeServicesUsedPoolTest() {
-		KeyStoreService service = new PollingExtendedKeyStoreServiceFactory().create();
+		final KeyStoreService service = new PollingExtendedKeyStoreServiceFactory().create();
 		assertServiceIsThreadSafe(service);
 	}
 
 	@Test
 	void okWhenThreadSafeServicesUsedPoolOf1Test() {
-		GenericObjectPoolConfig config = new GenericObjectPoolConfig();
+		final GenericObjectPoolConfig config = new GenericObjectPoolConfig();
 		config.setMaxTotal(1);
-		KeyStoreService service = new PollingExtendedKeyStoreServiceFactory(config).create();
+		final KeyStoreService service = new PollingExtendedKeyStoreServiceFactory(config).create();
 		assertServiceIsThreadSafe(service);
 	}
 }

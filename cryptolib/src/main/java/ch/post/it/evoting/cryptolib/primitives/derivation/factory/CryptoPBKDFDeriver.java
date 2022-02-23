@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.derivation.factory;
 
@@ -97,15 +97,15 @@ public final class CryptoPBKDFDeriver implements CryptoAPIPBKDFDeriver {
 		Validate.inRange(password.length, minPasswordLength, maxPasswordLength, "Password length", "", "");
 		Validate.notNullOrEmpty(salt, "Salt");
 
-		PBEKeySpec pbeKeySpec = new PBEKeySpec(password, salt, iterations, keyLength);
+		final PBEKeySpec pbeKeySpec = new PBEKeySpec(password, salt, iterations, keyLength);
 
-		SecretKey key;
+		final SecretKey key;
 		try {
 			key = secretKeyFactory.generateSecret(pbeKeySpec);
-		} catch (InvalidKeySpecException e) {
+		} catch (final InvalidKeySpecException e) {
 			throw new CryptoLibException(KEY_DERIVATION_ERROR, e);
 		}
-		byte[] encoded = key.getEncoded();
+		final byte[] encoded = key.getEncoded();
 		// The purpose of the code below is to prevent the JIT compiler from
 		// eliminating the key instance using scalar replacement optimization.
 		// Otherwise it can lead to unpredictable errors when the key content
@@ -120,7 +120,7 @@ public final class CryptoPBKDFDeriver implements CryptoAPIPBKDFDeriver {
 	public byte[] generateRandomSalt() {
 		try {
 			return primitivesService.genRandomBytes(getSaltBytesLength());
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException(e);
 		}
 	}

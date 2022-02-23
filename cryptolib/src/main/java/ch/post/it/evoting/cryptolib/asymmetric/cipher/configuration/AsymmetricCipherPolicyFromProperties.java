@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.cipher.configuration;
 
@@ -49,7 +49,7 @@ public class AsymmetricCipherPolicyFromProperties implements AsymmetricCipherPol
 	 */
 	public AsymmetricCipherPolicyFromProperties() {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
 		try {
 			asymmetricCipherAlgorithmAndSpec = ConfigAsymmetricCipherAlgorithmAndSpec
 					.valueOf(helper.getNotBlankOrDefaultPropertyValue(ASYMMETRIC_CIPHER_KEY, DEFAULT_ASYMMETRIC_CIPHER.name()));
@@ -63,7 +63,7 @@ public class AsymmetricCipherPolicyFromProperties implements AsymmetricCipherPol
 
 			symmetricCipherAlgorithmAndSpec = ConfigSymmetricCipherAlgorithmAndSpec
 					.valueOf(helper.getNotBlankOrDefaultPropertyValue(ASYMMETRIC_CIPHER_SYMMETRIC_CIPHER_KEY, DEFAULT_SYMMETRIC_CIPHER.name()));
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

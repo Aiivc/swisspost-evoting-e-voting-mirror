@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.service;
 
@@ -254,7 +254,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	static Stream<Arguments> storeExtendedKeyStore() throws IOException {
 
-		try (OutputStream keyStoreOutStream = new ByteArrayOutputStream()) {
+		try (final OutputStream keyStoreOutStream = new ByteArrayOutputStream()) {
 
 			return Stream.of(arguments(null, password, "Key store output stream is null."),
 					arguments(keyStoreOutStream, null, "Key store password is null."),
@@ -270,7 +270,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("loadExtendedKeyStore")
-	void testExtendedKeyStoreLoadExceptions(InputStream in, PasswordProtection password, String errorMsg) {
+	void testExtendedKeyStoreLoadExceptions(final InputStream in, final PasswordProtection password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().loadKeyStore(in, password));
@@ -279,7 +279,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("loadExtendedKeyStoreFromStream")
-	void testExtendedKeyStoreLoadFromStreamExceptions(InputStream in, char[] password, String errorMsg) {
+	void testExtendedKeyStoreLoadFromStreamExceptions(final InputStream in, final char[] password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().loadKeyStore(in, password));
@@ -289,7 +289,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("loadExtendedKeyStoreFromFile")
-	void testExtendedKeyStoreLoadFromFileExceptions(Path path, char[] password, String errorMsg) {
+	void testExtendedKeyStoreLoadFromFileExceptions(final Path path, final char[] password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().loadKeyStore(path, password));
@@ -298,7 +298,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("loadExtendedKeyStoreFromJSON")
-	void testExtendedKeyStoreLoadFromJSONExceptions(InputStream in, PasswordProtection password, String errorMsg) {
+	void testExtendedKeyStoreLoadFromJSONExceptions(final InputStream in, final PasswordProtection password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().loadKeyStoreFromJSON(in, password));
@@ -307,7 +307,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("formatExtendedKeyStoreToJSON")
-	void testFormatExtendedKeyStoreToJSONExceptions(InputStream in, String errorMsg) {
+	void testFormatExtendedKeyStoreToJSONExceptions(final InputStream in, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().formatKeyStoreToJSON(in));
@@ -316,7 +316,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("getPrivateKeyFromExtendedKeyStore")
-	void testGetPrivateKeyFromExtendedKeyStoreExceptions(String alias, char[] password, String errorMsg) {
+	void testGetPrivateKeyFromExtendedKeyStoreExceptions(final String alias, final char[] password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().createKeyStore().getPrivateKeyEntry(alias, password));
@@ -325,7 +325,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("getCertificateChainFromExtendedKeyStore")
-	void testGetCertificateChainFromExtendedKeyStoreExceptions(String alias, String errorMsg) {
+	void testGetCertificateChainFromExtendedKeyStoreExceptions(final String alias, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().createKeyStore().getCertificateChain(alias));
@@ -334,7 +334,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("getSecretKeyFromExtendedKeyStore")
-	void testGetSecretKeyFromExtendedKeyStoreExceptions(String alias, char[] password, String errorMsg) {
+	void testGetSecretKeyFromExtendedKeyStoreExceptions(final String alias, final char[] password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().createKeyStore().getSecretKeyEntry(alias, password));
@@ -343,7 +343,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("getElGamalPrivateKeyFromExtendedKeyStore")
-	void testGetElGamalPrivateKeyFromExtendedKeyStoreExceptions(String alias, char[] password, String errorMsg) {
+	void testGetElGamalPrivateKeyFromExtendedKeyStoreExceptions(final String alias, final char[] password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().createKeyStore().getElGamalPrivateKeyEntry(alias, password));
@@ -352,8 +352,8 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("setPrivateKeyEntryInExtendedKeyStore")
-	void testSetPrivateKeyEntryInExtendedKeyStoreExceptions(String alias, PrivateKey privateKey, char[] password, Certificate[] chain,
-			String errorMsg) {
+	void testSetPrivateKeyEntryInExtendedKeyStoreExceptions(final String alias, final PrivateKey privateKey, final char[] password, final Certificate[] chain,
+			final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().createKeyStore().setPrivateKeyEntry(alias, privateKey, password, chain));
@@ -362,7 +362,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("setSecretKeyEntryInExtendedKeyStore")
-	void testSetSecretKeyEntryInExtendedKeyStoreExceptions(String alias, SecretKey secretKey, char[] password, String errorMsg) {
+	void testSetSecretKeyEntryInExtendedKeyStoreExceptions(final String alias, final SecretKey secretKey, final char[] password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().createKeyStore().setSecretKeyEntry(alias, secretKey, password));
@@ -371,7 +371,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("setElGamalPrivateKeyEntryInExtendedKeyStore")
-	void testSetElGamalPrivateKeyEntryInExtendedKeyStoreExceptions(String alias, ElGamalPrivateKey privateKey, char[] password, String errorMsg) {
+	void testSetElGamalPrivateKeyEntryInExtendedKeyStoreExceptions(final String alias, final ElGamalPrivateKey privateKey, final char[] password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().createKeyStore().setElGamalPrivateKeyEntry(alias, privateKey, password));
@@ -380,7 +380,7 @@ class ExtendedKeyStoreServiceExceptionsTest {
 
 	@ParameterizedTest
 	@MethodSource("storeExtendedKeyStore")
-	void testExtendedKeyStoreStorageExceptions(OutputStream out, char[] password, String errorMsg) {
+	void testExtendedKeyStoreStorageExceptions(final OutputStream out, final char[] password, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ExtendedKeyStoreService().createKeyStore().store(out, password));

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.polynomials;
 
@@ -24,7 +24,7 @@ class PolynomialTest {
 
 	@Test
 	void failsForGreaterThanConfiguredDegree() {
-		Polynomial p = new Polynomial(2, BigInteger.ONE, BigInteger.TEN);
+		final Polynomial p = new Polynomial(2, BigInteger.ONE, BigInteger.TEN);
 		// A polynomial of degree 2 must look like: x^2 + x + c
 		// Therefore, trying to set a coefficient to have a degree of 3 must fail
 		assertThrows(IllegalArgumentException.class, () -> p.setCoefficient(3, BigInteger.ONE));
@@ -32,16 +32,16 @@ class PolynomialTest {
 
 	@Test
 	void failsForNegativeDegreeWhenSettingCoefficients() {
-		Polynomial p = new Polynomial(0, BigInteger.ONE, BigInteger.TEN);
+		final Polynomial p = new Polynomial(0, BigInteger.ONE, BigInteger.TEN);
 
 		assertThrows(IllegalArgumentException.class, () -> p.setCoefficient(-1, BigInteger.ONE));
 	}
 
 	@Test
 	void returnsTheCorrectDegree() {
-		int degree = 10;
+		final int degree = 10;
 
-		Polynomial p = new Polynomial(degree, BigInteger.ZERO, BigInteger.TEN);
+		final Polynomial p = new Polynomial(degree, BigInteger.ZERO, BigInteger.TEN);
 
 		assertEquals(degree, p.getDegree());
 	}
@@ -49,13 +49,13 @@ class PolynomialTest {
 	@Test
 	void itWorks() {
 		// Evaluating f(x) = x^2 + 3x + 7 at x = 2
-		Polynomial p = new Polynomial(2, BigInteger.ONE, BigInteger.valueOf(100));
+		final Polynomial p = new Polynomial(2, BigInteger.ONE, BigInteger.valueOf(100));
 
 		p.setCoefficient(0, BigInteger.valueOf(7));
 		p.setCoefficient(1, BigInteger.valueOf(3));
 
-		BigInteger expected = BigInteger.valueOf(17);
-		BigInteger result = p.evaluate(BigInteger.valueOf(2));
+		final BigInteger expected = BigInteger.valueOf(17);
+		final BigInteger result = p.evaluate(BigInteger.valueOf(2));
 
 		assertEquals(expected, result);
 	}
@@ -63,13 +63,13 @@ class PolynomialTest {
 	@Test
 	void itWorksMod10() {
 		// Evaluating f(x) = x^2 + 3x + 7 at x = 2 with modulus = 10
-		Polynomial p = new Polynomial(2, BigInteger.ONE, BigInteger.TEN);
+		final Polynomial p = new Polynomial(2, BigInteger.ONE, BigInteger.TEN);
 
 		p.setCoefficient(0, BigInteger.valueOf(7));
 		p.setCoefficient(1, BigInteger.valueOf(3));
 
-		BigInteger expected = BigInteger.valueOf(7);
-		BigInteger result = p.evaluate(BigInteger.valueOf(2));
+		final BigInteger expected = BigInteger.valueOf(7);
+		final BigInteger result = p.evaluate(BigInteger.valueOf(2));
 
 		assertEquals(expected, result);
 	}

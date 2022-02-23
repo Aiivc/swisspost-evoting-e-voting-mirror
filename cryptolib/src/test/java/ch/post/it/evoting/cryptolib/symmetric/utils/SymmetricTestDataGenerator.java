@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.utils;
 
@@ -21,7 +21,7 @@ public class SymmetricTestDataGenerator {
 	 */
 	public static SecretKey getSecretKeyForEncryption() throws GeneralCryptoLibException {
 
-		SymmetricService symmetricService = new SymmetricService();
+		final SymmetricService symmetricService = new SymmetricService();
 
 		return symmetricService.getSecretKeyForEncryption();
 	}
@@ -34,7 +34,7 @@ public class SymmetricTestDataGenerator {
 	 */
 	public static SecretKey getSecretKeyForHmac() throws GeneralCryptoLibException {
 
-		SymmetricService symmetricService = new SymmetricService();
+		final SymmetricService symmetricService = new SymmetricService();
 
 		return symmetricService.getSecretKeyForHmac();
 	}

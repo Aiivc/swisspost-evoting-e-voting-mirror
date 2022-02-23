@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<artifactId>packaging</artifactId>
@@ -57,10 +56,10 @@
 				<executions>
 					<execution>
 						<id>download-openjdk-jre-win64</id>
-						<phase>initialize</phase>
 						<goals>
 							<goal>wget</goal>
 						</goals>
+						<phase>initialize</phase>
 						<configuration>
 							<url>${openjdk-jre.win64.url}</url>
 							<outputDirectory>${project.build.directory}/install/OpenJDK-win64</outputDirectory>
@@ -76,10 +75,10 @@
 				<executions>
 					<execution>
 						<id>copy</id>
-						<phase>package</phase>
 						<goals>
 							<goal>copy</goal>
 						</goals>
+						<phase>package</phase>
 						<configuration>
 							<artifactItems>
 								<artifactItem>
@@ -94,10 +93,10 @@
 					</execution>
 					<execution>
 						<id>unpack</id>
-						<phase>prepare-package</phase>
 						<goals>
 							<goal>unpack</goal>
 						</goals>
+						<phase>prepare-package</phase>
 						<configuration>
 							<artifactItems>
 								<artifactItem>
@@ -129,10 +128,10 @@
 				<executions>
 					<execution>
 						<id>create-archive</id>
-						<phase>package</phase>
 						<goals>
 							<goal>single</goal>
 						</goals>
+						<phase>package</phase>
 					</execution>
 				</executions>
 			</plugin>

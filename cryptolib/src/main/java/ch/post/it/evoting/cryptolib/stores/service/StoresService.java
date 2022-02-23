@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.stores.service;
 
@@ -34,7 +34,7 @@ public class StoresService extends CryptolibService implements StoresServiceAPI 
 	 * ch.post.it.evoting.cryptolib.commons.configuration.PolicyFromPropertiesHelper#CRYPTOLIB_POLICY_PROPERTIES_FILE_PATH}.
 	 */
 	public StoresService() {
-		KeyStorePolicy storePolicy = new KeyStorePolicyFromProperties();
+		final KeyStorePolicy storePolicy = new KeyStorePolicyFromProperties();
 		provider = storePolicy.getKeyStoreSpec().getProvider();
 	}
 
@@ -44,12 +44,12 @@ public class StoresService extends CryptolibService implements StoresServiceAPI 
 		Validate.notNull(type, "Key store type");
 
 		try {
-			KeyStore keyStore = getKeyStoreInstance(type);
+			final KeyStore keyStore = getKeyStoreInstance(type);
 
 			keyStore.load(null, null);
 
 			return keyStore;
-		} catch (NoSuchAlgorithmException | CertificateException | IOException e) {
+		} catch (final NoSuchAlgorithmException | CertificateException | IOException e) {
 			throw new GeneralCryptoLibException("Could not create key store.", e);
 		}
 	}
@@ -62,12 +62,12 @@ public class StoresService extends CryptolibService implements StoresServiceAPI 
 		Validate.notNullOrBlank(password, "Key store password");
 
 		try {
-			KeyStore keyStore = getKeyStoreInstance(type);
+			final KeyStore keyStore = getKeyStoreInstance(type);
 
 			keyStore.load(inStream, password);
 
 			return keyStore;
-		} catch (NoSuchAlgorithmException | CertificateException | IOException e) {
+		} catch (final NoSuchAlgorithmException | CertificateException | IOException e) {
 			throw new GeneralCryptoLibException("Could not load key store.", e);
 		}
 	}
@@ -78,11 +78,11 @@ public class StoresService extends CryptolibService implements StoresServiceAPI 
 			if (provider == Provider.DEFAULT) {
 				return KeyStore.getInstance(type.getKeyStoreTypeName());
 			} else {
-				String providerName = getProviderName(type);
+				final String providerName = getProviderName(type);
 
 				return KeyStore.getInstance(type.getKeyStoreTypeName(), providerName);
 			}
-		} catch (KeyStoreException | NoSuchProviderException e) {
+		} catch (final KeyStoreException | NoSuchProviderException e) {
 			throw new GeneralCryptoLibException("Could not get key store instance.", e);
 		}
 	}

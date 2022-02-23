@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -44,7 +44,7 @@ class ElGamalEncrypterValuesTest {
 
 		group = new ZpSubgroup(g, p, q);
 
-		ElGamalCiphertext values = buildElGamalCiphertext();
+		final ElGamalCiphertext values = buildElGamalCiphertext();
 
 		r = new Exponent(q, new BigInteger("4"));
 
@@ -53,13 +53,13 @@ class ElGamalEncrypterValuesTest {
 
 	private static ElGamalCiphertext buildElGamalCiphertext() throws GeneralCryptoLibException {
 
-		ZpGroupElement ge1 = new ZpGroupElement(BigInteger.ONE, group);
-		ZpGroupElement ge2 = new ZpGroupElement(new BigInteger("2"), group);
-		List<ZpGroupElement> phis = new ArrayList<>();
+		final ZpGroupElement ge1 = new ZpGroupElement(BigInteger.ONE, group);
+		final ZpGroupElement ge2 = new ZpGroupElement(new BigInteger("2"), group);
+		final List<ZpGroupElement> phis = new ArrayList<>();
 		phis.add(ge1);
 		phis.add(ge2);
 
-		ZpGroupElement gamma = new ZpGroupElement(BigInteger.ONE, group);
+		final ZpGroupElement gamma = new ZpGroupElement(BigInteger.ONE, group);
 
 		return new ElGamalCiphertext(gamma, phis);
 	}
@@ -67,22 +67,22 @@ class ElGamalEncrypterValuesTest {
 	@Test
 	void testGetR() throws GeneralCryptoLibException {
 
-		Exponent returnedR = elGamalEncrypterValues.getR();
+		final Exponent returnedR = elGamalEncrypterValues.getR();
 
-		Exponent expectedR = new Exponent(q, new BigInteger("4"));
+		final Exponent expectedR = new Exponent(q, new BigInteger("4"));
 
-		String errorMsg = "The returned r was not the expected value";
+		final String errorMsg = "The returned r was not the expected value";
 		Assertions.assertEquals(expectedR, returnedR, errorMsg);
 	}
 
 	@Test
 	void testGetValues() throws GeneralCryptoLibException {
 
-		ElGamalCiphertext returnedValues = elGamalEncrypterValues.getElGamalCiphertext();
+		final ElGamalCiphertext returnedValues = elGamalEncrypterValues.getElGamalCiphertext();
 
-		ElGamalCiphertext expectedValues = buildElGamalCiphertext();
+		final ElGamalCiphertext expectedValues = buildElGamalCiphertext();
 
-		String errorMsg = "The returned encryption values were not the expected values";
+		final String errorMsg = "The returned encryption values were not the expected values";
 		Assertions.assertEquals(expectedValues.getValues(), returnedValues.getValues(), errorMsg);
 	}
 }

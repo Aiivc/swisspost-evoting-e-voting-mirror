@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.tools;
@@ -20,18 +20,18 @@ public class ChecksumCRC32 {
 	}
 
 	public static boolean doChecksum(final File fileToCheck, final long expectedSize, final long expectedChecksum) {
-		try (FileInputStream fis = new FileInputStream(fileToCheck); CheckedInputStream cis = new CheckedInputStream(fis, new CRC32())) {
+		try (final FileInputStream fis = new FileInputStream(fileToCheck); final CheckedInputStream cis = new CheckedInputStream(fis, new CRC32())) {
 
 			if (expectedSize != fileToCheck.length()) {
 				return false;
 			}
-			byte[] buf = new byte[4096];
+			final byte[] buf = new byte[4096];
 			int readBytes;
 			while ((readBytes = cis.read(buf)) >= 0) {
 				LOGGER.trace("Read {} bytes", readBytes);
 			}
 			return expectedChecksum == cis.getChecksum().getValue();
-		} catch (IOException ioe) {
+		} catch (final IOException ioe) {
 			LOGGER.info("Error calculating crc32 of {}", fileToCheck.getAbsolutePath(), ioe);
 			return false;
 		}

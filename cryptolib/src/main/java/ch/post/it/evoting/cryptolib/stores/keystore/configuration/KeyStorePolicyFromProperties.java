@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.stores.keystore.configuration;
 
@@ -29,10 +29,10 @@ public class KeyStorePolicyFromProperties implements KeyStorePolicy {
 	 */
 	public KeyStorePolicyFromProperties() {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
 		try {
 			keyStoreSpec = ConfigKeyStoreSpec.valueOf(helper.getNotBlankOrDefaultPropertyValue(STORES_KEYSTORE_KEY, DEFAULT_KEYSTORE.name()));
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

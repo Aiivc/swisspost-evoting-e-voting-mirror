@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.messagedigest.variable;
 
@@ -41,8 +41,8 @@ class Shake128MessageDigestTest {
 	@Test
 	void testInputStream() throws IOException {
 		final int bitLength = 1024;
-		BitSet output;
-		try (InputStream is = new ByteArrayInputStream(MESSAGE_DIGEST_BYTES)) {
+		final BitSet output;
+		try (final InputStream is = new ByteArrayInputStream(MESSAGE_DIGEST_BYTES)) {
 			output = sut.digest(is, bitLength);
 		}
 
@@ -53,7 +53,7 @@ class Shake128MessageDigestTest {
 	@Test
 	void testNonStandardLength() {
 		final int outputBitLength = 16 * Byte.SIZE + 1;
-		BitSet output = sut.digest(MESSAGE, outputBitLength);
+		final BitSet output = sut.digest(MESSAGE, outputBitLength);
 
 		// Ensure there are no more bits than expected.
 		assertEquals(1, new BigInteger(output.toByteArray()).compareTo(BigInteger.ONE.shiftLeft(outputBitLength)));
@@ -65,7 +65,7 @@ class Shake128MessageDigestTest {
 	@Test
 	void testLargeOutputLength() {
 		final int outputBitLength = 1048576;
-		BitSet output = sut.digest(MESSAGE, outputBitLength);
+		final BitSet output = sut.digest(MESSAGE, outputBitLength);
 
 		// There should be no more than `outputBitLength` bits.
 		assertTrue(outputBitLength >= output.length());
@@ -73,10 +73,10 @@ class Shake128MessageDigestTest {
 
 	@Test
 	void testIncreasingLengths() {
-		byte[] input = "This is the input".getBytes(StandardCharsets.UTF_8);
-		BitSet output16 = sut.digest(new ByteArrayInputStream(input), 128);
-		BitSet output24 = sut.digest(new ByteArrayInputStream(input), 192);
-		BitSet output32 = sut.digest(new ByteArrayInputStream(input), 256);
+		final byte[] input = "This is the input".getBytes(StandardCharsets.UTF_8);
+		final BitSet output16 = sut.digest(new ByteArrayInputStream(input), 128);
+		final BitSet output24 = sut.digest(new ByteArrayInputStream(input), 192);
+		final BitSet output32 = sut.digest(new ByteArrayInputStream(input), 256);
 
 		// Different lengths produce the same initial digest.
 		assertEquals(output16, output24.get(0, 128));
@@ -87,17 +87,17 @@ class Shake128MessageDigestTest {
 	void testLargeMessage() throws IOException {
 		final int messageSize = 1_000_000; // 1 MB
 		final int outputBitLength = 128;
-		BitSet output;
+		final BitSet output;
 
-		PipedOutputStream os = new PipedOutputStream();
-		try (PipedInputStream is = new PipedInputStream(os)) {
+		final PipedOutputStream os = new PipedOutputStream();
+		try (final PipedInputStream is = new PipedInputStream(os)) {
 			new Thread(() -> {
 				try {
 					for (int i = 0; i < messageSize; i++) {
 						os.write(i);
 					}
 					os.close();
-				} catch (IOException e) {
+				} catch (final IOException e) {
 					throw new IllegalStateException(e);
 				}
 			}).start();
@@ -107,14 +107,14 @@ class Shake128MessageDigestTest {
 
 		assertFalse(output.length() > outputBitLength);
 
-		byte[] expected = Base64.getDecoder().decode("hlpXEJIKGtcrmDbJYUrCfw==");
+		final byte[] expected = Base64.getDecoder().decode("hlpXEJIKGtcrmDbJYUrCfw==");
 		assertArrayEquals(expected, output.toByteArray());
 	}
 
 	@Test
 	void testMinimumLength() {
 		final int outputLength = MINIMUM_OUTPUT_BIT_LENGTH;
-		BitSet output = sut.digest(MESSAGE, outputLength);
+		final BitSet output = sut.digest(MESSAGE, outputLength);
 
 		assertFalse(output.length() > outputLength);
 		assertArrayEquals(MESSAGE_DIGEST_BYTES, output.toByteArray());
@@ -135,8 +135,8 @@ class Shake128MessageDigestTest {
 		}
 
 		// Calculate the same digests, now all at once.
-		ExecutorService executorService = Executors.newFixedThreadPool(concurrentOperations);
-		Map<Integer, Future<String>> results = new HashMap<>(digests.size());
+		final ExecutorService executorService = Executors.newFixedThreadPool(concurrentOperations);
+		final Map<Integer, Future<String>> results = new HashMap<>(digests.size());
 		for (int i = 0; i < concurrentOperations; i++) {
 			final int index = i;
 			results.put(index, executorService.submit(() -> getDigest(new byte[] { (byte) index })));
@@ -148,7 +148,7 @@ class Shake128MessageDigestTest {
 		// Test that the digests match whether they were generated in isolation
 		// or concurrently.
 		for (int i = 0; i < concurrentOperations; i++) {
-			String result = results.get(i).get();
+			final String result = results.get(i).get();
 			assertEquals(digests.get(i), result);
 		}
 	}
@@ -161,12 +161,12 @@ class Shake128MessageDigestTest {
 	@Test
 	void testShortestMessage() {
 		final int outputBitLength = MINIMUM_OUTPUT_BIT_LENGTH;
-		BitSet output = sut.digest(new byte[Shake128MessageDigest.MINIMUM_MESSAGE_LENGTH], outputBitLength);
+		final BitSet output = sut.digest(new byte[Shake128MessageDigest.MINIMUM_MESSAGE_LENGTH], outputBitLength);
 
 		assertEquals(outputBitLength, output.length());
 	}
 
-	private String getDigest(byte[] initialData) {
+	private String getDigest(final byte[] initialData) {
 		final int iterations = 100000;
 		final int digestLength = 128;
 

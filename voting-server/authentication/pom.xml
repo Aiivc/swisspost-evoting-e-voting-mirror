@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.authentication</groupId>
@@ -16,6 +15,7 @@
 	<name>Voting Server - Authentication</name>
 
 	<properties>
+		<maven-surefire-plugin.version>2.22.2</maven-surefire-plugin.version>
 		<org.apache.geronimo.specs.version>1.1</org.apache.geronimo.specs.version>
 		<surefire.extra.args>
 			@{argLine}
@@ -32,8 +32,8 @@
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 				<artifactId>arquillian-dependencies</artifactId>
 				<version>${project.version}</version>
-				<scope>import</scope>
 				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
@@ -75,9 +75,9 @@
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
 				<artifactId>commons-lib</artifactId>
-				<scope>test</scope>
-				<type>test-jar</type>
 				<version>${project.version}</version>
+				<type>test-jar</type>
+				<scope>test</scope>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
@@ -149,7 +149,8 @@
 			<artifactId>jersey-hk2</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<dependency> <!-- This needs to be declared before arquillian because otherwise it is overridden by javaee-api one. -->
+		<!-- This needs to be declared before arquillian because otherwise it is overridden by javaee-api one. -->
+		<dependency>
 			<groupId>javax.ws.rs</groupId>
 			<artifactId>javax.ws.rs-api</artifactId>
 			<scope>test</scope>
@@ -227,7 +228,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
-				<version>${surefire.version}</version>
+				<version>${maven-surefire-plugin.version}</version>
 				<configuration>
 					<argLine>${surefire.extra.args}</argLine>
 				</configuration>

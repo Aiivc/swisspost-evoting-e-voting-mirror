@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.service;
 
@@ -66,12 +66,12 @@ class ElGamalServiceTest {
 
 		elGamalService = new ElGamalService();
 
-		ZpSubgroup zpSubgroup = MathematicalTestDataGenerator.getQrSubgroup();
+		final ZpSubgroup zpSubgroup = MathematicalTestDataGenerator.getQrSubgroup();
 		encryptionParameters = ElGamalTestDataGenerator.getElGamalEncryptionParameters(zpSubgroup);
 
 		numElements = CommonTestDataGenerator.getInt(MIN_NUM_TEST_ELEMENTS, MAX_NUM_TEST_ELEMENTS);
 
-		ElGamalKeyPair elGamalKeyPair = elGamalService.generateKeyPair(encryptionParameters, numElements);
+		final ElGamalKeyPair elGamalKeyPair = elGamalService.generateKeyPair(encryptionParameters, numElements);
 		publicKey = elGamalKeyPair.getPublicKeys();
 		privateKey = elGamalKeyPair.getPrivateKeys();
 
@@ -84,7 +84,7 @@ class ElGamalServiceTest {
 		ciphertext = encrypter.encryptGroupElements(plaintext).getElGamalCiphertext();
 		preComputedValues = encrypter.preCompute();
 
-		ZpSubgroup qrSubgroup = MathematicalTestDataGenerator.getQrSubgroup();
+		final ZpSubgroup qrSubgroup = MathematicalTestDataGenerator.getQrSubgroup();
 
 		encrypterForShortExponents = ElGamalTestDataGenerator.getEncrypterForShortExponents(publicKey);
 		decrypterForShortExponents = ElGamalTestDataGenerator.getDecrypterForShortExponents(privateKey);
@@ -100,7 +100,7 @@ class ElGamalServiceTest {
 
 		plaintextForShortExponentsWithLessElements = MathematicalTestDataGenerator.getZpGroupElements(qrSubgroup, numElements - 2);
 
-		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
+		final ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
 		// A group matching the QR_2048 policy.
 		qr2048Group = new ObjectMapper().readValue(classLoader.getResource("qr_2048-zpsubgroup.json"), ZpSubgroup.class);
 		// A group with an invalid policy.
@@ -115,14 +115,14 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenEncryptAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypter.decrypt(ciphertext, true);
+		final List<ZpGroupElement> decryptedPlaintext = decrypter.decrypt(ciphertext, true);
 
 		assertEquals(decryptedPlaintext, plaintext);
 	}
 
 	@Test
 	void testWhenEncryptUsingPreComputedValuesAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypter
+		final List<ZpGroupElement> decryptedPlaintext = decrypter
 				.decrypt(encrypter.encryptGroupElements(plaintext, preComputedValues).getElGamalCiphertext(), true);
 
 		assertEquals(decryptedPlaintext, plaintext);
@@ -130,14 +130,14 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenEncryptPlaintextAsStringsAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypter.decrypt(encrypter.encryptStrings(plaintextAsStrings).getElGamalCiphertext(), true);
+		final List<ZpGroupElement> decryptedPlaintext = decrypter.decrypt(encrypter.encryptStrings(plaintextAsStrings).getElGamalCiphertext(), true);
 
 		assertEquals(decryptedPlaintext, plaintext);
 	}
 
 	@Test
 	void testWhenEncryptPlaintextAsStringsUsingPreComputedValuesAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypter
+		final List<ZpGroupElement> decryptedPlaintext = decrypter
 				.decrypt(encrypter.encryptStrings(plaintextAsStrings, preComputedValues).getElGamalCiphertext(), true);
 
 		assertEquals(decryptedPlaintext, plaintext);
@@ -145,7 +145,7 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenEncryptUsingShortExponentAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypterForShortExponents
+		final List<ZpGroupElement> decryptedPlaintext = decrypterForShortExponents
 				.decrypt(encrypterForShortExponents.encryptGroupElementsWithShortExponent(plaintextForShortExponents).getElGamalCiphertext(), true);
 
 		assertEquals(decryptedPlaintext, plaintextForShortExponents);
@@ -153,7 +153,7 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenEncryptUsingShortExponentAndPreComputedValuesAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypterForShortExponents.decrypt(
+		final List<ZpGroupElement> decryptedPlaintext = decrypterForShortExponents.decrypt(
 				encrypterForShortExponents.encryptGroupElements(plaintextForShortExponents, preComputedValuesFromShortExponent)
 						.getElGamalCiphertext(), true);
 
@@ -162,14 +162,14 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenEncryptPlaintextSmallerThanKeyAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypter.decrypt(ciphertextWithLessElements, true);
+		final List<ZpGroupElement> decryptedPlaintext = decrypter.decrypt(ciphertextWithLessElements, true);
 
 		assertEquals(decryptedPlaintext, plaintextWithLessElements);
 	}
 
 	@Test
 	void testWhenEncryptPlaintextSmallerThanKeyUsingPreComputedValuesAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypter
+		final List<ZpGroupElement> decryptedPlaintext = decrypter
 				.decrypt(encrypter.encryptGroupElements(plaintextWithLessElements, preComputedValues).getElGamalCiphertext(), true);
 
 		assertEquals(decryptedPlaintext, plaintextWithLessElements);
@@ -177,7 +177,7 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenEncryptPlaintextSmallerThanKeyAsStringsAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypter
+		final List<ZpGroupElement> decryptedPlaintext = decrypter
 				.decrypt(encrypter.encryptStrings(plaintextAsStringsWithLessElements).getElGamalCiphertext(), true);
 
 		assertEquals(decryptedPlaintext, plaintextWithLessElements);
@@ -185,7 +185,7 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenEncryptPlaintextSmallerThanKeyAsStringsUsingPreComputedValuesAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypter
+		final List<ZpGroupElement> decryptedPlaintext = decrypter
 				.decrypt(encrypter.encryptStrings(plaintextAsStringsWithLessElements, preComputedValues).getElGamalCiphertext(), true);
 
 		assertEquals(decryptedPlaintext, plaintextWithLessElements);
@@ -193,7 +193,7 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenEncryptPlaintextShorterThanKeyUsingShortExponentAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypterForShortExponents.decrypt(
+		final List<ZpGroupElement> decryptedPlaintext = decrypterForShortExponents.decrypt(
 				encrypterForShortExponents.encryptGroupElementsWithShortExponent(plaintextForShortExponentsWithLessElements).getElGamalCiphertext(),
 				true);
 
@@ -202,7 +202,7 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenEncryptPlaintextShorterThanKeyUsingShortExponentAndPreComputedValuesAndDecryptThenOk() throws GeneralCryptoLibException {
-		List<ZpGroupElement> decryptedPlaintext = decrypterForShortExponents.decrypt(
+		final List<ZpGroupElement> decryptedPlaintext = decrypterForShortExponents.decrypt(
 				encrypterForShortExponents.encryptGroupElements(plaintextForShortExponentsWithLessElements, preComputedValuesFromShortExponent)
 						.getElGamalCiphertext(), true);
 
@@ -211,28 +211,28 @@ class ElGamalServiceTest {
 
 	@Test
 	void testWhenSerializeAndDeserializeEncryptionParametersThenOk() throws GeneralCryptoLibException {
-		ElGamalEncryptionParameters deserializedEncryptionParameters = ElGamalEncryptionParameters.fromJson(encryptionParameters.toJson());
+		final ElGamalEncryptionParameters deserializedEncryptionParameters = ElGamalEncryptionParameters.fromJson(encryptionParameters.toJson());
 
 		assertEquals(deserializedEncryptionParameters, encryptionParameters);
 	}
 
 	@Test
 	void testWhenSerializeAndDeserializePublicKeyThenOk() throws GeneralCryptoLibException {
-		ElGamalPublicKey deserializedPublicKey = ElGamalPublicKey.fromJson(publicKey.toJson());
+		final ElGamalPublicKey deserializedPublicKey = ElGamalPublicKey.fromJson(publicKey.toJson());
 
 		assertEquals(deserializedPublicKey, publicKey);
 	}
 
 	@Test
 	void testWhenSerializeAndDeserializePrivateKeyThenOk() throws GeneralCryptoLibException {
-		ElGamalPrivateKey deserializedPrivateKey = ElGamalPrivateKey.fromJson(privateKey.toJson());
+		final ElGamalPrivateKey deserializedPrivateKey = ElGamalPrivateKey.fromJson(privateKey.toJson());
 
 		assertEquals(deserializedPrivateKey, privateKey);
 	}
 
 	@Test
 	void testWhenSerializeAndDeserializeCiphertextThenOk() throws GeneralCryptoLibException {
-		ElGamalCiphertext deserializedCiphertext = ElGamalCiphertext.fromJson(ciphertext.toJson());
+		final ElGamalCiphertext deserializedCiphertext = ElGamalCiphertext.fromJson(ciphertext.toJson());
 
 		assertEquals(deserializedCiphertext, ciphertext);
 	}
@@ -249,27 +249,27 @@ class ElGamalServiceTest {
 
 	@Test
 	void generateKeyPair() throws GeneralCryptoLibException {
-		ElGamalKeyPair keypair = elGamalService.generateKeyPair(encryptionParameters, numElements);
+		final ElGamalKeyPair keypair = elGamalService.generateKeyPair(encryptionParameters, numElements);
 		assertEquals(numElements, keypair.getPublicKeys().getKeys().size());
 		assertEquals(numElements, keypair.getPrivateKeys().getKeys().size());
 	}
 
 	@Test
 	void failToGenerateKeyPairWithWrongGroup() {
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("elgamal.grouptype", "QR_3072");
-		ElGamalServiceAPI service = new ElGamalService(properties);
+		final ElGamalServiceAPI service = new ElGamalService(properties);
 
 		assertThrows(IllegalArgumentException.class, () -> service.generateKeyPair(encryptionParameters, numElements));
 	}
 
 	@Test
 	void generateKeyPairFromVerifiableElGamalEncryptionParameters() throws GeneralCryptoLibException, IOException {
-		ElGamalServiceAPI service = new ElGamalService();
+		final ElGamalServiceAPI service = new ElGamalService();
 
-		VerifiableElGamalEncryptionParameters params = ElGamalTestDataGenerator.getElGamalVerifiableEncryptionParameters();
+		final VerifiableElGamalEncryptionParameters params = ElGamalTestDataGenerator.getElGamalVerifiableEncryptionParameters();
 
-		ElGamalKeyPair keyPair = service.generateKeyPair(params, numElements);
+		final ElGamalKeyPair keyPair = service.generateKeyPair(params, numElements);
 
 		assertEquals(numElements, keyPair.getPublicKeys().getKeys().size());
 		assertEquals(numElements, keyPair.getPrivateKeys().getKeys().size());
@@ -277,12 +277,12 @@ class ElGamalServiceTest {
 
 	@Test
 	void failToGenerateKeyPairFromVerifiableParamsWithWrongGroup() throws GeneralCryptoLibException, IOException {
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("elgamal.grouptype", "QR_3072");
-		ElGamalServiceAPI service = new ElGamalService(properties);
+		final ElGamalServiceAPI service = new ElGamalService(properties);
 
 		// These parameters have a group of type QR_2048
-		VerifiableElGamalEncryptionParameters params = ElGamalTestDataGenerator.getElGamalVerifiableEncryptionParameters();
+		final VerifiableElGamalEncryptionParameters params = ElGamalTestDataGenerator.getElGamalVerifiableEncryptionParameters();
 
 		assertThrows(IllegalArgumentException.class, () -> service.generateKeyPair(params, numElements));
 	}

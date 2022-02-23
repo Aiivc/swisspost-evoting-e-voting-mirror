@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.cipher.factory;
 
@@ -33,11 +33,11 @@ class CryptoAsymmetricCipherTest {
 	@BeforeAll
 	static void setUp() {
 
-		AsymmetricService asymmetricServiceFromDefaultConstructor = new AsymmetricService();
+		final AsymmetricService asymmetricServiceFromDefaultConstructor = new AsymmetricService();
 
 		keyPair = asymmetricServiceFromDefaultConstructor.getKeyPairForEncryption();
 
-		PrimitivesService primitivesService = new PrimitivesService();
+		final PrimitivesService primitivesService = new PrimitivesService();
 
 		data = primitivesService.genRandomBytes(DATA_BYTE_LENGTH);
 	}
@@ -109,9 +109,9 @@ class CryptoAsymmetricCipherTest {
 
 		cryptoAsymmetricCipher = new AsymmetricCipherFactory(getAsymmetricCipherPolicyRsaKemWithKdf1AndSha256AndBc()).create();
 
-		byte[] encryptedData = cryptoAsymmetricCipher.encrypt(keyPair.getPublic(), data);
+		final byte[] encryptedData = cryptoAsymmetricCipher.encrypt(keyPair.getPublic(), data);
 
-		byte[] decryptedData = cryptoAsymmetricCipher.decrypt(keyPair.getPrivate(), encryptedData);
+		final byte[] decryptedData = cryptoAsymmetricCipher.decrypt(keyPair.getPrivate(), encryptedData);
 
 		assertArrayEquals(decryptedData, data);
 	}
@@ -121,9 +121,9 @@ class CryptoAsymmetricCipherTest {
 
 		cryptoAsymmetricCipher = new AsymmetricCipherFactory(getAsymmetricCipherPolicyRsaKemWithKdf2AndSha256AndBc()).create();
 
-		byte[] encryptedData = cryptoAsymmetricCipher.encrypt(keyPair.getPublic(), data);
+		final byte[] encryptedData = cryptoAsymmetricCipher.encrypt(keyPair.getPublic(), data);
 
-		byte[] decryptedData = cryptoAsymmetricCipher.decrypt(keyPair.getPrivate(), encryptedData);
+		final byte[] decryptedData = cryptoAsymmetricCipher.decrypt(keyPair.getPrivate(), encryptedData);
 
 		assertArrayEquals(decryptedData, data);
 	}
@@ -131,7 +131,7 @@ class CryptoAsymmetricCipherTest {
 	@Test
 	void testDecryptShortWithRsaKem() {
 		cryptoAsymmetricCipher = new AsymmetricCipherFactory(getAsymmetricCipherPolicyRsaKemWithKdf2AndSha256AndBc()).create();
-		byte[] data = { 1, 2, 3 };
+		final byte[] data = { 1, 2, 3 };
 
 		assertThrows(GeneralCryptoLibException.class, () -> cryptoAsymmetricCipher.decrypt(keyPair.getPrivate(), data));
 	}

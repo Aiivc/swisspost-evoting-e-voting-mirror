@@ -1,18 +1,17 @@
-<?xml version="1.0"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<artifactId>backend</artifactId>
-	<name>Secure Data Manager - Backend</name>
 	<packaging>jar</packaging>
+	<name>Secure Data Manager - Backend</name>
 
 	<properties>
 		<build.finalName>sdm-${project.artifactId}</build.finalName>
@@ -30,8 +29,8 @@
 			<dependency>
 				<groupId>ch.post.it.evoting.domain</groupId>
 				<artifactId>domain</artifactId>
-				<type>test-jar</type>
 				<version>${domain.version}</version>
+				<type>test-jar</type>
 			</dependency>
 
 			<!-- other dependencies -->
@@ -313,7 +312,7 @@
 		<!-- test dependencies -->
 		<dependency>
 			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-api</artifactId>
+			<artifactId>junit-jupiter</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -330,11 +329,6 @@
 			<groupId>ch.post.it.evoting.cryptolib</groupId>
 			<artifactId>cryptolib</artifactId>
 			<type>test-jar</type>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.junit.jupiter</groupId>
-			<artifactId>junit-jupiter-params</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -387,15 +381,15 @@
 		<finalName>${build.finalName}</finalName>
 		<resources>
 			<resource>
-				<directory>src/main/resources</directory>
 				<filtering>true</filtering>
+				<directory>src/main/resources</directory>
 				<includes>
 					<include>**/version.txt</include>
 				</includes>
 			</resource>
 			<resource>
-				<directory>src/main/resources</directory>
 				<filtering>false</filtering>
+				<directory>src/main/resources</directory>
 				<excludes>
 					<exclude>**/version.txt</exclude>
 				</excludes>
@@ -422,11 +416,11 @@
 				<executions>
 					<execution>
 						<id>copy-resources</id>
-						<!-- here the phase you need -->
-						<phase>package</phase>
 						<goals>
 							<goal>copy-resources</goal>
 						</goals>
+						<!-- here the phase you need -->
+						<phase>package</phase>
 						<configuration>
 							<outputDirectory>${basedir}/target/sdmConfig</outputDirectory>
 							<resources>
@@ -450,10 +444,10 @@
 				<executions>
 					<execution>
 						<id>create-archive</id>
-						<phase>package</phase>
 						<goals>
 							<goal>single</goal>
 						</goals>
+						<phase>package</phase>
 					</execution>
 				</executions>
 			</plugin>
@@ -481,23 +475,16 @@
 				</configuration>
 				<executions>
 					<execution>
-						<phase>compile</phase>
 						<goals>
 							<goal>generate</goal>
 						</goals>
+						<phase>compile</phase>
 					</execution>
 				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-surefire-plugin</artifactId>
-				<configuration>
-					<argLine>${surefire.extra.args}</argLine>
-				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -510,15 +497,6 @@
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>jaxb2-maven-plugin</artifactId>
 				<version>${jaxb2-maven-plugin.version}</version>
-				<executions>
-					<execution>
-						<id>election</id>
-						<phase>generate-sources</phase>
-						<goals>
-							<goal>xjc</goal>
-						</goals>
-					</execution>
-				</executions>
 				<configuration>
 					<!-- The schema directory or xsd files. -->
 					<sources>
@@ -530,6 +508,15 @@
 					<outputDirectory>${basedir}/target/generated-sources/java</outputDirectory>
 					<clearOutputDir>false</clearOutputDir>
 				</configuration>
+				<executions>
+					<execution>
+						<id>election</id>
+						<goals>
+							<goal>xjc</goal>
+						</goals>
+						<phase>generate-sources</phase>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<artifactId>maven-compiler-plugin</artifactId>

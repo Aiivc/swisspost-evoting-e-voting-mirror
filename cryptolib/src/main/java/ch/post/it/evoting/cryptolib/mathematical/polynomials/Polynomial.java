@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.polynomials;
 
@@ -38,9 +38,9 @@ public final class Polynomial {
 			throw new IllegalArgumentException("The default value for the coefficients cannot be null.");
 		}
 
-		int elements = degree + 1;
+		final int elements = degree + 1;
 		cl = new BigInteger[elements];
-		BigInteger defaultValue = value.mod(modulus);
+		final BigInteger defaultValue = value.mod(modulus);
 
 		for (int i = 0; i < elements; i++) {
 			cl[i] = defaultValue;

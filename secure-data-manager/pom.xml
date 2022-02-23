@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.securedatamanager</groupId>
 	<artifactId>secure-data-manager</artifactId>
-	<version>0.13.0.0</version>
+	<version>0.13.0.1</version>
 	<packaging>pom</packaging>
 
 	<name>Secure Data Manager</name>
@@ -34,8 +34,6 @@
 		<orientdb.version>3.1.12</orientdb.version>
 		<sonar.dynamicAnalysis>reuseReports</sonar.dynamicAnalysis>
 		<sonar.language>java</sonar.language>
-		<surefire.extra.args>@{argLine}</surefire.extra.args>
-		<surefire.version>3.0.0-M5</surefire.version>
 		<swagger.mavenplugin.version>3.1.8</swagger.mavenplugin.version>
 		<swagger.springfox.version>2.10.5</swagger.springfox.version>
 		<httpclient.version>4.5.13</httpclient.version>
@@ -160,11 +158,6 @@
 						<source>${javac.version}</source>
 						<target>${javac.version}</target>
 					</configuration>
-				</plugin>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-surefire-plugin</artifactId>
-					<version>${surefire.version}</version>
 				</plugin>
 				<plugin>
 					<groupId>org.codehaus.mojo</groupId>

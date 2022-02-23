@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -55,11 +55,14 @@ public final class ZpSubgroup extends AbstractJsonSerializable implements Mathem
 	@JsonCreator
 	public ZpSubgroup(
 			@JsonProperty("g")
-					BigInteger g,
+			final
+			BigInteger g,
 			@JsonProperty("p")
-					BigInteger p,
+			final
+			BigInteger p,
 			@JsonProperty("q")
-					BigInteger q) throws GeneralCryptoLibException {
+			final
+			BigInteger q) throws GeneralCryptoLibException {
 		validateInput(p, q, g);
 		this.p = p;
 		this.q = q;
@@ -75,7 +78,7 @@ public final class ZpSubgroup extends AbstractJsonSerializable implements Mathem
 	 * @return the instance
 	 * @throws GeneralCryptoLibException failed to deserialize the instance.
 	 */
-	public static ZpSubgroup fromJson(String json) throws GeneralCryptoLibException {
+	public static ZpSubgroup fromJson(final String json) throws GeneralCryptoLibException {
 		return AbstractJsonSerializable.fromJson(json, ZpSubgroup.class);
 	}
 
@@ -83,7 +86,7 @@ public final class ZpSubgroup extends AbstractJsonSerializable implements Mathem
 		Validate.notNull(p, "Zp subgroup p parameter");
 		Validate.notNull(q, "Zp subgroup q parameter");
 		Validate.notNull(g, "Zp subgroup generator");
-		BigInteger pMinusOne = p.subtract(BigInteger.ONE);
+		final BigInteger pMinusOne = p.subtract(BigInteger.ONE);
 		Validate.inRange(q, BigInteger.ONE, pMinusOne, "Zp subgroup q parameter", "", "Zp subgroup p parameter minus 1");
 		Validate.inRange(g, BigInteger.valueOf(2), pMinusOne, "Zp subgroup generator", "", "Zp subgroup p parameter minus 1");
 	}
@@ -97,7 +100,7 @@ public final class ZpSubgroup extends AbstractJsonSerializable implements Mathem
 	 * </ul>
 	 */
 	public boolean isGroupMember(final BigInteger value) {
-		BigInteger modPow = BigIntegers.modPow(value, q, p);
+		final BigInteger modPow = BigIntegers.modPow(value, q, p);
 		return BigInteger.ONE.equals(modPow);
 	}
 
@@ -164,7 +167,7 @@ public final class ZpSubgroup extends AbstractJsonSerializable implements Mathem
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -174,7 +177,7 @@ public final class ZpSubgroup extends AbstractJsonSerializable implements Mathem
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		ZpSubgroup other = (ZpSubgroup) obj;
+		final ZpSubgroup other = (ZpSubgroup) obj;
 		if (generator == null) {
 			if (other.generator != null) {
 				return false;

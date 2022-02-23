@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.derivation.factory;
 
@@ -38,7 +38,7 @@ public class CryptoKDFDeriver implements CryptoAPIKDFDeriver {
 		validateProvider(params.getProvider());
 		validateAlgorithm(params.getAlgorithm());
 
-		Digest digest = configureDigest(params.getHashAlgorithm());
+		final Digest digest = configureDigest(params.getHashAlgorithm());
 		return new MGF1BytesGenerator(digest);
 	}
 
@@ -68,7 +68,7 @@ public class CryptoKDFDeriver implements CryptoAPIKDFDeriver {
 		Validate.notNullOrEmpty(seed, "Seed");
 		Validate.isPositive(lengthInBytes, "Length in bytes");
 
-		byte[] keyBytes = new byte[lengthInBytes];
+		final byte[] keyBytes = new byte[lengthInBytes];
 		byteGenerator.init(new MGFParameters(seed));
 		byteGenerator.generateBytes(keyBytes, 0, lengthInBytes);
 		return new CryptoDerivedKey(keyBytes);

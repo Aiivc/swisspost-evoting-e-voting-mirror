@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -37,10 +37,10 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void validatorCreationOKyTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509DistinguishedName[] subjects = new X509DistinguishedName[1];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509DistinguishedName[] subjects = new X509DistinguishedName[1];
 		subjects[0] = subjectChain0;
-		X509Certificate[] chain = new X509Certificate[1];
+		final X509Certificate[] chain = new X509Certificate[1];
 		chain[0] = leafCertificate;
 
 		assertDoesNotThrow(
@@ -49,10 +49,10 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void trustedCertificateNullTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509DistinguishedName[] subjects = new X509DistinguishedName[1];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509DistinguishedName[] subjects = new X509DistinguishedName[1];
 		subjects[0] = subjectChain0;
-		X509Certificate[] chain = new X509Certificate[1];
+		final X509Certificate[] chain = new X509Certificate[1];
 		chain[0] = leafCertificate;
 
 		assertThrows(GeneralCryptoLibException.class,
@@ -61,10 +61,10 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void subjectLeafCertificateNullTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509DistinguishedName[] subjects = new X509DistinguishedName[1];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509DistinguishedName[] subjects = new X509DistinguishedName[1];
 		subjects[0] = subjectChain0;
-		X509Certificate[] chain = new X509Certificate[1];
+		final X509Certificate[] chain = new X509Certificate[1];
 		chain[0] = leafCertificate;
 
 		assertThrows(GeneralCryptoLibException.class,
@@ -73,11 +73,11 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void subjectsAndChainLengthErrorTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509DistinguishedName[] subjects = new X509DistinguishedName[2];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509DistinguishedName[] subjects = new X509DistinguishedName[2];
 		subjects[0] = subjectChain0;
 		subjects[1] = subjectChain1;
-		X509Certificate[] chain = new X509Certificate[1];
+		final X509Certificate[] chain = new X509Certificate[1];
 		chain[0] = leafCertificate;
 
 		assertThrows(GeneralCryptoLibException.class,
@@ -86,11 +86,11 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void leafCertificateNullTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509DistinguishedName[] subjects = new X509DistinguishedName[2];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509DistinguishedName[] subjects = new X509DistinguishedName[2];
 		subjects[0] = subjectChain0;
 		subjects[1] = subjectChain1;
-		X509Certificate[] chain = new X509Certificate[1];
+		final X509Certificate[] chain = new X509Certificate[1];
 		chain[0] = leafCertificate;
 
 		assertThrows(GeneralCryptoLibException.class,
@@ -99,10 +99,10 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void chainEmptyTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509DistinguishedName[] subjects = new X509DistinguishedName[1];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509DistinguishedName[] subjects = new X509DistinguishedName[1];
 		subjects[0] = subjectChain0;
-		X509Certificate[] chain = new X509Certificate[0];
+		final X509Certificate[] chain = new X509Certificate[0];
 
 		assertThrows(GeneralCryptoLibException.class,
 				() -> new X509CertificateChainValidator(leafCertificate, leafKeyType, subjectLeafCertificate, chain, subjects, trustedCertificate));
@@ -110,8 +110,8 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void chainNullTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509DistinguishedName[] subjects = new X509DistinguishedName[1];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509DistinguishedName[] subjects = new X509DistinguishedName[1];
 		subjects[0] = subjectChain0;
 
 		assertThrows(GeneralCryptoLibException.class,
@@ -120,7 +120,7 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void chainAndSubjectsNullTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
 
 		assertDoesNotThrow(
 				() -> new X509CertificateChainValidator(leafCertificate, leafKeyType, subjectLeafCertificate, null, null, trustedCertificate));
@@ -128,9 +128,9 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void chainAndSubjectsEmptyTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509DistinguishedName[] subjects = new X509DistinguishedName[0];
-		X509Certificate[] chain = new X509Certificate[0];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509DistinguishedName[] subjects = new X509DistinguishedName[0];
+		final X509Certificate[] chain = new X509Certificate[0];
 
 		assertDoesNotThrow(
 				() -> new X509CertificateChainValidator(leafCertificate, leafKeyType, subjectLeafCertificate, chain, subjects, trustedCertificate));
@@ -138,9 +138,9 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void subjectsEmptyTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509DistinguishedName[] subjects = new X509DistinguishedName[0];
-		X509Certificate[] chain = new X509Certificate[1];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509DistinguishedName[] subjects = new X509DistinguishedName[0];
+		final X509Certificate[] chain = new X509Certificate[1];
 		chain[0] = leafCertificate;
 
 		assertThrows(GeneralCryptoLibException.class,
@@ -149,8 +149,8 @@ class X509CertificateChainValidatorParametersTest {
 
 	@Test
 	void subjectsNullTest() {
-		X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
-		X509Certificate[] chain = new X509Certificate[1];
+		final X509CertificateType leafKeyType = X509CertificateType.ENCRYPT;
+		final X509Certificate[] chain = new X509Certificate[1];
 		chain[0] = leafCertificate;
 
 		assertThrows(GeneralCryptoLibException.class,

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.service;
 
@@ -57,15 +57,15 @@ public class PrimitivesService extends CryptolibService implements PrimitivesSer
 	 * ch.post.it.evoting.cryptolib.commons.configuration.PolicyFromPropertiesHelper#CRYPTOLIB_POLICY_PROPERTIES_FILE_PATH}.
 	 */
 	public PrimitivesService() {
-		MessageDigestPolicy messageDigestPolicy = new MessageDigestPolicyFromProperties();
-		SecureRandomPolicy secureRandomPolicy = new SecureRandomPolicyFromProperties();
-		DerivationPolicy derivationPolicy = new DerivationPolicyFromProperties();
+		final MessageDigestPolicy messageDigestPolicy = new MessageDigestPolicyFromProperties();
+		final SecureRandomPolicy secureRandomPolicy = new SecureRandomPolicyFromProperties();
+		final DerivationPolicy derivationPolicy = new DerivationPolicyFromProperties();
 
 		messageDigestFactory = new MessageDigestFactory(messageDigestPolicy);
 
 		secureRandom = new SecureRandom();
 
-		SecureRandomFactory secureRandomFactory = new SecureRandomFactory(secureRandomPolicy);
+		final SecureRandomFactory secureRandomFactory = new SecureRandomFactory(secureRandomPolicy);
 		cryptoRandomInteger = secureRandomFactory.createIntegerRandom();
 		stringRandom32 = secureRandomFactory.createStringRandom(SecureRandomConstants.ALPHABET_BASE32);
 		stringRandom64 = secureRandomFactory.createStringRandom(SecureRandomConstants.ALPHABET_BASE64);
@@ -78,16 +78,16 @@ public class PrimitivesService extends CryptolibService implements PrimitivesSer
 	 *
 	 * @param properties The properties to be used to configure the service.
 	 */
-	public PrimitivesService(Properties properties) {
-		MessageDigestPolicy messageDigestPolicy = new MessageDigestPolicyFromProperties(properties);
-		SecureRandomPolicy secureRandomPolicy = new SecureRandomPolicyFromProperties(properties);
-		DerivationPolicy derivationPolicy = new DerivationPolicyFromProperties(properties);
+	public PrimitivesService(final Properties properties) {
+		final MessageDigestPolicy messageDigestPolicy = new MessageDigestPolicyFromProperties(properties);
+		final SecureRandomPolicy secureRandomPolicy = new SecureRandomPolicyFromProperties(properties);
+		final DerivationPolicy derivationPolicy = new DerivationPolicyFromProperties(properties);
 
 		messageDigestFactory = new MessageDigestFactory(messageDigestPolicy);
 
 		secureRandom = new SecureRandom();
 
-		SecureRandomFactory secureRandomFactory = new SecureRandomFactory(secureRandomPolicy);
+		final SecureRandomFactory secureRandomFactory = new SecureRandomFactory(secureRandomPolicy);
 		cryptoRandomInteger = secureRandomFactory.createIntegerRandom();
 		stringRandom32 = secureRandomFactory.createStringRandom(SecureRandomConstants.ALPHABET_BASE32);
 		stringRandom64 = secureRandomFactory.createStringRandom(SecureRandomConstants.ALPHABET_BASE64);
@@ -130,7 +130,7 @@ public class PrimitivesService extends CryptolibService implements PrimitivesSer
 				"Length in bytes must be less than or equal to maximum allowed value for secure random byte arrays: %s; Found %s",
 				SecureRandomConstants.MAXIMUM_GENERATED_BYTE_ARRAY_LENGTH, lengthInBytes);
 
-		byte[] bytes = new byte[lengthInBytes];
+		final byte[] bytes = new byte[lengthInBytes];
 		secureRandom.nextBytes(bytes);
 		return bytes;
 	}
@@ -152,9 +152,9 @@ public class PrimitivesService extends CryptolibService implements PrimitivesSer
 	}
 
 	@Override
-	public byte[] getHashOfObjects(Stream<?> objectsToHash, Charset charset) {
+	public byte[] getHashOfObjects(final Stream<?> objectsToHash, final Charset charset) {
 		final Base64.Encoder encoder = Base64.getEncoder();
-		MessageDigest md = messageDigestFactory.create().getRawMessageDigest();
+		final MessageDigest md = messageDigestFactory.create().getRawMessageDigest();
 
 		objectsToHash
 				// Convert the object's toString representation to a Base64 byte

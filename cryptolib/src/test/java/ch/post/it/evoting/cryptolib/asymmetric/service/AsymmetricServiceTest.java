@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.service;
 
@@ -51,18 +51,18 @@ class AsymmetricServiceTest {
 	@BeforeAll
 	public static void setUp() throws GeneralCryptoLibException {
 
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("asymmetric.signingkeypair", "RSA_2048_F4_SUN_RSA_SIGN");
 		properties.setProperty("asymmetric.encryptionkeypair", "RSA_2048_F4_SUN_RSA_SIGN");
 		defaultPolicy = new PolicyFromPropertiesHelper(properties);
 
 		asymmetricServiceForDefaultPolicy = new AsymmetricService();
 
-		KeyPair keyPairForEncryption = asymmetricServiceForDefaultPolicy.getKeyPairForEncryption();
+		final KeyPair keyPairForEncryption = asymmetricServiceForDefaultPolicy.getKeyPairForEncryption();
 		publicKeyForEncryption = keyPairForEncryption.getPublic();
 		privateKeyForDecryption = keyPairForEncryption.getPrivate();
 
-		KeyPair keyPairForSigning = asymmetricServiceForDefaultPolicy.getKeyPairForSigning();
+		final KeyPair keyPairForSigning = asymmetricServiceForDefaultPolicy.getKeyPairForSigning();
 		publicKeyForVerification = keyPairForSigning.getPublic();
 		privateKeyForSigning = keyPairForSigning.getPrivate();
 
@@ -76,8 +76,8 @@ class AsymmetricServiceTest {
 	@Test
 	void testWhenCreateEncryptionCryptoKeyPairThenExpectedAlgorithm() {
 
-		String publicKeyAlgorithm = publicKeyForEncryption.getAlgorithm();
-		ConfigSigningKeyPairAlgorithmAndSpec encryptionKeyPairAlgorithmAndSpec = ConfigSigningKeyPairAlgorithmAndSpec
+		final String publicKeyAlgorithm = publicKeyForEncryption.getAlgorithm();
+		final ConfigSigningKeyPairAlgorithmAndSpec encryptionKeyPairAlgorithmAndSpec = ConfigSigningKeyPairAlgorithmAndSpec
 				.valueOf(defaultPolicy.getPropertyValue("asymmetric.encryptionkeypair"));
 
 		Assertions.assertEquals(encryptionKeyPairAlgorithmAndSpec.getAlgorithm(), publicKeyAlgorithm, "The algorithm was not the expected one.");
@@ -86,8 +86,8 @@ class AsymmetricServiceTest {
 	@Test
 	void testWhenCreateSigningCryptoKeyPairThenExpectedAlgorithm() {
 
-		String publicKeyAlgorithm = publicKeyForVerification.getAlgorithm();
-		ConfigSigningKeyPairAlgorithmAndSpec signingKeyPairAlgorithmAndSpec = ConfigSigningKeyPairAlgorithmAndSpec
+		final String publicKeyAlgorithm = publicKeyForVerification.getAlgorithm();
+		final ConfigSigningKeyPairAlgorithmAndSpec signingKeyPairAlgorithmAndSpec = ConfigSigningKeyPairAlgorithmAndSpec
 				.valueOf(defaultPolicy.getPropertyValue("asymmetric.signingkeypair"));
 
 		Assertions.assertEquals(signingKeyPairAlgorithmAndSpec.getAlgorithm(), publicKeyAlgorithm, "The algorithm was not the expected one.");
@@ -96,9 +96,9 @@ class AsymmetricServiceTest {
 	@Test
 	void testWhenAsymmetricallyEncryptAndDecryptThenOk() throws GeneralCryptoLibException {
 
-		byte[] encryptedData = asymmetricServiceForDefaultPolicy.encrypt(publicKeyForEncryption, data);
+		final byte[] encryptedData = asymmetricServiceForDefaultPolicy.encrypt(publicKeyForEncryption, data);
 
-		byte[] decryptedData = asymmetricServiceForDefaultPolicy.decrypt(privateKeyForDecryption, encryptedData);
+		final byte[] decryptedData = asymmetricServiceForDefaultPolicy.decrypt(privateKeyForDecryption, encryptedData);
 
 		Assertions.assertArrayEquals(decryptedData, data);
 	}
@@ -106,9 +106,9 @@ class AsymmetricServiceTest {
 	@Test
 	void testWhenSignAndVerifySignatureThenOk() throws GeneralCryptoLibException {
 
-		byte[] signature = asymmetricServiceForDefaultPolicy.sign(privateKeyForSigning, data);
+		final byte[] signature = asymmetricServiceForDefaultPolicy.sign(privateKeyForSigning, data);
 
-		boolean verified = asymmetricServiceForDefaultPolicy.verifySignature(signature, publicKeyForVerification, data);
+		final boolean verified = asymmetricServiceForDefaultPolicy.verifySignature(signature, publicKeyForVerification, data);
 
 		Assertions.assertTrue(verified);
 	}
@@ -116,12 +116,12 @@ class AsymmetricServiceTest {
 	@Test
 	void testWhenSignAndVerifySignatureForMultipleDataElementsThenOk() throws GeneralCryptoLibException {
 
-		byte[][] dataArray = PrimitivesTestDataGenerator
+		final byte[][] dataArray = PrimitivesTestDataGenerator
 				.getByteArrayArray(dataByteLength, CommonTestDataGenerator.getInt(2, MAXIMUM_DATA_ARRAY_LENGTH));
 
-		byte[] signature = asymmetricServiceForDefaultPolicy.sign(privateKeyForSigning, dataArray);
+		final byte[] signature = asymmetricServiceForDefaultPolicy.sign(privateKeyForSigning, dataArray);
 
-		boolean verified = asymmetricServiceForDefaultPolicy.verifySignature(signature, publicKeyForVerification, dataArray);
+		final boolean verified = asymmetricServiceForDefaultPolicy.verifySignature(signature, publicKeyForVerification, dataArray);
 
 		Assertions.assertTrue(verified);
 	}
@@ -129,10 +129,10 @@ class AsymmetricServiceTest {
 	@Test
 	void testWhenSignAndVerifySignatureForDataInputStreamThenOk() throws GeneralCryptoLibException, IOException {
 
-		boolean verified;
-		try (InputStream dataInputStream = new ByteArrayInputStream(data)) {
+		final boolean verified;
+		try (final InputStream dataInputStream = new ByteArrayInputStream(data)) {
 
-			byte[] signature = asymmetricServiceForDefaultPolicy.sign(privateKeyForSigning, dataInputStream);
+			final byte[] signature = asymmetricServiceForDefaultPolicy.sign(privateKeyForSigning, dataInputStream);
 
 			dataInputStream.reset();
 
@@ -145,24 +145,24 @@ class AsymmetricServiceTest {
 	@Test
 	void testWhenConvertKeyPairForEncryptionToAndFromPemThenOk() throws GeneralCryptoLibException {
 
-		String publicKeyPem = keyPairConverter.exportPublicKeyForEncryptingToPem(publicKeyForEncryption);
-		PublicKey publicKey = keyPairConverter.getPublicKeyForEncryptingFromPem(publicKeyPem);
+		final String publicKeyPem = keyPairConverter.exportPublicKeyForEncryptingToPem(publicKeyForEncryption);
+		final PublicKey publicKey = keyPairConverter.getPublicKeyForEncryptingFromPem(publicKeyPem);
 		Assertions.assertArrayEquals(publicKey.getEncoded(), publicKeyForEncryption.getEncoded());
 
-		String privateKeyPem = keyPairConverter.exportPrivateKeyForEncryptingToPem(privateKeyForDecryption);
-		PrivateKey privateKey = keyPairConverter.getPrivateKeyForEncryptingFromPem(privateKeyPem);
+		final String privateKeyPem = keyPairConverter.exportPrivateKeyForEncryptingToPem(privateKeyForDecryption);
+		final PrivateKey privateKey = keyPairConverter.getPrivateKeyForEncryptingFromPem(privateKeyPem);
 		Assertions.assertArrayEquals(privateKey.getEncoded(), privateKeyForDecryption.getEncoded());
 	}
 
 	@Test
 	void testWhenConvertKeyPairForSigningToAndFromPemThenOk() throws GeneralCryptoLibException {
 
-		String publicKeyPem = keyPairConverter.exportPublicKeyForEncryptingToPem(publicKeyForVerification);
-		PublicKey publicKey = keyPairConverter.getPublicKeyForEncryptingFromPem(publicKeyPem);
+		final String publicKeyPem = keyPairConverter.exportPublicKeyForEncryptingToPem(publicKeyForVerification);
+		final PublicKey publicKey = keyPairConverter.getPublicKeyForEncryptingFromPem(publicKeyPem);
 		Assertions.assertArrayEquals(publicKey.getEncoded(), publicKeyForVerification.getEncoded());
 
-		String privateKeyPem = keyPairConverter.exportPrivateKeyForEncryptingToPem(privateKeyForSigning);
-		PrivateKey privateKey = keyPairConverter.getPrivateKeyForEncryptingFromPem(privateKeyPem);
+		final String privateKeyPem = keyPairConverter.exportPrivateKeyForEncryptingToPem(privateKeyForSigning);
+		final PrivateKey privateKey = keyPairConverter.getPrivateKeyForEncryptingFromPem(privateKeyPem);
 		Assertions.assertArrayEquals(privateKey.getEncoded(), privateKeyForSigning.getEncoded());
 	}
 }

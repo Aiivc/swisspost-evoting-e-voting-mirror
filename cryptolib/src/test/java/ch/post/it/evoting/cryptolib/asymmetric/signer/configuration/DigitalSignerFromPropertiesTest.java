@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.signer.configuration;
 
@@ -22,16 +22,16 @@ class DigitalSignerFromPropertiesTest {
 
 	@Test
 	void givenPolicyWhenGetDigitalSignerConfigThenExpectedValues() {
-		ConfigDigitalSignerAlgorithmAndSpec config = signerPolicyFromProperties.getDigitalSignerAlgorithmAndSpec();
+		final ConfigDigitalSignerAlgorithmAndSpec config = signerPolicyFromProperties.getDigitalSignerAlgorithmAndSpec();
 
-		boolean algorithmAndPaddingCorrect = config.getAlgorithmAndPadding().equals("SHA256withRSA/PSS");
-		boolean paddingMessageDigestAlgorithmCorrect = config.getPaddingMessageDigestAlgorithm().equals("SHA-256");
-		boolean paddingMaskingGenerationFunctionAlgorithmCorrect = config.getPaddingInfo().getPaddingMaskingGenerationFunctionAlgorithm()
+		final boolean algorithmAndPaddingCorrect = config.getAlgorithmAndPadding().equals("SHA256withRSA/PSS");
+		final boolean paddingMessageDigestAlgorithmCorrect = config.getPaddingMessageDigestAlgorithm().equals("SHA-256");
+		final boolean paddingMaskingGenerationFunctionAlgorithmCorrect = config.getPaddingInfo().getPaddingMaskingGenerationFunctionAlgorithm()
 				.equals("MGF1");
-		boolean paddingMaskingGenerationFunctionMessageDigestAlgorithmCorrect = config.getPaddingInfo()
+		final boolean paddingMaskingGenerationFunctionMessageDigestAlgorithmCorrect = config.getPaddingInfo()
 				.getPaddingMaskingGenerationFunctionMessageDigestAlgorithm().equals("SHA-256");
-		boolean paddingSaltBitLengthCorrect = config.getPaddingInfo().getPaddingSaltBitLength() == PADDING_SALT_BIT_LENGTH;
-		boolean paddingTrailerFieldCorrect = config.getPaddingInfo().getPaddingTrailerField() == PADDING_TRAILER_FIELD;
+		final boolean paddingSaltBitLengthCorrect = config.getPaddingInfo().getPaddingSaltBitLength() == PADDING_SALT_BIT_LENGTH;
+		final boolean paddingTrailerFieldCorrect = config.getPaddingInfo().getPaddingTrailerField() == PADDING_TRAILER_FIELD;
 
 		assertTrue(algorithmAndPaddingCorrect && paddingMessageDigestAlgorithmCorrect && paddingMaskingGenerationFunctionAlgorithmCorrect
 				&& paddingMaskingGenerationFunctionMessageDigestAlgorithmCorrect && paddingSaltBitLengthCorrect && paddingTrailerFieldCorrect);

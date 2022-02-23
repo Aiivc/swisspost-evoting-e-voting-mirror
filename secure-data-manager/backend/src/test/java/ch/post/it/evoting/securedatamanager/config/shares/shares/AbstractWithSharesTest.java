@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.shares;
@@ -46,7 +46,7 @@ public abstract class AbstractWithSharesTest {
 
 	@AfterAll
 	public static void cleanUp() {
-		for (Share share : shares) {
+		for (final Share share : shares) {
 			share.destroy();
 			assertEquals(0, share.getModulus().intValue());
 			assertEquals(0, ((ShamirShare) share).getPoints().get(0).getX().intValue());
@@ -55,7 +55,7 @@ public abstract class AbstractWithSharesTest {
 	}
 
 	protected void assertEmpty(final byte[] bytes) {
-		for (byte b : bytes) {
+		for (final byte b : bytes) {
 			assertEquals(0x00, b);
 		}
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.stores.keystore.configuration;
 
@@ -21,7 +21,7 @@ class KeyStorePolicyFromPropertiesTest {
 	@Test
 	void givenKeyStorePolicyWhenGetSpecThenExpectedValues() {
 
-		ConfigKeyStoreSpec config = keyStorePolicyFromProperties.getKeyStoreSpec();
+		final ConfigKeyStoreSpec config = keyStorePolicyFromProperties.getKeyStoreSpec();
 
 		Assertions.assertEquals(Provider.SUN, config.getProvider());
 	}

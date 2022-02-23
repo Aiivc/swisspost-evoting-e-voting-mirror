@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.configuration;
 
@@ -43,7 +43,7 @@ public class PolicyFromPropertiesHelper {
 	 * @param properties The path of the properties file.
 	 * @throws CryptoLibException if the file loading failed.
 	 */
-	public PolicyFromPropertiesHelper(Properties properties) {
+	public PolicyFromPropertiesHelper(final Properties properties) {
 		this.properties = properties;
 	}
 
@@ -64,14 +64,14 @@ public class PolicyFromPropertiesHelper {
 	 *
 	 * 5. Try to find the resource in the system class loader.
 	 */
-	private static URL findProperties(String path) {
+	private static URL findProperties(final String path) {
 		if (path == null) {
 			throw new CryptoLibException("Path is null.");
 		}
 
 		try {
 			return new URL(path);
-		} catch (MalformedURLException e) {
+		} catch (final MalformedURLException e) {
 			// nothing to do
 		}
 
@@ -79,7 +79,7 @@ public class PolicyFromPropertiesHelper {
 		if (file.isAbsolute() && exists(file)) {
 			try {
 				return file.toUri().toURL();
-			} catch (MalformedURLException e) {
+			} catch (final MalformedURLException e) {
 				throw new IllegalStateException(e);
 			}
 		}
@@ -88,7 +88,7 @@ public class PolicyFromPropertiesHelper {
 		if (exists(file)) {
 			try {
 				return file.toUri().toURL();
-			} catch (MalformedURLException e) {
+			} catch (final MalformedURLException e) {
 				throw new IllegalStateException(e);
 			}
 		}
@@ -106,12 +106,12 @@ public class PolicyFromPropertiesHelper {
 		throw new CryptoLibException(format("Failed to find properties at ''{0}''.", path));
 	}
 
-	public static Properties loadProperties(String path) {
-		URL url = findProperties(path);
-		Properties properties = new Properties();
-		try (InputStream stream = url.openStream()) {
+	public static Properties loadProperties(final String path) {
+		final URL url = findProperties(path);
+		final Properties properties = new Properties();
+		try (final InputStream stream = url.openStream()) {
 			properties.load(stream);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new CryptoLibException(format("Failed to load properties from ''{0}''.", url), e);
 		}
 		return properties;
@@ -120,7 +120,7 @@ public class PolicyFromPropertiesHelper {
 	public static Properties loadCryptolibProperties() {
 		try {
 			return loadProperties(CRYPTOLIB_POLICY_PROPERTIES_FILE_PATH);
-		} catch (CryptoLibException e) {
+		} catch (final CryptoLibException e) {
 			return new Properties();
 		}
 	}
@@ -141,7 +141,7 @@ public class PolicyFromPropertiesHelper {
 		return OperatingSystem.current().name().toLowerCase();
 	}
 
-	private static String getOsDependentPropertyValue(String unixValue, String windowsValue) {
+	private static String getOsDependentPropertyValue(final String unixValue, final String windowsValue) {
 		if (OperatingSystem.WINDOWS.isCurrent()) {
 			return windowsValue;
 		}
@@ -149,7 +149,7 @@ public class PolicyFromPropertiesHelper {
 	}
 
 	private String getNotBlankOrDefaultProperty(final String key, final String defaultValue) {
-		String value = properties.getProperty(key, defaultValue);
+		final String value = properties.getProperty(key, defaultValue);
 		validateNotBlank(key, value);
 		return value;
 	}
@@ -186,7 +186,7 @@ public class PolicyFromPropertiesHelper {
 	 * @param key the key
 	 * @return the value or {@code null} if the key is not defined.
 	 */
-	public String getPropertyValue(String key) {
+	public String getPropertyValue(final String key) {
 		return properties.getProperty(key);
 	}
 }

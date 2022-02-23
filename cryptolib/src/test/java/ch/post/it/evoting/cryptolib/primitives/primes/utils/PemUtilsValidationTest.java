@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.primes.utils;
 
@@ -80,15 +80,15 @@ class PemUtilsValidationTest {
 
 	static Stream<Arguments> getPublicKeyFromPem() throws IOException {
 
-		String noHeaderPem = loadPem(RSA_PUBLIC_KEY_WITH_NO_HEADER_PATH);
+		final String noHeaderPem = loadPem(RSA_PUBLIC_KEY_WITH_NO_HEADER_PATH);
 
-		String noFooterPem = loadPem(RSA_PUBLIC_KEY_WITH_NO_FOOTER_PATH);
+		final String noFooterPem = loadPem(RSA_PUBLIC_KEY_WITH_NO_FOOTER_PATH);
 
-		String badHeaderPem = loadPem(RSA_PUBLIC_KEY_WITH_BAD_HEADER_PATH);
+		final String badHeaderPem = loadPem(RSA_PUBLIC_KEY_WITH_BAD_HEADER_PATH);
 
-		String badFooterPem = loadPem(RSA_PUBLIC_KEY_WITH_BAD_FOOTER_PATH);
+		final String badFooterPem = loadPem(RSA_PUBLIC_KEY_WITH_BAD_FOOTER_PATH);
 
-		String corruptPem = loadPem(CORRUPT_RSA_PUBLIC_KEY_PATH);
+		final String corruptPem = loadPem(CORRUPT_RSA_PUBLIC_KEY_PATH);
 
 		return Stream.of(arguments(null, "Public key PEM string is null."), arguments("", "Public key PEM string is blank."),
 				arguments(whiteSpaceString, "Public key PEM string is blank."),
@@ -101,15 +101,15 @@ class PemUtilsValidationTest {
 
 	static Stream<Arguments> getPrivateKeyFromPem() throws IOException {
 
-		String noHeaderPem = loadPem(RSA_PRIVATE_KEY_WITH_NO_HEADER_PATH);
+		final String noHeaderPem = loadPem(RSA_PRIVATE_KEY_WITH_NO_HEADER_PATH);
 
-		String noFooterPem = loadPem(RSA_PRIVATE_KEY_WITH_NO_FOOTER_PATH);
+		final String noFooterPem = loadPem(RSA_PRIVATE_KEY_WITH_NO_FOOTER_PATH);
 
-		String badHeaderPem = loadPem(RSA_PRIVATE_KEY_WITH_BAD_HEADER_PATH);
+		final String badHeaderPem = loadPem(RSA_PRIVATE_KEY_WITH_BAD_HEADER_PATH);
 
-		String badFooterPem = loadPem(RSA_PRIVATE_KEY_WITH_BAD_FOOTER_PATH);
+		final String badFooterPem = loadPem(RSA_PRIVATE_KEY_WITH_BAD_FOOTER_PATH);
 
-		String corruptPem = loadPem(CORRUPT_RSA_PRIVATE_KEY_PATH);
+		final String corruptPem = loadPem(CORRUPT_RSA_PRIVATE_KEY_PATH);
 
 		return Stream.of(arguments(null, "Private key PEM string is null."), arguments("", "Private key PEM string is blank."),
 				arguments(whiteSpaceString, "Private key PEM string is blank."),
@@ -122,15 +122,15 @@ class PemUtilsValidationTest {
 
 	static Stream<Arguments> getCertificateFromPem() throws IOException {
 
-		String noHeaderPem = loadPem(X509_CERTIFICATE_WITH_NO_HEADER_PATH);
+		final String noHeaderPem = loadPem(X509_CERTIFICATE_WITH_NO_HEADER_PATH);
 
-		String noFooterPem = loadPem(X509_CERTIFICATE_WITH_NO_FOOTER_PATH);
+		final String noFooterPem = loadPem(X509_CERTIFICATE_WITH_NO_FOOTER_PATH);
 
-		String badHeaderPem = loadPem(X509_CERTIFICATE_WITH_BAD_HEADER_PATH);
+		final String badHeaderPem = loadPem(X509_CERTIFICATE_WITH_BAD_HEADER_PATH);
 
-		String badFooterPem = loadPem(X509_CERTIFICATE_WITH_BAD_FOOTER_PATH);
+		final String badFooterPem = loadPem(X509_CERTIFICATE_WITH_BAD_FOOTER_PATH);
 
-		String corruptPem = loadPem(CORRUPT_X509_CERTIFICATE_PATH);
+		final String corruptPem = loadPem(CORRUPT_X509_CERTIFICATE_PATH);
 
 		return Stream.of(arguments(null, "Certificate PEM string is null."), arguments("", "Certificate PEM string is blank."),
 				arguments(whiteSpaceString, "Certificate PEM string is blank."),
@@ -143,15 +143,15 @@ class PemUtilsValidationTest {
 
 	static Stream<Arguments> getCertificateSigningRequestFromPem() throws IOException {
 
-		String noHeaderPem = loadPem(CERTIFICATE_SIGNING_REQUEST_WITH_NO_HEADER_PATH);
+		final String noHeaderPem = loadPem(CERTIFICATE_SIGNING_REQUEST_WITH_NO_HEADER_PATH);
 
-		String noFooterPem = loadPem(CERTIFICATE_SIGNING_REQUEST_WITH_NO_FOOTER_PATH);
+		final String noFooterPem = loadPem(CERTIFICATE_SIGNING_REQUEST_WITH_NO_FOOTER_PATH);
 
-		String badHeaderPem = loadPem(CERTIFICATE_SIGNING_REQUEST_WITH_BAD_HEADER_PATH);
+		final String badHeaderPem = loadPem(CERTIFICATE_SIGNING_REQUEST_WITH_BAD_HEADER_PATH);
 
-		String badFooterPem = loadPem(CERTIFICATE_SIGNING_REQUEST_WITH_BAD_FOOTER_PATH);
+		final String badFooterPem = loadPem(CERTIFICATE_SIGNING_REQUEST_WITH_BAD_FOOTER_PATH);
 
-		String corruptPem = loadPem(CORRUPT_CERTIFICATE_SIGNING_REQUEST_PATH);
+		final String corruptPem = loadPem(CORRUPT_CERTIFICATE_SIGNING_REQUEST_PATH);
 
 		return Stream.of(arguments(null, "Certificate signing request PEM string is null."),
 				arguments("", "Certificate signing request PEM string is blank."),
@@ -163,10 +163,10 @@ class PemUtilsValidationTest {
 				arguments(corruptPem, "Could not convert PEM string "));
 	}
 
-	private static String loadPem(String resource) throws IOException {
-		StringBuilder pem = new StringBuilder();
-		try (InputStream stream = PemUtilsValidationTest.class.getResourceAsStream(resource);
-				Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+	private static String loadPem(final String resource) throws IOException {
+		final StringBuilder pem = new StringBuilder();
+		try (final InputStream stream = PemUtilsValidationTest.class.getResourceAsStream(resource);
+				final Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
 			int c;
 			while ((c = reader.read()) != -1) {
 				pem.append((char) c);
@@ -177,49 +177,49 @@ class PemUtilsValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("convertPublicKeyToPem")
-	void testPublicKeyToPemConversionValidation(PublicKey key, String errorMsg) {
+	void testPublicKeyToPemConversionValidation(final PublicKey key, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> PemUtils.publicKeyToPem(key));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("convertPrivateKeyToPem")
-	void testPrivateKeyToPemConversionValidation(PrivateKey key, String errorMsg) {
+	void testPrivateKeyToPemConversionValidation(final PrivateKey key, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> PemUtils.privateKeyToPem(key));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("convertCertificateToPem")
-	void testCertificateToPemConversionValidation(Certificate cert, String errorMsg) {
+	void testCertificateToPemConversionValidation(final Certificate cert, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> PemUtils.certificateToPem(cert));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("getPublicKeyFromPem")
-	void testPublicKeyFromPemRetrievalValidation(String pemStr, String errorMsg) {
+	void testPublicKeyFromPemRetrievalValidation(final String pemStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> PemUtils.publicKeyFromPem(pemStr));
 		assertTrue(exception.getMessage().contains(errorMsg));
 	}
 
 	@ParameterizedTest
 	@MethodSource("getPrivateKeyFromPem")
-	void testPrivateKeyFromPemRetrievalValidation(String pemStr, String errorMsg) {
+	void testPrivateKeyFromPemRetrievalValidation(final String pemStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> PemUtils.privateKeyFromPem(pemStr));
 		assertTrue(exception.getMessage().contains(errorMsg));
 	}
 
 	@ParameterizedTest
 	@MethodSource("getCertificateFromPem")
-	void testCertificateFromPemRetrievalValidation(String pemStr, String errorMsg) {
+	void testCertificateFromPemRetrievalValidation(final String pemStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> PemUtils.certificateFromPem(pemStr));
 		assertTrue(exception.getMessage().contains(errorMsg));
 	}
 
 	@ParameterizedTest
 	@MethodSource("getCertificateSigningRequestFromPem")
-	void testCertificateSigningRequestFromPemRetrievalValidation(String pemStr, String errorMsg) {
+	void testCertificateSigningRequestFromPemRetrievalValidation(final String pemStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> PemUtils.certificateSigningRequestFromPem(pemStr));
 		assertTrue(exception.getMessage().contains(errorMsg));

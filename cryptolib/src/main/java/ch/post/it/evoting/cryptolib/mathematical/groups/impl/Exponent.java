@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -42,9 +42,11 @@ public final class Exponent extends AbstractJsonSerializable {
 	@JsonCreator
 	public Exponent(
 			@JsonProperty("q")
-					BigInteger q,
+			final
+			BigInteger q,
 			@JsonProperty("value")
-					BigInteger value) throws GeneralCryptoLibException {
+			final
+			BigInteger value) throws GeneralCryptoLibException {
 		validateInput(q, value);
 		this.q = q;
 		this.value = calculateValue(value);
@@ -57,11 +59,11 @@ public final class Exponent extends AbstractJsonSerializable {
 	 * @return the instance
 	 * @throws GeneralCryptoLibException failed to deserialize the instance.
 	 */
-	public static Exponent fromJson(String json) throws GeneralCryptoLibException {
+	public static Exponent fromJson(final String json) throws GeneralCryptoLibException {
 		return AbstractJsonSerializable.fromJson(json, Exponent.class);
 	}
 
-	private static void validateInput(BigInteger q, BigInteger value) throws GeneralCryptoLibException {
+	private static void validateInput(final BigInteger q, final BigInteger value) throws GeneralCryptoLibException {
 		Validate.notNull(q, "Zp subgroup q parameter");
 		Validate.notNull(value, "Exponent value");
 		Validate.notLessThan(q, BigInteger.ONE, "Zp subgroup q parameter", "");
@@ -94,9 +96,9 @@ public final class Exponent extends AbstractJsonSerializable {
 	 * @return {@code (this + exponent) mod q}.
 	 * @throws GeneralCryptoLibException if exponents belong to different groups.
 	 */
-	public Exponent add(Exponent exponent) throws GeneralCryptoLibException {
+	public Exponent add(final Exponent exponent) throws GeneralCryptoLibException {
 		confirmSameQ(exponent);
-		BigInteger newValue = this.value.add(exponent.getValue()).mod(q);
+		final BigInteger newValue = this.value.add(exponent.getValue()).mod(q);
 		return new Exponent(q, newValue);
 	}
 
@@ -107,9 +109,9 @@ public final class Exponent extends AbstractJsonSerializable {
 	 * @return {@code (this - exponent) mod q}.
 	 * @throws GeneralCryptoLibException if exponents belong to different groups.
 	 */
-	public Exponent subtract(Exponent exponent) throws GeneralCryptoLibException {
+	public Exponent subtract(final Exponent exponent) throws GeneralCryptoLibException {
 		confirmSameQ(exponent);
-		BigInteger newValue = this.value.subtract(exponent.getValue()).mod(q);
+		final BigInteger newValue = this.value.subtract(exponent.getValue()).mod(q);
 		return new Exponent(q, newValue);
 	}
 
@@ -120,9 +122,9 @@ public final class Exponent extends AbstractJsonSerializable {
 	 * @return {@code (this * exponent) mod q}.
 	 * @throws GeneralCryptoLibException if exponents belong to different groups.
 	 */
-	public Exponent multiply(Exponent exponent) throws GeneralCryptoLibException {
+	public Exponent multiply(final Exponent exponent) throws GeneralCryptoLibException {
 		confirmSameQ(exponent);
-		BigInteger result = BigIntegers.modMultiply(value, exponent.getValue(), q);
+		final BigInteger result = BigIntegers.modMultiply(value, exponent.getValue(), q);
 		return new Exponent(q, result);
 	}
 
@@ -134,7 +136,7 @@ public final class Exponent extends AbstractJsonSerializable {
 	public Exponent negate() {
 		try {
 			return new Exponent(q, value.negate().mod(q));
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException(e);
 		}
 	}
@@ -149,7 +151,7 @@ public final class Exponent extends AbstractJsonSerializable {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -159,7 +161,7 @@ public final class Exponent extends AbstractJsonSerializable {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		Exponent other = (Exponent) obj;
+		final Exponent other = (Exponent) obj;
 		if (q == null) {
 			if (other.q != null) {
 				return false;
@@ -186,9 +188,9 @@ public final class Exponent extends AbstractJsonSerializable {
 	 * @param exponentValue the value of the exponent.
 	 * @return the value to set to this exponent.
 	 */
-	private BigInteger calculateValue(BigInteger exponentValue) {
+	private BigInteger calculateValue(final BigInteger exponentValue) {
 
-		BigInteger result;
+		final BigInteger result;
 		if ((q.compareTo(exponentValue) > 0) && (BigInteger.ZERO.compareTo(exponentValue) < 1)) {
 			result = exponentValue;
 		} else {
@@ -197,7 +199,7 @@ public final class Exponent extends AbstractJsonSerializable {
 		return result;
 	}
 
-	private void confirmSameQ(Exponent exponent) throws GeneralCryptoLibException {
+	private void confirmSameQ(final Exponent exponent) throws GeneralCryptoLibException {
 		Validate.notNull(exponent, "Exponent");
 		Validate.isEqual(exponent.getQ(), q, "Zp subgroup q parameter of this exponent", "Zp subgroup q parameter of specified exponent");
 	}

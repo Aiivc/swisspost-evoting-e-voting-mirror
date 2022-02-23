@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.cryptolib.cmssigner;
@@ -46,19 +46,19 @@ public class CMSEnvelope {
 	 * @throws IOException : If there is an error reading from the input stream or writing to the output stream
 	 */
 	public void generateEnvelope(final InputStream data, final OutputStream output, final Certificate recipientCert) throws IOException {
-		CMSEnvelopedDataStreamGenerator envelopedDataStreamGenerator = new CMSEnvelopedDataStreamGenerator();
+		final CMSEnvelopedDataStreamGenerator envelopedDataStreamGenerator = new CMSEnvelopedDataStreamGenerator();
 		envelopedDataStreamGenerator.setBufferSize(BUFFER_SIZE);
 		try {
-			AlgorithmIdentifier aId = new JceAsymmetricKeyWrapper(OAEPParameterSpec.DEFAULT, recipientCert.getPublicKey()).getAlgorithmIdentifier();
+			final AlgorithmIdentifier aId = new JceAsymmetricKeyWrapper(OAEPParameterSpec.DEFAULT, recipientCert.getPublicKey()).getAlgorithmIdentifier();
 			envelopedDataStreamGenerator.addRecipientInfoGenerator(new JceKeyTransRecipientInfoGenerator((X509Certificate) recipientCert, aId));
-		} catch (CertificateEncodingException cee) {
+		} catch (final CertificateEncodingException cee) {
 			throw new IllegalArgumentException("Error parsing the provided certificate.", cee);
 		}
 
-		try (OutputStream envelopedOutput = envelopedDataStreamGenerator
+		try (final OutputStream envelopedOutput = envelopedDataStreamGenerator
 				.open(output, new JceCMSContentEncryptorBuilder(CMSAlgorithm.AES128_GCM).build())) {
 			IOUtils.copyLarge(data, envelopedOutput);
-		} catch (CMSException cmse) {
+		} catch (final CMSException cmse) {
 			throw new IllegalStateException("Error initializing envelope.", cmse);
 		}
 	}
@@ -75,17 +75,17 @@ public class CMSEnvelope {
 	public InputStream openEnvelope(final InputStream envelopeIs, final PrivateKey recipientPrivateKey) throws IOException, CMSException {
 
 		// parse CMS envelope data
-		CMSEnvelopedDataParser envelopedDataParser = new CMSEnvelopedDataParser(new BufferedInputStream(envelopeIs, BUFFER_SIZE));
+		final CMSEnvelopedDataParser envelopedDataParser = new CMSEnvelopedDataParser(new BufferedInputStream(envelopeIs, BUFFER_SIZE));
 
 		// expect exactly one recipient
-		Collection<?> recipients = envelopedDataParser.getRecipientInfos().getRecipients();
+		final Collection<?> recipients = envelopedDataParser.getRecipientInfos().getRecipients();
 		if (recipients.size() != 1) {
 			throw new IllegalArgumentException();
 		}
 
 		// retrieve recipient and decode it
-		RecipientInformation recipient = (RecipientInformation) recipients.iterator().next();
-		CMSTypedStream contentStream = recipient.getContentStream(new JceKeyTransEnvelopedRecipient(recipientPrivateKey));
+		final RecipientInformation recipient = (RecipientInformation) recipients.iterator().next();
+		final CMSTypedStream contentStream = recipient.getContentStream(new JceKeyTransEnvelopedRecipient(recipientPrivateKey));
 
 		return contentStream.getContentStream();
 	}

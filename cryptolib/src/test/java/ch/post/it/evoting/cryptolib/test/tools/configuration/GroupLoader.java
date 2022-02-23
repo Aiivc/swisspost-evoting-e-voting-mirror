@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.test.tools.configuration;
 
@@ -32,13 +32,13 @@ public class GroupLoader {
 		this(1);
 	}
 
-	public GroupLoader(int index) {
-		String propertiesFilePath = String.format(PROPERTIES_FILE_PATH_PATTERN, index);
+	public GroupLoader(final int index) {
+		final String propertiesFilePath = String.format(PROPERTIES_FILE_PATH_PATTERN, index);
 
-		Properties config = new Properties();
-		try (InputStream stream = getClass().getResourceAsStream(propertiesFilePath)) {
+		final Properties config = new Properties();
+		try (final InputStream stream = getClass().getResourceAsStream(propertiesFilePath)) {
 			config.load(stream);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new IllegalStateException("Failed to load qr subgroup configuration.", e);
 		}
 

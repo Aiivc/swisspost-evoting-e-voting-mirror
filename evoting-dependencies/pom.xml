@@ -1,46 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>0.13.0.0</version>
+	<version>0.13.0.1</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
-
-	<profiles>
-		<profile>
-			<id>property-default-value</id>
-			<activation>
-				<property>
-					<name>!property-inject</name>
-				</property>
-			</activation>
-			<properties>
-
-				<!-- nwjs -->
-				<nwjs.win64.name>nwjs-sdk-v0.51.2-win-x64</nwjs.win64.name>
-				<nwjs.win64.sha256>9875397da371e0f9cb68d9d71fdb53cc6937ef064d97d845fdd1ffa47d76bb73</nwjs.win64.sha256>
-				<nwjs.win64.url>https://dl.nwjs.io/v0.51.2/nwjs-sdk-v0.51.2-win-x64.zip</nwjs.win64.url>
-
-				<!-- OpenJDK -->
-				<openjdk-jre.version>jdk8u312-b07-jre</openjdk-jre.version>
-				<openjdk-jre.win64.url>
-					https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u312-b07/OpenJDK8U-jre_x64_windows_hotspot_8u312b07.zip
-				</openjdk-jre.win64.url>
-				<openjdk-jre.win64.sha256>a4623365d70e7bc969e84b7f29b6b2eecb6c0686863ed67651506e2b5adf43b0</openjdk-jre.win64.sha256>
-
-			</properties>
-		</profile>
-	</profiles>
 
 	<properties>
 		<!-- Internal properties -->
@@ -112,7 +85,7 @@
 		<maven-resources-plugin.version>3.2.0</maven-resources-plugin.version>
 		<maven-scm-plugin.version>1.11.3</maven-scm-plugin.version>
 		<maven-site-plugin.version>3.10.0</maven-site-plugin.version>
-		<maven-surefire-plugin.version>2.20.1</maven-surefire-plugin.version>
+		<maven-surefire-plugin.version>3.0.0-M5</maven-surefire-plugin.version>
 		<maven-war-plugin.version>3.3.2</maven-war-plugin.version>
 		<mockito.version>3.12.4</mockito.version>
 		<msgpack.version>0.9.0</msgpack.version>
@@ -275,8 +248,8 @@
 				<groupId>com.fasterxml.jackson</groupId>
 				<artifactId>jackson-bom</artifactId>
 				<version>${jackson.version}</version>
-				<scope>import</scope>
 				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 
 			<!-- javax -->
@@ -304,17 +277,12 @@
 			<!-- junit, jmockit and mockito -->
 			<dependency>
 				<groupId>org.junit.jupiter</groupId>
-				<artifactId>junit-jupiter-api</artifactId>
+				<artifactId>junit-jupiter</artifactId>
 				<version>${junit-jupiter.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.junit.vintage</groupId>
 				<artifactId>junit-vintage-engine</artifactId>
-				<version>${junit-jupiter.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>org.junit.jupiter</groupId>
-				<artifactId>junit-jupiter-params</artifactId>
 				<version>${junit-jupiter.version}</version>
 			</dependency>
 			<!-- Needed for now because junit-vintage works only for JUnit 4.12+ -->
@@ -399,8 +367,8 @@
 				<groupId>org.glassfish.jersey</groupId>
 				<artifactId>jersey-bom</artifactId>
 				<version>${jersey.version}</version>
-				<scope>import</scope>
 				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 
 			<!-- org.hamcrest -->
@@ -773,5 +741,34 @@
 			</plugins>
 		</pluginManagement>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>property-default-value</id>
+			<activation>
+				<property>
+					<name>!property-inject</name>
+				</property>
+			</activation>
+			<properties>
+
+				<!-- nwjs -->
+				<nwjs.win64.name>nwjs-sdk-v0.51.2-win-x64</nwjs.win64.name>
+				<nwjs.win64.sha256>9875397da371e0f9cb68d9d71fdb53cc6937ef064d97d845fdd1ffa47d76bb73</nwjs.win64.sha256>
+				<nwjs.win64.url>https://dl.nwjs.io/v0.51.2/nwjs-sdk-v0.51.2-win-x64.zip</nwjs.win64.url>
+
+				<!-- OpenJDK -->
+				<openjdk-jre.version>jdk8u312-b07-jre</openjdk-jre.version>
+				<openjdk-jre.win64.url>
+					https://github.com/adoptium/temurin8-binaries/releases/download/jdk8u312-b07/OpenJDK8U-jre_x64_windows_hotspot_8u312b07.zip
+				</openjdk-jre.win64.url>
+				<openjdk-jre.win64.sha256>a4623365d70e7bc969e84b7f29b6b2eecb6c0686863ed67651506e2b5adf43b0</openjdk-jre.win64.sha256>
+
+				<!-- docker registry for failsafe testContainers -->
+				<docker.registry/>
+
+			</properties>
+		</profile>
+	</profiles>
 
 </project>

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.polynomials;
 
@@ -33,7 +33,7 @@ public final class LagrangePolynomial {
 		}
 
 		points = new ArrayList<>(pointList.size());
-		Set<BigInteger> usedXPoints = new HashSet<>();
+		final Set<BigInteger> usedXPoints = new HashSet<>();
 
 		pointList.forEach(p -> {
 			if (usedXPoints.contains(p.getX())) {
@@ -52,7 +52,7 @@ public final class LagrangePolynomial {
 	 * @return the result of the evaluation.
 	 */
 	public BigInteger evaluateAtZero() {
-		BigInteger[] coefficients = new BigInteger[points.size()];
+		final BigInteger[] coefficients = new BigInteger[points.size()];
 
 		for (int i = 0; i < points.size(); i++) {
 			coefficients[i] = BigInteger.ONE;
@@ -60,8 +60,8 @@ public final class LagrangePolynomial {
 			// Compute the Lagrange basis polynomials evaluated at zero
 			for (int j = 0; j < points.size(); j++) {
 				if (i != j) {
-					BigInteger dividend = points.get(j).getX();
-					BigInteger divisor = points.get(j).getX().subtract(points.get(i).getX()).mod(modulus);
+					final BigInteger dividend = points.get(j).getX();
+					final BigInteger divisor = points.get(j).getX().subtract(points.get(i).getX()).mod(modulus);
 
 					coefficients[i] = BigIntegers
 							.modMultiply(coefficients[i], BigIntegers.modMultiply(dividend, divisor.modInverse(modulus), modulus), modulus);

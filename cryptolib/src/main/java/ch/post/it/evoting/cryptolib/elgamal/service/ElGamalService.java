@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.service;
 
@@ -51,7 +51,7 @@ public final class ElGamalService extends CryptolibService implements ElGamalSer
 	 *
 	 * @param properties the properties to be used to configure the service.
 	 */
-	public ElGamalService(Properties properties) {
+	public ElGamalService(final Properties properties) {
 		policy = new ElGamalPolicyFromProperties(properties);
 		elGamalFactory = new ElGamalFactory(policy);
 	}
@@ -94,9 +94,9 @@ public final class ElGamalService extends CryptolibService implements ElGamalSer
 	}
 
 	@Override
-	public void checkGroupPolicy(MathematicalGroup<?> group) {
-		ConfigGroupType groupType = policy.getGroupType();
-		BigInteger computedP = BigInteger.valueOf(2).multiply(group.getQ()).add(BigInteger.ONE);
+	public void checkGroupPolicy(final MathematicalGroup<?> group) {
+		final ConfigGroupType groupType = policy.getGroupType();
+		final BigInteger computedP = BigInteger.valueOf(2).multiply(group.getQ()).add(BigInteger.ONE);
 
 		if ((group.getQ().bitLength() != groupType.getN()) || !group.getP().equals(computedP)) {
 			throw new IllegalArgumentException("The provided quadratic residue group does not match the current policy");

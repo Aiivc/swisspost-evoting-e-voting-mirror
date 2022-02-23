@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.derivation.factory;
 
@@ -36,72 +36,72 @@ class CryptoPBKDFDeriverTest {
 
 	@Test
 	void testThatDerivesKeyForPBKDF2SHA256BCProviderKL128() throws GeneralCryptoLibException {
-		char[] password = "passwordTESTpassword".toCharArray();
+		final char[] password = "passwordTESTpassword".toCharArray();
 
-		CryptoPBKDFDeriver cryptoPBKDFDeriver = _cryptoKeyDeriverFactory.createPBKDFDeriver();
-		CryptoAPIDerivedKey cryptoPBKDFDerivedKey = cryptoPBKDFDeriver.deriveKey(password, generateRandomSalt());
+		final CryptoPBKDFDeriver cryptoPBKDFDeriver = _cryptoKeyDeriverFactory.createPBKDFDeriver();
+		final CryptoAPIDerivedKey cryptoPBKDFDerivedKey = cryptoPBKDFDeriver.deriveKey(password, generateRandomSalt());
 
 		assertNotNull(cryptoPBKDFDerivedKey);
 	}
 
 	@Test
 	void testThatDerivesPasswordPBKDF2SHA256BCProviderKL128() throws GeneralCryptoLibException {
-		char[] password = "passwordTESTpassword".toCharArray();
+		final char[] password = "passwordTESTpassword".toCharArray();
 
-		CryptoAPIPBKDFDeriver deriver = _cryptoKeyDeriverFactory.createPBKDFDeriver();
-		CryptoAPIDerivedKey deriveKey = deriver.deriveKey(password, generateRandomSalt());
+		final CryptoAPIPBKDFDeriver deriver = _cryptoKeyDeriverFactory.createPBKDFDeriver();
+		final CryptoAPIDerivedKey deriveKey = deriver.deriveKey(password, generateRandomSalt());
 
 		assertNotNull(deriveKey);
 	}
 
 	@Test
 	void testThatDerivesPasswordPBKDF2SHA256SunJCEProviderKL128() throws GeneralCryptoLibException {
-		double version = Security.getProvider(Provider.SUN_JCE.getProviderName()).getVersion();
+		final double version = Security.getProvider(Provider.SUN_JCE.getProviderName()).getVersion();
 		assumeTrue(version >= SUN_JCE_VERSION);
 
-		char[] password = "passwordTESTpassword".toCharArray();
+		final char[] password = "passwordTESTpassword".toCharArray();
 
-		CryptoKeyDeriverFactory cryptoKeyDeriverFactory = new CryptoKeyDeriverFactory(getKeyDerivationSHA256Policy());
-		CryptoAPIPBKDFDeriver deriver = cryptoKeyDeriverFactory.createPBKDFDeriver();
-		CryptoAPIDerivedKey deriveKey = deriver.deriveKey(password, generateRandomSalt());
+		final CryptoKeyDeriverFactory cryptoKeyDeriverFactory = new CryptoKeyDeriverFactory(getKeyDerivationSHA256Policy());
+		final CryptoAPIPBKDFDeriver deriver = cryptoKeyDeriverFactory.createPBKDFDeriver();
+		final CryptoAPIDerivedKey deriveKey = deriver.deriveKey(password, generateRandomSalt());
 
 		assertNotNull(deriveKey);
 	}
 
 	@Test
 	void testThatDerivesShortKeyForPBKDF2SHA256BCProviderKL128() {
-		char[] password = "short".toCharArray();
+		final char[] password = "short".toCharArray();
 
-		CryptoPBKDFDeriver cryptoPBKDFDeriver = _cryptoKeyDeriverFactory.createPBKDFDeriver();
+		final CryptoPBKDFDeriver cryptoPBKDFDeriver = _cryptoKeyDeriverFactory.createPBKDFDeriver();
 
 		assertThrows(GeneralCryptoLibException.class, () -> cryptoPBKDFDeriver.deriveKey(password, generateRandomSalt()));
 	}
 
 	@Test
 	void testThatDerivesShortPasswordPBKDF2SHA256BCProviderKL128() {
-		char[] password = "short".toCharArray();
+		final char[] password = "short".toCharArray();
 
-		CryptoPBKDFDeriver cryptoDerivedFromPassword = _cryptoKeyDeriverFactory.createPBKDFDeriver();
+		final CryptoPBKDFDeriver cryptoDerivedFromPassword = _cryptoKeyDeriverFactory.createPBKDFDeriver();
 
 		assertThrows(GeneralCryptoLibException.class, () -> cryptoDerivedFromPassword.deriveKey(password, generateRandomSalt()));
 	}
 
 	@Test
 	void testThatDerivesLongKeyForPBKDF2SHA256BCProviderKL128() {
-		char[] password = new char[1024];
+		final char[] password = new char[1024];
 		Arrays.fill(password, 'o');
 
-		CryptoPBKDFDeriver cryptoPBKDFDeriver = _cryptoKeyDeriverFactory.createPBKDFDeriver();
+		final CryptoPBKDFDeriver cryptoPBKDFDeriver = _cryptoKeyDeriverFactory.createPBKDFDeriver();
 
 		assertThrows(GeneralCryptoLibException.class, () -> cryptoPBKDFDeriver.deriveKey(password, generateRandomSalt()));
 	}
 
 	@Test
 	void testThatDerivesLongPasswordPBKDF2SHA256BCProviderKL128() {
-		char[] password = new char[1024];
+		final char[] password = new char[1024];
 		Arrays.fill(password, 'o');
 
-		CryptoPBKDFDeriver cryptoDerivedFromPassword = _cryptoKeyDeriverFactory.createPBKDFDeriver();
+		final CryptoPBKDFDeriver cryptoDerivedFromPassword = _cryptoKeyDeriverFactory.createPBKDFDeriver();
 
 		assertThrows(GeneralCryptoLibException.class, () -> cryptoDerivedFromPassword.deriveKey(password, generateRandomSalt()));
 	}
@@ -209,7 +209,7 @@ class CryptoPBKDFDeriverTest {
 	private byte[] generateRandomSalt() {
 		try {
 			return primitivesService.genRandomBytes(SALT_BYTES_LENGTH);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException(e);
 		}
 	}

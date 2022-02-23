@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.integration;
 
@@ -92,9 +92,9 @@ class CryptoEncryptionAndDecryptionTest {
 
 	private static List<Exponent> getPrivateKeys(final ZpSubgroup g, final BigInteger... keys) throws GeneralCryptoLibException {
 		Exponent exponent;
-		List<Exponent> privateKeys = new ArrayList<>();
+		final List<Exponent> privateKeys = new ArrayList<>();
 
-		for (BigInteger key : keys) {
+		for (final BigInteger key : keys) {
 			exponent = new Exponent(g.getQ(), key);
 			privateKeys.add(exponent);
 		}
@@ -104,9 +104,9 @@ class CryptoEncryptionAndDecryptionTest {
 
 	private static List<ZpGroupElement> getPublicKeys(final ZpSubgroup g, final BigInteger... keys) throws GeneralCryptoLibException {
 		ZpGroupElement element;
-		List<ZpGroupElement> publicKeys = new ArrayList<>();
+		final List<ZpGroupElement> publicKeys = new ArrayList<>();
 
-		for (BigInteger key : keys) {
+		for (final BigInteger key : keys) {
 			element = new ZpGroupElement(key, g);
 			publicKeys.add(element);
 		}
@@ -173,23 +173,23 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenSmallGroupAndMessagesWhenGenerateKeysAndEncryptAndDecryptThenOriginalMessages() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("4"), new BigInteger("4"), new BigInteger("8"),
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("4"), new BigInteger("4"), new BigInteger("8"),
 				new BigInteger("4"));
 
-		int numKeys = messages.size();
+		final int numKeys = messages.size();
 
-		ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(smallZpSubgroup.getP(), smallZpSubgroup.getQ(),
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(smallZpSubgroup.getP(), smallZpSubgroup.getQ(),
 				smallZpSubgroup.getGenerator().getValue());
 
-		ElGamalKeyPair keyPair = smallCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
+		final ElGamalKeyPair keyPair = smallCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
 
-		CryptoElGamalEncrypter encrypter = smallCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
+		final CryptoElGamalEncrypter encrypter = smallCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
 
-		ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
 
-		CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
+		final CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
 
-		List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
+		final List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
 
 		Assertions.assertEquals(messages, decryptedMessage, "The decrypted message is not the original message.");
 	}
@@ -197,23 +197,23 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenSmallGroupAndMessagesSmallerThanKeysWhenEncryptAndDecryptThenOriginalMessages() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("4"), new BigInteger("4"), new BigInteger("8"),
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("4"), new BigInteger("4"), new BigInteger("8"),
 				new BigInteger("4"));
 
-		int numKeys = 6;
+		final int numKeys = 6;
 
-		ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(smallZpSubgroup.getP(), smallZpSubgroup.getQ(),
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(smallZpSubgroup.getP(), smallZpSubgroup.getQ(),
 				smallZpSubgroup.getGenerator().getValue());
 
-		ElGamalKeyPair keyPair = smallCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
+		final ElGamalKeyPair keyPair = smallCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
 
-		CryptoElGamalEncrypter encrypter = smallCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
+		final CryptoElGamalEncrypter encrypter = smallCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
 
-		ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
 
-		CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
+		final CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
 
-		List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
+		final List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
 
 		Assertions.assertEquals(messages, decryptedMessage, "The decrypted message is not the original message.");
 	}
@@ -221,23 +221,23 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenRealGroupAndMessagesWhenGenerateKeysAndEncryptAndDecryptThenOriginalMessages() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("197"), new BigInteger("199"), new BigInteger("211"),
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("197"), new BigInteger("199"), new BigInteger("211"),
 				new BigInteger("211"));
 
-		int numKeys = messages.size();
+		final int numKeys = messages.size();
 
-		ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(realZpSubgroup.getP(), realZpSubgroup.getQ(),
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(realZpSubgroup.getP(), realZpSubgroup.getQ(),
 				realZpSubgroup.getGenerator().getValue());
 
-		ElGamalKeyPair keyPair = realCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
+		final ElGamalKeyPair keyPair = realCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
 
-		CryptoElGamalEncrypter encrypter = realCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
+		final CryptoElGamalEncrypter encrypter = realCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
 
-		ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
 
-		CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
+		final CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
 
-		List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
+		final List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
 
 		Assertions.assertEquals(messages, decryptedMessage, "The decrypted message is not the original message.");
 	}
@@ -245,22 +245,22 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenRealGroupAndMessagesWhenGenerateKeysAndEncryptAndDecryptTwiceThenOriginalMessages() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("197"));
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("197"));
 
-		ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(realZpSubgroup.getP(), realZpSubgroup.getQ(),
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(realZpSubgroup.getP(), realZpSubgroup.getQ(),
 				realZpSubgroup.getGenerator().getValue());
 
-		ElGamalKeyPair keyPair = realCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, 3);
+		final ElGamalKeyPair keyPair = realCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, 3);
 
-		CryptoElGamalEncrypter encrypter = realCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
+		final CryptoElGamalEncrypter encrypter = realCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
 
-		ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
 
-		CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
+		final CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
 
-		List<ZpGroupElement> decryptedMessage1 = decrypter.decrypt(encryptedMessage, true);
+		final List<ZpGroupElement> decryptedMessage1 = decrypter.decrypt(encryptedMessage, true);
 
-		List<ZpGroupElement> decryptedMessage2 = decrypter.decrypt(encryptedMessage, true);
+		final List<ZpGroupElement> decryptedMessage2 = decrypter.decrypt(encryptedMessage, true);
 
 		Assertions.assertEquals(decryptedMessage1, decryptedMessage2, "The decrypted messages dont match.");
 
@@ -272,23 +272,23 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenRealGroupAndMessagesSmallerThanKeysWhenEncryptAndDecryptThenOriginalMessages() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("197"), new BigInteger("199"), new BigInteger("211"),
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("197"), new BigInteger("199"), new BigInteger("211"),
 				new BigInteger("211"));
 
-		int numKeys = 10;
+		final int numKeys = 10;
 
-		ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(realZpSubgroup.getP(), realZpSubgroup.getQ(),
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(realZpSubgroup.getP(), realZpSubgroup.getQ(),
 				realZpSubgroup.getGenerator().getValue());
 
-		ElGamalKeyPair keyPair = realCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
+		final ElGamalKeyPair keyPair = realCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
 
-		CryptoElGamalEncrypter encrypter = realCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
+		final CryptoElGamalEncrypter encrypter = realCryptoElGamalFactory.createEncrypter(keyPair.getPublicKeys());
 
-		ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
 
-		CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
+		final CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(keyPair.getPrivateKeys());
 
-		List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
+		final List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
 
 		Assertions.assertEquals(messages, decryptedMessage, "The decrypted message is not the original message.");
 	}
@@ -296,11 +296,11 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenSmallGroupAndKeysAndMessageWhenEncryptAndDecryptThenOriginalMessages() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("4"), new BigInteger("4"));
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("4"), new BigInteger("4"));
 
-		ElGamalCiphertext encryptedMessage = smallEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = smallEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
-		List<ZpGroupElement> decryptedMessage = smallDecrypterHardcodedKeys.decrypt(encryptedMessage, true);
+		final List<ZpGroupElement> decryptedMessage = smallDecrypterHardcodedKeys.decrypt(encryptedMessage, true);
 
 		Assertions.assertEquals(messages, decryptedMessage, "The decrypted message is not the original message.");
 	}
@@ -308,11 +308,11 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenRealGroupAndKeysAndMessaWhenEncryptAndDecryptThenOriginalMessages() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("199"), new BigInteger("197"), new BigInteger("211"));
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("199"), new BigInteger("197"), new BigInteger("211"));
 
-		ElGamalCiphertext encryptedMessage = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
-		List<ZpGroupElement> decryptedMessage = realDecrypterHardcodedKeys.decrypt(encryptedMessage, true);
+		final List<ZpGroupElement> decryptedMessage = realDecrypterHardcodedKeys.decrypt(encryptedMessage, true);
 
 		Assertions.assertEquals(messages, decryptedMessage, "The decrypted message is not the original message.");
 	}
@@ -320,9 +320,9 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void testGivenMessageOneWhenEncryptTwiceThenCiphertextIsDifferent() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = createMessageWithAllElementsOne();
+		final List<ZpGroupElement> messages = createMessageWithAllElementsOne();
 
-		ElGamalEncrypterValues encryptedValues1 = realEncrypterHardcodedKeys.encryptGroupElements(messages);
+		final ElGamalEncrypterValues encryptedValues1 = realEncrypterHardcodedKeys.encryptGroupElements(messages);
 
 		ElGamalEncrypterValues encryptedValues2;
 		do {
@@ -335,15 +335,15 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void testGivenMessageOneWhenEncryptMultipleTimesThenCiphertextIsDifferent() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = createMessageWithAllElementsOne();
+		final List<ZpGroupElement> messages = createMessageWithAllElementsOne();
 
-		ElGamalCiphertext ciphertext1 = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext ciphertext1 = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
-		ElGamalCiphertext ciphertext2 = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext ciphertext2 = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
-		ElGamalCiphertext ciphertext3 = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext ciphertext3 = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
-		ElGamalCiphertext ciphertext4 = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext ciphertext4 = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
 		assertCiphertextNotEqual(ciphertext1, ciphertext2, ciphertext3, ciphertext4);
 	}
@@ -351,15 +351,15 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void testGivenGammaPrePhisAsCiphertextWhenDecryptThenMessageOne() throws GeneralCryptoLibException {
 
-		ElGamalCiphertext preComputeValues = realEncrypterHardcodedKeys.preCompute().getElGamalCiphertext();
+		final ElGamalCiphertext preComputeValues = realEncrypterHardcodedKeys.preCompute().getElGamalCiphertext();
 
 		// build a ciphertext with gamma equal to the gamma from the
 		// precomputation operation and the list of phis equal to the list of
 		// prephis resulted from the precomputation
-		ElGamalCiphertext ciphertext = new ElGamalCiphertext(preComputeValues.getGamma(), preComputeValues.getPhis());
+		final ElGamalCiphertext ciphertext = new ElGamalCiphertext(preComputeValues.getGamma(), preComputeValues.getPhis());
 
-		List<ZpGroupElement> decryptedMessage = realDecrypterHardcodedKeys.decrypt(ciphertext, true);
-		for (ZpGroupElement element : decryptedMessage) {
+		final List<ZpGroupElement> decryptedMessage = realDecrypterHardcodedKeys.decrypt(ciphertext, true);
+		for (final ZpGroupElement element : decryptedMessage) {
 			Assertions.assertEquals(element, realZpSubgroup.getIdentity(), "Not all elements in the decrypted message are equal to 1");
 		}
 	}
@@ -367,14 +367,14 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void testGivenMessageOneWhenEncryptWithPrecomputePhisArePrePhis() throws GeneralCryptoLibException {
 
-		ElGamalEncrypterValues elGamalEncrypterValues = realEncrypterHardcodedKeys.preCompute();
+		final ElGamalEncrypterValues elGamalEncrypterValues = realEncrypterHardcodedKeys.preCompute();
 
-		ElGamalCiphertext preComputeValues = elGamalEncrypterValues.getElGamalCiphertext();
+		final ElGamalCiphertext preComputeValues = elGamalEncrypterValues.getElGamalCiphertext();
 
-		List<ZpGroupElement> messages = createMessageWithAllElementsOne();
+		final List<ZpGroupElement> messages = createMessageWithAllElementsOne();
 
 		// encrypt messages equal to 1 using encryption with precompute
-		ElGamalCiphertext ciphertext = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrypterValues).getElGamalCiphertext();
+		final ElGamalCiphertext ciphertext = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrypterValues).getElGamalCiphertext();
 
 		Assertions.assertEquals(ciphertext.getGamma(), preComputeValues.getGamma(),
 				"Gamma of the ciphertext is  not equal to gamma of the precomputation");
@@ -385,13 +385,13 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void testGivenMessageOneWhenEncryptWithPrecomputeTwiceThenCiphertextIsDifferent() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = createMessageWithAllElementsOne();
+		final List<ZpGroupElement> messages = createMessageWithAllElementsOne();
 
-		ElGamalEncrypterValues elGamalEncrytorValues1 = realEncrypterHardcodedKeys.preCompute();
-		ElGamalCiphertext ciphertext1 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues1).getElGamalCiphertext();
+		final ElGamalEncrypterValues elGamalEncrytorValues1 = realEncrypterHardcodedKeys.preCompute();
+		final ElGamalCiphertext ciphertext1 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues1).getElGamalCiphertext();
 
-		ElGamalEncrypterValues elGamalEncrytorValues2 = realEncrypterHardcodedKeys.preCompute();
-		ElGamalCiphertext ciphertext2 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues2).getElGamalCiphertext();
+		final ElGamalEncrypterValues elGamalEncrytorValues2 = realEncrypterHardcodedKeys.preCompute();
+		final ElGamalCiphertext ciphertext2 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues2).getElGamalCiphertext();
 
 		assertCiphertextNotEqual(ciphertext1, ciphertext2);
 	}
@@ -399,19 +399,19 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void testGivenMessageOneWhenEncryptWithPrecomputeMultipleTimesThenCiphertextIsDifferent() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = createMessageWithAllElementsOne();
+		final List<ZpGroupElement> messages = createMessageWithAllElementsOne();
 
-		ElGamalEncrypterValues elGamalEncrytorValues1 = realEncrypterHardcodedKeys.preCompute();
-		ElGamalCiphertext ciphertext1 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues1).getElGamalCiphertext();
+		final ElGamalEncrypterValues elGamalEncrytorValues1 = realEncrypterHardcodedKeys.preCompute();
+		final ElGamalCiphertext ciphertext1 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues1).getElGamalCiphertext();
 
-		ElGamalEncrypterValues elGamalEncrytorValues2 = realEncrypterHardcodedKeys.preCompute();
-		ElGamalCiphertext ciphertext2 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues2).getElGamalCiphertext();
+		final ElGamalEncrypterValues elGamalEncrytorValues2 = realEncrypterHardcodedKeys.preCompute();
+		final ElGamalCiphertext ciphertext2 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues2).getElGamalCiphertext();
 
-		ElGamalEncrypterValues elGamalEncrytorValues3 = realEncrypterHardcodedKeys.preCompute();
-		ElGamalCiphertext ciphertext3 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues3).getElGamalCiphertext();
+		final ElGamalEncrypterValues elGamalEncrytorValues3 = realEncrypterHardcodedKeys.preCompute();
+		final ElGamalCiphertext ciphertext3 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues3).getElGamalCiphertext();
 
-		ElGamalEncrypterValues elGamalEncrytorValues4 = realEncrypterHardcodedKeys.preCompute();
-		ElGamalCiphertext ciphertext4 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues4).getElGamalCiphertext();
+		final ElGamalEncrypterValues elGamalEncrytorValues4 = realEncrypterHardcodedKeys.preCompute();
+		final ElGamalCiphertext ciphertext4 = realEncrypterHardcodedKeys.encryptGroupElements(messages, elGamalEncrytorValues4).getElGamalCiphertext();
 
 		assertCiphertextNotEqual(ciphertext1, ciphertext2, ciphertext3, ciphertext4);
 	}
@@ -426,15 +426,15 @@ class CryptoEncryptionAndDecryptionTest {
 
 	@Test
 	void givenAMessageWhenModifyFirstPhiAfterEncryptThenDecryptedMessageIsAlsoModified() throws GeneralCryptoLibException {
-		List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, BigInteger.ONE, new BigInteger("2"));
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, BigInteger.ONE, new BigInteger("2"));
 
-		ElGamalCiphertext encryptedMessage = smallEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = smallEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
-		ElGamalCiphertext changedEncription = changeEncryptedMessage(encryptedMessage, smallZpSubgroup);
+		final ElGamalCiphertext changedEncription = changeEncryptedMessage(encryptedMessage, smallZpSubgroup);
 
-		List<ZpGroupElement> decryptedUpdatedMessage = smallDecrypterHardcodedKeys.decrypt(changedEncription, true);
+		final List<ZpGroupElement> decryptedUpdatedMessage = smallDecrypterHardcodedKeys.decrypt(changedEncription, true);
 
-		List<ZpGroupElement> expectedMessages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("2"), new BigInteger("2"));
+		final List<ZpGroupElement> expectedMessages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("2"), new BigInteger("2"));
 
 		Assertions.assertEquals(expectedMessages, decryptedUpdatedMessage, "The resulting message is not the expected one");
 	}
@@ -449,16 +449,16 @@ class CryptoEncryptionAndDecryptionTest {
 	 */
 	@Test
 	void givenTwoEncryptedMessageWhenMultipliedThenResultAsExpected() throws GeneralCryptoLibException {
-		List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, BigInteger.ONE, new BigInteger("2"));
-		List<ZpGroupElement> messagePrime = getMessagesToEncrypt(smallZpSubgroup, BigInteger.ONE, BigInteger.ONE);
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, BigInteger.ONE, new BigInteger("2"));
+		final List<ZpGroupElement> messagePrime = getMessagesToEncrypt(smallZpSubgroup, BigInteger.ONE, BigInteger.ONE);
 
-		ElGamalCiphertext encryptedMessage = smallEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = smallEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
-		ElGamalCiphertext encryptedMessagePrime = smallEncrypterHardcodedKeys.encryptGroupElements(messagePrime).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessagePrime = smallEncrypterHardcodedKeys.encryptGroupElements(messagePrime).getElGamalCiphertext();
 
-		ElGamalCiphertext multiplied = getNewEncryptedMessageFromMultiplying(encryptedMessage, encryptedMessagePrime);
+		final ElGamalCiphertext multiplied = getNewEncryptedMessageFromMultiplying(encryptedMessage, encryptedMessagePrime);
 
-		List<ZpGroupElement> decryptResult = smallDecrypterHardcodedKeys.decrypt(multiplied, true);
+		final List<ZpGroupElement> decryptResult = smallDecrypterHardcodedKeys.decrypt(multiplied, true);
 
 		Assertions.assertEquals(messages, decryptResult, "The decrypted message is not the expected one");
 	}
@@ -472,15 +472,15 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenSmallMessageWhenEncryptedAndChangedAllPhisThenDecryptedMessageAsExpected() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, BigInteger.ONE, new BigInteger("2"));
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, BigInteger.ONE, new BigInteger("2"));
 
-		ElGamalCiphertext encryptedMessage = smallEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = smallEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
-		BigInteger newGamma = smallG;
-		BigInteger newPhis = BigInteger.ONE;
-		ElGamalCiphertext updated = changeGammaAndPhis(newGamma, newPhis, encryptedMessage.getPhis().size(), smallZpSubgroup);
+		final BigInteger newGamma = smallG;
+		final BigInteger newPhis = BigInteger.ONE;
+		final ElGamalCiphertext updated = changeGammaAndPhis(newGamma, newPhis, encryptedMessage.getPhis().size(), smallZpSubgroup);
 
-		List<ZpGroupElement> decryptedUpdatedMessage = smallDecrypterHardcodedKeys.decrypt(updated, true);
+		final List<ZpGroupElement> decryptedUpdatedMessage = smallDecrypterHardcodedKeys.decrypt(updated, true);
 
 		for (int i = 0; i < messages.size(); i++) {
 			Assertions.assertEquals(decryptedUpdatedMessage.get(i).getValue(), smallPublicKeysHardcoded.get(i).getValue().modInverse(smallP), "");
@@ -496,15 +496,15 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenRealMessageWhenEncryptedAndChangedAllPhisThenDecryptedMessageAsExpected() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("197"), new BigInteger("199"), new BigInteger("211"));
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(realZpSubgroup, new BigInteger("197"), new BigInteger("199"), new BigInteger("211"));
 
-		ElGamalCiphertext encryptedMessage = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = realEncrypterHardcodedKeys.encryptGroupElements(messages).getElGamalCiphertext();
 
-		BigInteger newGamma = realG;
-		BigInteger newPhis = BigInteger.ONE;
-		ElGamalCiphertext updated = changeGammaAndPhis(newGamma, newPhis, encryptedMessage.getPhis().size(), realZpSubgroup);
+		final BigInteger newGamma = realG;
+		final BigInteger newPhis = BigInteger.ONE;
+		final ElGamalCiphertext updated = changeGammaAndPhis(newGamma, newPhis, encryptedMessage.getPhis().size(), realZpSubgroup);
 
-		List<ZpGroupElement> decryptedUpdatedMessage = realDecrypterHardcodedKeys.decrypt(updated, true);
+		final List<ZpGroupElement> decryptedUpdatedMessage = realDecrypterHardcodedKeys.decrypt(updated, true);
 
 		for (int i = 0; i < messages.size(); i++) {
 			Assertions.assertEquals(decryptedUpdatedMessage.get(i).getValue(), realPublicKeysHardcoded.get(i).getValue().modInverse(realP), "");
@@ -514,31 +514,31 @@ class CryptoEncryptionAndDecryptionTest {
 	@Test
 	void givenKeyPairFromJsonWhenEncryptAndDecryptThenOriginalMessages() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("4"), new BigInteger("4"), new BigInteger("8"),
+		final List<ZpGroupElement> messages = getMessagesToEncrypt(smallZpSubgroup, new BigInteger("4"), new BigInteger("4"), new BigInteger("8"),
 				new BigInteger("4"));
 
-		int numKeys = messages.size();
+		final int numKeys = messages.size();
 
-		ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(smallZpSubgroup.getP(), smallZpSubgroup.getQ(),
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(smallZpSubgroup.getP(), smallZpSubgroup.getQ(),
 				smallZpSubgroup.getGenerator().getValue());
 
-		ElGamalKeyPair keyPair = smallCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
+		final ElGamalKeyPair keyPair = smallCryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
 
-		String publicKeyAsJson = keyPair.getPublicKeys().toJson();
+		final String publicKeyAsJson = keyPair.getPublicKeys().toJson();
 
-		ElGamalPublicKey reconstructedPublicKey = ElGamalPublicKey.fromJson(publicKeyAsJson);
+		final ElGamalPublicKey reconstructedPublicKey = ElGamalPublicKey.fromJson(publicKeyAsJson);
 
-		CryptoElGamalEncrypter encrypter = smallCryptoElGamalFactory.createEncrypter(reconstructedPublicKey);
+		final CryptoElGamalEncrypter encrypter = smallCryptoElGamalFactory.createEncrypter(reconstructedPublicKey);
 
-		ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
+		final ElGamalCiphertext encryptedMessage = encrypter.encryptGroupElements(messages).getElGamalCiphertext();
 
-		String privateKeyAsJson = keyPair.getPrivateKeys().toJson();
+		final String privateKeyAsJson = keyPair.getPrivateKeys().toJson();
 
-		ElGamalPrivateKey reconstructedPrivateKey = ElGamalPrivateKey.fromJson(privateKeyAsJson);
+		final ElGamalPrivateKey reconstructedPrivateKey = ElGamalPrivateKey.fromJson(privateKeyAsJson);
 
-		CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(reconstructedPrivateKey);
+		final CryptoElGamalDecrypter decrypter = realCryptoElGamalFactory.createDecrypter(reconstructedPrivateKey);
 
-		List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
+		final List<ZpGroupElement> decryptedMessage = decrypter.decrypt(encryptedMessage, true);
 
 		Assertions.assertEquals(messages, decryptedMessage, "The decrypted message is not the original message.");
 	}
@@ -553,8 +553,8 @@ class CryptoEncryptionAndDecryptionTest {
 	private ElGamalCiphertext changeGammaAndPhis(final BigInteger newGamma, final BigInteger newPhis, final int phisSize, final ZpSubgroup group)
 			throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> phis = new ArrayList<>(phisSize);
-		ZpGroupElement gamma = new ZpGroupElement(newGamma, group);
+		final List<ZpGroupElement> phis = new ArrayList<>(phisSize);
+		final ZpGroupElement gamma = new ZpGroupElement(newGamma, group);
 
 		for (int i = 0; i < phisSize; i++) {
 			phis.add(new ZpGroupElement(newPhis, group));
@@ -573,11 +573,11 @@ class CryptoEncryptionAndDecryptionTest {
 	private ElGamalCiphertext changeEncryptedMessage(final ElGamalCiphertext encryptedMessage, final ZpSubgroup group)
 			throws GeneralCryptoLibException {
 
-		GroupElement two = new ZpGroupElement(new BigInteger("2"), group);
+		final GroupElement two = new ZpGroupElement(new BigInteger("2"), group);
 
-		List<ZpGroupElement> phis = new ArrayList<>(encryptedMessage.getPhis().size());
+		final List<ZpGroupElement> phis = new ArrayList<>(encryptedMessage.getPhis().size());
 
-		ZpGroupElement newPhi = encryptedMessage.getPhis().get(0).multiply(two);
+		final ZpGroupElement newPhi = encryptedMessage.getPhis().get(0).multiply(two);
 
 		ZpGroupElement element;
 
@@ -596,9 +596,9 @@ class CryptoEncryptionAndDecryptionTest {
 	private List<ZpGroupElement> getMessagesToEncrypt(final ZpSubgroup group, final BigInteger... messages) throws GeneralCryptoLibException {
 
 		ZpGroupElement element;
-		List<ZpGroupElement> result = new ArrayList<>(3);
+		final List<ZpGroupElement> result = new ArrayList<>(3);
 
-		for (BigInteger message : messages) {
+		for (final BigInteger message : messages) {
 			element = new ZpGroupElement(message, group);
 			result.add(element);
 		}
@@ -614,8 +614,8 @@ class CryptoEncryptionAndDecryptionTest {
 	private ElGamalCiphertext getNewEncryptedMessageFromMultiplying(final ElGamalCiphertext encMessage1, final ElGamalCiphertext encMessage2)
 			throws GeneralCryptoLibException {
 
-		ZpGroupElement gamma;
-		List<ZpGroupElement> phis = new ArrayList<>(encMessage1.getPhis().size());
+		final ZpGroupElement gamma;
+		final List<ZpGroupElement> phis = new ArrayList<>(encMessage1.getPhis().size());
 
 		gamma = encMessage1.getGamma().multiply(encMessage2.getGamma());
 
@@ -632,7 +632,7 @@ class CryptoEncryptionAndDecryptionTest {
 	 */
 	private List<ZpGroupElement> createMessageWithAllElementsOne() {
 
-		List<ZpGroupElement> messages = new ArrayList<>(realPublicKeysHardcoded.size());
+		final List<ZpGroupElement> messages = new ArrayList<>(realPublicKeysHardcoded.size());
 		for (int i = 0; i < realPublicKeysHardcoded.size(); i++) {
 			messages.add(realZpSubgroup.getIdentity());
 		}

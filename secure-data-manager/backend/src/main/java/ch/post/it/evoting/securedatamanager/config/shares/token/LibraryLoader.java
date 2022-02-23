@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.token;
@@ -38,7 +38,7 @@ public class LibraryLoader {
 	 */
 	public static File loadPkcs11Library() throws FileNotFoundException {
 		final String filename = FILE_NAME[getOS()];
-		Optional<File> location = findAnyMatchingInLibraryPath(filename);
+		final Optional<File> location = findAnyMatchingInLibraryPath(filename);
 
 		if (!location.isPresent()) {
 			throw new FileNotFoundException(
@@ -49,15 +49,15 @@ public class LibraryLoader {
 		return location.get();
 	}
 
-	private static Optional<File> findAnyMatchingInLibraryPath(String filenameRegex) {
+	private static Optional<File> findAnyMatchingInLibraryPath(final String filenameRegex) {
 		return Arrays.stream(System.getProperty("java.library.path").split(String.valueOf(File.pathSeparatorChar)))
 				.flatMap(d -> findMatchingFiles(d, (dir, name) -> name.matches(filenameRegex))).findAny();
 	}
 
-	private static Stream<File> findMatchingFiles(String dirName, FilenameFilter filter) {
-		File dir = Paths.get(dirName).toFile();
+	private static Stream<File> findMatchingFiles(final String dirName, final FilenameFilter filter) {
+		final File dir = Paths.get(dirName).toFile();
 		if (dir.exists()) {
-			File[] files = dir.listFiles(filter);
+			final File[] files = dir.listFiles(filter);
 			if (files != null) {
 				return Stream.of(files);
 			}
@@ -71,7 +71,7 @@ public class LibraryLoader {
 	 * @return index to be used with {@link LibraryLoader#FILE_NAME}
 	 */
 	private static int getOS() {
-		String osName = System.getProperty("os.name").toLowerCase();
+		final String osName = System.getProperty("os.name").toLowerCase();
 		if (osName.startsWith("win")) {
 			return WIN_INDEX;
 		} else if (osName.startsWith("linux")) {

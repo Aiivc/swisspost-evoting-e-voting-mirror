@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -68,41 +68,41 @@ class ElGamalKeyPairTest {
 	@Test
 	void givenKeyListsWithDifferentNumbersOfElementsWhenCreateKeyPairThenException() throws GeneralCryptoLibException {
 		// create public key with more elements than the private key
-		List<ZpGroupElement> pubKeys = new ArrayList<>();
+		final List<ZpGroupElement> pubKeys = new ArrayList<>();
 		pubKeys.add(new ZpGroupElement(g, group));
 		pubKeys.add(new ZpGroupElement(g, group));
 		pubKeys.add(new ZpGroupElement(g, group));
-		ElGamalPublicKey elGamalPublicKeyLarger = new ElGamalPublicKey(pubKeys, group);
+		final ElGamalPublicKey elGamalPublicKeyLarger = new ElGamalPublicKey(pubKeys, group);
 
 		assertThrows(GeneralCryptoLibException.class, () -> new ElGamalKeyPair(elGamalPrivateKey, elGamalPublicKeyLarger));
 	}
 
 	@Test
 	void givenKeyListsFromDifferentGroupsWhenCreateKeyPairThenException() throws GeneralCryptoLibException {
-		BigInteger differentQ = new BigInteger("3");
-		ZpSubgroup smallGroup = new ZpSubgroup(g, p, differentQ);
+		final BigInteger differentQ = new BigInteger("3");
+		final ZpSubgroup smallGroup = new ZpSubgroup(g, p, differentQ);
 
 		// create the public key
-		List<ZpGroupElement> pubKeys = new ArrayList<>();
+		final List<ZpGroupElement> pubKeys = new ArrayList<>();
 		pubKeys.add(new ZpGroupElement(g, smallGroup));
 		pubKeys.add(new ZpGroupElement(g, smallGroup));
-		ElGamalPublicKey elGamalPublicKeyDifferentGroup = new ElGamalPublicKey(pubKeys, smallGroup);
+		final ElGamalPublicKey elGamalPublicKeyDifferentGroup = new ElGamalPublicKey(pubKeys, smallGroup);
 
 		assertThrows(GeneralCryptoLibException.class, () -> new ElGamalKeyPair(elGamalPrivateKey, elGamalPublicKeyDifferentGroup));
 	}
 
 	@Test
 	void givenKeyPairWhenGetPublicKeyThenExpectedValues() {
-		ElGamalPublicKey returnedElGamalPublicKey = elGamalKeyPair.getPublicKeys();
-		String errorMsg = "The returned ElGamal public key does not have the expected values";
+		final ElGamalPublicKey returnedElGamalPublicKey = elGamalKeyPair.getPublicKeys();
+		final String errorMsg = "The returned ElGamal public key does not have the expected values";
 
 		assertEquals(elGamalPublicKey, returnedElGamalPublicKey, errorMsg);
 	}
 
 	@Test
 	void givenKeyPairWhenGetPrivateKeyThenExpectedValues() {
-		ElGamalPrivateKey returnedElGamalPrivateKey = elGamalKeyPair.getPrivateKeys();
-		String errorMsg = "The returned ElGamal private key does not have the expected values";
+		final ElGamalPrivateKey returnedElGamalPrivateKey = elGamalKeyPair.getPrivateKeys();
+		final String errorMsg = "The returned ElGamal private key does not have the expected values";
 
 		assertEquals(elGamalPrivateKey, returnedElGamalPrivateKey, errorMsg);
 	}

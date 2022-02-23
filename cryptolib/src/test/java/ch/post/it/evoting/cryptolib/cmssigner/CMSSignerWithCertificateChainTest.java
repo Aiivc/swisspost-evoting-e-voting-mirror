@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.cryptolib.cmssigner;
@@ -58,12 +58,12 @@ class CMSSignerWithCertificateChainTest {
 	public void setUp() throws GeneralSecurityException, IOException, GeneralCryptoLibException {
 
 		// Load keyStore
-		StoresService storesService = new StoresService();
-		KeyStore keyStore = storesService.loadKeyStore(KeyStoreType.PKCS12, new FileInputStream(P12_FILENAME), P12_PWD.toCharArray());
+		final StoresService storesService = new StoresService();
+		final KeyStore keyStore = storesService.loadKeyStore(KeyStoreType.PKCS12, new FileInputStream(P12_FILENAME), P12_PWD.toCharArray());
 
 		// Prepare private key, certificate chain and signer certificate
-		Enumeration<String> keyAliases = keyStore.aliases();
-		String keyAlias = keyAliases.nextElement(); // NoSuchElement exception is thrown if there is no alias in the KeyStore
+		final Enumeration<String> keyAliases = keyStore.aliases();
+		final String keyAlias = keyAliases.nextElement(); // NoSuchElement exception is thrown if there is no alias in the KeyStore
 		if (keyAliases.hasMoreElements()) {
 			throw new IllegalArgumentException("There should be exactly one private key in the keystore");
 		}
@@ -81,8 +81,8 @@ class CMSSignerWithCertificateChainTest {
 	@Test
 	void testSignSelf() throws IOException, CMSException {
 		CMSSigner.sign(data, signature, certificate, certificateChain, privateKey);
-		try (InputStream is = new FileInputStream(data)) {
-			Certificate[][] verifiedCertificates = CMSSigner.verify(FileUtils.readFileToByteArray(signature), is);
+		try (final InputStream is = new FileInputStream(data)) {
+			final Certificate[][] verifiedCertificates = CMSSigner.verify(FileUtils.readFileToByteArray(signature), is);
 
 			assertEquals(verifiedCertificates[0][0], certificate);
 		}
@@ -91,8 +91,8 @@ class CMSSignerWithCertificateChainTest {
 	@Test
 	void testSignSelfFiles() throws IOException, CMSException {
 		CMSSigner.sign(data, signature, certificate, certificateChain, privateKey);
-		try (InputStream is = new FileInputStream(data)) {
-			Certificate[][] verifiedCertificates = CMSSigner.verify(FileUtils.readFileToByteArray(signature), is);
+		try (final InputStream is = new FileInputStream(data)) {
+			final Certificate[][] verifiedCertificates = CMSSigner.verify(FileUtils.readFileToByteArray(signature), is);
 			for (int i = 0; i < verifiedCertificates.length; i++) {
 				assertEquals(verifiedCertificates[0][i], certificateChain.get(i));
 			}
@@ -101,13 +101,13 @@ class CMSSignerWithCertificateChainTest {
 
 	@Test
 	void testEnvelopSelf() throws IOException, CMSException {
-		CMSEnvelope cmsEnvelope = new CMSEnvelope();
-		try (InputStream is = new FileInputStream(data); FileOutputStream os = new FileOutputStream(envelope)) {
+		final CMSEnvelope cmsEnvelope = new CMSEnvelope();
+		try (final InputStream is = new FileInputStream(data); final FileOutputStream os = new FileOutputStream(envelope)) {
 			cmsEnvelope.generateEnvelope(is, os, certificate);
 		}
-		try (InputStream is = new FileInputStream(envelope)) {
-			InputStream envelopeInputStream = cmsEnvelope.openEnvelope(is, privateKey);
-			String envelopeData = new BufferedReader(new InputStreamReader(envelopeInputStream, StandardCharsets.UTF_8)).lines()
+		try (final InputStream is = new FileInputStream(envelope)) {
+			final InputStream envelopeInputStream = cmsEnvelope.openEnvelope(is, privateKey);
+			final String envelopeData = new BufferedReader(new InputStreamReader(envelopeInputStream, StandardCharsets.UTF_8)).lines()
 					.collect(Collectors.joining("\n"));
 
 			assertEquals(DATA_CONTENT, envelopeData);

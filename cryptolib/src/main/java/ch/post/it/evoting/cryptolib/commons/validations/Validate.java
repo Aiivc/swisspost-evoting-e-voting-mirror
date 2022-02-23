@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.validations;
 
@@ -84,7 +84,7 @@ public final class Validate {
 			throw new GeneralCryptoLibException(label + IS_BLANK);
 		}
 
-		for (char element : charArrayArg) {
+		for (final char element : charArrayArg) {
 			if (!Character.isWhitespace(element)) {
 				return;
 			}
@@ -168,7 +168,7 @@ public final class Validate {
 
 		notNull(objectArrayArg, label);
 
-		for (Object element : objectArrayArg) {
+		for (final Object element : objectArrayArg) {
 			if (element == null) {
 				throw new GeneralCryptoLibException(label + ONE_OR_MORE_NULL_ELEMENTS);
 			}
@@ -190,7 +190,7 @@ public final class Validate {
 			throw new GeneralCryptoLibException(label + IS_EMPTY);
 		}
 
-		for (Object element : objectArrayArg) {
+		for (final Object element : objectArrayArg) {
 			if (element == null) {
 				throw new GeneralCryptoLibException(label + " contains one or more null elements.");
 			}
@@ -212,7 +212,7 @@ public final class Validate {
 			throw new GeneralCryptoLibException(label + IS_EMPTY);
 		}
 
-		for (Object element : collectionArg) {
+		for (final Object element : collectionArg) {
 			if (element == null) {
 				throw new GeneralCryptoLibException(label + " contains one or more null elements.");
 			}
@@ -415,7 +415,7 @@ public final class Validate {
 		if (allowedChars == null || allowedChars.isEmpty()) {
 			throw new GeneralCryptoLibException(label + CONTAINS_CHARACTERS_OUTSIDE_OF_ALLOWED_SET + allowedChars);
 		}
-		char[] allowed = allowedChars.toCharArray();
+		final char[] allowed = allowedChars.toCharArray();
 		sort(allowed);
 		for (int i = 0; i < stringArg.length(); i++) {
 			if (binarySearch(allowed, stringArg.charAt(i)) < 0) {
@@ -434,7 +434,7 @@ public final class Validate {
 	 */
 	public static void onlyContains(final String stringArg, final Pattern allowedCharsPattern, final String label) throws GeneralCryptoLibException {
 
-		Matcher matcher = allowedCharsPattern.matcher(stringArg);
+		final Matcher matcher = allowedCharsPattern.matcher(stringArg);
 
 		if (!matcher.matches()) {
 			throw new GeneralCryptoLibException(label + CONTAINS_CHARACTERS_OUTSIDE_OF_ALLOWED_SET + allowedCharsPattern.pattern());
@@ -453,7 +453,7 @@ public final class Validate {
 			throw new GeneralCryptoLibException(label + " is not ASCII printable.");
 		}
 		for (int i = 0; i < stringArg.length(); i++) {
-			char c = stringArg.charAt(i);
+			final char c = stringArg.charAt(i);
 			if (c < ASCII_LOWER_BOUND || c >= ASCII_UPPER_BOUND) {
 				throw new GeneralCryptoLibException(label + " contains characters that are not ASCII printable.");
 			}

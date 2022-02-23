@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.test.tools.bean;
 
@@ -61,7 +61,7 @@ public class TestCertificate extends Certificate {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -71,7 +71,7 @@ public class TestCertificate extends Certificate {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		TestCertificate other = (TestCertificate) obj;
+		final TestCertificate other = (TestCertificate) obj;
 		if (publicKey == null) {
 			return other.publicKey == null;
 		} else {

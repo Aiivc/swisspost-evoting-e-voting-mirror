@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -67,16 +67,16 @@ class X509CertificateValidatorNegativeTest {
 	@Test
 	void checkWhenDateInvalidThenCertificateValidationFails() throws GeneralCryptoLibException {
 
-		X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(invalidDate).addSubjectDn(rootSubjectDn)
+		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(invalidDate).addSubjectDn(rootSubjectDn)
 				.addIssuerDn(rootSubjectDn).addKeyType(X509CertificateType.CERTIFICATE_AUTHORITY).addCaPublicKey(rootKeyPair.getPublic()).build();
 
-		X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
+		final X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
 
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidationResult validationResult = validator.validate();
 
-		boolean isValidated = validationResult.isValidated();
-		int numFailedValidations = validationResult.getFailedValidationTypes().size();
-		X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
+		final boolean isValidated = validationResult.isValidated();
+		final int numFailedValidations = validationResult.getFailedValidationTypes().size();
+		final X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
 
 		Assertions.assertFalse(isValidated, "Unexpected validation result. expected:<failure> but was:<success>");
 		Assertions.assertEquals(1, numFailedValidations, "Unexpected number of failed validations.");
@@ -86,16 +86,16 @@ class X509CertificateValidatorNegativeTest {
 	@Test
 	void checkWhenSubjectDnInvalidThenCertificateValidationFails() throws GeneralCryptoLibException {
 
-		X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(validDate).addSubjectDn(subjectDn)
+		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(validDate).addSubjectDn(subjectDn)
 				.addIssuerDn(rootSubjectDn).addKeyType(X509CertificateType.CERTIFICATE_AUTHORITY).addCaPublicKey(rootKeyPair.getPublic()).build();
 
-		X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
+		final X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
 
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidationResult validationResult = validator.validate();
 
-		boolean isValidated = validationResult.isValidated();
-		int numFailedValidations = validationResult.getFailedValidationTypes().size();
-		X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
+		final boolean isValidated = validationResult.isValidated();
+		final int numFailedValidations = validationResult.getFailedValidationTypes().size();
+		final X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
 
 		Assertions.assertFalse(isValidated, "Unexpected validation result. expected:<failure> but was:<success>");
 		Assertions.assertEquals(1, numFailedValidations, "Unexpected number of failed validations.");
@@ -105,16 +105,16 @@ class X509CertificateValidatorNegativeTest {
 	@Test
 	void checkWhenIssuerDnInvalidThenCertificateValidationFails() throws GeneralCryptoLibException {
 
-		X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(validDate).addSubjectDn(rootSubjectDn)
+		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(validDate).addSubjectDn(rootSubjectDn)
 				.addIssuerDn(subjectDn).addKeyType(X509CertificateType.CERTIFICATE_AUTHORITY).addCaPublicKey(rootKeyPair.getPublic()).build();
 
-		X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
+		final X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
 
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidationResult validationResult = validator.validate();
 
-		boolean isValidated = validationResult.isValidated();
-		int numFailedValidations = validationResult.getFailedValidationTypes().size();
-		X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
+		final boolean isValidated = validationResult.isValidated();
+		final int numFailedValidations = validationResult.getFailedValidationTypes().size();
+		final X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
 
 		Assertions.assertFalse(isValidated, "Unexpected validation result. expected:<failure> but was:<success>");
 		Assertions.assertEquals(1, numFailedValidations, "Unexpected number of failed validations.");
@@ -124,16 +124,16 @@ class X509CertificateValidatorNegativeTest {
 	@Test
 	void checkWhenCaPublicKeyInvalidThenCertificateValidationFails() throws GeneralCryptoLibException {
 
-		X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(validDate).addSubjectDn(rootSubjectDn)
+		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(validDate).addSubjectDn(rootSubjectDn)
 				.addIssuerDn(rootSubjectDn).addKeyType(X509CertificateType.CERTIFICATE_AUTHORITY).addCaPublicKey(keyPair.getPublic()).build();
 
-		X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
+		final X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
 
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidationResult validationResult = validator.validate();
 
-		boolean isValidated = validationResult.isValidated();
-		int numFailedValidations = validationResult.getFailedValidationTypes().size();
-		X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
+		final boolean isValidated = validationResult.isValidated();
+		final int numFailedValidations = validationResult.getFailedValidationTypes().size();
+		final X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
 
 		Assertions.assertFalse(isValidated, "Unexpected validation result. expected:<failure> but was:<success>");
 		Assertions.assertEquals(1, numFailedValidations, "Unexpected number of failed validations.");
@@ -143,16 +143,16 @@ class X509CertificateValidatorNegativeTest {
 	@Test
 	void checkWhenKeyUsageInvalidThenCertificateValidationFails() throws GeneralCryptoLibException {
 
-		X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(validDate).addSubjectDn(rootSubjectDn)
+		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(validDate).addSubjectDn(rootSubjectDn)
 				.addIssuerDn(rootSubjectDn).addKeyType(X509CertificateType.SIGN).addCaPublicKey(rootKeyPair.getPublic()).build();
 
-		X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
+		final X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
 
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidationResult validationResult = validator.validate();
 
-		boolean isValidated = validationResult.isValidated();
-		int numFailedValidations = validationResult.getFailedValidationTypes().size();
-		X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
+		final boolean isValidated = validationResult.isValidated();
+		final int numFailedValidations = validationResult.getFailedValidationTypes().size();
+		final X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
 
 		Assertions.assertFalse(isValidated, "Unexpected validation result. expected:<failure> but was:<success>");
 		Assertions.assertEquals(1, numFailedValidations, "Unexpected number of failed validations.");
@@ -162,23 +162,23 @@ class X509CertificateValidatorNegativeTest {
 	@Test
 	void checkWhenKeyUsageNotSetThenCertificateValidationFails() throws GeneralCryptoLibException {
 
-		CertificateData certificateData = X509CertificateTestDataGenerator.getCertificateData(keyPair);
+		final CertificateData certificateData = X509CertificateTestDataGenerator.getCertificateData(keyPair);
 
-		CryptoX509Certificate certificateWithNoKeyUsage = (CryptoX509Certificate) X509CertificateTestDataGenerator
+		final CryptoX509Certificate certificateWithNoKeyUsage = (CryptoX509Certificate) X509CertificateTestDataGenerator
 				.getX509CertificateWithNoKeyUsage(certificateData, rootKeyPair);
 
-		X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addKeyType(X509CertificateType.SIGN).build();
+		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addKeyType(X509CertificateType.SIGN).build();
 
-		X509CertificateValidationType[] validationTypes = new X509CertificateValidationType[1];
+		final X509CertificateValidationType[] validationTypes = new X509CertificateValidationType[1];
 		validationTypes[0] = X509CertificateValidationType.KEY_TYPE;
 
-		X509CertificateValidator validator = new X509CertificateValidator(certificateWithNoKeyUsage, validationData, validationTypes);
+		final X509CertificateValidator validator = new X509CertificateValidator(certificateWithNoKeyUsage, validationData, validationTypes);
 
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidationResult validationResult = validator.validate();
 
-		boolean isValidated = validationResult.isValidated();
-		int numFailedValidations = validationResult.getFailedValidationTypes().size();
-		X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
+		final boolean isValidated = validationResult.isValidated();
+		final int numFailedValidations = validationResult.getFailedValidationTypes().size();
+		final X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
 
 		Assertions.assertFalse(isValidated, "Unexpected validation result. expected:<failure> but was:<success>");
 		Assertions.assertEquals(1, numFailedValidations, "Unexpected number of failed validations.");
@@ -188,23 +188,23 @@ class X509CertificateValidatorNegativeTest {
 	@Test
 	void checkWhenKeyUsageNotSetThenCertificateAuthorityCertificateValidationFails() throws GeneralCryptoLibException {
 
-		CertificateData certificateData = X509CertificateTestDataGenerator.getCertificateData(rootKeyPair);
+		final CertificateData certificateData = X509CertificateTestDataGenerator.getCertificateData(rootKeyPair);
 
-		CryptoX509Certificate certificateWithNoKeyUsage = (CryptoX509Certificate) X509CertificateTestDataGenerator
+		final CryptoX509Certificate certificateWithNoKeyUsage = (CryptoX509Certificate) X509CertificateTestDataGenerator
 				.getCertificateAuthorityX509CertificateWithNoKeyUsage(certificateData, rootKeyPair);
 
-		X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addKeyType(X509CertificateType.SIGN).build();
+		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addKeyType(X509CertificateType.SIGN).build();
 
-		X509CertificateValidationType[] validationTypes = new X509CertificateValidationType[1];
+		final X509CertificateValidationType[] validationTypes = new X509CertificateValidationType[1];
 		validationTypes[0] = X509CertificateValidationType.KEY_TYPE;
 
-		X509CertificateValidator validator = new X509CertificateValidator(certificateWithNoKeyUsage, validationData, validationTypes);
+		final X509CertificateValidator validator = new X509CertificateValidator(certificateWithNoKeyUsage, validationData, validationTypes);
 
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidationResult validationResult = validator.validate();
 
-		boolean isValidated = validationResult.isValidated();
-		int numFailedValidations = validationResult.getFailedValidationTypes().size();
-		X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
+		final boolean isValidated = validationResult.isValidated();
+		final int numFailedValidations = validationResult.getFailedValidationTypes().size();
+		final X509CertificateValidationType failedValidationType = validationResult.getFailedValidationTypes().get(0);
 
 		Assertions.assertFalse(isValidated, "Unexpected validation result. expected:<failure> but was:<success>");
 		Assertions.assertEquals(1, numFailedValidations, "Unexpected number of failed validations.");
@@ -214,16 +214,16 @@ class X509CertificateValidatorNegativeTest {
 	@Test
 	void checkWhenAllDataIsInvalidThenAllCertificateValidationFails() throws GeneralCryptoLibException {
 
-		X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(invalidDate).addSubjectDn(subjectDn)
+		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(invalidDate).addSubjectDn(subjectDn)
 				.addIssuerDn(subjectDn).addKeyType(X509CertificateType.SIGN).addCaPublicKey(keyPair.getPublic()).build();
 
-		X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
+		final X509CertificateValidator validator = new X509CertificateValidator(rootCertificate, validationData, validationTypes);
 
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidationResult validationResult = validator.validate();
 
-		boolean isValidated = validationResult.isValidated();
-		List<X509CertificateValidationType> failedValidationTypes = validationResult.getFailedValidationTypes();
-		int numFailedValidations = failedValidationTypes.size();
+		final boolean isValidated = validationResult.isValidated();
+		final List<X509CertificateValidationType> failedValidationTypes = validationResult.getFailedValidationTypes();
+		final int numFailedValidations = failedValidationTypes.size();
 
 		Assertions.assertFalse(isValidated, "Unexpected validation result. expected:<failure> but was:<success>");
 		Assertions.assertEquals(validationTypes.length, numFailedValidations, "Unexpected number of failed validations.");

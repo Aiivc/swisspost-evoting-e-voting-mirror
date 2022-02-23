@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.factory;
 
@@ -151,11 +151,11 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 
 		byte[] storeAsBytes = {};
 		try {
-			ZipInputStream zin = new ZipInputStream(new BufferedInputStream(in));
+			final ZipInputStream zin = new ZipInputStream(new BufferedInputStream(in));
 			ZipEntry entry = zin.getNextEntry();
 			while (entry != null) {
-				String[] entryName = entry.getName().split("\\.");
-				ZipEntryTypeEnum zipEntryType = ZipEntryTypeEnum.valueOf(entryName[0].toUpperCase());
+				final String[] entryName = entry.getName().split("\\.");
+				final ZipEntryTypeEnum zipEntryType = ZipEntryTypeEnum.valueOf(entryName[0].toUpperCase());
 				switch (zipEntryType) {
 				case SALT:
 					if (zin.read(salt) > 0) {
@@ -179,7 +179,7 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 				entry = zin.getNextEntry();
 			}
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new GeneralCryptoLibException("There was a problem reading the store. " + e.getMessage(), e);
 		}
 		if (!saltInitialized) {
@@ -191,7 +191,7 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 		try {
 			String keyAlias;
 
-			for (Enumeration<String> aliases = keyStore.aliases(); aliases.hasMoreElements(); ) {
+			for (final Enumeration<String> aliases = keyStore.aliases(); aliases.hasMoreElements(); ) {
 
 				keyAlias = aliases.nextElement();
 				if (keyStore.entryInstanceOf(keyAlias, KeyStore.SecretKeyEntry.class)) {
@@ -200,7 +200,7 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 					privateKeyAliases.add(keyAlias);
 				}
 			}
-		} catch (KeyStoreException e) {
+		} catch (final KeyStoreException e) {
 			throw new CryptoLibException(e);
 		}
 	}
@@ -231,34 +231,34 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 		this.configSecretKeyAlgorithmAndSpec = configSecretKeyAlgorithmAndSpec;
 		cryptoSymmetricAuthenticatedCipher = symmetricAuthenticatedCipherFactory.create();
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		try {
-			HashMap<?, ?> jsonTree = mapper.readValue(in, HashMap.class);
-			String saltEncoded = (String) jsonTree.get("salt");
+			final HashMap<?, ?> jsonTree = mapper.readValue(in, HashMap.class);
+			final String saltEncoded = (String) jsonTree.get("salt");
 			System.arraycopy(Base64.getDecoder().decode(saltEncoded), 0, salt, 0, this.cryptoPBKDFDeriver.getSaltBytesLength());
 
-			HashMap<?, ?> secrets = (HashMap<?, ?>) jsonTree.get("secrets");
+			final HashMap<?, ?> secrets = (HashMap<?, ?>) jsonTree.get("secrets");
 			if (secrets != null) {
-				for (Map.Entry<?, ?> entry : secrets.entrySet()) {
-					String alias = entry.getKey().toString();
-					byte[] key = Base64.getDecoder().decode(entry.getValue().toString());
+				for (final Map.Entry<?, ?> entry : secrets.entrySet()) {
+					final String alias = entry.getKey().toString();
+					final byte[] key = Base64.getDecoder().decode(entry.getValue().toString());
 					secretKeys.put(alias, key);
 					secretKeyAliases.add(alias);
 				}
 			}
 
-			HashMap<?, ?> elGamalPrivateKeysFromJsonTree = (HashMap<?, ?>) jsonTree.get("egPrivKeys");
+			final HashMap<?, ?> elGamalPrivateKeysFromJsonTree = (HashMap<?, ?>) jsonTree.get("egPrivKeys");
 			if (elGamalPrivateKeysFromJsonTree != null) {
-				for (Map.Entry<?, ?> entry : elGamalPrivateKeysFromJsonTree.entrySet()) {
-					String alias = entry.getKey().toString();
-					byte[] key = Base64.getDecoder().decode(entry.getValue().toString());
+				for (final Map.Entry<?, ?> entry : elGamalPrivateKeysFromJsonTree.entrySet()) {
+					final String alias = entry.getKey().toString();
+					final byte[] key = Base64.getDecoder().decode(entry.getValue().toString());
 					this.elGamalPrivateKeys.put(alias, key);
 					elGamalPrivateKeyAliases.add(alias);
 				}
 			}
 
-			String storeEncoded = (String) jsonTree.get("store");
-			byte[] storeAsByte = Base64.getDecoder().decode(storeEncoded);
+			final String storeEncoded = (String) jsonTree.get("store");
+			final byte[] storeAsByte = Base64.getDecoder().decode(storeEncoded);
 
 			if (storeAsByte == null) {
 				keyStore = createEmptyKeyStore();
@@ -268,7 +268,7 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 				try {
 					String keyAlias;
 
-					for (Enumeration<String> aliases = keyStore.aliases(); aliases.hasMoreElements(); ) {
+					for (final Enumeration<String> aliases = keyStore.aliases(); aliases.hasMoreElements(); ) {
 
 						keyAlias = aliases.nextElement();
 						if (keyStore.entryInstanceOf(keyAlias, KeyStore.SecretKeyEntry.class)) {
@@ -277,21 +277,21 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 							privateKeyAliases.add(keyAlias);
 						}
 					}
-				} catch (KeyStoreException e) {
+				} catch (final KeyStoreException e) {
 					throw new CryptoLibException(e);
 				}
 			}
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new CryptoLibException(e);
 		}
 	}
 
 	private static byte[] readBytes(final InputStream stream) throws IOException {
-		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 		try {
 			int length;
-			byte[] buffer = new byte[1024 * 10];
+			final byte[] buffer = new byte[1024 * 10];
 			while ((length = stream.read(buffer)) > 0) {
 				bytes.write(buffer, 0, length);
 			}
@@ -309,13 +309,13 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 		}
 	}
 
-	private static char[] derivePassword(byte[] key) {
+	private static char[] derivePassword(final byte[] key) {
 		return new BigInteger(key).toString(Character.MAX_RADIX).toCharArray();
 	}
 
 	private static void checkDecryptedAlias(final String alias, final byte[] decrypt) throws GeneralCryptoLibException {
-		byte[] decryptedAlias = Arrays.copyOf(decrypt, alias.length());
-		byte[] aliasBytes = alias.getBytes(StandardCharsets.UTF_8);
+		final byte[] decryptedAlias = Arrays.copyOf(decrypt, alias.length());
+		final byte[] aliasBytes = alias.getBytes(StandardCharsets.UTF_8);
 		if (!Arrays.equals(decryptedAlias, aliasBytes)) {
 			throw new GeneralCryptoLibException("Data was tampered");
 		}
@@ -334,11 +334,11 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 		Validate.inRange(password.length, ExtendedKeyStoreConstants.MINIMUM_SKS_PASSWORD_LENGTH,
 				ExtendedKeyStoreConstants.MAXIMUM_SKS_PASSWORD_LENGTH, "Private key password length", "", "");
 		Validate.notNullOrEmpty(chain, "Certificate chain");
-		for (Certificate certificate : chain) {
+		for (final Certificate certificate : chain) {
 			Validate.notNull(certificate, "Certificate in chain");
 			try {
 				Validate.notNullOrEmpty(certificate.getEncoded(), "Content of certificate in chain");
-			} catch (CertificateEncodingException e) {
+			} catch (final CertificateEncodingException e) {
 				throw new GeneralCryptoLibException("Could not validate content of certificate in chain.", e);
 			}
 		}
@@ -372,13 +372,13 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 	}
 
 	private KeyStore createEmptyKeyStore() {
-		KeyStore store;
+		final KeyStore store;
 		try {
 			store = getInstance(keyStoreType, keyStoreProvider);
 			store.load(null, null);
 			return store;
 
-		} catch (GeneralSecurityException | IOException e) {
+		} catch (final GeneralSecurityException | IOException e) {
 			throw new CryptoLibException(CREATE_ERROR, e);
 		}
 	}
@@ -398,7 +398,7 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 
 		try {
 			return keyStore.getCertificateChain(alias);
-		} catch (KeyStoreException e) {
+		} catch (final KeyStoreException e) {
 			throw new CryptoLibException(e);
 		}
 	}
@@ -419,17 +419,17 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 		Validate.notNullOrBlank(alias, SECRET_KEY_ALIAS);
 		Validate.notNullOrBlank(password, "Secret key password");
 
-		byte[] data = secretKeys.get(alias);
+		final byte[] data = secretKeys.get(alias);
 		if (data == null || data.length == 0) {
 			return null;
 		}
 
-		String algorithm = configSecretKeyAlgorithmAndSpec.getAlgorithm();
+		final String algorithm = configSecretKeyAlgorithmAndSpec.getAlgorithm();
 
-		byte[] key = deriveKey(password);
-		SecretKey secretKey = new SecretKeySpec(key, algorithm);
+		final byte[] key = deriveKey(password);
+		final SecretKey secretKey = new SecretKeySpec(key, algorithm);
 
-		byte[] decrypt = cryptoSymmetricAuthenticatedCipher.getAuthenticatedDecryption(secretKey, data);
+		final byte[] decrypt = cryptoSymmetricAuthenticatedCipher.getAuthenticatedDecryption(secretKey, data);
 
 		checkDecryptedLength(alias, decrypt);
 		checkDecryptedAlias(alias, decrypt);
@@ -460,12 +460,12 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 		Validate.notNullOrBlank(alias, PRIVATE_KEY_ALIAS);
 		Validate.notNullOrBlank(password, "Private key password");
 
-		byte[] key = deriveKey(password);
-		char[] derivedPassword = derivePassword(key);
-		PrivateKey privateKey;
+		final byte[] key = deriveKey(password);
+		final char[] derivedPassword = derivePassword(key);
+		final PrivateKey privateKey;
 		try {
 			privateKey = (PrivateKey) keyStore.getKey(alias, derivedPassword);
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new CryptoLibException("Could not retrieve private key from key store, using derived password", e);
 		}
 		cache.putForPrivateKey(alias, password, key);
@@ -488,13 +488,13 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 	}
 
 	private KeyStore loadKeyStore(final byte[] bytes, final char[] password) throws GeneralCryptoLibException {
-		byte[] key = deriveKey(password);
-		char[] derivedPassword = derivePassword(key);
-		KeyStore store;
-		try (InputStream stream = new ByteArrayInputStream(bytes)) {
+		final byte[] key = deriveKey(password);
+		final char[] derivedPassword = derivePassword(key);
+		final KeyStore store;
+		try (final InputStream stream = new ByteArrayInputStream(bytes)) {
 			store = getInstance(keyStoreType, keyStoreProvider);
 			store.load(stream, derivedPassword);
-		} catch (GeneralSecurityException | IOException e) {
+		} catch (final GeneralSecurityException | IOException e) {
 			throw new GeneralCryptoLibException(LOAD_ERROR, e);
 		}
 		cache.putForKeyStore(password, key);
@@ -519,11 +519,11 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 
 		validatePrivateKeyEntry(alias, key, password, chain);
 
-		byte[] derivedKey = deriveKey(password);
-		char[] derivedPassword = derivePassword(derivedKey);
+		final byte[] derivedKey = deriveKey(password);
+		final char[] derivedPassword = derivePassword(derivedKey);
 		try {
 			keyStore.setKeyEntry(alias, key, derivedPassword, chain);
-		} catch (KeyStoreException e) {
+		} catch (final KeyStoreException e) {
 			throw new CryptoLibException(ADD_ENTRY_ERROR, e);
 		}
 		privateKeyAliases.add(alias);
@@ -545,13 +545,13 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 
 		validateSecretKeyEntry(alias, secretKey, password);
 
-		byte[] encodedKey = secretKey.getEncoded();
-		byte[] data = ByteArrays.concatenate(alias.getBytes(StandardCharsets.UTF_8), encodedKey);
+		final byte[] encodedKey = secretKey.getEncoded();
+		final byte[] data = ByteArrays.concatenate(alias.getBytes(StandardCharsets.UTF_8), encodedKey);
 
-		byte[] derivedKey = deriveKey(password);
-		SecretKeySpec secretKeySpec = new SecretKeySpec(derivedKey, configSecretKeyAlgorithmAndSpec.getAlgorithm());
+		final byte[] derivedKey = deriveKey(password);
+		final SecretKeySpec secretKeySpec = new SecretKeySpec(derivedKey, configSecretKeyAlgorithmAndSpec.getAlgorithm());
 
-		byte[] encrypted = cryptoSymmetricAuthenticatedCipher.genAuthenticatedEncryption(secretKeySpec, data);
+		final byte[] encrypted = cryptoSymmetricAuthenticatedCipher.genAuthenticatedEncryption(secretKeySpec, data);
 		secretKeys.put(alias, encrypted);
 		secretKeyAliases.add(alias);
 		cache.putForSecretKey(alias, password, derivedKey);
@@ -562,13 +562,13 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 
 		validateElGamalKeyEntry(alias, key, password);
 
-		byte[] encodedKey = key.toJson().getBytes(StandardCharsets.UTF_8);
-		byte[] data = ByteArrays.concatenate(alias.getBytes(StandardCharsets.UTF_8), encodedKey);
+		final byte[] encodedKey = key.toJson().getBytes(StandardCharsets.UTF_8);
+		final byte[] data = ByteArrays.concatenate(alias.getBytes(StandardCharsets.UTF_8), encodedKey);
 
-		byte[] derivedKey = deriveKey(password);
-		SecretKeySpec secretKeySpec = new SecretKeySpec(derivedKey, configSecretKeyAlgorithmAndSpec.getAlgorithm());
+		final byte[] derivedKey = deriveKey(password);
+		final SecretKeySpec secretKeySpec = new SecretKeySpec(derivedKey, configSecretKeyAlgorithmAndSpec.getAlgorithm());
 
-		byte[] encrypted = cryptoSymmetricAuthenticatedCipher.genAuthenticatedEncryption(secretKeySpec, data);
+		final byte[] encrypted = cryptoSymmetricAuthenticatedCipher.genAuthenticatedEncryption(secretKeySpec, data);
 		elGamalPrivateKeys.put(alias, encrypted);
 		elGamalPrivateKeyAliases.add(alias);
 		cache.putForElGamalPrivateKey(alias, password, derivedKey);
@@ -580,21 +580,21 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 		Validate.notNullOrBlank(alias, ELGAMAL_PRIVATE_KEY_ALIAS);
 		Validate.notNullOrBlank(password, "ElGamal private key password");
 
-		byte[] data = elGamalPrivateKeys.get(alias);
+		final byte[] data = elGamalPrivateKeys.get(alias);
 		if (data == null || data.length == 0) {
 			return null;
 		}
 
-		byte[] key = deriveKey(password);
-		SecretKey secretKey = new SecretKeySpec(key, configSecretKeyAlgorithmAndSpec.getAlgorithm());
+		final byte[] key = deriveKey(password);
+		final SecretKey secretKey = new SecretKeySpec(key, configSecretKeyAlgorithmAndSpec.getAlgorithm());
 
-		byte[] decrypt = cryptoSymmetricAuthenticatedCipher.getAuthenticatedDecryption(secretKey, data);
+		final byte[] decrypt = cryptoSymmetricAuthenticatedCipher.getAuthenticatedDecryption(secretKey, data);
 		checkDecryptedAlias(alias, decrypt);
 
 		cache.putForElGamalPrivateKey(alias, password, key);
 
-		int length = decrypt.length - alias.length();
-		String json = new String(decrypt, alias.length(), length, StandardCharsets.UTF_8);
+		final int length = decrypt.length - alias.length();
+		final String json = new String(decrypt, alias.length(), length, StandardCharsets.UTF_8);
 		return ElGamalPrivateKey.fromJson(json);
 	}
 
@@ -614,54 +614,54 @@ public final class CryptoExtendedKeyStoreWithPBKDF implements CryptoAPIExtendedK
 		Validate.inRange(password.length, ExtendedKeyStoreConstants.MINIMUM_SKS_PASSWORD_LENGTH,
 				ExtendedKeyStoreConstants.MAXIMUM_SKS_PASSWORD_LENGTH, "Key store password length", "", "");
 
-		byte[] derivedKey = deriveKey(password);
-		char[] derivePassword = derivePassword(derivedKey);
+		final byte[] derivedKey = deriveKey(password);
+		final char[] derivePassword = derivePassword(derivedKey);
 
-		ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(out));
+		final ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(out));
 		try {
 
-			ZipEntry saltEntry = new ZipEntry(ZipEntryTypeEnum.SALT.name());
+			final ZipEntry saltEntry = new ZipEntry(ZipEntryTypeEnum.SALT.name());
 			zos.putNextEntry(saltEntry);
 			zos.write(salt);
 
-			for (Map.Entry<String, byte[]> entry : secretKeys.entrySet()) {
-				ZipEntry secretEntry = new ZipEntry(String.format("%s.%s", ZipEntryTypeEnum.SECRET.name(), entry.getKey()));
+			for (final Map.Entry<String, byte[]> entry : secretKeys.entrySet()) {
+				final ZipEntry secretEntry = new ZipEntry(String.format("%s.%s", ZipEntryTypeEnum.SECRET.name(), entry.getKey()));
 				zos.putNextEntry(secretEntry);
 				zos.write(entry.getValue());
 			}
 
-			for (Map.Entry<String, byte[]> entry : elGamalPrivateKeys.entrySet()) {
-				ZipEntry keyEntry = new ZipEntry(String.format("%s.%s", ZipEntryTypeEnum.ELGAMAL.name(), entry.getKey()));
+			for (final Map.Entry<String, byte[]> entry : elGamalPrivateKeys.entrySet()) {
+				final ZipEntry keyEntry = new ZipEntry(String.format("%s.%s", ZipEntryTypeEnum.ELGAMAL.name(), entry.getKey()));
 				zos.putNextEntry(keyEntry);
 				zos.write(entry.getValue());
 			}
 
-			ZipEntry storeEntry = new ZipEntry(ZipEntryTypeEnum.STORE.name());
+			final ZipEntry storeEntry = new ZipEntry(ZipEntryTypeEnum.STORE.name());
 			zos.putNextEntry(storeEntry);
 			try {
 				keyStore.store(zos, derivePassword);
-			} catch (GeneralSecurityException e) {
+			} catch (final GeneralSecurityException e) {
 				throw new CryptoLibException(e);
 			}
 
 			zos.finish();
 			zos.flush();
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new CryptoLibException(CREATE_ERROR, e);
 		}
 		cache.putForKeyStore(password, derivedKey);
 	}
 
 	@Override
-	public String toJSON(char[] password) throws GeneralCryptoLibException {
-		byte[] key = deriveKey(password);
-		char[] derivedPassword = derivePassword(key);
-		byte[] keyStoreJS;
-		try (ByteArrayOutputStream stream = new ByteArrayOutputStream()) {
+	public String toJSON(final char[] password) throws GeneralCryptoLibException {
+		final byte[] key = deriveKey(password);
+		final char[] derivedPassword = derivePassword(key);
+		final byte[] keyStoreJS;
+		try (final ByteArrayOutputStream stream = new ByteArrayOutputStream()) {
 			keyStore.store(stream, derivedPassword);
 			keyStoreJS = stream.toByteArray();
-		} catch (GeneralSecurityException | IOException e) {
+		} catch (final GeneralSecurityException | IOException e) {
 			throw new GeneralCryptoLibException("Failed to serialize to JSON.", e);
 		}
 		cache.putForKeyStore(password, key);

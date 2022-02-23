@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.securerandom.factory;
 
@@ -86,7 +86,7 @@ public final class SecureRandomFactory extends CryptolibFactory {
 						secureRandomPolicy.getSecureRandomAlgorithmAndProvider().getProvider().getProviderName());
 			}
 
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new CryptoLibException("Failed to create SecureRandom in this environment. Attempted to use the provider: " + secureRandomPolicy
 					.getSecureRandomAlgorithmAndProvider().getProvider() + ", and the algorithm: " + secureRandomPolicy
 					.getSecureRandomAlgorithmAndProvider().getAlgorithm() + ". Error message was " + e.getMessage(), e);

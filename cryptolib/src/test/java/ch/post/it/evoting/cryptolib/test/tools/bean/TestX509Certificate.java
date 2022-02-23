@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.test.tools.bean;
 
@@ -32,7 +32,7 @@ public class TestX509Certificate extends X509Certificate {
 
 		notBefore = new Date(System.currentTimeMillis());
 
-		Calendar calendar = Calendar.getInstance();
+		final Calendar calendar = Calendar.getInstance();
 		calendar.add(Calendar.YEAR, 1);
 		notAfter = calendar.getTime();
 	}
@@ -192,7 +192,7 @@ public class TestX509Certificate extends X509Certificate {
 	 * @see java.lang.Object#equals(java.lang.Object)
 	 */
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -202,7 +202,7 @@ public class TestX509Certificate extends X509Certificate {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		TestX509Certificate other = (TestX509Certificate) obj;
+		final TestX509Certificate other = (TestX509Certificate) obj;
 		if (publicKey == null) {
 			return other.publicKey == null;
 		} else {

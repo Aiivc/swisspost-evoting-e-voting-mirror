@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.service;
 
@@ -36,18 +36,18 @@ class MultithreadSymmetricServiceIT {
 		secretKey = SymmetricTestDataGenerator.getSecretKeyForEncryption();
 	}
 
-	private static void assertServiceIsThreadSafe(SymmetricServiceAPI service) {
-		int size = Runtime.getRuntime().availableProcessors();
-		Collection<Callable<Void>> tasks = new ArrayList<>(size);
+	private static void assertServiceIsThreadSafe(final SymmetricServiceAPI service) {
+		final int size = Runtime.getRuntime().availableProcessors();
+		final Collection<Callable<Void>> tasks = new ArrayList<>(size);
 		for (int i = 0; i < size; i++) {
 			tasks.add(() -> invokeService(service, size * 2));
 		}
 
 		Collection<Future<Void>> futures;
-		ExecutorService executor = Executors.newFixedThreadPool(size);
+		final ExecutorService executor = Executors.newFixedThreadPool(size);
 		try {
 			futures = executor.invokeAll(tasks);
-		} catch (InterruptedException e) {
+		} catch (final InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new AssertionError(e);
 		} finally {
@@ -55,21 +55,21 @@ class MultithreadSymmetricServiceIT {
 		}
 
 		try {
-			for (Future<Void> future : futures) {
+			for (final Future<Void> future : futures) {
 				future.get();
 			}
-		} catch (InterruptedException e) {
+		} catch (final InterruptedException e) {
 			Thread.currentThread().interrupt();
 			throw new AssertionError(e);
-		} catch (ExecutionException e) {
+		} catch (final ExecutionException e) {
 			throw new AssertionError(e.getCause());
 		}
 	}
 
-	private static Void invokeService(SymmetricServiceAPI service, int count) throws GeneralCryptoLibException {
+	private static Void invokeService(final SymmetricServiceAPI service, final int count) throws GeneralCryptoLibException {
 		for (int i = 0; i < count; i++) {
-			byte[] encrypted = service.encrypt(secretKey, DATA);
-			byte[] decrypted = service.decrypt(secretKey, encrypted);
+			final byte[] encrypted = service.encrypt(secretKey, DATA);
+			final byte[] decrypted = service.decrypt(secretKey, encrypted);
 			if (!Arrays.equals(DATA, decrypted)) {
 				throw new GeneralCryptoLibException("Data is corrupted.");
 			}
@@ -79,23 +79,23 @@ class MultithreadSymmetricServiceIT {
 
 	@Test
 	void okWhenThreadSafeServicesUsedPoolOf1Test() {
-		GenericObjectPoolConfig config = new GenericObjectPoolConfig();
+		final GenericObjectPoolConfig config = new GenericObjectPoolConfig();
 		config.setMaxTotal(1);
-		SymmetricServiceAPI service = new PollingSymmetricServiceFactory(config).create();
+		final SymmetricServiceAPI service = new PollingSymmetricServiceFactory(config).create();
 		assertServiceIsThreadSafe(service);
 	}
 
 	@Test
 	void usingHelperTest() throws GeneralCryptoLibException {
-		SymmetricServiceAPI service = SymmetricServiceFactoryHelper.getFactoryOfThreadSafeServices().create();
+		final SymmetricServiceAPI service = SymmetricServiceFactoryHelper.getFactoryOfThreadSafeServices().create();
 		assertServiceIsThreadSafe(service);
 	}
 
 	@Test
 	void usingHelperWithParamsTest() throws GeneralCryptoLibException {
-		GenericObjectPoolConfig config = new GenericObjectPoolConfig();
+		final GenericObjectPoolConfig config = new GenericObjectPoolConfig();
 		config.setMaxTotal(1);
-		SymmetricServiceAPI service = SymmetricServiceFactoryHelper.getFactoryOfThreadSafeServices(config).create();
+		final SymmetricServiceAPI service = SymmetricServiceFactoryHelper.getFactoryOfThreadSafeServices(config).create();
 		assertServiceIsThreadSafe(service);
 	}
 }

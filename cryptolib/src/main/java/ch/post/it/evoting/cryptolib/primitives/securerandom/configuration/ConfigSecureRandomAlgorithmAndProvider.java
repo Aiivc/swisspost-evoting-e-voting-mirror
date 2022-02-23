@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.securerandom.configuration;
 
@@ -52,7 +52,7 @@ public enum ConfigSecureRandomAlgorithmAndProvider {
 	 */
 	public boolean isOSCompliant(final OperatingSystem operatingSystem) {
 
-		for (OperatingSystem oS : operatingSystems) {
+		for (final OperatingSystem oS : operatingSystems) {
 			if (operatingSystem == oS) {
 				return true;
 			}

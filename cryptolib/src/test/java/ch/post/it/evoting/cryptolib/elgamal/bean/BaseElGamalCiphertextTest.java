@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -42,16 +42,16 @@ class BaseElGamalCiphertextTest {
 
 	@Test
 	void testGetPhis() throws GeneralCryptoLibException {
-		ZpGroupElement ge1 = new ZpGroupElement(BigInteger.ONE, _group);
-		ZpGroupElement ge2 = new ZpGroupElement(new BigInteger("2"), _group);
+		final ZpGroupElement ge1 = new ZpGroupElement(BigInteger.ONE, _group);
+		final ZpGroupElement ge2 = new ZpGroupElement(new BigInteger("2"), _group);
 
-		ZpGroupElement gamma = createGamma();
+		final ZpGroupElement gamma = createGamma();
 
-		List<ZpGroupElement> phis = new ArrayList<>();
+		final List<ZpGroupElement> phis = new ArrayList<>();
 		phis.add(ge1);
 		phis.add(ge2);
 
-		BaseElGamalCiphertext<ZpGroupElement> values = new BaseElGamalCiphertext<>(gamma, phis);
+		final BaseElGamalCiphertext<ZpGroupElement> values = new BaseElGamalCiphertext<>(gamma, phis);
 
 		Assertions.assertEquals(phis, values.getPhis(), "The phis returned are not the phis expected");
 	}
@@ -59,17 +59,17 @@ class BaseElGamalCiphertextTest {
 	@Test
 	void testConstructorWithFullList() throws GeneralCryptoLibException {
 
-		BigInteger p = BigInteger.TEN;
+		final BigInteger p = BigInteger.TEN;
 
-		List<ZpGroupElement> ciphertext = new ArrayList<>();
-		ZpGroupElement gamma = new ZpGroupElement(BigInteger.ONE, _group);
+		final List<ZpGroupElement> ciphertext = new ArrayList<>();
+		final ZpGroupElement gamma = new ZpGroupElement(BigInteger.ONE, _group);
 
-		List<ZpGroupElement> phis = getSamplePhisList(p, new BigInteger("2"), new BigInteger("4"));
+		final List<ZpGroupElement> phis = getSamplePhisList(p, new BigInteger("2"), new BigInteger("4"));
 
 		ciphertext.add(gamma);
 		ciphertext.addAll(phis);
 
-		BaseElGamalCiphertext<ZpGroupElement> values = new BaseElGamalCiphertext<>(ciphertext);
+		final BaseElGamalCiphertext<ZpGroupElement> values = new BaseElGamalCiphertext<>(ciphertext);
 
 		Assertions.assertEquals(gamma, values.getGamma(), "The gamma has not the expected value");
 		Assertions.assertEquals(phis, values.getPhis(), "The list of phis is not the expected one");
@@ -78,16 +78,16 @@ class BaseElGamalCiphertextTest {
 	@Test
 	void testGetValuesMethod() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> ciphertext = new ArrayList<>();
+		final List<ZpGroupElement> ciphertext = new ArrayList<>();
 
-		List<ZpGroupElement> phis = createPhis();
+		final List<ZpGroupElement> phis = createPhis();
 
-		ZpGroupElement gamma = createGamma();
+		final ZpGroupElement gamma = createGamma();
 
 		ciphertext.add(gamma);
 		ciphertext.addAll(phis);
 
-		BaseElGamalCiphertext<ZpGroupElement> values = new BaseElGamalCiphertext<>(ciphertext);
+		final BaseElGamalCiphertext<ZpGroupElement> values = new BaseElGamalCiphertext<>(ciphertext);
 
 		Assertions.assertEquals(gamma, values.getValues().get(0), "The gamma has not the expected value");
 		Assertions.assertEquals(phis, values.getValues().subList(1, values.getValues().size()), "The list of phis is not the expected one");
@@ -97,30 +97,30 @@ class BaseElGamalCiphertextTest {
 	@Test
 	void testGetGamma() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> phis = createPhis();
-		ZpGroupElement gamma = createGamma();
+		final List<ZpGroupElement> phis = createPhis();
+		final ZpGroupElement gamma = createGamma();
 
-		BaseElGamalCiphertext<ZpGroupElement> preComputationValues = new BaseElGamalCiphertext<>(gamma, phis);
+		final BaseElGamalCiphertext<ZpGroupElement> preComputationValues = new BaseElGamalCiphertext<>(gamma, phis);
 		Assertions.assertEquals(gamma, preComputationValues.getGamma(), "The gamma returned by the get method is not the gamma expected");
 	}
 
 	@Test
 	void testGetPrePhis() throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> phis = createPhis();
-		ZpGroupElement gamma = createGamma();
+		final List<ZpGroupElement> phis = createPhis();
+		final ZpGroupElement gamma = createGamma();
 
-		BaseElGamalCiphertext<ZpGroupElement> preComputationValues = new BaseElGamalCiphertext<>(gamma, phis);
+		final BaseElGamalCiphertext<ZpGroupElement> preComputationValues = new BaseElGamalCiphertext<>(gamma, phis);
 
 		Assertions.assertEquals(phis, preComputationValues.getPhis(), "The phis returned are not the phis expected");
 	}
 
 	private List<ZpGroupElement> getSamplePhisList(final BigInteger p, final BigInteger phi1Value, final BigInteger phi2Value)
 			throws GeneralCryptoLibException {
-		List<ZpGroupElement> phis = new ArrayList<>();
+		final List<ZpGroupElement> phis = new ArrayList<>();
 
-		ZpGroupElement phi1 = new ZpGroupElement(phi1Value, _group);
-		ZpGroupElement phi2 = new ZpGroupElement(phi2Value, _group);
+		final ZpGroupElement phi1 = new ZpGroupElement(phi1Value, _group);
+		final ZpGroupElement phi2 = new ZpGroupElement(phi2Value, _group);
 
 		phis.add(phi1);
 		phis.add(phi2);
@@ -129,10 +129,10 @@ class BaseElGamalCiphertextTest {
 	}
 
 	private List<ZpGroupElement> createPhis() throws GeneralCryptoLibException {
-		ZpGroupElement ge1 = new ZpGroupElement(BigInteger.ONE, _group);
-		ZpGroupElement ge2 = new ZpGroupElement(new BigInteger("2"), _group);
+		final ZpGroupElement ge1 = new ZpGroupElement(BigInteger.ONE, _group);
+		final ZpGroupElement ge2 = new ZpGroupElement(new BigInteger("2"), _group);
 
-		List<ZpGroupElement> phis = new ArrayList<>();
+		final List<ZpGroupElement> phis = new ArrayList<>();
 		phis.add(ge1);
 		phis.add(ge2);
 

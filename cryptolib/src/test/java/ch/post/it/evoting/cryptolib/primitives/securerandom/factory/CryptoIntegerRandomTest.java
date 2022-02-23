@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.securerandom.factory;
 
@@ -55,7 +55,7 @@ class CryptoIntegerRandomTest {
 	@Test
 	void testThatGeneratesGivenBitLength() {
 		for (int numBits = 1; numBits < 100; numBits++) {
-			BigInteger bigInteger = cryptoIntegerRandom.genRandomIntegerByBits(numBits);
+			final BigInteger bigInteger = cryptoIntegerRandom.genRandomIntegerByBits(numBits);
 			assertTrue(numBits >= bigInteger.bitLength());
 		}
 	}
@@ -90,13 +90,13 @@ class CryptoIntegerRandomTest {
 
 	@Test
 	void testBoundedIntegerGenerationThrowsForNegativeBound() {
-		BigInteger upperBound = BigInteger.valueOf(-1);
+		final BigInteger upperBound = BigInteger.valueOf(-1);
 		assertThrows(IllegalArgumentException.class, () -> cryptoIntegerRandom.genRandomIntegerUpperBounded(upperBound));
 	}
 
 	@Test
 	void testBoundedIntegerGenerationThrowsForOBound() {
-		BigInteger upperBound = BigInteger.ZERO;
+		final BigInteger upperBound = BigInteger.ZERO;
 		assertThrows(IllegalArgumentException.class, () -> cryptoIntegerRandom.genRandomIntegerUpperBounded(upperBound));
 	}
 
@@ -104,7 +104,7 @@ class CryptoIntegerRandomTest {
 
 	@Test
 	void testBoundedIntegerGeneration() {
-		BigInteger randomNumber = cryptoIntegerRandom.genRandomIntegerUpperBounded(BigInteger.ONE);
+		final BigInteger randomNumber = cryptoIntegerRandom.genRandomIntegerUpperBounded(BigInteger.ONE);
 		assertEquals(BigInteger.ZERO, randomNumber);
 	}
 }

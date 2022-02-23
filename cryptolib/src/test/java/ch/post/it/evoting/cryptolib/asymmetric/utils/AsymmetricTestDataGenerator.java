@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.utils;
 
@@ -35,7 +35,7 @@ public class AsymmetricTestDataGenerator {
 	 */
 	public static KeyPair getKeyPairForEncryption() {
 
-		AsymmetricService asymmetricService = new AsymmetricService();
+		final AsymmetricService asymmetricService = new AsymmetricService();
 
 		return asymmetricService.getKeyPairForEncryption();
 	}
@@ -48,7 +48,7 @@ public class AsymmetricTestDataGenerator {
 	 */
 	public static KeyPair getKeyPairForSigning() {
 
-		AsymmetricService asymmetricService = new AsymmetricService();
+		final AsymmetricService asymmetricService = new AsymmetricService();
 
 		return asymmetricService.getKeyPairForSigning();
 	}
@@ -95,13 +95,13 @@ public class AsymmetricTestDataGenerator {
 	 */
 	public static KeyPair getIllegaSizeKeyPairForEncryption() throws GeneralCryptoLibException {
 
-		KeyPairPolicy keyPairPolicy = new KeyPairPolicyFromProperties();
+		final KeyPairPolicy keyPairPolicy = new KeyPairPolicyFromProperties();
 
-		String algorithm = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getAlgorithm();
+		final String algorithm = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getAlgorithm();
 
-		Provider provider = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getProvider();
+		final Provider provider = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getProvider();
 
-		KeyPairGenerator keyPairGenerator = getKeyPairGenerator(algorithm, provider, ILLEGAL_KEY_SIZE_IN_BITS);
+		final KeyPairGenerator keyPairGenerator = getKeyPairGenerator(algorithm, provider, ILLEGAL_KEY_SIZE_IN_BITS);
 
 		return keyPairGenerator.generateKeyPair();
 	}
@@ -114,13 +114,13 @@ public class AsymmetricTestDataGenerator {
 	 */
 	public static KeyPair getIllegalSizeKeyPairForSigning() throws GeneralCryptoLibException {
 
-		KeyPairPolicy keyPairPolicy = new KeyPairPolicyFromProperties();
+		final KeyPairPolicy keyPairPolicy = new KeyPairPolicyFromProperties();
 
-		String algorithm = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getAlgorithm();
+		final String algorithm = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getAlgorithm();
 
-		Provider provider = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getProvider();
+		final Provider provider = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getProvider();
 
-		KeyPairGenerator keyPairGenerator = getKeyPairGenerator(algorithm, provider, ILLEGAL_KEY_SIZE_IN_BITS);
+		final KeyPairGenerator keyPairGenerator = getKeyPairGenerator(algorithm, provider, ILLEGAL_KEY_SIZE_IN_BITS);
 
 		return keyPairGenerator.generateKeyPair();
 	}
@@ -134,7 +134,7 @@ public class AsymmetricTestDataGenerator {
 	 */
 	public static KeyPair[] getKeyPairsForEncryption(final int numKeyPairs) throws GeneralCryptoLibException {
 
-		KeyPair[] keyPairs = new KeyPair[numKeyPairs];
+		final KeyPair[] keyPairs = new KeyPair[numKeyPairs];
 		for (int i = 0; i < numKeyPairs; i++) {
 			keyPairs[i] = getKeyPairForEncryption();
 		}
@@ -151,7 +151,7 @@ public class AsymmetricTestDataGenerator {
 	 */
 	public static KeyPair[] getKeyPairsForSigning(final int numKeyPairs) throws GeneralCryptoLibException {
 
-		KeyPair[] keyPairs = new KeyPair[numKeyPairs];
+		final KeyPair[] keyPairs = new KeyPair[numKeyPairs];
 		for (int i = 0; i < numKeyPairs; i++) {
 			keyPairs[i] = getKeyPairForSigning();
 		}
@@ -167,8 +167,8 @@ public class AsymmetricTestDataGenerator {
 	 */
 	public static PublicKey[] extractPublicKeys(final KeyPair... keyPairs) {
 
-		int numPublicKeys = keyPairs.length;
-		PublicKey[] publicKeys = new PublicKey[numPublicKeys];
+		final int numPublicKeys = keyPairs.length;
+		final PublicKey[] publicKeys = new PublicKey[numPublicKeys];
 		for (int i = 0; i < numPublicKeys; i++) {
 			publicKeys[i] = keyPairs[i].getPublic();
 		}
@@ -184,8 +184,8 @@ public class AsymmetricTestDataGenerator {
 	 */
 	public static PrivateKey[] extractPrivateKeys(final KeyPair... keyPairs) {
 
-		int numPrivateKeys = keyPairs.length;
-		PrivateKey[] privateKeys = new PrivateKey[numPrivateKeys];
+		final int numPrivateKeys = keyPairs.length;
+		final PrivateKey[] privateKeys = new PrivateKey[numPrivateKeys];
 		for (int i = 0; i < numPrivateKeys; i++) {
 			privateKeys[i] = keyPairs[i].getPrivate();
 		}
@@ -195,7 +195,7 @@ public class AsymmetricTestDataGenerator {
 
 	private static boolean keyPairFound(final KeyPair keyPair, final KeyPair[] existingList) {
 
-		for (KeyPair pair : existingList) {
+		for (final KeyPair pair : existingList) {
 			if (Arrays.equals(pair.getPrivate().getEncoded(), keyPair.getPrivate().getEncoded())) {
 				return true;
 			}
@@ -207,22 +207,22 @@ public class AsymmetricTestDataGenerator {
 	private static KeyPairGenerator getKeyPairGenerator(final String algorithm, final Provider provider, final int keySize)
 			throws GeneralCryptoLibException {
 
-		KeyPairGenerator keyPairGenerator;
+		final KeyPairGenerator keyPairGenerator;
 		try {
 			if (Provider.DEFAULT == provider) {
 				keyPairGenerator = KeyPairGenerator.getInstance(algorithm);
 			} else {
 				keyPairGenerator = KeyPairGenerator.getInstance(algorithm, provider.getProviderName());
 			}
-		} catch (NoSuchAlgorithmException | NoSuchProviderException e) {
+		} catch (final NoSuchAlgorithmException | NoSuchProviderException e) {
 			throw new GeneralCryptoLibException("Could not create instance of KeyPairGenerator.", e);
 		}
 
-		AlgorithmParameterSpec spec = new RSAKeyGenParameterSpec(keySize, RSAKeyGenParameterSpec.F4);
+		final AlgorithmParameterSpec spec = new RSAKeyGenParameterSpec(keySize, RSAKeyGenParameterSpec.F4);
 
 		try {
 			keyPairGenerator.initialize(spec);
-		} catch (InvalidAlgorithmParameterException e) {
+		} catch (final InvalidAlgorithmParameterException e) {
 			throw new GeneralCryptoLibException("Could not initialize instance of KeyPairGenerator.", e);
 		}
 

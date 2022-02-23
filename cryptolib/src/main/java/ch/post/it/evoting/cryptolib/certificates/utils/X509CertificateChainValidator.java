@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -113,11 +113,11 @@ public class X509CertificateChainValidator {
 	private static List<String> validateTime(final Date timeReference, final CryptoX509Certificate cryptoCertificate)
 			throws GeneralCryptoLibException {
 
-		List<String> failedValidations = new ArrayList<>();
-		X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(timeReference).build();
+		final List<String> failedValidations = new ArrayList<>();
+		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(timeReference).build();
 
-		X509CertificateValidator validator = new X509CertificateValidator(cryptoCertificate, validationData, X509CertificateValidationType.DATE);
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidator validator = new X509CertificateValidator(cryptoCertificate, validationData, X509CertificateValidationType.DATE);
+		final X509CertificateValidationResult validationResult = validator.validate();
 		if (!validationResult.isValidated()) {
 
 			failedValidations.add("Time");
@@ -153,48 +153,48 @@ public class X509CertificateChainValidator {
 	 */
 	public List<String> validate() throws GeneralCryptoLibException {
 
-		List<String> failedValidations = new ArrayList<>();
+		final List<String> failedValidations = new ArrayList<>();
 
-		List<X509Certificate> certList = new ArrayList<>();
+		final List<X509Certificate> certList = new ArrayList<>();
 
 		certList.add(leafCertificate);
 		certList.addAll(Arrays.asList(certificateChain));
 
 		certList.add(trustedCertificate);
-		X509Certificate[] allChain = certList.toArray(new X509Certificate[certificateChainLength + 2]);
+		final X509Certificate[] allChain = certList.toArray(new X509Certificate[certificateChainLength + 2]);
 
-		List<X509DistinguishedName> nameList = new ArrayList<>();
+		final List<X509DistinguishedName> nameList = new ArrayList<>();
 		nameList.add(leafCertificateSubjectDn);
 		nameList.addAll(Arrays.asList(subjectDns));
 		nameList.add(null);
-		X509DistinguishedName[] allSubjects = nameList.toArray(new X509DistinguishedName[subjectDnsLength + 2]);
+		final X509DistinguishedName[] allSubjects = nameList.toArray(new X509DistinguishedName[subjectDnsLength + 2]);
 
 		for (int pos = 0; pos < allChain.length - 1; pos++) {
 
-			int nextPos = pos + 1;
-			X509Certificate elementX = allChain[pos];
-			X509Certificate elementXplus1 = allChain[nextPos];
+			final int nextPos = pos + 1;
+			final X509Certificate elementX = allChain[pos];
+			final X509Certificate elementXplus1 = allChain[nextPos];
 
-			X509CertificateType expectedKeyType;
+			final X509CertificateType expectedKeyType;
 			if (pos == 0) {
 				expectedKeyType = leafCertificateKeyType;
 			} else {
 				expectedKeyType = X509CertificateType.CERTIFICATE_AUTHORITY;
 			}
 
-			X509DistinguishedName issuerSubjectDn = new CryptoX509Certificate(allChain[nextPos]).getSubjectDn();
+			final X509DistinguishedName issuerSubjectDn = new CryptoX509Certificate(allChain[nextPos]).getSubjectDn();
 
-			X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addSubjectDn(allSubjects[pos])
+			final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addSubjectDn(allSubjects[pos])
 					.addIssuerDn(issuerSubjectDn).addKeyType(expectedKeyType).addCaPublicKey(elementXplus1.getPublicKey()).build();
 
-			X509CertificateValidator validator = new X509CertificateValidator(new CryptoX509Certificate(elementX), validationData,
+			final X509CertificateValidator validator = new X509CertificateValidator(new CryptoX509Certificate(elementX), validationData,
 					X509CertificateValidationType.SUBJECT, X509CertificateValidationType.ISSUER, X509CertificateValidationType.KEY_TYPE,
 					X509CertificateValidationType.SIGNATURE);
 
-			X509CertificateValidationResult validationResult = validator.validate();
+			final X509CertificateValidationResult validationResult = validator.validate();
 			if (!validationResult.isValidated()) {
-				List<X509CertificateValidationType> failedValidationTypes = validationResult.getFailedValidationTypes();
-				for (X509CertificateValidationType x509CertificateValidationType : failedValidationTypes) {
+				final List<X509CertificateValidationType> failedValidationTypes = validationResult.getFailedValidationTypes();
+				for (final X509CertificateValidationType x509CertificateValidationType : failedValidationTypes) {
 					failedValidations.add(String.format(FAILED_VALIDATIONS_FORMAT, x509CertificateValidationType, pos));
 				}
 			}
@@ -211,7 +211,7 @@ public class X509CertificateChainValidator {
 		}
 
 		if (timeReference != null) {
-			CryptoX509Certificate cryptoLeafX509Certificate = new CryptoX509Certificate(leafCertificate);
+			final CryptoX509Certificate cryptoLeafX509Certificate = new CryptoX509Certificate(leafCertificate);
 			failedValidations.addAll(validateTime(timeReference, cryptoLeafX509Certificate));
 		}
 

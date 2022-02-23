@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.bean;
 
@@ -26,7 +26,7 @@ class RootCertificateDataTest {
 
 	@Test
 	void setPublicKeyTest() {
-		PublicKey publicKey = new TestPublicKey(new byte[1]);
+		final PublicKey publicKey = new TestPublicKey(new byte[1]);
 
 		assertDoesNotThrow(() -> target.setSubjectPublicKey(publicKey));
 	}
@@ -38,7 +38,7 @@ class RootCertificateDataTest {
 
 	@Test
 	void setPublicKeyEmptyBytesTest() {
-		PublicKey publicKey = new TestPublicKey(null);
+		final PublicKey publicKey = new TestPublicKey(null);
 
 		assertThrows(GeneralCryptoLibException.class, () -> target.setSubjectPublicKey(publicKey));
 	}

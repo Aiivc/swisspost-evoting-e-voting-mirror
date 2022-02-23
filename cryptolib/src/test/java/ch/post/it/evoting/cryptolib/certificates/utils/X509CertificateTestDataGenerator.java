@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -46,7 +46,7 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static CryptoAPIX509Certificate getRootAuthorityX509Certificate(final KeyPair rootKeyPair) throws GeneralCryptoLibException {
 
-		RootCertificateData rootCertificateData = getRootCertificateData(rootKeyPair);
+		final RootCertificateData rootCertificateData = getRootCertificateData(rootKeyPair);
 
 		return new CertificatesService().createRootAuthorityX509Certificate(rootCertificateData, rootKeyPair.getPrivate());
 	}
@@ -62,7 +62,7 @@ public class X509CertificateTestDataGenerator {
 	public static CryptoAPIX509Certificate getIntermediateAuthorityX509Certificate(final KeyPair keyPair, final KeyPair issuerKeyPair)
 			throws GeneralCryptoLibException {
 
-		CertificateData certificateData = getIntermediateCertificateData(keyPair);
+		final CertificateData certificateData = getIntermediateCertificateData(keyPair);
 
 		return new CertificatesService().createIntermediateAuthorityX509Certificate(certificateData, issuerKeyPair.getPrivate());
 	}
@@ -78,7 +78,7 @@ public class X509CertificateTestDataGenerator {
 	public static CryptoAPIX509Certificate getLeafX509Certificate(final KeyPair keyPair, final KeyPair issuerKeyPair)
 			throws GeneralCryptoLibException {
 
-		CertificateData certificateData = getLeafCertificateData(keyPair);
+		final CertificateData certificateData = getLeafCertificateData(keyPair);
 
 		return new CertificatesService().createSignX509Certificate(certificateData, issuerKeyPair.getPrivate());
 	}
@@ -94,7 +94,7 @@ public class X509CertificateTestDataGenerator {
 	public static CryptoAPIX509Certificate getSignX509Certificate(final KeyPair keyPair, final KeyPair issuerKeyPair)
 			throws GeneralCryptoLibException {
 
-		CertificateData certificateData = getCertificateData(keyPair);
+		final CertificateData certificateData = getCertificateData(keyPair);
 
 		return new CertificatesService().createSignX509Certificate(certificateData, issuerKeyPair.getPrivate());
 	}
@@ -110,7 +110,7 @@ public class X509CertificateTestDataGenerator {
 	public static CryptoAPIX509Certificate getEncryptionX509Certificate(final KeyPair keyPair, final KeyPair issuerKeyPair)
 			throws GeneralCryptoLibException {
 
-		CertificateData certificateData = getCertificateData(keyPair);
+		final CertificateData certificateData = getCertificateData(keyPair);
 
 		return new CertificatesService().createEncryptionX509Certificate(certificateData, issuerKeyPair.getPrivate());
 	}
@@ -125,7 +125,7 @@ public class X509CertificateTestDataGenerator {
 	public static CryptoAPIX509Certificate getX509CertificateWithNoKeyUsage(final CertificateData certificateData, final KeyPair issuerKeyPair)
 			throws GeneralCryptoLibException {
 
-		CryptoX509CertificateGenerator x509certificateGenerator = new X509CertificateGeneratorFactory().create();
+		final CryptoX509CertificateGenerator x509certificateGenerator = new X509CertificateGeneratorFactory().create();
 
 		return x509certificateGenerator.generate(certificateData, new AbstractCertificateExtension[0], issuerKeyPair.getPrivate());
 	}
@@ -141,9 +141,9 @@ public class X509CertificateTestDataGenerator {
 	public static CryptoAPIX509Certificate getCertificateAuthorityX509CertificateWithNoKeyUsage(final CertificateData certificateData,
 			final KeyPair issuerKeyPair) throws GeneralCryptoLibException {
 
-		CryptoX509CertificateGenerator x509certificateGenerator = new X509CertificateGeneratorFactory().create();
+		final CryptoX509CertificateGenerator x509certificateGenerator = new X509CertificateGeneratorFactory().create();
 
-		AbstractCertificateExtension[] extensions = new AbstractCertificateExtension[] { new BasicConstraintsExtension(true) };
+		final AbstractCertificateExtension[] extensions = new AbstractCertificateExtension[] { new BasicConstraintsExtension(true) };
 
 		return x509certificateGenerator.generate(certificateData, extensions, issuerKeyPair.getPrivate());
 	}
@@ -157,7 +157,7 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static RootCertificateData getRootCertificateData(final KeyPair keyPair) throws GeneralCryptoLibException {
 
-		RootCertificateData rootCertificateData = new RootCertificateData();
+		final RootCertificateData rootCertificateData = new RootCertificateData();
 
 		rootCertificateData.setSubjectPublicKey(keyPair.getPublic());
 		rootCertificateData.setSubjectDn(getRootDistinguishedName());
@@ -175,7 +175,7 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static CertificateData getIntermediateCertificateData(final KeyPair keyPair) throws GeneralCryptoLibException {
 
-		CertificateData certificateData = new CertificateData();
+		final CertificateData certificateData = new CertificateData();
 
 		certificateData.setSubjectPublicKey(keyPair.getPublic());
 		certificateData.setSubjectDn(getIntermediateDistinguishedName());
@@ -193,7 +193,7 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static CertificateData getLeafCertificateData(final KeyPair keyPair) throws GeneralCryptoLibException {
 
-		CertificateData certificateData = new CertificateData();
+		final CertificateData certificateData = new CertificateData();
 
 		certificateData.setSubjectPublicKey(keyPair.getPublic());
 		certificateData.setSubjectDn(getLeafDistinguishedName());
@@ -211,7 +211,7 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static CertificateData getCertificateData(final KeyPair keyPair) throws GeneralCryptoLibException {
 
-		CertificateData certificateData = new CertificateData();
+		final CertificateData certificateData = new CertificateData();
 
 		certificateData.setSubjectPublicKey(keyPair.getPublic());
 		certificateData.setSubjectDn(getDistinguishedName());
@@ -230,7 +230,7 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static CertificateData getExpiredCertificateData(final KeyPair keyPair) throws GeneralCryptoLibException {
 
-		CertificateData certificateData = new CertificateData();
+		final CertificateData certificateData = new CertificateData();
 
 		certificateData.setSubjectPublicKey(keyPair.getPublic());
 		certificateData.setSubjectDn(getDistinguishedName());
@@ -248,8 +248,8 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static X509DistinguishedName getRootDistinguishedName() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.ROOT_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.ROOT_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
 		return generateDistinguishedName(config);
 	}
@@ -262,8 +262,8 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static X509DistinguishedName getIntermediateDistinguishedName() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.INTERMEDIATE_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.INTERMEDIATE_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
 		return generateDistinguishedName(config);
 	}
@@ -276,8 +276,8 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static X509DistinguishedName getLeafDistinguishedName() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.LEAF_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.LEAF_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
 		return generateDistinguishedName(config);
 	}
@@ -290,8 +290,8 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static X509DistinguishedName getDistinguishedName() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.USER_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.USER_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
 		return generateDistinguishedName(config);
 	}
@@ -304,8 +304,8 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static ValidityDates getRootValidityDates() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.ROOT_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.ROOT_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
 		return generateValidityDates(config);
 	}
@@ -318,8 +318,8 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static ValidityDates getIntermediateValidityDates() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.INTERMEDIATE_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.INTERMEDIATE_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
 		return generateValidityDates(config);
 	}
@@ -332,8 +332,8 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static ValidityDates getLeafValidityDates() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.LEAF_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.LEAF_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
 		return generateValidityDates(config);
 	}
@@ -346,8 +346,8 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static ValidityDates getValidityDates() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.USER_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.USER_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
 		return generateValidityDates(config);
 	}
@@ -360,12 +360,12 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static ValidityDates getExpiredValidityDates() throws GeneralCryptoLibException {
 
-		ZonedDateTime dateTimeNow = ZonedDateTime.now(ZoneOffset.UTC);
-		ZonedDateTime startDateTime = dateTimeNow.minusMonths(2);
-		ZonedDateTime endDateTime = dateTimeNow.minusMonths(1);
+		final ZonedDateTime dateTimeNow = ZonedDateTime.now(ZoneOffset.UTC);
+		final ZonedDateTime startDateTime = dateTimeNow.minusMonths(2);
+		final ZonedDateTime endDateTime = dateTimeNow.minusMonths(1);
 
-		Date notBefore = Date.from(startDateTime.toInstant());
-		Date notAfter = Date.from(endDateTime.toInstant());
+		final Date notBefore = Date.from(startDateTime.toInstant());
+		final Date notAfter = Date.from(endDateTime.toInstant());
 
 		return new ValidityDates(notBefore, notAfter);
 	}
@@ -378,7 +378,7 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static String getEpochTimeString(final Date date) {
 
-		Long dateAsLong = date.getTime();
+		final Long dateAsLong = date.getTime();
 
 		return dateAsLong.toString().substring(0, X509CertificateTestConstants.EPOCH_TIME_LENGTH);
 	}
@@ -391,14 +391,14 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static Date getDateWithinValidityPeriod() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.LEAF_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.LEAF_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
-		int numYearsValidity = Integer.parseInt(config.getPropertyValue(X509CertificateTestConstants.NUMBER_YEARS_VALIDITY_REMAINING_PROPERTY_NAME));
+		final int numYearsValidity = Integer.parseInt(config.getPropertyValue(X509CertificateTestConstants.NUMBER_YEARS_VALIDITY_REMAINING_PROPERTY_NAME));
 
-		ZonedDateTime dateTimeNow = ZonedDateTime.now(ZoneOffset.UTC);
-		ZonedDateTime endDateTime = dateTimeNow.plusYears(numYearsValidity);
-		ZonedDateTime validDateTime = endDateTime.minusMonths(1);
+		final ZonedDateTime dateTimeNow = ZonedDateTime.now(ZoneOffset.UTC);
+		final ZonedDateTime endDateTime = dateTimeNow.plusYears(numYearsValidity);
+		final ZonedDateTime validDateTime = endDateTime.minusMonths(1);
 
 		return Date.from(validDateTime.toInstant());
 	}
@@ -411,14 +411,14 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static Date getDateOutsideValidityPeriod() throws GeneralCryptoLibException {
 
-		Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.ROOT_CERTIFICATE_PROPERTIES_FILE_PATH);
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = PolicyFromPropertiesHelper.loadProperties(X509CertificateTestConstants.ROOT_CERTIFICATE_PROPERTIES_FILE_PATH);
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
-		int numYearsValidity = Integer.parseInt(config.getPropertyValue(X509CertificateTestConstants.NUMBER_YEARS_VALIDITY_REMAINING_PROPERTY_NAME));
+		final int numYearsValidity = Integer.parseInt(config.getPropertyValue(X509CertificateTestConstants.NUMBER_YEARS_VALIDITY_REMAINING_PROPERTY_NAME));
 
-		ZonedDateTime dateTimeNow = ZonedDateTime.now(ZoneOffset.UTC);
-		ZonedDateTime endDateTime = dateTimeNow.plusYears(numYearsValidity);
-		ZonedDateTime validDateTime = endDateTime.plusMonths(1);
+		final ZonedDateTime dateTimeNow = ZonedDateTime.now(ZoneOffset.UTC);
+		final ZonedDateTime endDateTime = dateTimeNow.plusYears(numYearsValidity);
+		final ZonedDateTime validDateTime = endDateTime.plusMonths(1);
 
 		return Date.from(validDateTime.toInstant());
 	}
@@ -432,10 +432,10 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static String getDnAttributeWithIllegalCharacter() throws GeneralCryptoLibException {
 
-		String attribute = PrimitivesTestDataGenerator
+		final String attribute = PrimitivesTestDataGenerator
 				.getString64(CommonTestDataGenerator.getInt(2, X509CertificateConstants.X509_DISTINGUISHED_NAME_ATTRIBUTE_MAX_SIZE));
 
-		StringBuilder builder = new StringBuilder(attribute);
+		final StringBuilder builder = new StringBuilder(attribute);
 		builder.setCharAt(0, 'Ç');
 
 		return builder.toString();
@@ -449,9 +449,9 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static String getCountryDnAttributeWithIllegalCharacter() throws GeneralCryptoLibException {
 
-		String attribute = PrimitivesTestDataGenerator.getString32(2);
+		final String attribute = PrimitivesTestDataGenerator.getString32(2);
 
-		StringBuilder builder = new StringBuilder(attribute);
+		final StringBuilder builder = new StringBuilder(attribute);
 		builder.setCharAt(0, 'Ç');
 
 		return builder.toString();
@@ -465,12 +465,12 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static Date getMaximumDateOfValidity() throws GeneralCryptoLibException {
 
-		SimpleDateFormat formatter = new SimpleDateFormat("dd-M-yyyy hh:mm:ss");
-		String maxDateAsString = "31-12-" + X509CertificateConstants.X509_CERTIFICATE_MAXIMUM_VALIDITY_DATE_YEAR + " 23:59:59";
+		final SimpleDateFormat formatter = new SimpleDateFormat("dd-M-yyyy hh:mm:ss");
+		final String maxDateAsString = "31-12-" + X509CertificateConstants.X509_CERTIFICATE_MAXIMUM_VALIDITY_DATE_YEAR + " 23:59:59";
 
 		try {
 			return formatter.parse(maxDateAsString);
-		} catch (ParseException e) {
+		} catch (final ParseException e) {
 			throw new GeneralCryptoLibException("Could not convert to Date object from String format", e);
 		}
 	}
@@ -484,13 +484,13 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static Date getDateAfterMaximum(final int numYearsAfterMax) throws GeneralCryptoLibException {
 
-		int year = X509CertificateConstants.X509_CERTIFICATE_MAXIMUM_VALIDITY_DATE_YEAR + numYearsAfterMax;
-		String dateStr = year + "/01/01";
-		SimpleDateFormat formatter = new SimpleDateFormat("yyyy/MM/dd");
+		final int year = X509CertificateConstants.X509_CERTIFICATE_MAXIMUM_VALIDITY_DATE_YEAR + numYearsAfterMax;
+		final String dateStr = year + "/01/01";
+		final SimpleDateFormat formatter = new SimpleDateFormat("yyyy/MM/dd");
 
 		try {
 			return formatter.parse(dateStr);
-		} catch (ParseException e) {
+		} catch (final ParseException e) {
 			throw new GeneralCryptoLibException("Could not parse date string " + dateStr, e);
 		}
 	}
@@ -502,7 +502,7 @@ public class X509CertificateTestDataGenerator {
 	 */
 	public static X509CertificateValidationType[] getCertificateValidationTypes() {
 
-		X509CertificateValidationType[] validationTypes = new X509CertificateValidationType[5];
+		final X509CertificateValidationType[] validationTypes = new X509CertificateValidationType[5];
 
 		validationTypes[0] = X509CertificateValidationType.DATE;
 		validationTypes[1] = X509CertificateValidationType.SUBJECT;
@@ -534,11 +534,11 @@ public class X509CertificateTestDataGenerator {
 
 	private static X509DistinguishedName generateDistinguishedName(final PolicyFromPropertiesHelper config) throws GeneralCryptoLibException {
 
-		String commonName = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_COMMON_NAME_PROPERTY_NAME));
-		String orgUnit = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_ORGANIZATIONAL_UNIT_PROPERTY_NAME));
-		String organization = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_ORGANIZATION_PROPERTY_NAME));
-		String locality = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_LOCALITY_PROPERTY_NAME));
-		String country = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_COUNTRY_PROPERTY_NAME));
+		final String commonName = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_COMMON_NAME_PROPERTY_NAME));
+		final String orgUnit = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_ORGANIZATIONAL_UNIT_PROPERTY_NAME));
+		final String organization = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_ORGANIZATION_PROPERTY_NAME));
+		final String locality = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_LOCALITY_PROPERTY_NAME));
+		final String country = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.SUBJECT_COUNTRY_PROPERTY_NAME));
 
 		return new X509DistinguishedName.Builder(commonName, country).addOrganizationalUnit(orgUnit).addOrganization(organization)
 				.addLocality(locality).build();
@@ -546,15 +546,15 @@ public class X509CertificateTestDataGenerator {
 
 	private static ValidityDates generateValidityDates(final PolicyFromPropertiesHelper config) throws GeneralCryptoLibException {
 
-		int numYearsValidityRemaining = Integer
+		final int numYearsValidityRemaining = Integer
 				.parseInt(config.getPropertyValue(X509CertificateTestConstants.NUMBER_YEARS_VALIDITY_REMAINING_PROPERTY_NAME));
 
-		ZonedDateTime dateTimeNow = ZonedDateTime.now(ZoneOffset.UTC);
-		ZonedDateTime startDateTime = dateTimeNow.minusYears(numYearsValidityRemaining);
-		ZonedDateTime endDateTime = dateTimeNow.plusYears(numYearsValidityRemaining);
+		final ZonedDateTime dateTimeNow = ZonedDateTime.now(ZoneOffset.UTC);
+		final ZonedDateTime startDateTime = dateTimeNow.minusYears(numYearsValidityRemaining);
+		final ZonedDateTime endDateTime = dateTimeNow.plusYears(numYearsValidityRemaining);
 
-		Date notBefore = Date.from(startDateTime.toInstant());
-		Date notAfter = Date.from(endDateTime.toInstant());
+		final Date notBefore = Date.from(startDateTime.toInstant());
+		final Date notAfter = Date.from(endDateTime.toInstant());
 
 		return new ValidityDates(notBefore, notAfter);
 	}

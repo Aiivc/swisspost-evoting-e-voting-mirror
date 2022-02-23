@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -19,16 +19,16 @@ class ExponentTest extends ExponentTestBase {
 
 	@Test
 	void givenAJsonStringThenCreateExponent() throws GeneralCryptoLibException {
-		String jsonStr = "{\"exponent\":{\"q\":\"Cw==\",\"value\":\"Cg==\"}}";
+		final String jsonStr = "{\"exponent\":{\"q\":\"Cw==\",\"value\":\"Cg==\"}}";
 
-		Exponent exponent = Exponent.fromJson(jsonStr);
+		final Exponent exponent = Exponent.fromJson(jsonStr);
 
 		assertEquals(BigInteger.TEN, exponent.getValue());
 	}
 
 	@Test
 	void givenAMissingJsonStringFieldThenException() {
-		String jsonStr = "{\"exponent\":{\"q\":\"Cw==\"}}";
+		final String jsonStr = "{\"exponent\":{\"q\":\"Cw==\"}}";
 
 		assertThrows(GeneralCryptoLibException.class, () -> Exponent.fromJson(jsonStr));
 	}
@@ -45,187 +45,187 @@ class ExponentTest extends ExponentTestBase {
 
 	@Test
 	void givenANonRandomExponentValueLessThanQGetExponentValue() throws GeneralCryptoLibException {
-		BigInteger exponentValue = new BigInteger("1");
+		final BigInteger exponentValue = new BigInteger("1");
 
 		createExponentAndAssertExponentValue(_smallQ, exponentValue, exponentValue);
 	}
 
 	@Test
 	void givenANonRandomExponentValueGreaterThanQGetExponentValue() throws GeneralCryptoLibException {
-		BigInteger exponentValue = new BigInteger("113");
-		BigInteger expectedExponentValue = new BigInteger("3");
+		final BigInteger exponentValue = new BigInteger("113");
+		final BigInteger expectedExponentValue = new BigInteger("3");
 
 		createExponentAndAssertExponentValue(_smallQ, exponentValue, expectedExponentValue);
 	}
 
 	@Test
 	void givenANonRandomExponentValueEqualToQGetExponentValue() throws GeneralCryptoLibException {
-		BigInteger exponentValue = new BigInteger("11");
-		BigInteger expectedExponentValue = BigInteger.ZERO;
+		final BigInteger exponentValue = new BigInteger("11");
+		final BigInteger expectedExponentValue = BigInteger.ZERO;
 
 		createExponentAndAssertExponentValue(_smallQ, exponentValue, expectedExponentValue);
 	}
 
 	@Test
 	void givenANonRandomNegativeExponentGetExponentValue() throws GeneralCryptoLibException {
-		BigInteger exponentValue = new BigInteger("-111");
-		BigInteger expectedExponentValue = BigInteger.TEN;
+		final BigInteger exponentValue = new BigInteger("-111");
+		final BigInteger expectedExponentValue = BigInteger.TEN;
 
 		createExponentAndAssertExponentValue(_smallQ, exponentValue, expectedExponentValue);
 	}
 
 	@Test
 	void givenAnExponentWhenGetQThenExpectedQReturned() throws GeneralCryptoLibException {
-		BigInteger exponentValue = new BigInteger("2");
-		BigInteger expectedQ = new BigInteger("11");
+		final BigInteger exponentValue = new BigInteger("2");
+		final BigInteger expectedQ = new BigInteger("11");
 
 		createExponentAndAssertQ(_smallQ, _smallP, _smallG, expectedQ, exponentValue);
 	}
 
 	@Test
 	void givenExponentsDifferentGroupsWhenAddThenException() throws GeneralCryptoLibException {
-		Exponent exponent1 = new Exponent(_smallQ, _smallG);
-		Exponent exponent2 = new Exponent(_largeQ, _largeG);
+		final Exponent exponent1 = new Exponent(_smallQ, _smallG);
+		final Exponent exponent2 = new Exponent(_largeQ, _largeG);
 
 		assertThrows(GeneralCryptoLibException.class, () -> exponent1.add(exponent2));
 	}
 
 	@Test
 	void givenNullExponentsWhenAddThenException() throws GeneralCryptoLibException {
-		Exponent exponent1 = new Exponent(_smallQ, _smallG);
+		final Exponent exponent1 = new Exponent(_smallQ, _smallG);
 
 		assertThrows(GeneralCryptoLibException.class, () -> exponent1.add(null));
 	}
 
 	@Test
 	void givenTwoExponentsWhenAddedThenLessThanQ() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = new BigInteger("2");
-		BigInteger exponent2Value = new BigInteger("3");
-		BigInteger expectedResult = new BigInteger("5");
+		final BigInteger exponent1Value = new BigInteger("2");
+		final BigInteger exponent2Value = new BigInteger("3");
+		final BigInteger expectedResult = new BigInteger("5");
 
 		addExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenTwoExponentsWhenAddedThenEqualsToQ() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = new BigInteger("5");
-		BigInteger exponent2Value = new BigInteger("6");
-		BigInteger expectedResult = BigInteger.ZERO;
+		final BigInteger exponent1Value = new BigInteger("5");
+		final BigInteger exponent2Value = new BigInteger("6");
+		final BigInteger expectedResult = BigInteger.ZERO;
 
 		addExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenTwoExponentsWhenAddedThenGreaterThanQ() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = BigInteger.TEN;
-		BigInteger exponent2Value = new BigInteger("2");
-		BigInteger expectedResult = BigInteger.ONE;
+		final BigInteger exponent1Value = BigInteger.TEN;
+		final BigInteger exponent2Value = new BigInteger("2");
+		final BigInteger expectedResult = BigInteger.ONE;
 
 		addExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenTwoEqualExponentsWhenAddedThenGreaterThanQ() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = BigInteger.TEN;
-		BigInteger exponent2Value = BigInteger.TEN;
-		BigInteger expectedResult = new BigInteger("9");
+		final BigInteger exponent1Value = BigInteger.TEN;
+		final BigInteger exponent2Value = BigInteger.TEN;
+		final BigInteger expectedResult = new BigInteger("9");
 
 		addExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenTwoExponentsOneEqualToZeroWhenAddedThenSucceeds() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = BigInteger.ZERO;
-		BigInteger exponent2Value = new BigInteger("4");
-		BigInteger expectedResult = new BigInteger("4");
+		final BigInteger exponent1Value = BigInteger.ZERO;
+		final BigInteger exponent2Value = new BigInteger("4");
+		final BigInteger expectedResult = new BigInteger("4");
 
 		addExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenAnExponentWithValueZeroWhenNegatedThenResultIsZero() throws GeneralCryptoLibException {
-		BigInteger exponentValue = BigInteger.ZERO;
-		BigInteger expectedResult = BigInteger.ZERO;
+		final BigInteger exponentValue = BigInteger.ZERO;
+		final BigInteger expectedResult = BigInteger.ZERO;
 
 		negateExponentAndAssert(exponentValue, expectedResult);
 	}
 
 	@Test
 	void givenAnExponentLessThanQWhenNegatedThenSucceeds() throws GeneralCryptoLibException {
-		BigInteger exponentValue = new BigInteger("9");
-		BigInteger expectedResult = new BigInteger("2");
+		final BigInteger exponentValue = new BigInteger("9");
+		final BigInteger expectedResult = new BigInteger("2");
 
 		negateExponentAndAssert(exponentValue, expectedResult);
 	}
 
 	@Test
 	void givenTwoExponentsWhenSubtractedResultIsPositive() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = new BigInteger("3");
-		BigInteger exponent2Value = new BigInteger("2");
-		BigInteger expectedResult = BigInteger.ONE;
+		final BigInteger exponent1Value = new BigInteger("3");
+		final BigInteger exponent2Value = new BigInteger("2");
+		final BigInteger expectedResult = BigInteger.ONE;
 
 		subtractExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenTwoExponentsWhenSubtractedResultIsZero() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = BigInteger.TEN;
-		BigInteger exponent2Value = BigInteger.TEN;
-		BigInteger expectedResult = BigInteger.ZERO;
+		final BigInteger exponent1Value = BigInteger.TEN;
+		final BigInteger exponent2Value = BigInteger.TEN;
+		final BigInteger expectedResult = BigInteger.ZERO;
 
 		subtractExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenTwoExponentsWhenSubtractedResultIsNegative() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = new BigInteger("2");
-		BigInteger exponent2Value = new BigInteger("3");
-		BigInteger expectedResult = BigInteger.TEN;
+		final BigInteger exponent1Value = new BigInteger("2");
+		final BigInteger exponent2Value = new BigInteger("3");
+		final BigInteger expectedResult = BigInteger.TEN;
 
 		subtractExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenAnExponentWhenSubtractedZeroThenResultIsTheExponent() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = new BigInteger("4");
-		BigInteger exponent2Value = BigInteger.ZERO;
-		BigInteger expectedResult = new BigInteger("4");
+		final BigInteger exponent1Value = new BigInteger("4");
+		final BigInteger exponent2Value = BigInteger.ZERO;
+		final BigInteger expectedResult = new BigInteger("4");
 
 		subtractExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenAnExponentWhenMultipliedSmallThenResultIsCorrect() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = BigInteger.valueOf(2);
-		BigInteger exponent2Value = BigInteger.valueOf(3);
-		BigInteger expectedResult = BigInteger.valueOf(6);
+		final BigInteger exponent1Value = BigInteger.valueOf(2);
+		final BigInteger exponent2Value = BigInteger.valueOf(3);
+		final BigInteger expectedResult = BigInteger.valueOf(6);
 
 		multiplyExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenAnExponentWhenMultipliedBigThenResultIsCorrect() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = BigInteger.valueOf(2);
-		BigInteger exponent2Value = BigInteger.valueOf(6);
-		BigInteger expectedResult = BigInteger.ONE;
+		final BigInteger exponent1Value = BigInteger.valueOf(2);
+		final BigInteger exponent2Value = BigInteger.valueOf(6);
+		final BigInteger expectedResult = BigInteger.ONE;
 
 		multiplyExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenAnExponentWhenMultipliedOneThenResultIsZero() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = BigInteger.valueOf(2);
-		BigInteger exponent2Value = BigInteger.ONE;
-		BigInteger expectedResult = BigInteger.valueOf(2);
+		final BigInteger exponent1Value = BigInteger.valueOf(2);
+		final BigInteger exponent2Value = BigInteger.ONE;
+		final BigInteger expectedResult = BigInteger.valueOf(2);
 
 		multiplyExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
 
 	@Test
 	void givenAnExponentWhenMultipliedZeroThenResultIsZero() throws GeneralCryptoLibException {
-		BigInteger exponent1Value = BigInteger.valueOf(2);
-		BigInteger exponent2Value = BigInteger.ZERO;
-		BigInteger expectedResult = BigInteger.ZERO;
+		final BigInteger exponent1Value = BigInteger.valueOf(2);
+		final BigInteger exponent2Value = BigInteger.ZERO;
+		final BigInteger expectedResult = BigInteger.ZERO;
 
 		multiplyExponentsAndAssert(exponent1Value, exponent2Value, expectedResult);
 	}
@@ -236,27 +236,27 @@ class ExponentTest extends ExponentTestBase {
 	 */
 	@Test
 	void givenAnExponentWhenToJsonCanRecoverExponent() throws GeneralCryptoLibException {
-		Exponent exponent = new Exponent(_smallQ, BigInteger.TEN);
+		final Exponent exponent = new Exponent(_smallQ, BigInteger.TEN);
 
-		String jsonStr = exponent.toJson();
+		final String jsonStr = exponent.toJson();
 
-		Exponent reconstructedExponent = Exponent.fromJson(jsonStr);
+		final Exponent reconstructedExponent = Exponent.fromJson(jsonStr);
 
-		String errorMessage = "The Exponent could not be reconstructed from a JSON string.";
+		final String errorMessage = "The Exponent could not be reconstructed from a JSON string.";
 		assertEquals(reconstructedExponent, exponent, errorMessage);
 	}
 
 	@Test
 	void testEquals() throws GeneralCryptoLibException {
-		ZpSubgroup mathematicalGroup_q11 = new ZpSubgroup(new BigInteger("2"), new BigInteger("23"), new BigInteger("11"));
-		ZpSubgroup mathematicalGroup_q3 = new ZpSubgroup(new BigInteger("2"), new BigInteger("23"), new BigInteger("3"));
+		final ZpSubgroup mathematicalGroup_q11 = new ZpSubgroup(new BigInteger("2"), new BigInteger("23"), new BigInteger("11"));
+		final ZpSubgroup mathematicalGroup_q3 = new ZpSubgroup(new BigInteger("2"), new BigInteger("23"), new BigInteger("3"));
 
-		Exponent exponent1_q11_value10 = new Exponent(mathematicalGroup_q11.getQ(), BigInteger.TEN);
-		Exponent exponent2_q11_value10 = new Exponent(mathematicalGroup_q11.getQ(), BigInteger.TEN);
+		final Exponent exponent1_q11_value10 = new Exponent(mathematicalGroup_q11.getQ(), BigInteger.TEN);
+		final Exponent exponent2_q11_value10 = new Exponent(mathematicalGroup_q11.getQ(), BigInteger.TEN);
 
-		Exponent exponent3_q13_value4 = new Exponent(mathematicalGroup_q3.getQ(), new BigInteger("4"));
+		final Exponent exponent3_q13_value4 = new Exponent(mathematicalGroup_q3.getQ(), new BigInteger("4"));
 
-		Exponent exponent4_q11_value9 = new Exponent(mathematicalGroup_q11.getQ(), new BigInteger("9"));
+		final Exponent exponent4_q11_value9 = new Exponent(mathematicalGroup_q11.getQ(), new BigInteger("9"));
 
 		assertAll(() -> assertEquals(exponent1_q11_value10, exponent2_q11_value10),
 				() -> assertNotEquals(exponent1_q11_value10, exponent3_q13_value4),
@@ -266,8 +266,8 @@ class ExponentTest extends ExponentTestBase {
 
 	@Test
 	void testToString() throws GeneralCryptoLibException {
-		Exponent element = new Exponent(BigInteger.TEN, BigInteger.valueOf(2));
-		String toString = element.toString();
+		final Exponent element = new Exponent(BigInteger.TEN, BigInteger.valueOf(2));
+		final String toString = element.toString();
 		assertTrue(toString.contains("=2"));
 		assertTrue(toString.contains("=" + BigInteger.TEN.toString()));
 	}
@@ -280,7 +280,7 @@ class ExponentTest extends ExponentTestBase {
 	private void createExponentAndAssertExponentValue(final BigInteger q, final BigInteger exponentValue, final BigInteger expectedExponentValue)
 			throws GeneralCryptoLibException {
 
-		Exponent exponent = new Exponent(q, exponentValue);
+		final Exponent exponent = new Exponent(q, exponentValue);
 
 		assertEquals(expectedExponentValue, exponent.getValue(), "The exponent value is not the expected one");
 	}
@@ -293,7 +293,7 @@ class ExponentTest extends ExponentTestBase {
 	private void createExponentAndAssertQ(final BigInteger q, final BigInteger p, final BigInteger g, final BigInteger expectedQ,
 			final BigInteger exponentValue) throws GeneralCryptoLibException {
 
-		Exponent exponent = new Exponent(q, exponentValue);
+		final Exponent exponent = new Exponent(q, exponentValue);
 
 		assertEquals(expectedQ, exponent.getQ(), "The q is not the expected one");
 	}
@@ -309,7 +309,7 @@ class ExponentTest extends ExponentTestBase {
 			throws GeneralCryptoLibException {
 
 		Exponent exponent1 = new Exponent(_smallQ, exponent1Value);
-		Exponent exponent2 = new Exponent(_smallQ, exponent2Value);
+		final Exponent exponent2 = new Exponent(_smallQ, exponent2Value);
 
 		exponent1 = exponent1.add(exponent2);
 
@@ -330,7 +330,7 @@ class ExponentTest extends ExponentTestBase {
 
 		Exponent exponent1 = new Exponent(_smallQ, exponent1Value);
 
-		Exponent exponent2 = new Exponent(_smallQ, exponent2Value);
+		final Exponent exponent2 = new Exponent(_smallQ, exponent2Value);
 
 		exponent1 = exponent1.subtract(exponent2);
 
@@ -350,7 +350,7 @@ class ExponentTest extends ExponentTestBase {
 			throws GeneralCryptoLibException {
 		Exponent exponent1 = new Exponent(_smallQ, exponent1Value);
 
-		Exponent exponent2 = new Exponent(_smallQ, exponent2Value);
+		final Exponent exponent2 = new Exponent(_smallQ, exponent2Value);
 
 		exponent1 = exponent1.multiply(exponent2);
 
@@ -365,8 +365,8 @@ class ExponentTest extends ExponentTestBase {
 	 * @throws GeneralCryptoLibException if arguments are invalid.
 	 */
 	private void negateExponentAndAssert(final BigInteger exponentValue, final BigInteger expectedValue) throws GeneralCryptoLibException {
-		Exponent exponent = new Exponent(_smallQ, exponentValue);
-		Exponent negated = exponent.negate();
+		final Exponent exponent = new Exponent(_smallQ, exponentValue);
+		final Exponent negated = exponent.negate();
 
 		assertEquals(expectedValue, negated.getValue(), "The negated exponent has not the expected value");
 	}

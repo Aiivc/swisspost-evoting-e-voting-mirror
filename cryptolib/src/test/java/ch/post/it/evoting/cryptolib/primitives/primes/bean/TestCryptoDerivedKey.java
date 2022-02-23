@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.primes.bean;
 
@@ -26,7 +26,7 @@ public class TestCryptoDerivedKey implements CryptoAPIDerivedKey {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -36,7 +36,7 @@ public class TestCryptoDerivedKey implements CryptoAPIDerivedKey {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		TestCryptoDerivedKey other = (TestCryptoDerivedKey) obj;
+		final TestCryptoDerivedKey other = (TestCryptoDerivedKey) obj;
 
 		return Arrays.equals(keyBytes, other.keyBytes);
 	}

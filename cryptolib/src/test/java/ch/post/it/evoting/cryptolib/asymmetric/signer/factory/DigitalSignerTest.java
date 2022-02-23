@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.signer.factory;
 
@@ -52,24 +52,24 @@ class DigitalSignerTest {
 	public static void setUp() throws GeneralCryptoLibException {
 
 		// the service is only used for generating a key pair
-		AsymmetricService asymmetricServiceFromDefaultConstructor_sha256_rsa_pss = new AsymmetricService();
+		final AsymmetricService asymmetricServiceFromDefaultConstructor_sha256_rsa_pss = new AsymmetricService();
 
 		// create key pairs for signing
 		keyPair = asymmetricServiceFromDefaultConstructor_sha256_rsa_pss.getKeyPairForSigning();
 
 		// create a signer using a properties file with SHA256withRSA set as the
 		// signing algorithm
-		Properties propertiesRSA = new Properties();
+		final Properties propertiesRSA = new Properties();
 		propertiesRSA.setProperty("asymmetric.signer", "SHA256_WITH_RSA_SHA256_BC");
 		cryptoDigitalSigner_sha256_rsa = new DigitalSignerFactory(new DigitalSignerPolicyFromProperties(propertiesRSA)).create();
 
 		// create a signer using a properties file with SHA256withRSA/PSS set as
 		// the signing algorithm
-		Properties propertiesRSAPSS = new Properties();
+		final Properties propertiesRSAPSS = new Properties();
 		propertiesRSAPSS.setProperty("asymmetric.signer", "SHA256_WITH_RSA_AND_PSS_SHA256_MGF1_SHA256_32_1_BC");
 		cryptoDigitalSigner_sha256_rsa_pss = new DigitalSignerFactory(new DigitalSignerPolicyFromProperties(propertiesRSAPSS)).create();
 
-		PrimitivesService primitivesService = new PrimitivesService();
+		final PrimitivesService primitivesService = new PrimitivesService();
 
 		data = primitivesService.genRandomBytes(DATA_BYTE_LENGTH);
 
@@ -78,12 +78,12 @@ class DigitalSignerTest {
 			dataParts[i] = primitivesService.genRandomBytes(DATA_BYTE_LENGTH);
 		}
 
-		KeyPairConverterAPI keyPairConverter = asymmetricServiceFromDefaultConstructor_sha256_rsa_pss.getKeyPairConverter();
+		final KeyPairConverterAPI keyPairConverter = asymmetricServiceFromDefaultConstructor_sha256_rsa_pss.getKeyPairConverter();
 
-		String privateKeyFromJsPemString =
+		final String privateKeyFromJsPemString =
 				"-----BEGIN RSA PRIVATE KEY-----MIIEowIBAAKCAQEAglypZU45bnf2opnRI+Y51VqouBpvDT33xIB/OtbwKzwVpi" + "+JrjBFtfk33tE9t"
 						+ "/dSRs79CK94HRhCWcOiLa2qWPrjeZ9SBiEyScrhIvRZVBF41zBgwQNuRvJCsKmAqlZaFNJDZxEP4repmlBn1CfVFmfrXmOKqwP5F7l9ZtucveRzsfmF1yVPFkW8TMuB3YqMiyymyqHlS8ujCsu5I8tpgPbwuxdMOY94fNhSXrYkY8IuX1g1zdq/Z1jluOaR/UqK4UpnbuJaH/F0VgDNiWh6cTD0DFGEk0b70i5wU4Q3L/S6XZQRvSuADoCbhwBKuFL5pW5n865oLVb5S3wuVdWaGwIDAQABAoIBAC/tn34Wf3kE9BGeGc1oFLVDaqqdVVz5/oEpeR2J7q0GnzMFYUpAhzC7WvY52cYsUPyll1Q9Jx0TUTmteo/uvKWQQFfz4nVMeS+2PoXabolBDzuWlsv/1eiRo0FOYHa/3siu8YcQN9X0DpAkpbfTmT1uoZOHZ3EuucMmOFu7vGn38Grw8bSxpR0uvTtnb8ygC+aB51y38RMyhzQQanrM8FMeAfDAy6IB0Yo7b0c50Cxa6Ax4nqn9LXyGakr5WeAMkgTIOA/GId9SZD4e5eRpq+628pOeR4O9datFltgl6r1+A4ii2VrJsDqeatGtODlX6KRKqwFHoGIa2TjgSZLuorECgYEAxeSZDOOgFsI5mB7RkRzZaQ9znJ15sgdyZiAFZAOUah4hSGdAXNAnZTlrdacduXEu3EfkpuPToX7xZSv5FRYwfBwMwCLeytlGLPjQzWejZGbo4+KqgzWb9fECDYVtDPlJ/+yLih9nt67BHweJKxYydl18rVigdVyy22X86NijSykCgYEAqKPUrXZAo+TJvmTw4tgsibJgvXBYBhmsej8mGNQw+Nyp2gV28sgm61ifIeXKS8teq+MFwGA6cHQedbsCqhMHokdhESZmlbWxhSFLihQcewBxwvrBwbaxI23yXRzwMewznZFL032PpcbqrmwFmcSSEZ3nmbvTH6ShqLW+pzDNp6MCgYBQLzdgxJ7qedqSa/JohTMG4e7rh9d2rpPJE7J7ewPZF8pOpx+qO+Gqn2COdJ+Ts2vUcAETKn9nEaPIZc/wnmQY9dioxbhWo0FPGaaphBPtq9Ez/XUv4zoFppk5V1X/isdUPsmvttf00oeIBiqrXbwmv+yz5JRn2Z7TTXjz9Ev+OQKBgQCUuoCMRzl1EgcXIqEL/0kwW6BUEqufHa9u1Ri9Vw6lvL8T6DPipMEmWK9nzuid9gtVns/ovTVtDgv7GuabplLaPQePf4WDzY11c0rSyS/hDyBFrK+LL5uEOqhAlJAGB2HyOj1clWVF+GvrTpuV5LZKUS/79pmZU7G7QCaX/0Ow7wKBgC/kDH7cmWQnWvvJ5izrx/7PogQVPOLELeUIGLu/hjsSdDKiFCxCUZ948+9NuG+DnpXDWzw//r8mPBRRGGsqFws5Aipp7yjQ3kRDCCzGelPCVhHyfmKqA+8ewXPulKS3/wIyHIvaXmsuAtTfurHtpRyzjKmCBK1Y6WQ3trIXvo7s-----END RSA PRIVATE KEY-----";
-		String publicKeyFromJsPemString = "-----BEGIN PUBLIC KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAglypZU45bnf2opnRI+Y51VqouBpvDT33xIB"
+		final String publicKeyFromJsPemString = "-----BEGIN PUBLIC KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAglypZU45bnf2opnRI+Y51VqouBpvDT33xIB"
 				+ "/OtbwKzwVpi+JrjBFtfk33tE9t"
 				+ "/dSRs79CK94HRhCWcOiLa2qWPrjeZ9SBiEyScrhIvRZVBF41zBgwQNuRvJCsKmAqlZaFNJDZxEP4repmlBn1CfVFmfrXmOKqwP5F7l9ZtucveRzsfmF1yVPFkW8TMuB3YqMiyymyqHlS8ujCsu5I8tpgPbwuxdMOY94fNhSXrYkY8IuX1g1zdq/Z1jluOaR/UqK4UpnbuJaH/F0VgDNiWh6cTD0DFGEk0b70i5wU4Q3L/S6XZQRvSuADoCbhwBKuFL5pW5n865oLVb5S3wuVdWaGwIDAQAB-----END PUBLIC KEY-----";
 
@@ -105,7 +105,7 @@ class DigitalSignerTest {
 				+ "/t7A6cHYTIdDBr1ixZvjnAeKxGXkFyzKUPFkP5teflVX4YwQFFEM5JryN6Yec2QupssouuXegy0Dd55wGXBKVkHiQ1eseW6WsxsFqg1jVaCdxClvMsrtZkna5r"
 				+ "+Q0p9xJNa9GmgafJX0rQj9fDujcsVJLRelHohqQ==";
 
-		String signedData = "Ox2fUJq1gAbX";
+		final String signedData = "Ox2fUJq1gAbX";
 
 		signedDataAsBytes = signedData.getBytes(StandardCharsets.UTF_8);
 	}
@@ -113,9 +113,9 @@ class DigitalSignerTest {
 	@Test
 	void whenEncryptAndDecryptSingleDataByteArrayUsingRsaThenTrue() {
 
-		byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), data);
+		final byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), data);
 
-		boolean signatureVerified = cryptoDigitalSigner_sha256_rsa.verifySignature(signatureBytes, keyPair.getPublic(), data);
+		final boolean signatureVerified = cryptoDigitalSigner_sha256_rsa.verifySignature(signatureBytes, keyPair.getPublic(), data);
 
 		assertTrue(signatureVerified);
 	}
@@ -123,9 +123,9 @@ class DigitalSignerTest {
 	@Test
 	void whenEncryptAndDecryptArrayOfDataByteArraysUsingRsaThenTrue() {
 
-		byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), dataParts);
+		final byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), dataParts);
 
-		boolean signatureVerified = cryptoDigitalSigner_sha256_rsa.verifySignature(signatureBytes, keyPair.getPublic(), dataParts);
+		final boolean signatureVerified = cryptoDigitalSigner_sha256_rsa.verifySignature(signatureBytes, keyPair.getPublic(), dataParts);
 
 		assertTrue(signatureVerified);
 	}
@@ -133,12 +133,12 @@ class DigitalSignerTest {
 	@Test
 	void whenSingUsingStream() {
 
-		byte[] data = new byte[10000];
-		byte b = 101;
+		final byte[] data = new byte[10000];
+		final byte b = 101;
 		Arrays.fill(data, b);
-		byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), new ByteArrayInputStream(data));
+		final byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), new ByteArrayInputStream(data));
 
-		boolean signatureVerified = cryptoDigitalSigner_sha256_rsa
+		final boolean signatureVerified = cryptoDigitalSigner_sha256_rsa
 				.verifySignature(signatureBytes, keyPair.getPublic(), new ByteArrayInputStream(data));
 
 		assertTrue(signatureVerified);
@@ -147,9 +147,9 @@ class DigitalSignerTest {
 	@Test
 	void whenEncryptAndDecryptCommaSeperatedListOfDataByteArraysUsingRsaThenTrue() {
 
-		byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), dataParts[ZERO], dataParts[ONE], dataParts[TWO]);
+		final byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), dataParts[ZERO], dataParts[ONE], dataParts[TWO]);
 
-		boolean signatureVerified = cryptoDigitalSigner_sha256_rsa
+		final boolean signatureVerified = cryptoDigitalSigner_sha256_rsa
 				.verifySignature(signatureBytes, keyPair.getPublic(), dataParts[ZERO], dataParts[ONE], dataParts[TWO]);
 
 		assertTrue(signatureVerified);
@@ -158,9 +158,9 @@ class DigitalSignerTest {
 	@Test
 	void whenEncryptAndDecryptSingleDataByteArrayUsingRsaPssThenTrue() {
 
-		byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa_pss.sign(keyPair.getPrivate(), data);
+		final byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa_pss.sign(keyPair.getPrivate(), data);
 
-		boolean signatureVerified = cryptoDigitalSigner_sha256_rsa_pss.verifySignature(signatureBytes, keyPair.getPublic(), data);
+		final boolean signatureVerified = cryptoDigitalSigner_sha256_rsa_pss.verifySignature(signatureBytes, keyPair.getPublic(), data);
 
 		assertTrue(signatureVerified);
 	}
@@ -168,9 +168,9 @@ class DigitalSignerTest {
 	@Test
 	void whenEncryptAndDecryptArrayOfDataByteArraysUsingRsaPssThenTrue() {
 
-		byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa_pss.sign(keyPair.getPrivate(), dataParts);
+		final byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa_pss.sign(keyPair.getPrivate(), dataParts);
 
-		boolean signatureVerified = cryptoDigitalSigner_sha256_rsa_pss.verifySignature(signatureBytes, keyPair.getPublic(), dataParts);
+		final boolean signatureVerified = cryptoDigitalSigner_sha256_rsa_pss.verifySignature(signatureBytes, keyPair.getPublic(), dataParts);
 
 		assertTrue(signatureVerified);
 	}
@@ -178,9 +178,9 @@ class DigitalSignerTest {
 	@Test
 	void whenEncryptAndDecryptCommaSeperatedListOfDataByteArraysUsingRsaPssThenTrue() {
 
-		byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa_pss.sign(keyPair.getPrivate(), dataParts[ZERO], dataParts[ONE], dataParts[TWO]);
+		final byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa_pss.sign(keyPair.getPrivate(), dataParts[ZERO], dataParts[ONE], dataParts[TWO]);
 
-		boolean signatureVerified = cryptoDigitalSigner_sha256_rsa_pss
+		final boolean signatureVerified = cryptoDigitalSigner_sha256_rsa_pss
 				.verifySignature(signatureBytes, keyPair.getPublic(), dataParts[ZERO], dataParts[ONE], dataParts[TWO]);
 
 		assertTrue(signatureVerified);
@@ -189,18 +189,18 @@ class DigitalSignerTest {
 	@Test
 	void whenRegenerateSignatureAsFromJsUsingRsaThenEquals() {
 
-		byte[] signature = cryptoDigitalSigner_sha256_rsa.sign(privateKeyUsedInJavaScript, signedDataAsBytes);
+		final byte[] signature = cryptoDigitalSigner_sha256_rsa.sign(privateKeyUsedInJavaScript, signedDataAsBytes);
 
-		String signatureBase64 = Base64.getEncoder().encodeToString(signature);
+		final String signatureBase64 = Base64.getEncoder().encodeToString(signature);
 
-		String errorMsg = "The generated signature does not match the expected one";
+		final String errorMsg = "The generated signature does not match the expected one";
 		assertEquals(rsaSignatureGeneratedInJs, signatureBase64, errorMsg);
 	}
 
 	@Test
 	void whenVerifyRealRsaSignatureFromJsThenOk() {
 
-		byte[] signatureBytes = Base64.getDecoder().decode(rsaSignatureGeneratedInJs);
+		final byte[] signatureBytes = Base64.getDecoder().decode(rsaSignatureGeneratedInJs);
 
 		assertTrue(cryptoDigitalSigner_sha256_rsa.verifySignature(signatureBytes, publicKeyUsedInJavaScript, signedDataAsBytes));
 	}
@@ -208,7 +208,7 @@ class DigitalSignerTest {
 	@Test
 	void whenVerifyBadRsaSignatureFromJsThenFalse() {
 
-		byte[] signatureBytes = Base64.getDecoder().decode("XXXXXX");
+		final byte[] signatureBytes = Base64.getDecoder().decode("XXXXXX");
 
 		assertFalse(cryptoDigitalSigner_sha256_rsa.verifySignature(signatureBytes, publicKeyUsedInJavaScript, signedDataAsBytes));
 	}
@@ -216,7 +216,7 @@ class DigitalSignerTest {
 	@Test
 	void whenVerifyRealRsaPssSignature1FromJsThenOk() {
 
-		byte[] signatureBytes = Base64.getDecoder().decode(rsaPssSignatureGeneratedInJs1);
+		final byte[] signatureBytes = Base64.getDecoder().decode(rsaPssSignatureGeneratedInJs1);
 
 		assertTrue(cryptoDigitalSigner_sha256_rsa_pss.verifySignature(signatureBytes, publicKeyUsedInJavaScript, signedDataAsBytes));
 	}
@@ -224,7 +224,7 @@ class DigitalSignerTest {
 	@Test
 	void whenVerifyRealRsaPssSignature2FromJsThenOk() {
 
-		byte[] signatureBytes = Base64.getDecoder().decode(rsaPssSignatureGeneratedInJs2);
+		final byte[] signatureBytes = Base64.getDecoder().decode(rsaPssSignatureGeneratedInJs2);
 
 		assertTrue(cryptoDigitalSigner_sha256_rsa_pss.verifySignature(signatureBytes, publicKeyUsedInJavaScript, signedDataAsBytes));
 	}
@@ -232,7 +232,7 @@ class DigitalSignerTest {
 	@Test
 	void whenVerifyBadRsaPssSignatureFromJsThenFalse() {
 
-		byte[] signatureBytes = Base64.getDecoder().decode("XXXXXX");
+		final byte[] signatureBytes = Base64.getDecoder().decode("XXXXXX");
 
 		assertFalse(cryptoDigitalSigner_sha256_rsa_pss.verifySignature(signatureBytes, publicKeyUsedInJavaScript, signedDataAsBytes));
 	}
@@ -240,7 +240,7 @@ class DigitalSignerTest {
 	@Test
 	void whenVerifyRsaSignatureFromJsAsRsaPssThenFalse() {
 
-		byte[] signatureBytes = Base64.getDecoder().decode(rsaSignatureGeneratedInJs);
+		final byte[] signatureBytes = Base64.getDecoder().decode(rsaSignatureGeneratedInJs);
 
 		assertFalse(cryptoDigitalSigner_sha256_rsa_pss.verifySignature(signatureBytes, publicKeyUsedInJavaScript, signedDataAsBytes));
 	}
@@ -248,7 +248,7 @@ class DigitalSignerTest {
 	@Test
 	void whenVerifyRsaPssSignatureFromJsAsRsaThenFalse() {
 
-		byte[] signatureBytes = Base64.getDecoder().decode(rsaPssSignatureGeneratedInJs1);
+		final byte[] signatureBytes = Base64.getDecoder().decode(rsaPssSignatureGeneratedInJs1);
 
 		assertFalse(cryptoDigitalSigner_sha256_rsa.verifySignature(signatureBytes, publicKeyUsedInJavaScript, signedDataAsBytes));
 	}
@@ -256,9 +256,9 @@ class DigitalSignerTest {
 	@Test
 	void testEncryptAndDecryptCommaSeparatedListOfDataByteArrays() {
 
-		byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), dataParts[ZERO], dataParts[ONE], dataParts[TWO]);
+		final byte[] signatureBytes = cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), dataParts[ZERO], dataParts[ONE], dataParts[TWO]);
 
-		boolean signatureVerified = cryptoDigitalSigner_sha256_rsa
+		final boolean signatureVerified = cryptoDigitalSigner_sha256_rsa
 				.verifySignature(signatureBytes, keyPair.getPublic(), dataParts[ZERO], dataParts[ONE], dataParts[TWO]);
 
 		assertTrue(signatureVerified);
@@ -267,7 +267,7 @@ class DigitalSignerTest {
 	@Test
 	void signNullKeyTest() {
 
-		byte[] message = "data".getBytes(StandardCharsets.UTF_8);
+		final byte[] message = "data".getBytes(StandardCharsets.UTF_8);
 
 		assertThrows(CryptoLibException.class, () -> cryptoDigitalSigner_sha256_rsa.sign(null, message));
 	}
@@ -275,9 +275,9 @@ class DigitalSignerTest {
 	@Test
 	void signEmptyKeyTest() throws CryptoLibException {
 
-		byte[] message = "data".getBytes(StandardCharsets.UTF_8);
+		final byte[] message = "data".getBytes(StandardCharsets.UTF_8);
 
-		PrivateKey key = new PrivateKey() {
+		final PrivateKey key = new PrivateKey() {
 
 			private static final long serialVersionUID = 1L;
 
@@ -308,7 +308,7 @@ class DigitalSignerTest {
 	@Test
 	void testSignEmptyData() {
 
-		byte[] message = new byte[0];
+		final byte[] message = new byte[0];
 
 		assertDoesNotThrow(() -> cryptoDigitalSigner_sha256_rsa.sign(keyPair.getPrivate(), message));
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.tests;
 
@@ -28,15 +28,15 @@ public class BaseExtendedKeyStoreTests {
 	protected static ZpSubgroup group;
 
 	public static X509Certificate loadX509Certificate(final String fileName) throws GeneralSecurityException, IOException {
-		CertificateFactory cf = CertificateFactory.getInstance("X.509");
-		try (InputStream is = getResourceAsStream(fileName)) {
+		final CertificateFactory cf = CertificateFactory.getInstance("X.509");
+		try (final InputStream is = getResourceAsStream(fileName)) {
 			return (X509Certificate) cf.generateCertificate(is);
 		}
 	}
 
 	public static PrivateKey loadPrivateKey(final String fileName) throws GeneralSecurityException, IOException {
 		byte[] keyBytes = new byte[1679];
-		try (InputStream is = getResourceAsStream(fileName)) {
+		try (final InputStream is = getResourceAsStream(fileName)) {
 			is.read(keyBytes);
 		}
 		String privateKey = new String(keyBytes, StandardCharsets.UTF_8);
@@ -44,14 +44,14 @@ public class BaseExtendedKeyStoreTests {
 		keyBytes = Base64.getMimeDecoder().decode(privateKey);
 
 		// generate private key
-		PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(keyBytes);
-		KeyFactory keyFactory = KeyFactory.getInstance("RSA");
+		final PKCS8EncodedKeySpec spec = new PKCS8EncodedKeySpec(keyBytes);
+		final KeyFactory keyFactory = KeyFactory.getInstance("RSA");
 		return keyFactory.generatePrivate(spec);
 	}
 
 	public static SecretKey loadSecretKey(final String fileName) throws IOException {
-		byte[] keyBytes = new byte[16];
-		try (InputStream is = getResourceAsStream(fileName)) {
+		final byte[] keyBytes = new byte[16];
+		try (final InputStream is = getResourceAsStream(fileName)) {
 			is.read(keyBytes);
 		}
 		// generate private key
@@ -59,8 +59,8 @@ public class BaseExtendedKeyStoreTests {
 	}
 
 	public static ElGamalPrivateKey loadElGamalPrivateKey(final String fileName) throws IOException, GeneralCryptoLibException {
-		StringBuilder json = new StringBuilder();
-		try (InputStream is = getResourceAsStream(fileName); Reader reader = new InputStreamReader(is, StandardCharsets.UTF_8)) {
+		final StringBuilder json = new StringBuilder();
+		try (final InputStream is = getResourceAsStream(fileName); final Reader reader = new InputStreamReader(is, StandardCharsets.UTF_8)) {
 			int c;
 			while ((c = reader.read()) != -1) {
 				json.append((char) c);
@@ -69,7 +69,7 @@ public class BaseExtendedKeyStoreTests {
 		return ElGamalPrivateKey.fromJson(json.toString());
 	}
 
-	private static InputStream getResourceAsStream(String name) {
+	private static InputStream getResourceAsStream(final String name) {
 		return BaseExtendedKeyStoreTests.class.getResourceAsStream('/' + name);
 	}
 }

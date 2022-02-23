@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.serialization;
 
@@ -60,7 +60,7 @@ class JsonMapperTest {
 		listOfBigIntegersAsStrings.append(toEncodedString(testBigIntegerList.get(LIST_SIZE - 1))).append("]");
 	}
 
-	private static String toEncodedString(BigInteger value) {
+	private static String toEncodedString(final BigInteger value) {
 		return "\"" + Base64.getEncoder().encodeToString(value.toByteArray()) + "\"";
 	}
 
@@ -71,11 +71,11 @@ class JsonMapperTest {
 	@Test
 	void testJsonSerializationToString() throws Exception {
 
-		SerializableTestClass testClassOut = new SerializableTestClass(testString, testInteger, testBigInteger, testBigIntegerList);
+		final SerializableTestClass testClassOut = new SerializableTestClass(testString, testInteger, testBigInteger, testBigIntegerList);
 		testClassOut.setAnotherTestString(anotherTestString);
 		testClassOut.setAnotherTestInteger(anotherTestInteger);
 
-		String jsonString = testClassOut.toJson();
+		final String jsonString = testClassOut.toJson();
 
 		Assertions.assertTrue(jsonString.contains(SerializableTestClass.class.getSimpleName()));
 		Assertions.assertTrue(jsonString.contains(testString));
@@ -89,13 +89,13 @@ class JsonMapperTest {
 	@Test
 	void testJsonDeserializationFromString() throws Exception {
 
-		SerializableTestClass testClassOut = new SerializableTestClass(testString, testInteger, testBigInteger, testBigIntegerList);
+		final SerializableTestClass testClassOut = new SerializableTestClass(testString, testInteger, testBigInteger, testBigIntegerList);
 		testClassOut.setAnotherTestString(anotherTestString);
 		testClassOut.setAnotherTestInteger(anotherTestInteger);
 
-		String jsonStr = testClassOut.toJson();
+		final String jsonStr = testClassOut.toJson();
 
-		SerializableTestClass testClassIn = new SerializableTestClass(jsonStr);
+		final SerializableTestClass testClassIn = new SerializableTestClass(jsonStr);
 
 		Assertions.assertEquals(testClassIn, testClassOut);
 	}

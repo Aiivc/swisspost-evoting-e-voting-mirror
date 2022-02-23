@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.configuration;
 
@@ -52,7 +52,7 @@ class ElGamalPolicyFromPropertiesTest {
 
 	@Test
 	void givenWrongPolicyWhenGetFieldsThenThrowException() {
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("elgamal.securerandom.unix", "WRONG_PROVIDER");
 		properties.setProperty("elgamal.securerandom.windows", "WRONG_PROVIDER");
 
@@ -61,7 +61,7 @@ class ElGamalPolicyFromPropertiesTest {
 
 	@Test
 	void givenWrongSecureRandomProviderWhenGetFieldsThenThrowException() {
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("elgamal.securerandom.unix", ConfigSecureRandomAlgorithmAndProvider.PRNG_SUN_MSCAPI.name());
 		properties.setProperty("elgamal.securerandom.windows", ConfigSecureRandomAlgorithmAndProvider.NATIVE_PRNG_SUN.name());
 
@@ -73,7 +73,7 @@ class ElGamalPolicyFromPropertiesTest {
 	}
 
 	private void assertSecureRandomPairIsExpectedValue(final ConfigSecureRandomAlgorithmAndProvider pair, final ElGamalPolicy elGamalPolicy) {
-		String errorMsg = "The SecureRandom algorithm and provider pair are not the expected values";
+		final String errorMsg = "The SecureRandom algorithm and provider pair are not the expected values";
 
 		assertEquals(pair, elGamalPolicy.getSecureRandomAlgorithmAndProvider(), errorMsg);
 	}

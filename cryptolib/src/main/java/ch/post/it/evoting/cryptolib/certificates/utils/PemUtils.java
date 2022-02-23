@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -127,11 +127,11 @@ public final class PemUtils {
 		Validate.notNullOrBlank(pemStr, "Public key PEM string");
 		validatePemFormat(pemStr, PUBLIC_KEY_PEM_HEADER_SUFFIX, "Public key PEM string");
 
-		SubjectPublicKeyInfo publicKeyInfo = fromPem(formatPemString(pemStr, PUBLIC_KEY_PEM_HEADER_SUFFIX), SubjectPublicKeyInfo.class);
+		final SubjectPublicKeyInfo publicKeyInfo = fromPem(formatPemString(pemStr, PUBLIC_KEY_PEM_HEADER_SUFFIX), SubjectPublicKeyInfo.class);
 
 		try {
 			return new JcaPEMKeyConverter().setProvider(BouncyCastleProvider.PROVIDER_NAME).getPublicKey(publicKeyInfo);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new GeneralCryptoLibException("Could not retrieve public key from object of type {@link " + SubjectPublicKeyInfo.class + "}", e);
 		}
 	}
@@ -148,11 +148,11 @@ public final class PemUtils {
 		Validate.notNullOrBlank(pemStr, "Private key PEM string");
 		validatePemFormat(pemStr, PRIVATE_KEY_PEM_HEADER_SUFFIX, "Private key PEM string");
 
-		PEMKeyPair pemKeyPair = fromPem(formatPemString(pemStr, PRIVATE_KEY_PEM_HEADER_SUFFIX), PEMKeyPair.class);
+		final PEMKeyPair pemKeyPair = fromPem(formatPemString(pemStr, PRIVATE_KEY_PEM_HEADER_SUFFIX), PEMKeyPair.class);
 
 		try {
 			return new JcaPEMKeyConverter().getPrivateKey(pemKeyPair.getPrivateKeyInfo());
-		} catch (PEMException e) {
+		} catch (final PEMException e) {
 			throw new GeneralCryptoLibException("Could not retrieve private key from object of type {@link " + PEMKeyPair.class + "}", e);
 		}
 	}
@@ -169,11 +169,11 @@ public final class PemUtils {
 		Validate.notNullOrBlank(pemStr, "Certificate PEM string");
 		validatePemFormat(pemStr, CERTIFICATE_PEM_HEADER_SUFFIX, "Certificate PEM string");
 
-		X509CertificateHolder certificateHolder = fromPem(formatPemString(pemStr, CERTIFICATE_PEM_HEADER_SUFFIX), X509CertificateHolder.class);
+		final X509CertificateHolder certificateHolder = fromPem(formatPemString(pemStr, CERTIFICATE_PEM_HEADER_SUFFIX), X509CertificateHolder.class);
 
 		try {
 			return new JcaX509CertificateConverter().getCertificate(certificateHolder);
-		} catch (CertificateException e) {
+		} catch (final CertificateException e) {
 			throw new GeneralCryptoLibException("Could not retrieve public key from object of type {@link " + X509CertificateHolder.class + "}", e);
 		}
 	}
@@ -184,7 +184,7 @@ public final class PemUtils {
 
 		try (final PrintWriter writer = new PrintWriter(path.toFile())) {
 			writer.write(new String(certificate.getPemEncoded(), StandardCharsets.UTF_8));
-		} catch (FileNotFoundException e) {
+		} catch (final FileNotFoundException e) {
 			throw new GeneralCryptoLibException("An error occurred while persisting the certificate " + path, e);
 		}
 	}
@@ -202,7 +202,7 @@ public final class PemUtils {
 		Validate.notNullOrBlank(pemStr, "Certificate signing request PEM string");
 		validatePemFormat(pemStr, CERTIFICATE_REQUEST_PEM_HEADER_SUFFIX, "Certificate signing request PEM string");
 
-		PKCS10CertificationRequest certificateRequestHolder = fromPem(formatPemString(pemStr, CERTIFICATE_REQUEST_PEM_HEADER_SUFFIX),
+		final PKCS10CertificationRequest certificateRequestHolder = fromPem(formatPemString(pemStr, CERTIFICATE_REQUEST_PEM_HEADER_SUFFIX),
 				PKCS10CertificationRequest.class);
 
 		return new JcaPKCS10CertificationRequest(certificateRequestHolder);
@@ -210,10 +210,10 @@ public final class PemUtils {
 
 	private static <T> String toPem(final Object object, final Class<T> objectClass) throws GeneralCryptoLibException {
 
-		StringWriter pemStringWriter = new StringWriter();
-		try (JcaPEMWriter writer = new JcaPEMWriter(pemStringWriter)) {
+		final StringWriter pemStringWriter = new StringWriter();
+		try (final JcaPEMWriter writer = new JcaPEMWriter(pemStringWriter)) {
 			writer.writeObject(object);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new GeneralCryptoLibException("Could not convert object of type {@link " + objectClass + "} to PEM format.", e);
 		}
 
@@ -222,11 +222,11 @@ public final class PemUtils {
 
 	private static <T> T fromPem(final String pemStr, final Class<T> objectClass) throws GeneralCryptoLibException {
 
-		try (PEMParser parser = new PEMParser(new StringReader(pemStr))) {
-			Object object = parser.readObject();
+		try (final PEMParser parser = new PEMParser(new StringReader(pemStr))) {
+			final Object object = parser.readObject();
 
 			return objectClass.cast(object);
-		} catch (IOException | DecoderException e) {
+		} catch (final IOException | DecoderException e) {
 			throw new GeneralCryptoLibException("Could not convert PEM string " + pemStr + " to object of type {@link " + objectClass + "}", e);
 		}
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.test.tools.bean;
 
@@ -48,7 +48,7 @@ public class TestSecretKey implements SecretKey {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -58,7 +58,7 @@ public class TestSecretKey implements SecretKey {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		TestSecretKey other = (TestSecretKey) obj;
+		final TestSecretKey other = (TestSecretKey) obj;
 		return Arrays.equals(keyBytes, other.keyBytes);
 	}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.token;
@@ -52,7 +52,7 @@ public class TokenOps {
 	 */
 	protected static Data createSearchTemplate(final char[] label, final boolean privateSection) {
 		// create certificate object template
-		Data dataObjectTemplate = new Data();
+		final Data dataObjectTemplate = new Data();
 
 		// Set the name that manages this data object
 		dataObjectTemplate.getApplication().setCharArrayValue("Shares API".toCharArray());
@@ -80,7 +80,7 @@ public class TokenOps {
 	 * @param privateSection true if the {@link Data} is to be stored in the private token section, false otherwise.
 	 */
 	private static Data createDataObject(final byte[] data, final char[] label, final boolean privateSection) {
-		Data dataObject = createSearchTemplate(label, privateSection);
+		final Data dataObject = createSearchTemplate(label, privateSection);
 
 		// set the object's data content
 		dataObject.getValue().setByteArrayValue(data);
@@ -93,7 +93,7 @@ public class TokenOps {
 	protected static byte[] recoverData(final Session session, final Data templateData) throws TokenException {
 		session.findObjectsInit(templateData);
 		try {
-			Object[] objects = session.findObjects(1);
+			final Object[] objects = session.findObjects(1);
 			return extractBytes(objects);
 		} finally {
 			session.findObjectsFinal();
@@ -107,9 +107,9 @@ public class TokenOps {
 		if (objects == null || objects.length != 1) {
 			throw new IllegalArgumentException("Expected 1 object, but found " + (objects == null ? 0 : objects.length));
 		}
-		Object o = objects[0];
+		final Object o = objects[0];
 		if (o instanceof Data) {
-			Data data = (Data) o;
+			final Data data = (Data) o;
 			return data.getValue().getByteArrayValue();
 		} else {
 			throw new IllegalArgumentException("Expected object of type Data, but found " + o.getClass());
@@ -176,12 +176,12 @@ public class TokenOps {
 	public Share readShare(final Token token, final char[] pin, final PublicKey boardPublic) throws TokenException, SharesException {
 
 		// get session to read data from token.
-		Session sessionRO = token.openSession(Token.SessionType.SERIAL_SESSION, Token.SessionReadWriteBehavior.RO_SESSION, null, null);
+		final Session sessionRO = token.openSession(Token.SessionType.SERIAL_SESSION, Token.SessionReadWriteBehavior.RO_SESSION, null, null);
 
-		byte[] encryptedShare = recoverData(sessionRO, createSearchTemplate(ENCRYPTED_SHARE_LABEL.toCharArray(), Boolean.FALSE));
-		byte[] encryptedShareSignature = recoverData(sessionRO, createSearchTemplate(SHARE_SIGNATURE_LABEL.toCharArray(), Boolean.FALSE));
+		final byte[] encryptedShare = recoverData(sessionRO, createSearchTemplate(ENCRYPTED_SHARE_LABEL.toCharArray(), Boolean.FALSE));
+		final byte[] encryptedShareSignature = recoverData(sessionRO, createSearchTemplate(SHARE_SIGNATURE_LABEL.toCharArray(), Boolean.FALSE));
 
-		EncryptedShare es = new EncryptedShare(encryptedShare, encryptedShareSignature, boardPublic);
+		final EncryptedShare es = new EncryptedShare(encryptedShare, encryptedShareSignature, boardPublic);
 		byte[] secretKeyBytes = null;
 		try {
 			sessionRO.login(Session.UserType.USER, pin);
@@ -214,7 +214,7 @@ public class TokenOps {
 		token.initToken(oldPINPUK, cardLabel);
 
 		// get session to make operations to token.
-		Session sessionRW = token.openSession(Token.SessionType.SERIAL_SESSION, Token.SessionReadWriteBehavior.RW_SESSION, null, null);
+		final Session sessionRW = token.openSession(Token.SessionType.SERIAL_SESSION, Token.SessionReadWriteBehavior.RW_SESSION, null, null);
 
 		// initialize PUK
 		try {
@@ -253,7 +253,7 @@ public class TokenOps {
 	 * @throws TokenException If there is an error accessing the {@link Token}
 	 */
 	public int getNumberOfRetries(final Token token, final boolean userType) throws TokenException {
-		TokenInfo tokenInfo = token.getTokenInfo();
+		final TokenInfo tokenInfo = token.getTokenInfo();
 		if (Session.UserType.USER == userType) {
 			return getNumberOfRetriesUser(tokenInfo);
 		} else {

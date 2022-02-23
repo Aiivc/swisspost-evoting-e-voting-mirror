@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons;
 
@@ -19,28 +19,28 @@ class CryptoLibExceptionTest {
 
 	@Test
 	void testMessageConstructor() {
-		String expectedMessage = "errorMessage";
+		final String expectedMessage = "errorMessage";
 
-		CryptoLibException e = new CryptoLibException(expectedMessage);
+		final CryptoLibException e = new CryptoLibException(expectedMessage);
 
 		Assertions.assertEquals(expectedMessage, e.getMessage(), INVALID_MESSAGE);
 	}
 
 	@Test
 	void testCauseConstructor() {
-		Throwable expectedCause = new IllegalArgumentException();
+		final Throwable expectedCause = new IllegalArgumentException();
 
-		CryptoLibException e = new CryptoLibException(expectedCause);
+		final CryptoLibException e = new CryptoLibException(expectedCause);
 
 		Assertions.assertEquals(expectedCause, e.getCause(), INVALID_CAUSE);
 	}
 
 	@Test
 	void testMessageAndCauseConstructor() {
-		String expectedMessage = "errorMessage";
-		Throwable expectedCause = new IllegalArgumentException();
+		final String expectedMessage = "errorMessage";
+		final Throwable expectedCause = new IllegalArgumentException();
 
-		CryptoLibException e = new CryptoLibException(expectedMessage, expectedCause);
+		final CryptoLibException e = new CryptoLibException(expectedMessage, expectedCause);
 
 		Assertions.assertEquals(expectedMessage, e.getMessage(), INVALID_MESSAGE);
 		Assertions.assertEquals(expectedCause, e.getCause(), INVALID_CAUSE);

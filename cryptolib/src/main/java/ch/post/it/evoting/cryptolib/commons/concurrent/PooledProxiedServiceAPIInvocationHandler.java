@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.concurrent;
 
@@ -30,16 +30,16 @@ public final class PooledProxiedServiceAPIInvocationHandler<T> implements Invoca
 	 * @param factory    The factory that creates real objects of the proxied type. This factory is used in order to fill the pool.
 	 * @param poolConfig The configuration of the pool.
 	 */
-	public PooledProxiedServiceAPIInvocationHandler(PooledObjectFactory<T> factory, GenericObjectPoolConfig poolConfig) {
+	public PooledProxiedServiceAPIInvocationHandler(final PooledObjectFactory<T> factory, final GenericObjectPoolConfig poolConfig) {
 		this(new GenericObjectPool<>(factory, poolConfig));
 	}
 
-	PooledProxiedServiceAPIInvocationHandler(ObjectPool<T> pool) {
+	PooledProxiedServiceAPIInvocationHandler(final ObjectPool<T> pool) {
 		this.pool = pool;
 	}
 
-	private static Object invokeObject(Object proxy, Method method, Object[] args) {
-		Object value;
+	private static Object invokeObject(final Object proxy, final Method method, final Object[] args) {
+		final Object value;
 		switch (method.getName()) {
 		case "equals":
 			value = proxy == args[0];
@@ -57,8 +57,8 @@ public final class PooledProxiedServiceAPIInvocationHandler<T> implements Invoca
 	}
 
 	@Override
-	public Object invoke(Object proxy, Method method, final Object[] args) throws Throwable {
-		Object value;
+	public Object invoke(final Object proxy, final Method method, final Object[] args) throws Throwable {
+		final Object value;
 		if (method.getDeclaringClass() == Object.class) {
 			value = invokeObject(proxy, method, args);
 		} else {
@@ -70,31 +70,31 @@ public final class PooledProxiedServiceAPIInvocationHandler<T> implements Invoca
 	private T acquireService() {
 		try {
 			return pool.borrowObject();
-		} catch (IllegalStateException e) {
+		} catch (final IllegalStateException e) {
 			throw e;
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			throw new IllegalStateException("Failed to acquire service.", e);
 		}
 	}
 
-	private void destroyService(T service) {
+	private void destroyService(final T service) {
 		try {
 			pool.invalidateObject(service);
-		} catch (IllegalStateException e) {
+		} catch (final IllegalStateException e) {
 			throw e;
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			throw new IllegalStateException("Failed to destroy service", e);
 		}
 	}
 
 	@SuppressWarnings("squid:S1181")
-	private Object invokeService(Object proxy, Method method, Object[] args) throws Throwable {
-		Object value;
-		T service = acquireService();
+	private Object invokeService(final Object proxy, final Method method, final Object[] args) throws Throwable {
+		final Object value;
+		final T service = acquireService();
 
 		try {
 			value = method.invoke(service, args);
-		} catch (Throwable e) {
+		} catch (final Throwable e) {
 			// Exception thrown by service, programming error, system error or similar
 			destroyService(service);
 			throw e.getCause();
@@ -105,15 +105,15 @@ public final class PooledProxiedServiceAPIInvocationHandler<T> implements Invoca
 		return value;
 	}
 
-	private void releaseService(T service) {
+	private void releaseService(final T service) {
 		try {
 			pool.returnObject(service);
-		} catch (IllegalStateException e) {
+		} catch (final IllegalStateException e) {
 			throw e;
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			try {
 				pool.invalidateObject(service);
-			} catch (Exception suppressed) {
+			} catch (final Exception suppressed) {
 				e.addSuppressed(suppressed);
 			}
 			throw new IllegalStateException("Failed to release service", e);

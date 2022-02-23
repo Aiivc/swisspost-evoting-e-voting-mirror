@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.keypair.configuration;
 
@@ -46,7 +46,7 @@ public final class KeyPairPolicyFromProperties implements KeyPairPolicy {
 	 * @throws CryptoLibException if {@code helper} or properties file is invalid.
 	 */
 	public KeyPairPolicyFromProperties() {
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
 
 		try {
 			signingAlgorithm = ConfigSigningKeyPairAlgorithmAndSpec
@@ -59,7 +59,7 @@ public final class KeyPairPolicyFromProperties implements KeyPairPolicy {
 					helper.getNotBlankOrDefaultOSDependentPropertyValue(ASYMMETRIC_KEYPAIR_SECURE_RANDOM_KEY, DEFAULT_UNIX_SECURE_RANDOM.name(),
 							DEFAULT_WINDOWS_SECURE_RANDOM.name()));
 
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException(
 					"An IllegalArgumentException exception was thrown while trying to obtain a secure random property from a properties source.", e);
 		}

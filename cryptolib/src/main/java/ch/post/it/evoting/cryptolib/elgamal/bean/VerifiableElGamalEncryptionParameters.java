@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -39,21 +39,27 @@ public final class VerifiableElGamalEncryptionParameters extends ElGamalEncrypti
 	@JsonCreator
 	VerifiableElGamalEncryptionParameters(
 			@JsonProperty(value = "p", required = true)
-					BigInteger p,
+			final
+			BigInteger p,
 			@JsonProperty(value = "q", required = true)
-					BigInteger q,
+			final
+			BigInteger q,
 			@JsonProperty(value = "g", required = true)
-					BigInteger g,
+			final
+			BigInteger g,
 			@JsonProperty(value = "seed", required = true)
-					String seed,
+			final
+			String seed,
 			@JsonProperty(value = "pCounter", required = true)
-					int pCounter,
+			final
+			int pCounter,
 			@JsonProperty(value = "qCounter", required = true)
-					int qCounter) throws GeneralCryptoLibException {
+			final
+			int qCounter) throws GeneralCryptoLibException {
 		super(p, q, g);
 
 		Objects.requireNonNull(seed, "The seed is required");
-		BigInteger pMinusOne = p.subtract(BigInteger.ONE);
+		final BigInteger pMinusOne = p.subtract(BigInteger.ONE);
 		if (q.compareTo(BigInteger.ONE) < 0) {
 			throw new IllegalArgumentException("Q must be at least 1");
 		}
@@ -84,7 +90,7 @@ public final class VerifiableElGamalEncryptionParameters extends ElGamalEncrypti
 	 * @return the instance
 	 * @throws GeneralCryptoLibException failed to deserialize the instance.
 	 */
-	public static VerifiableElGamalEncryptionParameters fromJson(String json) throws GeneralCryptoLibException {
+	public static VerifiableElGamalEncryptionParameters fromJson(final String json) throws GeneralCryptoLibException {
 		return fromJson(json, VerifiableElGamalEncryptionParameters.class);
 	}
 
@@ -109,7 +115,7 @@ public final class VerifiableElGamalEncryptionParameters extends ElGamalEncrypti
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -119,7 +125,7 @@ public final class VerifiableElGamalEncryptionParameters extends ElGamalEncrypti
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		VerifiableElGamalEncryptionParameters other = (VerifiableElGamalEncryptionParameters) obj;
+		final VerifiableElGamalEncryptionParameters other = (VerifiableElGamalEncryptionParameters) obj;
 		if (!g.equals(other.g)) {
 			return false;
 		}

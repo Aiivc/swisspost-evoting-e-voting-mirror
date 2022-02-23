@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.service;
 
@@ -50,9 +50,9 @@ class CertificatesServiceTest {
 	@Test
 	final void testWhenCreateRootAuthorityCertificateFromServiceThenOk() throws GeneralCryptoLibException {
 
-		RootCertificateData rootCertificateData = X509CertificateTestDataGenerator.getRootCertificateData(rootKeyPair);
+		final RootCertificateData rootCertificateData = X509CertificateTestDataGenerator.getRootCertificateData(rootKeyPair);
 
-		CryptoAPIX509Certificate rootCertificate = certificatesServiceForDefaultPolicy
+		final CryptoAPIX509Certificate rootCertificate = certificatesServiceForDefaultPolicy
 				.createRootAuthorityX509Certificate(rootCertificateData, rootPrivateKey);
 
 		X509CertificateTestDataChecker
@@ -62,7 +62,7 @@ class CertificatesServiceTest {
 	@Test
 	final void testWhenCreateIntermediateAuthorityCertificateFromServiceThenOk() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate intermediateCertificate = certificatesServiceForDefaultPolicy
+		final CryptoAPIX509Certificate intermediateCertificate = certificatesServiceForDefaultPolicy
 				.createIntermediateAuthorityX509Certificate(certificateData, rootPrivateKey);
 
 		X509CertificateTestDataChecker
@@ -72,7 +72,7 @@ class CertificatesServiceTest {
 	@Test
 	final void testWhenCreateSignCertificateFromServiceThenOk() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate signCertificate = certificatesServiceForDefaultPolicy.createSignX509Certificate(certificateData, rootPrivateKey);
+		final CryptoAPIX509Certificate signCertificate = certificatesServiceForDefaultPolicy.createSignX509Certificate(certificateData, rootPrivateKey);
 
 		X509CertificateTestDataChecker.assertCertificateContentCorrect(signCertificate, certificateData, X509CertificateType.SIGN, rootPublicKey);
 	}
@@ -80,7 +80,7 @@ class CertificatesServiceTest {
 	@Test
 	final void testWhenCreateEncryptionCertificateFromServiceThenOk() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate encryptionCertificate = certificatesServiceForDefaultPolicy
+		final CryptoAPIX509Certificate encryptionCertificate = certificatesServiceForDefaultPolicy
 				.createEncryptionX509Certificate(certificateData, rootPrivateKey);
 
 		X509CertificateTestDataChecker
@@ -90,10 +90,10 @@ class CertificatesServiceTest {
 	@Test
 	final void testWhenCreateRootAuthorityCertificateFromX509CertificateThenOk() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate rootCertificate = certificatesServiceForDefaultPolicy
+		final CryptoAPIX509Certificate rootCertificate = certificatesServiceForDefaultPolicy
 				.createIntermediateAuthorityX509Certificate(certificateData, rootPrivateKey);
 
-		CryptoX509Certificate newRootCertificate = new CryptoX509Certificate(rootCertificate.getCertificate());
+		final CryptoX509Certificate newRootCertificate = new CryptoX509Certificate(rootCertificate.getCertificate());
 
 		X509CertificateTestDataChecker
 				.assertCertificateContentCorrect(newRootCertificate, certificateData, X509CertificateType.CERTIFICATE_AUTHORITY, rootPublicKey);
@@ -102,10 +102,10 @@ class CertificatesServiceTest {
 	@Test
 	final void testWhenCreateIntermediateAuthorityCertificateFromX509CertificateThenOk() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate intermediateCertificate = certificatesServiceForDefaultPolicy
+		final CryptoAPIX509Certificate intermediateCertificate = certificatesServiceForDefaultPolicy
 				.createIntermediateAuthorityX509Certificate(certificateData, rootPrivateKey);
 
-		CryptoX509Certificate newIntermediateCertificate = new CryptoX509Certificate(intermediateCertificate.getCertificate());
+		final CryptoX509Certificate newIntermediateCertificate = new CryptoX509Certificate(intermediateCertificate.getCertificate());
 
 		X509CertificateTestDataChecker
 				.assertCertificateContentCorrect(newIntermediateCertificate, certificateData, X509CertificateType.CERTIFICATE_AUTHORITY,
@@ -115,9 +115,9 @@ class CertificatesServiceTest {
 	@Test
 	final void testWhenCreateSignCertificateFromX509CertificateThenOk() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate signCertificate = certificatesServiceForDefaultPolicy.createSignX509Certificate(certificateData, rootPrivateKey);
+		final CryptoAPIX509Certificate signCertificate = certificatesServiceForDefaultPolicy.createSignX509Certificate(certificateData, rootPrivateKey);
 
-		CryptoX509Certificate newSignCertificate = new CryptoX509Certificate(signCertificate.getCertificate());
+		final CryptoX509Certificate newSignCertificate = new CryptoX509Certificate(signCertificate.getCertificate());
 
 		X509CertificateTestDataChecker.assertCertificateContentCorrect(newSignCertificate, certificateData, X509CertificateType.SIGN, rootPublicKey);
 	}
@@ -125,10 +125,10 @@ class CertificatesServiceTest {
 	@Test
 	final void testWhenCreateEncryptionCertificateFromX509CertificateThenOk() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate encryptionCertificate = certificatesServiceForDefaultPolicy
+		final CryptoAPIX509Certificate encryptionCertificate = certificatesServiceForDefaultPolicy
 				.createEncryptionX509Certificate(certificateData, rootPrivateKey);
 
-		CryptoX509Certificate newEncryptionCertificate = new CryptoX509Certificate(encryptionCertificate.getCertificate());
+		final CryptoX509Certificate newEncryptionCertificate = new CryptoX509Certificate(encryptionCertificate.getCertificate());
 
 		X509CertificateTestDataChecker
 				.assertCertificateContentCorrect(newEncryptionCertificate, certificateData, X509CertificateType.ENCRYPT, rootPublicKey);

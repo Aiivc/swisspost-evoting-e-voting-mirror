@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -55,7 +55,7 @@ class ElGamalPrivateKeyTest {
 
 	@Test
 	void givenEmptyKeysListWhenCreatePrivateKeyThenException() {
-		List<Exponent> nullKeysList = new ArrayList<>();
+		final List<Exponent> nullKeysList = new ArrayList<>();
 
 		assertThrows(GeneralCryptoLibException.class, () -> new ElGamalPrivateKey(nullKeysList, group));
 	}
@@ -67,7 +67,7 @@ class ElGamalPrivateKeyTest {
 
 	@Test
 	void givenPrivateKeyWhenGetKeysThenExpectedKeys() {
-		List<Exponent> returnedKeys = elGamalPrivateKey.getKeys();
+		final List<Exponent> returnedKeys = elGamalPrivateKey.getKeys();
 
 		String errorMsg = "The created private key does not have the expected number of elements";
 		assertEquals(numKeys, returnedKeys.size(), errorMsg);
@@ -78,40 +78,40 @@ class ElGamalPrivateKeyTest {
 
 	@Test
 	void givenPrivateKeyWhenGetGroupThenExpectedGroup() {
-		String errorMsg = "The created private key does not have the expected group";
+		final String errorMsg = "The created private key does not have the expected group";
 
 		assertEquals(group, elGamalPrivateKey.getGroup(), errorMsg);
 	}
 
 	@Test
 	void givenJsonStringWhenReconstructThenEqualToOriginalPrivateKey() throws GeneralCryptoLibException {
-		BigInteger p = new BigInteger("23");
-		BigInteger q = new BigInteger("11");
-		BigInteger g = new BigInteger("2");
-		ZpSubgroup smallGroup = new ZpSubgroup(g, p, q);
+		final BigInteger p = new BigInteger("23");
+		final BigInteger q = new BigInteger("11");
+		final BigInteger g = new BigInteger("2");
+		final ZpSubgroup smallGroup = new ZpSubgroup(g, p, q);
 
-		List<Exponent> privKeys = new ArrayList<>();
+		final List<Exponent> privKeys = new ArrayList<>();
 		privKeys.add(new Exponent(q, new BigInteger("4")));
 		privKeys.add(new Exponent(q, new BigInteger("5")));
-		ElGamalPrivateKey expectedElGamalPrivateKey = new ElGamalPrivateKey(privKeys, smallGroup);
+		final ElGamalPrivateKey expectedElGamalPrivateKey = new ElGamalPrivateKey(privKeys, smallGroup);
 
-		String jsonStr = elGamalPrivateKey.toJson();
+		final String jsonStr = elGamalPrivateKey.toJson();
 
-		ElGamalPrivateKey reconstructedPrivateKey = ElGamalPrivateKey.fromJson(jsonStr);
+		final ElGamalPrivateKey reconstructedPrivateKey = ElGamalPrivateKey.fromJson(jsonStr);
 
-		String errorMsg = "The reconstructed ElGamal private key is not equal to the expected key";
+		final String errorMsg = "The reconstructed ElGamal private key is not equal to the expected key";
 
 		assertEquals(expectedElGamalPrivateKey, reconstructedPrivateKey, errorMsg);
 	}
 
 	@Test
 	void givenKeyWhenMultiplyThenOK() throws GeneralCryptoLibException {
-		List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(13)));
-		ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, group);
-		ElGamalPrivateKey product = elGamalPrivateKey.multiply(other);
+		final List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(13)));
+		final ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, group);
+		final ElGamalPrivateKey product = elGamalPrivateKey.multiply(other);
 
 		assertEquals(group, product.getGroup());
-		List<Exponent> productExponents = product.getKeys();
+		final List<Exponent> productExponents = product.getKeys();
 
 		assertEquals(1, productExponents.size());
 		assertEquals(new Exponent(q, BigInteger.valueOf(17)), productExponents.get(0));
@@ -124,12 +124,12 @@ class ElGamalPrivateKeyTest {
 
 	@Test
 	void givenKeyWithDifferentGroupWhenMultiplyThenException() throws GeneralCryptoLibException {
-		BigInteger g = BigInteger.valueOf(2);
-		BigInteger p = BigInteger.valueOf(7);
-		BigInteger q = BigInteger.valueOf(3);
-		ZpSubgroup zpSubgroup = new ZpSubgroup(g, p, q);
-		List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(2)));
-		ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, zpSubgroup);
+		final BigInteger g = BigInteger.valueOf(2);
+		final BigInteger p = BigInteger.valueOf(7);
+		final BigInteger q = BigInteger.valueOf(3);
+		final ZpSubgroup zpSubgroup = new ZpSubgroup(g, p, q);
+		final List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(2)));
+		final ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, zpSubgroup);
 
 		assertThrows(GeneralCryptoLibException.class, () -> elGamalPrivateKey.multiply(other));
 	}
@@ -137,13 +137,13 @@ class ElGamalPrivateKeyTest {
 	@Test
 	void givenArrayOfKeysWhenMultiplyThenOK() throws GeneralCryptoLibException {
 		List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(6)));
-		ElGamalPrivateKey first = new ElGamalPrivateKey(exponents, group);
+		final ElGamalPrivateKey first = new ElGamalPrivateKey(exponents, group);
 		exponents = singletonList(new Exponent(q, BigInteger.valueOf(7)));
-		ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, group);
-		ElGamalPrivateKey product = ElGamalPrivateKey.multiply(elGamalPrivateKey, first, other);
+		final ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, group);
+		final ElGamalPrivateKey product = ElGamalPrivateKey.multiply(elGamalPrivateKey, first, other);
 
 		assertEquals(group, product.getGroup());
-		List<Exponent> productExponents = product.getKeys();
+		final List<Exponent> productExponents = product.getKeys();
 
 		assertEquals(1, productExponents.size());
 		assertEquals(new Exponent(q, BigInteger.valueOf(17)), productExponents.get(0));
@@ -151,12 +151,12 @@ class ElGamalPrivateKeyTest {
 
 	@Test
 	void givenCollectionOfKeysWhenMultiplyThenOK() throws GeneralCryptoLibException {
-		List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(13)));
-		ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, group);
-		ElGamalPrivateKey product = ElGamalPrivateKey.multiply(asList(elGamalPrivateKey, other));
+		final List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(13)));
+		final ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, group);
+		final ElGamalPrivateKey product = ElGamalPrivateKey.multiply(asList(elGamalPrivateKey, other));
 
 		assertEquals(group, product.getGroup());
-		List<Exponent> productExponents = product.getKeys();
+		final List<Exponent> productExponents = product.getKeys();
 
 		assertEquals(1, productExponents.size());
 		assertEquals(new Exponent(q, BigInteger.valueOf(17)), productExponents.get(0));
@@ -174,30 +174,30 @@ class ElGamalPrivateKeyTest {
 
 	@Test
 	void givenCollectionOfKeysWithDifferentGroupWhenMultiplyThenException() throws GeneralCryptoLibException {
-		List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(13)));
-		BigInteger g = BigInteger.valueOf(2);
-		BigInteger p = BigInteger.valueOf(7);
-		BigInteger q = BigInteger.valueOf(3);
-		ZpSubgroup zpSubgroup = new ZpSubgroup(g, p, q);
-		ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, zpSubgroup);
+		final List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(13)));
+		final BigInteger g = BigInteger.valueOf(2);
+		final BigInteger p = BigInteger.valueOf(7);
+		final BigInteger q = BigInteger.valueOf(3);
+		final ZpSubgroup zpSubgroup = new ZpSubgroup(g, p, q);
+		final ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, zpSubgroup);
 
 		assertThrows(GeneralCryptoLibException.class, () -> ElGamalPrivateKey.multiply(asList(elGamalPrivateKey, other)));
 	}
 
 	@Test
 	void testBinarySerialization() throws GeneralCryptoLibException {
-		byte[] bytes = elGamalPrivateKey.toBytes();
-		ElGamalPrivateKey other = ElGamalPrivateKey.fromBytes(bytes);
+		final byte[] bytes = elGamalPrivateKey.toBytes();
+		final ElGamalPrivateKey other = ElGamalPrivateKey.fromBytes(bytes);
 
 		assertEquals(other, elGamalPrivateKey);
 	}
 
 	@Test
 	void testInvert() throws GeneralCryptoLibException {
-		ElGamalPrivateKey inverted = elGamalPrivateKey.invert();
+		final ElGamalPrivateKey inverted = elGamalPrivateKey.invert();
 		assertEquals(group, inverted.getGroup());
 
-		List<Exponent> invertedExponents = inverted.getKeys();
+		final List<Exponent> invertedExponents = inverted.getKeys();
 		assertEquals(2, invertedExponents.size());
 		assertEquals(new Exponent(q, BigInteger.valueOf(7)), invertedExponents.get(0));
 		assertEquals(new Exponent(q, BigInteger.valueOf(6)), invertedExponents.get(1));
@@ -205,13 +205,13 @@ class ElGamalPrivateKeyTest {
 
 	@Test
 	void testDivide() throws GeneralCryptoLibException {
-		List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(6)));
-		ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, group);
-		ElGamalPrivateKey quotient = elGamalPrivateKey.divide(other);
+		final List<Exponent> exponents = singletonList(new Exponent(q, BigInteger.valueOf(6)));
+		final ElGamalPrivateKey other = new ElGamalPrivateKey(exponents, group);
+		final ElGamalPrivateKey quotient = elGamalPrivateKey.divide(other);
 
 		assertEquals(group, quotient.getGroup());
 
-		List<Exponent> quotientExponents = quotient.getKeys();
+		final List<Exponent> quotientExponents = quotient.getKeys();
 		assertEquals(1, quotientExponents.size());
 		assertEquals(new Exponent(q, BigInteger.valueOf(9)), quotientExponents.get(0));
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.factory;
 
@@ -42,15 +42,15 @@ class CryptoElGamalKeyPairGeneratorTest {
 
 		loadConfiguration();
 
-		ElGamalPolicy cryptoElGamalPolicy = new ElGamalPolicyFromProperties();
+		final ElGamalPolicy cryptoElGamalPolicy = new ElGamalPolicyFromProperties();
 
 		group = new ZpSubgroup(g, p, q);
 
-		ElGamalFactory elGamalFactory = new ElGamalFactory(cryptoElGamalPolicy);
+		final ElGamalFactory elGamalFactory = new ElGamalFactory(cryptoElGamalPolicy);
 
 		cryptoElGamalKeyPairGenerator = elGamalFactory.createCryptoElGamalKeyPairGenerator();
 
-		ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(p, q, g);
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(p, q, g);
 		generatedKeys = cryptoElGamalKeyPairGenerator.generateKeys(elGamalEncryptionParameters, numKeys);
 
 		verifiableEncParams = ElGamalTestDataGenerator.getElGamalVerifiableEncryptionParameters();
@@ -73,7 +73,7 @@ class CryptoElGamalKeyPairGeneratorTest {
 
 	@Test
 	void givenZeroKeysRequestedWhenGenerateKeysThenException() throws GeneralCryptoLibException {
-		ElGamalEncryptionParameters encParams = new ElGamalEncryptionParameters(p, q, g);
+		final ElGamalEncryptionParameters encParams = new ElGamalEncryptionParameters(p, q, g);
 
 		assertThrows(GeneralCryptoLibException.class, () -> cryptoElGamalKeyPairGenerator.generateKeys(encParams, 0));
 	}
@@ -85,9 +85,9 @@ class CryptoElGamalKeyPairGeneratorTest {
 
 	@Test
 	void testThatGeneratedKeysSizesAreTheExpectedValues() {
-		int numGeneratedPrivateKeys = generatedKeys.getPrivateKeys().getKeys().size();
-		int numGeneratedPublicKeys = generatedKeys.getPublicKeys().getKeys().size();
-		String errorMsgWrongSize = "The generated keys are not the expected size";
+		final int numGeneratedPrivateKeys = generatedKeys.getPrivateKeys().getKeys().size();
+		final int numGeneratedPublicKeys = generatedKeys.getPublicKeys().getKeys().size();
+		final String errorMsgWrongSize = "The generated keys are not the expected size";
 
 		// Test that the sizes of the generated keys are the expected size
 		assertEquals(numKeys, numGeneratedPrivateKeys, errorMsgWrongSize);
@@ -96,9 +96,9 @@ class CryptoElGamalKeyPairGeneratorTest {
 
 	@Test
 	void testThatGeneratedKeysSizesAreTheExpectedValuesWithVerifiableParams() {
-		int numGeneratedPrivateKeys = generatedKeyWithVerifiableParams.getPrivateKeys().getKeys().size();
-		int numGeneratedPublicKeys = generatedKeyWithVerifiableParams.getPublicKeys().getKeys().size();
-		String errorMsgWrongSize = "The generated keys are not the expected size";
+		final int numGeneratedPrivateKeys = generatedKeyWithVerifiableParams.getPrivateKeys().getKeys().size();
+		final int numGeneratedPublicKeys = generatedKeyWithVerifiableParams.getPublicKeys().getKeys().size();
+		final String errorMsgWrongSize = "The generated keys are not the expected size";
 
 		// Test that the sizes of the generated keys are the expected size
 		assertEquals(numKeys, numGeneratedPrivateKeys, errorMsgWrongSize);
@@ -107,7 +107,7 @@ class CryptoElGamalKeyPairGeneratorTest {
 
 	@Test
 	void testThatAllGenerateKeysAreMembersOfTheGroup() {
-		String errorMsgNotMembersOfGroup = "The generated keys are not all members of the group";
+		final String errorMsgNotMembersOfGroup = "The generated keys are not all members of the group";
 
 		// Test that all of the public keys are members of the group
 		for (int i = 0; i < generatedKeys.getPublicKeys().getKeys().size(); i++) {
@@ -117,7 +117,7 @@ class CryptoElGamalKeyPairGeneratorTest {
 
 	@Test
 	void testThatAllGenerateKeysAreMembersOfTheGroupWithVerifiableParams() {
-		String errorMsgNotMembersOfGroup = "The generated keys are not all members of the group";
+		final String errorMsgNotMembersOfGroup = "The generated keys are not all members of the group";
 
 		// Test that all of the public keys are members of the group
 		for (int i = 0; i < generatedKeyWithVerifiableParams.getPublicKeys().getKeys().size(); i++) {
@@ -131,7 +131,7 @@ class CryptoElGamalKeyPairGeneratorTest {
 		Exponent privateKey;
 		ZpGroupElement publicKey;
 
-		String errorMsgKeysNotMathematicallyRelated = "The generated keys are not mathematically related ";
+		final String errorMsgKeysNotMathematicallyRelated = "The generated keys are not mathematically related ";
 
 		for (int i = 0; i < numKeys; i++) {
 
@@ -149,7 +149,7 @@ class CryptoElGamalKeyPairGeneratorTest {
 		Exponent privateKey;
 		ZpGroupElement publicKey;
 
-		String errorMsgKeysNotMathematicallyRelated = "The generated keys are not mathematically related ";
+		final String errorMsgKeysNotMathematicallyRelated = "The generated keys are not mathematically related ";
 
 		for (int i = 0; i < numKeys; i++) {
 

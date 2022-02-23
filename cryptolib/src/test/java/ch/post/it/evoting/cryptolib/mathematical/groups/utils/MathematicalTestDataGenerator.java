@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.utils;
 
@@ -29,7 +29,7 @@ public class MathematicalTestDataGenerator {
 	 */
 	public static ZpSubgroup getQrSubgroup() throws GeneralCryptoLibException {
 
-		GroupLoader qrGroupLoader = new GroupLoader();
+		final GroupLoader qrGroupLoader = new GroupLoader();
 
 		return new ZpSubgroup(qrGroupLoader.getG(), qrGroupLoader.getP(), qrGroupLoader.getQ());
 	}
@@ -42,7 +42,7 @@ public class MathematicalTestDataGenerator {
 	 */
 	public static ZpSubgroup getOtherQrSubgroup() throws GeneralCryptoLibException {
 
-		GroupLoader qrGroupLoader = new GroupLoader(2);
+		final GroupLoader qrGroupLoader = new GroupLoader(2);
 
 		return new ZpSubgroup(qrGroupLoader.getG(), qrGroupLoader.getP(), qrGroupLoader.getQ());
 	}
@@ -56,7 +56,7 @@ public class MathematicalTestDataGenerator {
 	 */
 	public static Exponent getExponent(final ZpSubgroup zpSubgroup) throws GeneralCryptoLibException {
 
-		CryptoAPIRandomInteger cryptoRandomInteger = new PrimitivesService().getCryptoRandomInteger();
+		final CryptoAPIRandomInteger cryptoRandomInteger = new PrimitivesService().getCryptoRandomInteger();
 
 		return Exponents.random(zpSubgroup, cryptoRandomInteger);
 	}
@@ -71,7 +71,7 @@ public class MathematicalTestDataGenerator {
 	 */
 	public static List<Exponent> getExponents(final ZpSubgroup zpSubgroup, final int numExponents) throws GeneralCryptoLibException {
 
-		List<Exponent> exponents = new ArrayList<>();
+		final List<Exponent> exponents = new ArrayList<>();
 		for (int i = 0; i < numExponents; i++) {
 			exponents.add(getExponent(zpSubgroup));
 		}
@@ -88,7 +88,7 @@ public class MathematicalTestDataGenerator {
 	 */
 	public static Exponent getShortExponent(final ZpSubgroup zpSubgroup) throws GeneralCryptoLibException {
 
-		CryptoAPIRandomInteger cryptoRandomInteger = new PrimitivesService().getCryptoRandomInteger();
+		final CryptoAPIRandomInteger cryptoRandomInteger = new PrimitivesService().getCryptoRandomInteger();
 
 		return Exponents.shortRandom(zpSubgroup, (CryptoRandomInteger) cryptoRandomInteger);
 	}
@@ -115,7 +115,7 @@ public class MathematicalTestDataGenerator {
 	 */
 	public static List<ZpGroupElement> getZpGroupElements(final ZpSubgroup zpSubgroup, final int numElements) throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> zpGroupElements = new ArrayList<>();
+		final List<ZpGroupElement> zpGroupElements = new ArrayList<>();
 		for (int i = 0; i < numElements; i++) {
 			zpGroupElements.add(getZpGroupElement(zpSubgroup));
 		}
@@ -132,8 +132,8 @@ public class MathematicalTestDataGenerator {
 	 */
 	public static List<String> zpGroupElementsToStrings(final List<ZpGroupElement> zpGroupElements) throws GeneralCryptoLibException {
 
-		List<String> zpGroupElementsAsStrings = new ArrayList<>();
-		for (ZpGroupElement element : zpGroupElements) {
+		final List<String> zpGroupElementsAsStrings = new ArrayList<>();
+		for (final ZpGroupElement element : zpGroupElements) {
 			zpGroupElementsAsStrings.add(element.getValue().toString());
 		}
 
@@ -151,8 +151,8 @@ public class MathematicalTestDataGenerator {
 	public static List<ZpGroupElement> exponentiateZpGroupElements(final List<ZpGroupElement> baseElements, final Exponent exponent)
 			throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> exponentiatedElements = new ArrayList<>();
-		for (ZpGroupElement baseElement : baseElements) {
+		final List<ZpGroupElement> exponentiatedElements = new ArrayList<>();
+		for (final ZpGroupElement baseElement : baseElements) {
 			exponentiatedElements.add(baseElement.exponentiate(exponent));
 		}
 

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.activity;
 
@@ -25,11 +25,11 @@ class ExponentCompressorTest {
 	@BeforeAll
 	static void setUp() throws GeneralCryptoLibException {
 
-		BigInteger p = new BigInteger("23");
+		final BigInteger p = new BigInteger("23");
 		q = new BigInteger("11");
-		BigInteger g = new BigInteger("2");
+		final BigInteger g = new BigInteger("2");
 
-		ZpSubgroup group = new ZpSubgroup(g, p, q);
+		final ZpSubgroup group = new ZpSubgroup(g, p, q);
 
 		compressor = new ExponentCompressor<>(group);
 	}
@@ -46,41 +46,41 @@ class ExponentCompressorTest {
 
 	@Test
 	void attempToCompressEmptyListThenException() {
-		List<Exponent> emptyListExponents = new ArrayList<>();
+		final List<Exponent> emptyListExponents = new ArrayList<>();
 
 		assertThrows(GeneralCryptoLibException.class, () -> compressor.compress(emptyListExponents));
 	}
 
 	@Test
 	void givenListExponentsTotalValueLessThanQWhenCompressThenOK() throws GeneralCryptoLibException {
-		List<Exponent> listExponents = getListExponentsTotalValuesLessThenQ();
+		final List<Exponent> listExponents = getListExponentsTotalValuesLessThenQ();
 
-		Exponent result = compressor.compress(listExponents);
+		final Exponent result = compressor.compress(listExponents);
 
-		Exponent expectedResult = new Exponent(q, new BigInteger("9"));
+		final Exponent expectedResult = new Exponent(q, new BigInteger("9"));
 
-		String errorMsg = "The compressed exponent did not have the expected value";
+		final String errorMsg = "The compressed exponent did not have the expected value";
 		assertEquals(expectedResult, result, errorMsg);
 	}
 
 	@Test
 	void givenListExponentsTotalValueGreaterThanQWhenCompressThenOK() throws GeneralCryptoLibException {
-		List<Exponent> listExponents = getListExponentsTotalValuesGreaterThenQ();
+		final List<Exponent> listExponents = getListExponentsTotalValuesGreaterThenQ();
 
-		Exponent result = compressor.compress(listExponents);
+		final Exponent result = compressor.compress(listExponents);
 
-		Exponent expectedResult = new Exponent(q, new BigInteger("3"));
+		final Exponent expectedResult = new Exponent(q, new BigInteger("3"));
 
-		String errorMsg = "The compressed exponent did not have the expected value";
+		final String errorMsg = "The compressed exponent did not have the expected value";
 		assertEquals(expectedResult, result, errorMsg);
 	}
 
 	@Test
 	void givenListContainingExponentFromOtherGroupWhenCompressThenException() throws GeneralCryptoLibException {
-		BigInteger otherQ = new BigInteger("3");
-		Exponent exponentOtherGroup = new Exponent(otherQ, new BigInteger("2"));
+		final BigInteger otherQ = new BigInteger("3");
+		final Exponent exponentOtherGroup = new Exponent(otherQ, new BigInteger("2"));
 
-		List<Exponent> listExponents = getListExponentsTotalValuesGreaterThenQ();
+		final List<Exponent> listExponents = getListExponentsTotalValuesGreaterThenQ();
 		listExponents.add(exponentOtherGroup);
 
 		assertThrows(GeneralCryptoLibException.class, () -> compressor.compress(listExponents));
@@ -88,35 +88,35 @@ class ExponentCompressorTest {
 
 	@Test
 	void givenNegativeNumRequiredExponentsWhenBuildNewListThenException() throws GeneralCryptoLibException {
-		List<Exponent> originalList = getListExponents();
-		int numRequired = -1;
+		final List<Exponent> originalList = getListExponents();
+		final int numRequired = -1;
 
 		assertThrows(GeneralCryptoLibException.class, () -> compressor.buildListWithCompressedFinalElement(numRequired, originalList));
 	}
 
 	@Test
 	void givenNullListWhenBuildNewListThenException() {
-		int numRequired = 2;
+		final int numRequired = 2;
 
 		assertThrows(GeneralCryptoLibException.class, () -> compressor.buildListWithCompressedFinalElement(numRequired, null));
 	}
 
 	@Test
 	void givenEmptyListWhenBuildNewListThenException() {
-		List<Exponent> emptyList = new ArrayList<>();
-		int numRequired = 2;
+		final List<Exponent> emptyList = new ArrayList<>();
+		final int numRequired = 2;
 
 		assertThrows(GeneralCryptoLibException.class, () -> compressor.buildListWithCompressedFinalElement(numRequired, emptyList));
 	}
 
 	@Test
 	void givenListAndNumRequiredExponentsWhenBuildNewListThenOK() throws GeneralCryptoLibException {
-		List<Exponent> originalList = getListExponents();
-		int numRequired = 2;
+		final List<Exponent> originalList = getListExponents();
+		final int numRequired = 2;
 
-		List<Exponent> newList = compressor.buildListWithCompressedFinalElement(numRequired, originalList);
+		final List<Exponent> newList = compressor.buildListWithCompressedFinalElement(numRequired, originalList);
 
-		List<Exponent> expectedList = getExpectedCompressedList();
+		final List<Exponent> expectedList = getExpectedCompressedList();
 
 		String errorMsg = "The created compressed list was not the expected size, expected: " + numRequired + ", but was: " + newList.size();
 		assertEquals(numRequired, newList.size(), errorMsg);
@@ -127,34 +127,34 @@ class ExponentCompressorTest {
 
 	@Test
 	void moreElementsThanExisting() throws GeneralCryptoLibException {
-		List<Exponent> originalList = getListExponents();
-		int numRequired = 102;
+		final List<Exponent> originalList = getListExponents();
+		final int numRequired = 102;
 
 		assertThrows(GeneralCryptoLibException.class, () -> compressor.buildListWithCompressedFinalElement(numRequired, originalList));
 	}
 
 	@Test
 	void differentGroupElementTest() throws GeneralCryptoLibException {
-		BigInteger otherQ = new BigInteger("4");
-		Exponent exponentOtherGroup = new Exponent(otherQ, new BigInteger("2"));
+		final BigInteger otherQ = new BigInteger("4");
+		final Exponent exponentOtherGroup = new Exponent(otherQ, new BigInteger("2"));
 
-		List<Exponent> lst = new ArrayList<>();
+		final List<Exponent> lst = new ArrayList<>();
 
-		List<Exponent> originalList = getListExponents();
+		final List<Exponent> originalList = getListExponents();
 		lst.add(exponentOtherGroup);
 		lst.addAll(originalList);
-		int numRequired = 2;
+		final int numRequired = 2;
 
 		assertThrows(GeneralCryptoLibException.class, () -> compressor.buildListWithCompressedFinalElement(numRequired, lst));
 	}
 
 	private List<Exponent> getListExponentsTotalValuesLessThenQ() throws GeneralCryptoLibException {
 
-		Exponent exponent2 = new Exponent(q, new BigInteger("2"));
-		Exponent exponent3 = new Exponent(q, new BigInteger("3"));
-		Exponent exponent4 = new Exponent(q, new BigInteger("4"));
+		final Exponent exponent2 = new Exponent(q, new BigInteger("2"));
+		final Exponent exponent3 = new Exponent(q, new BigInteger("3"));
+		final Exponent exponent4 = new Exponent(q, new BigInteger("4"));
 
-		List<Exponent> listExponents = new ArrayList<>();
+		final List<Exponent> listExponents = new ArrayList<>();
 
 		listExponents.add(exponent2);
 		listExponents.add(exponent3);
@@ -165,12 +165,12 @@ class ExponentCompressorTest {
 
 	private List<Exponent> getListExponentsTotalValuesGreaterThenQ() throws GeneralCryptoLibException {
 
-		Exponent exponent2 = new Exponent(q, new BigInteger("2"));
-		Exponent exponent3 = new Exponent(q, new BigInteger("3"));
-		Exponent exponent4 = new Exponent(q, new BigInteger("4"));
-		Exponent exponent5 = new Exponent(q, new BigInteger("5"));
+		final Exponent exponent2 = new Exponent(q, new BigInteger("2"));
+		final Exponent exponent3 = new Exponent(q, new BigInteger("3"));
+		final Exponent exponent4 = new Exponent(q, new BigInteger("4"));
+		final Exponent exponent5 = new Exponent(q, new BigInteger("5"));
 
-		List<Exponent> listExponents = new ArrayList<>();
+		final List<Exponent> listExponents = new ArrayList<>();
 
 		listExponents.add(exponent2);
 		listExponents.add(exponent3);
@@ -182,13 +182,13 @@ class ExponentCompressorTest {
 
 	private List<Exponent> getListExponents() throws GeneralCryptoLibException {
 
-		Exponent exponent2 = new Exponent(q, new BigInteger("2"));
-		Exponent exponent3 = new Exponent(q, new BigInteger("3"));
-		Exponent exponent4 = new Exponent(q, new BigInteger("4"));
-		Exponent exponent5 = new Exponent(q, new BigInteger("5"));
-		Exponent exponent6 = new Exponent(q, new BigInteger("6"));
+		final Exponent exponent2 = new Exponent(q, new BigInteger("2"));
+		final Exponent exponent3 = new Exponent(q, new BigInteger("3"));
+		final Exponent exponent4 = new Exponent(q, new BigInteger("4"));
+		final Exponent exponent5 = new Exponent(q, new BigInteger("5"));
+		final Exponent exponent6 = new Exponent(q, new BigInteger("6"));
 
-		List<Exponent> listExponents = new ArrayList<>();
+		final List<Exponent> listExponents = new ArrayList<>();
 
 		listExponents.add(exponent2);
 		listExponents.add(exponent3);
@@ -201,10 +201,10 @@ class ExponentCompressorTest {
 
 	private List<Exponent> getExpectedCompressedList() throws GeneralCryptoLibException {
 
-		Exponent exponent2 = new Exponent(q, new BigInteger("2"));
-		Exponent exponent7 = new Exponent(q, new BigInteger("7"));
+		final Exponent exponent2 = new Exponent(q, new BigInteger("2"));
+		final Exponent exponent7 = new Exponent(q, new BigInteger("7"));
 
-		List<Exponent> listExponents = new ArrayList<>();
+		final List<Exponent> listExponents = new ArrayList<>();
 
 		listExponents.add(exponent2);
 		listExponents.add(exponent7);

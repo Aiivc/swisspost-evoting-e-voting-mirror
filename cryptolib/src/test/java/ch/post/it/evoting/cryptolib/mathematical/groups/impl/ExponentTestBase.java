@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -58,7 +58,7 @@ public abstract class ExponentTestBase {
 
 		_largeGroup = new ZpSubgroup(_largeG, _largeP, _largeQ);
 
-		SecureRandomPolicy secureRandomPolicy = getSecureRandomPolicy();
+		final SecureRandomPolicy secureRandomPolicy = getSecureRandomPolicy();
 		_cryptoRandomInteger = new SecureRandomFactory(secureRandomPolicy).createIntegerRandom();
 	}
 

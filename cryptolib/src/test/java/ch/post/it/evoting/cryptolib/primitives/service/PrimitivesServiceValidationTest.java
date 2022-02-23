@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.service;
 
@@ -51,7 +51,7 @@ class PrimitivesServiceValidationTest {
 
 		primitivesServiceForDefaultPolicy = new PrimitivesService();
 
-		char[] whiteSpaceChars = new char
+		final char[] whiteSpaceChars = new char
 				[CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH)];
 		fill(whiteSpaceChars, ' ');
 		whiteSpaceString = new String(whiteSpaceChars);
@@ -99,15 +99,15 @@ class PrimitivesServiceValidationTest {
 
 	static Stream<Arguments> generateRandomBigInteger() {
 		return Stream.of(arguments(belowMinBigIntegerDigitLength,
-				String.format("Length in digits must be greater than or equal to the minimum allowed number of digits (%s). Provided length: %s.",
-						SecureRandomConstants.MINIMUM_GENERATED_BIG_INTEGER_DIGIT_LENGTH, belowMinBigIntegerDigitLength)),
+						String.format("Length in digits must be greater than or equal to the minimum allowed number of digits (%s). Provided length: %s.",
+								SecureRandomConstants.MINIMUM_GENERATED_BIG_INTEGER_DIGIT_LENGTH, belowMinBigIntegerDigitLength)),
 				arguments(aboveMaxBigIntegerDigitLength, String.format(
 						"Length in digits must be smaller than or equal to the maximum allowed number of digits (%s). Provided length: %s.",
 						SecureRandomConstants.MAXIMUM_GENERATED_BIG_INTEGER_DIGIT_LENGTH, aboveMaxBigIntegerDigitLength)));
 	}
 
 	static Stream<Arguments> generateRandomBigIntegerByBits() {
-		int length = 0;
+		final int length = 0;
 		return Stream.of(arguments(length, String.format("Length in bits must be positive. Provided length: %s.", length)));
 	}
 
@@ -144,7 +144,7 @@ class PrimitivesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("generateHash")
-	void testHashGenerationValidation(byte[] data, String errorMsg) {
+	void testHashGenerationValidation(final byte[] data, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> primitivesServiceForDefaultPolicy.getHash(data));
 		assertEquals(errorMsg, exception.getMessage());
@@ -152,7 +152,7 @@ class PrimitivesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("generateHashForDataInputStream")
-	void testHashGenerationForDataInputStreamValidation(InputStream inStream, String errorMsg) {
+	void testHashGenerationForDataInputStreamValidation(final InputStream inStream, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> primitivesServiceForDefaultPolicy.getHash(inStream));
 		assertEquals(errorMsg, exception.getMessage());
@@ -160,7 +160,7 @@ class PrimitivesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("generateRandomBytes")
-	void testRandomBytesGenerationValidation(int byteLength, String errorMsg) {
+	void testRandomBytesGenerationValidation(final int byteLength, final String errorMsg) {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> primitivesServiceForDefaultPolicy.genRandomBytes(byteLength));
 		assertEquals(errorMsg, exception.getMessage());
@@ -168,7 +168,7 @@ class PrimitivesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("generateRandomBigInteger")
-	void testRandomBigIntegerGenerationValidation(int digitLength, String errorMsg) {
+	void testRandomBigIntegerGenerationValidation(final int digitLength, final String errorMsg) {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> cryptoRandomInteger.genRandomIntegerByDigits(digitLength));
 		assertEquals(errorMsg, exception.getMessage());
@@ -176,7 +176,7 @@ class PrimitivesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("generateRandomBigIntegerByBits")
-	void testRandomBigIntegerGenerationByBitsValidation(int bitLength, String errorMsg) {
+	void testRandomBigIntegerGenerationByBitsValidation(final int bitLength, final String errorMsg) {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> cryptoRandomInteger.genRandomIntegerByBits(bitLength));
 		assertEquals(errorMsg, exception.getMessage());
@@ -184,7 +184,7 @@ class PrimitivesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("generate32CharRandomString")
-	void test32CharRandomStringGenerationValidation(int charLength, String errorMsg) {
+	void test32CharRandomStringGenerationValidation(final int charLength, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> crypto32CharRandomString.nextRandom(charLength));
 		assertEquals(errorMsg, exception.getMessage());
@@ -192,7 +192,7 @@ class PrimitivesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("generate64CharRandomString")
-	void test64CharRandomStringGenerationValidation(int charLength, String errorMsg) {
+	void test64CharRandomStringGenerationValidation(final int charLength, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> crypto64CharRandomString.nextRandom(charLength));
 		assertEquals(errorMsg, exception.getMessage());
@@ -200,7 +200,7 @@ class PrimitivesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("deriveKdf")
-	void testKdfDerivationValidation(byte[] seed, int lengthInBytes, String errorMsg) {
+	void testKdfDerivationValidation(final byte[] seed, final int lengthInBytes, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> cryptoKdfDeriver.deriveKey(seed, lengthInBytes));
 		assertEquals(errorMsg, exception.getMessage());
@@ -208,7 +208,7 @@ class PrimitivesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("derivePbkdfWithSalt")
-	void testPbkdfDerivationWithSaltValidation(char[] password, byte[] salt, String errorMsg) {
+	void testPbkdfDerivationWithSaltValidation(final char[] password, final byte[] salt, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> cryptoPbkdfDeriver.deriveKey(password, salt));
 		assertEquals(errorMsg, exception.getMessage());
 	}

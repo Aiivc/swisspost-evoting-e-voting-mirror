@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.mac.factory;
 
@@ -37,7 +37,7 @@ class MacVerificationTest {
 	static void setUp() {
 		symmetricKeyPolicyFromProperties = new SymmetricKeyPolicyFromProperties();
 
-		SymmetricService symmetricServiceFromDefaultConstructor = new SymmetricService();
+		final SymmetricService symmetricServiceFromDefaultConstructor = new SymmetricService();
 
 		cryptoMac = new MacFactory(new MacPolicyFromProperties()).create();
 
@@ -49,31 +49,31 @@ class MacVerificationTest {
 
 	@Test
 	void testMacsForSameDataAreSame() {
-		boolean mac1Verified = cryptoMac.verify(key, mac1, TEST_DATA_1.getBytes(StandardCharsets.UTF_8));
-		boolean mac2Verified = cryptoMac.verify(key, mac2, TEST_DATA_2.getBytes(StandardCharsets.UTF_8));
+		final boolean mac1Verified = cryptoMac.verify(key, mac1, TEST_DATA_1.getBytes(StandardCharsets.UTF_8));
+		final boolean mac2Verified = cryptoMac.verify(key, mac2, TEST_DATA_2.getBytes(StandardCharsets.UTF_8));
 
 		assertTrue(mac1Verified && mac2Verified);
 	}
 
 	@Test
 	void testMacsForDifferentDataAreDifferent() {
-		boolean mac1Verified = cryptoMac.verify(key, mac1, TEST_DATA_2.getBytes(StandardCharsets.UTF_8));
-		boolean mac2Verified = cryptoMac.verify(key, mac2, TEST_DATA_1.getBytes(StandardCharsets.UTF_8));
+		final boolean mac1Verified = cryptoMac.verify(key, mac1, TEST_DATA_2.getBytes(StandardCharsets.UTF_8));
+		final boolean mac2Verified = cryptoMac.verify(key, mac2, TEST_DATA_1.getBytes(StandardCharsets.UTF_8));
 
 		assertTrue(!mac1Verified && !mac2Verified);
 	}
 
 	@Test
 	void testMacsAreSameForJavaAndJavaScript() {
-		byte[] keyBytes = Base64.getDecoder().decode(SECRET_KEY_BASE64_JS);
-		SecretKeySpec key = new SecretKeySpec(keyBytes, symmetricKeyPolicyFromProperties.getHmacSecretKeyAlgorithmAndSpec().getAlgorithm());
-		int keyBitLength = key.getEncoded().length * Byte.SIZE;
+		final byte[] keyBytes = Base64.getDecoder().decode(SECRET_KEY_BASE64_JS);
+		final SecretKeySpec key = new SecretKeySpec(keyBytes, symmetricKeyPolicyFromProperties.getHmacSecretKeyAlgorithmAndSpec().getAlgorithm());
+		final int keyBitLength = key.getEncoded().length * Byte.SIZE;
 
-		byte[] mac = cryptoMac.generate(key, DATA_JS.getBytes(StandardCharsets.UTF_8));
+		final byte[] mac = cryptoMac.generate(key, DATA_JS.getBytes(StandardCharsets.UTF_8));
 
-		boolean macVerified = cryptoMac.verify(key, mac, DATA_JS.getBytes(StandardCharsets.UTF_8));
+		final boolean macVerified = cryptoMac.verify(key, mac, DATA_JS.getBytes(StandardCharsets.UTF_8));
 
-		String macBase64 = Base64.getEncoder().encodeToString(mac);
+		final String macBase64 = Base64.getEncoder().encodeToString(mac);
 
 		assertEquals(keyBitLength, symmetricKeyPolicyFromProperties.getHmacSecretKeyAlgorithmAndSpec().getKeyLengthInBits());
 		assertTrue(macVerified);

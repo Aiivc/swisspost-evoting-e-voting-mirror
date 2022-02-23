@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.shares;
@@ -70,12 +70,12 @@ public class EncryptedShare {
 	public EncryptedShare(final Share share, final PrivateKey boardPrivate) {
 		initServices();
 
-		SecretKey shareSecretKey = sharesCrypto.generateSecretKey();
+		final SecretKey shareSecretKey = sharesCrypto.generateSecretKey();
 		secretKeyBytes = sharesCrypto.serializeSecretKey(shareSecretKey);
 		encryptedShare = sharesCrypto.encryptShare(thresholdSecretSharingService.serialize(share), shareSecretKey);
 		encryptedShareSignature = sharesCrypto.signShare(encryptedShare, boardPrivate);
 
-		SecretKeyDestroyer secretKeyDestroyer = new SecretKeyDestroyer();
+		final SecretKeyDestroyer secretKeyDestroyer = new SecretKeyDestroyer();
 		secretKeyDestroyer.destroyInstances((SecretKeySpec) shareSecretKey);
 	}
 
@@ -94,7 +94,7 @@ public class EncryptedShare {
 		}
 		try {
 			return thresholdSecretSharingService.deserialize(sharesCrypto.decryptShare(encryptedShare, secretKeyBytes));
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new SharesException("Exception while decrypting the share.", e);
 		}
 	}

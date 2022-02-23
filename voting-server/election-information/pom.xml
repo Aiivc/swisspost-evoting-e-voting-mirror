@@ -1,13 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.electioninformation</groupId>
@@ -19,15 +18,14 @@
 		<war.filename>ei-ws-rest</war.filename>
 	</properties>
 
-
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 				<artifactId>arquillian-dependencies</artifactId>
 				<version>${project.version}</version>
-				<scope>import</scope>
 				<type>pom</type>
+				<scope>import</scope>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
@@ -65,14 +63,14 @@
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 				<artifactId>commons-infrastructure</artifactId>
 				<version>${project.version}</version>
-				<scope>test</scope>
 				<type>test-jar</type>
+				<scope>test</scope>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
 				<artifactId>commons-lib</artifactId>
-				<type>test-jar</type>
 				<version>${project.version}</version>
+				<type>test-jar</type>
 				<scope>test</scope>
 			</dependency>
 			<dependency>
@@ -81,8 +79,8 @@
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>
-				<artifactId>cryptolib</artifactId>
 				<groupId>ch.post.it.evoting.cryptolib</groupId>
+				<artifactId>cryptolib</artifactId>
 				<version>${cryptolib.version}</version>
 			</dependency>
 		</dependencies>
@@ -145,7 +143,8 @@
 			<artifactId>hibernate-entitymanager</artifactId>
 		</dependency>
 
-		<dependency> <!-- This needs to be declared before arquillian because otherwise it is overridden by javaee-api one. -->
+		<!-- This needs to be declared before arquillian because otherwise it is overridden by javaee-api one. -->
+		<dependency>
 			<groupId>javax.ws.rs</groupId>
 			<artifactId>javax.ws.rs-api</artifactId>
 			<scope>test</scope>

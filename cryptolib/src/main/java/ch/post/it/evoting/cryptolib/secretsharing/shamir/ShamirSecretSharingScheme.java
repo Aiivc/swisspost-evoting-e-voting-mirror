@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.secretsharing.shamir;
 
@@ -25,10 +25,10 @@ import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesService;
  */
 public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSchemeAPI {
 
-	private static LagrangePolynomial splitSecret(final BigInteger secret, final int numberOfShares, final int threshold, BigInteger modulus) {
+	private static LagrangePolynomial splitSecret(final BigInteger secret, final int numberOfShares, final int threshold, final BigInteger modulus) {
 
-		Polynomial gp = new Polynomial(threshold - 1, BigInteger.ZERO, modulus);
-		BigInteger m = modulus.subtract(BigInteger.ONE);
+		final Polynomial gp = new Polynomial(threshold - 1, BigInteger.ZERO, modulus);
+		final BigInteger m = modulus.subtract(BigInteger.ONE);
 
 		// How to achieve uniform distribution of coefficients between 0 and
 		// modulus-1. For each coefficient:
@@ -47,12 +47,12 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 			gp.setCoefficient(i, cryptoRandomInteger.genRandomIntegerUpperBounded(m));
 		}
 
-		Point[] points = new Point[numberOfShares];
+		final Point[] points = new Point[numberOfShares];
 		// Generate the shadow values using consecutive values
 		// Public evaluation point of j-th share is j for j=1,...,numberOfShares
 		for (int j = 1; j <= numberOfShares; ++j) {
-			BigInteger bnj = new BigInteger(String.valueOf(j));
-			BigInteger evaluate = gp.evaluate(bnj);
+			final BigInteger bnj = new BigInteger(String.valueOf(j));
+			final BigInteger evaluate = gp.evaluate(bnj);
 			points[j - 1] = new Point(bnj, evaluate);
 		}
 
@@ -65,7 +65,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 	 *
 	 * <p>throws an {@link IllegalArgumentException} if shares have illegal values.
 	 */
-	private static void checkHealth(ShamirShare shamirShare) {
+	private static void checkHealth(final ShamirShare shamirShare) {
 		if (!shamirShare.getModulus().isProbablePrime(MathematicalUtils.getCertaintyForLength(shamirShare.getModulus().bitLength()))) {
 			throw new IllegalArgumentException("Modulus is not prime");
 		}
@@ -132,7 +132,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 	 * @return a byte array of the binary representation of the magnitude of the input BigInteger, padded to length.
 	 * @throws IllegalArgumentException if the BigInteger is not positive or if the value cannot be represented in this number of bytes.
 	 */
-	private static byte[] toFixedSizeByteArray(BigInteger bi, int expectedLength) {
+	private static byte[] toFixedSizeByteArray(final BigInteger bi, final int expectedLength) {
 		if (bi.compareTo(BigInteger.ZERO) < 0) {
 			throw new IllegalArgumentException("Undefined conversion from negative BigInteger to a fixed sized byte array.");
 		}
@@ -162,7 +162,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 		return Arrays.copyOfRange(magnitude, 1, length);
 	}
 
-	private static BigInteger toBigInteger(byte[] secretBytes, final BigInteger modulus) {
+	private static BigInteger toBigInteger(final byte[] secretBytes, final BigInteger modulus) {
 		final BigInteger secretNumber = new BigInteger(1, secretBytes);
 		if (secretNumber.compareTo(modulus) >= 0) {
 			throw new IllegalArgumentException("Secret is too large");
@@ -172,7 +172,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 	}
 
 	@Override
-	public Set<Share> split(final byte[][] secrets, final int number, final int threshold, BigInteger modulus) {
+	public Set<Share> split(final byte[][] secrets, final int number, final int threshold, final BigInteger modulus) {
 		if (number < threshold) {
 			throw new IllegalArgumentException("Threshold is greater than the number of shares to be generated");
 		}
@@ -183,7 +183,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 			throw new IllegalArgumentException("Cannot create shares for secrets of different size.");
 		});
 
-		LagrangePolynomial[] toSave = Stream.of(secrets)
+		final LagrangePolynomial[] toSave = Stream.of(secrets)
 				// Converts the byte array with the secrets to a number. A signum 1 is used as the Shamir secret sharing scheme is
 				// defined for secrets between 0 (inclusive) and modulus (exclusive)
 				// Checks also that the number does not exceed the modulus.
@@ -193,7 +193,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 				// Collect all split secrets into an array.
 				.toArray(LagrangePolynomial[]::new);
 
-		Set<Share> shares = new HashSet<>();
+		final Set<Share> shares = new HashSet<>();
 
 		// generate the share values using consecutive values
 		for (int j = 1; j <= number; ++j) {
@@ -213,21 +213,21 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 			throw new IllegalArgumentException("Empty share list");
 		}
 
-		Set<ShamirShare> shamirShares = fromSetToShamirShares(shares);
-		ShamirShare first = shamirShares.iterator().next();
+		final Set<ShamirShare> shamirShares = fromSetToShamirShares(shares);
+		final ShamirShare first = shamirShares.iterator().next();
 		checkHealth(first);
 		if (first.getNumberOfSecrets() != expectedSecrets) {
 			throw new IllegalArgumentException("This set of shares encodes " + first.getNumberOfSecrets() + " secrets. Expected " + expectedSecrets);
 		}
-		byte[][] allSecrets = new byte[expectedSecrets][];
-		for (ShamirShare share : shamirShares) {
+		final byte[][] allSecrets = new byte[expectedSecrets][];
+		for (final ShamirShare share : shamirShares) {
 			checkCompatible(share, first);
 		}
 
 		for (int nthSecret = 0; nthSecret < expectedSecrets; nthSecret++) {
-			Set<Point> points = new HashSet<>();
-			BigInteger modulus = shamirShares.iterator().next().getModulus();
-			for (ShamirShare share : shamirShares) {
+			final Set<Point> points = new HashSet<>();
+			final BigInteger modulus = shamirShares.iterator().next().getModulus();
+			for (final ShamirShare share : shamirShares) {
 				points.add(share.getPoints().get(nthSecret));
 			}
 			// Using set so that repeated points do not count twice.
@@ -235,7 +235,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 				throw new IllegalArgumentException("Underflow: given number of shares is lower than threshold");
 			}
 
-			BigInteger secretBigInteger;
+			final BigInteger secretBigInteger;
 			// If the threshold is one and there is only one point, it means all points of all shares have the same y-coordinate.
 			// Furthermore, the Lagrange interpolation is not needed as the polynomial is of degree 0 (just a constant).
 			if (first.getThreshold() == 1 && points.size() == 1) {
@@ -246,7 +246,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 
 			// Check if recovered secret needs padding or truncation.
 			final int secretLength = first.getSecretLength();
-			byte[] secret = toFixedSizeByteArray(secretBigInteger, secretLength);
+			final byte[] secret = toFixedSizeByteArray(secretBigInteger, secretLength);
 
 			allSecrets[nthSecret] = secret;
 		}

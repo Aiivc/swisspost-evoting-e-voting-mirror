@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.key.factory;
 
@@ -58,15 +58,15 @@ public final class SecretKeyGeneratorFactory extends CryptolibFactory {
 
 	private KeyGenerator createAndInitializeKeyGenerator() {
 
-		KeyGenerator keyGen;
+		final KeyGenerator keyGen;
 
-		ConfigSecretKeyAlgorithmAndSpec spec = symmetricKeyPolicy.getSecretKeyAlgorithmAndSpec();
+		final ConfigSecretKeyAlgorithmAndSpec spec = symmetricKeyPolicy.getSecretKeyAlgorithmAndSpec();
 
 		try {
 
 			keyGen = KeyGenerator.getInstance(spec.getAlgorithm(), spec.getProvider());
 
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new CryptoLibException(
 					"Error while trying to create a key generator. Algorithm was: " + spec.getAlgorithm() + ", provider was: " + spec.getProvider(),
 					e);
@@ -83,11 +83,11 @@ public final class SecretKeyGeneratorFactory extends CryptolibFactory {
 
 			checkOS();
 
-			SecureRandom secureRandom = new SecureRandomFactory(symmetricKeyPolicy).createSecureRandom();
+			final SecureRandom secureRandom = new SecureRandomFactory(symmetricKeyPolicy).createSecureRandom();
 
 			keyGen.init(symmetricKeyPolicy.getSecretKeyAlgorithmAndSpec().getKeyLength(), secureRandom);
 
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("IllegalArgumentException while initializing the keypair generator", e);
 		}
 	}

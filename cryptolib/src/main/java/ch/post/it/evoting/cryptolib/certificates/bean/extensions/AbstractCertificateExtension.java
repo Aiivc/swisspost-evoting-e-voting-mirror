@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.bean.extensions;
 
@@ -26,7 +26,7 @@ public abstract class AbstractCertificateExtension {
 	public boolean equals(final Object obj) {
 
 		if (obj instanceof AbstractCertificateExtension) {
-			AbstractCertificateExtension certExtensionObj = (AbstractCertificateExtension) obj;
+			final AbstractCertificateExtension certExtensionObj = (AbstractCertificateExtension) obj;
 
 			return getExtensionType() == certExtensionObj.getExtensionType();
 		}

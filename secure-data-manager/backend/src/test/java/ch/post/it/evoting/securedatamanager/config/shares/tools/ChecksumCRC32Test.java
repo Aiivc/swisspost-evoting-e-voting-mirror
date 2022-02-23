@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.tools;
@@ -53,7 +53,7 @@ class ChecksumCRC32Test {
 
 	@Test
 	void shouldReturnFalseWhenIOException() {
-		File t = new File("nonExistingFile");
+		final File t = new File("nonExistingFile");
 		assertFalse(ChecksumCRC32.doChecksum(t, 4, 3632233996L));
 	}
 

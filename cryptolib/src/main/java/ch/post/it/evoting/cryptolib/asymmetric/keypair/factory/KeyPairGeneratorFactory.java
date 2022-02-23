@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.keypair.factory;
 
@@ -41,11 +41,11 @@ public final class KeyPairGeneratorFactory extends CryptolibFactory {
 	 */
 	public CryptoKeyPairGenerator createSigning() {
 
-		String algorithm = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getAlgorithm();
+		final String algorithm = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getAlgorithm();
 
-		Provider provider = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getProvider();
+		final Provider provider = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getProvider();
 
-		AlgorithmParameterSpec spec = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getSpec();
+		final AlgorithmParameterSpec spec = keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getSpec();
 
 		return new CryptoKeyPairGenerator(createKeyPairGenerator(algorithm, provider, spec));
 	}
@@ -57,18 +57,18 @@ public final class KeyPairGeneratorFactory extends CryptolibFactory {
 	 */
 	public CryptoKeyPairGenerator createEncryption() {
 
-		String algorithm = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getAlgorithm();
+		final String algorithm = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getAlgorithm();
 
-		Provider provider = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getProvider();
+		final Provider provider = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getProvider();
 
-		AlgorithmParameterSpec spec = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getSpec();
+		final AlgorithmParameterSpec spec = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec().getSpec();
 
 		return new CryptoKeyPairGenerator(createKeyPairGenerator(algorithm, provider, spec));
 	}
 
 	private KeyPairGenerator createKeyPairGenerator(final String algorithm, final Provider provider, final AlgorithmParameterSpec spec) {
 
-		KeyPairGenerator keyPairGenerator;
+		final KeyPairGenerator keyPairGenerator;
 
 		try {
 			switch (provider) {
@@ -80,7 +80,7 @@ public final class KeyPairGeneratorFactory extends CryptolibFactory {
 				break;
 			}
 
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 
 			throw new CryptoLibException(
 					"Exception while trying to get an instance of KeyPairGenerator. Algorithm was: " + algorithm + ", provider was: " + provider, e);
@@ -93,10 +93,10 @@ public final class KeyPairGeneratorFactory extends CryptolibFactory {
 
 	private void initialize(final KeyPairGenerator keyPairGenerator, final AlgorithmParameterSpec spec) {
 
-		ConfigSecureRandomAlgorithmAndProvider secureRandomAlgorithmAndProvider = keyPairPolicy.getSecureRandomAlgorithmAndProvider();
+		final ConfigSecureRandomAlgorithmAndProvider secureRandomAlgorithmAndProvider = keyPairPolicy.getSecureRandomAlgorithmAndProvider();
 
 		try {
-			SecureRandom sr;
+			final SecureRandom sr;
 			switch (secureRandomAlgorithmAndProvider.getProvider()) {
 			case DEFAULT:
 				checkOS();
@@ -111,7 +111,7 @@ public final class KeyPairGeneratorFactory extends CryptolibFactory {
 
 			keyPairGenerator.initialize(spec, sr);
 
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new CryptoLibException("Exception while initializing the KeyPairGenerator", e);
 		}
 	}

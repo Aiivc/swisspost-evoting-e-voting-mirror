@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -83,7 +83,7 @@ public class BaseElGamalCiphertext<E extends GroupElement> extends AbstractJsonS
 	 */
 	public final List<E> getValues() {
 
-		List<E> result = new ArrayList<>(phis.size() + 1);
+		final List<E> result = new ArrayList<>(phis.size() + 1);
 
 		result.add(gamma);
 		result.addAll(phis);

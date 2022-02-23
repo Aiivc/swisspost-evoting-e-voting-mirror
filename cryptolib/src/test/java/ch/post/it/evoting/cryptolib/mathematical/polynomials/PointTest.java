@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.polynomials;
 
@@ -14,10 +14,10 @@ class PointTest {
 
 	@Test
 	void itWorks() {
-		BigInteger x = BigInteger.valueOf(10);
-		BigInteger y = BigInteger.valueOf(100);
+		final BigInteger x = BigInteger.valueOf(10);
+		final BigInteger y = BigInteger.valueOf(100);
 
-		Point p = new Point(x, y);
+		final Point p = new Point(x, y);
 
 		assertEquals(p.getX(), x);
 		assertEquals(p.getY(), y);

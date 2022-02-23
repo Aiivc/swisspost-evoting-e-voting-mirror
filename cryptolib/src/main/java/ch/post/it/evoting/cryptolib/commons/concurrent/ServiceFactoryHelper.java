@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.concurrent;
 
@@ -31,13 +31,13 @@ public final class ServiceFactoryHelper {
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public static ServiceFactory get(final Class clazz, final Object... params) {
 
-		List<Class> list = new ArrayList<>();
+		final List<Class> list = new ArrayList<>();
 
-		for (Object object : params) {
+		for (final Object object : params) {
 			list.add(object.getClass());
 		}
-		Class[] paramTypes = list.toArray(new Class[params.length]);
-		Object instance;
+		final Class[] paramTypes = list.toArray(new Class[params.length]);
+		final Object instance;
 
 		try {
 			if (params.length == 0) {
@@ -45,7 +45,7 @@ public final class ServiceFactoryHelper {
 			} else {
 				instance = clazz.getConstructor(paramTypes).newInstance(params);
 			}
-		} catch (InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException | NoSuchMethodException | SecurityException e) {
+		} catch (final InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException | NoSuchMethodException | SecurityException e) {
 			throw new CryptoLibException(e);
 		}
 		return (ServiceFactory) instance;

@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
 	<modelVersion>4.0.0</modelVersion>
+
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.apigateway</groupId>
@@ -15,9 +16,9 @@
 
 	<properties>
 		<esapi.version>2.2.0.0</esapi.version>
+		<maven-surefire-plugin.version>2.22.2</maven-surefire-plugin.version>
 		<org.apache.xmlgraphics.version>1.14</org.apache.xmlgraphics.version>
 		<owasp-json-sanitizer.version>1.2.3</owasp-json-sanitizer.version>
-		<surefire.version>2.22.2</surefire.version>
 		<surefire.extra.args>
 			@{argLine}
 			-Xmx2048m
@@ -205,7 +206,7 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
-				<version>${surefire.version}</version>
+				<version>${maven-surefire-plugin.version}</version>
 				<configuration>
 					<argLine>${surefire.extra.args}</argLine>
 				</configuration>

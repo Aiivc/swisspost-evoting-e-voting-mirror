@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.validations;
 
@@ -91,29 +91,29 @@ class ValidateTest {
 
 		earlierTime = new Date(System.currentTimeMillis());
 
-		Calendar calendar = Calendar.getInstance();
+		final Calendar calendar = Calendar.getInstance();
 		calendar.add(Calendar.YEAR, 1);
 		laterTime = calendar.getTime();
 	}
 
 	private static Collection<?> generateRandomCollection() {
 
-		Object[] objArray = generateRandomArray();
+		final Object[] objArray = generateRandomArray();
 
 		return Arrays.asList(objArray);
 	}
 
 	private static Map<?, ?> generateRandomMap() {
 
-		Map<Object, Object> objMap = new HashMap<>();
+		final Map<Object, Object> objMap = new HashMap<>();
 		for (int i = 0; i < ValidateTest.NUM_INTEGER_ELEMENTS; i++) {
-			String key = CommonTestDataGenerator.getAlphanumeric(ValidateTest.STRING_LENGTH);
-			Object value = SECURE_RANDOM.nextInt(ValidateTest.MAX_INT_VALUE);
+			final String key = CommonTestDataGenerator.getAlphanumeric(ValidateTest.STRING_LENGTH);
+			final Object value = SECURE_RANDOM.nextInt(ValidateTest.MAX_INT_VALUE);
 			objMap.put(key, value);
 		}
 		for (int i = 0; i < ValidateTest.NUM_STRING_ELEMENTS; i++) {
-			String key = CommonTestDataGenerator.getAlphanumeric(ValidateTest.STRING_LENGTH);
-			Object value = SECURE_RANDOM.nextInt(ValidateTest.MAX_INT_VALUE);
+			final String key = CommonTestDataGenerator.getAlphanumeric(ValidateTest.STRING_LENGTH);
+			final Object value = SECURE_RANDOM.nextInt(ValidateTest.MAX_INT_VALUE);
 			objMap.put(key, value);
 		}
 
@@ -122,7 +122,7 @@ class ValidateTest {
 
 	private static Object[] generateRandomArray() {
 
-		Object[] objArray = new Object[ValidateTest.NUM_INTEGER_ELEMENTS + ValidateTest.NUM_STRING_ELEMENTS];
+		final Object[] objArray = new Object[ValidateTest.NUM_INTEGER_ELEMENTS + ValidateTest.NUM_STRING_ELEMENTS];
 
 		for (int i = 0; i < ValidateTest.NUM_INTEGER_ELEMENTS; i++) {
 			objArray[i] = SECURE_RANDOM.nextInt(ValidateTest.MAX_INT_VALUE);
@@ -276,7 +276,7 @@ class ValidateTest {
 
 	@Test
 	void whenObjectArrayWithNullElementCheckedForNullsThenExpectedExceptionThrown() {
-		Object[] testObjectArrayWithNullElement = copyOf(testObjectArray, testObjectArray.length + 1);
+		final Object[] testObjectArrayWithNullElement = copyOf(testObjectArray, testObjectArray.length + 1);
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.notNullOrEmptyAndNoNulls(testObjectArrayWithNullElement, TEST_OBJECT_ARRAY_LABEL));
@@ -306,7 +306,7 @@ class ValidateTest {
 
 	@Test
 	void whenCollectionWithNullElementCheckedForNullsThenExpectedExceptionThrown() {
-		Collection<?> testCollectionWithNullElement = new ArrayList<Object>(testCollection);
+		final Collection<?> testCollectionWithNullElement = new ArrayList<Object>(testCollection);
 		testCollectionWithNullElement.add(null);
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
@@ -336,7 +336,7 @@ class ValidateTest {
 
 	@Test
 	void whenMapWithNullValueCheckedForNullsThenExpectedExceptionThrown() {
-		Map<Object, Object> testMapWithNullValue = new HashMap<>(testMap);
+		final Map<Object, Object> testMapWithNullValue = new HashMap<>(testMap);
 		testMapWithNullValue.put("key for null value", null);
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
@@ -346,7 +346,7 @@ class ValidateTest {
 
 	@Test
 	void whenIntNotPositiveThenExpectedExceptionThrown() {
-		int notPositiveInt = 0;
+		final int notPositiveInt = 0;
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.isPositive(notPositiveInt, TEST_INT_LABEL));
@@ -355,9 +355,9 @@ class ValidateTest {
 
 	@Test
 	void whenBigIntegerNotEqualToRequiredValueThenExpectedExceptionThrown() {
-		BigInteger arg = testBigInteger;
-		BigInteger value = testBigInteger.add(BigInteger.ONE);
-		String valueLabel = "int value label";
+		final BigInteger arg = testBigInteger;
+		final BigInteger value = testBigInteger.add(BigInteger.ONE);
+		final String valueLabel = "int value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.isEqual(arg, value, TEST_BIG_INTEGER_LABEL, valueLabel));
@@ -366,9 +366,9 @@ class ValidateTest {
 
 	@Test
 	void whenIntNotEqualToRequiredValueThenExpectedExceptionThrown() {
-		int arg = testInt;
-		int value = testInt + 1;
-		String valueLabel = "int value label";
+		final int arg = testInt;
+		final int value = testInt + 1;
+		final String valueLabel = "int value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.isEqual(arg, value, TEST_INT_LABEL, valueLabel));
@@ -377,8 +377,8 @@ class ValidateTest {
 
 	@Test
 	void whenIntLessThanMinimumThenExpectedExceptionThrown() {
-		int belowMinInt = -1;
-		String minValueLabel = "min int value label";
+		final int belowMinInt = -1;
+		final String minValueLabel = "min int value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.notLessThan(belowMinInt, 0, TEST_INT_LABEL, minValueLabel));
@@ -388,8 +388,8 @@ class ValidateTest {
 
 	@Test
 	void whenBigIntegerLessThanMinimumThenExpectedExceptionThrown() {
-		BigInteger belowMinInt = BigInteger.valueOf(-1);
-		String minValueLabel = "min int value label";
+		final BigInteger belowMinInt = BigInteger.valueOf(-1);
+		final String minValueLabel = "min int value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.notLessThan(belowMinInt, BigInteger.ZERO, TEST_BIG_INTEGER_LABEL, minValueLabel));
@@ -399,8 +399,8 @@ class ValidateTest {
 
 	@Test
 	void whenIntGreaterThanMaximumThenExpectedExceptionThrown() {
-		int aboveMaxInt = MAX_INT_VALUE + 1;
-		String maxValueLabel = "max int value label";
+		final int aboveMaxInt = MAX_INT_VALUE + 1;
+		final String maxValueLabel = "max int value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.notGreaterThan(aboveMaxInt, MAX_INT_VALUE, TEST_INT_LABEL, maxValueLabel));
@@ -410,8 +410,8 @@ class ValidateTest {
 
 	@Test
 	void whenBigIntegerGreaterThanMaximumThenExpectedExceptionThrown() {
-		BigInteger aboveMaxInt = MAX_BIG_INTEGER_VALUE.add(BigInteger.ONE);
-		String maxValueLabel = "max int value label";
+		final BigInteger aboveMaxInt = MAX_BIG_INTEGER_VALUE.add(BigInteger.ONE);
+		final String maxValueLabel = "max int value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.notGreaterThan(aboveMaxInt, MAX_BIG_INTEGER_VALUE, TEST_BIG_INTEGER_LABEL, maxValueLabel));
@@ -422,9 +422,9 @@ class ValidateTest {
 
 	@Test
 	void whenIntLessThanMinimumInRangeThenExpectedExceptionThrown() {
-		int belowMinInt = -1;
-		String minValueLabel = "min int value label";
-		String maxValueLabel = "max int value label";
+		final int belowMinInt = -1;
+		final String minValueLabel = "min int value label";
+		final String maxValueLabel = "max int value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.inRange(belowMinInt, 0, MAX_INT_VALUE, TEST_INT_LABEL, minValueLabel, maxValueLabel));
@@ -434,9 +434,9 @@ class ValidateTest {
 
 	@Test
 	void whenIntGreaterThanMaximumInRangeThenExpectedExceptionThrown() {
-		int aboveMaxInt = MAX_INT_VALUE + 1;
-		String minValueLabel = "min int value label";
-		String maxValueLabel = "max int value label";
+		final int aboveMaxInt = MAX_INT_VALUE + 1;
+		final String minValueLabel = "min int value label";
+		final String maxValueLabel = "max int value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.inRange(aboveMaxInt, 0, MAX_INT_VALUE, TEST_INT_LABEL, minValueLabel, maxValueLabel));
@@ -446,9 +446,9 @@ class ValidateTest {
 
 	@Test
 	void whenBigIntegerLessThanMinimumInRangeThenExpectedExceptionThrown() {
-		BigInteger belowMinInt = BigInteger.valueOf(-1);
-		String minValueLabel = "min big integer value label";
-		String maxValueLabel = "max big integer value label";
+		final BigInteger belowMinInt = BigInteger.valueOf(-1);
+		final String minValueLabel = "min big integer value label";
+		final String maxValueLabel = "max big integer value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.inRange(belowMinInt, BigInteger.ZERO, MAX_BIG_INTEGER_VALUE, TEST_BIG_INTEGER_LABEL, minValueLabel, maxValueLabel));
@@ -459,9 +459,9 @@ class ValidateTest {
 
 	@Test
 	void whenBigIntegerGreaterThanMaximumInRangeThenExpectedExceptionThrown() {
-		BigInteger aboveMaxInt = MAX_BIG_INTEGER_VALUE.add(BigInteger.ONE);
-		String minValueLabel = "min int value label";
-		String maxValueLabel = "max int value label";
+		final BigInteger aboveMaxInt = MAX_BIG_INTEGER_VALUE.add(BigInteger.ONE);
+		final String minValueLabel = "min int value label";
+		final String maxValueLabel = "max int value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.inRange(aboveMaxInt, BigInteger.ZERO, MAX_BIG_INTEGER_VALUE, TEST_BIG_INTEGER_LABEL, minValueLabel, maxValueLabel));
@@ -493,7 +493,7 @@ class ValidateTest {
 
 	@Test
 	void whenLaterTimeValidatedAsBeforeEarlierTimeThenExpectedExceptionThrown() {
-		String earlierTimeLabel = "earlier value label";
+		final String earlierTimeLabel = "earlier value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.isBefore(laterTime, earlierTime, TEST_TIME_LABEL, earlierTimeLabel));
@@ -503,7 +503,7 @@ class ValidateTest {
 
 	@Test
 	void whenEarlierTimeValidatedAsAfterLaterTimeThenExpectedExceptionThrown() {
-		String laterTimeLabel = "later value label";
+		final String laterTimeLabel = "later value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.isAfter(earlierTime, laterTime, TEST_TIME_LABEL, laterTimeLabel));
@@ -513,7 +513,7 @@ class ValidateTest {
 
 	@Test
 	void whenEarlerTimeValidatedAsNotBeforeLaterTimeThenExpectedExceptionThrown() {
-		String laterTimeLabel = "later value label";
+		final String laterTimeLabel = "later value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.notBefore(earlierTime, laterTime, TEST_TIME_LABEL, laterTimeLabel));
@@ -523,7 +523,7 @@ class ValidateTest {
 
 	@Test
 	void whenLaterTimeValidatedAsNotAfterEarlierTimeThenExpectedExceptionThrown() {
-		String earlierTimeLabel = "early value label";
+		final String earlierTimeLabel = "early value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.notAfter(laterTime, earlierTime, TEST_TIME_LABEL, earlierTimeLabel));
@@ -533,7 +533,7 @@ class ValidateTest {
 
 	@Test
 	void whenTimeValidatedAsBeforeSameTimeThenExpectedExceptionThrown() {
-		String laterTimeLabel = "later value label";
+		final String laterTimeLabel = "later value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.isBefore(earlierTime, earlierTime, TEST_TIME_LABEL, laterTimeLabel));
@@ -543,7 +543,7 @@ class ValidateTest {
 
 	@Test
 	void whenTimeValidatedAsAfterSameTimeThenExpectedExceptionThrown() {
-		String earlierTimeLabel = "early value label";
+		final String earlierTimeLabel = "early value label";
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.isAfter(earlierTime, earlierTime, TEST_TIME_LABEL, earlierTimeLabel));

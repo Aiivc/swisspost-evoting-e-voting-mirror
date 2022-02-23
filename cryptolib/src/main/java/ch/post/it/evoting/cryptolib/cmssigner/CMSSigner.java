@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.cryptolib.cmssigner;
@@ -67,7 +67,7 @@ public class CMSSigner {
 
 	public static void sign(final File data, final File signature, final Certificate signerCert, final List<Certificate> certificateChain,
 			final PrivateKey key) throws IOException, CMSException {
-		try (FileInputStream fis = new FileInputStream(data); FileOutputStream fos = new FileOutputStream(signature)) {
+		try (final FileInputStream fis = new FileInputStream(data); final FileOutputStream fos = new FileOutputStream(signature)) {
 			sign(fis, fos, signerCert, certificateChain, key);
 		}
 	}
@@ -100,7 +100,7 @@ public class CMSSigner {
 			final ArrayList<X509Certificate> certList = new ArrayList<>();
 			certList.add(x509);
 			if (certificateChain != null) {
-				for (Certificate certificate : certificateChain) {
+				for (final Certificate certificate : certificateChain) {
 					if (certificate != null) {
 						certList.add((X509Certificate) certificate);
 					}
@@ -111,9 +111,9 @@ public class CMSSigner {
 			try (final OutputStream outputStream = generator.open(signature, false)) {
 				IOUtils.copy(data, outputStream);
 			}
-		} catch (CertificateEncodingException cee) {
+		} catch (final CertificateEncodingException cee) {
 			throw new CMSException("Certificate encoding exception", cee);
-		} catch (OperatorCreationException oce) {
+		} catch (final OperatorCreationException oce) {
 			throw new CMSException("Operation creation exception", oce);
 		}
 	}
@@ -127,18 +127,18 @@ public class CMSSigner {
 		try {
 			s = new CMSSignedDataParser(new JcaDigestCalculatorProviderBuilder().build(), new CMSTypedStream(data), signature);
 			s.getSignedContent().drain();
-			SignerInformationStore signers = s.getSignerInfos();
-			List<Certificate[]> verifiedChains = new ArrayList<>();
+			final SignerInformationStore signers = s.getSignerInfos();
+			final List<Certificate[]> verifiedChains = new ArrayList<>();
 
-			for (SignerInformation signer : signers.getSigners()) {
-				List<Certificate> verifiedCertificates = new ArrayList<>();
+			for (final SignerInformation signer : signers.getSigners()) {
+				final List<Certificate> verifiedCertificates = new ArrayList<>();
 
-				Collection<?> certCollection = s.getCertificates().getMatches(signer.getSID());
+				final Collection<?> certCollection = s.getCertificates().getMatches(signer.getSID());
 
 				if (!certCollection.isEmpty()) {
-					X509CertificateHolder certHolder = (X509CertificateHolder) certCollection.iterator().next();
+					final X509CertificateHolder certHolder = (X509CertificateHolder) certCollection.iterator().next();
 
-					X509Certificate certificate = new JcaX509CertificateConverter().setProvider(PROVIDER_NAME).getCertificate(certHolder);
+					final X509Certificate certificate = new JcaX509CertificateConverter().setProvider(PROVIDER_NAME).getCertificate(certHolder);
 
 					if (signer.verify(new JcaSimpleSignerInfoVerifierBuilder().setProvider(PROVIDER_NAME).build(certificate.getPublicKey()))) {
 						verifiedCertificates.add(certificate);
@@ -148,11 +148,11 @@ public class CMSSigner {
 				}
 			}
 			return verifiedChains.toArray(new Certificate[verifiedChains.size()][]);
-		} catch (OperatorCreationException oce) {
+		} catch (final OperatorCreationException oce) {
 			throw new CMSException("Operation creation exception", oce);
-		} catch (ASN1ParsingException asn1pe) {
+		} catch (final ASN1ParsingException asn1pe) {
 			throw new CMSException("Cannot parse signature", asn1pe);
-		} catch (CertificateException ce) {
+		} catch (final CertificateException ce) {
 			throw new CMSException("Certificate exception", ce);
 		} finally {
 			if (s != null) {
@@ -164,9 +164,9 @@ public class CMSSigner {
 	private static void fillCertificateChain(final List<Certificate> verifiedCertificates, final X509Certificate certificate,
 			final CMSSignedDataParser s) throws CMSException, CertificateException {
 
-		CollectionStore<?> certificates = (CollectionStore<?>) s.getCertificates();
-		for (Object o : certificates) {
-			X509Certificate parent = new JcaX509CertificateConverter().setProvider(PROVIDER_NAME).getCertificate((X509CertificateHolder) o);
+		final CollectionStore<?> certificates = (CollectionStore<?>) s.getCertificates();
+		for (final Object o : certificates) {
+			final X509Certificate parent = new JcaX509CertificateConverter().setProvider(PROVIDER_NAME).getCertificate((X509CertificateHolder) o);
 			if (parent.getSubjectX500Principal().equals(certificate.getIssuerX500Principal()) && !verifiedCertificates.contains(parent)) {
 				verifiedCertificates.add(parent);
 				fillCertificateChain(verifiedCertificates, parent, s);

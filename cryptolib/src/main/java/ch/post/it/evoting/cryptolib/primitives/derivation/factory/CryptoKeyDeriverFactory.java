@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.derivation.factory;
 
@@ -37,29 +37,29 @@ public class CryptoKeyDeriverFactory {
 
 		try {
 			return new CryptoKDFDeriver(derivationPolicy.getKDFDerivationParameters());
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException(e);
 		}
 	}
 
 	public CryptoPBKDFDeriver createPBKDFDeriver() {
 
-		int saltBitLength = derivationPolicy.getPBKDFDerivationParameters().getSaltBitLength();
+		final int saltBitLength = derivationPolicy.getPBKDFDerivationParameters().getSaltBitLength();
 
-		int iterations = derivationPolicy.getPBKDFDerivationParameters().getIterations();
+		final int iterations = derivationPolicy.getPBKDFDerivationParameters().getIterations();
 
-		int keyLength = derivationPolicy.getPBKDFDerivationParameters().getKeyBitLength();
+		final int keyLength = derivationPolicy.getPBKDFDerivationParameters().getKeyBitLength();
 
-		int minPasswordLength = derivationPolicy.getPBKDFDerivationMinPasswordLength();
+		final int minPasswordLength = derivationPolicy.getPBKDFDerivationMinPasswordLength();
 
-		int maxPasswordLength = derivationPolicy.getPBKDFDerivationMaxPasswordLength();
+		final int maxPasswordLength = derivationPolicy.getPBKDFDerivationMaxPasswordLength();
 
-		PrimitivesService primitivesService = new PrimitivesService();
+		final PrimitivesService primitivesService = new PrimitivesService();
 
 		try {
 			return new CryptoPBKDFDeriver(createSecretKeyFactory(), primitivesService, saltBitLength, iterations, keyLength, minPasswordLength,
 					maxPasswordLength);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException(e);
 		}
 	}
@@ -81,7 +81,7 @@ public class CryptoKeyDeriverFactory {
 				return SecretKeyFactory.getInstance(derivationPolicy.getPBKDFDerivationParameters().getAlgorithm(),
 						derivationPolicy.getPBKDFDerivationParameters().getProvider().getProviderName());
 			}
-		} catch (NoSuchAlgorithmException | NoSuchProviderException e) {
+		} catch (final NoSuchAlgorithmException | NoSuchProviderException e) {
 			throw new CryptoLibException(KEY_DERIVATION_ERROR, e);
 		}
 	}

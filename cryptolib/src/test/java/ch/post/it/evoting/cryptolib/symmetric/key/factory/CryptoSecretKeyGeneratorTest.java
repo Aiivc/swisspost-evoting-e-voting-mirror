@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.key.factory;
 
@@ -39,7 +39,7 @@ class CryptoSecretKeyGeneratorTest {
 	static void setUp() {
 
 		policy = getPolicy();
-		SecretKeyGeneratorFactory secretKeyGeneratorFactory = new SecretKeyGeneratorFactory(policy);
+		final SecretKeyGeneratorFactory secretKeyGeneratorFactory = new SecretKeyGeneratorFactory(policy);
 		cryptoSecretKeyGeneratorForEncryption = secretKeyGeneratorFactory.createGeneratorForEncryption();
 		cryptoSecretKeyGeneratorForHmac = secretKeyGeneratorFactory.createGeneratorForHmac();
 	}
@@ -143,7 +143,7 @@ class CryptoSecretKeyGeneratorTest {
 		final String errorMsgAlgo = "The created secret key does not have the expected algorithm";
 		assertEquals("HmacSHA256", secretKey.getAlgorithm(), errorMsgAlgo);
 
-		int expectedNumBytes = 256 / Byte.SIZE;
+		final int expectedNumBytes = 256 / Byte.SIZE;
 		final String errorMsgLength = "The created secret key does not have the expected length";
 		assertEquals(expectedNumBytes, secretKey.getEncoded().length, errorMsgLength);
 	}

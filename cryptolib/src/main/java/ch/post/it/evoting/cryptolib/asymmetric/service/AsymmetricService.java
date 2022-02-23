@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.service;
 
@@ -55,7 +55,7 @@ public final class AsymmetricService extends CryptolibService implements Asymmet
 	 * ch.post.it.evoting.cryptolib.commons.configuration.PolicyFromPropertiesHelper#CRYPTOLIB_POLICY_PROPERTIES_FILE_PATH}.
 	 */
 	public AsymmetricService() {
-		KeyPairPolicy keyPairPolicy = new KeyPairPolicyFromProperties();
+		final KeyPairPolicy keyPairPolicy = new KeyPairPolicyFromProperties();
 		signingKeyPairGenerator = new KeyPairGeneratorFactory(keyPairPolicy).createSigning();
 		encryptionKeyPairGenerator = new KeyPairGeneratorFactory(keyPairPolicy).createEncryption();
 
@@ -63,7 +63,7 @@ public final class AsymmetricService extends CryptolibService implements Asymmet
 
 		digitalSigner = new DigitalSignerFactory(new DigitalSignerPolicyFromProperties()).create();
 
-		ConfigEncryptionKeyPairAlgorithmAndSpec keyPairSpec = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec();
+		final ConfigEncryptionKeyPairAlgorithmAndSpec keyPairSpec = keyPairPolicy.getEncryptingKeyPairAlgorithmAndSpec();
 		asymmetricKeyPairAlgorithm = keyPairSpec.getAlgorithm();
 		if (asymmetricKeyPairAlgorithm.equals(KeyPairConstants.RSA_ALG)) {
 			asymmetricKeyByteLength = ((RSAKeyGenParameterSpec) keyPairSpec.getSpec()).getKeysize() / Byte.SIZE;
@@ -116,7 +116,7 @@ public final class AsymmetricService extends CryptolibService implements Asymmet
 		if (data.length == 1) {
 			Validate.notNullOrEmpty(data[0], "Data");
 		} else {
-			for (byte[] dataElement : data) {
+			for (final byte[] dataElement : data) {
 				Validate.notNullOrEmpty(dataElement, "A data element");
 			}
 		}
@@ -146,7 +146,7 @@ public final class AsymmetricService extends CryptolibService implements Asymmet
 		if (data.length == 1) {
 			Validate.notNullOrEmpty(data[0], "Data");
 		} else {
-			for (byte[] dataElement : data) {
+			for (final byte[] dataElement : data) {
 				Validate.notNullOrEmpty(dataElement, "A data element");
 			}
 		}
@@ -177,7 +177,7 @@ public final class AsymmetricService extends CryptolibService implements Asymmet
 	private void validateKeySize(final PublicKey publicKey, final String keyType) throws GeneralCryptoLibException {
 
 		if (asymmetricKeyPairAlgorithm.equals(KeyPairConstants.RSA_ALG)) {
-			int publicKeyLength = ((RSAPublicKey) publicKey).getModulus().bitLength() / Byte.SIZE;
+			final int publicKeyLength = ((RSAPublicKey) publicKey).getModulus().bitLength() / Byte.SIZE;
 
 			Validate.isEqual(publicKeyLength, asymmetricKeyByteLength, "Byte length of " + keyType + " public key",
 					"byte length of corresponding key in cryptographic policy for asymmetric service");
@@ -189,7 +189,7 @@ public final class AsymmetricService extends CryptolibService implements Asymmet
 	private void validateKeySize(final PrivateKey privateKey, final String keyType) throws GeneralCryptoLibException {
 
 		if (asymmetricKeyPairAlgorithm.equals(KeyPairConstants.RSA_ALG)) {
-			int privateKeyLength = ((RSAPrivateKey) privateKey).getModulus().bitLength() / Byte.SIZE;
+			final int privateKeyLength = ((RSAPrivateKey) privateKey).getModulus().bitLength() / Byte.SIZE;
 
 			Validate.isEqual(privateKeyLength, asymmetricKeyByteLength, "Byte length of " + keyType + " private key",
 					"byte length of corresponding key in cryptographic policy for asymmetric service");

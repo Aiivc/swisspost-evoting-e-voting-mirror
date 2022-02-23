@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.serialization;
 
@@ -20,7 +20,7 @@ public class BigIntegerSerializer extends JsonSerializer<BigInteger> {
 	@Override
 	public void serialize(final BigInteger value, final JsonGenerator generator, final SerializerProvider serializers) throws IOException {
 
-		String encodedValue = Base64.getEncoder().encodeToString(value.toByteArray());
+		final String encodedValue = Base64.getEncoder().encodeToString(value.toByteArray());
 		generator.writeString(encodedValue);
 	}
 

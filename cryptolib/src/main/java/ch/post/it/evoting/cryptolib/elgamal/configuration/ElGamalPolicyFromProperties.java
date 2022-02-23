@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.configuration;
 
@@ -42,9 +42,9 @@ public final class ElGamalPolicyFromProperties implements ElGamalPolicy {
 	 *
 	 * @param properties the properties that define the policy.
 	 */
-	public ElGamalPolicyFromProperties(Properties properties) {
+	public ElGamalPolicyFromProperties(final Properties properties) {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper(properties);
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper(properties);
 		try {
 			secureRandomAlgorithmAndProvider = ConfigSecureRandomAlgorithmAndProvider.valueOf(
 					helper.getNotBlankOrDefaultOSDependentPropertyValue(ELGAMAL_SECURE_RANDOM_KEY, DEFAULT_UNIX_SECURE_RANDOM.name(),
@@ -56,7 +56,7 @@ public final class ElGamalPolicyFromProperties implements ElGamalPolicy {
 
 			groupType = ConfigGroupType.valueOf(helper.getNotBlankOrDefaultPropertyValue(ELGAMAL_GROUP_TYPE_KEY, DEFAULT_GROUP_TYPE.name()));
 
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

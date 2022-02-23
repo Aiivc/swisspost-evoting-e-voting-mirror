@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -36,7 +36,7 @@ class ElGamalBeanValidationTest {
 	@BeforeAll
 	static void setUp() throws GeneralCryptoLibException {
 
-		GroupLoader zpGroupLoader = new GroupLoader();
+		final GroupLoader zpGroupLoader = new GroupLoader();
 		zpSubgroup = new ZpSubgroup(zpGroupLoader.getG(), zpGroupLoader.getP(), zpGroupLoader.getQ());
 
 		exponentList = new ArrayList<>();
@@ -57,9 +57,9 @@ class ElGamalBeanValidationTest {
 
 	static Stream<Arguments> createElGamalEncryptionParameters() {
 
-		BigInteger p = zpSubgroup.getP();
-		BigInteger q = zpSubgroup.getQ();
-		BigInteger g = zpSubgroup.getG();
+		final BigInteger p = zpSubgroup.getP();
+		final BigInteger q = zpSubgroup.getQ();
+		final BigInteger g = zpSubgroup.getG();
 
 		return Stream.of(arguments(null, q, g, "Zp subgroup p parameter is null."), arguments(p, null, g, "Zp subgroup q parameter is null."),
 				arguments(p, q, null, "Zp subgroup generator is null."),
@@ -73,16 +73,16 @@ class ElGamalBeanValidationTest {
 
 	static Stream<Arguments> createElGamalKeyPair() throws GeneralCryptoLibException {
 
-		ElGamalPrivateKey privateKey = new ElGamalPrivateKey(exponentList, zpSubgroup);
-		ElGamalPublicKey publicKey = new ElGamalPublicKey(elementList, zpSubgroup);
+		final ElGamalPrivateKey privateKey = new ElGamalPrivateKey(exponentList, zpSubgroup);
+		final ElGamalPublicKey publicKey = new ElGamalPublicKey(elementList, zpSubgroup);
 
-		List<Exponent> exponentsLarger = new ArrayList<>(exponentList);
+		final List<Exponent> exponentsLarger = new ArrayList<>(exponentList);
 		exponentsLarger.add(new Exponent(zpSubgroup.getQ(), BigInteger.TEN));
-		ElGamalPrivateKey privateKeyWithMoreExponents = new ElGamalPrivateKey(exponentsLarger, zpSubgroup);
+		final ElGamalPrivateKey privateKeyWithMoreExponents = new ElGamalPrivateKey(exponentsLarger, zpSubgroup);
 
-		GroupLoader qrGroupLoader = new GroupLoader(2);
-		ZpSubgroup qrSubgroup = new ZpSubgroup(qrGroupLoader.getG(), qrGroupLoader.getP(), qrGroupLoader.getQ());
-		ElGamalPrivateKey privateKeyForOtherGroup = new ElGamalPrivateKey(exponentList, qrSubgroup);
+		final GroupLoader qrGroupLoader = new GroupLoader(2);
+		final ZpSubgroup qrSubgroup = new ZpSubgroup(qrGroupLoader.getG(), qrGroupLoader.getP(), qrGroupLoader.getQ());
+		final ElGamalPrivateKey privateKeyForOtherGroup = new ElGamalPrivateKey(exponentList, qrSubgroup);
 
 		return Stream.of(arguments(null, publicKey, "ElGamal private key is null."), arguments(privateKey, null, "ElGamal public key is null."),
 				arguments(privateKeyWithMoreExponents, publicKey,
@@ -93,7 +93,7 @@ class ElGamalBeanValidationTest {
 
 	static Stream<Arguments> createElGamalPrivateKey() {
 
-		List<Exponent> exponentsWithNullValue = new ArrayList<>(exponentList);
+		final List<Exponent> exponentsWithNullValue = new ArrayList<>(exponentList);
 		exponentsWithNullValue.add(null);
 
 		return Stream.of(arguments(null, zpSubgroup, "List of ElGamal private key exponents is null."),
@@ -126,7 +126,7 @@ class ElGamalBeanValidationTest {
 	}
 
 	static Stream<Arguments> createElGamalEncrypterValues() throws GeneralCryptoLibException {
-		ElGamalCiphertext values = new ElGamalCiphertext(gamma, elementList);
+		final ElGamalCiphertext values = new ElGamalCiphertext(gamma, elementList);
 
 		return Stream.of(arguments(null, values, "Random exponent is null."), arguments(exponentList.get(0), null, "ElGamal ciphertext is null."));
 	}
@@ -137,35 +137,35 @@ class ElGamalBeanValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createElGamalEncryptionParameters")
-	void testElGamalEncryptionParametersCreationValidation(BigInteger p, BigInteger q, BigInteger g, String errorMsg) {
+	void testElGamalEncryptionParametersCreationValidation(final BigInteger p, final BigInteger q, final BigInteger g, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalEncryptionParameters(p, q, g));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("createElGamalKeyPair")
-	void testElGamalKeyPairCreationValidation(ElGamalPrivateKey privateKey, ElGamalPublicKey publicKey, String errorMsg) {
+	void testElGamalKeyPairCreationValidation(final ElGamalPrivateKey privateKey, final ElGamalPublicKey publicKey, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalKeyPair(privateKey, publicKey));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("createElGamalPrivateKey")
-	void testElGamalPrivateKeyCreationValidation(List<Exponent> exponents, ZpSubgroup zpSubgroup, String errorMsg) {
+	void testElGamalPrivateKeyCreationValidation(final List<Exponent> exponents, final ZpSubgroup zpSubgroup, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalPrivateKey(exponents, zpSubgroup));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("createElGamalPublicKey")
-	void testElGamalPublicKeyCreationValidation(List<ZpGroupElement> elements, ZpSubgroup zpSubgroup, String errorMsg) {
+	void testElGamalPublicKeyCreationValidation(final List<ZpGroupElement> elements, final ZpSubgroup zpSubgroup, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalPublicKey(elements, zpSubgroup));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("createElGamalCiphertextFromElements")
-	void testElGamalCiphertextCreationFromElementsValidation(ZpGroupElement gammaElement, List<ZpGroupElement> phiElements, String errorMsg) {
+	void testElGamalCiphertextCreationFromElementsValidation(final ZpGroupElement gammaElement, final List<ZpGroupElement> phiElements, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new ElGamalCiphertext(gammaElement, phiElements));
 		assertEquals(errorMsg, exception.getMessage());
@@ -173,21 +173,21 @@ class ElGamalBeanValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createElGamalCiphertextFromCiphertext")
-	void testElGamalCiphertextCreationFromCiphertextValidation(List<ZpGroupElement> ciphertext, String errorMsg) {
+	void testElGamalCiphertextCreationFromCiphertextValidation(final List<ZpGroupElement> ciphertext, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalCiphertext(ciphertext));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("createElGamalEncrypterValues")
-	void testElGamalEncrypterValuesValidation(Exponent exponent, ElGamalCiphertext values, String errorMsg) {
+	void testElGamalEncrypterValuesValidation(final Exponent exponent, final ElGamalCiphertext values, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalEncrypterValues(exponent, values));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("createWitnessImpl")
-	void testWitnessImplCreationValidation(Exponent exponent, String errorMsg) {
+	void testWitnessImplCreationValidation(final Exponent exponent, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new WitnessImpl(exponent));
 		assertEquals(errorMsg, exception.getMessage());
 	}

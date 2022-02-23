@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.token;
@@ -62,7 +62,7 @@ public class AcquireTokenTask implements Callable<Token> {
 	private Token acquireToken() {
 		Token detectedToken = null;
 		do {
-			Slot[] slots = acquireSlots();
+			final Slot[] slots = acquireSlots();
 			switch (slots.length) {
 			case 0:
 				guiOutput.noTokenPresent();
@@ -93,7 +93,7 @@ public class AcquireTokenTask implements Callable<Token> {
 			detectedToken = slot.getToken();
 			LOGGER.debug("Token acquired : {}", detectedToken);
 			return detectedToken;
-		} catch (TokenException te) {
+		} catch (final TokenException te) {
 			LOGGER.warn("Error getting token that was already detected.", te);
 			guiOutput.noTokenPresent();
 		}
@@ -108,12 +108,12 @@ public class AcquireTokenTask implements Callable<Token> {
 	}
 
 	private Slot[] acquireSlots() {
-		RetriableSharesTask<Slot[]> slotTask = new RetriableSharesTask<>(() -> pkcs11Module.getSlotList(SlotRequirement.TOKEN_PRESENT));
+		final RetriableSharesTask<Slot[]> slotTask = new RetriableSharesTask<>(() -> pkcs11Module.getSlotList(SlotRequirement.TOKEN_PRESENT));
 		return slotTask.call();
 	}
 
 	private void waitForSlotEvent() {
-		RetriableSharesTask<Slot> waitSlotTask = new RetriableSharesTask<>(() -> pkcs11Module.waitForSlotEvent(WaitingBehavior.BLOCK, null));
+		final RetriableSharesTask<Slot> waitSlotTask = new RetriableSharesTask<>(() -> pkcs11Module.waitForSlotEvent(WaitingBehavior.BLOCK, null));
 		waitSlotTask.call();
 	}
 

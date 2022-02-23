@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.bean.extensions;
 
@@ -41,34 +41,34 @@ class KeyUsageExtensionTest {
 
 	@Test
 	void retrieveExtensionType() {
-		boolean caCertExtensionTypeRetrieved = caCertKeyUsageExtension.getExtensionType() == ExtensionType.KEY_USAGE;
-		boolean signCertExtensionTypeRetrieved = signCertKeyUsageExtension.getExtensionType() == ExtensionType.KEY_USAGE;
-		boolean encryptCertExtensionTypeRetrieved = encryptCertKeyUsageExtension.getExtensionType() == ExtensionType.KEY_USAGE;
+		final boolean caCertExtensionTypeRetrieved = caCertKeyUsageExtension.getExtensionType() == ExtensionType.KEY_USAGE;
+		final boolean signCertExtensionTypeRetrieved = signCertKeyUsageExtension.getExtensionType() == ExtensionType.KEY_USAGE;
+		final boolean encryptCertExtensionTypeRetrieved = encryptCertKeyUsageExtension.getExtensionType() == ExtensionType.KEY_USAGE;
 
 		assertTrue(caCertExtensionTypeRetrieved && signCertExtensionTypeRetrieved && encryptCertExtensionTypeRetrieved);
 	}
 
 	@Test
 	void retrieveIsCriticalFlag() {
-		boolean caCertIsCriticalFlagRetrieved = caCertKeyUsageExtension.isCritical() == CA_CERT_KEY_USAGE_EXTENSION_IS_CRITICAL;
-		boolean signCertIsCriticalFlagRetrieved = signCertKeyUsageExtension.isCritical() == SIGN_CERT_KEY_USAGE_EXTENSION_IS_CRITICAL;
-		boolean encryptCertIsCriticalFlagRetrieved = encryptCertKeyUsageExtension.isCritical() == ENCRYPT_CERT_KEY_USAGE_EXTENSION_IS_CRITICAL;
+		final boolean caCertIsCriticalFlagRetrieved = caCertKeyUsageExtension.isCritical() == CA_CERT_KEY_USAGE_EXTENSION_IS_CRITICAL;
+		final boolean signCertIsCriticalFlagRetrieved = signCertKeyUsageExtension.isCritical() == SIGN_CERT_KEY_USAGE_EXTENSION_IS_CRITICAL;
+		final boolean encryptCertIsCriticalFlagRetrieved = encryptCertKeyUsageExtension.isCritical() == ENCRYPT_CERT_KEY_USAGE_EXTENSION_IS_CRITICAL;
 
 		assertTrue(caCertIsCriticalFlagRetrieved && signCertIsCriticalFlagRetrieved && encryptCertIsCriticalFlagRetrieved);
 	}
 
 	@Test
 	void retrieveInternallySetIsCriticalFlag() {
-		CertificateKeyUsageExtension caCertKeyUsageExtension = new CertificateKeyUsageExtension(caCertKeyUsages);
-		boolean caCertIsCriticalFlagRetrieved =
+		final CertificateKeyUsageExtension caCertKeyUsageExtension = new CertificateKeyUsageExtension(caCertKeyUsages);
+		final boolean caCertIsCriticalFlagRetrieved =
 				caCertKeyUsageExtension.isCritical() == X509CertificateConstants.CERTIFICATE_EXTENSION_IS_CRITICAL_FLAG_DEFAULT;
 
-		CertificateKeyUsageExtension signCertKeyUsageExtension = new CertificateKeyUsageExtension(signCertKeyUsages);
-		boolean signCertIsCriticalFlagRetrieved =
+		final CertificateKeyUsageExtension signCertKeyUsageExtension = new CertificateKeyUsageExtension(signCertKeyUsages);
+		final boolean signCertIsCriticalFlagRetrieved =
 				signCertKeyUsageExtension.isCritical() == X509CertificateConstants.CERTIFICATE_EXTENSION_IS_CRITICAL_FLAG_DEFAULT;
 
-		CertificateKeyUsageExtension encryptCertKeyUsageExtension = new CertificateKeyUsageExtension(encryptCertKeyUsages);
-		boolean encryptCertIsCriticalFlagRetrieved =
+		final CertificateKeyUsageExtension encryptCertKeyUsageExtension = new CertificateKeyUsageExtension(encryptCertKeyUsages);
+		final boolean encryptCertIsCriticalFlagRetrieved =
 				encryptCertKeyUsageExtension.isCritical() == X509CertificateConstants.CERTIFICATE_EXTENSION_IS_CRITICAL_FLAG_DEFAULT;
 
 		assertTrue(caCertIsCriticalFlagRetrieved && signCertIsCriticalFlagRetrieved && encryptCertIsCriticalFlagRetrieved);
@@ -76,16 +76,16 @@ class KeyUsageExtensionTest {
 
 	@Test
 	void retrieveKeyUsages() {
-		EnumSet<CertificateKeyUsage> caCertKeyUsages = caCertKeyUsageExtension.getKeyUsages();
-		boolean caCertKeyUsagesRetrieved = (caCertKeyUsages.size() == NUM_KEY_USAGES_IN_CA_CERT_EXTENSION) && (caCertKeyUsages
+		final EnumSet<CertificateKeyUsage> caCertKeyUsages = caCertKeyUsageExtension.getKeyUsages();
+		final boolean caCertKeyUsagesRetrieved = (caCertKeyUsages.size() == NUM_KEY_USAGES_IN_CA_CERT_EXTENSION) && (caCertKeyUsages
 				.containsAll(KeyUsageExtensionTest.caCertKeyUsages));
 
-		EnumSet<CertificateKeyUsage> signCertKeyUsages = signCertKeyUsageExtension.getKeyUsages();
-		boolean signCertKeyUsagesRetrieved = (signCertKeyUsages.size() == NUM_KEY_USAGES_IN_SIGN_CERT_EXTENSION) && (signCertKeyUsages
+		final EnumSet<CertificateKeyUsage> signCertKeyUsages = signCertKeyUsageExtension.getKeyUsages();
+		final boolean signCertKeyUsagesRetrieved = (signCertKeyUsages.size() == NUM_KEY_USAGES_IN_SIGN_CERT_EXTENSION) && (signCertKeyUsages
 				.containsAll(KeyUsageExtensionTest.signCertKeyUsages));
 
-		EnumSet<CertificateKeyUsage> encryptCertKeyUsages = encryptCertKeyUsageExtension.getKeyUsages();
-		boolean encryptCertKeyUsagesRetrieved = (encryptCertKeyUsages.size() == NUM_KEY_USAGES_IN_ENCRYPT_CERT_EXTENSION) && (encryptCertKeyUsages
+		final EnumSet<CertificateKeyUsage> encryptCertKeyUsages = encryptCertKeyUsageExtension.getKeyUsages();
+		final boolean encryptCertKeyUsagesRetrieved = (encryptCertKeyUsages.size() == NUM_KEY_USAGES_IN_ENCRYPT_CERT_EXTENSION) && (encryptCertKeyUsages
 				.containsAll(KeyUsageExtensionTest.encryptCertKeyUsages));
 
 		assertTrue(caCertKeyUsagesRetrieved && signCertKeyUsagesRetrieved && encryptCertKeyUsagesRetrieved);
@@ -93,21 +93,21 @@ class KeyUsageExtensionTest {
 
 	@Test
 	void addExcessKeyUsages() {
-		EnumSet<CertificateKeyUsage> caCertKeyUsages = EnumSet
+		final EnumSet<CertificateKeyUsage> caCertKeyUsages = EnumSet
 				.of(CertificateKeyUsage.KEY_CERT_SIGN, CertificateKeyUsage.CRL_SIGN, CertificateKeyUsage.KEY_CERT_SIGN, CertificateKeyUsage.CRL_SIGN);
-		boolean caCertKeyUsagesNotDuplicated = (caCertKeyUsages.size() == NUM_KEY_USAGES_IN_CA_CERT_EXTENSION) && (caCertKeyUsages
+		final boolean caCertKeyUsagesNotDuplicated = (caCertKeyUsages.size() == NUM_KEY_USAGES_IN_CA_CERT_EXTENSION) && (caCertKeyUsages
 				.containsAll(KeyUsageExtensionTest.caCertKeyUsages));
 
-		EnumSet<CertificateKeyUsage> signCertKeyUsages = EnumSet
+		final EnumSet<CertificateKeyUsage> signCertKeyUsages = EnumSet
 				.of(CertificateKeyUsage.DIGITAL_SIGNATURE, CertificateKeyUsage.NON_REPUDIATION, CertificateKeyUsage.DIGITAL_SIGNATURE,
 						CertificateKeyUsage.NON_REPUDIATION, CertificateKeyUsage.NON_REPUDIATION);
-		boolean signCertKeyUsagesNotDuplicated = (signCertKeyUsages.size() == NUM_KEY_USAGES_IN_SIGN_CERT_EXTENSION) && (signCertKeyUsages
+		final boolean signCertKeyUsagesNotDuplicated = (signCertKeyUsages.size() == NUM_KEY_USAGES_IN_SIGN_CERT_EXTENSION) && (signCertKeyUsages
 				.containsAll(KeyUsageExtensionTest.signCertKeyUsages));
 
-		EnumSet<CertificateKeyUsage> encryptCertKeyUsages = EnumSet
+		final EnumSet<CertificateKeyUsage> encryptCertKeyUsages = EnumSet
 				.of(CertificateKeyUsage.KEY_ENCIPHERMENT, CertificateKeyUsage.DATA_ENCIPHERMENT, CertificateKeyUsage.DATA_ENCIPHERMENT,
 						CertificateKeyUsage.KEY_ENCIPHERMENT, CertificateKeyUsage.KEY_ENCIPHERMENT);
-		boolean encryptCertKeyUsagesNotDuplicated = (encryptCertKeyUsages.size() == NUM_KEY_USAGES_IN_ENCRYPT_CERT_EXTENSION) && (encryptCertKeyUsages
+		final boolean encryptCertKeyUsagesNotDuplicated = (encryptCertKeyUsages.size() == NUM_KEY_USAGES_IN_ENCRYPT_CERT_EXTENSION) && (encryptCertKeyUsages
 				.containsAll(KeyUsageExtensionTest.encryptCertKeyUsages));
 
 		assertTrue(caCertKeyUsagesNotDuplicated && signCertKeyUsagesNotDuplicated && encryptCertKeyUsagesNotDuplicated);

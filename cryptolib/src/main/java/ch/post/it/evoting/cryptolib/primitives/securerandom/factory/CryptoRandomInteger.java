@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.securerandom.factory;
 
@@ -50,9 +50,9 @@ public final class CryptoRandomInteger implements CryptoAPIRandomInteger {
 				"Length in digits must be smaller than or equal to the maximum allowed number of digits (%s). Provided length: %s.",
 				MAXIMUM_GENERATED_BIG_INTEGER_DIGIT_LENGTH, lengthInDigits);
 
-		BigInteger n = BigInteger.TEN.pow(lengthInDigits).subtract(BigInteger.ONE);
+		final BigInteger n = BigInteger.TEN.pow(lengthInDigits).subtract(BigInteger.ONE);
 
-		int bitLength = n.bitLength();
+		final int bitLength = n.bitLength();
 
 		BigInteger r;
 		do {
@@ -63,11 +63,11 @@ public final class CryptoRandomInteger implements CryptoAPIRandomInteger {
 	}
 
 	@Override
-	public BigInteger genRandomIntegerUpperBounded(BigInteger upperBound) {
+	public BigInteger genRandomIntegerUpperBounded(final BigInteger upperBound) {
 		checkNotNull(upperBound);
 		checkArgument(upperBound.compareTo(BigInteger.ZERO) > 0);
 
-		int length = upperBound.bitLength();
+		final int length = upperBound.bitLength();
 
 		BigInteger random;
 		do {

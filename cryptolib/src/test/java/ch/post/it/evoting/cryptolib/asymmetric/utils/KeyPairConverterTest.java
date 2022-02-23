@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.utils;
 
@@ -50,7 +50,7 @@ class KeyPairConverterTest {
 
 		target = new KeyPairConverter();
 
-		AsymmetricService asymmetricService = new AsymmetricService();
+		final AsymmetricService asymmetricService = new AsymmetricService();
 
 		keyPairForEncryption = asymmetricService.getKeyPairForEncryption();
 
@@ -59,54 +59,54 @@ class KeyPairConverterTest {
 
 	@Test
 	void whenConvertingToPemAPublicKeyForEncrypting() throws GeneralCryptoLibException {
-		String pemStr = target.exportPublicKeyForEncryptingToPem(keyPairForEncryption.getPublic());
+		final String pemStr = target.exportPublicKeyForEncryptingToPem(keyPairForEncryption.getPublic());
 
 		assertNotNull(pemStr);
 	}
 
 	@Test
 	void whenConvertingToPemAPublicKeyForSigning() throws GeneralCryptoLibException {
-		String pemStr = target.exportPublicKeyForSigningToPem(keyPairForSigning.getPublic());
+		final String pemStr = target.exportPublicKeyForSigningToPem(keyPairForSigning.getPublic());
 
 		assertNotNull(pemStr);
 	}
 
 	@Test
 	void whenConvertingToPemAPrivateKeyForEncrypting() throws GeneralCryptoLibException {
-		String pemStr = target.exportPrivateKeyForEncryptingToPem(keyPairForEncryption.getPrivate());
+		final String pemStr = target.exportPrivateKeyForEncryptingToPem(keyPairForEncryption.getPrivate());
 
 		assertNotNull(pemStr);
 	}
 
 	@Test
 	void whenConvertingToPemAPrivateKeyForSigning() throws GeneralCryptoLibException {
-		String pemStr = target.exportPrivateKeyForSigningToPem(keyPairForSigning.getPrivate());
+		final String pemStr = target.exportPrivateKeyForSigningToPem(keyPairForSigning.getPrivate());
 
 		assertNotNull(pemStr);
 	}
 
 	@Test
 	void whenConvertingFromPemAPublicKeyForEncrypting() throws GeneralCryptoLibException {
-		PublicKey publicKeyForEncryptingFromPem = target.getPublicKeyForEncryptingFromPem(publicKeyForEncryptionPEM);
+		final PublicKey publicKeyForEncryptingFromPem = target.getPublicKeyForEncryptingFromPem(publicKeyForEncryptionPEM);
 
 		assertNotNull(publicKeyForEncryptingFromPem);
 	}
 
 	@Test
 	void whenConvertingFromPemAPublicKeyForSigning() throws GeneralCryptoLibException {
-		String publicKeyForSigningPEM = "-----BEGIN PUBLIC KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkpRgUTyTkMlY8nMqfRq/owRz"
+		final String publicKeyForSigningPEM = "-----BEGIN PUBLIC KEY-----MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkpRgUTyTkMlY8nMqfRq/owRz"
 				+ "+hZMSk7WV7v3BfXwhD38dovpSCsWluF4udey+57CFCu+sr1xd9RyJBBRhPn2V0sQMBaKnOIG5T6pmB2lb9S0UbRjQ4MWZ"
 				+ "+ZQ0oCtpMDSBSmOPE1f8l54NFRXmMpI3e9njh8WQyQkiOWDE7FwmZ4vfLFiJ9Vm3oOhKIfYG4xS2SHnwvnDfOQwFqJaU3PHrk5j"
 				+ "+/Fx52OtXH8lQjFux8HJwbpuPsBhAmYxcAbaReAf4HIbXrR/kz28YFyKOfD+2mwWR7OCXgQGajtrvnuAk2ZEcRWwG9Ed9wuyyHZ2IS3F+MZwNJNtYCdFkh0NRVTbvwIDAQAB"
 				+ "-----END PUBLIC KEY-----";
-		PublicKey publicKeyForSigningFromPem = target.getPublicKeyForSigningFromPem(publicKeyForSigningPEM);
+		final PublicKey publicKeyForSigningFromPem = target.getPublicKeyForSigningFromPem(publicKeyForSigningPEM);
 
 		assertNotNull(publicKeyForSigningFromPem);
 	}
 
 	@Test
 	void whenConvertingFromPemAPrivateKeyForSigning() throws GeneralCryptoLibException {
-		String privateKeyForSigningPEM = "-----BEGIN RSA PRIVATE KEY-----MIIEogIBAAKCAQEAkpRgUTyTkMlY8nMqfRq/owRz"
+		final String privateKeyForSigningPEM = "-----BEGIN RSA PRIVATE KEY-----MIIEogIBAAKCAQEAkpRgUTyTkMlY8nMqfRq/owRz"
 				+ "+hZMSk7WV7v3BfXwhD38dovpSCsWluF4udey+57CFCu+sr1xd9RyJBBRhPn2V0sQMBaKnOIG5T6pmB2lb9S0UbRjQ4MWZ"
 				+ "+ZQ0oCtpMDSBSmOPE1f8l54NFRXmMpI3e9njh8WQyQkiOWDE7FwmZ4vfLFiJ9Vm3oOhKIfYG4xS2SHnwvnDfOQwFqJaU3PHrk5j"
 				+ "+/Fx52OtXH8lQjFux8HJwbpuPsBhAmYxcAbaReAf4HIbXrR/kz28YFyKOfD+2mwWR7OCXgQGajtrvnuAk2ZEcRWwG9Ed9wuyyHZ2IS3F"
@@ -123,21 +123,21 @@ class KeyPairConverterTest {
 				+ "/CktNBd7PXdJHZ52VT10vSYKTLVae6KWTYBrhpR3W497jhXvJRKnUVJ2EUvMCXH7JGko41D2QIb"
 				+ "/ABAoGAEjzTQoyUgRghH2iT1hHucABmnGmX9BVdwSY3yWx5ze8FVahVvXfKeAm2tkMUMsqDqrwkRJE6PZ/rxKngN/06"
 				+ "/bV8vyqhAUkGfmv7wkoIt3aU2fQnGdAiAUgwOSiOO9micgB6HXpNm4zQZJF2ZAALOOWSAzaZRoHmWxJpwF0feVw=-----END RSA PRIVATE KEY-----";
-		PrivateKey privateKeyForSigningFromPem = target.getPrivateKeyForSigningFromPem(privateKeyForSigningPEM);
+		final PrivateKey privateKeyForSigningFromPem = target.getPrivateKeyForSigningFromPem(privateKeyForSigningPEM);
 
 		assertNotNull(privateKeyForSigningFromPem);
 	}
 
 	@Test
 	void whenConvertingFromPemAPrivateKeyForEncrypting() throws GeneralCryptoLibException {
-		PrivateKey privateKeyForEncryptingFromPem = target.getPrivateKeyForEncryptingFromPem(privateKeyForEncryptionPEM);
+		final PrivateKey privateKeyForEncryptingFromPem = target.getPrivateKeyForEncryptingFromPem(privateKeyForEncryptionPEM);
 
 		assertNotNull(privateKeyForEncryptingFromPem);
 	}
 
 	@Test
 	void whenConvertingFromPemAPrivateKeyForEncryptingThenConvertingToPemAgain() throws GeneralCryptoLibException {
-		PrivateKey privateKeyForEncryptingFromPem = target.getPrivateKeyForEncryptingFromPem(privateKeyForEncryptionPEM);
+		final PrivateKey privateKeyForEncryptingFromPem = target.getPrivateKeyForEncryptingFromPem(privateKeyForEncryptionPEM);
 
 		assertNotNull(privateKeyForEncryptingFromPem);
 
@@ -150,7 +150,7 @@ class KeyPairConverterTest {
 
 	@Test
 	void whenConvertingFromPemAPublicKeyForEncryptingThenConvertingToPemAgain() throws GeneralCryptoLibException {
-		PublicKey publicKeyForEncryptingFromPem = target.getPublicKeyForEncryptingFromPem(publicKeyForEncryptionPEM);
+		final PublicKey publicKeyForEncryptingFromPem = target.getPublicKeyForEncryptingFromPem(publicKeyForEncryptionPEM);
 
 		assertNotNull(publicKeyForEncryptingFromPem);
 

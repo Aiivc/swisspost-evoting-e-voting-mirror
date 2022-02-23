@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.mac.configuration;
 
@@ -29,12 +29,12 @@ public class MacPolicyFromProperties implements MacPolicy {
 	 */
 	public MacPolicyFromProperties() {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
 		try {
 			macAlgorithmAndProvider = ConfigMacAlgorithmAndProvider
 					.valueOf(helper.getNotBlankOrDefaultPropertyValue(SYMMETRIC_MAC_KEY, DEFAULT_MAC_ALGORITHM_PROVIDER.name()));
 
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

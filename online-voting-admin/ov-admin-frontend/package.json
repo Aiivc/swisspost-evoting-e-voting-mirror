@@ -1,7 +1,7 @@
 {
   "name": "ov-backoffice-frontend",
   "version": "0.13.0",
-  "license": "(c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.",
+  "license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
   "private": true,
   "scripts": {
     "dev": "gulp dev --dev --skip-unit-tests --skip-linting",

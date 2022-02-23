@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi;
 
@@ -152,7 +152,7 @@ public interface CryptoAPIExtendedKeyStore {
 	 * @return the store in JSON.
 	 * @throws GeneralCryptoLibException if the input to the helper that performs the storage to JSON format is invalid.
 	 */
-	default String toJSON(char[] password) throws GeneralCryptoLibException {
+	default String toJSON(final char[] password) throws GeneralCryptoLibException {
 		throw new UnsupportedOperationException("toJSON");
 	}
 

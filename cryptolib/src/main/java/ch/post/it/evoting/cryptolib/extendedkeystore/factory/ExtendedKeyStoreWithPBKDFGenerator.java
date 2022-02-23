@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.factory;
 
@@ -58,10 +58,10 @@ public final class ExtendedKeyStoreWithPBKDFGenerator {
 	}
 
 	private static byte[] readBytes(final InputStream stream) throws IOException {
-		ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+		final ByteArrayOutputStream bytes = new ByteArrayOutputStream();
 		try {
 			int length;
-			byte[] buffer = new byte[1024 * 10];
+			final byte[] buffer = new byte[1024 * 10];
 			while ((length = stream.read(buffer)) > 0) {
 				bytes.write(buffer, 0, length);
 			}
@@ -120,17 +120,17 @@ public final class ExtendedKeyStoreWithPBKDFGenerator {
 
 		boolean saltInitialized = false;
 
-		byte[] salt = new byte[cryptoKeyDeriverFactory.getSaltBitLength() / Byte.SIZE];
+		final byte[] salt = new byte[cryptoKeyDeriverFactory.getSaltBitLength() / Byte.SIZE];
 
-		Map<String, byte[]> secretKeys = new HashMap<>();
-		Map<String, byte[]> elGamalPrivateKeys = new HashMap<>();
+		final Map<String, byte[]> secretKeys = new HashMap<>();
+		final Map<String, byte[]> elGamalPrivateKeys = new HashMap<>();
 		byte[] keyStoreJS = {};
 		try {
-			ZipInputStream zin = new ZipInputStream(new BufferedInputStream(in));
+			final ZipInputStream zin = new ZipInputStream(new BufferedInputStream(in));
 			ZipEntry entry = zin.getNextEntry();
 			while (entry != null) {
-				String[] entryName = entry.getName().split("\\.");
-				ZipEntryTypeEnum entryType = ZipEntryTypeEnum.valueOf(entryName[0].toUpperCase());
+				final String[] entryName = entry.getName().split("\\.");
+				final ZipEntryTypeEnum entryType = ZipEntryTypeEnum.valueOf(entryName[0].toUpperCase());
 				switch (entryType) {
 				case SALT:
 					if (zin.read(salt) > 0) {
@@ -152,7 +152,7 @@ public final class ExtendedKeyStoreWithPBKDFGenerator {
 				entry = zin.getNextEntry();
 			}
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new GeneralCryptoLibException("There was a problem reading the store." + e.getMessage(), e);
 		}
 		if (!saltInitialized) {

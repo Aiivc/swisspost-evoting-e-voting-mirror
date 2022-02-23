@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -37,7 +37,7 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 	 * @param group the {@link ZpSubgroup} to which this element belongs.
 	 * @throws GeneralCryptoLibException if the parameters are not valid.
 	 */
-	public ZpGroupElement(BigInteger value, ZpSubgroup group) throws GeneralCryptoLibException {
+	public ZpGroupElement(final BigInteger value, final ZpSubgroup group) throws GeneralCryptoLibException {
 		this(value, getPFromGroup(group), getQFromGroup(group));
 	}
 
@@ -59,11 +59,14 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 	@JsonCreator
 	public ZpGroupElement(
 			@JsonProperty("value")
-					BigInteger value,
+			final
+			BigInteger value,
 			@JsonProperty("p")
-					BigInteger p,
+			final
+			BigInteger p,
 			@JsonProperty("q")
-					BigInteger q) throws GeneralCryptoLibException {
+			final
+			BigInteger q) throws GeneralCryptoLibException {
 		validateInput(value, p, q);
 		this.value = value;
 		this.p = p;
@@ -77,7 +80,7 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 	 * @return the instance
 	 * @throws GeneralCryptoLibException failed to deserialize the instance.
 	 */
-	public static ZpGroupElement fromJson(String json) throws GeneralCryptoLibException {
+	public static ZpGroupElement fromJson(final String json) throws GeneralCryptoLibException {
 		return AbstractJsonSerializable.fromJson(json, ZpGroupElement.class);
 	}
 
@@ -96,7 +99,7 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 		Validate.notNull(value, "Zp group element value");
 		Validate.notNull(p, "Zp subgroup p parameter");
 		Validate.notNull(q, "Zp subgroup q parameter");
-		BigInteger pMinusOne = p.subtract(BigInteger.ONE);
+		final BigInteger pMinusOne = p.subtract(BigInteger.ONE);
 		Validate.inRange(q, BigInteger.ONE, pMinusOne, "Zp subgroup q parameter", "", "Zp subgroup p parameter minus 1");
 		Validate.inRange(value, BigInteger.ONE, pMinusOne, "Zp group element value", "", "Zp subgroup p parameter minus 1");
 	}
@@ -111,7 +114,7 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 	@Override
 	public ZpGroupElement multiply(final GroupElement element) throws GeneralCryptoLibException {
 		validateReceivedElementIsFromSameGroup(element);
-		BigInteger result = BigIntegers.modMultiply(value, element.getValue(), p);
+		final BigInteger result = BigIntegers.modMultiply(value, element.getValue(), p);
 		return new ZpGroupElement(result, p, q);
 	}
 
@@ -125,7 +128,7 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 	@Override
 	public ZpGroupElement exponentiate(final Exponent exponent) throws GeneralCryptoLibException {
 		validateReceivedExponent(exponent);
-		BigInteger valueExponentiated = BigIntegers.modPow(value, exponent.getValue(), p);
+		final BigInteger valueExponentiated = BigIntegers.modPow(value, exponent.getValue(), p);
 		return new ZpGroupElement(valueExponentiated, p, q);
 	}
 
@@ -139,7 +142,7 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 	public ZpGroupElement invert() {
 		try {
 			return new ZpGroupElement(value.modInverse(p), p, q);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException(e);
 		}
 	}
@@ -186,7 +189,7 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -196,7 +199,7 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		ZpGroupElement other = (ZpGroupElement) obj;
+		final ZpGroupElement other = (ZpGroupElement) obj;
 		if (p == null) {
 			if (other.p != null) {
 				return false;
@@ -227,7 +230,7 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 
 		Validate.notNull(groupElement, "Zp group element");
 
-		ZpGroupElement zpSubgroupElement;
+		final ZpGroupElement zpSubgroupElement;
 		if (groupElement instanceof ZpGroupElement) {
 			zpSubgroupElement = (ZpGroupElement) groupElement;
 		} else {

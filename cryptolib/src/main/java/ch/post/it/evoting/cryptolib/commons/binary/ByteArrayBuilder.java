@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.binary;
 
@@ -23,7 +23,7 @@ public final class ByteArrayBuilder {
 	 * @param b the byte
 	 * @return this instance.
 	 */
-	public ByteArrayBuilder append(byte b) {
+	public ByteArrayBuilder append(final byte b) {
 		return append(new byte[] { b });
 	}
 
@@ -33,7 +33,7 @@ public final class ByteArrayBuilder {
 	 * @param bytes the bytes
 	 * @return this instance.
 	 */
-	public ByteArrayBuilder append(byte[] bytes) {
+	public ByteArrayBuilder append(final byte[] bytes) {
 		return append(bytes, 0, bytes.length);
 	}
 
@@ -45,7 +45,7 @@ public final class ByteArrayBuilder {
 	 * @param length the length, must be nonnegative and must satisfy {@code offset + length <= bytes.length}
 	 * @return this instance.
 	 */
-	public ByteArrayBuilder append(byte[] bytes, int offset, int length) {
+	public ByteArrayBuilder append(final byte[] bytes, final int offset, final int length) {
 		requireNonNull(bytes, "Bytes are null.");
 		if (offset < 0 || offset > bytes.length) {
 			throw new IllegalArgumentException("Invalid offset.");
@@ -64,9 +64,9 @@ public final class ByteArrayBuilder {
 	 * @return the byte array.
 	 */
 	public byte[] build() {
-		byte[] bytes = new byte[length];
+		final byte[] bytes = new byte[length];
 		int position = 0;
-		for (Range range : ranges) {
+		for (final Range range : ranges) {
 			arraycopy(range.bytes, range.offset, bytes, position, range.length);
 			position += range.length;
 		}
@@ -80,7 +80,7 @@ public final class ByteArrayBuilder {
 
 		private final int length;
 
-		private Range(byte[] bytes, int offset, int length) {
+		private Range(final byte[] bytes, final int offset, final int length) {
 			this.bytes = bytes;
 			this.offset = offset;
 			this.length = length;

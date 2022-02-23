@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.secretsharing.shamir;
 
@@ -30,14 +30,14 @@ public final class ShamirShareSerializer implements ShareSerializer {
 		return (short) ((bi.bitLength() / 8) + 1);
 	}
 
-	private static int calculateLength(ShamirShare shamirShare) {
-		List<Point> points = shamirShare.getPoints();
-		BigInteger modulus = shamirShare.getModulus();
+	private static int calculateLength(final ShamirShare shamirShare) {
+		final List<Point> points = shamirShare.getPoints();
+		final BigInteger modulus = shamirShare.getModulus();
 
-		int headerLength = INT_BYTE_LENGTH + INT_BYTE_LENGTH + INT_BYTE_LENGTH + SHORT_BYTE_LENGTH + byteLength(modulus) + INT_BYTE_LENGTH;
+		final int headerLength = INT_BYTE_LENGTH + INT_BYTE_LENGTH + INT_BYTE_LENGTH + SHORT_BYTE_LENGTH + byteLength(modulus) + INT_BYTE_LENGTH;
 
 		int sharesLength = 0;
-		for (Point point : points) {
+		for (final Point point : points) {
 			sharesLength += SHORT_BYTE_LENGTH + byteLength(point.getX()) + SHORT_BYTE_LENGTH + byteLength(point.getY());
 		}
 
@@ -55,8 +55,8 @@ public final class ShamirShareSerializer implements ShareSerializer {
 	 *
 	 * @return the byte[] representation of the {@link Share}
 	 */
-	public byte[] toByteArray(Share share) {
-		ShamirShare shamirShare;
+	public byte[] toByteArray(final Share share) {
+		final ShamirShare shamirShare;
 
 		if (share instanceof ShamirShare) {
 			shamirShare = (ShamirShare) share;
@@ -68,17 +68,17 @@ public final class ShamirShareSerializer implements ShareSerializer {
 		// depends on the points, which the MultipleSharesContainer does not have.
 		try {
 			return share.serialize();
-		} catch (UnsupportedOperationException e) {
+		} catch (final UnsupportedOperationException e) {
 			LOGGER.info("{} does not have a serialize method, default shamir serialization will be used.", share.getClass().getName());
 		}
 
-		BigInteger modulus = shamirShare.getModulus();
-		ByteBuffer bb = ByteBuffer.allocate(calculateLength(shamirShare)).putInt(shamirShare.getNumberOfSecrets())
+		final BigInteger modulus = shamirShare.getModulus();
+		final ByteBuffer bb = ByteBuffer.allocate(calculateLength(shamirShare)).putInt(shamirShare.getNumberOfSecrets())
 				.putInt(shamirShare.getNumberOfParts()).putInt(shamirShare.getThreshold()).putShort(byteLength(modulus)).put(modulus.toByteArray())
 				.putInt(shamirShare.getSecretLength());
 
 		for (int i = 0; i < shamirShare.getNumberOfSecrets(); i++) {
-			Point point = shamirShare.getPoints().get(i);
+			final Point point = shamirShare.getPoints().get(i);
 
 			bb.putShort(byteLength(point.getX())).put(point.getX().toByteArray()).putShort(byteLength(point.getY())).put(point.getY().toByteArray());
 		}
@@ -92,27 +92,27 @@ public final class ShamirShareSerializer implements ShareSerializer {
 	 * @param shamirShareBytes The bytes the {@link ShamirShare} is read from.
 	 * @throws GeneralCryptoLibException If there are too many or too little bytes.
 	 */
-	public Share fromByteArray(byte[] shamirShareBytes) throws GeneralCryptoLibException {
-		ByteBuffer bb = ByteBuffer.wrap(shamirShareBytes);
+	public Share fromByteArray(final byte[] shamirShareBytes) throws GeneralCryptoLibException {
+		final ByteBuffer bb = ByteBuffer.wrap(shamirShareBytes);
 		try {
 			// read integers
-			int numberOfSecrets = bb.getInt();
-			int numberOfParts = bb.getInt();
-			int threshold = bb.getInt();
+			final int numberOfSecrets = bb.getInt();
+			final int numberOfParts = bb.getInt();
+			final int threshold = bb.getInt();
 
 			// read the modulus (length mod, mod)
-			byte[] modBytes = new byte[bb.getShort()];
+			final byte[] modBytes = new byte[bb.getShort()];
 			bb.get(modBytes);
-			BigInteger modulus = new BigInteger(modBytes);
+			final BigInteger modulus = new BigInteger(modBytes);
 
-			int secretLength = bb.getInt();
+			final int secretLength = bb.getInt();
 
 			// read the points (length x, x, length y, y)
-			List<Point> points = new ArrayList<>(numberOfSecrets);
+			final List<Point> points = new ArrayList<>(numberOfSecrets);
 			for (int i = 0; i < numberOfSecrets; i++) {
-				byte[] xBytes = new byte[bb.getShort()];
+				final byte[] xBytes = new byte[bb.getShort()];
 				bb.get(xBytes);
-				byte[] yBytes = new byte[bb.getShort()];
+				final byte[] yBytes = new byte[bb.getShort()];
 				bb.get(yBytes);
 				points.add(i, new Point(new BigInteger(xBytes), new BigInteger(yBytes)));
 			}
@@ -124,7 +124,7 @@ public final class ShamirShareSerializer implements ShareSerializer {
 
 			return new ShamirShare(numberOfParts, threshold, modulus, secretLength, points);
 
-		} catch (BufferUnderflowException bue) {
+		} catch (final BufferUnderflowException bue) {
 			throw new GeneralCryptoLibException("The byte array is shorter than expected.", bue);
 		} finally {
 			// clear the entry parameter, and the used byte buffer.

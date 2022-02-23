@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -44,15 +44,18 @@ public class ElGamalEncryptionParameters extends AbstractJsonSerializable {
 	@JsonCreator
 	public ElGamalEncryptionParameters(
 			@JsonProperty(value = "p", required = true)
-					BigInteger p,
+			final
+			BigInteger p,
 			@JsonProperty(value = "q", required = true)
-					BigInteger q,
+			final
+			BigInteger q,
 			@JsonProperty(value = "g", required = true)
-					BigInteger g) throws GeneralCryptoLibException {
+			final
+			BigInteger g) throws GeneralCryptoLibException {
 		Validate.notNull(p, "Zp subgroup p parameter");
 		Validate.notNull(q, "Zp subgroup q parameter");
 		Validate.notNull(g, "Zp subgroup generator");
-		BigInteger pMinusOne = p.subtract(BigInteger.ONE);
+		final BigInteger pMinusOne = p.subtract(BigInteger.ONE);
 		Validate.inRange(q, BigInteger.ONE, pMinusOne, "Zp subgroup q parameter", "", "Zp subgroup p parameter minus 1");
 		Validate.inRange(g, BigInteger.valueOf(2), pMinusOne, "Zp subgroup generator", "", "Zp subgroup p parameter minus 1");
 		this.p = p;
@@ -69,7 +72,7 @@ public class ElGamalEncryptionParameters extends AbstractJsonSerializable {
 	 * @return the instance
 	 * @throws GeneralCryptoLibException failed to deserialize the instance.
 	 */
-	public static ElGamalEncryptionParameters fromJson(String json) throws GeneralCryptoLibException {
+	public static ElGamalEncryptionParameters fromJson(final String json) throws GeneralCryptoLibException {
 		return fromJson(json, ElGamalEncryptionParameters.class);
 	}
 
@@ -118,7 +121,7 @@ public class ElGamalEncryptionParameters extends AbstractJsonSerializable {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -128,7 +131,7 @@ public class ElGamalEncryptionParameters extends AbstractJsonSerializable {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		ElGamalEncryptionParameters other = (ElGamalEncryptionParameters) obj;
+		final ElGamalEncryptionParameters other = (ElGamalEncryptionParameters) obj;
 		if (g == null) {
 			if (other.g != null) {
 				return false;

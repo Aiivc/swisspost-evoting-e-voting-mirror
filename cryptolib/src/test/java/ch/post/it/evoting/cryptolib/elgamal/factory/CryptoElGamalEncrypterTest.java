@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.factory;
 
@@ -62,7 +62,7 @@ class CryptoElGamalEncrypterTest {
 	void given4Keys6CiphertextsWhenEncryptWith4PrecomputedValuesThenException() throws GeneralCryptoLibException {
 		final ZpGroupElement element = new ZpGroupElement(new BigInteger("9"), small_group);
 
-		int messageSize = 6;
+		final int messageSize = 6;
 		final List<ZpGroupElement> ciphertext = new ArrayList<>(messageSize);
 		for (int i = 0; i < messageSize; i++) {
 			ciphertext.add(element);
@@ -94,7 +94,7 @@ class CryptoElGamalEncrypterTest {
 			ciphertext.add(element);
 		}
 
-		int phiSize = 6;
+		final int phiSize = 6;
 		final List<ZpGroupElement> prephis = new ArrayList<>(phiSize);
 		for (int i = 0; i < 6; i++) {
 			prephis.add(element);
@@ -204,26 +204,26 @@ class CryptoElGamalEncrypterTest {
 
 	@Test
 	void whenEncryptQrElementWithShortExponentThenExponentSizeCorrect() throws GeneralCryptoLibException {
-		ZpSubgroup group = obtainQrGroupFromFile();
+		final ZpSubgroup group = obtainQrGroupFromFile();
 
-		Exponent exponent = encryptAndObtainRandomExponent(true, group, elGamalPolicy);
+		final Exponent exponent = encryptAndObtainRandomExponent(true, group, elGamalPolicy);
 
 		assertTrue(exponent.getValue().bitLength() <= SHORT_EXPONENT_LEN, "Short Exponent was not used!");
 	}
 
-	private Exponent encryptAndObtainRandomExponent(final boolean isShort, ZpSubgroup group, final ElGamalPolicy policy)
+	private Exponent encryptAndObtainRandomExponent(final boolean isShort, final ZpSubgroup group, final ElGamalPolicy policy)
 			throws GeneralCryptoLibException {
 
-		List<ZpGroupElement> ciphertext = new ArrayList<>();
+		final List<ZpGroupElement> ciphertext = new ArrayList<>();
 
 		// for test purpose the q value is used
-		BigInteger randomGroupElementValue = group.getQ();
+		final BigInteger randomGroupElementValue = group.getQ();
 		ciphertext.add(new ZpGroupElement(randomGroupElementValue, group));
 
-		List<ZpGroupElement> pubKeys = new ArrayList<>();
+		final List<ZpGroupElement> pubKeys = new ArrayList<>();
 		pubKeys.add(new ZpGroupElement(randomGroupElementValue, group));
 
-		CryptoElGamalEncrypter encrypter = new ElGamalFactory(policy).createEncrypter(new ElGamalPublicKey(pubKeys, group));
+		final CryptoElGamalEncrypter encrypter = new ElGamalFactory(policy).createEncrypter(new ElGamalPublicKey(pubKeys, group));
 
 		if (isShort) {
 			return encrypter.encryptGroupElementsWithShortExponent(ciphertext).getExponent();
@@ -234,22 +234,22 @@ class CryptoElGamalEncrypterTest {
 
 	private ZpSubgroup obtainQrGroupFromFile() throws GeneralCryptoLibException {
 
-		GroupLoader qrGroupLoader = new GroupLoader();
-		BigInteger p = qrGroupLoader.getP();
-		BigInteger g = qrGroupLoader.getG();
+		final GroupLoader qrGroupLoader = new GroupLoader();
+		final BigInteger p = qrGroupLoader.getP();
+		final BigInteger g = qrGroupLoader.getG();
 
-		BigInteger q = p.subtract(BigInteger.ONE).divide(BigInteger.valueOf(2));
+		final BigInteger q = p.subtract(BigInteger.ONE).divide(BigInteger.valueOf(2));
 
 		return new ZpSubgroup(g, p, q);
 	}
 
 	private void assertPreComputeValuesAreGroupMembers(final ElGamalCiphertext preComputationValues) {
 
-		String errorMessage = "All precomputed elements should be group members";
+		final String errorMessage = "All precomputed elements should be group members";
 
 		assertTrue(small_group.isGroupMember(preComputationValues.getGamma()), errorMessage);
 
-		for (ZpGroupElement element : preComputationValues.getPhis()) {
+		for (final ZpGroupElement element : preComputationValues.getPhis()) {
 			assertTrue(small_group.isGroupMember(element), errorMessage);
 		}
 	}
@@ -262,11 +262,11 @@ class CryptoElGamalEncrypterTest {
 
 	private void assertEncryptionValuesAreGroupMembers(final ElGamalCiphertext encryptionValues) {
 
-		String errorMessage = "All encrypted elements should be group members";
+		final String errorMessage = "All encrypted elements should be group members";
 
 		assertTrue(small_group.isGroupMember(encryptionValues.getGamma()), errorMessage);
 
-		for (ZpGroupElement element : encryptionValues.getPhis()) {
+		for (final ZpGroupElement element : encryptionValues.getPhis()) {
 			assertTrue(small_group.isGroupMember(element), errorMessage);
 		}
 	}

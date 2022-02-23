@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.keypair.factory;
 
@@ -72,43 +72,44 @@ class KeyPairFactoryTest {
 
 	private void createKeyPairThenAssertValues(final KeyPairPolicy keyPairPolicy) {
 
-		KeyPairGeneratorFactory keyPairFactory = new KeyPairGeneratorFactory(keyPairPolicy);
+		final KeyPairGeneratorFactory keyPairFactory = new KeyPairGeneratorFactory(keyPairPolicy);
 
-		CryptoKeyPairGenerator keyPairGenerator = keyPairFactory.createSigning();
+		final CryptoKeyPairGenerator keyPairGenerator = keyPairFactory.createSigning();
 
-		KeyPair keyPair = keyPairGenerator.genKeyPair();
-		RSAPublicKey publicKey = (RSAPublicKey) keyPair.getPublic();
-		RSAKeyParameters bcPublicKey = new RSAKeyParameters(false, publicKey.getModulus(), publicKey.getPublicExponent());
-		RSAPrivateKey privateKey = (RSAPrivateKey) keyPair.getPrivate();
-		RSAKeyParameters bcPrivateKey = new RSAKeyParameters(true, privateKey.getModulus(), privateKey.getPrivateExponent());
+		final KeyPair keyPair = keyPairGenerator.genKeyPair();
+		final RSAPublicKey publicKey = (RSAPublicKey) keyPair.getPublic();
+		final RSAKeyParameters bcPublicKey = new RSAKeyParameters(false, publicKey.getModulus(), publicKey.getPublicExponent());
+		final RSAPrivateKey privateKey = (RSAPrivateKey) keyPair.getPrivate();
+		final RSAKeyParameters bcPrivateKey = new RSAKeyParameters(true, privateKey.getModulus(), privateKey.getPrivateExponent());
 
 		assertPublicKeyHasExpectedAlgorithmAndFormat(keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getAlgorithm(), keyPair.getPublic());
 
 		assertPrivateKeyHasExpectedAlgorithmAndFormat(keyPairPolicy.getSigningKeyPairAlgorithmAndSpec().getAlgorithm(), keyPair.getPrivate());
 
 		// Generate RSA key pair.
-		AsymmetricCipherKeyPair keys = new AsymmetricCipherKeyPair(bcPublicKey, bcPrivateKey);
+		final AsymmetricCipherKeyPair keys = new AsymmetricCipherKeyPair(bcPublicKey, bcPrivateKey);
 		// Set RSA-KEM parameters
-		RSAKeyEncapsulation kem;
-		KDF2BytesGenerator kdf = new KDF2BytesGenerator(new SHA256Digest());
-		SecureRandom rnd = new SecureRandom();
-		int keyByteSize = publicKey.getModulus().bitLength() / Byte.SIZE;
-		byte[] out = new byte[keyByteSize];
-		KeyParameter key1, key2;
+		final RSAKeyEncapsulation kem;
+		final KDF2BytesGenerator kdf = new KDF2BytesGenerator(new SHA256Digest());
+		final SecureRandom rnd = new SecureRandom();
+		final int keyByteSize = publicKey.getModulus().bitLength() / Byte.SIZE;
+		final byte[] out = new byte[keyByteSize];
+		final KeyParameter key1;
+		final KeyParameter key2;
 		// Test RSA-KEM
 		kem = new RSAKeyEncapsulation(kdf, rnd);
 		kem.init(keys.getPublic());
 		key1 = (KeyParameter) kem.encrypt(out, 16);
 
-		SecretKey secretKey1 = new SecretKeySpec(key1.getKey(), "AES");
+		final SecretKey secretKey1 = new SecretKeySpec(key1.getKey(), "AES");
 
-		KDF2BytesGenerator kdf2 = new KDF2BytesGenerator(new SHA256Digest());
-		SecureRandom rnd2 = new SecureRandom();
-		RSAKeyEncapsulation kem2 = new RSAKeyEncapsulation(kdf2, rnd2);
+		final KDF2BytesGenerator kdf2 = new KDF2BytesGenerator(new SHA256Digest());
+		final SecureRandom rnd2 = new SecureRandom();
+		final RSAKeyEncapsulation kem2 = new RSAKeyEncapsulation(kdf2, rnd2);
 		kem2.init(keys.getPrivate());
 		key2 = (KeyParameter) kem2.decrypt(out, 16);
 
-		SecretKey secretKey2 = new SecretKeySpec(key2.getKey(), "AES");
+		final SecretKey secretKey2 = new SecretKeySpec(key2.getKey(), "AES");
 
 		assertArrayEquals(key1.getKey(), key2.getKey(), "ARRAYS NOT EQUAL");
 		assertArrayEquals(secretKey1.getEncoded(), secretKey2.getEncoded(), "ARRAYS NOT EQUAL");

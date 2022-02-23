@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.key.factory;
 
@@ -37,10 +37,10 @@ public final class CryptoSecretKeyGeneratorForHmac implements CryptoSecretKeyGen
 	@Override
 	public SecretKey genSecretKey() {
 
-		byte[] randomBytes;
+		final byte[] randomBytes;
 		try {
 			randomBytes = primitivesService.genRandomBytes(hmacSecretKeyLength);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException(e);
 		}
 

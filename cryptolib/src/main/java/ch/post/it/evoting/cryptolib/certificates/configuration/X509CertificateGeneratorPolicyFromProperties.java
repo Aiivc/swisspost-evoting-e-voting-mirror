@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.configuration;
 
@@ -35,7 +35,7 @@ public class X509CertificateGeneratorPolicyFromProperties implements X509Certifi
 	 * @throws CryptoLibException If invalid properties were found
 	 */
 	public X509CertificateGeneratorPolicyFromProperties() {
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
 		try {
 			algorithmAndProvider = ConfigX509CertificateAlgorithmAndProvider.valueOf(
 					helper.getNotBlankOrDefaultPropertyValue(CERTIFICATE_ALGORITHM_PROVIDER_KEY, DEFAULT_CERTIFICATE_ALGORITHM_PROVIDER.name()));
@@ -44,7 +44,7 @@ public class X509CertificateGeneratorPolicyFromProperties implements X509Certifi
 					helper.getNotBlankOrDefaultOSDependentPropertyValue(CERTIFCATE_SECURE_RANDOM, DEFAULT_UNIX_SECURE_RANDOM.name(),
 							DEFAULT_WINDOWS_SECURE_RANDOM.name()));
 
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

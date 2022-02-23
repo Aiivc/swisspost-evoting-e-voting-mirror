@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.cryptolib.symmetric.cipher.factory;
@@ -37,7 +37,7 @@ public class SymmetricAuthenticatedCipherFactory extends CryptolibFactory {
 
 		try {
 			return new SymmetricAuthenticatedCipher(symmetricCipherPolicy);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException(e);
 		}
 	}

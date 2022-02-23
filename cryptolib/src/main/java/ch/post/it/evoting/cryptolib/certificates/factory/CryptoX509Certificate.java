@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.factory;
 
@@ -66,7 +66,7 @@ public final class CryptoX509Certificate implements CryptoAPIX509Certificate {
 		Validate.notNull(certificate, "X509 certificate");
 		try {
 			Validate.notNullOrEmpty(certificate.getEncoded(), "X509 certificate content");
-		} catch (CertificateEncodingException e) {
+		} catch (final CertificateEncodingException e) {
 			throw new GeneralCryptoLibException("Could not validate content of X509 certificate.", e);
 		}
 
@@ -74,32 +74,32 @@ public final class CryptoX509Certificate implements CryptoAPIX509Certificate {
 
 		final LdapHelper ldapHelper = new LdapHelper();
 
-		String tmpSubjectDn = this.certificate.getSubjectX500Principal().getName();
+		final String tmpSubjectDn = this.certificate.getSubjectX500Principal().getName();
 		try {
-			String subjectCn = ldapHelper.getAttributeFromDistinguishedName(tmpSubjectDn, X509CertificateConstants.COMMON_NAME_ATTRIBUTE_NAME);
-			String subjectOrgUnit = ldapHelper
+			final String subjectCn = ldapHelper.getAttributeFromDistinguishedName(tmpSubjectDn, X509CertificateConstants.COMMON_NAME_ATTRIBUTE_NAME);
+			final String subjectOrgUnit = ldapHelper
 					.getAttributeFromDistinguishedName(tmpSubjectDn, X509CertificateConstants.ORGANIZATIONAL_UNIT_ATTRIBUTE_NAME);
-			String subjectOrg = ldapHelper.getAttributeFromDistinguishedName(tmpSubjectDn, X509CertificateConstants.ORGANIZATION_ATTRIBUTE_NAME);
-			String subjectLocality = ldapHelper.getAttributeFromDistinguishedName(tmpSubjectDn, X509CertificateConstants.LOCALITY_ATTRIBUTE_NAME);
-			String subjectCountry = ldapHelper.getAttributeFromDistinguishedName(tmpSubjectDn, X509CertificateConstants.COUNTRY_ATTRIBUTE_NAME);
+			final String subjectOrg = ldapHelper.getAttributeFromDistinguishedName(tmpSubjectDn, X509CertificateConstants.ORGANIZATION_ATTRIBUTE_NAME);
+			final String subjectLocality = ldapHelper.getAttributeFromDistinguishedName(tmpSubjectDn, X509CertificateConstants.LOCALITY_ATTRIBUTE_NAME);
+			final String subjectCountry = ldapHelper.getAttributeFromDistinguishedName(tmpSubjectDn, X509CertificateConstants.COUNTRY_ATTRIBUTE_NAME);
 			this.subjectDn = new X509DistinguishedName.Builder(subjectCn, subjectCountry).addOrganizationalUnit(subjectOrgUnit)
 					.addOrganization(subjectOrg).addLocality(subjectLocality).build();
 
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new GeneralCryptoLibException(PARSE_SUBJECT_DN_ERROR_MESSAGE, e);
 		}
 
-		String tmpIssuerDn = this.certificate.getIssuerX500Principal().getName();
+		final String tmpIssuerDn = this.certificate.getIssuerX500Principal().getName();
 		try {
-			String issuerCn = ldapHelper.getAttributeFromDistinguishedName(tmpIssuerDn, X509CertificateConstants.COMMON_NAME_ATTRIBUTE_NAME);
-			String issuerOrgUnit = ldapHelper
+			final String issuerCn = ldapHelper.getAttributeFromDistinguishedName(tmpIssuerDn, X509CertificateConstants.COMMON_NAME_ATTRIBUTE_NAME);
+			final String issuerOrgUnit = ldapHelper
 					.getAttributeFromDistinguishedName(tmpIssuerDn, X509CertificateConstants.ORGANIZATIONAL_UNIT_ATTRIBUTE_NAME);
-			String issuerOrg = ldapHelper.getAttributeFromDistinguishedName(tmpIssuerDn, X509CertificateConstants.ORGANIZATION_ATTRIBUTE_NAME);
-			String issuerLocality = ldapHelper.getAttributeFromDistinguishedName(tmpIssuerDn, X509CertificateConstants.LOCALITY_ATTRIBUTE_NAME);
-			String issuerCountry = ldapHelper.getAttributeFromDistinguishedName(tmpIssuerDn, X509CertificateConstants.COUNTRY_ATTRIBUTE_NAME);
+			final String issuerOrg = ldapHelper.getAttributeFromDistinguishedName(tmpIssuerDn, X509CertificateConstants.ORGANIZATION_ATTRIBUTE_NAME);
+			final String issuerLocality = ldapHelper.getAttributeFromDistinguishedName(tmpIssuerDn, X509CertificateConstants.LOCALITY_ATTRIBUTE_NAME);
+			final String issuerCountry = ldapHelper.getAttributeFromDistinguishedName(tmpIssuerDn, X509CertificateConstants.COUNTRY_ATTRIBUTE_NAME);
 			this.issuerDn = new X509DistinguishedName.Builder(issuerCn, issuerCountry).addOrganizationalUnit(issuerOrgUnit).addOrganization(issuerOrg)
 					.addLocality(issuerLocality).build();
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new GeneralCryptoLibException(PARSE_ISSUER_DN_ERROR_MESSAGE, e);
 		}
 
@@ -108,10 +108,10 @@ public final class CryptoX509Certificate implements CryptoAPIX509Certificate {
 
 	private static EnumSet<CertificateKeyUsage> getKeyUsageSetForCertificateType(final X509CertificateType certificateType) {
 
-		AbstractCertificateExtension[] certificateExtensions = certificateType.getExtensions();
+		final AbstractCertificateExtension[] certificateExtensions = certificateType.getExtensions();
 
 		EnumSet<CertificateKeyUsage> certificateKeyUsages = EnumSet.noneOf(CertificateKeyUsage.class);
-		for (AbstractCertificateExtension extension : certificateExtensions) {
+		for (final AbstractCertificateExtension extension : certificateExtensions) {
 			if (extension.getExtensionType() == ExtensionType.KEY_USAGE) {
 				certificateKeyUsages = ((CertificateKeyUsageExtension) extension).getKeyUsages();
 			}
@@ -158,7 +158,7 @@ public final class CryptoX509Certificate implements CryptoAPIX509Certificate {
 		try {
 			certificate.checkValidity();
 			validationResult = new ResultBuilder().build();
-		} catch (CertificateExpiredException | CertificateNotYetValidException e) {
+		} catch (final CertificateExpiredException | CertificateNotYetValidException e) {
 			LOGGER.error("Certificate is expired or not yet valid", e);
 			validationResult = new ResultBuilder().add(e.getMessage()).build();
 		}
@@ -175,10 +175,10 @@ public final class CryptoX509Certificate implements CryptoAPIX509Certificate {
 		try {
 			certificate.checkValidity(date);
 			return true;
-		} catch (CertificateExpiredException e) {
+		} catch (final CertificateExpiredException e) {
 			LOGGER.error("Certificate is expired", e);
 			return false;
-		} catch (CertificateNotYetValidException e) {
+		} catch (final CertificateNotYetValidException e) {
 			LOGGER.error("Certificate is not yet valid", e);
 			return false;
 		}
@@ -210,7 +210,7 @@ public final class CryptoX509Certificate implements CryptoAPIX509Certificate {
 
 		try {
 			certificate.verify(issuerPublicKey);
-		} catch (InvalidKeyException | CertificateException | NoSuchProviderException | NoSuchAlgorithmException | SignatureException e) {
+		} catch (final InvalidKeyException | CertificateException | NoSuchProviderException | NoSuchAlgorithmException | SignatureException e) {
 			LOGGER.error("Public key validation failed", e);
 			return false;
 		}
@@ -235,7 +235,7 @@ public final class CryptoX509Certificate implements CryptoAPIX509Certificate {
 
 		try {
 			return certificate.getEncoded();
-		} catch (CertificateEncodingException e) {
+		} catch (final CertificateEncodingException e) {
 			throw new CryptoLibException(GET_ENCODED_ERROR_MESSAGE, e);
 		}
 	}
@@ -245,7 +245,7 @@ public final class CryptoX509Certificate implements CryptoAPIX509Certificate {
 
 		try {
 			return PemUtils.certificateToPem(certificate).getBytes(StandardCharsets.UTF_8);
-		} catch (GeneralCryptoLibException e) {
+		} catch (final GeneralCryptoLibException e) {
 			throw new CryptoLibException("Could not convert certificate to PEM format.", e);
 		}
 	}
@@ -258,7 +258,7 @@ public final class CryptoX509Certificate implements CryptoAPIX509Certificate {
 
 		int keyUsageCounter = 0;
 
-		for (CertificateKeyUsage keyUsage : CertificateKeyUsage.values()) {
+		for (final CertificateKeyUsage keyUsage : CertificateKeyUsage.values()) {
 			if (certificateKeyUsages.contains(keyUsage) && keyUsageFlags[keyUsage.ordinal()]) {
 				keyUsageCounter++;
 			}

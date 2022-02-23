@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.destroy;
 
@@ -16,7 +16,7 @@ class BigIntegerDestroyerTest {
 
 	@Test
 	void testDestroyer() {
-		BigInteger bigInteger = new BigInteger(String.valueOf(Integer.MAX_VALUE));
+		final BigInteger bigInteger = new BigInteger(String.valueOf(Integer.MAX_VALUE));
 
 		destroyer.destroyInstances(bigInteger);
 
@@ -25,7 +25,7 @@ class BigIntegerDestroyerTest {
 
 	@Test
 	void testMultipleBigIntegers() {
-		List<BigInteger> bigIntegers = new ArrayList<>();
+		final List<BigInteger> bigIntegers = new ArrayList<>();
 
 		for (int i = 0; i < 100; i++) {
 			bigIntegers.add(new BigInteger(String.valueOf(i)));
@@ -33,7 +33,7 @@ class BigIntegerDestroyerTest {
 
 		destroyer.destroyInstances(bigIntegers.toArray(new BigInteger[0]));
 
-		for (BigInteger bigInteger : bigIntegers) {
+		for (final BigInteger bigInteger : bigIntegers) {
 			assertArrayEquals(new byte[] { 0 }, bigInteger.toByteArray());
 		}
 	}

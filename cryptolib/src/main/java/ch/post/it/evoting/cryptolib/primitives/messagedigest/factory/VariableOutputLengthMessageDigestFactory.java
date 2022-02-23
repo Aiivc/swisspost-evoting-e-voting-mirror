@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.messagedigest.factory;
 
@@ -23,7 +23,7 @@ public class VariableOutputLengthMessageDigestFactory extends CryptolibFactory {
 	 *
 	 * @return a variable-length-output message digest according to policy
 	 */
-	public static VariableOutputLengthMessageDigest create(VariableOutputLengthMessageDigestAlgorithm algorithm) {
+	public static VariableOutputLengthMessageDigest create(final VariableOutputLengthMessageDigestAlgorithm algorithm) {
 		Objects.requireNonNull(algorithm, "The variable-output-length message digest algorithm is required");
 
 		if (VariableOutputLengthMessageDigestAlgorithm.SHAKE128.equals(algorithm)) {

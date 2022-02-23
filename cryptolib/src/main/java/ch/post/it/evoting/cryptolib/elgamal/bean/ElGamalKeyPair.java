@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
@@ -69,7 +69,7 @@ public final class ElGamalKeyPair {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -79,7 +79,7 @@ public final class ElGamalKeyPair {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		ElGamalKeyPair other = (ElGamalKeyPair) obj;
+		final ElGamalKeyPair other = (ElGamalKeyPair) obj;
 		if (privateKey == null) {
 			if (other.privateKey != null) {
 				return false;

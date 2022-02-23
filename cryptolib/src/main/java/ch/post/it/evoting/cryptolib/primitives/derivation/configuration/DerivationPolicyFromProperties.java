@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.derivation.configuration;
 
@@ -53,9 +53,9 @@ public final class DerivationPolicyFromProperties implements DerivationPolicy {
 	 * @param properties The properties that define the policy.
 	 * @throws CryptoLibException if the path is blank or incorrect.
 	 */
-	public DerivationPolicyFromProperties(Properties properties) {
+	public DerivationPolicyFromProperties(final Properties properties) {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper(properties);
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper(properties);
 		try {
 
 			kdfDerivationParameters = ConfigKDFDerivationParameters
@@ -73,7 +73,7 @@ public final class DerivationPolicyFromProperties implements DerivationPolicy {
 
 			pbkdfDerivationMaxPasswordLength = Integer.parseInt(helper.getNotBlankOrDefaultPropertyValue(PRIMITIVES_PBKDF_DERIVATION_MAX_PWLENGTH_KEY,
 					String.valueOf(DEFAULT_PBKDF_MAX_PW_LENGTH)));
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

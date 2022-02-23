@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.concurrent;
 
@@ -38,8 +38,8 @@ public abstract class PooledProxiedServiceFactory<T> extends BaseFactory<T> impl
 	 */
 	@Override
 	public T create() {
-		Class<T> type = getCreatedObjectType();
-		Object proxy = Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type },
+		final Class<T> type = getCreatedObjectType();
+		final Object proxy = Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] { type },
 				new PooledProxiedServiceAPIInvocationHandler<>(factory, poolConfig));
 		return type.cast(proxy);
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.binary;
 
@@ -19,11 +19,11 @@ public final class ObjectArrays {
 	 * @param others the other arrays
 	 * @return the byte array.
 	 */
-	public static byte[] concatenate(byte[] array1, byte[] array2, byte[]... others) {
-		ByteArrayBuilder builder = new ByteArrayBuilder();
+	public static byte[] concatenate(final byte[] array1, final byte[] array2, final byte[]... others) {
+		final ByteArrayBuilder builder = new ByteArrayBuilder();
 		builder.append(array1);
 		builder.append(array2);
-		for (byte[] other : others) {
+		for (final byte[] other : others) {
 			builder.append(other);
 		}
 		return builder.build();
@@ -36,14 +36,14 @@ public final class ObjectArrays {
 	 * @param array2 the second array
 	 * @return the arrays are equal.
 	 */
-	public static boolean constantTimeEquals(Object[] array1, Object[] array2) {
+	public static boolean constantTimeEquals(final Object[] array1, final Object[] array2) {
 		if (array1 == null || array2 == null || array1.length != array2.length) {
 			return false;
 		}
 		boolean equals = true;
 		for (int i = 0; i < array1.length; i++) {
-			Object o1 = array1[i];
-			Object o2 = array2[i];
+			final Object o1 = array1[i];
+			final Object o2 = array2[i];
 			if (!(o1 == null ? o2 == null : o1.equals(o2))) {
 				equals = false;
 				break;

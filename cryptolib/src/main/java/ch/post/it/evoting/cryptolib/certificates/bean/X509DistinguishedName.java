@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.bean;
 
@@ -77,7 +77,7 @@ public final class X509DistinguishedName {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -87,7 +87,7 @@ public final class X509DistinguishedName {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		X509DistinguishedName other = (X509DistinguishedName) obj;
+		final X509DistinguishedName other = (X509DistinguishedName) obj;
 		if (commonName == null) {
 			if (other.commonName != null) {
 				return false;

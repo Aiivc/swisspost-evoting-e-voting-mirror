@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.configuration;
 
@@ -59,8 +59,8 @@ public class ExtendedKeyStorePolicyFromProperties implements ExtendedKeyStorePol
 	 */
 	public ExtendedKeyStorePolicyFromProperties(final String key) {
 
-		PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
-		String trimmedKey = key.trim();
+		final PolicyFromPropertiesHelper helper = new PolicyFromPropertiesHelper();
+		final String trimmedKey = key.trim();
 
 		try {
 			Key.valueOf(trimmedKey.toUpperCase());
@@ -97,7 +97,7 @@ public class ExtendedKeyStorePolicyFromProperties implements ExtendedKeyStorePol
 			pbkdfDerivationMaxPasswordLength = Integer.parseInt(
 					helper.getNotBlankOrDefaultPropertyValue("primitives.pbkdfderivation.maxpasswordlength",
 							String.valueOf(DEFAULT_PBKDF_MAX_PW_LENGTH)));
-		} catch (IllegalArgumentException e) {
+		} catch (final IllegalArgumentException e) {
 			throw new CryptoLibException("Illegal property value", e);
 		}
 	}

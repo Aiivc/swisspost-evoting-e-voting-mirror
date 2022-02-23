@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.utils;
 
@@ -60,14 +60,14 @@ class X509CertificateValidatorValidationTest {
 
 	static Stream<Arguments> createX509CertificateValidator() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate certificate = X509CertificateTestDataGenerator.getSignX509Certificate(keyPair, rootKeyPair);
+		final CryptoAPIX509Certificate certificate = X509CertificateTestDataGenerator.getSignX509Certificate(keyPair, rootKeyPair);
 
-		X509CertificateValidationData validationData = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationData = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, rootSubjectDn, X509CertificateType.SIGN, rootPublicKey);
 
-		X509CertificateValidationType[] validationTypes = X509CertificateTestDataGenerator.getCertificateValidationTypes();
+		final X509CertificateValidationType[] validationTypes = X509CertificateTestDataGenerator.getCertificateValidationTypes();
 
-		X509CertificateValidationType[] validationTypesWithNullValue = X509CertificateTestDataGenerator.getCertificateValidationTypes();
+		final X509CertificateValidationType[] validationTypesWithNullValue = X509CertificateTestDataGenerator.getCertificateValidationTypes();
 		validationTypesWithNullValue[0] = null;
 
 		return Stream.of(arguments(null, validationData, validationTypes, "Certificate to validate is null."),
@@ -79,26 +79,26 @@ class X509CertificateValidatorValidationTest {
 
 	static Stream<Arguments> validateRootAuthorityCertificate() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate rootCertificate = X509CertificateTestDataGenerator.getRootAuthorityX509Certificate(rootKeyPair);
+		final CryptoAPIX509Certificate rootCertificate = X509CertificateTestDataGenerator.getRootAuthorityX509Certificate(rootKeyPair);
 
-		Date invalidDate = X509CertificateTestDataGenerator.getDateOutsideValidityPeriod();
-		X509CertificateValidationData validationDataWithInvalidDate = X509CertificateTestDataGenerator
+		final Date invalidDate = X509CertificateTestDataGenerator.getDateOutsideValidityPeriod();
+		final X509CertificateValidationData validationDataWithInvalidDate = X509CertificateTestDataGenerator
 				.getCertificateValidationData(invalidDate, rootSubjectDn, rootSubjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidSubject = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidSubject = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, rootSubjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidIssuer = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidIssuer = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, rootSubjectDn, subjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidKeyUsage = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidKeyUsage = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, rootSubjectDn, rootSubjectDn, X509CertificateType.SIGN, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidPublicKey = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidPublicKey = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, rootSubjectDn, rootSubjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, publicKey);
 
 		return Stream.of(arguments(rootCertificate, validationDataWithInvalidDate, X509CertificateValidationType.DATE,
-				"Validation failed for " + X509CertificateValidationType.DATE.name()),
+						"Validation failed for " + X509CertificateValidationType.DATE.name()),
 				arguments(rootCertificate, validationDataWithInvalidSubject, X509CertificateValidationType.SUBJECT,
 						"Validation failed for " + X509CertificateValidationType.SUBJECT.name()),
 				arguments(rootCertificate, validationDataWithInvalidIssuer, X509CertificateValidationType.ISSUER,
@@ -111,27 +111,27 @@ class X509CertificateValidatorValidationTest {
 
 	static Stream<Arguments> validateIntermediateAuthorityCertificate() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate intermediateCertificate = X509CertificateTestDataGenerator
+		final CryptoAPIX509Certificate intermediateCertificate = X509CertificateTestDataGenerator
 				.getIntermediateAuthorityX509Certificate(keyPair, rootKeyPair);
 
-		Date invalidDate = X509CertificateTestDataGenerator.getDateOutsideValidityPeriod();
-		X509CertificateValidationData validationDataWithInvalidDate = X509CertificateTestDataGenerator
+		final Date invalidDate = X509CertificateTestDataGenerator.getDateOutsideValidityPeriod();
+		final X509CertificateValidationData validationDataWithInvalidDate = X509CertificateTestDataGenerator
 				.getCertificateValidationData(invalidDate, subjectDn, rootSubjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidSubject = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidSubject = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, rootSubjectDn, rootSubjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidIssuer = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidIssuer = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, subjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidKeyUsage = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidKeyUsage = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, rootSubjectDn, X509CertificateType.SIGN, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidPublicKey = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidPublicKey = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, rootSubjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, publicKey);
 
 		return Stream.of(arguments(intermediateCertificate, validationDataWithInvalidDate, X509CertificateValidationType.DATE,
-				"Validation failed for " + X509CertificateValidationType.DATE.name()),
+						"Validation failed for " + X509CertificateValidationType.DATE.name()),
 				arguments(intermediateCertificate, validationDataWithInvalidSubject, X509CertificateValidationType.SUBJECT,
 						"Validation failed for " + X509CertificateValidationType.SUBJECT.name()),
 				arguments(intermediateCertificate, validationDataWithInvalidIssuer, X509CertificateValidationType.ISSUER,
@@ -144,26 +144,26 @@ class X509CertificateValidatorValidationTest {
 
 	static Stream<Arguments> validateSignCertificate() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate signCertificate = X509CertificateTestDataGenerator.getSignX509Certificate(keyPair, rootKeyPair);
+		final CryptoAPIX509Certificate signCertificate = X509CertificateTestDataGenerator.getSignX509Certificate(keyPair, rootKeyPair);
 
-		Date invalidDate = X509CertificateTestDataGenerator.getDateOutsideValidityPeriod();
-		X509CertificateValidationData validationDataWithInvalidDate = X509CertificateTestDataGenerator
+		final Date invalidDate = X509CertificateTestDataGenerator.getDateOutsideValidityPeriod();
+		final X509CertificateValidationData validationDataWithInvalidDate = X509CertificateTestDataGenerator
 				.getCertificateValidationData(invalidDate, subjectDn, rootSubjectDn, X509CertificateType.SIGN, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidSubject = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidSubject = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, rootSubjectDn, rootSubjectDn, X509CertificateType.SIGN, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidIssuer = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidIssuer = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, subjectDn, X509CertificateType.SIGN, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidKeyUsage = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidKeyUsage = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, rootSubjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidPublicKey = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidPublicKey = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, rootSubjectDn, X509CertificateType.SIGN, publicKey);
 
 		return Stream.of(arguments(signCertificate, validationDataWithInvalidDate, X509CertificateValidationType.DATE,
-				"Validation failed for " + X509CertificateValidationType.DATE.name()),
+						"Validation failed for " + X509CertificateValidationType.DATE.name()),
 				arguments(signCertificate, validationDataWithInvalidSubject, X509CertificateValidationType.SUBJECT,
 						"Validation failed for " + X509CertificateValidationType.SUBJECT.name()),
 				arguments(signCertificate, validationDataWithInvalidIssuer, X509CertificateValidationType.ISSUER,
@@ -176,26 +176,26 @@ class X509CertificateValidatorValidationTest {
 
 	static Stream<Arguments> validateEncryptionCertificate() throws GeneralCryptoLibException {
 
-		CryptoAPIX509Certificate encryptionCertificate = X509CertificateTestDataGenerator.getEncryptionX509Certificate(keyPair, rootKeyPair);
+		final CryptoAPIX509Certificate encryptionCertificate = X509CertificateTestDataGenerator.getEncryptionX509Certificate(keyPair, rootKeyPair);
 
-		Date invalidDate = X509CertificateTestDataGenerator.getDateOutsideValidityPeriod();
-		X509CertificateValidationData validationDataWithInvalidDate = X509CertificateTestDataGenerator
+		final Date invalidDate = X509CertificateTestDataGenerator.getDateOutsideValidityPeriod();
+		final X509CertificateValidationData validationDataWithInvalidDate = X509CertificateTestDataGenerator
 				.getCertificateValidationData(invalidDate, subjectDn, rootSubjectDn, X509CertificateType.ENCRYPT, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidSubject = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidSubject = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, rootSubjectDn, rootSubjectDn, X509CertificateType.ENCRYPT, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidIssuer = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidIssuer = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, subjectDn, X509CertificateType.SIGN, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidKeyUsage = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidKeyUsage = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, rootSubjectDn, X509CertificateType.CERTIFICATE_AUTHORITY, rootPublicKey);
 
-		X509CertificateValidationData validationDataWithInvalidPublicKey = X509CertificateTestDataGenerator
+		final X509CertificateValidationData validationDataWithInvalidPublicKey = X509CertificateTestDataGenerator
 				.getCertificateValidationData(validDate, subjectDn, rootSubjectDn, X509CertificateType.ENCRYPT, publicKey);
 
 		return Stream.of(arguments(encryptionCertificate, validationDataWithInvalidDate, X509CertificateValidationType.DATE,
-				"Validation failed for " + X509CertificateValidationType.DATE.name()),
+						"Validation failed for " + X509CertificateValidationType.DATE.name()),
 				arguments(encryptionCertificate, validationDataWithInvalidSubject, X509CertificateValidationType.SUBJECT,
 						"Validation failed for " + X509CertificateValidationType.SUBJECT.name()),
 				arguments(encryptionCertificate, validationDataWithInvalidIssuer, X509CertificateValidationType.ISSUER,
@@ -209,9 +209,9 @@ class X509CertificateValidatorValidationTest {
 	private static void validateCertificate(final CryptoX509Certificate certificate, final X509CertificateValidationData validationData,
 			final X509CertificateValidationType failedValidationType) throws GeneralCryptoLibException {
 
-		X509CertificateValidator validator = new X509CertificateValidator(certificate, validationData, failedValidationType);
+		final X509CertificateValidator validator = new X509CertificateValidator(certificate, validationData, failedValidationType);
 
-		X509CertificateValidationResult validationResult = validator.validate();
+		final X509CertificateValidationResult validationResult = validator.validate();
 
 		if (!validationResult.isValidated() && validationResult.getFailedValidationTypes().size() == 1 && (
 				validationResult.getFailedValidationTypes().get(0) == failedValidationType)) {
@@ -249,7 +249,7 @@ class X509CertificateValidatorValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createX509CertificateIssuerPublicKeyValidation")
-	void testX509CertificateValidationDataCreationValidation(PublicKey issuerPublicKey, String errorMsg) {
+	void testX509CertificateValidationDataCreationValidation(final PublicKey issuerPublicKey, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new X509CertificateValidationData.Builder().addCaPublicKey(issuerPublicKey));
 		assertEquals(errorMsg, exception.getMessage());
@@ -258,7 +258,7 @@ class X509CertificateValidatorValidationTest {
 	@ParameterizedTest
 	@MethodSource("createX509CertificateValidator")
 	void testX509CertificateValidatorCreationValidation(final CryptoX509Certificate cryptoX509Cert,
-			final X509CertificateValidationData validationData, final X509CertificateValidationType[] validationTypes, String errorMsg) {
+			final X509CertificateValidationData validationData, final X509CertificateValidationType[] validationTypes, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new X509CertificateValidator(cryptoX509Cert, validationData, validationTypes));
@@ -268,7 +268,7 @@ class X509CertificateValidatorValidationTest {
 	@ParameterizedTest
 	@MethodSource("validateRootAuthorityCertificate")
 	void testRootAuthorityCertificateValidation(final CryptoX509Certificate certificate, final X509CertificateValidationData validationData,
-			final X509CertificateValidationType failedValidationType, String errorMsg) {
+			final X509CertificateValidationType failedValidationType, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> validateCertificate(certificate, validationData, failedValidationType));
@@ -278,7 +278,7 @@ class X509CertificateValidatorValidationTest {
 	@ParameterizedTest
 	@MethodSource("validateIntermediateAuthorityCertificate")
 	void testIntermediateAuthorityCertificateValidation(final CryptoX509Certificate certificate, final X509CertificateValidationData validationData,
-			final X509CertificateValidationType failedValidationType, String errorMsg) {
+			final X509CertificateValidationType failedValidationType, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> validateCertificate(certificate, validationData, failedValidationType));
@@ -288,7 +288,7 @@ class X509CertificateValidatorValidationTest {
 	@ParameterizedTest
 	@MethodSource("validateSignCertificate")
 	void testSignCertificateValidation(final CryptoX509Certificate certificate, final X509CertificateValidationData validationData,
-			final X509CertificateValidationType failedValidationType, String errorMsg) {
+			final X509CertificateValidationType failedValidationType, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> validateCertificate(certificate, validationData, failedValidationType));
@@ -298,7 +298,7 @@ class X509CertificateValidatorValidationTest {
 	@ParameterizedTest
 	@MethodSource("validateEncryptionCertificate")
 	void testEncryptionCertificateValidation(final CryptoX509Certificate certificate, final X509CertificateValidationData validationData,
-			final X509CertificateValidationType failedValidationType, String errorMsg) {
+			final X509CertificateValidationType failedValidationType, final String errorMsg) {
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> validateCertificate(certificate, validationData, failedValidationType));

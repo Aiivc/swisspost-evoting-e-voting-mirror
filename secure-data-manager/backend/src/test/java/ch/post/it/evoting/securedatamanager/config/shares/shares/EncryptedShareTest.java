@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.shares;
@@ -35,8 +35,8 @@ class EncryptedShareTest extends AbstractWithSharesTest {
 	void testEncryptDecrypt() throws SharesException {
 		final Set<WrittenShare> writtenShares = new HashSet<>();
 
-		for (Share share : shares) {
-			EncryptedShare encrypting = new EncryptedShare(share, keyPair.getPrivate());
+		for (final Share share : shares) {
+			final EncryptedShare encrypting = new EncryptedShare(share, keyPair.getPrivate());
 			writtenShares
 					.add(new WrittenShare(encrypting.getSecretKeyBytes(), encrypting.getEncryptedShare(), encrypting.getEncryptedShareSignature()));
 
@@ -46,9 +46,9 @@ class EncryptedShareTest extends AbstractWithSharesTest {
 			assertEmpty(encrypting.getEncryptedShareSignature());
 		}
 
-		for (WrittenShare ws : writtenShares) {
-			EncryptedShare decrypting = new EncryptedShare(ws.getEncryptedShare(), ws.getEncryptedShareSignature(), keyPair.getPublic());
-			Share decrypted = decrypting.decrypt(ws.getSecretKeyBytes());
+		for (final WrittenShare ws : writtenShares) {
+			final EncryptedShare decrypting = new EncryptedShare(ws.getEncryptedShare(), ws.getEncryptedShareSignature(), keyPair.getPublic());
+			final Share decrypted = decrypting.decrypt(ws.getSecretKeyBytes());
 
 			assertTrue(shares.contains(decrypted));
 		}
@@ -75,7 +75,7 @@ class EncryptedShareTest extends AbstractWithSharesTest {
 						keyPairGenerator.generateKeyPair().getPublic()));
 
 		assertAll(() -> assertTrue(sharesException.getMessage().contains(
-				"Byte length of signature verification public key must be equal to byte length of corresponding key in cryptographic policy for asymmetric service")),
+						"Byte length of signature verification public key must be equal to byte length of corresponding key in cryptographic policy for asymmetric service")),
 				() -> assertTrue(sharesException.getCause() instanceof GeneralCryptoLibException));
 	}
 

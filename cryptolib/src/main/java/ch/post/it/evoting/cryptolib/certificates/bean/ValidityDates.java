@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.bean;
 
@@ -42,12 +42,12 @@ public class ValidityDates {
 		Validate.notNull(endDate, "Ending date of validity");
 		Validate.isBefore(startDate, endDate, STARTING_DATE_OF_VALIDITY_LABEL, "ending date of validity");
 
-		SimpleDateFormat formatter = new SimpleDateFormat("dd-M-yyyy hh:mm:ss", Locale.ENGLISH);
-		String maxDateAsString = "31-12-" + X509CertificateConstants.X509_CERTIFICATE_MAXIMUM_VALIDITY_DATE_YEAR + " 23:59:59";
-		Date maxDate;
+		final SimpleDateFormat formatter = new SimpleDateFormat("dd-M-yyyy hh:mm:ss", Locale.ENGLISH);
+		final String maxDateAsString = "31-12-" + X509CertificateConstants.X509_CERTIFICATE_MAXIMUM_VALIDITY_DATE_YEAR + " 23:59:59";
+		final Date maxDate;
 		try {
 			maxDate = formatter.parse(maxDateAsString);
-		} catch (ParseException e) {
+		} catch (final ParseException e) {
 			throw new GeneralCryptoLibException("Could not convert to Date object from String format", e);
 		}
 

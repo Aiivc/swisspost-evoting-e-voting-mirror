@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.factory;
 
@@ -35,21 +35,21 @@ public final class CryptoExtendedKeyStoreWithPBKDFHelper {
 		Validate.notNull(secretKeys, "Secret key map");
 		Validate.notNull(elGamalPrivateKeys, "ElGamal private key map");
 
-		StringBuilder sb = new StringBuilder("{");
+		final StringBuilder sb = new StringBuilder("{");
 		sb.append(String.format("\"salt\":\"%s\"", Base64.getEncoder().encodeToString(salt)));
 		if (!secretKeys.isEmpty()) {
-			StringBuilder nsb = new StringBuilder();
+			final StringBuilder nsb = new StringBuilder();
 
-			for (Map.Entry<String, byte[]> entry : secretKeys.entrySet()) {
+			for (final Map.Entry<String, byte[]> entry : secretKeys.entrySet()) {
 				nsb.append(String.format("\"%s\":\"%s\",", entry.getKey(), Base64.getEncoder().encodeToString(entry.getValue())));
 			}
 
 			sb.append(String.format(",\"secrets\":{%s}", nsb.substring(0, nsb.length() - 1)));
 		}
 		if (!elGamalPrivateKeys.isEmpty()) {
-			StringBuilder nsb = new StringBuilder();
+			final StringBuilder nsb = new StringBuilder();
 
-			for (Map.Entry<String, byte[]> entry : elGamalPrivateKeys.entrySet()) {
+			for (final Map.Entry<String, byte[]> entry : elGamalPrivateKeys.entrySet()) {
 				nsb.append(String.format("\"%s\":\"%s\",", entry.getKey(), Base64.getEncoder().encodeToString(entry.getValue())));
 			}
 

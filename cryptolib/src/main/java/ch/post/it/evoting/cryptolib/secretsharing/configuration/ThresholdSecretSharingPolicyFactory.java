@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.secretsharing.configuration;
 
@@ -30,7 +30,7 @@ public final class ThresholdSecretSharingPolicyFactory extends CryptolibFactory 
 	 * @param properties the policy represented as properties
 	 * @return the policy from the properties
 	 */
-	public static ThresholdSecretSharingPolicy fromProperties(Properties properties) {
+	public static ThresholdSecretSharingPolicy fromProperties(final Properties properties) {
 		return () -> ThresholdSecretSharingScheme
 				.valueOf(properties.getProperty(SECRET_SHARING_SCHEME_KEY, ThresholdSecretSharingScheme.SHAMIR.name()));
 	}

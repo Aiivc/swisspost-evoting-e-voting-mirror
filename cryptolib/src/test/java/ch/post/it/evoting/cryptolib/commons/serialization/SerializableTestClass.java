@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.serialization;
 
@@ -58,8 +58,8 @@ public class SerializableTestClass extends AbstractJsonSerializable {
 	public SerializableTestClass(final String jsonStr) throws GeneralCryptoLibException {
 		super();
 
-		JsonMapper serializer = new JsonMapper();
-		SerializableTestClass objFromJson = serializer.fromJson(SerializableTestClass.class, jsonStr);
+		final JsonMapper serializer = new JsonMapper();
+		final SerializableTestClass objFromJson = serializer.fromJson(SerializableTestClass.class, jsonStr);
 
 		_testString = objFromJson.getTestString();
 		_testInteger = objFromJson.getTestInteger();
@@ -121,7 +121,7 @@ public class SerializableTestClass extends AbstractJsonSerializable {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -131,7 +131,7 @@ public class SerializableTestClass extends AbstractJsonSerializable {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		SerializableTestClass other = (SerializableTestClass) obj;
+		final SerializableTestClass other = (SerializableTestClass) obj;
 		if (_testBigInteger == null) {
 			if (other._testBigInteger != null) {
 				return false;

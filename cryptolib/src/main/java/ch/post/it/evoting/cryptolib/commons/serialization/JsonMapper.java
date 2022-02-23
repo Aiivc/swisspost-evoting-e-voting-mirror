@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.serialization;
 
@@ -28,17 +28,17 @@ public final class JsonMapper {
 	 */
 	public <T> String toJson(final T t) throws GeneralCryptoLibException {
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 
 		mapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
 
-		SimpleModule module = new SimpleModule();
+		final SimpleModule module = new SimpleModule();
 		module.addSerializer(new BigIntegerSerializer());
 		mapper.registerModule(module);
 
 		try {
 			return mapper.writeValueAsString(t);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new GeneralCryptoLibException("Could not serialize object of type parameter " + t + " to string.", e);
 		}
 	}
@@ -54,16 +54,16 @@ public final class JsonMapper {
 	 */
 	public <T> T fromJson(final Class<T> type, final String jsonStr) throws GeneralCryptoLibException {
 
-		ObjectMapper mapper = new ObjectMapper();
+		final ObjectMapper mapper = new ObjectMapper();
 		mapper.configure(DeserializationFeature.UNWRAP_ROOT_VALUE, true);
 
-		SimpleModule module = new SimpleModule();
+		final SimpleModule module = new SimpleModule();
 		module.addDeserializer(BigInteger.class, new BigIntegerDeserializer());
 		mapper.registerModule(module);
 
 		try {
 			return mapper.readValue(jsonStr, type);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new GeneralCryptoLibException("Could not deserialize object of type " + type + " from string " + jsonStr, e);
 		}
 	}

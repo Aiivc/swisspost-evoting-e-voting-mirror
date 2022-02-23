@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.api.secretsharing.shamir;
 
@@ -31,13 +31,13 @@ class ShamirShareSerializerTest {
 
 	@Test
 	void testBuild() throws GeneralCryptoLibException {
-		int numberOfParts = 10;
-		int threshold = 5;
-		SecureRandom secureRandom = new SecureRandom();
-		BigInteger modulus = BigInteger.probablePrime(500, secureRandom);
-		Point point = new Point(BigInteger.probablePrime(500, secureRandom), BigInteger.probablePrime(500, secureRandom));
-		ShamirShare s = new ShamirShare(numberOfParts, threshold, modulus, 0, Collections.singletonList(point));
-		ShamirShare s2 = (ShamirShare) secretSharingService.deserialize(secretSharingService.serialize(s));
+		final int numberOfParts = 10;
+		final int threshold = 5;
+		final SecureRandom secureRandom = new SecureRandom();
+		final BigInteger modulus = BigInteger.probablePrime(500, secureRandom);
+		final Point point = new Point(BigInteger.probablePrime(500, secureRandom), BigInteger.probablePrime(500, secureRandom));
+		final ShamirShare s = new ShamirShare(numberOfParts, threshold, modulus, 0, Collections.singletonList(point));
+		final ShamirShare s2 = (ShamirShare) secretSharingService.deserialize(secretSharingService.serialize(s));
 
 		assertEquals(s.getNumberOfParts(), s2.getNumberOfParts());
 		assertEquals(s.getThreshold(), s2.getThreshold());
@@ -49,7 +49,7 @@ class ShamirShareSerializerTest {
 
 	@Test
 	void testOverflow() {
-		byte[] test = ByteBuffer.allocate(200).putInt(1).putInt(1).putShort((short) 1).put(new BigInteger("1").byteValue()).putShort((short) 1)
+		final byte[] test = ByteBuffer.allocate(200).putInt(1).putInt(1).putShort((short) 1).put(new BigInteger("1").byteValue()).putShort((short) 1)
 				.put(new BigInteger("1").byteValue()).putShort((short) 1).put(new BigInteger("1").byteValue()).array();
 
 		assertThrows(GeneralCryptoLibException.class, () -> secretSharingService.deserialize(test));
@@ -57,7 +57,7 @@ class ShamirShareSerializerTest {
 
 	@Test
 	void testUnderflow() {
-		byte[] test = ByteBuffer.allocate(21).putInt(1).putInt(1).putInt(1).putShort(Short.MAX_VALUE).put(new BigInteger("1").byteValue())
+		final byte[] test = ByteBuffer.allocate(21).putInt(1).putInt(1).putInt(1).putShort(Short.MAX_VALUE).put(new BigInteger("1").byteValue())
 				.putShort(Short.MAX_VALUE).put(new BigInteger("1").byteValue()).putShort(Short.MAX_VALUE).put(new BigInteger("1").byteValue())
 				.array();
 

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.factory;
 
@@ -35,8 +35,8 @@ public final class ExtendedKeyStoreWithPBKDFGeneratorFactory extends CryptolibFa
 	 * @return {@link ExtendedKeyStoreWithPBKDFGenerator}
 	 */
 	public ExtendedKeyStoreWithPBKDFGenerator create() {
-		CryptoKeyDeriverFactory cryptoPBKDFDeriver = new CryptoKeyDeriverFactory(storePolicy);
-		SymmetricAuthenticatedCipherFactory symmetricAuthenticatedCipherFactory = new SymmetricAuthenticatedCipherFactory(storePolicy);
+		final CryptoKeyDeriverFactory cryptoPBKDFDeriver = new CryptoKeyDeriverFactory(storePolicy);
+		final SymmetricAuthenticatedCipherFactory symmetricAuthenticatedCipherFactory = new SymmetricAuthenticatedCipherFactory(storePolicy);
 
 		return new ExtendedKeyStoreWithPBKDFGenerator(cryptoPBKDFDeriver, storePolicy.getStoreTypeAndProvider().getType(),
 				storePolicy.getStoreTypeAndProvider().getProvider(), symmetricAuthenticatedCipherFactory, storePolicy.getSecretKeyAlgorithmAndSpec());

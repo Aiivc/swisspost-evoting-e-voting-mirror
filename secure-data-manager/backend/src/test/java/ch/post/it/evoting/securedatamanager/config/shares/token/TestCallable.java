@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.token;
@@ -22,7 +22,7 @@ public class TestCallable implements Callable<Void> {
 
 	@Override
 	public Void call() throws Exception {
-		int callsLeft = _callsToSucceed.decrementAndGet();
+		final int callsLeft = _callsToSucceed.decrementAndGet();
 		if (callsLeft == 0) {
 			return null;
 		} else {

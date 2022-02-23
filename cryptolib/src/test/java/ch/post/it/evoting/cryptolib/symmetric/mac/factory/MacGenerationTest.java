@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.mac.factory;
 
@@ -44,11 +44,11 @@ class MacGenerationTest {
 	@BeforeAll
 	static void setUp() throws GeneralCryptoLibException {
 
-		SymmetricService symmetricServiceFromDefaultConstructor = new SymmetricService();
+		final SymmetricService symmetricServiceFromDefaultConstructor = new SymmetricService();
 
 		key = symmetricServiceFromDefaultConstructor.getSecretKeyForHmac();
 
-		PrimitivesService primitivesService = new PrimitivesService();
+		final PrimitivesService primitivesService = new PrimitivesService();
 
 		data1 = primitivesService.genRandomBytes(DATA_BYTE_LENGTH);
 
@@ -69,9 +69,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacFromBytesThenHasExpectedLength() {
 
-		byte[] mac = cryptoMac.generate(key, data1);
+		final byte[] mac = cryptoMac.generate(key, data1);
 
-		int macByteLength = mac.length;
+		final int macByteLength = mac.length;
 
 		assertEquals(macByteLength, MAC_BYTE_LENGTH);
 	}
@@ -79,9 +79,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacFromStreamThenHasExpectedLength() throws GeneralCryptoLibException {
 
-		byte[] mac = cryptoMac.generate(key, constructStreamContainingBytes());
+		final byte[] mac = cryptoMac.generate(key, constructStreamContainingBytes());
 
-		int macByteLength = mac.length;
+		final int macByteLength = mac.length;
 
 		assertEquals(macByteLength, MAC_BYTE_LENGTH);
 	}
@@ -89,9 +89,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacFromSameDataTwiceThenSameMac() {
 
-		byte[] mac1 = cryptoMac.generate(key, data1);
+		final byte[] mac1 = cryptoMac.generate(key, data1);
 
-		byte[] mac2 = cryptoMac.generate(key, data1);
+		final byte[] mac2 = cryptoMac.generate(key, data1);
 
 		assertArrayEquals(mac1, mac2);
 	}
@@ -113,7 +113,7 @@ class MacGenerationTest {
 
 	@Test
 	void whenGenerateMacWithOtherKey() {
-		SecretKey key = new SecretKey() {
+		final SecretKey key = new SecretKey() {
 			private static final long serialVersionUID = -1360480738312503962L;
 
 			@Override
@@ -137,7 +137,7 @@ class MacGenerationTest {
 
 	@Test
 	void whenGenerateMacWithNullKeyByteArray() {
-		SecretKey key = new SecretKey() {
+		final SecretKey key = new SecretKey() {
 			private static final long serialVersionUID = 4144119085977660815L;
 
 			@Override
@@ -162,9 +162,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacsForDifferentDataThenDifferentMacs() {
 
-		byte[] mac1 = cryptoMac.generate(key, data1);
+		final byte[] mac1 = cryptoMac.generate(key, data1);
 
-		byte[] mac2 = cryptoMac.generate(key, data2);
+		final byte[] mac2 = cryptoMac.generate(key, data2);
 
 		assertFalse(Arrays.equals(mac1, mac2));
 	}
@@ -172,9 +172,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacsForSameDataThenSameMacs() {
 
-		byte[] mac1 = cryptoMac.generate(key, dataParts1);
+		final byte[] mac1 = cryptoMac.generate(key, dataParts1);
 
-		byte[] mac2 = cryptoMac.generate(key, dataParts1);
+		final byte[] mac2 = cryptoMac.generate(key, dataParts1);
 
 		assertArrayEquals(mac1, mac2);
 	}
@@ -182,9 +182,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacsForDifferentArraysOfDataByteArraysThenDifferentMacs() {
 
-		byte[] mac1 = cryptoMac.generate(key, dataParts1);
+		final byte[] mac1 = cryptoMac.generate(key, dataParts1);
 
-		byte[] mac2 = cryptoMac.generate(key, dataParts2);
+		final byte[] mac2 = cryptoMac.generate(key, dataParts2);
 
 		assertFalse(Arrays.equals(mac1, mac2));
 	}
@@ -192,9 +192,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacsForSameArraysOfDataByteArraysThenSameMacs() {
 
-		byte[] mac1 = cryptoMac.generate(key, dataParts1);
+		final byte[] mac1 = cryptoMac.generate(key, dataParts1);
 
-		byte[] mac2 = cryptoMac.generate(key, dataParts1);
+		final byte[] mac2 = cryptoMac.generate(key, dataParts1);
 
 		assertArrayEquals(mac1, mac2);
 	}
@@ -202,9 +202,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacsForDifferentCommaSeparatedListsOfDataByteArraysThenDifferentMacs() {
 
-		byte[] mac1 = cryptoMac.generate(key, dataParts1[ZERO], dataParts1[ONE], dataParts1[TWO]);
+		final byte[] mac1 = cryptoMac.generate(key, dataParts1[ZERO], dataParts1[ONE], dataParts1[TWO]);
 
-		byte[] mac2 = cryptoMac.generate(key, dataParts1[ZERO], dataParts1[ONE], dataParts2[TWO]);
+		final byte[] mac2 = cryptoMac.generate(key, dataParts1[ZERO], dataParts1[ONE], dataParts2[TWO]);
 
 		assertFalse(Arrays.equals(mac1, mac2));
 	}
@@ -212,9 +212,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacsForSameCommaSeparatedListsOfDataByteArraysThenSameMacs() {
 
-		byte[] mac1 = cryptoMac.generate(key, dataParts1[ZERO], dataParts1[ONE], dataParts1[TWO]);
+		final byte[] mac1 = cryptoMac.generate(key, dataParts1[ZERO], dataParts1[ONE], dataParts1[TWO]);
 
-		byte[] mac2 = cryptoMac.generate(key, dataParts1[ZERO], dataParts1[ONE], dataParts1[TWO]);
+		final byte[] mac2 = cryptoMac.generate(key, dataParts1[ZERO], dataParts1[ONE], dataParts1[TWO]);
 
 		assertArrayEquals(mac1, mac2);
 	}
@@ -222,7 +222,7 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateAndVerifyMacFromStreamThenTrue() throws GeneralCryptoLibException {
 
-		byte[] mac = cryptoMac.generate(key, constructStreamContainingBytes());
+		final byte[] mac = cryptoMac.generate(key, constructStreamContainingBytes());
 
 		assertTrue(cryptoMac.verify(key, mac, constructStreamContainingBytes()));
 	}
@@ -230,7 +230,7 @@ class MacGenerationTest {
 	@Test
 	void whenVerifyBadMacThenFalse() throws GeneralCryptoLibException {
 
-		byte[] badMac = new byte[MAC_BYTE_LENGTH];
+		final byte[] badMac = new byte[MAC_BYTE_LENGTH];
 
 		assertFalse(cryptoMac.verify(key, badMac, constructStreamContainingBytes()));
 	}
@@ -238,9 +238,9 @@ class MacGenerationTest {
 	@Test
 	void whenGenerateMacFromStreamTwiceThenSameMacs() throws GeneralCryptoLibException {
 
-		byte[] mac1 = cryptoMac.generate(key, constructStreamContainingBytes());
+		final byte[] mac1 = cryptoMac.generate(key, constructStreamContainingBytes());
 
-		byte[] mac2 = cryptoMac.generate(key, constructStreamContainingBytes());
+		final byte[] mac2 = cryptoMac.generate(key, constructStreamContainingBytes());
 
 		assertArrayEquals(mac1, mac2);
 	}
@@ -249,11 +249,11 @@ class MacGenerationTest {
 	void whenGenerateMacFromStreamAndFromBytesThenSameMacs() throws GeneralCryptoLibException {
 
 		// generate a MAC from stream
-		byte[] macFromStream = cryptoMac.generate(key, constructStreamContainingBytes());
+		final byte[] macFromStream = cryptoMac.generate(key, constructStreamContainingBytes());
 
 		// generate a MAC from all the bytes at once
-		byte[] allBytesFromFile = constructBytes();
-		byte[] macFromBytes = cryptoMac.generate(key, allBytesFromFile);
+		final byte[] allBytesFromFile = constructBytes();
+		final byte[] macFromBytes = cryptoMac.generate(key, allBytesFromFile);
 
 		// confirm that both MACs are equal
 		assertArrayEquals(macFromStream, macFromBytes);
@@ -263,8 +263,8 @@ class MacGenerationTest {
 	void whenGenerateMacFromBytesAndVerifyUsingStreamThenTrue() throws GeneralCryptoLibException {
 
 		// generate a MAC from all the bytes at once
-		byte[] allBytesFromFile = constructBytes();
-		byte[] macFromBytes = cryptoMac.generate(key, allBytesFromFile);
+		final byte[] allBytesFromFile = constructBytes();
+		final byte[] macFromBytes = cryptoMac.generate(key, allBytesFromFile);
 
 		// confirm that both MACs are equal
 		assertTrue(cryptoMac.verify(key, macFromBytes, constructStreamContainingBytes()));
@@ -274,17 +274,17 @@ class MacGenerationTest {
 	void whenGenerateMacFromStreamAndVerifyUsingBytesThenTrue() throws GeneralCryptoLibException {
 
 		// generate a MAC from stream
-		byte[] macFromStream = cryptoMac.generate(key, constructStreamContainingBytes());
+		final byte[] macFromStream = cryptoMac.generate(key, constructStreamContainingBytes());
 
 		// read all of the bytes that will be used to verify the mac
-		byte[] allBytesFromFile = constructBytes();
+		final byte[] allBytesFromFile = constructBytes();
 
 		// confirm that both MACs are equal
 		assertTrue(cryptoMac.verify(key, macFromStream, allBytesFromFile));
 	}
 
 	private byte[] constructBytes() {
-		byte[] bytes = new byte[1024];
+		final byte[] bytes = new byte[1024];
 		for (int i = 0; i < bytes.length; i++) {
 			bytes[i] = (byte) i;
 		}

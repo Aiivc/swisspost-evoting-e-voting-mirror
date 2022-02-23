@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.elgamal.factory;
 
@@ -25,24 +25,24 @@ class ElGamalFactoryTest {
 	@BeforeAll
 	static void setUp() throws GeneralCryptoLibException {
 
-		BigInteger g = new BigInteger("2");
-		BigInteger q = new BigInteger("11");
-		BigInteger p = new BigInteger("23");
+		final BigInteger g = new BigInteger("2");
+		final BigInteger q = new BigInteger("11");
+		final BigInteger p = new BigInteger("23");
 
-		int numKeys = 4;
+		final int numKeys = 4;
 
-		ElGamalPolicy cryptoElGamalPolicyImpl = new ElGamalPolicyFromProperties();
+		final ElGamalPolicy cryptoElGamalPolicyImpl = new ElGamalPolicyFromProperties();
 
 		cryptoElGamalFactory = new ElGamalFactory(cryptoElGamalPolicyImpl);
 
-		ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(p, q, g);
+		final ElGamalEncryptionParameters elGamalEncryptionParameters = new ElGamalEncryptionParameters(p, q, g);
 
 		cryptoElGamalKeyPair = cryptoElGamalFactory.createCryptoElGamalKeyPairGenerator().generateKeys(elGamalEncryptionParameters, numKeys);
 	}
 
 	@Test
 	void givenFactoryWhenCreateKeyPairGeneratorThenExpectedNumKeys() {
-		CryptoElGamalKeyPairGenerator cryptoElGamalKeyPairGenerator = cryptoElGamalFactory.createCryptoElGamalKeyPairGenerator();
+		final CryptoElGamalKeyPairGenerator cryptoElGamalKeyPairGenerator = cryptoElGamalFactory.createCryptoElGamalKeyPairGenerator();
 
 		assertNotNull(cryptoElGamalKeyPairGenerator);
 	}

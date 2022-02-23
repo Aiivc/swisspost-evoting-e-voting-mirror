@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.bean.extensions;
 
@@ -69,7 +69,7 @@ public class BasicConstraintsExtension extends AbstractCertificateExtension {
 	}
 
 	@Override
-	public boolean equals(Object obj) {
+	public boolean equals(final Object obj) {
 		if (this == obj) {
 			return true;
 		}
@@ -82,7 +82,7 @@ public class BasicConstraintsExtension extends AbstractCertificateExtension {
 			return false;
 		}
 
-		BasicConstraintsExtension other = (BasicConstraintsExtension) obj;
+		final BasicConstraintsExtension other = (BasicConstraintsExtension) obj;
 		if (isCertificateAuthority != other.isCertificateAuthority) {
 			return false;
 		}

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.concurrent;
 
@@ -41,17 +41,17 @@ class PooledProxiedServiceAPIInvocationHandlerTest {
 	@BeforeEach
 	void setUp() {
 		handler = new PooledProxiedServiceAPIInvocationHandler<>(pool);
-		ClassLoader loader = TestService.class.getClassLoader();
-		Class<?>[] interfaces = new Class<?>[] { TestService.class };
+		final ClassLoader loader = TestService.class.getClassLoader();
+		final Class<?>[] interfaces = new Class<?>[] { TestService.class };
 		proxy = (TestService) Proxy.newProxyInstance(loader, interfaces, handler);
 	}
 
 	@Test
 	void testInvokeEquals() {
 		assertEquals(proxy, proxy);
-		ClassLoader loader = TestService.class.getClassLoader();
-		Class<?>[] interfaces = new Class<?>[] { TestService.class };
-		TestService otherProxy = (TestService) Proxy.newProxyInstance(loader, interfaces, handler);
+		final ClassLoader loader = TestService.class.getClassLoader();
+		final Class<?>[] interfaces = new Class<?>[] { TestService.class };
+		final TestService otherProxy = (TestService) Proxy.newProxyInstance(loader, interfaces, handler);
 
 		assertNotEquals(proxy, otherProxy);
 	}

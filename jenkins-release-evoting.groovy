@@ -1,3 +1,9 @@
+#!groovy
+/*
+ * Copyright 2022 by Swiss Post, Information Technology Services
+*
+*/
+
 /***************************************************************/
 /****************** JENKINS-EVOTING-RELEASE LIB ****************/
 /***************************************************************/
@@ -70,7 +76,7 @@ public performRelease(projectName, gitUrl, branchName, autoMerge, mavenGoals, ma
 		sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/src/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 
 		sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'
-
+		sh 'sed -i "/\\"resolved\\":/d" **/package-lock.json **/**/package-lock.json'
 		sh "mvn -s ${EVOTING_HOME}/.mvn/settings.xml ${commonBuildPipeline.MAVEN_POM_NAME} versions:commit"
 	}
 
@@ -209,7 +215,7 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 	sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/src/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 
 	sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'
-
+	sh 'sed -i "/\\"resolved\\":/d" **/package-lock.json **/**/package-lock.json'
 	sh "mvn -s ${EVOTING_HOME}/.mvn/settings.xml ${commonBuildPipeline.MAVEN_POM_NAME} versions:commit"
 
 	//Add

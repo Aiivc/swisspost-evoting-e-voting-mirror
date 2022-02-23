@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.primes.utils;
 
@@ -44,70 +44,70 @@ class PemUtilsTest {
 
 	@Test
 	void testReadingRsaPublicKeyFromAndWritingToPem() throws IOException, GeneralCryptoLibException {
-		String pemStrIn = removeNewLines(loadPem(RSA_PUBLIC_KEY_PATH));
+		final String pemStrIn = removeNewLines(loadPem(RSA_PUBLIC_KEY_PATH));
 
-		PublicKey key = PemUtils.publicKeyFromPem(pemStrIn);
-		String pemStrOut = removeNewLines(PemUtils.publicKeyToPem(key));
+		final PublicKey key = PemUtils.publicKeyFromPem(pemStrIn);
+		final String pemStrOut = removeNewLines(PemUtils.publicKeyToPem(key));
 
 		assertEquals(pemStrIn, pemStrOut);
 	}
 
 	@Test
 	void testReadingRsaPrivateKeyFromAndWritingToPem() throws IOException, GeneralCryptoLibException {
-		String pemStrIn = removeNewLines(loadPem(RSA_PRIVATE_KEY_PATH));
+		final String pemStrIn = removeNewLines(loadPem(RSA_PRIVATE_KEY_PATH));
 
-		PrivateKey key = PemUtils.privateKeyFromPem(pemStrIn);
-		String pemStrOut = removeNewLines(PemUtils.privateKeyToPem(key));
+		final PrivateKey key = PemUtils.privateKeyFromPem(pemStrIn);
+		final String pemStrOut = removeNewLines(PemUtils.privateKeyToPem(key));
 
 		assertEquals(pemStrIn, pemStrOut);
 	}
 
 	@Test
 	void testReadingX509CertificateFromAndWritingToPem() throws IOException, GeneralCryptoLibException {
-		String pemStrIn = removeNewLines(loadPem(X509_CERTIFICATE_PATH));
+		final String pemStrIn = removeNewLines(loadPem(X509_CERTIFICATE_PATH));
 
-		Certificate cert = PemUtils.certificateFromPem(pemStrIn);
-		String pemStrOut = removeNewLines(PemUtils.certificateToPem(cert));
+		final Certificate cert = PemUtils.certificateFromPem(pemStrIn);
+		final String pemStrOut = removeNewLines(PemUtils.certificateToPem(cert));
 
 		assertEquals(pemStrIn, pemStrOut);
 	}
 
 	@Test
 	void testReadingRsaPublicKeyWithNoNewlinesFromAndWritingToPem() throws IOException, GeneralCryptoLibException {
-		String pemStrIn = removeNewLines(loadPem(RSA_PUBLIC_KEY_WITH_NO_NEWLINES_PATH));
+		final String pemStrIn = removeNewLines(loadPem(RSA_PUBLIC_KEY_WITH_NO_NEWLINES_PATH));
 
-		PublicKey key = PemUtils.publicKeyFromPem(pemStrIn);
-		String pemStrOut = removeNewLines(PemUtils.publicKeyToPem(key));
+		final PublicKey key = PemUtils.publicKeyFromPem(pemStrIn);
+		final String pemStrOut = removeNewLines(PemUtils.publicKeyToPem(key));
 
 		assertEquals(pemStrIn, pemStrOut);
 	}
 
 	@Test
 	void testReadingRsaPrivateKeyWithNoNewlinesFromAndWritingToPem() throws IOException, GeneralCryptoLibException {
-		String pemStrIn = removeNewLines(loadPem(RSA_PRIVATE_KEY_WITH_NO_NEWLINES_PATH));
+		final String pemStrIn = removeNewLines(loadPem(RSA_PRIVATE_KEY_WITH_NO_NEWLINES_PATH));
 
-		PrivateKey key = PemUtils.privateKeyFromPem(pemStrIn);
-		String pemStrOut = removeNewLines(PemUtils.privateKeyToPem(key));
+		final PrivateKey key = PemUtils.privateKeyFromPem(pemStrIn);
+		final String pemStrOut = removeNewLines(PemUtils.privateKeyToPem(key));
 
 		assertEquals(pemStrIn, pemStrOut);
 	}
 
 	@Test
 	void testReadingX509CertificateWithNoNewlinesFromAndWritingToPem() throws IOException, GeneralCryptoLibException {
-		String pemStrIn = removeNewLines(loadPem(X509_CERTIFICATE_WITH_NO_NEWLINES_PATH));
+		final String pemStrIn = removeNewLines(loadPem(X509_CERTIFICATE_WITH_NO_NEWLINES_PATH));
 
-		Certificate certificate = PemUtils.certificateFromPem(pemStrIn);
-		String pemStrOut = removeNewLines(PemUtils.certificateToPem(certificate));
+		final Certificate certificate = PemUtils.certificateFromPem(pemStrIn);
+		final String pemStrOut = removeNewLines(PemUtils.certificateToPem(certificate));
 
 		assertEquals(pemStrIn, pemStrOut);
 	}
 
 	@Test
 	void testReadingCertificateSigningRequestFromAndWritingToPem() throws IOException, GeneralCryptoLibException {
-		String pemStrIn = removeNewLines(loadPem(CERTIFICATE_SIGNING_REQUEST_PATH));
+		final String pemStrIn = removeNewLines(loadPem(CERTIFICATE_SIGNING_REQUEST_PATH));
 
-		PKCS10CertificationRequest csr = PemUtils.certificateSigningRequestFromPem(pemStrIn);
-		String pemStrOut = removeNewLines(PemUtils.certificateSigningRequestToPem(csr));
+		final PKCS10CertificationRequest csr = PemUtils.certificateSigningRequestFromPem(pemStrIn);
+		final String pemStrOut = removeNewLines(PemUtils.certificateSigningRequestToPem(csr));
 
 		assertEquals(pemStrIn, pemStrOut);
 	}
@@ -115,7 +115,8 @@ class PemUtilsTest {
 	@Test
 	void testSaveCertificateToFileOk(
 			@TempDir
-					Path tempPath) throws Exception {
+			final
+			Path tempPath) throws Exception {
 		final CryptoAPIX509Certificate cert = getCryptoAPIX509Certificate();
 
 		final Path certPath = tempPath.resolve("cryptoAPIX509Certificate.pem");
@@ -153,9 +154,9 @@ class PemUtilsTest {
 		return str.replace("\n", "").replace("\r", "");
 	}
 
-	private String loadPem(String resource) throws IOException {
-		StringBuilder pem = new StringBuilder();
-		try (InputStream stream = getClass().getResourceAsStream(resource); Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+	private String loadPem(final String resource) throws IOException {
+		final StringBuilder pem = new StringBuilder();
+		try (final InputStream stream = getClass().getResourceAsStream(resource); final Reader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
 			int c;
 			while ((c = reader.read()) != -1) {
 				pem.append((char) c);

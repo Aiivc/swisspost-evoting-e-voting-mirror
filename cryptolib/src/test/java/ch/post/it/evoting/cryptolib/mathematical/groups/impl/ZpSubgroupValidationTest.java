@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.impl;
 
@@ -32,7 +32,7 @@ class ZpSubgroupValidationTest {
 
 	@BeforeAll
 	static void setUp() {
-		GroupLoader zpGroupLoader = new GroupLoader();
+		final GroupLoader zpGroupLoader = new GroupLoader();
 
 		p = zpGroupLoader.getP();
 		q = zpGroupLoader.getQ();
@@ -53,13 +53,13 @@ class ZpSubgroupValidationTest {
 
 	static Stream<Arguments> deserializeZpSubgroup() {
 
-		String nullPParamJsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":null,\"g\":\"Ag==\"}}";
-		String nullQParamJsonStr = "{\"zpSubgroup\":{\"q\":null,\"p\":\"Fw==\",\"g\":\"Ag==\"}}";
-		String nullGeneratorJsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"g\":null}}";
-		String zeroQParamJsonStr = "{\"zpSubgroup\":{\"q\":\"AA==\",\"p\":\"Fw==\",\"g\":\"Ag==\"}}";
-		String tooLargeQParamJsonStr = "{\"zpSubgroup\":{\"q\":\"Fw==\",\"p\":\"Fw==\",\"g\":\"Ag==\"}}";
-		String oneGeneratorJsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"g\":\"AQ==\"}}";
-		String tooLargeGeneratorJsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"g\":\"Fw==\"}}";
+		final String nullPParamJsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":null,\"g\":\"Ag==\"}}";
+		final String nullQParamJsonStr = "{\"zpSubgroup\":{\"q\":null,\"p\":\"Fw==\",\"g\":\"Ag==\"}}";
+		final String nullGeneratorJsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"g\":null}}";
+		final String zeroQParamJsonStr = "{\"zpSubgroup\":{\"q\":\"AA==\",\"p\":\"Fw==\",\"g\":\"Ag==\"}}";
+		final String tooLargeQParamJsonStr = "{\"zpSubgroup\":{\"q\":\"Fw==\",\"p\":\"Fw==\",\"g\":\"Ag==\"}}";
+		final String oneGeneratorJsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"g\":\"AQ==\"}}";
+		final String tooLargeGeneratorJsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"g\":\"Fw==\"}}";
 
 		return Stream.of(arguments(null, "ZpSubgroup JSON string is null."), arguments("", "ZpSubgroup JSON string is blank."),
 				arguments("   ", "ZpSubgroup JSON string is blank."), arguments(nullPParamJsonStr, "Zp subgroup p parameter is null."),
@@ -72,14 +72,14 @@ class ZpSubgroupValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createZpSubgroup")
-	void testZpSubgroupCreationValidation(BigInteger g, BigInteger p, BigInteger q, String errorMsg) {
+	void testZpSubgroupCreationValidation(final BigInteger g, final BigInteger p, final BigInteger q, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ZpSubgroup(g, p, q));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("deserializeZpSubgroup")
-	void testZpSubgroupDeserializationValidation(String jsonStr, String errorMsg) {
+	void testZpSubgroupDeserializationValidation(final String jsonStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> ZpSubgroup.fromJson(jsonStr));
 		assertTrue(exception.getMessage().contains(errorMsg));
 	}

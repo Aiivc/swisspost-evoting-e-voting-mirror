@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.csr;
 
@@ -30,7 +30,7 @@ public final class CSRGenerator {
 	 */
 	public PKCS10CertificationRequest generate(final PublicKey publickey, final PrivateKey privatekey, final X500Principal subject)
 			throws OperatorCreationException {
-		String algorithm = new X509CertificateGeneratorPolicyFromProperties().getCertificateAlgorithmAndProvider().getAlgorithm();
+		final String algorithm = new X509CertificateGeneratorPolicyFromProperties().getCertificateAlgorithmAndProvider().getAlgorithm();
 		final ContentSigner signGen = new JcaContentSignerBuilder(algorithm).build(privatekey);
 
 		final PKCS10CertificationRequestBuilder builder = new JcaPKCS10CertificationRequestBuilder(subject, publickey);

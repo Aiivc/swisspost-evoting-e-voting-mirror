@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.service;
 
@@ -50,7 +50,7 @@ class PrimitivesServiceTest {
 
 	private static int getInt(final int min, final int max) {
 
-		SecureRandom secureRandom = new SecureRandom();
+		final SecureRandom secureRandom = new SecureRandom();
 
 		int randomInt;
 		do {
@@ -60,8 +60,8 @@ class PrimitivesServiceTest {
 		return randomInt;
 	}
 
-	private static void testSha3(String base64Digest, Properties properties) throws GeneralCryptoLibException {
-		byte[] expected = Base64.getDecoder().decode(base64Digest);
+	private static void testSha3(final String base64Digest, final Properties properties) throws GeneralCryptoLibException {
+		final byte[] expected = Base64.getDecoder().decode(base64Digest);
 
 		assertArrayEquals(expected, new PrimitivesService(properties).getHash(MESSAGE));
 	}
@@ -73,7 +73,7 @@ class PrimitivesServiceTest {
 
 	@Test
 	void whenGetStringRandom() {
-		CryptoAPIRandomString randomString = primitivesServiceForDefaultPolicy.get32CharAlphabetCryptoRandomString();
+		final CryptoAPIRandomString randomString = primitivesServiceForDefaultPolicy.get32CharAlphabetCryptoRandomString();
 
 		assertNotNull(randomString);
 	}
@@ -96,7 +96,7 @@ class PrimitivesServiceTest {
 	@Test
 	void testThatGeneratesTheGivenNumberOfBytes() {
 
-		byte[] bytes = primitivesServiceForDefaultPolicy.genRandomBytes(10);
+		final byte[] bytes = primitivesServiceForDefaultPolicy.genRandomBytes(10);
 
 		assertEquals(10, bytes.length);
 	}
@@ -121,27 +121,27 @@ class PrimitivesServiceTest {
 
 	@Test
 	void whenGetHashForDataInputStream() throws GeneralCryptoLibException, IOException {
-		try (InputStream dataInputStream = new ByteArrayInputStream(data)) {
+		try (final InputStream dataInputStream = new ByteArrayInputStream(data)) {
 			assertNotNull(primitivesServiceForDefaultPolicy.getHash(dataInputStream));
 		}
 	}
 
 	@Test
 	void testHashOfObjects() throws GeneralCryptoLibException {
-		Base64.Encoder encoder = Base64.getEncoder();
-		Charset charset = Charset.defaultCharset();
-		String object1 = "Test";
-		Integer object2 = 1;
-		BigInteger object3 = BigInteger.ZERO;
+		final Base64.Encoder encoder = Base64.getEncoder();
+		final Charset charset = Charset.defaultCharset();
+		final String object1 = "Test";
+		final Integer object2 = 1;
+		final BigInteger object3 = BigInteger.ZERO;
 
-		byte[] message1 = encoder.encode(object1.getBytes(charset));
-		byte[] message2 = encoder.encode(object2.toString().getBytes(charset));
-		byte[] message3 = encoder.encode(object3.toString().getBytes(charset));
+		final byte[] message1 = encoder.encode(object1.getBytes(charset));
+		final byte[] message2 = encoder.encode(object2.toString().getBytes(charset));
+		final byte[] message3 = encoder.encode(object3.toString().getBytes(charset));
 
 		// Message length = length of individual messages plus two separators.
-		byte[] separator = PrimitivesService.HASH_OBJECT_SEPARATOR;
-		int separatorLength = separator.length;
-		byte[] message = new byte[message1.length + message2.length + message3.length + (2 * separatorLength)];
+		final byte[] separator = PrimitivesService.HASH_OBJECT_SEPARATOR;
+		final int separatorLength = separator.length;
+		final byte[] message = new byte[message1.length + message2.length + message3.length + (2 * separatorLength)];
 		System.arraycopy(message1, 0, message, 0, message1.length);
 		System.arraycopy(separator, 0, message, message1.length, separatorLength);
 		System.arraycopy(message2, 0, message, message1.length + separatorLength, message2.length);
@@ -149,60 +149,60 @@ class PrimitivesServiceTest {
 		System.arraycopy(message3, 0, message, message1.length + message2.length + (2 * separatorLength), message3.length);
 
 		// Regular hash
-		byte[] digest1 = primitivesServiceForDefaultPolicy.getHash(message);
+		final byte[] digest1 = primitivesServiceForDefaultPolicy.getHash(message);
 		// Objects hash
-		byte[] digest2 = primitivesServiceForDefaultPolicy.getHashOfObjects(Stream.of(object1, object2, object3), charset);
+		final byte[] digest2 = primitivesServiceForDefaultPolicy.getHashOfObjects(Stream.of(object1, object2, object3), charset);
 
 		assertArrayEquals(digest1, digest2);
 	}
 
 	@Test
 	void proveThatHashingAtOnceOrUpdatingYieldsTheSameResult() {
-		MessageDigest md = primitivesServiceForDefaultPolicy.getRawMessageDigest();
+		final MessageDigest md = primitivesServiceForDefaultPolicy.getRawMessageDigest();
 
 		// Hash at once.
-		String message1 = "Foo";
-		String message2 = "Bar";
-		byte[] hash1 = md.digest((message1 + message2).getBytes(StandardCharsets.UTF_8));
+		final String message1 = "Foo";
+		final String message2 = "Bar";
+		final byte[] hash1 = md.digest((message1 + message2).getBytes(StandardCharsets.UTF_8));
 
 		// Hash each piece and then get the digest.
 		md.reset();
 		md.update(message1.getBytes(StandardCharsets.UTF_8));
 		md.update(message2.getBytes(StandardCharsets.UTF_8));
-		byte[] hash2 = md.digest();
+		final byte[] hash2 = md.digest();
 
 		assertArrayEquals(hash1, hash2);
 	}
 
 	@Test
 	void testCustomMessageDigestPolicyConstructor() throws GeneralCryptoLibException {
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("primitives.messagedigest", ConfigMessageDigestAlgorithmAndProvider.SHA512_224_DEFAULT.name());
 
-		byte[] message = "Foo".getBytes(StandardCharsets.UTF_8);
-		byte[] sha256Digest = primitivesServiceForDefaultPolicy.getHash(message);
-		byte[] sha512Digest = new PrimitivesService(properties).getHash(message);
+		final byte[] message = "Foo".getBytes(StandardCharsets.UTF_8);
+		final byte[] sha256Digest = primitivesServiceForDefaultPolicy.getHash(message);
+		final byte[] sha512Digest = new PrimitivesService(properties).getHash(message);
 
 		assertNotEquals(sha256Digest.length, sha512Digest.length);
 	}
 
 	@Test
 	void testSha3_256() throws GeneralCryptoLibException {
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("primitives.messagedigest", ConfigMessageDigestAlgorithmAndProvider.SHA3_256_BC.name());
 		testSha3("f0oj2Q3pDRAHVPgtbBQHO3+0Zvdv0fYbGHufOcP/2JU=", properties);
 	}
 
 	@Test
 	void testSha3_384() throws GeneralCryptoLibException {
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("primitives.messagedigest", ConfigMessageDigestAlgorithmAndProvider.SHA3_384_BC.name());
 		testSha3("z/CoyzaqDeoMFKY5Y1lQiXmyTtSqn/H9pCjSbqj3MJYS9sTkQQQqILX94y4R4dm5", properties);
 	}
 
 	@Test
 	void testSha3_512() throws GeneralCryptoLibException {
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty("primitives.messagedigest", ConfigMessageDigestAlgorithmAndProvider.SHA3_512_BC.name());
 		testSha3("a2hRa9/YXLW2zfp85plK6OWQU5l7ytk53XnyVN6ng+e5OoLUtKcpkCnGLgCfnxMN/UKCVSeYQVnHg0R6nsFCyw==", properties);
 	}

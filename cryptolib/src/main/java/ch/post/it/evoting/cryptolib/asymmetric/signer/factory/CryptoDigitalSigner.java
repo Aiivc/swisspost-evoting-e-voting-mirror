@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.signer.factory;
 
@@ -44,8 +44,8 @@ public class CryptoDigitalSigner {
 	CryptoDigitalSigner(final DigitalSignerPolicy digitalSignerPolicy) {
 
 		// Create signer instance.
-		String algorithmAndPadding = digitalSignerPolicy.getDigitalSignerAlgorithmAndSpec().getAlgorithmAndPadding();
-		String provider = digitalSignerPolicy.getDigitalSignerAlgorithmAndSpec().getProvider().getProviderName();
+		final String algorithmAndPadding = digitalSignerPolicy.getDigitalSignerAlgorithmAndSpec().getAlgorithmAndPadding();
+		final String provider = digitalSignerPolicy.getDigitalSignerAlgorithmAndSpec().getProvider().getProviderName();
 		try {
 			if (Provider.DEFAULT == digitalSignerPolicy.getDigitalSignerAlgorithmAndSpec().getProvider()) {
 				signer = Signature.getInstance(algorithmAndPadding);
@@ -56,7 +56,7 @@ public class CryptoDigitalSigner {
 			// Get the appropriate PRNG instance.
 			prng = new SecureRandomFactory(digitalSignerPolicy::getSecureRandomAlgorithmAndProvider).createSecureRandom();
 
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new CryptoLibException("Failed to create digital signer in this environment. Attempted to use the provider: " + provider
 					+ ", and the algorithm/padding: " + algorithmAndPadding + ". Error message was " + e.getMessage(), e);
 		}
@@ -79,12 +79,12 @@ public class CryptoDigitalSigner {
 		try {
 			signer.initSign(key, prng);
 
-			for (byte[] dataPart : data) {
+			for (final byte[] dataPart : data) {
 				signer.update(dataPart);
 			}
 
 			return signer.sign();
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new CryptoLibException(DIGITALLY_SIGN_ERROR_MESSAGE, e);
 		}
 	}
@@ -102,14 +102,14 @@ public class CryptoDigitalSigner {
 		try {
 			signer.initSign(key, prng);
 
-			byte[] buf = new byte[4096];
+			final byte[] buf = new byte[4096];
 			int len;
 			while ((len = in.read(buf)) >= 0) {
 				signer.update(buf, 0, len);
 			}
 
 			return signer.sign();
-		} catch (IOException | GeneralSecurityException e) {
+		} catch (final IOException | GeneralSecurityException e) {
 			throw new CryptoLibException(DIGITALLY_SIGN_ERROR_MESSAGE, e);
 		}
 	}
@@ -129,12 +129,12 @@ public class CryptoDigitalSigner {
 		try {
 			signer.initVerify(key);
 
-			for (byte[] dataPart : data) {
+			for (final byte[] dataPart : data) {
 				signer.update(dataPart);
 			}
 
 			return signer.verify(signature);
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new CryptoLibException(VERIFY_DIGITAL_SIGNATURE_ERROR_MESSAGE, e);
 		}
 	}
@@ -153,14 +153,14 @@ public class CryptoDigitalSigner {
 		try {
 			signer.initVerify(key);
 
-			byte[] buf = new byte[4096];
+			final byte[] buf = new byte[4096];
 			int len;
 			while ((len = in.read(buf)) >= 0) {
 				signer.update(buf, 0, len);
 			}
 
 			return signer.verify(signature);
-		} catch (IOException | GeneralSecurityException e) {
+		} catch (final IOException | GeneralSecurityException e) {
 			throw new CryptoLibException(VERIFY_DIGITAL_SIGNATURE_ERROR_MESSAGE, e);
 		}
 	}
@@ -174,16 +174,16 @@ public class CryptoDigitalSigner {
 
 		if (digitalSignerPolicy.getDigitalSignerAlgorithmAndSpec().getPaddingInfo().equals(PaddingInfo.PSS_PADDING_INFO)) {
 
-			String messageDigestAlgorithm = digitalSignerPolicy.getDigitalSignerAlgorithmAndSpec().getPaddingMessageDigestAlgorithm();
+			final String messageDigestAlgorithm = digitalSignerPolicy.getDigitalSignerAlgorithmAndSpec().getPaddingMessageDigestAlgorithm();
 
-			PSSParameterSpec pssParameterSpec = new PSSParameterSpec(messageDigestAlgorithm,
+			final PSSParameterSpec pssParameterSpec = new PSSParameterSpec(messageDigestAlgorithm,
 					PaddingInfo.PSS_PADDING_INFO.getPaddingMaskingGenerationFunctionAlgorithm(),
 					new MGF1ParameterSpec(PaddingInfo.PSS_PADDING_INFO.getPaddingMaskingGenerationFunctionMessageDigestAlgorithm()),
 					PaddingInfo.PSS_PADDING_INFO.getPaddingSaltBitLength(), PaddingInfo.PSS_PADDING_INFO.getPaddingTrailerField());
 
 			try {
 				signer.setParameter(pssParameterSpec);
-			} catch (InvalidAlgorithmParameterException e) {
+			} catch (final InvalidAlgorithmParameterException e) {
 				throw new CryptoLibException(SET_DIGITAL_SIGNER_PADDING_ERROR_MESSAGE, e);
 			}
 		}

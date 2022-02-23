@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.cipher.configuration;
 
@@ -22,11 +22,11 @@ class SymmetricCipherFromPropertiesTest {
 
 	@Test
 	void givenPolicyWhenGetSymmetricCipherConfigThenExpectedValues() {
-		ConfigSymmetricCipherAlgorithmAndSpec config = cipherPolicyFromProperties.getSymmetricCipherAlgorithmAndSpec();
+		final ConfigSymmetricCipherAlgorithmAndSpec config = cipherPolicyFromProperties.getSymmetricCipherAlgorithmAndSpec();
 
-		boolean algorithmAndModeAndPaddingCorrect = config.getTransformation().equals("AES/GCM/NoPadding");
-		boolean initVectorLengthCorrect = config.getInitVectorBitLength() == INIT_VECTOR_BIT_LENGTH;
-		boolean authTagLengthCorrect = config.getAuthTagBitLength() == AUTHENTICATION_TAG_BIT_LENGTH;
+		final boolean algorithmAndModeAndPaddingCorrect = config.getTransformation().equals("AES/GCM/NoPadding");
+		final boolean initVectorLengthCorrect = config.getInitVectorBitLength() == INIT_VECTOR_BIT_LENGTH;
+		final boolean authTagLengthCorrect = config.getAuthTagBitLength() == AUTHENTICATION_TAG_BIT_LENGTH;
 
 		assertTrue(algorithmAndModeAndPaddingCorrect && initVectorLengthCorrect && authTagLengthCorrect);
 	}

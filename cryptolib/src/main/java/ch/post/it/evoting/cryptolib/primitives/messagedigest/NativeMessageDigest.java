@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.primitives.messagedigest;
 
@@ -37,7 +37,7 @@ public class NativeMessageDigest implements CryptoMessageDigest {
 				messageDigestGenerator = MessageDigest.getInstance(messageDigestPolicy.getMessageDigestAlgorithmAndProvider().getAlgorithm(),
 						messageDigestPolicy.getMessageDigestAlgorithmAndProvider().getProvider().getProviderName());
 			}
-		} catch (GeneralSecurityException e) {
+		} catch (final GeneralSecurityException e) {
 			throw new CryptoLibException(
 					"Failed to create message digest generator in this environment. Attempted to use the provider: " + messageDigestPolicy
 							.getMessageDigestAlgorithmAndProvider().getProvider().getProviderName() + ", and the algorithm: " + messageDigestPolicy
@@ -66,13 +66,13 @@ public class NativeMessageDigest implements CryptoMessageDigest {
 	@Override
 	public byte[] generate(final InputStream in) throws GeneralCryptoLibException {
 
-		byte[] buf = new byte[4096];
+		final byte[] buf = new byte[4096];
 		int len;
 		try {
 			while ((len = in.read(buf)) >= 0) {
 				messageDigestGenerator.update(buf, 0, len);
 			}
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new CryptoLibException("Exception while generating message digest", e);
 		}
 

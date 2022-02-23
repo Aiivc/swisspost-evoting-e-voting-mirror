@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.service;
 
@@ -61,9 +61,9 @@ class SymmetricServiceValidationTest {
 
 		secretKeyForMac = symmetricServiceForDefaultPolicy.getSecretKeyForHmac();
 
-		int dataByteLength = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_BYTE_ARRAY_LENGTH);
+		final int dataByteLength = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_BYTE_ARRAY_LENGTH);
 
-		int dataArrayLength = CommonTestDataGenerator.getInt(2, MAXIMUM_DATA_ARRAY_LENGTH);
+		final int dataArrayLength = CommonTestDataGenerator.getInt(2, MAXIMUM_DATA_ARRAY_LENGTH);
 
 		data = PrimitivesTestDataGenerator.getByteArray(dataByteLength);
 
@@ -102,7 +102,7 @@ class SymmetricServiceValidationTest {
 
 	static Stream<Arguments> symmetricallyDecrypt() throws GeneralCryptoLibException {
 
-		byte[] encryptedData = symmetricServiceForDefaultPolicy.encrypt(secretKeyForEncryption, data);
+		final byte[] encryptedData = symmetricServiceForDefaultPolicy.encrypt(secretKeyForEncryption, data);
 
 		return Stream.of(arguments(null, encryptedData, "Secret key is null."),
 				arguments(nullContentSecretKey, encryptedData, "Secret key content is null."),
@@ -139,7 +139,7 @@ class SymmetricServiceValidationTest {
 
 	static Stream<Arguments> generateMacFromDataInputStream() {
 
-		InputStream dataInputStream = new ByteArrayInputStream(data);
+		final InputStream dataInputStream = new ByteArrayInputStream(data);
 
 		return Stream.of(arguments(null, dataInputStream, "Secret key is null."),
 				arguments(nullContentSecretKey, dataInputStream, "Secret key content is null."),
@@ -149,7 +149,7 @@ class SymmetricServiceValidationTest {
 
 	static Stream<Arguments> verifyMacFromDataInputStream() {
 
-		InputStream dataInputStream = new ByteArrayInputStream(data);
+		final InputStream dataInputStream = new ByteArrayInputStream(data);
 
 		return Stream.of(arguments(null, mac, dataInputStream, "Secret key is null."),
 				arguments(nullContentSecretKey, mac, dataInputStream, "Secret key content is null."),
@@ -178,7 +178,7 @@ class SymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("symmetricallyEncrypt")
-	void testSymmetricEncryptionValidation(SecretKey key, byte[] data, String errorMsg) {
+	void testSymmetricEncryptionValidation(final SecretKey key, final byte[] data, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> symmetricServiceForDefaultPolicy.encrypt(key, data));
 		assertEquals(errorMsg, exception.getMessage());
@@ -186,7 +186,7 @@ class SymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("symmetricallyDecrypt")
-	void testSymmetricDecryptionValidation(SecretKey key, byte[] data, String errorMsg) {
+	void testSymmetricDecryptionValidation(final SecretKey key, final byte[] data, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> symmetricServiceForDefaultPolicy.decrypt(key, data));
 		assertEquals(errorMsg, exception.getMessage());
@@ -194,7 +194,7 @@ class SymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("generateMac")
-	void testMacGenerationValidation(SecretKey key, byte[][] data, String errorMsg) {
+	void testMacGenerationValidation(final SecretKey key, final byte[][] data, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> symmetricServiceForDefaultPolicy.getMac(key, data));
 		assertEquals(errorMsg, exception.getMessage());
@@ -202,7 +202,7 @@ class SymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("verifyMac")
-	void testMacVerificationFromDataInputStreamValidation(SecretKey key, byte[] mac, byte[][] data, String errorMsg) {
+	void testMacVerificationFromDataInputStreamValidation(final SecretKey key, final byte[] mac, final byte[][] data, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> symmetricServiceForDefaultPolicy.verifyMac(key, mac, data));
 		assertEquals(errorMsg, exception.getMessage());
@@ -210,7 +210,7 @@ class SymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("generateMacFromDataInputStream")
-	void testMacGenerationFromDataInputStreamValidation(SecretKey key, InputStream inStream, String errorMsg) {
+	void testMacGenerationFromDataInputStreamValidation(final SecretKey key, final InputStream inStream, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> symmetricServiceForDefaultPolicy.getMac(key, inStream));
 		assertEquals(errorMsg, exception.getMessage());
@@ -218,7 +218,7 @@ class SymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("verifyMacFromDataInputStream")
-	void testMacVerificationFromDataInputStreamValidation(SecretKey key, byte[] mac, InputStream inStream, String errorMsg) {
+	void testMacVerificationFromDataInputStreamValidation(final SecretKey key, final byte[] mac, final InputStream inStream, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> symmetricServiceForDefaultPolicy.verifyMac(key, mac, inStream));
 		assertEquals(errorMsg, exception.getMessage());
@@ -226,7 +226,7 @@ class SymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("getSecretKeyForEncryptionFromDerivedKey")
-	void testSecretKeyForEncryptionFromDerivedKeyValidation(CryptoAPIDerivedKey key, String errorMsg) {
+	void testSecretKeyForEncryptionFromDerivedKeyValidation(final CryptoAPIDerivedKey key, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> symmetricServiceForDefaultPolicy.getSecretKeyForEncryptionFromDerivedKey(key));
 		assertEquals(errorMsg, exception.getMessage());
@@ -234,7 +234,7 @@ class SymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("getSecretKeyForMacFromDerivedKey")
-	void testSecretKeyForMacFromDerivedKeyValidation(CryptoAPIDerivedKey key, String errorMsg) {
+	void testSecretKeyForMacFromDerivedKeyValidation(final CryptoAPIDerivedKey key, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> symmetricServiceForDefaultPolicy.getSecretKeyForMacFromDerivedKey(key));
 		assertEquals(errorMsg, exception.getMessage());
@@ -242,7 +242,7 @@ class SymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("getSecretKeyForEncryptionFromBytes")
-	void testSecretKeyForEncryptionFromBytesValidation(byte[] keyBytes, String errorMsg) {
+	void testSecretKeyForEncryptionFromBytesValidation(final byte[] keyBytes, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> symmetricServiceForDefaultPolicy.getSecretKeyForEncryptionFromBytes(keyBytes));
 		assertEquals(errorMsg, exception.getMessage());
@@ -250,10 +250,10 @@ class SymmetricServiceValidationTest {
 
 	@Test
 	void encryptWithUnsupportedKeyLengthTest() {
-		SymmetricKeyPolicy symmetricKeyPolicy = new SymmetricKeyPolicyFromProperties();
-		int bitsLength = symmetricKeyPolicy.getSecretKeyAlgorithmAndSpec().getKeyLength();
-		byte[] key = new byte[bitsLength / 4];
-		SecretKey secretKeyCreated = new SecretKeySpec(key, "AES");
+		final SymmetricKeyPolicy symmetricKeyPolicy = new SymmetricKeyPolicyFromProperties();
+		final int bitsLength = symmetricKeyPolicy.getSecretKeyAlgorithmAndSpec().getKeyLength();
+		final byte[] key = new byte[bitsLength / 4];
+		final SecretKey secretKeyCreated = new SecretKeySpec(key, "AES");
 
 		final String errorMsg =
 				"The specified key's length must be equal to symmetric key length in the policy: " + bitsLength + "; Found " + key.length * 8;

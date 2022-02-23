@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
-				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.admin</groupId>
 		<artifactId>online-voting-admin</artifactId>
-		<version>0.13.0.0</version>
+		<version>0.13.0.1</version>
 	</parent>
 
 	<artifactId>ov-admin-frontend</artifactId>
@@ -25,10 +24,10 @@
 				<artifactId>maven-resources-plugin</artifactId>
 				<executions>
 					<execution>
-						<phase>compile</phase>
 						<goals>
 							<goal>copy-resources</goal>
 						</goals>
+						<phase>compile</phase>
 						<configuration>
 							<outputDirectory>${basedir}/target/release</outputDirectory>
 							<resources>
@@ -45,10 +44,10 @@
 				<artifactId>maven-assembly-plugin</artifactId>
 				<executions>
 					<execution>
-						<phase>package</phase>
 						<goals>
 							<goal>single</goal>
 						</goals>
+						<phase>package</phase>
 						<configuration>
 							<descriptor>src/assembly/package.xml</descriptor>
 							<appendAssemblyId>false</appendAssemblyId>
@@ -62,24 +61,24 @@
 				<artifactId>maven-antrun-plugin</artifactId>
 				<executions>
 					<execution>
-						<phase>generate-sources</phase>
 						<goals>
 							<goal>run</goal>
 						</goals>
+						<phase>generate-sources</phase>
 						<configuration>
 							<target name="building">
 								<!-- WINDOWS EXEC -->
-								<exec executable="cmd" dir="${project.basedir}" osfamily="windows" failonerror="true">
+								<exec dir="${project.basedir}" executable="cmd" failonerror="true" osfamily="windows">
 									<arg line="/c npm install --unsafe-perm"/>
 								</exec>
-								<exec executable="cmd" dir="${project.basedir}" osfamily="windows" failonerror="true">
+								<exec dir="${project.basedir}" executable="cmd" failonerror="true" osfamily="windows">
 									<arg line="/c npm run release"/>
 								</exec>
 								<!-- LINUX EXEC -->
-								<exec executable="npm" dir="${project.basedir}" osfamily="unix" failonerror="true">
+								<exec dir="${project.basedir}" executable="npm" failonerror="true" osfamily="unix">
 									<arg line="install --unsafe-perm"/>
 								</exec>
-								<exec executable="npm" dir="${project.basedir}" osfamily="unix" failonerror="true">
+								<exec dir="${project.basedir}" executable="npm" failonerror="true" osfamily="unix">
 									<arg line="run release"/>
 								</exec>
 							</target>

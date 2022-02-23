@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.stores.service;
 
@@ -77,28 +77,28 @@ class StoresServiceTest {
 	public static void setUp() throws GeneralCryptoLibException, KeyStoreException, NoSuchFieldException, SecurityException, IllegalArgumentException,
 			IllegalAccessException, NoSuchAlgorithmException, CertificateException, IOException {
 
-		File outputDataDir = new File(TEST_DATA_PATH);
+		final File outputDataDir = new File(TEST_DATA_PATH);
 		if (!outputDataDir.exists()) {
 			outputDataDir.mkdirs();
 		}
 
 		_storesServiceForDefaultPolicy = new StoresService();
-		Field field = StoresService.class.getDeclaredField("provider");
+		final Field field = StoresService.class.getDeclaredField("provider");
 		field.setAccessible(true);
 		field.set(_storesServiceForDefaultPolicy, Provider.SUN);
 
 		_pkcs12KeyStore = _storesServiceForDefaultPolicy.createKeyStore(KeyStoreType.PKCS12);
 
-		KeyPair rootKeyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
+		final KeyPair rootKeyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
 		_rootPublicKey = rootKeyPair.getPublic();
 		_rootPrivateKey = rootKeyPair.getPrivate();
-		KeyPair keyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
+		final KeyPair keyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
 		_privateKey = keyPair.getPrivate();
 
 		_rootCertificate = X509CertificateTestDataGenerator.getRootAuthorityX509Certificate(rootKeyPair);
 		_certificate = X509CertificateTestDataGenerator.getSignX509Certificate(keyPair, rootKeyPair);
 
-		int numChars = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH);
+		final int numChars = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH);
 
 		_rootPrivateKeyPassword = PrimitivesTestDataGenerator.getCharArray64(numChars);
 		_privateKeyPassword = PrimitivesTestDataGenerator.getCharArray64(numChars);
@@ -107,20 +107,20 @@ class StoresServiceTest {
 		_rootPrivateKeyAlias = PrimitivesTestDataGenerator.getString32(numChars);
 		_privateKeyAlias = PrimitivesTestDataGenerator.getString32(numChars);
 
-		X509Certificate[] rootCertificateChain = new X509Certificate[1];
+		final X509Certificate[] rootCertificateChain = new X509Certificate[1];
 		rootCertificateChain[0] = _rootCertificate.getCertificate();
 		_pkcs12KeyStore.setKeyEntry(_rootPrivateKeyAlias, _rootPrivateKey, _rootPrivateKeyPassword, rootCertificateChain);
 
-		X509Certificate[] certificateChain = new X509Certificate[2];
+		final X509Certificate[] certificateChain = new X509Certificate[2];
 		certificateChain[0] = _certificate.getCertificate();
 		certificateChain[1] = _rootCertificate.getCertificate();
 		_pkcs12KeyStore.setKeyEntry(_privateKeyAlias, _privateKey, _privateKeyPassword, certificateChain);
 
-		try (FileOutputStream outStream = new FileOutputStream(PKCS12_KEY_STORE_PATH)) {
+		try (final FileOutputStream outStream = new FileOutputStream(PKCS12_KEY_STORE_PATH)) {
 			_pkcs12KeyStore.store(outStream, _keyStorePassword);
 		}
 
-		try (FileInputStream inStream = new FileInputStream(PKCS12_KEY_STORE_PATH)) {
+		try (final FileInputStream inStream = new FileInputStream(PKCS12_KEY_STORE_PATH)) {
 			_pkcs12KeyStoreLoaded = _storesServiceForDefaultPolicy.loadKeyStore(KeyStoreType.PKCS12, inStream, _keyStorePassword);
 		}
 	}
@@ -128,7 +128,7 @@ class StoresServiceTest {
 	@AfterAll
 	public static void tearDown() {
 
-		File outputDataDir = new File(TEST_DATA_PATH);
+		final File outputDataDir = new File(TEST_DATA_PATH);
 		if (!outputDataDir.exists()) {
 			outputDataDir.mkdirs();
 		}
@@ -137,7 +137,7 @@ class StoresServiceTest {
 	@Test
 	final void whenCreatePkcs12CanRetrieveRootPrivateKey() throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException {
 
-		Key rootPrivateKey = _pkcs12KeyStore.getKey(_rootPrivateKeyAlias, _rootPrivateKeyPassword);
+		final Key rootPrivateKey = _pkcs12KeyStore.getKey(_rootPrivateKeyAlias, _rootPrivateKeyPassword);
 
 		Assertions.assertArrayEquals(rootPrivateKey.getEncoded(), _rootPrivateKey.getEncoded());
 	}
@@ -147,9 +147,9 @@ class StoresServiceTest {
 			throws KeyStoreException, InvalidKeyException, CertificateException, NoSuchAlgorithmException, NoSuchProviderException,
 			SignatureException {
 
-		Certificate[] rootCertificateChain = _pkcs12KeyStore.getCertificateChain(_rootPrivateKeyAlias);
+		final Certificate[] rootCertificateChain = _pkcs12KeyStore.getCertificateChain(_rootPrivateKeyAlias);
 
-		Certificate rootCertificate = rootCertificateChain[0];
+		final Certificate rootCertificate = rootCertificateChain[0];
 
 		rootCertificate.verify(_rootPublicKey);
 
@@ -159,7 +159,7 @@ class StoresServiceTest {
 	@Test
 	final void whenCreatePkcs12CanRetrievePrivateKey() throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException {
 
-		Key privateKey = _pkcs12KeyStore.getKey(_privateKeyAlias, _privateKeyPassword);
+		final Key privateKey = _pkcs12KeyStore.getKey(_privateKeyAlias, _privateKeyPassword);
 
 		Assertions.assertArrayEquals(privateKey.getEncoded(), _privateKey.getEncoded());
 	}
@@ -169,10 +169,10 @@ class StoresServiceTest {
 			throws KeyStoreException, InvalidKeyException, CertificateException, NoSuchAlgorithmException, NoSuchProviderException,
 			SignatureException {
 
-		Certificate[] certificateChain = _pkcs12KeyStore.getCertificateChain(_privateKeyAlias);
+		final Certificate[] certificateChain = _pkcs12KeyStore.getCertificateChain(_privateKeyAlias);
 
-		Certificate certificate = certificateChain[0];
-		Certificate rootCertificate = certificateChain[1];
+		final Certificate certificate = certificateChain[0];
+		final Certificate rootCertificate = certificateChain[1];
 
 		certificate.verify(_rootPublicKey);
 		rootCertificate.verify(_rootPublicKey);
@@ -187,20 +187,20 @@ class StoresServiceTest {
 			KeyStoreException, UnrecoverableKeyException, NoSuchAlgorithmException, InvalidKeyException, CertificateException,
 			NoSuchProviderException, SignatureException {
 
-		Field field = StoresService.class.getDeclaredField("provider");
+		final Field field = StoresService.class.getDeclaredField("provider");
 		field.setAccessible(true);
 		field.set(_storesServiceForDefaultPolicy, Provider.BOUNCY_CASTLE);
-		KeyStore pkcs12KeyStore = _storesServiceForDefaultPolicy.createKeyStore(KeyStoreType.PKCS12);
+		final KeyStore pkcs12KeyStore = _storesServiceForDefaultPolicy.createKeyStore(KeyStoreType.PKCS12);
 
-		X509Certificate[] rootCertificateChain = new X509Certificate[1];
+		final X509Certificate[] rootCertificateChain = new X509Certificate[1];
 		rootCertificateChain[0] = _rootCertificate.getCertificate();
 		pkcs12KeyStore.setKeyEntry(_rootPrivateKeyAlias, _rootPrivateKey, _rootPrivateKeyPassword, rootCertificateChain);
 
-		Key privateKey = pkcs12KeyStore.getKey(_rootPrivateKeyAlias, _rootPrivateKeyPassword);
+		final Key privateKey = pkcs12KeyStore.getKey(_rootPrivateKeyAlias, _rootPrivateKeyPassword);
 		Assertions.assertArrayEquals(privateKey.getEncoded(), _rootPrivateKey.getEncoded());
 
-		Certificate[] certificateChain = _pkcs12KeyStore.getCertificateChain(_rootPrivateKeyAlias);
-		Certificate rootCertificate = certificateChain[0];
+		final Certificate[] certificateChain = _pkcs12KeyStore.getCertificateChain(_rootPrivateKeyAlias);
+		final Certificate rootCertificate = certificateChain[0];
 		rootCertificate.verify(_rootPublicKey);
 		Assertions.assertArrayEquals(rootCertificate.getEncoded(), _rootCertificate.getEncoded());
 	}
@@ -208,7 +208,7 @@ class StoresServiceTest {
 	@Test
 	final void whenLoadPkcs12CanRetrieveRootPrivateKey() throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException {
 
-		Key privateKey = _pkcs12KeyStoreLoaded.getKey(_rootPrivateKeyAlias, _rootPrivateKeyPassword);
+		final Key privateKey = _pkcs12KeyStoreLoaded.getKey(_rootPrivateKeyAlias, _rootPrivateKeyPassword);
 
 		Assertions.assertArrayEquals(privateKey.getEncoded(), _rootPrivateKey.getEncoded());
 	}
@@ -218,9 +218,9 @@ class StoresServiceTest {
 			throws KeyStoreException, InvalidKeyException, CertificateException, NoSuchAlgorithmException, NoSuchProviderException,
 			SignatureException {
 
-		Certificate[] certificateChain = _pkcs12KeyStoreLoaded.getCertificateChain(_rootPrivateKeyAlias);
+		final Certificate[] certificateChain = _pkcs12KeyStoreLoaded.getCertificateChain(_rootPrivateKeyAlias);
 
-		Certificate rootCertificate = certificateChain[0];
+		final Certificate rootCertificate = certificateChain[0];
 
 		rootCertificate.verify(_rootPublicKey);
 
@@ -230,7 +230,7 @@ class StoresServiceTest {
 	@Test
 	final void whenLoadPkcs12CanRetrievePrivateKey() throws UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException {
 
-		Key privateKey = _pkcs12KeyStoreLoaded.getKey(_privateKeyAlias, _privateKeyPassword);
+		final Key privateKey = _pkcs12KeyStoreLoaded.getKey(_privateKeyAlias, _privateKeyPassword);
 
 		Assertions.assertArrayEquals(privateKey.getEncoded(), _privateKey.getEncoded());
 	}
@@ -240,10 +240,10 @@ class StoresServiceTest {
 			throws KeyStoreException, InvalidKeyException, CertificateException, NoSuchAlgorithmException, NoSuchProviderException,
 			SignatureException {
 
-		Certificate[] certificateChain = _pkcs12KeyStoreLoaded.getCertificateChain(_privateKeyAlias);
+		final Certificate[] certificateChain = _pkcs12KeyStoreLoaded.getCertificateChain(_privateKeyAlias);
 
-		Certificate certificate = certificateChain[0];
-		Certificate rootCertificate = certificateChain[1];
+		final Certificate certificate = certificateChain[0];
+		final Certificate rootCertificate = certificateChain[1];
 
 		certificate.verify(_rootPublicKey);
 		rootCertificate.verify(_rootPublicKey);
@@ -258,28 +258,28 @@ class StoresServiceTest {
 			KeyStoreException, NoSuchAlgorithmException, CertificateException, IOException, UnrecoverableKeyException, InvalidKeyException,
 			NoSuchProviderException, SignatureException {
 
-		Field field = StoresService.class.getDeclaredField("provider");
+		final Field field = StoresService.class.getDeclaredField("provider");
 		field.setAccessible(true);
 		field.set(_storesServiceForDefaultPolicy, Provider.BOUNCY_CASTLE);
 		KeyStore pkcs12KeyStore = _storesServiceForDefaultPolicy.createKeyStore(KeyStoreType.PKCS12);
 
-		X509Certificate[] rootCertificateChain = new X509Certificate[1];
+		final X509Certificate[] rootCertificateChain = new X509Certificate[1];
 		rootCertificateChain[0] = _rootCertificate.getCertificate();
 		pkcs12KeyStore.setKeyEntry(_rootPrivateKeyAlias, _rootPrivateKey, _rootPrivateKeyPassword, rootCertificateChain);
 
-		try (FileOutputStream outStream = new FileOutputStream(PKCS12_KEY_STORE_PATH)) {
+		try (final FileOutputStream outStream = new FileOutputStream(PKCS12_KEY_STORE_PATH)) {
 			pkcs12KeyStore.store(outStream, _keyStorePassword);
 		}
 
-		try (FileInputStream inStream = new FileInputStream(PKCS12_KEY_STORE_PATH)) {
+		try (final FileInputStream inStream = new FileInputStream(PKCS12_KEY_STORE_PATH)) {
 			pkcs12KeyStore = _storesServiceForDefaultPolicy.loadKeyStore(KeyStoreType.PKCS12, inStream, _keyStorePassword);
 		}
 
-		Key privateKey = pkcs12KeyStore.getKey(_rootPrivateKeyAlias, _rootPrivateKeyPassword);
+		final Key privateKey = pkcs12KeyStore.getKey(_rootPrivateKeyAlias, _rootPrivateKeyPassword);
 		Assertions.assertArrayEquals(privateKey.getEncoded(), _rootPrivateKey.getEncoded());
 
-		Certificate[] certificateChain = pkcs12KeyStore.getCertificateChain(_rootPrivateKeyAlias);
-		Certificate rootCertificate = certificateChain[0];
+		final Certificate[] certificateChain = pkcs12KeyStore.getCertificateChain(_rootPrivateKeyAlias);
+		final Certificate rootCertificate = certificateChain[0];
 		rootCertificate.verify(_rootPublicKey);
 		Assertions.assertArrayEquals(rootCertificate.getEncoded(), _rootCertificate.getEncoded());
 	}

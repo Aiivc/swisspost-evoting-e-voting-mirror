@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.extendedkeystore.service;
 
@@ -97,13 +97,13 @@ class ExtendedKeyStoreServiceTest {
 		secretKeyPassword = SksTestDataGenerator.getPassword();
 		elGamalPrivateKeyPassword = SksTestDataGenerator.getPassword();
 
-		KeyPair rootKeyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
+		final KeyPair rootKeyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
 		rootPrivateKey = rootKeyPair.getPrivate();
 		rootCertificate = X509CertificateTestDataGenerator.getRootAuthorityX509Certificate(rootKeyPair).getCertificate();
 		rootCertificateChain = new Certificate[1];
 		rootCertificateChain[0] = rootCertificate;
 
-		KeyPair leafKeyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
+		final KeyPair leafKeyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
 		leafCertificate = X509CertificateTestDataGenerator.getSignX509Certificate(leafKeyPair, rootKeyPair).getCertificate();
 		leafPrivateKey = leafKeyPair.getPrivate();
 		leafCertificateChain = new Certificate[2];
@@ -113,7 +113,7 @@ class ExtendedKeyStoreServiceTest {
 		secretKey1 = SymmetricTestDataGenerator.getSecretKeyForEncryption();
 		secretKey2 = SymmetricTestDataGenerator.getSecretKeyForEncryption();
 
-		ZpSubgroup group = MathematicalTestDataGenerator.getQrSubgroup();
+		final ZpSubgroup group = MathematicalTestDataGenerator.getQrSubgroup();
 		elGamalPrivateKey1 = ElGamalTestDataGenerator.getKeyPair(group, NUM_ELGAMAL_KEY_ELEMENTS).getPrivateKeys();
 		elGamalPrivateKey2 = ElGamalTestDataGenerator.getKeyPair(group, NUM_ELGAMAL_KEY_ELEMENTS).getPrivateKeys();
 
@@ -128,9 +128,9 @@ class ExtendedKeyStoreServiceTest {
 
 		extendedKeyStorePassword = SksTestDataGenerator.getPassword();
 
-		try (OutputStream outStream = new FileOutputStream(EXTENDED_KEY_STORE_PATH)) {
+		try (final OutputStream outStream = new FileOutputStream(EXTENDED_KEY_STORE_PATH)) {
 			extendedKeyStore.store(outStream, extendedKeyStorePassword);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new GeneralCryptoLibException("Could not store Extended key store to path " + EXTENDED_KEY_STORE_PATH, e);
 		}
 
@@ -138,7 +138,7 @@ class ExtendedKeyStoreServiceTest {
 
 		extendedKeyStoreAsJson = extendedKeyStore.toJSON(extendedKeyStorePassword);
 
-		int index = CommonTestDataGenerator.getInt(0, (leafPrivateKeyAlias.length() - 1));
+		final int index = CommonTestDataGenerator.getInt(0, (leafPrivateKeyAlias.length() - 1));
 		StringBuilder builder = new StringBuilder(leafPrivateKeyAlias);
 		builder.setCharAt(index, '_');
 		aliasWithUnderscoreChar = builder.toString();
@@ -149,30 +149,30 @@ class ExtendedKeyStoreServiceTest {
 
 	@Test
 	void whenSetAndGetRootPrivateKeyFromKeyStoreThenOk() throws GeneralCryptoLibException {
-		PrivateKey privateKey = extendedKeyStore.getPrivateKeyEntry(rootPrivateKeyAlias, privateKeyPassword);
+		final PrivateKey privateKey = extendedKeyStore.getPrivateKeyEntry(rootPrivateKeyAlias, privateKeyPassword);
 
 		assertArrayEquals(privateKey.getEncoded(), rootPrivateKey.getEncoded());
 	}
 
 	@Test
 	void whenSetAndGetRootCertificateChainFromKeyStoreThenOk() throws GeneralCryptoLibException, CertificateException {
-		Certificate[] certificateChain = extendedKeyStore.getCertificateChain(rootPrivateKeyAlias);
+		final Certificate[] certificateChain = extendedKeyStore.getCertificateChain(rootPrivateKeyAlias);
 
-		Certificate certificate = certificateChain[0];
+		final Certificate certificate = certificateChain[0];
 
 		assertArrayEquals(certificate.getEncoded(), rootCertificate.getEncoded());
 	}
 
 	@Test
 	void whenSetAndGetLeafPrivateKeyFromKeyStoreThenOk() throws GeneralCryptoLibException {
-		PrivateKey privateKey = extendedKeyStore.getPrivateKeyEntry(leafPrivateKeyAlias, privateKeyPassword);
+		final PrivateKey privateKey = extendedKeyStore.getPrivateKeyEntry(leafPrivateKeyAlias, privateKeyPassword);
 
 		assertArrayEquals(privateKey.getEncoded(), leafPrivateKey.getEncoded());
 	}
 
 	@Test
 	void whenSetAndGetLeafCertificateChainFromKeyStoreThenOk() throws GeneralCryptoLibException, CertificateException {
-		Certificate[] certificateChain = extendedKeyStore.getCertificateChain(leafPrivateKeyAlias);
+		final Certificate[] certificateChain = extendedKeyStore.getCertificateChain(leafPrivateKeyAlias);
 
 		assertArrayEquals(certificateChain[0].getEncoded(), leafCertificate.getEncoded());
 		assertArrayEquals(certificateChain[1].getEncoded(), rootCertificate.getEncoded());
@@ -202,7 +202,7 @@ class ExtendedKeyStoreServiceTest {
 
 	@Test
 	void whenPrivateKeyGetAliasesFromKeyStoreThenOk() {
-		List<String> privateKeyAliases = extendedKeyStore.getPrivateKeyAliases();
+		final List<String> privateKeyAliases = extendedKeyStore.getPrivateKeyAliases();
 
 		assertEquals(privateKeyAliases.get(0), rootPrivateKeyAlias);
 		assertEquals(privateKeyAliases.get(1), leafPrivateKeyAlias);
@@ -210,7 +210,7 @@ class ExtendedKeyStoreServiceTest {
 
 	@Test
 	void whenGetSecretAliasesFromKeyStoreThenOk() {
-		List<String> secretKeyAliases = extendedKeyStore.getSecretKeyAliases();
+		final List<String> secretKeyAliases = extendedKeyStore.getSecretKeyAliases();
 
 		assertEquals(secretKeyAliases.get(0), secretKey1Alias);
 		assertEquals(secretKeyAliases.get(1), secretKey2Alias);
@@ -218,7 +218,7 @@ class ExtendedKeyStoreServiceTest {
 
 	@Test
 	void whenGetElGamalPrivateKeyAliasesFromKeyStoreThenOk() {
-		List<String> elGamalPrivateKeyAliases = extendedKeyStore.getElGamalPrivateKeyAliases();
+		final List<String> elGamalPrivateKeyAliases = extendedKeyStore.getElGamalPrivateKeyAliases();
 
 		assertEquals(elGamalPrivateKeyAliases.get(0), elGamalPrivateKey1Alias);
 		assertEquals(elGamalPrivateKeyAliases.get(1), elGamalPrivateKey2Alias);
@@ -227,7 +227,7 @@ class ExtendedKeyStoreServiceTest {
 	@Test
 	void whenSetKeyEntryUsingAliasWithUnderscoreCharThenOk() {
 		assertAll(() -> assertDoesNotThrow(
-				() -> extendedKeyStore.setPrivateKeyEntry(aliasWithUnderscoreChar, rootPrivateKey, privateKeyPassword, rootCertificateChain)),
+						() -> extendedKeyStore.setPrivateKeyEntry(aliasWithUnderscoreChar, rootPrivateKey, privateKeyPassword, rootCertificateChain)),
 				() -> assertDoesNotThrow(
 						() -> extendedKeyStore.setPrivateKeyEntry(aliasWithUnderscoreChar, leafPrivateKey, privateKeyPassword, leafCertificateChain)),
 
@@ -243,7 +243,7 @@ class ExtendedKeyStoreServiceTest {
 	@Test
 	void whenSetKeyEntryUsingAliasWithHyphenCharThenOk() {
 		assertAll(() -> assertDoesNotThrow(
-				() -> extendedKeyStore.setPrivateKeyEntry(aliasWithHyphenChar, leafPrivateKey, privateKeyPassword, rootCertificateChain)),
+						() -> extendedKeyStore.setPrivateKeyEntry(aliasWithHyphenChar, leafPrivateKey, privateKeyPassword, rootCertificateChain)),
 				() -> assertDoesNotThrow(() -> extendedKeyStore.setSecretKeyEntry(aliasWithHyphenChar, secretKey1, secretKeyPassword)),
 				() -> assertDoesNotThrow(
 						() -> extendedKeyStore.setElGamalPrivateKeyEntry(aliasWithHyphenChar, elGamalPrivateKey1, elGamalPrivateKeyPassword)));
@@ -269,8 +269,8 @@ class ExtendedKeyStoreServiceTest {
 
 	@Test
 	void whenSerializeAndDeserializeKeyStoreThenOk() throws GeneralCryptoLibException, IOException {
-		CryptoAPIExtendedKeyStore deserializedExtendedKeyStore;
-		try (InputStream inStream = new ByteArrayInputStream(extendedKeyStoreAsJson.getBytes(StandardCharsets.UTF_8))) {
+		final CryptoAPIExtendedKeyStore deserializedExtendedKeyStore;
+		try (final InputStream inStream = new ByteArrayInputStream(extendedKeyStoreAsJson.getBytes(StandardCharsets.UTF_8))) {
 			deserializedExtendedKeyStore = keyStoreService.loadKeyStoreFromJSON(inStream, new PasswordProtection(extendedKeyStorePassword));
 		}
 

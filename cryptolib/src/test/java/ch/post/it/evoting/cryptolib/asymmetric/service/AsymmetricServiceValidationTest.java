@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.asymmetric.service;
 
@@ -75,7 +75,7 @@ class AsymmetricServiceValidationTest {
 		publicKeyForVerification = keyPair.getPublic();
 		privateKeyForSigning = keyPair.getPrivate();
 
-		int dataByteLength = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_BYTE_ARRAY_LENGTH);
+		final int dataByteLength = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_BYTE_ARRAY_LENGTH);
 
 		data = PrimitivesTestDataGenerator.getByteArray(dataByteLength);
 
@@ -239,7 +239,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("asymmetricallyEncrypt")
-	void testAsymmetricEncryptionValidation(PublicKey key, byte[] data, String errorMsg) {
+	void testAsymmetricEncryptionValidation(final PublicKey key, final byte[] data, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> asymmetricServiceForDefaultPolicy.encrypt(key, data));
 		assertTrue(exception.getMessage().contains(errorMsg));
@@ -247,7 +247,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("asymmetricallyDecrypt")
-	void testAsymmetricDecryptionValidation(PrivateKey key, byte[] data, String errorMsg) {
+	void testAsymmetricDecryptionValidation(final PrivateKey key, final byte[] data, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> asymmetricServiceForDefaultPolicy.decrypt(key, data));
 		assertTrue(exception.getMessage().contains(errorMsg));
@@ -255,7 +255,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("sign")
-	void testSigningValidation(PrivateKey key, byte[][] data, String errorMsg) {
+	void testSigningValidation(final PrivateKey key, final byte[][] data, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> asymmetricServiceForDefaultPolicy.sign(key, data));
 		assertTrue(exception.getMessage().contains(errorMsg));
@@ -263,7 +263,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("verifySignature")
-	void testSignatureVerificationValidation(byte[] signature, PublicKey key, byte[][] data, String errorMsg) {
+	void testSignatureVerificationValidation(final byte[] signature, final PublicKey key, final byte[][] data, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> asymmetricServiceForDefaultPolicy.verifySignature(signature, key, data));
 		assertTrue(exception.getMessage().contains(errorMsg));
@@ -271,7 +271,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("signFromDataInputStream")
-	void testSigningFromDataInputStreamValidation(PrivateKey key, InputStream inStream, String errorMsg) {
+	void testSigningFromDataInputStreamValidation(final PrivateKey key, final InputStream inStream, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> asymmetricServiceForDefaultPolicy.sign(key, inStream));
 		assertTrue(exception.getMessage().contains(errorMsg));
@@ -279,7 +279,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("verifySignatureFromDataInputStream")
-	void testSignatureVerificationFromDataInputStreamValidation(byte[] signature, PublicKey key, InputStream inStream, String errorMsg) {
+	void testSignatureVerificationFromDataInputStreamValidation(final byte[] signature, final PublicKey key, final InputStream inStream, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> asymmetricServiceForDefaultPolicy.verifySignature(signature, key, inStream));
 		assertTrue(exception.getMessage().contains(errorMsg));
@@ -287,7 +287,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("convertPublicKeyForEncryptionToPem")
-	void testPublicKeyForEncryptionConversionToPemValidation(PublicKey key, String errorMsg) {
+	void testPublicKeyForEncryptionConversionToPemValidation(final PublicKey key, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> keyPairConverter.exportPublicKeyForEncryptingToPem(key));
 		assertEquals(errorMsg, exception.getMessage());
@@ -295,7 +295,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("convertPrivateKeyForEncryptionToPem")
-	void testPrivateKeyForEncryptionConversionToPemValidation(PrivateKey key, String errorMsg) {
+	void testPrivateKeyForEncryptionConversionToPemValidation(final PrivateKey key, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> keyPairConverter.exportPrivateKeyForEncryptingToPem(key));
 		assertEquals(errorMsg, exception.getMessage());
@@ -303,7 +303,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("getPublicKeyForEncryptionFromPem")
-	void testPublicKeyForEncryptionRetrievalFromPemValidation(String pemStr, String errorMsg) {
+	void testPublicKeyForEncryptionRetrievalFromPemValidation(final String pemStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> keyPairConverter.getPublicKeyForEncryptingFromPem(pemStr));
 		assertEquals(errorMsg, exception.getMessage());
@@ -311,7 +311,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("getPrivateKeyForEncryptionFromPem")
-	void testPrivateKeyForEncryptionRetrievalFromPemValidation(String pemStr, String errorMsg) {
+	void testPrivateKeyForEncryptionRetrievalFromPemValidation(final String pemStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> keyPairConverter.getPrivateKeyForEncryptingFromPem(pemStr));
 		assertEquals(errorMsg, exception.getMessage());
@@ -319,7 +319,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("convertPublicKeyForSigningToPem")
-	void testPublicKeyForSigningConversionToPemValidation(PublicKey key, String errorMsg) {
+	void testPublicKeyForSigningConversionToPemValidation(final PublicKey key, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> keyPairConverter.exportPublicKeyForSigningToPem(key));
 		assertEquals(errorMsg, exception.getMessage());
@@ -327,7 +327,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("convertPrivateKeyForSigningToPem")
-	void testPrivateKeyForSigningConversionToPemValidation(PrivateKey key, String errorMsg) {
+	void testPrivateKeyForSigningConversionToPemValidation(final PrivateKey key, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> keyPairConverter.exportPrivateKeyForSigningToPem(key));
 		assertEquals(errorMsg, exception.getMessage());
@@ -335,7 +335,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("getPublicKeyForSigningFromPem")
-	void testPublicKeyForSigningRetrievalFromPemValidation(String pemStr, String errorMsg) {
+	void testPublicKeyForSigningRetrievalFromPemValidation(final String pemStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> keyPairConverter.getPublicKeyForSigningFromPem(pemStr));
 		assertEquals(errorMsg, exception.getMessage());
@@ -343,7 +343,7 @@ class AsymmetricServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("getPrivateKeyForSigningFromPem")
-	void testGetPrivateKeyForSigningRetrievalFromPemValidation(String pemStr, String errorMsg) {
+	void testGetPrivateKeyForSigningRetrievalFromPemValidation(final String pemStr, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> keyPairConverter.getPrivateKeyForEncryptingFromPem(pemStr));
 		assertEquals(errorMsg, exception.getMessage());

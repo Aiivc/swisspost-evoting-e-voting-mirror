@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.groups.activity;
 
@@ -46,11 +46,11 @@ public final class GroupElementsDivider {
 
 		validateInput(groupElementsList1, groupElementsList2, group);
 
-		List<E> newList = new ArrayList<>();
+		final List<E> newList = new ArrayList<>();
 
 		for (int i = 0; i < groupElementsList1.size(); i++) {
 
-			E newElement = (E) groupElementsList1.get(i).multiply(groupElementsList2.get(i).invert());
+			final E newElement = (E) groupElementsList1.get(i).multiply(groupElementsList2.get(i).invert());
 
 			newList.add(newElement);
 		}

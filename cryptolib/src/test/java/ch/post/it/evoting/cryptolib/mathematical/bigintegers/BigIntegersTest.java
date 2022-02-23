@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.mathematical.bigintegers;
 
@@ -32,7 +32,7 @@ class BigIntegersTest {
 
 	@Test
 	void testModPow() {
-		BigInteger minusOne = BigInteger.ONE.negate();
+		final BigInteger minusOne = BigInteger.ONE.negate();
 
 		// Base 	Exponent 	modulus 	Expected result of modPow operation
 		// 0 	0 	7 	1
@@ -99,8 +99,8 @@ class BigIntegersTest {
 		assertThrows(ArithmeticException.class, () -> modPow(BigInteger.ZERO, oneNegate, ELEVEN));
 	}
 
-	private void runModPowTest(BigInteger base, BigInteger exponent, BigInteger modulus) {
-		String message = String.format("BigIntegers.modPow diverges from Java for: %s ^ %s mod %s", base, exponent, modulus);
+	private void runModPowTest(final BigInteger base, final BigInteger exponent, final BigInteger modulus) {
+		final String message = String.format("BigIntegers.modPow diverges from Java for: %s ^ %s mod %s", base, exponent, modulus);
 		assertEquals(base.modPow(exponent, modulus), modPow(base, exponent, modulus), message);
 	}
 

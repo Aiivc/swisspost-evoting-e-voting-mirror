@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.service;
 
@@ -70,12 +70,12 @@ class CertificatesServiceValidationTest {
 		rootKeyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
 		rootPrivateKey = rootKeyPair.getPrivate();
 
-		KeyPair keyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
+		final KeyPair keyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
 
 		certificateData = X509CertificateTestDataGenerator.getCertificateData(keyPair);
 		certificate = certificatesServiceForDefaultPolicy.createSignX509Certificate(certificateData, rootPrivateKey);
 
-		byte[] emptyByteArray = new byte[0];
+		final byte[] emptyByteArray = new byte[0];
 
 		nullContentPublicKey = new TestPublicKey(null);
 		emptyContentPublicKey = new TestPublicKey(emptyByteArray);
@@ -97,8 +97,8 @@ class CertificatesServiceValidationTest {
 		final String commonName = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.ISSUER_COMMON_NAME_PROPERTY_NAME));
 		final String country = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.ISSUER_COUNTRY_PROPERTY_NAME));
 
-		int attributeMaxLength = X509CertificateConstants.X509_DISTINGUISHED_NAME_ATTRIBUTE_MAX_SIZE;
-		int attributeOutOfBoundsLength = attributeMaxLength + 1;
+		final int attributeMaxLength = X509CertificateConstants.X509_DISTINGUISHED_NAME_ATTRIBUTE_MAX_SIZE;
+		final int attributeOutOfBoundsLength = attributeMaxLength + 1;
 		final String aboveMaxLengthAttribute = PrimitivesTestDataGenerator.getString64(attributeOutOfBoundsLength);
 
 		final String attributeWithIllegalChar = X509CertificateTestDataGenerator.getDnAttributeWithIllegalCharacter();
@@ -123,14 +123,14 @@ class CertificatesServiceValidationTest {
 		final String commonName = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.ISSUER_COMMON_NAME_PROPERTY_NAME));
 		final String country = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.ISSUER_COUNTRY_PROPERTY_NAME));
 
-		int attributeMaxLength = X509CertificateConstants.X509_DISTINGUISHED_NAME_ATTRIBUTE_MAX_SIZE;
-		int attributeOutOfBoundsLength = attributeMaxLength + 1;
+		final int attributeMaxLength = X509CertificateConstants.X509_DISTINGUISHED_NAME_ATTRIBUTE_MAX_SIZE;
+		final int attributeOutOfBoundsLength = attributeMaxLength + 1;
 		final String aboveMaxLengthAttribute = PrimitivesTestDataGenerator.getString64(attributeOutOfBoundsLength);
 
 		final String attributeWithIllegalChar = X509CertificateTestDataGenerator.getDnAttributeWithIllegalCharacter();
 
 		return Stream.of(arguments(commonName, country, null, "Organizational unit is null."), arguments(commonName, country, aboveMaxLengthAttribute,
-				"Organizational unit length must be less than or equal to : " + attributeMaxLength + "; Found " + attributeOutOfBoundsLength),
+						"Organizational unit length must be less than or equal to : " + attributeMaxLength + "; Found " + attributeOutOfBoundsLength),
 				arguments(commonName, country, attributeWithIllegalChar, "Organizational unit contains characters that are not ASCII printable."));
 	}
 
@@ -142,14 +142,14 @@ class CertificatesServiceValidationTest {
 		final String commonName = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.ISSUER_COMMON_NAME_PROPERTY_NAME));
 		final String country = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.ISSUER_COUNTRY_PROPERTY_NAME));
 
-		int attributeMaxLength = X509CertificateConstants.X509_DISTINGUISHED_NAME_ATTRIBUTE_MAX_SIZE;
-		int attributeOutOfBoundsLength = attributeMaxLength + 1;
+		final int attributeMaxLength = X509CertificateConstants.X509_DISTINGUISHED_NAME_ATTRIBUTE_MAX_SIZE;
+		final int attributeOutOfBoundsLength = attributeMaxLength + 1;
 		final String aboveMaxLengthAttribute = PrimitivesTestDataGenerator.getString64(attributeOutOfBoundsLength);
 
 		final String attributeWithIllegalChar = X509CertificateTestDataGenerator.getDnAttributeWithIllegalCharacter();
 
 		return Stream.of(arguments(commonName, country, null, "Organization is null."), arguments(commonName, country, aboveMaxLengthAttribute,
-				"Organization length must be less than or equal to : " + attributeMaxLength + "; Found " + attributeOutOfBoundsLength),
+						"Organization length must be less than or equal to : " + attributeMaxLength + "; Found " + attributeOutOfBoundsLength),
 				arguments(commonName, country, attributeWithIllegalChar, "Organization contains characters that are not ASCII printable" + "."));
 	}
 
@@ -161,32 +161,32 @@ class CertificatesServiceValidationTest {
 		final String commonName = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.ISSUER_COMMON_NAME_PROPERTY_NAME));
 		final String country = String.valueOf(config.getPropertyValue(X509CertificateTestConstants.ISSUER_COUNTRY_PROPERTY_NAME));
 
-		int attributeMaxLength = X509CertificateConstants.X509_DISTINGUISHED_NAME_ATTRIBUTE_MAX_SIZE;
-		int attributeOutOfBoundsLength = attributeMaxLength + 1;
+		final int attributeMaxLength = X509CertificateConstants.X509_DISTINGUISHED_NAME_ATTRIBUTE_MAX_SIZE;
+		final int attributeOutOfBoundsLength = attributeMaxLength + 1;
 		final String aboveMaxLengthAttribute = PrimitivesTestDataGenerator.getString64(attributeOutOfBoundsLength);
 
 		final String attributeWithIllegalChar = X509CertificateTestDataGenerator.getDnAttributeWithIllegalCharacter();
 
 		return Stream.of(arguments(commonName, country, null, "Locality is null."), arguments(commonName, country, aboveMaxLengthAttribute,
-				"Locality length must be less than or equal to : " + attributeMaxLength + "; Found " + attributeOutOfBoundsLength),
+						"Locality length must be less than or equal to : " + attributeMaxLength + "; Found " + attributeOutOfBoundsLength),
 				arguments(commonName, country, attributeWithIllegalChar, "Locality contains characters that are not ASCII printable."));
 	}
 
 	static Stream<Arguments> createValidityDates() throws GeneralCryptoLibException {
 
-		Properties properties = getRootCertificateProperties();
-		PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
+		final Properties properties = getRootCertificateProperties();
+		final PolicyFromPropertiesHelper config = new PolicyFromPropertiesHelper(properties);
 
-		int numYearsValidity = Integer.parseInt(config.getPropertyValue(X509CertificateTestConstants.NUMBER_YEARS_VALIDITY_REMAINING_PROPERTY_NAME));
+		final int numYearsValidity = Integer.parseInt(config.getPropertyValue(X509CertificateTestConstants.NUMBER_YEARS_VALIDITY_REMAINING_PROPERTY_NAME));
 
-		Date notBefore = new Date(System.currentTimeMillis());
-		Calendar calendar = Calendar.getInstance();
+		final Date notBefore = new Date(System.currentTimeMillis());
+		final Calendar calendar = Calendar.getInstance();
 		calendar.add(Calendar.YEAR, numYearsValidity);
-		Date notAfter = calendar.getTime();
+		final Date notAfter = calendar.getTime();
 
-		Date maxDate = X509CertificateTestDataGenerator.getMaximumDateOfValidity();
-		Date aboveMaxNotBefore = X509CertificateTestDataGenerator.getDateAfterMaximum(1);
-		Date aboveMaxNotAfter = X509CertificateTestDataGenerator.getDateAfterMaximum(2);
+		final Date maxDate = X509CertificateTestDataGenerator.getMaximumDateOfValidity();
+		final Date aboveMaxNotBefore = X509CertificateTestDataGenerator.getDateAfterMaximum(1);
+		final Date aboveMaxNotAfter = X509CertificateTestDataGenerator.getDateAfterMaximum(2);
 
 		return Stream
 				.of(arguments(null, notAfter, "Starting date of validity is null."), arguments(notBefore, null, "Ending date of validity is null."),
@@ -230,7 +230,7 @@ class CertificatesServiceValidationTest {
 
 	static Stream<Arguments> createRootAuthorityCertificate() throws GeneralCryptoLibException {
 
-		RootCertificateData rootCertificateData = X509CertificateTestDataGenerator.getRootCertificateData(rootKeyPair);
+		final RootCertificateData rootCertificateData = X509CertificateTestDataGenerator.getRootCertificateData(rootKeyPair);
 
 		return Stream.of(arguments(null, rootPrivateKey, "Certificate data is null."),
 				arguments(rootCertificateData, null, "Issuer private key is null" + "."),
@@ -295,7 +295,7 @@ class CertificatesServiceValidationTest {
 	}
 
 	private static Properties getRootCertificateProperties() {
-		Properties properties = new Properties();
+		final Properties properties = new Properties();
 		properties.setProperty(X509CertificateTestConstants.ISSUER_COMMON_NAME_PROPERTY_NAME, "Test Root Certificate");
 		properties.setProperty(X509CertificateTestConstants.ISSUER_ORGANIZATIONAL_UNIT_PROPERTY_NAME, "Test Organizational Unit");
 		properties.setProperty(X509CertificateTestConstants.ISSUER_ORGANIZATION_PROPERTY_NAME, "Test Organization");
@@ -306,9 +306,9 @@ class CertificatesServiceValidationTest {
 	}
 
 	private static void setCertificateDataWithUnsetData(final PublicKey publicKey) throws GeneralCryptoLibException {
-		X509DistinguishedName issuerDn = X509CertificateTestDataGenerator.getRootDistinguishedName();
-		X509DistinguishedName subjectDn = X509CertificateTestDataGenerator.getDistinguishedName();
-		ValidityDates validityDates = X509CertificateTestDataGenerator.getRootValidityDates();
+		final X509DistinguishedName issuerDn = X509CertificateTestDataGenerator.getRootDistinguishedName();
+		final X509DistinguishedName subjectDn = X509CertificateTestDataGenerator.getDistinguishedName();
+		final ValidityDates validityDates = X509CertificateTestDataGenerator.getRootValidityDates();
 
 		certificateDataWithNullIssuerDn = new CertificateData();
 		certificateDataWithNullIssuerDn.setSubjectPublicKey(publicKey);
@@ -333,7 +333,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createX509DistinguishedNameBuilder")
-	void testX509DistinguishedNameBuilderCreationValidation(String commonName, String country, String errorMsg) {
+	void testX509DistinguishedNameBuilderCreationValidation(final String commonName, final String country, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new X509DistinguishedName.Builder(commonName, country));
 		assertEquals(errorMsg, exception.getMessage());
@@ -341,7 +341,8 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createX509DistinguishedNameOrganizationalUnit")
-	void testX509DistinguishedNameOrganizationalUnitCreationValidation(String commonName, String country, String orgUnit, String errorMsg)
+	void testX509DistinguishedNameOrganizationalUnitCreationValidation(
+			final String commonName, final String country, final String orgUnit, final String errorMsg)
 			throws GeneralCryptoLibException {
 		final X509DistinguishedName.Builder builder = new X509DistinguishedName.Builder(commonName, country);
 		// We explicitly expect an exception from addOrganizationalUnit() and not builder
@@ -351,7 +352,8 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createX509DistinguishedNameOrganization")
-	void testX509DistinguishedNameOrganizationCreationValidation(String commonName, String country, String organization, String errorMsg)
+	void testX509DistinguishedNameOrganizationCreationValidation(
+			final String commonName, final String country, final String organization, final String errorMsg)
 			throws GeneralCryptoLibException {
 		final X509DistinguishedName.Builder builder = new X509DistinguishedName.Builder(commonName, country);
 		// We explicitly expect an exception from addOrganization() and not builder
@@ -361,7 +363,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createX509DistinguishedNameLocality")
-	void testX509DistinguishedNameLocalityCreationValidation(String commonName, String country, String locality, String errorMsg)
+	void testX509DistinguishedNameLocalityCreationValidation(final String commonName, final String country, final String locality, final String errorMsg)
 			throws GeneralCryptoLibException {
 		final X509DistinguishedName.Builder builder = new X509DistinguishedName.Builder(commonName, country);
 		// We explicitly expect an exception from addLocality() and not builder
@@ -371,14 +373,14 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createValidityDates")
-	void testValidityDatesCreationValidation(Date notBefore, Date notAfter, String errorMsg) {
+	void testValidityDatesCreationValidation(final Date notBefore, final Date notAfter, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ValidityDates(notBefore, notAfter));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("setRootCertificateDataSubjectDn")
-	void testRootCertificateDataSubjectDnSettingValidation(X509DistinguishedName subjectDn, String errorMsg) {
+	void testRootCertificateDataSubjectDnSettingValidation(final X509DistinguishedName subjectDn, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new RootCertificateData().setSubjectDn(subjectDn));
 		assertEquals(errorMsg, exception.getMessage());
@@ -386,7 +388,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("setRootCertificateDataValidiatyDates")
-	void testRootCertificateDataValidityDatesSettingValidation(ValidityDates validityDates, String errorMsg) {
+	void testRootCertificateDataValidityDatesSettingValidation(final ValidityDates validityDates, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new RootCertificateData().setValidityDates(validityDates));
 		assertEquals(errorMsg, exception.getMessage());
@@ -394,7 +396,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("setRootCertificateDataSubjectPublicKey")
-	void testRootCertificateDataValidityDatesSettingValidation(PublicKey subjectPublicKey, String errorMsg) {
+	void testRootCertificateDataValidityDatesSettingValidation(final PublicKey subjectPublicKey, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new RootCertificateData().setSubjectPublicKey(subjectPublicKey));
 		assertEquals(errorMsg, exception.getMessage());
@@ -402,7 +404,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("setCertificateDataSubjectDn")
-	void testCertificateDataSubjectDnSettingValidation(X509DistinguishedName subjectDn, String errorMsg) {
+	void testCertificateDataSubjectDnSettingValidation(final X509DistinguishedName subjectDn, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new CertificateData().setSubjectDn(subjectDn));
 		assertEquals(errorMsg, exception.getMessage());
@@ -410,14 +412,14 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("setCertificateDataIssuerDn")
-	void testCertificateDataIssuerDnSettingValidation(X509DistinguishedName issuerDn, String errorMsg) {
+	void testCertificateDataIssuerDnSettingValidation(final X509DistinguishedName issuerDn, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new CertificateData().setIssuerDn(issuerDn));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("setCertificateDataValidiatyDates")
-	void testCertificateDataValidityDatesSettingValidation(ValidityDates validityDates, String errorMsg) {
+	void testCertificateDataValidityDatesSettingValidation(final ValidityDates validityDates, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new CertificateData().setValidityDates(validityDates));
 		assertEquals(errorMsg, exception.getMessage());
@@ -425,7 +427,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("setCertificateDataSubjectPublicKey")
-	void testCertificateDataValidityDatesSettingValidation(PublicKey subjectPublicKey, String errorMsg) {
+	void testCertificateDataValidityDatesSettingValidation(final PublicKey subjectPublicKey, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> new CertificateData().setSubjectPublicKey(subjectPublicKey));
 		assertEquals(errorMsg, exception.getMessage());
@@ -433,7 +435,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createRootAuthorityCertificate")
-	void testRootAuthorityCertificateCreationValidation(RootCertificateData rootCertificateData, PrivateKey rootPrivateKey, String errorMsg) {
+	void testRootAuthorityCertificateCreationValidation(final RootCertificateData rootCertificateData, final PrivateKey rootPrivateKey, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> certificatesServiceForDefaultPolicy.createRootAuthorityX509Certificate(rootCertificateData, rootPrivateKey));
 		assertEquals(errorMsg, exception.getMessage());
@@ -441,7 +443,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createIntermediateAuthorityCertificate")
-	void testIntermediateAuthorityCertificateCreationValidation(CertificateData certificateData, PrivateKey issuerPrivateKey, String errorMsg) {
+	void testIntermediateAuthorityCertificateCreationValidation(final CertificateData certificateData, final PrivateKey issuerPrivateKey, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> certificatesServiceForDefaultPolicy.createIntermediateAuthorityX509Certificate(certificateData, issuerPrivateKey));
 		assertEquals(errorMsg, exception.getMessage());
@@ -449,7 +451,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createSignCertificate")
-	void testSignCertificateCreationValidation(CertificateData certificateData, PrivateKey issuerPrivateKey, String errorMsg) {
+	void testSignCertificateCreationValidation(final CertificateData certificateData, final PrivateKey issuerPrivateKey, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> certificatesServiceForDefaultPolicy.createSignX509Certificate(certificateData, issuerPrivateKey));
 		assertEquals(errorMsg, exception.getMessage());
@@ -457,7 +459,7 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createEncryptionCertificate")
-	void testEncryptionCertificateCreationValidation(CertificateData certificateData, PrivateKey issuerPrivateKey, String errorMsg) {
+	void testEncryptionCertificateCreationValidation(final CertificateData certificateData, final PrivateKey issuerPrivateKey, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> certificatesServiceForDefaultPolicy.createEncryptionX509Certificate(certificateData, issuerPrivateKey));
 		assertEquals(errorMsg, exception.getMessage());
@@ -465,21 +467,21 @@ class CertificatesServiceValidationTest {
 
 	@ParameterizedTest
 	@MethodSource("createCertificateFromX509Certificate")
-	void testCertificateFromX509CertificateCreationValidation(X509Certificate x509Certificate, String errorMsg) {
+	void testCertificateFromX509CertificateCreationValidation(final X509Certificate x509Certificate, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new CryptoX509Certificate(x509Certificate));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("verifyCertificate")
-	void testCertificateVerificationValidation(PublicKey issuerPublicKey, String errorMsg) {
+	void testCertificateVerificationValidation(final PublicKey issuerPublicKey, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> certificate.verify(issuerPublicKey));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest
 	@MethodSource("checkCertificateDateValidity")
-	void testCertificateDateValidityCheckValidation(Date date, String errorMsg) {
+	void testCertificateDateValidityCheckValidation(final Date date, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> certificate.checkValidity(date));
 		assertEquals(errorMsg, exception.getMessage());
 	}

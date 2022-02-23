@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.certificates.bean.extensions;
 
@@ -28,28 +28,28 @@ class BasicConstraintsExtensionTest {
 
 	@Test
 	void retrieveExtensionType() {
-		boolean rootExtensionTypeRetrieved = rootBasicConstraintsExtension.getExtensionType() == ExtensionType.BASIC_CONSTRAINTS;
-		boolean userExtensionTypeRetrieved = userBasicConstraintsExtension.getExtensionType() == ExtensionType.BASIC_CONSTRAINTS;
+		final boolean rootExtensionTypeRetrieved = rootBasicConstraintsExtension.getExtensionType() == ExtensionType.BASIC_CONSTRAINTS;
+		final boolean userExtensionTypeRetrieved = userBasicConstraintsExtension.getExtensionType() == ExtensionType.BASIC_CONSTRAINTS;
 
 		assertTrue(rootExtensionTypeRetrieved && userExtensionTypeRetrieved);
 	}
 
 	@Test
 	void retrieveIsCriticalFlag() {
-		boolean rootIsCriticalFlagRetrieved = rootBasicConstraintsExtension.isCritical() == ROOT_BASIC_CONSTRAINTS_EXTENSION_IS_CRITICAL;
-		boolean userIsCriticalFlagRetrieved = userBasicConstraintsExtension.isCritical() == USER_BASIS_CONSTRAINTS_EXTENSION_IS_CRITICAL;
+		final boolean rootIsCriticalFlagRetrieved = rootBasicConstraintsExtension.isCritical() == ROOT_BASIC_CONSTRAINTS_EXTENSION_IS_CRITICAL;
+		final boolean userIsCriticalFlagRetrieved = userBasicConstraintsExtension.isCritical() == USER_BASIS_CONSTRAINTS_EXTENSION_IS_CRITICAL;
 
 		assertTrue(rootIsCriticalFlagRetrieved && userIsCriticalFlagRetrieved);
 	}
 
 	@Test
 	void retrieveInternallySetIsCriticalFlag() {
-		BasicConstraintsExtension rootBasicConstraintsExtension = new BasicConstraintsExtension(ROOT_IS_CERTIFICATE_AUTHORITY);
-		boolean rootIsCriticalFlagRetrieved =
+		final BasicConstraintsExtension rootBasicConstraintsExtension = new BasicConstraintsExtension(ROOT_IS_CERTIFICATE_AUTHORITY);
+		final boolean rootIsCriticalFlagRetrieved =
 				rootBasicConstraintsExtension.isCritical() == X509CertificateConstants.CERTIFICATE_EXTENSION_IS_CRITICAL_FLAG_DEFAULT;
 
-		BasicConstraintsExtension userBasicConstraintsExtension = new BasicConstraintsExtension(USER_IS_CERTIFICATE_AUTHORITY);
-		boolean userIsCriticalFlagRetrieved =
+		final BasicConstraintsExtension userBasicConstraintsExtension = new BasicConstraintsExtension(USER_IS_CERTIFICATE_AUTHORITY);
+		final boolean userIsCriticalFlagRetrieved =
 				userBasicConstraintsExtension.isCritical() == X509CertificateConstants.CERTIFICATE_EXTENSION_IS_CRITICAL_FLAG_DEFAULT;
 
 		assertTrue(rootIsCriticalFlagRetrieved && userIsCriticalFlagRetrieved);
@@ -57,8 +57,8 @@ class BasicConstraintsExtensionTest {
 
 	@Test
 	void retrieveIsCertificateAuthorityFlag() {
-		boolean rootIsCertificateAuthorityFlagRetrieved = rootBasicConstraintsExtension.isCertificateAuthority() == ROOT_IS_CERTIFICATE_AUTHORITY;
-		boolean userIsCertificateAuthorityFlagRetrieved = userBasicConstraintsExtension.isCertificateAuthority() == USER_IS_CERTIFICATE_AUTHORITY;
+		final boolean rootIsCertificateAuthorityFlagRetrieved = rootBasicConstraintsExtension.isCertificateAuthority() == ROOT_IS_CERTIFICATE_AUTHORITY;
+		final boolean userIsCertificateAuthorityFlagRetrieved = userBasicConstraintsExtension.isCertificateAuthority() == USER_IS_CERTIFICATE_AUTHORITY;
 
 		assertTrue(rootIsCertificateAuthorityFlagRetrieved && userIsCertificateAuthorityFlagRetrieved);
 	}

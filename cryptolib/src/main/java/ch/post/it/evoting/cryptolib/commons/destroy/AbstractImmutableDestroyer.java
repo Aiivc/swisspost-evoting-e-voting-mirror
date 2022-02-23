@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.commons.destroy;
 
@@ -28,14 +28,14 @@ public abstract class AbstractImmutableDestroyer<T, S> {
 	public abstract void destroyInstances(final T... objects);
 
 	protected void destroyFieldValue(final Class<T> clazz, final String fieldName, final FieldDestroyer<S> destroyer, final T... objects) {
-		Field field;
+		final Field field;
 		try {
 			field = clazz.getDeclaredField(fieldName);
-		} catch (NoSuchFieldException nsfe) {
+		} catch (final NoSuchFieldException nsfe) {
 			throw new IllegalStateException(errorMessage(clazz, fieldName) + " does not exist.", nsfe);
 		}
 		field.setAccessible(true);
-		for (T object : objects) {
+		for (final T object : objects) {
 			if (object == null) {
 				continue;
 			}
@@ -47,9 +47,9 @@ public abstract class AbstractImmutableDestroyer<T, S> {
 	private S obtainValue(final Field field, final Object instance) {
 		try {
 			return (S) field.get(instance);
-		} catch (IllegalArgumentException iae) {
+		} catch (final IllegalArgumentException iae) {
 			throw new IllegalStateException(errorMessage(field.getClass(), field.getName()) + " has been accessed with an illegal argument.", iae);
-		} catch (IllegalAccessException iae) {
+		} catch (final IllegalAccessException iae) {
 			throw new IllegalStateException(errorMessage(field.getClass(), field.getName()) + " is not accessible.", iae);
 		}
 	}

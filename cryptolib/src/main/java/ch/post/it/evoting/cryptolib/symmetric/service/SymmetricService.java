@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 package ch.post.it.evoting.cryptolib.symmetric.service;
 
@@ -50,16 +50,16 @@ public final class SymmetricService extends CryptolibService implements Symmetri
 	 */
 	public SymmetricService() {
 		symmetricKeyPolicy = new SymmetricKeyPolicyFromProperties();
-		SecretKeyGeneratorFactory secretKeyGeneratorFactory = new SecretKeyGeneratorFactory(symmetricKeyPolicy);
+		final SecretKeyGeneratorFactory secretKeyGeneratorFactory = new SecretKeyGeneratorFactory(symmetricKeyPolicy);
 		secretKeyGeneratorForEncryption = secretKeyGeneratorFactory.createGeneratorForEncryption();
 		secretKeyGeneratorForHmac = secretKeyGeneratorFactory.createGeneratorForHmac();
 
-		SymmetricCipherPolicy symmetricCipherPolicy = new SymmetricCipherPolicyFromProperties();
-		SymmetricAuthenticatedCipherFactory symmetricAuthenticatedCipherFactory = new SymmetricAuthenticatedCipherFactory(symmetricCipherPolicy);
+		final SymmetricCipherPolicy symmetricCipherPolicy = new SymmetricCipherPolicyFromProperties();
+		final SymmetricAuthenticatedCipherFactory symmetricAuthenticatedCipherFactory = new SymmetricAuthenticatedCipherFactory(symmetricCipherPolicy);
 		symmetricAuthenticatedCipher = symmetricAuthenticatedCipherFactory.create();
 
-		MacPolicy macPolicy = new MacPolicyFromProperties();
-		MacFactory macFactory = new MacFactory(macPolicy);
+		final MacPolicy macPolicy = new MacPolicyFromProperties();
+		final MacFactory macFactory = new MacFactory(macPolicy);
 		cryptoMac = macFactory.create();
 	}
 
@@ -103,7 +103,7 @@ public final class SymmetricService extends CryptolibService implements Symmetri
 		if (data.length == 1) {
 			Validate.notNullOrEmpty(data[0], "Data");
 		} else {
-			for (byte[] dataElement : data) {
+			for (final byte[] dataElement : data) {
 				Validate.notNullOrEmpty(dataElement, "A data element");
 			}
 		}
@@ -131,7 +131,7 @@ public final class SymmetricService extends CryptolibService implements Symmetri
 		if (data.length == 1) {
 			Validate.notNullOrEmpty(data[0], "Data");
 		} else {
-			for (byte[] dataElement : data) {
+			for (final byte[] dataElement : data) {
 				Validate.notNullOrEmpty(dataElement, "A data element");
 			}
 		}
@@ -175,7 +175,7 @@ public final class SymmetricService extends CryptolibService implements Symmetri
 		Validate.isEqual(keyBytes.length * Byte.SIZE, symmetricKeyPolicy.getSecretKeyAlgorithmAndSpec().getKeyLength(), "The specified key's length",
 				"symmetric key length in the policy");
 
-		String algorithm = symmetricKeyPolicy.getSecretKeyAlgorithmAndSpec().getAlgorithm();
+		final String algorithm = symmetricKeyPolicy.getSecretKeyAlgorithmAndSpec().getAlgorithm();
 
 		return new SecretKeySpec(keyBytes, algorithm);
 	}
@@ -184,7 +184,7 @@ public final class SymmetricService extends CryptolibService implements Symmetri
 
 		Validate.notNullOrEmpty(keyBytes, SECRET_KEY_LABEL);
 
-		String algorithm = symmetricKeyPolicy.getHmacSecretKeyAlgorithmAndSpec().getAlgorithm();
+		final String algorithm = symmetricKeyPolicy.getHmacSecretKeyAlgorithmAndSpec().getAlgorithm();
 
 		return new SecretKeySpec(keyBytes, algorithm);
 	}

@@ -1,5 +1,5 @@
 /*
- * (c) Original Developers indicated in attribution.txt, 2021. All Rights Reserved.
+ * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
 
 package ch.post.it.evoting.securedatamanager.config.shares.token;
@@ -27,7 +27,7 @@ public final class ModuleManager {
 	static {
 		try {
 			INSTANCE = new ModuleManager();
-		} catch (FileNotFoundException e) {
+		} catch (final FileNotFoundException e) {
 			LOGGER.error("Unable to initialize the ModuleManager", e);
 			throw new ExceptionInInitializerError(e);
 		}
@@ -44,18 +44,18 @@ public final class ModuleManager {
 	}
 
 	private void init() throws FileNotFoundException {
-		Module module;
+		final Module module;
 		try {
 			LOGGER.info("Loading the PKCS11 native library");
-			File libName = LibraryLoader.loadPkcs11Library();
+			final File libName = LibraryLoader.loadPkcs11Library();
 			module = Module.getInstance(libName.getAbsolutePath(), false);
 			module.initialize(null);
 			this.pkcs11Module = module;
-		} catch (FileNotFoundException e) {
+		} catch (final FileNotFoundException e) {
 			throw e;
-		} catch (IOException ioe) {
+		} catch (final IOException ioe) {
 			throw new IllegalStateException("Error finding the pkcs11wrapper library", ioe);
-		} catch (TokenException te) {
+		} catch (final TokenException te) {
 			throw new IllegalStateException("Error initializing the pkcs11 module", te);
 		}
 	}
@@ -67,7 +67,7 @@ public final class ModuleManager {
 		// always finalize
 		try {
 			pkcs11Module.finalize(null);
-		} catch (TokenException te) {
+		} catch (final TokenException te) {
 			LOGGER.info("Error while finalizing pkcs11 module", te);
 		}
 	}

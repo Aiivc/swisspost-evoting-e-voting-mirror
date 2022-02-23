@@ -14,7 +14,6 @@ import java.util.Map;
 import javax.servlet.http.HttpServletRequest;
 
 import org.junit.Test;
-import org.junit.jupiter.api.DisplayName;
 import org.mockito.Mockito;
 
 public class SanitizerDataHttpServletRequestWrapperTest {
@@ -22,7 +21,6 @@ public class SanitizerDataHttpServletRequestWrapperTest {
 	HttpServletRequest req = Mockito.mock(HttpServletRequest.class);
 
 	@Test
-	@DisplayName("Check sanitized CSV")
 	public void checkSanitizedCSV() {
 		try {
 			SanitizerDataHttpServletRequestWrapper.checkIfCSVIsSanitized("a ,b ,c,d,e,f,g,h,i");
@@ -34,7 +32,6 @@ public class SanitizerDataHttpServletRequestWrapperTest {
 	}
 
 	@Test
-	@DisplayName("Check not sanitized CSV")
 	public void checkNotSanitizedCSV() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> SanitizerDataHttpServletRequestWrapper.checkIfCSVIsSanitized("a, <script src='toto.js> , c"));
@@ -42,7 +39,6 @@ public class SanitizerDataHttpServletRequestWrapperTest {
 	}
 
 	@Test
-	@DisplayName("Null query string then empty query map")
 	public void nullQueryStringIsOK() throws UnsupportedEncodingException {
 		final SanitizerDataHttpServletRequestWrapper sanitizer = new SanitizerDataHttpServletRequestWrapper(req);
 
@@ -51,7 +47,6 @@ public class SanitizerDataHttpServletRequestWrapperTest {
 	}
 
 	@Test
-	@DisplayName("Empty query string then empty query map")
 	public void emptyQueryStringIsOK() throws UnsupportedEncodingException {
 		final SanitizerDataHttpServletRequestWrapper sanitizer = new SanitizerDataHttpServletRequestWrapper(req);
 
@@ -60,7 +55,6 @@ public class SanitizerDataHttpServletRequestWrapperTest {
 	}
 
 	@Test
-	@DisplayName("Not valid query string then empty query map")
 	public void notValidQueryStringThenEmptyQueryMap() throws UnsupportedEncodingException {
 		final SanitizerDataHttpServletRequestWrapper sanitizer = new SanitizerDataHttpServletRequestWrapper(req);
 
@@ -78,7 +72,6 @@ public class SanitizerDataHttpServletRequestWrapperTest {
 	}
 
 	@Test
-	@DisplayName("Not valid and valid query string then populated query map")
 	public void notValidAndValidQueryStringThenPopulatedQueryMap() throws UnsupportedEncodingException {
 		final SanitizerDataHttpServletRequestWrapper sanitizer = new SanitizerDataHttpServletRequestWrapper(req);
 
@@ -96,7 +89,6 @@ public class SanitizerDataHttpServletRequestWrapperTest {
 	}
 
 	@Test
-	@DisplayName("Valid query string then populated query map")
 	public void validQueryStringThenPopulatedQueryMap() throws UnsupportedEncodingException {
 		final SanitizerDataHttpServletRequestWrapper sanitizer = new SanitizerDataHttpServletRequestWrapper(req);
 

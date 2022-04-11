@@ -5,9 +5,10 @@ package ch.post.it.evoting.backoffice.election.information.authority.service.imp
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +21,6 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.ElectoralAuthorityLockService;
-import ch.post.it.evoting.backoffice.election.information.authority.service.MixDecryptKeysService;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.MixDecKeysResponse;
 import ch.post.it.evoting.backoffice.election.information.model.entity.ElectionEvent;
@@ -45,9 +45,6 @@ public class ElectoralAuthorityLockServiceImplTest {
 	@Mock
 	private ElectoralAuthorityRepository mockElectoralAuthorityRepository;
 
-	@Mock
-	private MixDecryptKeysService mixDecryptKeysService;
-
 	/**
 	 * Setup.
 	 */
@@ -66,7 +63,7 @@ public class ElectoralAuthorityLockServiceImplTest {
 		final String electionEventId = "1";
 		final String electoralAuthorityId = "EA1";
 
-		final List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
+		final List<String> electoralAuthorityIds = Collections.singletonList(electoralAuthorityId);
 		final List<String> mixDecryptKeys = new ArrayList<>();
 		mixDecryptKeys.add("key1");
 		mixDecryptKeys.add("key2");
@@ -89,8 +86,6 @@ public class ElectoralAuthorityLockServiceImplTest {
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne(electoralAuthorityId)).thenReturn(electoralAuthority);
-
-		Mockito.when(mixDecryptKeysService.requestMixDecryptKeys(electionEventId, electoralAuthorityIds)).thenReturn(mixDecKeysResponse);
 
 		Mockito.when(mockElectoralAuthorityRepository.findAll(electoralAuthorityIds)).thenReturn(electoralAuthorities);
 
@@ -118,7 +113,7 @@ public class ElectoralAuthorityLockServiceImplTest {
 		/* Preparation */
 		final String electionEventId = "1";
 		final String electoralAuthorityId = "EA1";
-		final List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
+		final List<String> electoralAuthorityIds = Collections.singletonList(electoralAuthorityId);
 		final List<String> mixDecryptKeys = new ArrayList<>();
 		mixDecryptKeys.add("key1");
 		mixDecryptKeys.add("key2");
@@ -135,9 +130,6 @@ public class ElectoralAuthorityLockServiceImplTest {
 		electoralAuthority.setId(electoralAuthorityId);
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthority.setStatus(Status.NEW);
-
-		final List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
-		electoralAuthorities.add(electoralAuthority);
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne(electoralAuthorityId)).thenReturn(null);
@@ -166,7 +158,7 @@ public class ElectoralAuthorityLockServiceImplTest {
 		/* Preparation */
 		final String electionEventId = "2";
 		final String electoralAuthorityId = "EA1";
-		final List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
+		final List<String> electoralAuthorityIds = Collections.singletonList(electoralAuthorityId);
 		final List<String> mixDecryptKeys = new ArrayList<>();
 		mixDecryptKeys.add("key1");
 		mixDecryptKeys.add("key2");
@@ -182,9 +174,6 @@ public class ElectoralAuthorityLockServiceImplTest {
 		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 		electoralAuthority.setId("1");
 		electoralAuthority.setElectionEvent(electionEvent);
-
-		final List<ElectoralAuthority> electoralAuthorities = new ArrayList<>();
-		electoralAuthorities.add(electoralAuthority);
 
 		/* Expectations */
 		Mockito.when(mockElectoralAuthorityRepository.findOne(electoralAuthorityId)).thenReturn(electoralAuthority);
@@ -202,7 +191,7 @@ public class ElectoralAuthorityLockServiceImplTest {
 		assertEquals("id", lockEntitiesResponse.getErrors().get(0).getField());
 		assertEquals(electoralAuthorityId, lockEntitiesResponse.getErrors().get(0).getValue());
 		assertEquals("system.invalid.election.event.id.for.electoralAuthority", lockEntitiesResponse.getErrors().get(0).getCode());
-		assertEquals(null, lockEntitiesResponse.getResourceType());
+		assertNull(lockEntitiesResponse.getResourceType());
 	}
 
 	/**
@@ -214,7 +203,7 @@ public class ElectoralAuthorityLockServiceImplTest {
 		/* Preparation */
 		final String electionEventId = "1";
 		final String electoralAuthorityId = "EA1";
-		final List<String> electoralAuthorityIds = Arrays.asList(electoralAuthorityId);
+		final List<String> electoralAuthorityIds = Collections.singletonList(electoralAuthorityId);
 		final List<String> mixDecryptKeys = new ArrayList<>();
 		mixDecryptKeys.add("key1");
 		mixDecryptKeys.add("key2");

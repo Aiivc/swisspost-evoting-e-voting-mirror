@@ -3,11 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.api;
 
-import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
 import java.io.IOException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.InvalidParameterException;
 import java.security.cert.CertificateException;
 import java.util.ArrayList;
@@ -21,7 +20,6 @@ import org.bouncycastle.cms.CMSException;
 import org.bouncycastle.cms.CMSSignerDigestMismatchException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -34,6 +32,7 @@ import org.xml.sax.SAXException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
+import ch.post.it.evoting.securedatamanager.configuration.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.integration.plugin.ExecutionListener;
 import ch.post.it.evoting.securedatamanager.integration.plugin.KeyParameter;
 import ch.post.it.evoting.securedatamanager.integration.plugin.Parameters;
@@ -42,6 +41,7 @@ import ch.post.it.evoting.securedatamanager.integration.plugin.PluginSequenceRes
 import ch.post.it.evoting.securedatamanager.integration.plugin.Plugins;
 import ch.post.it.evoting.securedatamanager.integration.plugin.SequentialExecutor;
 import ch.post.it.evoting.securedatamanager.integration.plugin.XmlObjectsLoader;
+import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ConsistencyCheckException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
@@ -67,21 +67,23 @@ public class OperationsController {
 	private static final String REQUEST_CAN_NOT_BE_PERFORMED = "The request can not be performed for the current resource";
 	private static final String PATH_REQUIRED = "path parameter is required";
 	private static final String PLUGIN_FILE_NAME = "plugin.xml";
-	private ExportImportService exportImportService;
-	private ElectionEventService electionEventService;
-	private PathResolver pathResolver;
-	private SequentialExecutor sequentialExecutor;
+	private final PathResolver pathResolver;
+	private final SequentialExecutor sequentialExecutor;
+	private final ExportImportService exportImportService;
+	private final ElectionEventService electionEventService;
+	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 
-	@Autowired
-	public OperationsController(final ExportImportService exportImportService, final ElectionEventService electionEventService, final PathResolver pathResolver,
-			final SequentialExecutor sequentialExecutor) {
-		this.exportImportService = exportImportService;
-		this.electionEventService = electionEventService;
+	public OperationsController(
+			final PathResolver pathResolver,
+			final SequentialExecutor sequentialExecutor,
+			final ExportImportService exportImportService,
+			final ElectionEventService electionEventService,
+			final ControlComponentPublicKeysService controlComponentPublicKeysService) {
 		this.pathResolver = pathResolver;
 		this.sequentialExecutor = sequentialExecutor;
-	}
-
-	public OperationsController() {
+		this.exportImportService = exportImportService;
+		this.electionEventService = electionEventService;
+		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
 	}
 
 	@PostMapping(value = "/generate-pre-voting-outputs/{electionEventId}")
@@ -171,27 +173,21 @@ public class OperationsController {
 	public ResponseEntity<OperationResult> exportOperation(
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final
-			String electionEventId,
+			final String electionEventId,
 			@RequestBody
 			final OperationsData request) {
 		try {
-
 			validateUUID(electionEventId);
 
 			if (StringUtils.isEmpty(request.getPath())) {
 				throw new ResourceNotFoundException(PATH_REQUIRED);
 			}
 
-			final String normalizedPath = Paths.get(request.getPath()).toFile().getAbsolutePath();
-
-			final Parameters parameters = buildParameters(electionEventId, "", normalizedPath);
+			final String eeAlias = getEeAlias(electionEventId);
 
 			exportImportService.dumpDatabase(electionEventId);
 
 			exportImportService.signDumpDatabaseAndElectionsConfig(request.getPassword());
-
-			final String eeAlias = electionEventService.getElectionEventAlias(electionEventId);
 
 			if (request.isElectionEventData()) {
 				exportImportService.exportElectionEventWithoutElectionInformation(request.getPath(), electionEventId, eeAlias);
@@ -236,11 +232,30 @@ public class OperationsController {
 		} catch (final GeneralCryptoLibException e) {
 			final OperationsOutputCode code = OperationsOutputCode.KEYSTORE_READING_FAILED;
 			return handleException(e, code.value());
+		} catch (final CCKeysNotExistException e) {
+			final OperationsOutputCode code = OperationsOutputCode.MISSING_CONTROL_COMPONENTS_KEYS;
+			return handleException(e, code.value());
 		} catch (final Exception e) {
 			final OperationsOutputCode code = OperationsOutputCode.GENERAL_ERROR;
 			return handleException(e, code.value());
 		}
 		return new ResponseEntity<>(HttpStatus.OK);
+	}
+
+	private String getEeAlias(final String electionEventId) throws ResourceNotFoundException, CCKeysNotExistException {
+
+		// Check if Control Components keys exists
+		if (!controlComponentPublicKeysService.exist(electionEventId)) {
+			throw new CCKeysNotExistException(
+					String.format("The Control Components keys do not exist for this election event. [electionEventId: %s]", electionEventId));
+		}
+
+		final String electionEventAlias = electionEventService.getElectionEventAlias(electionEventId);
+		if (StringUtils.isBlank(electionEventAlias)) {
+			throw new InvalidParameterException("Invalid Election Event Id: " + electionEventId);
+		}
+
+		return electionEventAlias;
 	}
 
 	@PostMapping(value = "/import")

@@ -21,7 +21,6 @@ import javax.json.JsonObjectBuilder;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -40,40 +39,36 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
  */
 @Service
 public class VotingCardSetUploadService {
-
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetUploadService.class);
 
 	private static final String NULL_ELECTION_EVENT_ID = "";
-
-	private static final String CONSTANT_VERIFICATIONCARDSETDATA = "verificationCardSetData";
-
 	private static final String CONSTANT_VOTEVERIFICATIONCONTEXTDATA = "voteVerificationContextData";
 
-	@Autowired
-	private VotingCardSetRepository votingCardSetRepository;
+	private final VotingCardSetRepository votingCardSetRepository;
+	private final VotingCardSetUploadRepository votingCardSetUploadRepository;
+	private final VerificationCardSetUploadRepository verificationCardSetUploadRepository;
+	private final ElectionEventRepository electionEventRepository;
+	private final ExtendedAuthenticationUploadService extendedAuthenticationUploadService;
+	private final PathResolver pathResolver;
+	private final SignatureService signatureService;
 
-	@Autowired
-	private VotingCardSetUploadRepository votingCardSetUploadRepository;
-
-	@Autowired
-	private VerificationCardSetUploadRepository verificationCardSetUploadRepository;
-
-	@Autowired
-	private ElectionEventRepository electionEventRepository;
-
-	@Autowired
-	private ExtendedAuthenticationUploadService extendedAuthenticationUploadService;
-
-	@Autowired
-	private PathResolver pathResolver;
-
-	@Autowired
-	private SignatureService signatureService;
+	public VotingCardSetUploadService(final VotingCardSetRepository votingCardSetRepository,
+			final VotingCardSetUploadRepository votingCardSetUploadRepository,
+			final VerificationCardSetUploadRepository verificationCardSetUploadRepository, final ElectionEventRepository electionEventRepository,
+			final ExtendedAuthenticationUploadService extendedAuthenticationUploadService, final PathResolver pathResolver,
+			final SignatureService signatureService) {
+		this.votingCardSetRepository = votingCardSetRepository;
+		this.votingCardSetUploadRepository = votingCardSetUploadRepository;
+		this.verificationCardSetUploadRepository = verificationCardSetUploadRepository;
+		this.electionEventRepository = electionEventRepository;
+		this.extendedAuthenticationUploadService = extendedAuthenticationUploadService;
+		this.pathResolver = pathResolver;
+		this.signatureService = signatureService;
+	}
 
 	/**
 	 * Uploads the available ballots and ballot texts to the voter portal.
 	 */
-
 	public void uploadSynchronizableVotingCardSets(final String electionEvent) {
 
 		final Map<String, Object> votingCardSetsParams = new HashMap<>();
@@ -219,14 +214,13 @@ public class VotingCardSetUploadService {
 
 	private void uploadVerificationCardSetDataFromJSON(final String electionEventId, final String verificationCardSetId, final String adminBoardId,
 			final Path filePath) throws IOException {
-		final Path verificationCardSetPath = filePath.resolve(Constants.CONFIG_FILE_NAME_SIGNED_VERIFICATIONSET_DATA);
 		final Path verificationContextPath = filePath.resolve(Constants.CONFIG_FILE_NAME_SIGNED_VERIFICATION_CONTEXT_DATA);
-		final JsonObject verificationCardSetData = JsonUtils.getJsonObject(new String(Files.readAllBytes(verificationCardSetPath), StandardCharsets.UTF_8));
-		final JsonObject verificationContextData = JsonUtils.getJsonObject(new String(Files.readAllBytes(verificationContextPath), StandardCharsets.UTF_8));
-		final JsonObject jsonInput = Json.createObjectBuilder().add(CONSTANT_VERIFICATIONCARDSETDATA, verificationCardSetData.toString())
-				.add(CONSTANT_VOTEVERIFICATIONCONTEXTDATA, verificationContextData.toString()).build();
+		final JsonObject verificationContextData = JsonUtils.getJsonObject(
+				new String(Files.readAllBytes(verificationContextPath), StandardCharsets.UTF_8));
+		final JsonObject jsonInput = Json.createObjectBuilder().add(CONSTANT_VOTEVERIFICATIONCONTEXTDATA, verificationContextData.toString()).build();
 
-		LOGGER.info("Uploading verification card set and context configuration");
+		LOGGER.info("Uploading verification context configuration");
+
 		verificationCardSetUploadRepository.uploadVerificationCardSetData(electionEventId, verificationCardSetId, adminBoardId, jsonInput);
 	}
 }

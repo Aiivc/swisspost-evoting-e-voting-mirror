@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.13.0.1</version>
+		<version>0.14.0.0</version>
 	</parent>
 
 	<artifactId>backend</artifactId>
@@ -15,25 +15,31 @@
 
 	<properties>
 		<build.finalName>sdm-${project.artifactId}</build.finalName>
-		<java.version>1.8</java.version>
+		<httpcore.version>4.4.15</httpcore.version>
+		<javax.xml.bind.version>2.2.11</javax.xml.bind.version>
 		<jaxb2-maven-plugin.version>2.5.0</jaxb2-maven-plugin.version>
-		<maven.compiler.plugin.version>3.2</maven.compiler.plugin.version>
-		<maven.javadoc.failOnError>false</maven.javadoc.failOnError>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<system-lambda.version>1.2.0</system-lambda.version>
+		<orientdb.version>3.1.16</orientdb.version>
+		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
+		<system-lambda.version>1.2.1</system-lambda.version>
 	</properties>
 
 	<dependencyManagement>
 		<dependencies>
-			<!-- internal dependencies -->
 			<dependency>
-				<groupId>ch.post.it.evoting.domain</groupId>
-				<artifactId>domain</artifactId>
-				<version>${domain.version}</version>
-				<type>test-jar</type>
+				<groupId>org.apache.httpcomponents</groupId>
+				<artifactId>httpcore</artifactId>
+				<version>${httpcore.version}</version>
 			</dependency>
-
-			<!-- other dependencies -->
+			<dependency>
+				<groupId>com.orientechnologies</groupId>
+				<artifactId>orientdb-core</artifactId>
+				<version>${orientdb.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.orientechnologies</groupId>
+				<artifactId>orientdb-graphdb</artifactId>
+				<version>${orientdb.version}</version>
+			</dependency>
 			<!-- Collection of functions for testing code which uses java.lang.System -->
 			<dependency>
 				<groupId>com.github.stefanbirkner</groupId>
@@ -62,10 +68,6 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptolib</groupId>
 			<artifactId>cryptolib</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.logger</groupId>
-			<artifactId>logger</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.domain</groupId>
@@ -242,6 +244,13 @@
 		<dependency>
 			<groupId>com.orientechnologies</groupId>
 			<artifactId>orientdb-graphdb</artifactId>
+			<exclusions>
+				<!-- Fix CVE-2020-17521 - To be reviewed on update -->
+				<exclusion>
+					<groupId>org.codehaus.groovy</groupId>
+					<artifactId>groovy</artifactId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>com.squareup.okhttp3</groupId>
@@ -270,10 +279,6 @@
 		<dependency>
 			<groupId>org.glassfish.jersey.inject</groupId>
 			<artifactId>jersey-hk2</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.owasp.esapi</groupId>
-			<artifactId>esapi</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>com.sun.xml.bind</groupId>
@@ -326,6 +331,11 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
+			<groupId>uk.org.webcompere</groupId>
+			<artifactId>system-stubs-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
 			<groupId>ch.post.it.evoting.cryptolib</groupId>
 			<artifactId>cryptolib</artifactId>
 			<type>test-jar</type>
@@ -358,11 +368,6 @@
 		<dependency>
 			<groupId>org.springframework.batch</groupId>
 			<artifactId>spring-batch-test</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.jmockit</groupId>
-			<artifactId>jmockit</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -454,7 +459,7 @@
 			<plugin>
 				<groupId>com.github.kongchen</groupId>
 				<artifactId>swagger-maven-plugin</artifactId>
-				<version>${swagger.mavenplugin.version}</version>
+				<version>${swagger-maven-plugin.version}</version>
 				<configuration>
 					<apiSources>
 						<apiSource>
@@ -517,14 +522,6 @@
 						<phase>generate-sources</phase>
 					</execution>
 				</executions>
-			</plugin>
-			<plugin>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<version>${maven.compiler.plugin.version}</version>
-				<configuration>
-					<source>${java.version}</source>
-					<target>${java.version}</target>
-				</configuration>
 			</plugin>
 		</plugins>
 

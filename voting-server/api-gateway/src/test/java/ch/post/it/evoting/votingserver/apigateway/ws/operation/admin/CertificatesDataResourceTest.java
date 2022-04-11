@@ -37,7 +37,6 @@ import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
-import mockit.Deencapsulation;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
@@ -79,21 +78,21 @@ public class CertificatesDataResourceTest extends JerseyTest {
 	@Test
 	public void saveCertificateForElection() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		commonPreparation();
 
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
 
 		when(certificateServiceClient
 				.saveCertificate(eq(CertificatesDataResource.CERTIFICATES_DATA_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID), eq(X_FORWARDER_VALUE),
 						eq(TRACK_ID), eq(ORIGINATOR), eq(SIGNATURE), any())).thenReturn(callMock);
-		int status = target(URL_ELECTION_CERT_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID)
+		final int status = target(URL_ELECTION_CERT_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID)
 				.resolveTemplate("electionEventId", ELECTION_EVENT_ID).request().header(RestClientInterceptor.HEADER_ORIGINATOR, ORIGINATOR)
 				.header(RestClientInterceptor.HEADER_SIGNATURE, SIGNATURE)
-				.post(Entity.entity(new ArrayList<Object>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
+				.post(Entity.entity(new ArrayList<>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
@@ -101,21 +100,21 @@ public class CertificatesDataResourceTest extends JerseyTest {
 	@Test
 	public void saveCertificateForTenant() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		commonPreparation();
 
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
 
 		when(certificateServiceClient
 				.saveCertificate(eq(CertificatesDataResource.CERTIFICATES_DATA_PATH), eq(TENANT_ID), eq(X_FORWARDER_VALUE), eq(TRACK_ID),
 						eq(ORIGINATOR), eq(SIGNATURE), any())).thenReturn(callMock);
 
-		int status = target(URL_TENANT_CERT_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).request()
+		final int status = target(URL_TENANT_CERT_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).request()
 				.header(RestClientInterceptor.HEADER_ORIGINATOR, ORIGINATOR).header(RestClientInterceptor.HEADER_SIGNATURE, SIGNATURE)
-				.post(Entity.entity(new ArrayList<Object>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
+				.post(Entity.entity(new ArrayList<>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
@@ -123,21 +122,21 @@ public class CertificatesDataResourceTest extends JerseyTest {
 	@Test
 	public void saveCertificateForService() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		commonPreparation();
 
 		@SuppressWarnings("unchecked")
-		Call<JsonObject> callMock = (Call<JsonObject>) Mockito.mock(Call.class);
+		final Call<JsonObject> callMock = (Call<JsonObject>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(new JsonObject()));
 
 		when(certificateServiceClient
 				.saveCertificate(eq(CertificatesDataResource.CERTIFICATES_DATA_PATH), eq(X_FORWARDER_VALUE), eq(TRACK_ID), eq(ORIGINATOR),
 						eq(SIGNATURE), any())).thenReturn(callMock);
 
-		int status = target(URL_SELF_CERT_CONTEXT_DATA).request().header(RestClientInterceptor.HEADER_ORIGINATOR, ORIGINATOR)
+		final int status = target(URL_SELF_CERT_CONTEXT_DATA).request().header(RestClientInterceptor.HEADER_ORIGINATOR, ORIGINATOR)
 				.header(RestClientInterceptor.HEADER_SIGNATURE, SIGNATURE)
-				.post(Entity.entity(new ArrayList<Object>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
+				.post(Entity.entity(new ArrayList<>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
@@ -145,20 +144,19 @@ public class CertificatesDataResourceTest extends JerseyTest {
 	@Test
 	public void getCertificateForService() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		commonPreparation();
 
 		@SuppressWarnings("unchecked")
-		Call<JsonObject> callMock = (Call<JsonObject>) Mockito.mock(Call.class);
+		final Call<JsonObject> callMock = (Call<JsonObject>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(new JsonObject()));
 
-		String certificateName = "testCertificate";
-		when(certificateServiceClient
-				.getCertificate(eq(CertificatesDataResource.CERTIFICATES_DATA_PATH), eq(certificateName), eq(X_FORWARDER_VALUE), eq(TRACK_ID)))
-				.thenReturn(callMock);
+		final String certificateName = "testCertificate";
+		when(certificateServiceClient.getCertificate(CertificatesDataResource.CERTIFICATES_DATA_PATH, certificateName, X_FORWARDER_VALUE,
+				TRACK_ID)).thenReturn(callMock);
 
-		int status = target(URL_GET_SELF_CERT_CONTEXT_DATA).resolveTemplate("certificateName", certificateName).request().get().getStatus();
+		final int status = target(URL_GET_SELF_CERT_CONTEXT_DATA).resolveTemplate("certificateName", certificateName).request().get().getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
@@ -166,20 +164,19 @@ public class CertificatesDataResourceTest extends JerseyTest {
 	@Test
 	public void getCertificateForTenant() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		commonPreparation();
 
 		@SuppressWarnings("unchecked")
-		Call<JsonObject> callMock = (Call<JsonObject>) Mockito.mock(Call.class);
+		final Call<JsonObject> callMock = (Call<JsonObject>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(new JsonObject()));
 
-		String certificateName = "testCertificate";
-		when(certificateServiceClient
-				.getCertificate(eq(CertificatesDataResource.CERTIFICATES_DATA_PATH), eq(TENANT_ID), eq(certificateName), eq(X_FORWARDER_VALUE),
-						eq(TRACK_ID))).thenReturn(callMock);
+		final String certificateName = "testCertificate";
+		when(certificateServiceClient.getCertificate(CertificatesDataResource.CERTIFICATES_DATA_PATH, TENANT_ID, certificateName, X_FORWARDER_VALUE,
+				TRACK_ID)).thenReturn(callMock);
 
-		int status = target(URL_GET_TENANT_CERT_CONTEXT_DATA).resolveTemplate("certificateName", certificateName)
+		final int status = target(URL_GET_TENANT_CERT_CONTEXT_DATA).resolveTemplate("certificateName", certificateName)
 				.resolveTemplate("tenantId", TENANT_ID).request().get().getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
@@ -188,30 +185,27 @@ public class CertificatesDataResourceTest extends JerseyTest {
 	@Test
 	public void checkIfCertificateExist() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		commonPreparation();
 
 		@SuppressWarnings("unchecked")
-		Call<JsonObject> callMock = (Call<JsonObject>) Mockito.mock(Call.class);
+		final Call<JsonObject> callMock = (Call<JsonObject>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(new JsonObject()));
 
-		String certificateName = "testCertificate";
-		when(certificateServiceClient
-				.checkIfCertificateExists(eq(CertificatesDataResource.CERTIFICATES_DATA_PATH), eq(TENANT_ID), eq(certificateName),
-						eq(X_FORWARDER_VALUE), eq(TRACK_ID))).thenReturn(callMock);
+		final String certificateName = "testCertificate";
+		when(certificateServiceClient.checkIfCertificateExists(CertificatesDataResource.CERTIFICATES_DATA_PATH, TENANT_ID, certificateName,
+				X_FORWARDER_VALUE, TRACK_ID)).thenReturn(callMock);
 
-		int status = target(URL_CHECK_TENANT_CERT_CONTEXT_DATA).resolveTemplate("certificateName", certificateName)
+		final int status = target(URL_CHECK_TENANT_CERT_CONTEXT_DATA).resolveTemplate("certificateName", certificateName)
 				.resolveTemplate("tenantId", TENANT_ID).request().get().getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
 
 	private void commonPreparation() {
-		Deencapsulation.setField(sut, "trackIdGenerator", trackIdGenerator);
-
-		when(servletRequest.getHeader(eq(RestClientInterceptor.HEADER_ORIGINATOR))).thenReturn(ORIGINATOR);
-		when(servletRequest.getHeader(eq(RestClientInterceptor.HEADER_SIGNATURE))).thenReturn(SIGNATURE);
+		when(servletRequest.getHeader(RestClientInterceptor.HEADER_ORIGINATOR)).thenReturn(ORIGINATOR);
+		when(servletRequest.getHeader(RestClientInterceptor.HEADER_SIGNATURE)).thenReturn(SIGNATURE);
 		when(servletRequest.getRemoteAddr()).thenReturn("");
 		when(servletRequest.getLocalAddr()).thenReturn("");
 		when(trackIdGenerator.generate()).thenReturn(TRACK_ID);
@@ -224,9 +218,9 @@ public class CertificatesDataResourceTest extends JerseyTest {
 		// init the mocks before instantiating the SUT. We cannot have this and MockitoJrunner,
 		// otherwise the mocks will
 		// not be the ones that are used in the SUT constructor
-		MockitoAnnotations.initMocks(this);
+		MockitoAnnotations.openMocks(this);
 
-		AbstractBinder binder = new AbstractBinder() {
+		final AbstractBinder binder = new AbstractBinder() {
 			@Override
 			protected void configure() {
 				bind(logger).to(Logger.class);

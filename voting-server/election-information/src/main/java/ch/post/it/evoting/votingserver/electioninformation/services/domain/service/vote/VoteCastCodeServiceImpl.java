@@ -72,7 +72,6 @@ public class VoteCastCodeServiceImpl implements VoteCastCodeService {
 			JsonObject voteJsonObject = JsonUtils.getJsonObject(voteString);
 			Vote vote = DomainObjectMapper.getNewInstance().readValue(voteJsonObject.get(VOTE).toString(), Vote.class);
 			cleansedBallotBoxService.storeCleansedVote(vote);
-			cleansedBallotBoxService.storeSuccessfulVote(tenantId, electionEventId, ballotBox.getBallotBoxId(), votingCardId);
 		} catch (ResourceNotFoundException e) {
 			LOGGER.error("Ballot box not found", e);
 			throw new ApplicationException("Ballot box not found");

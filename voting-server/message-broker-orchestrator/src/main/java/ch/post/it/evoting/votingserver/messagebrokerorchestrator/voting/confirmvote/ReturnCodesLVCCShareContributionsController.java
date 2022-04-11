@@ -3,25 +3,15 @@
  */
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.confirmvote;
 
-import static com.google.common.base.Preconditions.checkNotNull;
+import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_REQUEST_PATTERN;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.Arrays;
 import java.util.List;
-import java.util.UUID;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
-import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.stream.Collectors;
 
-import javax.persistence.EntityManager;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -29,41 +19,24 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.github.benmanes.caffeine.cache.Cache;
 
-import ch.post.it.evoting.distributedprocessing.commands.Command;
-import ch.post.it.evoting.distributedprocessing.commands.CommandService;
-import ch.post.it.evoting.domain.returncodes.ConfirmationKeyPayload;
-import ch.post.it.evoting.domain.returncodes.Context;
-import ch.post.it.evoting.domain.returncodes.LongReturnCodesSharePayload;
-import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
+import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongReturnCodesSharePayload;
+import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastProducerService;
 
 @RestController
 @RequestMapping("/api/v1/voting/confirmvote")
 public class ReturnCodesLVCCShareContributionsController {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesLVCCShareContributionsController.class);
-
 	private final ObjectMapper objectMapper;
-	private final CommandService commandService;
-	private final Cache<String, CompletableFuture<String>> inFlightRequests;
-	private final ReturnCodesLVCCShareContributionsProducer returnCodesLVCCShareContributionsProducer;
-
-	@Value("${controller.completable.future.timeout.seconds}")
-	private int controllerCompletableFutureTimeout;
-
-	@Autowired
-	private EntityManager entityManager;
+	private final BroadcastProducerService broadcastProducerService;
 
 	public ReturnCodesLVCCShareContributionsController(
 			final ObjectMapper objectMapper,
-			final CommandService commandService,
-			final Cache<String, CompletableFuture<String>> inFlightRequests,
-			final ReturnCodesLVCCShareContributionsProducer returnCodesLVCCShareContributionsProducer) {
-		this.returnCodesLVCCShareContributionsProducer = returnCodesLVCCShareContributionsProducer;
-		this.inFlightRequests = inFlightRequests;
-		this.commandService = commandService;
+			final BroadcastProducerService broadcastProducerService) {
 		this.objectMapper = objectMapper;
+		this.broadcastProducerService = broadcastProducerService;
 	}
 
 	@PostMapping("/lvccshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
@@ -78,42 +51,10 @@ public class ReturnCodesLVCCShareContributionsController {
 			final ConfirmationKeyPayload confirmationKeyPayload)
 			throws ExecutionException, InterruptedException, TimeoutException {
 
-		checkNotNull(electionEventId, "Election event Id must not be null");
-		checkNotNull(verificationCardSetId, "Verification Card Set Id should not be null");
-		checkNotNull(verificationCardId, "Verification Card Id Id should not be null");
-		checkNotNull(confirmationKeyPayload, "Encrypted vote payload must not be null");
-		final String correlationId = UUID.randomUUID().toString();
-
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-		LOGGER.info("Processing LVCC share calculation. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
-		final CompletableFuture<String> completableFuture = new CompletableFuture<>();
-		inFlightRequests.put(correlationId, completableFuture);
-
-		final Context context = Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE;
-		returnCodesLVCCShareContributionsProducer.send(contextId, context, correlationId, confirmationKeyPayload);
-
-		completableFuture.get(controllerCompletableFutureTimeout, TimeUnit.SECONDS);
-		inFlightRequests.invalidate(correlationId);
-
-		LOGGER.info("All nodes have completed their LVCC share calculations. [contextId: {}, correlationId: {}]", contextId, correlationId);
-
-		List<Command> allMessagesWithCorrelationId = commandService.findAllCommandsWithResponsePayload(correlationId);
-		if (allMessagesWithCorrelationId.size() != MessageBrokerOrchestratorApplication.NODE_IDS.size()) {
-			throw new IllegalStateException(String.format("The number of node response is invalid. [expected: %s, actual: %s]",
-					MessageBrokerOrchestratorApplication.NODE_IDS.size(), allMessagesWithCorrelationId.size()));
-		}
-
-		if (allMessagesWithCorrelationId.stream().anyMatch(command -> command.getResponsePayload() == null)) {
-			LOGGER.info("Response payloads null, clearing entity manager. [contextId: {}, correlationId: {}]", contextId, correlationId);
-			entityManager.clear();
-			allMessagesWithCorrelationId = commandService.findAllCommandsWithResponsePayload(correlationId);
-		}
-
-		return allMessagesWithCorrelationId.stream()
-				.map(Command::getResponsePayload)
-				.map(this::deserializePayload)
-				.collect(Collectors.toList());
+		return broadcastProducerService.sendMessagesAwaitingNotification(contextId, Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE,
+				confirmationKeyPayload, CREATE_LVCC_SHARE_REQUEST_PATTERN, this::deserializePayload);
 	}
 
 	private LongReturnCodesSharePayload deserializePayload(final byte[] payload) {

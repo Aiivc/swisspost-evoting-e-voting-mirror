@@ -3,14 +3,11 @@
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
-import static java.lang.Math.min;
 import static java.util.Arrays.asList;
 import static java.util.Collections.unmodifiableList;
 
 import java.math.BigInteger;
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -73,55 +70,6 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 	}
 
 	/**
-	 * Deserializes the instance from a given byte array.
-	 *
-	 * @param bytes the bytes
-	 * @return the instance
-	 * @throws GeneralCryptoLibException failed to deserialize the instance.
-	 */
-	public static ElGamalPrivateKey fromBytes(final byte[] bytes) throws GeneralCryptoLibException {
-		Validate.notNull(bytes, "bytes");
-		return Codec.decodePrivateKey(bytes);
-	}
-
-	/**
-	 * Multiplies given keys. See {@link #multiply(ElGamalPrivateKey)} for details.
-	 *
-	 * @param key1   the first key
-	 * @param key2   the second key
-	 * @param others the other keys
-	 * @return the "product" key
-	 * @throws GeneralCryptoLibException some of the keys is {@code null} or uses a different group.
-	 */
-	public static ElGamalPrivateKey multiply(final ElGamalPrivateKey key1, final ElGamalPrivateKey key2, final ElGamalPrivateKey... others)
-			throws GeneralCryptoLibException {
-		ElGamalPrivateKey product = key1.multiply(key2);
-		for (final ElGamalPrivateKey other : others) {
-			product = product.multiply(other);
-		}
-		return product;
-	}
-
-	/**
-	 * Multiplies given keys. The specified collection must not be empty. See {@link #multiply(ElGamalPrivateKey)} for details.
-	 *
-	 * @param keys the keys
-	 * @return the "product" key
-	 * @throws GeneralCryptoLibException some of the keys is {@code null} or uses a different group.
-	 */
-	public static ElGamalPrivateKey multiply(final Collection<ElGamalPrivateKey> keys) throws GeneralCryptoLibException {
-		final Iterator<ElGamalPrivateKey> iterator = keys.iterator();
-		if (!iterator.hasNext()) {
-			throw new GeneralCryptoLibException("Keys are missing.");
-		}
-		ElGamalPrivateKey product = iterator.next();
-		while (iterator.hasNext()) {
-			product = product.multiply(iterator.next());
-		}
-		return product;
-	}
-
-	/**
 	 * Creates an instance from a given memento during JSON deserialization.
 	 *
 	 * @param memento the memento
@@ -159,66 +107,6 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 		return zpSubgroup;
 	}
 
-	/**
-	 * "Multiplies" this key by a given one.
-	 *
-	 * <p>ElGamal private keys with the same number of exponents have a group property, namely they
-	 * are members of {@code Zq^n} group, and multiplication is considered as a group operation.
-	 *
-	 * <p>The exponent number of the returned private key is the minimum of exponent number of the
-	 * keys being multiplied.
-	 *
-	 * @param other the other
-	 * @return the "product" key
-	 * @throws GeneralCryptoLibException the other key is {@code null} or uses a different group.
-	 */
-	public ElGamalPrivateKey multiply(final ElGamalPrivateKey other) throws GeneralCryptoLibException {
-		Validate.notNull(other, "Other key");
-		if (!zpSubgroup.equals(other.zpSubgroup)) {
-			throw new GeneralCryptoLibException("The other key uses a different group.");
-		}
-		final int length = min(exponents.length, other.exponents.length);
-		final Exponent[] newExponents = new Exponent[length];
-		for (int i = 0; i < newExponents.length; i++) {
-			newExponents[i] = exponents[i].add(other.exponents[i]);
-		}
-		return new ElGamalPrivateKey(newExponents, zpSubgroup);
-	}
-
-	/**
-	 * "Inverts" this key.
-	 *
-	 * <p>ElGamal private keys with the same number of exponents have a group property, namely they
-	 * are members of {@code Zq^n} group, and inversion is considered as a group operation.
-	 *
-	 * @return the inverted key.
-	 */
-	public ElGamalPrivateKey invert() {
-		final Exponent[] newExponents = new Exponent[exponents.length];
-		for (int i = 0; i < newExponents.length; i++) {
-			newExponents[i] = exponents[i].negate();
-		}
-		return new ElGamalPrivateKey(newExponents, zpSubgroup);
-	}
-
-	/**
-	 * "Divides" this key by a given one.
-	 *
-	 * <p>ElGamal private keys with the same number of exponents have a group property, namely they
-	 * are members of {@code Zq^n} group, and division is considered as a group operation.
-	 *
-	 * <p>The exponent number of the returned private key is the minimum of exponent number of the
-	 * keys being multiplied.
-	 *
-	 * @param other the other
-	 * @return the "quotient" key
-	 * @throws GeneralCryptoLibException the other key is {@code null} or uses a different group.
-	 */
-	public ElGamalPrivateKey divide(final ElGamalPrivateKey other) throws GeneralCryptoLibException {
-		Validate.notNull(other, "Other key");
-		return multiply(other.invert());
-	}
-
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -248,15 +136,6 @@ public final class ElGamalPrivateKey extends AbstractJsonSerializable {
 		} else {
 			return zpSubgroup.equals(other.zpSubgroup);
 		}
-	}
-
-	/**
-	 * Serializes the instance to a byte array.
-	 *
-	 * @return the bytes.
-	 */
-	public byte[] toBytes() {
-		return Codec.encode(this);
 	}
 
 	/**

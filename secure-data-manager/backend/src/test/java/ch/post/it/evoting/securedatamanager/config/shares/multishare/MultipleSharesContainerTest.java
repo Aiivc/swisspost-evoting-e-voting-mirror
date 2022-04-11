@@ -15,6 +15,7 @@ import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -31,6 +32,7 @@ import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalService;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.Exponent;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 import ch.post.it.evoting.cryptolib.secretsharing.service.ThresholdSecretSharingService;
+import ch.post.it.evoting.cryptolib.secretsharing.shamir.ShamirShare;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.keys.elgamal.ElGamalKeyPairGenerator;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.keys.elgamal.ElGamalPrivateKeyAdapter;
@@ -225,6 +227,15 @@ class MultipleSharesContainerTest {
 		MultipleSharesContainer container2 = secrets2_shares3_threshold3.get(1);
 
 		assertFalse(container1.isCompatible(container2));
+	}
+
+	@Test
+	void whenCheckIfTwoNotCompatibleContainersAreCompatibleThenFalse2() {
+
+		MultipleSharesContainer container1 = secrets2_shares2_threshold2.get(0);
+		ShamirShare shamirShare = new ShamirShare(4, 2, BigInteger.valueOf(23), 5, Collections.emptyList());
+
+		assertFalse(container1.isCompatible(shamirShare));
 	}
 
 	@Test

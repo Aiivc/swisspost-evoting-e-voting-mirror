@@ -5,13 +5,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.13.0.1</version>
+		<version>0.14.0.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.admin</groupId>
 	<artifactId>online-voting-admin</artifactId>
-	<version>0.13.0.1</version>
+	<version>0.14.0.0</version>
 	<packaging>pom</packaging>
 
 	<name>Online Voting Administration</name>
@@ -34,10 +34,8 @@
 		<dbunit.version>2.5.0</dbunit.version>
 		<hamcrest-all.version>1.3</hamcrest-all.version>
 		<hibernate.version>4.3.8.Final</hibernate.version>
-		<jmockit.version>1.20</jmockit.version>
 		<joda-time.version>2.9.1</joda-time.version>
 		<json.version>20151123</json.version>
-		<maven.javadoc.failOnError>false</maven.javadoc.failOnError>
 		<mockito-all.version>1.10.19</mockito-all.version>
 		<powermock.version>1.6.2</powermock.version>
 		<resteasy.version>3.0.14.Final</resteasy.version>
@@ -164,13 +162,6 @@
 				<version>${commons-fileupload.version}</version>
 			</dependency>
 
-			<!-- Logger Layout -->
-			<dependency>
-				<groupId>ch.post.it.evoting.logger</groupId>
-				<artifactId>logger</artifactId>
-				<version>${logger.version}</version>
-			</dependency>
-
 			<!-- Cryptolib Dependencies -->
 			<dependency>
 				<groupId>ch.post.it.evoting.cryptolib</groupId>
@@ -244,38 +235,12 @@
 				<artifactId>spring-test</artifactId>
 				<version>${spring-framework.version}</version>
 			</dependency>
-
-			<!-- JMockit -->
-			<dependency>
-				<groupId>org.jmockit</groupId>
-				<artifactId>jmockit</artifactId>
-				<version>${jmockit.version}</version>
-			</dependency>
 		</dependencies>
 	</dependencyManagement>
 
 	<build>
 		<pluginManagement>
 			<plugins>
-				<plugin>
-					<groupId>org.apache.maven.plugins</groupId>
-					<artifactId>maven-compiler-plugin</artifactId>
-					<version>3.2</version>
-					<configuration>
-						<source>1.8</source>
-						<target>1.8</target>
-						<encoding>UTF-8</encoding>
-						<debug>true</debug>
-						<optimize>true</optimize>
-						<compilerArgs>
-							<!-- Turn off warnings into errors because of the deprecated methods in Junit -->
-							<!-- <arg>-Werror</arg> -->
-							<arg>-Xlint:all</arg>
-						</compilerArgs>
-						<showWarnings>true</showWarnings>
-						<showDeprecation>true</showDeprecation>
-					</configuration>
-				</plugin>
 
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>

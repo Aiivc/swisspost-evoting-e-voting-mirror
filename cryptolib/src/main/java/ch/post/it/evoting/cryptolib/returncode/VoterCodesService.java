@@ -25,13 +25,6 @@ public interface VoterCodesService {
 	String generateShortChoiceReturnCode();
 
 	/**
-	 * Generate a ballot casting key.
-	 *
-	 * @return the generated ballot casting key.
-	 */
-	String generateBallotCastingKey();
-
-	/**
 	 * Generate a long return code.
 	 *
 	 * @return the generated long return code.

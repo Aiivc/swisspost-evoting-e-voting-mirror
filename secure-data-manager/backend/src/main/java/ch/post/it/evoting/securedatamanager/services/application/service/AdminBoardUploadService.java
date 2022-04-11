@@ -23,7 +23,6 @@ import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
 import org.apache.commons.io.IOUtils;
-import org.owasp.esapi.ESAPI;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -166,8 +165,7 @@ public class AdminBoardUploadService {
 
 		final Certificate certificate = new Certificate();
 		certificate.setCertificateName(certName);
-		final String sanitizedContent = ESAPI.encoder().canonicalize(content);
-		certificate.setCertificateContent(sanitizedContent);
+		certificate.setCertificateContent(content);
 		final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
 
 		final retrofit2.Response<ResponseBody> response;

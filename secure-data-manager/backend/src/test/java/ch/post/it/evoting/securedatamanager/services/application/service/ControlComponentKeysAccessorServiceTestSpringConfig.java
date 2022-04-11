@@ -24,8 +24,8 @@ public class ControlComponentKeysAccessorServiceTestSpringConfig {
 	private static final String TARGET_DIR = "target/ccKeysAccessorServiceTest/";
 
 	@Bean
-	public ControlComponentKeysAccessorService controlComponentKeysAccessorService() {
-		return new ControlComponentKeysAccessorService();
+	public ControlComponentKeysAccessorService controlComponentKeysAccessorService(final ElectoralAuthorityRepository electoralAuthorityRepository) {
+		return new ControlComponentKeysAccessorService(electoralAuthorityRepository);
 	}
 
 	@Bean

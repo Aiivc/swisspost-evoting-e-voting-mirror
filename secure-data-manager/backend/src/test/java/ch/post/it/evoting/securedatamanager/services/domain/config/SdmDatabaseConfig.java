@@ -19,6 +19,10 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.services.application.service.ExtendedAuthenticationService;
+import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
+import ch.post.it.evoting.securedatamanager.services.application.service.SignatureService;
+import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetChoiceCodesService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
@@ -26,6 +30,9 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.ElectionEven
 import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
  * MVC Configuration
@@ -65,8 +72,15 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public VotingCardSetService getVotingCardSetService() {
-		return new VotingCardSetService();
+	public VotingCardSetService getVotingCardSetService(final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
+			final BallotBoxDataGeneratorService ballotBoxDataGeneratorService, final BallotDataGeneratorService ballotDataGeneratorService,
+			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
+			final ConfigurationEntityStatusService configurationEntityStatusService, final SignatureService signatureService,
+			final ExtendedAuthenticationService extendedAuthenticationService, final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
+			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository) {
+		return new VotingCardSetService(idleStatusService, ballotBoxRepository, ballotBoxDataGeneratorService, ballotDataGeneratorService,
+				votingCardSetDataGeneratorService, configurationEntityStatusService, signatureService, extendedAuthenticationService,
+				votingCardSetChoiceCodesService, returnCodeGenerationRequestPayloadRepository);
 	}
 
 	@Bean

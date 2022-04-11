@@ -18,19 +18,18 @@ public class ExportedBallotBoxItemWriter extends AbstractCSVWriter<ExportedBallo
 	}
 
 	/**
-	 * extract the values of a ballot box item into an array of Strings
+	 * Extracts the values of a ballot box item into an array of Strings.
 	 *
 	 * @param exportedBallotBoxItem - ballot box item from which the info is extracted
-	 * @return
 	 */
 	@Override
 	public String[] extractValues(final ExportedBallotBoxItem exportedBallotBoxItem) {
-
-		return new String[] { exportedBallotBoxItem.getVote(), exportedBallotBoxItem.getVoteCastCode(), exportedBallotBoxItem.getSignature(),
-				exportedBallotBoxItem.getVoteComputationResults(), exportedBallotBoxItem.getCastCodeComputationResults(),
-				exportedBallotBoxItem.getTenantId(), exportedBallotBoxItem.getElectionEventId(), exportedBallotBoxItem.getVotingCardId(),
-				exportedBallotBoxItem.getBallotId(), exportedBallotBoxItem.getBallotBoxId() };
-
+		return new String[] {
+				exportedBallotBoxItem.getVote(), exportedBallotBoxItem.getVoteCastCode(), exportedBallotBoxItem.getVoteComputationResults(),
+				exportedBallotBoxItem.getCastCodeComputationResults(), exportedBallotBoxItem.getTenantId(),
+				exportedBallotBoxItem.getElectionEventId(), exportedBallotBoxItem.getVotingCardId(), exportedBallotBoxItem.getBallotId(),
+				exportedBallotBoxItem.getBallotBoxId()
+		};
 	}
 
 }

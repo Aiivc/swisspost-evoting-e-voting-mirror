@@ -71,7 +71,6 @@ public class VoteCastCodeRepositoryImpl implements VoteCastCodeRepository {
 			TraceableConfirmationMessage traceableConfirmationMessage = new TraceableConfirmationMessage();
 			traceableConfirmationMessage.setAuthenticationTokenSignature(authenticationTokenSignature);
 			traceableConfirmationMessage.setConfirmationKey(confirmationMessage.getConfirmationKey());
-			traceableConfirmationMessage.setSignature(confirmationMessage.getSignature());
 			traceableConfirmationMessage.setVotingCardId(votingCardId);
 			return RetrofitConsumer.processResponse(verificationClient
 					.generateCastCode(trackId.getTrackId(), VOTE_CAST_CODE_PATH, tenantId, electionEventId, verificationCardId,

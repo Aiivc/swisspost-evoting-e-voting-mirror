@@ -29,13 +29,13 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.SecurityLevel;
-import ch.post.it.evoting.cryptoprimitives.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
+import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
+import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -75,13 +75,11 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private PlatformRootCAService platformRootCAService;
 
 	@Mock
-	private HashService hashService;
-
-	@Mock
 	private CryptolibPayloadSignatureService payloadSignatureService;
 
 	@Test
-	void compute() throws ResourceNotFoundException, IOException, URISyntaxException, PayloadStorageException, PayloadVerificationException {
+	void compute() throws ResourceNotFoundException, IOException, URISyntaxException, PayloadStorageException, PayloadVerificationException,
+			CertificateManagementException {
 		setStatusForVotingCardSetFromRepository(Status.PRECOMPUTED.name(), votingCardSetRepositoryMock);
 
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
@@ -90,13 +88,13 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 					VERIFICATION_CARD_SET_ID, emptyList(), 0, new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3)),
 					emptyList(), new CombinedCorrectnessInformation(Collections.emptyList()));
 
+			when(platformRootCAService.load()).thenReturn(null);
 			when(votingCardSetRepositoryMock.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 			when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 			when(returnCodeGenerationRequestPayloadRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
 			when(returnCodeGenerationRequestPayloadRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(payload);
 			when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
-			when(hashService.recursiveHash(any())).thenReturn((BigInteger.valueOf(4).toByteArray()));
-			when(payloadSignatureService.verify(any(), any(), any())).thenReturn(true);
+			when(payloadSignatureService.verify(any(), any())).thenReturn(true);
 
 			final Path representationsFile = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH)).resolve(ELECTION_EVENT_ID)
 					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTERVERIFICATION).resolve(VERIFICATION_CARD_SET_ID)

@@ -66,10 +66,6 @@ public class ElectionCredentialDataPackGenerator extends CredentialDataPackGener
 				LOGGER.info(ConfigGeneratorLogEvents.GENABK_SUCCESS_KEYPAIR_GENERATED_STORED.getInfo(), electionInputDataPack.getEeid(),
 						Constants.ADMIN_ID);
 				break;
-			case Constants.CONFIGURATION_BALLOTBOX_JSON_TAG:
-				LOGGER.info(ConfigGeneratorLogEvents.GENBB_SUCCESS_KEYPAIR_GENERATED_STORED.getInfo(), electionInputDataPack.getEeid(),
-						Constants.ADMIN_ID);
-				break;
 			case Constants.CONFIGURATION_SERVICES_CA_JSON_TAG:
 			case Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG:
 			case Constants.CONFIGURATION_AUTHORITIES_CA_JSON_TAG:
@@ -93,10 +89,6 @@ public class ElectionCredentialDataPackGenerator extends CredentialDataPackGener
 				// log error - Error generating the key pair of the AB
 				LOGGER.error(ConfigGeneratorLogEvents.GENABK_ERROR_GENERATING_KEYPAIR_AB.getInfo(), electionInputDataPack.getEeid(),
 						Constants.ADMIN_ID, Constants.ERR_DESC, e.getMessage());
-				throw new GenerateAdminBoardKeysException(e);
-			case Constants.CONFIGURATION_BALLOTBOX_JSON_TAG:
-				LOGGER.error(ConfigGeneratorLogEvents.GENBB_ERROR_GENERATING_KEYPAIR.getInfo(), electionInputDataPack.getEeid(), Constants.ADMIN_ID,
-						Constants.ERR_DESC, e.getMessage());
 				throw new GenerateAdminBoardKeysException(e);
 			default:
 				throw new CreateElectionEventException(e);

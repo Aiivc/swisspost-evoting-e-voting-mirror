@@ -14,7 +14,6 @@ import java.util.stream.Stream;
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
 import ch.post.it.evoting.cryptolib.api.secretsharing.ThresholdSecretSharingSchemeAPI;
 import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomInteger;
-import ch.post.it.evoting.cryptolib.mathematical.MathematicalUtils;
 import ch.post.it.evoting.cryptolib.mathematical.polynomials.LagrangePolynomial;
 import ch.post.it.evoting.cryptolib.mathematical.polynomials.Point;
 import ch.post.it.evoting.cryptolib.mathematical.polynomials.Polynomial;
@@ -66,7 +65,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 	 * <p>throws an {@link IllegalArgumentException} if shares have illegal values.
 	 */
 	private static void checkHealth(final ShamirShare shamirShare) {
-		if (!shamirShare.getModulus().isProbablePrime(MathematicalUtils.getCertaintyForLength(shamirShare.getModulus().bitLength()))) {
+		if (!shamirShare.getModulus().isProbablePrime(getCertaintyForLength(shamirShare.getModulus().bitLength()))) {
 			throw new IllegalArgumentException("Modulus is not prime");
 		}
 
@@ -252,5 +251,21 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 		}
 
 		return allSecrets;
+	}
+
+	/**
+	 * Gets the certainty level corresponding to the bit length of the number, according to FIPS-186-4 Table C.1.
+	 *
+	 * @param length length in bits.
+	 * @return a certainty level.
+	 */
+	private static int getCertaintyForLength(final int length) {
+		if (length <= 1024) {
+			return 80;
+		} else if (length <= 2048) {
+			return 112;
+		} else {
+			return 128;
+		}
 	}
 }

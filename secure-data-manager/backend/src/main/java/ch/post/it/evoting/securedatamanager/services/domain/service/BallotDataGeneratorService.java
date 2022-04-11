@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.domain.service;
 
@@ -46,7 +46,7 @@ public class BallotDataGeneratorService {
 	 * @param resolver
 	 */
 	@Autowired
-	public BallotDataGeneratorService(BallotRepository repository, PathResolver resolver, ConsistencyCheckService consistencyCheckService) {
+	public BallotDataGeneratorService(final BallotRepository repository, final PathResolver resolver, final ConsistencyCheckService consistencyCheckService) {
 		this.repository = repository;
 		this.resolver = resolver;
 		this.consistencyCheckService = consistencyCheckService;
@@ -59,8 +59,8 @@ public class BallotDataGeneratorService {
 	 * @param electionEventId The identifier of the election event to whom this ballot set belongs.
 	 * @return a bean containing information about the result of the generation.
 	 */
-	public DataGeneratorResponse generate(String id, String electionEventId) {
-		DataGeneratorResponse result = new DataGeneratorResponse();
+	public DataGeneratorResponse generate(final String id, final String electionEventId) {
+		final DataGeneratorResponse result = new DataGeneratorResponse();
 
 		// basic validation of input
 		if (StringUtils.isEmpty(id)) {
@@ -69,7 +69,7 @@ public class BallotDataGeneratorService {
 		}
 
 		// read the ballot from the database
-		String json = repository.find(id);
+		final String json = repository.find(id);
 
 		// simple check if there is a voting card set data returned
 		if (JsonConstants.EMPTY_OBJECT.equals(json)) {
@@ -80,24 +80,24 @@ public class BallotDataGeneratorService {
 		// check consistency for the ballot
 		try {
 			// Get the representations file for the Election Event
-			Path representationsFile = resolver
+			final Path representationsFile = resolver
 					.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_CUSTOMER,
 							Constants.CONFIG_DIR_NAME_OUTPUT, Constants.CONFIG_FILE_NAME_REPRESENTATIONS_CSV);
 			if (!consistencyCheckService.representationsConsistent(json, representationsFile)) {
-				String errMsg = "Consistency check of the representations used on the ballot options failed.";
+				final String errMsg = "Consistency check of the representations used on the ballot options failed.";
 				LOGGER.error(errMsg);
 				result.setResult(errMsg);
 				result.setSuccessful(false);
 				return result;
 			}
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			LOGGER.error("Failed to read representations file.", e);
 			result.setSuccessful(false);
 		}
 
-		byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
+		final byte[] bytes = json.getBytes(StandardCharsets.UTF_8);
 
-		Path file = resolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
+		final Path file = resolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
 				.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION).resolve(Constants.CONFIG_DIR_NAME_BALLOTS).resolve(id)
 				.resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
 		try {
@@ -115,7 +115,7 @@ public class BallotDataGeneratorService {
 					write(file, bytes);
 				}
 			}
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			LOGGER.error("Failed to write ballot to file.", e);
 			result.setSuccessful(false);
 		}
@@ -123,28 +123,27 @@ public class BallotDataGeneratorService {
 	}
 
 	/**
-	 * Removes all the ballot.json files inside
-	 * sdm/config/{electionEventId}/ONLINE/electionInformation/ballots/ This method is used to later
+	 * Removes all the ballot.json files inside sdm/config/{electionEventId}/ONLINE/electionInformation/ballots/ This method is used to later
 	 * re-generate those files, calling the generate method for each ballot
 	 *
 	 * @param electionEventId The election event of the ballots to be removed
 	 */
-	public void cleanAll(String electionEventId) {
-		Path ballotsPath = resolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
+	public void cleanAll(final String electionEventId) {
+		final Path ballotsPath = resolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
 				.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION).resolve(Constants.CONFIG_DIR_NAME_BALLOTS);
 
 		if (!exists(ballotsPath)) {
 			throw new IllegalStateException("Ballot files have not been generated yet");
 		}
 
-		File[] ballotPath = ballotsPath.toFile().listFiles();
+		final File[] ballotPath = ballotsPath.toFile().listFiles();
 
-		for (File ballotFolder : ballotPath) {
+		for (final File ballotFolder : ballotPath) {
 			if (ballotFolder.isDirectory()) {
-				Path file = ballotFolder.toPath().resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
+				final Path file = ballotFolder.toPath().resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);
 				try {
 					Files.deleteIfExists(file);
-				} catch (IOException e) {
+				} catch (final IOException e) {
 					LOGGER.error("Failed to delete ballot file.", e);
 				}
 			}

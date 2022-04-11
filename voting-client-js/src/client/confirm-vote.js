@@ -29,28 +29,13 @@ module.exports = (function () {
 		// encode the confirmation key in base 64
 		const encodedConfirmationKey = codec.base64Encode(confirmationKey.value.toString());
 
-		// sign the confirmation key with the credential ID signing secret key
-
-		const dataToSign = [
-			encodedConfirmationKey,
-			session('authenticationToken').signature,
-			session('votingCardId'),
-			config('electionEventId'),
-		];
-		const confirmationKeySignature = OV.signData(
-			dataToSign,
-			session('credentials').voterPrivateKey,
-		);
-
 		// prepare and return request
 
 		return {
 			credentialId: session('credentials').credentialId,
 			confirmationMessage: {
 				confirmationKey: encodedConfirmationKey,
-				signature: confirmationKeySignature,
-			},
-			certificate: session('credentials').certificate,
+			}
 		};
 	};
 
@@ -69,9 +54,6 @@ module.exports = (function () {
 	const processConfirmResponse = function (confirmResponse) {
 		return OV.parseCastResponse(
 			confirmResponse,
-			session('credentials').certificate,
-			session('certificates')['authenticationTokenSignerCert'],
-			session('ballotBoxCert'),
 			session('votingCardId'),
 			config('electionEventId'),
 			session('verificationCardId'),

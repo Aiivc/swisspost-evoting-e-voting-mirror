@@ -34,13 +34,6 @@ public interface GroupElement {
 	GroupElement exponentiate(Exponent exponent) throws GeneralCryptoLibException;
 
 	/**
-	 * Inverts the element.
-	 *
-	 * @return the inverse of this element
-	 */
-	GroupElement invert();
-
-	/**
 	 * Returns the element value.
 	 *
 	 * @return element value.

@@ -113,8 +113,7 @@ public class VerificationCardDataResource {
 	}
 
 	/**
-	 * Save a set of verification card data given the tenant, the election event id and the
-	 * verification card set identifier.
+	 * Save a set of verification card data given the tenant, the election event id and the verification card set identifier.
 	 *
 	 * @param tenantId              - the tenant identifier.
 	 * @param electionEventId       - the election event identifier.
@@ -198,8 +197,7 @@ public class VerificationCardDataResource {
 	}
 
 	private void saveVerificationCardData(final String tenantId, final Path file) throws IOException {
-		String[] columnNames = { "id", "verificationCardKeystore", "signedVerificationPublicKey", QUERY_PARAMETER_ELECTION_EVENT_ID,
-				QUERY_PARAMETER_VERIFICATION_CARD_SET_ID };
+		String[] columnNames = { "id", "verificationCardKeystore", QUERY_PARAMETER_ELECTION_EVENT_ID, QUERY_PARAMETER_VERIFICATION_CARD_SET_ID };
 		try (Reader reader = newBufferedReader(file, StandardCharsets.UTF_8);
 				MappingIterator<Verification> iterator = CsvObjectReader.readCsv(reader, Verification.class, columnNames)) {
 			TransactionalAction<Void> action = context -> saveVerificationCardDataBatch(tenantId, iterator);

@@ -18,7 +18,6 @@ import ch.post.it.evoting.domain.election.validation.ValidationError;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.votingserver.commons.beans.confirmation.ConfirmationInformation;
 import ch.post.it.evoting.votingserver.commons.confirmation.ConfirmationInformationResult;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.confirmation.ConfirmationMessageValidation;
 
 /**
@@ -26,8 +25,7 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
  */
 public class ConfirmationMessageValidationServiceImpl implements ConfirmationMessageValidationService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(ConfirmationMessageSignatureValidation.class);
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
+	private static final Logger LOGGER = LoggerFactory.getLogger(ConfirmationMessageValidationServiceImpl.class);
 	private final Collection<ConfirmationMessageValidation> validations = new ArrayList<>();
 
 	@Inject
@@ -42,7 +40,7 @@ public class ConfirmationMessageValidationServiceImpl implements ConfirmationMes
 	public ConfirmationInformationResult validateConfirmationMessage(final String tenantId, final String electionEventId, final String votingCardId,
 			final ConfirmationInformation confirmationInformation, final AuthenticationToken authenticationToken) {
 
-		LOGGER.info(I18N.getMessage("ConfirmationMessageValidationService.validate.start"));
+		LOGGER.info("Validating confirmation message.");
 
 		// result of validation
 		final ConfirmationInformationResult confirmationInformationResult = new ConfirmationInformationResult();
@@ -55,10 +53,9 @@ public class ConfirmationMessageValidationServiceImpl implements ConfirmationMes
 			final ValidationError validationErrorResult = validation
 					.execute(tenantId, electionEventId, votingCardId, confirmationInformation, authenticationToken);
 			if (validationErrorResult.getValidationErrorType().equals(ValidationErrorType.SUCCESS)) {
-				LOGGER.info(I18N.getMessage("ConfirmationMessageValidationService.validate.validationSuccess"),
-						validation.getClass().getSimpleName());
+				LOGGER.info("Success validation of: {}.", validation.getClass().getSimpleName());
 			} else {
-				LOGGER.info(I18N.getMessage("ConfirmationMessageValidationService.validate.validationFail"), validation.getClass().getSimpleName());
+				LOGGER.info("Fail validation of: {}.", validation.getClass().getSimpleName());
 				confirmationInformationResult.setValid(false);
 				confirmationInformationResult.setValidationError(validationErrorResult);
 
@@ -68,7 +65,7 @@ public class ConfirmationMessageValidationServiceImpl implements ConfirmationMes
 			}
 		}
 
-		LOGGER.info(I18N.getMessage("ConfirmationMessageValidationService.validate.resultOfValidation"), confirmationInformationResult.isValid());
+		LOGGER.info("Validation confirmation message result is: {}.", confirmationInformationResult.isValid());
 
 		return confirmationInformationResult;
 	}

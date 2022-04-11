@@ -32,7 +32,6 @@ import org.slf4j.Logger;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
-import mockit.Deencapsulation;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
@@ -69,10 +68,10 @@ public class CodesMappingDataResourceTest extends JerseyTest {
 	@Test
 	public void saveCodesMappingData() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
 
 		commonPreparation();
@@ -80,7 +79,7 @@ public class CodesMappingDataResourceTest extends JerseyTest {
 				.saveCodesMappingData(eq(CodesMappingDataResource.CODES_MAPPING_DATA_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID),
 						eq(VERIFICATION_CARD_SET_ID), eq(ADMIN_BOARD_ID), eq(X_FORWARDER_VALUE), eq(TRACK_ID), any())).thenReturn(callMock);
 
-		int status = target(URL_SAVE_CODES_MAPPING_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID)
+		final int status = target(URL_SAVE_CODES_MAPPING_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID)
 				.resolveTemplate("electionEventId", ELECTION_EVENT_ID).resolveTemplate("verificationCardSetId", VERIFICATION_CARD_SET_ID)
 				.resolveTemplate("adminBoardId", ADMIN_BOARD_ID).request().post(Entity.entity("c,s,v\nc,s,v", "text/csv")).getStatus();
 
@@ -90,10 +89,10 @@ public class CodesMappingDataResourceTest extends JerseyTest {
 	@Test
 	public void saveCodesMappingDataUnsuccessful() throws IOException {
 
-		int mockedInvocationStatus = 400;
+		final int mockedInvocationStatus = 400;
 
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute())
 				.thenReturn(Response.error(mockedInvocationStatus, ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
 
@@ -102,7 +101,7 @@ public class CodesMappingDataResourceTest extends JerseyTest {
 				.saveCodesMappingData(eq(CodesMappingDataResource.CODES_MAPPING_DATA_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID),
 						eq(VERIFICATION_CARD_SET_ID), eq(ADMIN_BOARD_ID), eq(X_FORWARDER_VALUE), eq(TRACK_ID), any())).thenReturn(callMock);
 
-		int status = target(URL_SAVE_CODES_MAPPING_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID)
+		final int status = target(URL_SAVE_CODES_MAPPING_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID)
 				.resolveTemplate("electionEventId", ELECTION_EVENT_ID).resolveTemplate("verificationCardSetId", VERIFICATION_CARD_SET_ID)
 				.resolveTemplate("adminBoardId", ADMIN_BOARD_ID).request().post(Entity.entity("c,s,v\nc,s,v", "text/csv")).getStatus();
 
@@ -110,8 +109,6 @@ public class CodesMappingDataResourceTest extends JerseyTest {
 	}
 
 	private void commonPreparation() {
-		Deencapsulation.setField(sut, "trackIdGenerator", trackIdGenerator);
-
 		when(servletRequest.getRemoteAddr()).thenReturn("");
 		when(servletRequest.getLocalAddr()).thenReturn("");
 		when(trackIdGenerator.generate()).thenReturn(TRACK_ID);
@@ -124,9 +121,9 @@ public class CodesMappingDataResourceTest extends JerseyTest {
 		// init the mocks before instantiating the SUT. We cannot have this and MockitoJrunner,
 		// otherwise the mocks will
 		// not be the ones that are used in the SUT constructor
-		MockitoAnnotations.initMocks(this);
+		MockitoAnnotations.openMocks(this);
 
-		AbstractBinder binder = new AbstractBinder() {
+		final AbstractBinder binder = new AbstractBinder() {
 			@Override
 			protected void configure() {
 				bind(logger).to(Logger.class);

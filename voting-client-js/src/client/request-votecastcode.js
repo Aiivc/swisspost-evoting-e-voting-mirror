@@ -14,7 +14,7 @@ module.exports = (function () {
 
 	// request choice codes
 
-	const requestVoteCastCode = function () {
+	return function () {
 		const deferred = Q.defer();
 
 		const endpoint = config('endpoints.votecastcodes')
@@ -32,9 +32,6 @@ module.exports = (function () {
 						try {
 							const voteCastCode = OV.parseCastResponse(
 								parsedResponse,
-								session('credentials').certificate,
-								session('certificates')['authenticationTokenSignerCert'],
-								session('ballotBoxCert'),
 								session('votingCardId'),
 								config('electionEventId'),
 								session('verificationCardId'),
@@ -78,6 +75,4 @@ module.exports = (function () {
 
 		return deferred.promise;
 	};
-
-	return requestVoteCastCode;
 })();

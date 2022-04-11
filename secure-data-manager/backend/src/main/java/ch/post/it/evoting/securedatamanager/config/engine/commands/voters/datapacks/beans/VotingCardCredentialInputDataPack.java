@@ -8,19 +8,11 @@ import ch.post.it.evoting.securedatamanager.config.commons.datapacks.beans.Input
 
 public class VotingCardCredentialInputDataPack extends InputDataPack {
 
-	private final CredentialProperties credentialSignProperties;
-
 	private final CredentialProperties credentialAuthProperties;
 
-	public VotingCardCredentialInputDataPack(final CredentialProperties credentialSignProperties,
-			final CredentialProperties credentialAuthProperties) {
+	public VotingCardCredentialInputDataPack(final CredentialProperties credentialAuthProperties) {
 		super();
-		this.credentialSignProperties = credentialSignProperties;
 		this.credentialAuthProperties = credentialAuthProperties;
-	}
-
-	public CredentialProperties getCredentialSignProperties() {
-		return credentialSignProperties;
 	}
 
 	public CredentialProperties getCredentialAuthProperties() {

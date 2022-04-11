@@ -16,7 +16,6 @@ import ch.post.it.evoting.securedatamanager.config.engine.commands.api.Configura
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
-import ch.post.it.evoting.securedatamanager.services.domain.service.impl.CCPublicKeySignatureValidator;
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.VotersParametersHolderAdapter;
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.progress.VotingCardSetProgressManagerService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
@@ -33,8 +32,15 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 public class VotingCardSetServiceTestSpringConfig {
 
 	@Bean
-	public VotingCardSetService votingCardSetService() {
-		return new VotingCardSetService();
+	public VotingCardSetService votingCardSetService(final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
+			final BallotBoxDataGeneratorService ballotBoxDataGeneratorService, final BallotDataGeneratorService ballotDataGeneratorService,
+			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
+			final ConfigurationEntityStatusService configurationEntityStatusService, final SignatureService signatureService,
+			final ExtendedAuthenticationService extendedAuthenticationService, final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
+			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository) {
+		return new VotingCardSetService(idleStatusService, ballotBoxRepository, ballotBoxDataGeneratorService, ballotDataGeneratorService,
+				votingCardSetDataGeneratorService, configurationEntityStatusService, signatureService, extendedAuthenticationService,
+				votingCardSetChoiceCodesService, returnCodeGenerationRequestPayloadRepository);
 	}
 
 	@Bean
@@ -145,11 +151,6 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public PlatformRootCAService platformRootCAService() {
 		return mock(PlatformRootCAService.class);
-	}
-
-	@Bean
-	public CCPublicKeySignatureValidator ccPublicKeySignatureValidator() {
-		return mock(CCPublicKeySignatureValidator.class);
 	}
 
 	@Bean

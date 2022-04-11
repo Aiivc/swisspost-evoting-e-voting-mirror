@@ -10,15 +10,15 @@ import javax.persistence.Table;
 import javax.persistence.Version;
 
 @Entity
-@Table(name = "CC_NODE_KEYS")
+@Table(name = "NODE_KEYS")
 public class NodeKeysEntity {
 
 	@Id
 	private String nodeId;
 
 	@Version
-	@Column(name = "CHANGECONTROLID")
-	private Integer version;
+	@Column(name = "CHANGE_CONTROL_ID")
+	private Integer changeControlId;
 
 	private byte[] keys;
 

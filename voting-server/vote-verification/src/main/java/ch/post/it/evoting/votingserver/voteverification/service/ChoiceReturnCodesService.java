@@ -26,42 +26,38 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.domain.ContextIds;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.domain.election.VoteVerificationContextData;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 import ch.post.it.evoting.domain.election.model.vote.Vote;
-import ch.post.it.evoting.domain.returncodes.CombinedPartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.domain.returncodes.ComputeResults;
-import ch.post.it.evoting.domain.returncodes.ContextIds;
-import ch.post.it.evoting.domain.returncodes.EncryptedVerifiableVote;
-import ch.post.it.evoting.domain.returncodes.EncryptedVerifiableVotePayload;
-import ch.post.it.evoting.domain.returncodes.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.returncodes.LongChoiceReturnCodesShare;
-import ch.post.it.evoting.domain.returncodes.LongReturnCodesSharePayload;
-import ch.post.it.evoting.domain.returncodes.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
+import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
+import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.domain.voting.sendvote.LongReturnCodesSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.domain.model.platform.PlatformCARepository;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.content.ElectionPublicKey;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.content.ElectionPublicKeyRepository;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.VerificationContent;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.VerificationContentRepository;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.platform.VvPlatformCARepository;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.Verification;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.VerificationRepository;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verificationset.VerificationSetEntity;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verificationset.VerificationSetRepository;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
 
 /**
@@ -78,22 +74,18 @@ public class ChoiceReturnCodesService {
 	private final ExtractCRCService extractCRCService;
 	private final PlatformCARepository platformCARepository;
 	private final VerificationRepository verificationRepository;
-	private final VerificationSetRepository verificationSetRepository;
-	private final ElectionPublicKeyRepository electionPublicKeyRepository;
 	private final CryptolibPayloadSignatureService payloadSignatureService;
 	private final VerificationContentRepository verificationContentRepository;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 
 	@Inject
-	public ChoiceReturnCodesService(
+	ChoiceReturnCodesService(
 			final HashService hashService,
 			final ObjectMapper objectMapper,
 			final ExtractCRCService extractCRCService,
 			@VvPlatformCARepository
 			final PlatformCARepository platformCARepository,
 			final VerificationRepository verificationRepository,
-			final VerificationSetRepository verificationSetRepository,
-			final ElectionPublicKeyRepository electionPublicKeyRepository,
 			final CryptolibPayloadSignatureService payloadSignatureService,
 			final VerificationContentRepository verificationContentRepository,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
@@ -103,8 +95,6 @@ public class ChoiceReturnCodesService {
 		this.extractCRCService = extractCRCService;
 		this.platformCARepository = platformCARepository;
 		this.verificationRepository = verificationRepository;
-		this.verificationSetRepository = verificationSetRepository;
-		this.electionPublicKeyRepository = electionPublicKeyRepository;
 		this.payloadSignatureService = payloadSignatureService;
 		this.verificationContentRepository = verificationContentRepository;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
@@ -225,17 +215,8 @@ public class ChoiceReturnCodesService {
 				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
 				.readValue(vote.getPlaintextEqualityProof(), PlaintextEqualityProof.class);
 
-		// Retrieve election public key and verification card set data.
-		final VerificationSetEntity verificationSetEntity = verificationSetRepository.findByTenantIdElectionEventIdVerificationCardSetId(tenantId,
-				electionEventId, verificationCardSetId);
-
-		final String electoralAuthorityId = voteVerificationContextData.getElectoralAuthorityId();
-
-		final ElectionPublicKey electionPublicKey = electionPublicKeyRepository.findByTenantIdElectionEventIdElectoralAuthorityId(tenantId,
-				electionEventId, electoralAuthorityId);
-
 		return new EncryptedVerifiableVote(contextIds, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes,
-				exponentiationProof, plaintextEqualityProof, electionPublicKey.getJwt(), verificationSetEntity.getSignature());
+				exponentiationProof, plaintextEqualityProof);
 	}
 
 	/**
@@ -268,7 +249,7 @@ public class ChoiceReturnCodesService {
 		final X509Certificate rootCertificate;
 		try {
 			rootCertificate = (X509Certificate) PemUtils.certificateFromPem(platformCARepository.getRootCACertificate().getCertificateContent());
-		} catch (GeneralCryptoLibException | ResourceNotFoundException e) {
+		} catch (final GeneralCryptoLibException | ResourceNotFoundException e) {
 			throw new IllegalArgumentException("Failed to retrieve root certificate to verify payload signature.", e);
 		}
 
@@ -278,7 +259,7 @@ public class ChoiceReturnCodesService {
 			final boolean signatureValid;
 			try {
 				signatureValid = payloadSignatureService.verify(payload.getSignature(), rootCertificate, payloadHash);
-			} catch (PayloadVerificationException e) {
+			} catch (final PayloadVerificationException e) {
 				throw new IllegalArgumentException("Failed to verify payload signature.", e);
 			}
 
@@ -345,7 +326,7 @@ public class ChoiceReturnCodesService {
 		final X509Certificate rootCertificate;
 		try {
 			rootCertificate = (X509Certificate) PemUtils.certificateFromPem(platformCARepository.getRootCACertificate().getCertificateContent());
-		} catch (GeneralCryptoLibException | ResourceNotFoundException e) {
+		} catch (final GeneralCryptoLibException | ResourceNotFoundException e) {
 			throw new IllegalArgumentException("Failed to retrieve root certificate to verify payload signature.", e);
 		}
 
@@ -355,7 +336,7 @@ public class ChoiceReturnCodesService {
 			final boolean signatureValid;
 			try {
 				signatureValid = payloadSignatureService.verify(payload.getSignature(), rootCertificate, payloadHash);
-			} catch (PayloadVerificationException e) {
+			} catch (final PayloadVerificationException e) {
 				throw new IllegalArgumentException("Failed to verify payload signature.", e);
 			}
 

@@ -8,11 +8,8 @@ module.exports = (function () {
 
 	// validate vote cast response
 	// returns: vote cast code
-	const validateCastResponse = function (
+	return function (
 		response,
-		credentialCert,
-		authenticationTokenSignerCert,
-		ballotBoxCert,
 		trustedVotingCardId,
 		trustedElectionEventId,
 		trustedVerificationCardId,
@@ -35,6 +32,4 @@ module.exports = (function () {
 			voteCastCode: voteCastMessage.voteCastCode
 		};
 	};
-
-	return validateCastResponse;
 })();

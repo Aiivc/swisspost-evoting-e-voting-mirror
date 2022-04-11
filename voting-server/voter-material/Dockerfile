@@ -11,12 +11,6 @@ COPY ./resources/server_*.xml ./conf/server.xml
 COPY ./resources/tomee_*.xml ./conf/tomee.xml
 COPY ./voter-material-main/target/vm-ws-rest.war ./webapps/vm-ws-rest.war
 
-ENV CATALINA_OPTS -Dtc.http.port=${TC_HTTP_PORT} -Djava.security.egd=file:/dev/./urandom -Djava.awt.headless=true -server -XX:+UseParallelGC -Dch.post.it.environment=dev \
-    -Dch.post.it.container=tomcat -Dch.post.it.config.dir=${CATALINA_HOME}/etc -Dch.post.it.logging.dir=${CATALINA_HOME}/logs \
-    -Dch.post.it.logging.defaultSeverity=WARN -XX:+HeapDumpOnOutOfMemoryError \
-    -Dtenantpasswordsdirectory=${CATALINA_HOME}/conf/password/tenant \
-    -Donetimefiledirectory=${CATALINA_HOME}/conf/password '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address='${DEBUG_PORT}
-
 RUN chown evote:evote -R /data/appl
 
 # REST TIME OUT PROPERTIES

@@ -4,7 +4,6 @@
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.compute;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.List;
 
 import javax.ejb.Stateless;
@@ -33,14 +32,12 @@ import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.InputStreamTypedOutput;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 
-import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 
 /**
@@ -53,7 +50,6 @@ public class MixDecResource {
 
 	static final String RESOURCE_PATH = "/or/mixdec";
 	static final String BASE_PATH = "tenant/{tenantId}/electionevent/{electionEventId}";
-	static final String PATH_KEYS = BASE_PATH + "/keys";
 	static final String PATH_BALLOT_BOXES = BASE_PATH + "/ballotboxes";
 	static final String PATH_BALLOT_BOX = BASE_PATH + "/ballotbox/{ballotBoxId}";
 	static final String PATH_STATUS = PATH_BALLOT_BOX + "/status";
@@ -71,39 +67,6 @@ public class MixDecResource {
 
 	@Inject
 	private TrackIdGenerator trackIdGenerator;
-
-	@POST
-	@Path(PATH_KEYS)
-	@Consumes(MediaType.APPLICATION_JSON)
-	@Produces(RestApplication.MEDIA_TYPE_JSON_UTF_8)
-	public Response generateMixDecryptKeys(
-			@PathParam(PATH_PARAMETER_TENANT_ID)
-			final String tenantId,
-			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@NotNull
-			final InputStream keyGenerationRequestParameters,
-			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
-			final String originator,
-			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
-			final String signature,
-			@Context
-			final HttpServletRequest request) {
-
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, keyGenerationRequestParameters);
-
-		JsonObject response = null;
-		try {
-			response = RetrofitConsumer.processResponse(orchestratorClient
-					.generateMixDecKeys(MIX_DEC_PATH, tenantId, electionEventId, body, originator, signature, xForwardedFor, trackingId));
-			return Response.ok().entity(response.toString()).build();
-		} catch (RetrofitException rfE) {
-			LOGGER.error("Error trying to generate mix decrypt keys.", rfE);
-			return Response.status(rfE.getHttpCode()).build();
-		}
-	}
 
 	@POST
 	@Path(PATH_BALLOT_BOXES)
@@ -199,14 +162,15 @@ public class MixDecResource {
 			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
 			final String signature,
 			@Context
-			final HttpServletRequest request){
+			final HttpServletRequest request) {
 
 		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		String trackingId = trackIdGenerator.generate();
 
 		try {
 			ResponseBody response = RetrofitConsumer.processResponse(orchestratorClient
-					.getMixnetInitialPayloads(MIX_DEC_PATH, tenantId, electionEventId, ballotBoxId, originator, signature, xForwardedFor, trackingId));
+					.getMixnetInitialPayloads(MIX_DEC_PATH, tenantId, electionEventId, ballotBoxId, originator, signature, xForwardedFor,
+							trackingId));
 
 			return Response.ok().entity(response.byteStream()).build();
 

@@ -15,9 +15,9 @@ import javax.json.JsonArray;
 import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -40,24 +40,21 @@ public class ElectoralAuthoritiesUploadService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralAuthoritiesUploadService.class);
 
 	private static final String CONSTANT_AUTHENTICATION_CONTEXT_DATA = "authenticationContextData";
-
-	private static final String CONSTANT_ELECTION_PUBLIC_KEY = "electionPublicKey";
-
 	private static final String CONSTANT_AUTHENTICATION_VOTER_DATA = "authenticationVoterData";
 
-	private static final String NULL_ELECTION_EVENT_ID = "";
+	private final ElectoralAuthorityRepository electoralAuthorityRepository;
+	private final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository;
+	private final PathResolver pathResolver;
+	private final ElectionEventRepository electionEventRepository;
 
-	@Autowired
-	private ElectoralAuthorityRepository electoralAuthorityRepository;
-
-	@Autowired
-	private ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository;
-
-	@Autowired
-	private PathResolver pathResolver;
-
-	@Autowired
-	private ElectionEventRepository electionEventRepository;
+	public ElectoralAuthoritiesUploadService(final ElectoralAuthorityRepository electoralAuthorityRepository,
+			final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository, final PathResolver pathResolver,
+			final ElectionEventRepository electionEventRepository) {
+		this.electoralAuthorityRepository = electoralAuthorityRepository;
+		this.electoralAuthorityUploadRepository = electoralAuthorityUploadRepository;
+		this.pathResolver = pathResolver;
+		this.electionEventRepository = electionEventRepository;
+	}
 
 	/**
 	 * Uploads the available electoral authorities texts to the voter portal.
@@ -65,11 +62,11 @@ public class ElectoralAuthoritiesUploadService {
 	public void uploadSynchronizableElectoralAuthorities(final String electionEvent) throws IOException {
 
 		final Map<String, Object> params = new HashMap<>();
-		addSigned(params);
-		addPendingToSynchronize(params);
+		params.put(JsonConstants.STATUS, Status.SIGNED.name());
+		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
 
-		if (thereIsAnElectionEventIdAsAParameter(electionEvent)) {
-			addElectionEventId(electionEvent, params);
+		if (StringUtils.isNotEmpty(electionEvent)) {
+			params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
 		}
 
 		final String documents = electoralAuthorityRepository.list(params);
@@ -80,31 +77,26 @@ public class ElectoralAuthoritiesUploadService {
 			final JsonObject electoralAuthoritiesInArray = electoralAuthorities.getJsonObject(i);
 			final String electoralAuthorityId = electoralAuthoritiesInArray.getString(JsonConstants.ID);
 			final String electionEventId = electoralAuthoritiesInArray.getJsonObject(JsonConstants.ELECTION_EVENT).getString(JsonConstants.ID);
-
 			final JsonObject eEvent = JsonUtils.getJsonObject(electionEventRepository.find(electionEventId));
 			final JsonObject adminBoard = eEvent.getJsonObject(JsonConstants.ADMINISTRATION_AUTHORITY);
-
 			final String adminBoardId = adminBoard.getString(JsonConstants.ID);
 
-			LOGGER.info("Uploading the signed authentication context configuration");
+			LOGGER.info("Uploading the signed authentication context configuration. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
+					electoralAuthorityId);
 			final boolean authResult = uploadAuthenticationContextData(electionEventId, adminBoardId);
 
-			LOGGER.info("Uploading the signed election information context configuration");
-			final boolean eiResult = uploadElectionInformationData(electionEventId, adminBoardId);
-
-			LOGGER.info("Uploading the signed election public key");
-			final boolean electionPublicKeyUploadResult = uploadElectionPublicKey(electionEventId, electoralAuthorityId, adminBoardId);
-
 			final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
-			if (authResult && eiResult && electionPublicKeyUploadResult) {
-
-				LOGGER.info("Changing the status of the electoral authority");
+			if (authResult) {
+				LOGGER.info("Changing the status of the electoral authority. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
+						electoralAuthorityId);
 				jsonObjectBuilder.add(JsonConstants.ID, electoralAuthorityId);
 				jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
 				jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
-				LOGGER.info("The electoral authority was uploaded successfully");
+				LOGGER.info("The electoral authority was uploaded successfully. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
+						electoralAuthorityId);
 			} else {
-				LOGGER.error("An error occurred while uploading the signed electoral authority");
+				LOGGER.error("An error occurred while uploading the signed electoral authority. [electionEventId: {}, electoralAuthorityId: {}]",
+						electionEventId, electoralAuthorityId);
 				jsonObjectBuilder.add(JsonConstants.ID, electoralAuthorityId);
 				jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.FAILED.getStatus());
 
@@ -113,26 +105,12 @@ public class ElectoralAuthoritiesUploadService {
 			try {
 				electoralAuthorityRepository.update(jsonObjectBuilder.build().toString());
 			} catch (final DatabaseException ex) {
-				LOGGER.error("An error occurred while updating the signed electoral authority", ex);
+				LOGGER.error(String.format(
+						"An error occurred while updating the signed electoral authority. [electionEventId: %s, electoralAuthorityId: %s]",
+						electionEventId, electoralAuthorityId), ex);
 			}
 		}
 
-	}
-
-	private void addElectionEventId(final String electionEvent, final Map<String, Object> params) {
-		params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
-	}
-
-	private boolean thereIsAnElectionEventIdAsAParameter(final String electionEvent) {
-		return !NULL_ELECTION_EVENT_ID.equals(electionEvent);
-	}
-
-	private void addPendingToSynchronize(final Map<String, Object> params) {
-		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-	}
-
-	private void addSigned(final Map<String, Object> params) {
-		params.put(JsonConstants.STATUS, Status.SIGNED.name());
 	}
 
 	private boolean uploadAuthenticationContextData(final String electionEventId, final String adminBoardId) throws IOException {
@@ -141,8 +119,10 @@ public class ElectoralAuthoritiesUploadService {
 			final Path authenticationPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
 					Constants.CONFIG_DIR_NAME_AUTHENTICATION);
 
-			final Path authenticationContextPath = pathResolver.resolve(authenticationPath.toString(), Constants.CONFIG_FILE_NAME_SIGNED_AUTH_CONTEXT_DATA);
-			final Path authenticationVoterDataPath = pathResolver.resolve(authenticationPath.toString(), Constants.CONFIG_FILE_NAME_SIGNED_AUTH_VOTER_DATA);
+			final Path authenticationContextPath = pathResolver.resolve(authenticationPath.toString(),
+					Constants.CONFIG_FILE_NAME_SIGNED_AUTH_CONTEXT_DATA);
+			final Path authenticationVoterDataPath = pathResolver.resolve(authenticationPath.toString(),
+					Constants.CONFIG_FILE_NAME_SIGNED_AUTH_VOTER_DATA);
 			final JsonObject authenticationContexData = JsonUtils
 					.getJsonObject(new String(Files.readAllBytes(authenticationContextPath), StandardCharsets.UTF_8));
 			final JsonObject authenticationVoterData = JsonUtils
@@ -154,67 +134,6 @@ public class ElectoralAuthoritiesUploadService {
 		}
 
 		return true;
-	}
-
-	private boolean uploadElectionInformationData(final String electionEventId, final String adminBoardId) throws IOException {
-
-		if (electoralAuthorityUploadRepository.checkEmptyElectionEventDataInEI(electionEventId)) {
-			final Path electionInformationPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
-					Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION);
-
-			final Path electionInformationContextPath = pathResolver
-					.resolve(electionInformationPath.toString(), Constants.CONFIG_FILE_NAME_SIGNED_ELECTION_INFORMATION_CONTENTS);
-
-			final byte[] electionInformationContextDataBytes = Files.readAllBytes(electionInformationContextPath);
-
-			final JsonObject electionInformationContextData = JsonUtils
-					.getJsonObject(new String(electionInformationContextDataBytes, StandardCharsets.UTF_8));
-
-			return electoralAuthorityUploadRepository
-					.uploadElectionInformationContextData(electionEventId, adminBoardId, electionInformationContextData);
-
-		}
-		return true;
-	}
-
-	private boolean uploadElectionPublicKey(final String electionEventId, final String electoralAuthorityId, final String adminBoardId) throws IOException {
-
-		final JsonObject electionPublicKeyJSON = getSignedElectionPublicKeyJSON(electionEventId, electoralAuthorityId);
-		final JsonObject jsonInput = prepareSignedElectionPublicKeyToBeUploaded(electionPublicKeyJSON);
-
-		final boolean uploadEAtoVVResult = uploadElectionPublicKeyToVoteVerificationContext(electoralAuthorityId, electionEventId, adminBoardId, jsonInput);
-		final boolean uploadEAtoEIResult = uploadElectionPublicKeyToElectionInformationContext(electoralAuthorityId, electionEventId, adminBoardId,
-				jsonInput);
-
-		return uploadEAtoEIResult && uploadEAtoVVResult;
-	}
-
-	private JsonObject prepareSignedElectionPublicKeyToBeUploaded(final JsonObject electionPublicKey) {
-		return Json.createObjectBuilder().add(CONSTANT_ELECTION_PUBLIC_KEY, electionPublicKey).build();
-	}
-
-	private JsonObject getSignedElectionPublicKeyJSON(final String electionEventId, final String electoralAuthorityId) throws IOException {
-
-		final Path signedElectionPublicKeyDataPath = pathResolver
-				.resolve(Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
-						Constants.CONFIG_DIR_NAME_ELECTORAL_AUTHORITY, electoralAuthorityId,
-						Constants.CONFIG_FILE_NAME_SIGNED_ELECTION_PUBLIC_KEY_JSON);
-
-		return JsonUtils.getJsonObject(new String(Files.readAllBytes(signedElectionPublicKeyDataPath), StandardCharsets.UTF_8));
-	}
-
-	private boolean uploadElectionPublicKeyToVoteVerificationContext(final String electoralAuthorityId, final String electionEventId, final String adminBoardId,
-			final JsonObject jsonInput) {
-
-		return electoralAuthorityUploadRepository
-				.uploadElectoralDataInVerificationContext(electionEventId, electoralAuthorityId, adminBoardId, jsonInput);
-	}
-
-	private boolean uploadElectionPublicKeyToElectionInformationContext(final String electoralAuthorityId, final String electionEventId,
-			final String adminBoardId, final JsonObject jsonInput) {
-
-		return electoralAuthorityUploadRepository
-				.uploadElectoralDataInElectionInformationContext(electionEventId, electoralAuthorityId, adminBoardId, jsonInput);
 	}
 
 }

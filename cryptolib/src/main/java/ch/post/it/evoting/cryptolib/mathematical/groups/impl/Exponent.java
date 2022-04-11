@@ -9,11 +9,9 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonRootName;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.commons.serialization.AbstractJsonSerializable;
 import ch.post.it.evoting.cryptolib.commons.validations.Validate;
-import ch.post.it.evoting.cryptolib.mathematical.bigintegers.BigIntegers;
 
 /**
  * Implementation of an exponent that can be used for mathematical operations defined by the Zp subgroup.
@@ -52,17 +50,6 @@ public final class Exponent extends AbstractJsonSerializable {
 		this.value = calculateValue(value);
 	}
 
-	/**
-	 * Deserializes the instance from a string in JSON format.
-	 *
-	 * @param json the JSON
-	 * @return the instance
-	 * @throws GeneralCryptoLibException failed to deserialize the instance.
-	 */
-	public static Exponent fromJson(final String json) throws GeneralCryptoLibException {
-		return AbstractJsonSerializable.fromJson(json, Exponent.class);
-	}
-
 	private static void validateInput(final BigInteger q, final BigInteger value) throws GeneralCryptoLibException {
 		Validate.notNull(q, "Zp subgroup q parameter");
 		Validate.notNull(value, "Exponent value");
@@ -87,58 +74,6 @@ public final class Exponent extends AbstractJsonSerializable {
 	@JsonProperty("value")
 	public BigInteger getValue() {
 		return value;
-	}
-
-	/**
-	 * Returns an {@code Exponent} whose value is {@code (this + exponent) mod q}.
-	 *
-	 * @param exponent the exponent to be added to this Exponent.
-	 * @return {@code (this + exponent) mod q}.
-	 * @throws GeneralCryptoLibException if exponents belong to different groups.
-	 */
-	public Exponent add(final Exponent exponent) throws GeneralCryptoLibException {
-		confirmSameQ(exponent);
-		final BigInteger newValue = this.value.add(exponent.getValue()).mod(q);
-		return new Exponent(q, newValue);
-	}
-
-	/**
-	 * Returns an {@code Exponent} whose value is {@code (this - exponent) mod q}.
-	 *
-	 * @param exponent the exponent to be subtracted from this.
-	 * @return {@code (this - exponent) mod q}.
-	 * @throws GeneralCryptoLibException if exponents belong to different groups.
-	 */
-	public Exponent subtract(final Exponent exponent) throws GeneralCryptoLibException {
-		confirmSameQ(exponent);
-		final BigInteger newValue = this.value.subtract(exponent.getValue()).mod(q);
-		return new Exponent(q, newValue);
-	}
-
-	/**
-	 * Returns an {@code Exponent} whose value is {@code (this * exponent) mod q}.
-	 *
-	 * @param exponent the exponent to be multiplied.
-	 * @return {@code (this * exponent) mod q}.
-	 * @throws GeneralCryptoLibException if exponents belong to different groups.
-	 */
-	public Exponent multiply(final Exponent exponent) throws GeneralCryptoLibException {
-		confirmSameQ(exponent);
-		final BigInteger result = BigIntegers.modMultiply(value, exponent.getValue(), q);
-		return new Exponent(q, result);
-	}
-
-	/**
-	 * Returns an {@code Exponent} whose value is {@code (-this) mod q}.
-	 *
-	 * @return {@code (-this mod q)}
-	 */
-	public Exponent negate() {
-		try {
-			return new Exponent(q, value.negate().mod(q));
-		} catch (final GeneralCryptoLibException e) {
-			throw new CryptoLibException(e);
-		}
 	}
 
 	@Override
@@ -199,8 +134,4 @@ public final class Exponent extends AbstractJsonSerializable {
 		return result;
 	}
 
-	private void confirmSameQ(final Exponent exponent) throws GeneralCryptoLibException {
-		Validate.notNull(exponent, "Exponent");
-		Validate.isEqual(exponent.getQ(), q, "Zp subgroup q parameter of this exponent", "Zp subgroup q parameter of specified exponent");
-	}
 }

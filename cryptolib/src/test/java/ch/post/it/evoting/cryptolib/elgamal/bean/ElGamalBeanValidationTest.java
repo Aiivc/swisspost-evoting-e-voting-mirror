@@ -29,9 +29,7 @@ class ElGamalBeanValidationTest {
 	private static List<Exponent> exponentList;
 	private static List<ZpGroupElement> elementList;
 	private static List<Exponent> emptyExponentList;
-	private static List<ZpGroupElement> emptyElementList;
 	private static List<ZpGroupElement> elementListWithNullValue;
-	private static ZpGroupElement gamma;
 
 	@BeforeAll
 	static void setUp() throws GeneralCryptoLibException {
@@ -47,12 +45,8 @@ class ElGamalBeanValidationTest {
 
 		emptyExponentList = new ArrayList<>();
 
-		emptyElementList = new ArrayList<>();
-
 		elementListWithNullValue = new ArrayList<>(elementList);
 		elementListWithNullValue.add(null);
-
-		gamma = elementList.get(0);
 	}
 
 	static Stream<Arguments> createElGamalEncryptionParameters() {
@@ -110,27 +104,6 @@ class ElGamalBeanValidationTest {
 				arguments(elementList, null, "Zp subgroup is null."));
 	}
 
-	static Stream<Arguments> createElGamalCiphertextFromElements() {
-
-		return Stream.of(arguments(null, elementList, "ElGamal gamma element is null."),
-				arguments(gamma, null, "List of ElGamal phi elements is null" + "."),
-				arguments(gamma, emptyElementList, "List of ElGamal phi elements is empty."),
-				arguments(gamma, elementListWithNullValue, "List of ElGamal phi elements contains one or more null elements."));
-	}
-
-	static Stream<Arguments> createElGamalCiphertextFromCiphertext() {
-
-		return Stream.of(arguments(null, "ElGamal ciphertext is null."), arguments(emptyElementList, "ElGamal ciphertext is empty."),
-				arguments(elementListWithNullValue, "ElGamal ciphertext contains one or more null elements."),
-				arguments(elementList, "ElGamal ciphertext length must be greater than or equal to : 2; Found 1"));
-	}
-
-	static Stream<Arguments> createElGamalEncrypterValues() throws GeneralCryptoLibException {
-		final ElGamalCiphertext values = new ElGamalCiphertext(gamma, elementList);
-
-		return Stream.of(arguments(null, values, "Random exponent is null."), arguments(exponentList.get(0), null, "ElGamal ciphertext is null."));
-	}
-
 	static Stream<Arguments> createWitnessImpl() {
 		return Stream.of(arguments(null, "Exponent is null."));
 	}
@@ -160,35 +133,6 @@ class ElGamalBeanValidationTest {
 	@MethodSource("createElGamalPublicKey")
 	void testElGamalPublicKeyCreationValidation(final List<ZpGroupElement> elements, final ZpSubgroup zpSubgroup, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalPublicKey(elements, zpSubgroup));
-		assertEquals(errorMsg, exception.getMessage());
-	}
-
-	@ParameterizedTest
-	@MethodSource("createElGamalCiphertextFromElements")
-	void testElGamalCiphertextCreationFromElementsValidation(final ZpGroupElement gammaElement, final List<ZpGroupElement> phiElements, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
-				() -> new ElGamalCiphertext(gammaElement, phiElements));
-		assertEquals(errorMsg, exception.getMessage());
-	}
-
-	@ParameterizedTest
-	@MethodSource("createElGamalCiphertextFromCiphertext")
-	void testElGamalCiphertextCreationFromCiphertextValidation(final List<ZpGroupElement> ciphertext, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalCiphertext(ciphertext));
-		assertEquals(errorMsg, exception.getMessage());
-	}
-
-	@ParameterizedTest
-	@MethodSource("createElGamalEncrypterValues")
-	void testElGamalEncrypterValuesValidation(final Exponent exponent, final ElGamalCiphertext values, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalEncrypterValues(exponent, values));
-		assertEquals(errorMsg, exception.getMessage());
-	}
-
-	@ParameterizedTest
-	@MethodSource("createWitnessImpl")
-	void testWitnessImplCreationValidation(final Exponent exponent, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new WitnessImpl(exponent));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 }

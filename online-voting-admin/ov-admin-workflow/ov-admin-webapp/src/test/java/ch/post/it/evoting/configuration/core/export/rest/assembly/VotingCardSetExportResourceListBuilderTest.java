@@ -33,7 +33,7 @@ public class VotingCardSetExportResourceListBuilderTest {
 	 * The class under test.
 	 */
 	@InjectMocks
-	private final VotingCardSetExportResourceListBuilder classUnderTest = new VotingCardSetExportResourceListBuilder();
+	private VotingCardSetExportResourceListBuilder classUnderTest;
 	/**
 	 * The mock general settings service.
 	 */
@@ -65,10 +65,6 @@ public class VotingCardSetExportResourceListBuilderTest {
 		final ElectionEvent ee = new ElectionEvent();
 		ee.setId("eeId");
 		votingCardSet.setElectionEvent(ee);
-
-		final List<VotingCardSet> votingCardSets = new ArrayList<VotingCardSet>();
-
-		votingCardSets.add(votingCardSet);
 
 		final ExportData exportData = new ExportData();
 		exportData.getVotingCardSets().add(votingCardSet);

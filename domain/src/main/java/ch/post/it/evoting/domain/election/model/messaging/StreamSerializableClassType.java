@@ -4,10 +4,7 @@
 package ch.post.it.evoting.domain.election.model.messaging;
 
 import ch.post.it.evoting.domain.returncodes.CCPublicKey;
-import ch.post.it.evoting.domain.returncodes.ChoiceCodesVerificationDecryptResPayload;
 import ch.post.it.evoting.domain.returncodes.KeyCreationDTO;
-import ch.post.it.evoting.domain.returncodes.ReturnCodeComputationDTO;
-import ch.post.it.evoting.domain.returncodes.ReturnCodesInput;
 
 /**
  * Classes that are supported by MsgPack serialization/deserialization.
@@ -15,9 +12,6 @@ import ch.post.it.evoting.domain.returncodes.ReturnCodesInput;
 public enum StreamSerializableClassType {
 
 	KEY_CREATION_DTO(KeyCreationDTO.class.getName()),
-	CHOICE_CODES_VERIFICATION_DECRYPT_RES_PAYLOAD(ChoiceCodesVerificationDecryptResPayload.class.getName()),
-	RETURN_CODE_COMPUTATION_DTO(ReturnCodeComputationDTO.class.getName()),
-	RETURN_CODES_INPUT(ReturnCodesInput.class.getName()),
 	CC_PUBLIC_KEY(CCPublicKey.class.getName());
 
 	private final String className;

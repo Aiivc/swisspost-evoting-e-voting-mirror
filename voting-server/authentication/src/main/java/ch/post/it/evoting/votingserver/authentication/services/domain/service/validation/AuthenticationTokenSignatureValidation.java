@@ -29,7 +29,6 @@ import ch.post.it.evoting.votingserver.authentication.services.domain.model.auth
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.validation.AuthenticationTokenValidation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.AuthTokenValidationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.commons.util.JsonUtils;
 
 /**
@@ -41,7 +40,6 @@ public class AuthenticationTokenSignatureValidation implements AuthenticationTok
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationTokenSignatureValidation.class);
 
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	@Inject
 	AuthenticationCertsRepository authenticationCertsRepository;
 	@Inject
@@ -91,8 +89,8 @@ public class AuthenticationTokenSignatureValidation implements AuthenticationTok
 				throw new AuthTokenValidationException(ValidationErrorType.INVALID_SIGNATURE);
 			}
 		} catch (GeneralCryptoLibException e) {
-			LOGGER.error(I18N.getMessage("AuthenticationTokenSignatureValidation.execute.errorValidatingSignature"), tenantId, electionEventId,
-					votingCardId, e);
+			LOGGER.error("Error validating signature of authentication token. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId,
+					electionEventId, votingCardId, e);
 			throw new AuthTokenValidationException(ValidationErrorType.INVALID_SIGNATURE);
 		}
 		return validationResult;

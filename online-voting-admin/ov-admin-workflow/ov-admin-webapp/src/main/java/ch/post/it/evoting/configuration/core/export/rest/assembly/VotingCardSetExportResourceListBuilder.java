@@ -23,11 +23,11 @@ import ch.post.it.evoting.configuration.core.export.rest.resource.VotingCardSetE
 @Component
 class VotingCardSetExportResourceListBuilder {
 
-	/**
-	 * The general settings service.
-	 */
-	@Autowired
-	private GeneralSettingsService generalSettingsService;
+	private final GeneralSettingsService generalSettingsService;
+
+	public VotingCardSetExportResourceListBuilder(final GeneralSettingsService generalSettingsService) {
+		this.generalSettingsService = generalSettingsService;
+	}
 
 	/**
 	 * Builds the Voting Card Set Export Resource List.
@@ -57,7 +57,6 @@ class VotingCardSetExportResourceListBuilder {
 			votingCardSetExportResource.setAlias(votingCardSet.getAlias());
 			votingCardSetExportResource.setNumberOfVotingCardsToGenerate(votingCardSet.getRequestedVotingCardsNumber());
 			votingCardSetExportResource.getElectionEvent().setId(votingCardSet.getElectionEvent().getId());
-			votingCardSetExportResource.setChoiceCodesEncryptionKey(votingCardSet.getChoiceCodesDecryptionKey());
 			votingCardSetExportResource.setVerificationCardSetId(votingCardSet.getVerificationCardSetId());
 
 			if (votingCardSet.getBallotBox() != null) {

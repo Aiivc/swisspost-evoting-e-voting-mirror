@@ -7,11 +7,11 @@ import java.util.List;
 
 import javax.ws.rs.core.MediaType;
 
-import ch.post.it.evoting.domain.returncodes.CombinedPartiallyDecryptedEncryptedPCCPayload;
-import ch.post.it.evoting.domain.returncodes.ConfirmationKeyPayload;
-import ch.post.it.evoting.domain.returncodes.EncryptedVerifiableVotePayload;
-import ch.post.it.evoting.domain.returncodes.LongReturnCodesSharePayload;
-import ch.post.it.evoting.domain.returncodes.PartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
+import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongReturnCodesSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
 import retrofit2.Call;

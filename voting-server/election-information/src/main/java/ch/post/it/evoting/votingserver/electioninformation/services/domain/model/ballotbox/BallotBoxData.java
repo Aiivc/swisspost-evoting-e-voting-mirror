@@ -13,9 +13,6 @@ public class BallotBoxData {
 	@NotNull
 	private String ballotBox;
 
-	@NotNull
-	private String ballotBoxContextData;
-
 	/**
 	 * Returns the current value of the field ballotBox.
 	 *
@@ -30,26 +27,8 @@ public class BallotBoxData {
 	 *
 	 * @param ballotBox The ballotBox to set.
 	 */
-	public void setBallotBox(String ballotBox) {
+	public void setBallotBox(final String ballotBox) {
 		this.ballotBox = ballotBox;
-	}
-
-	/**
-	 * Returns the current value of the field ballotBoxContextData.
-	 *
-	 * @return Returns the ballotBoxContextData.
-	 */
-	public String getBallotBoxContextData() {
-		return ballotBoxContextData;
-	}
-
-	/**
-	 * Sets the value of the field ballotBoxContextData.
-	 *
-	 * @param ballotBoxContextData The ballotBoxContextData to set.
-	 */
-	public void setBallotBoxContextData(String ballotBoxContextData) {
-		this.ballotBoxContextData = ballotBoxContextData;
 	}
 
 }

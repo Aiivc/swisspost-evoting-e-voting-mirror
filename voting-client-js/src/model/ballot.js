@@ -1,14 +1,29 @@
 (function() {
-    let Ballot, BallotItem, Candidate, Contest, List, ListsAndCandidates, Option, Options, Question, log,
-        _hasProp = {}.hasOwnProperty,
-        _extends = function(child, parent) {for (let key in parent) { if (_hasProp.call(parent, key)) { child[key] = parent[key] } } function ctor() { this.constructor = child; } ctor.prototype = parent.prototype; child.prototype = new ctor(); child.__super__ = parent.prototype; return child; };
+    const _hasProp = {}.hasOwnProperty;
 
+    const _extends = function(child, parent) {
+        for (const key in parent) {
+            if (_hasProp.call(parent, key)) {
+                child[key] = parent[key];
+            }
+        }
 
-    log = function(msg) {
+        function Ctor() {
+            this.constructor = child;
+        }
+
+        Ctor.prototype = parent.prototype;
+        child.prototype = new Ctor();
+        child.__super__ = parent.prototype;
+
+        return child;
+    };
+
+    const log = function(msg) {
         // Empty function
     };
 
-    BallotItem = (function() {
+    const BallotItem = (function() {
         function BallotItem(_atId) {
             this.id = _atId;
             this.title = '';
@@ -27,7 +42,7 @@
 
     })();
 
-    Option = (function(_super) {
+    const Option = (function(_super) {
         _extends(Option, _super);
 
         function Option(rawData, isBlank) {
@@ -44,7 +59,7 @@
 
     })(BallotItem);
 
-    Question = (function(_super) {
+    const Question = (function(_super) {
         _extends(Question, _super);
 
         function Question(rawData) {
@@ -81,7 +96,7 @@
 
     })(BallotItem);
 
-    Candidate = (function(_super) {
+    const Candidate = (function(_super) {
         _extends(Candidate, _super);
 
         Candidate.IS_WRITEIN = 0x1;
@@ -111,7 +126,7 @@
 
     })(BallotItem);
 
-    List = (function(_super) {
+    const List = (function(_super) {
         _extends(List, _super);
 
         List.IS_WRITEIN = 0x1;
@@ -161,7 +176,7 @@
 
     })(BallotItem);
 
-    Contest = (function(_super) {
+    const Contest = (function(_super) {
         _extends(Contest, _super);
 
         function Contest(rawData) {
@@ -173,7 +188,7 @@
 
     })(BallotItem);
 
-    Options = (function(_super) {
+    const Options = (function(_super) {
         _extends(Options, _super);
 
         function Options(rawData) {
@@ -196,7 +211,7 @@
 
     })(Contest);
 
-    ListsAndCandidates = (function(_super) {
+    const ListsAndCandidates = (function(_super) {
         _extends(ListsAndCandidates, _super);
 
         function ListsAndCandidates(rawData) {
@@ -232,7 +247,7 @@
 
     })(Contest);
 
-    Ballot = (function(_super) {
+    const Ballot = (function(_super) {
         _extends(Ballot, _super);
 
         function Ballot(id) {

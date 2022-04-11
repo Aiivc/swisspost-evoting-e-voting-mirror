@@ -71,6 +71,9 @@ public class PlatformHealthResource {
 	@Inject
 	@Named(Constants.OR)
 	private HealthMonitoringClient orchestratorMonitoringClient;
+	@Inject
+	@Named(Constants.MO)
+	private HealthMonitoringClient messageBrokerOrchestratorMonitoringClient;
 
 	/**
 	 * Initializes clients.
@@ -85,6 +88,7 @@ public class PlatformHealthResource {
 		clientMap.put(Constants.VW, votingWorkflowMonitoringClient);
 		clientMap.put(Constants.CR, certificateRegistryMonitoringClient);
 		clientMap.put(Constants.OR, orchestratorMonitoringClient);
+		clientMap.put(Constants.MO, messageBrokerOrchestratorMonitoringClient);
 	}
 
 	/**

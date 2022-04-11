@@ -9,27 +9,15 @@ package ch.post.it.evoting.domain.election;
 public class BallotBox {
 
 	private boolean test;
-
 	private String eeid;
-
 	private String bid;
-
 	private String id;
-
 	private String alias;
-
 	private EncryptionParameters encryptionParameters;
-
-	private String ballotBoxCert;
-
 	private String electoralAuthorityId;
-
 	private String startDate;
-
 	private String endDate;
-
 	private String gracePeriod;
-
 	private String writeInAlphabet;
 
 	public boolean isTest() {
@@ -62,14 +50,6 @@ public class BallotBox {
 
 	public void setBid(final String bid) {
 		this.bid = bid;
-	}
-
-	public String getBallotBoxCert() {
-		return ballotBoxCert;
-	}
-
-	public void setBallotBoxCert(final String ballotBoxCert) {
-		this.ballotBoxCert = ballotBoxCert;
 	}
 
 	public String getId() {

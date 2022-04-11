@@ -43,9 +43,6 @@ import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
 import ch.post.it.evoting.votingserver.voteverification.domain.common.SignedObject;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.VerificationContent;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.VerificationContentRepository;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verificationset.VerificationCardSetData;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verificationset.VerificationSetEntity;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verificationset.VerificationSetRepository;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.VvRemoteCertificateService;
 
 /**
@@ -78,10 +75,6 @@ public class VerificationCardSetDataResource {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardSetDataResource.class);
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-
-	// An instance of the verification card set repository
-	@EJB
-	private VerificationSetRepository verificationSetRepository;
 
 	// An instance of the verification content repository
 	@EJB
@@ -119,7 +112,7 @@ public class VerificationCardSetDataResource {
 			@PathParam(QUERY_PARAMETER_ADMIN_BOARD_ID)
 			final String adminBoardId,
 			@NotNull
-			final VerificationCardSetData verificationCardSetData,
+			final VoteVerificationContextDataPayload voteVerificationContextDataPayload,
 			@Context
 			final HttpServletRequest request) throws ApplicationException, IOException {
 
@@ -145,42 +138,14 @@ public class VerificationCardSetDataResource {
 		}
 		final PublicKey adminBoardPublicKey = adminBoardCert.getPublicKey();
 
-		// Build verification card set data
-		final VerificationSetEntity verificationcardSet = new VerificationSetEntity();
-		verificationcardSet.setElectionEventId(electionEventId);
-		verificationcardSet.setTenantId(tenantId);
-		verificationcardSet.setVerificationCardSetId(verificationCardSetId);
-
-		final String signedVerificationCardSetData = verificationCardSetData.getVerificationCardSetData();
-		final SignedObject signedVerificationCardSetDataObject = objectMapper.readValue(signedVerificationCardSetData, SignedObject.class);
-		final String signatureVerificationCardSetData = signedVerificationCardSetDataObject.getSignature();
-
-		ch.post.it.evoting.domain.election.VerificationCardSetData verifiedVerificationCardSetData;
-
 		try {
-			LOGGER.info("Verifying verification card set data signature");
-			verifiedVerificationCardSetData = JsonSignatureService
-					.verify(adminBoardPublicKey, signatureVerificationCardSetData, ch.post.it.evoting.domain.election.VerificationCardSetData.class);
-			LOGGER.info("Verification card set data signature was successfully verified");
-		} catch (final Exception e) {
-			LOGGER.error("Verification card set data signature could not be verified", e);
-			return Response.status(Response.Status.PRECONDITION_FAILED).build();
-		}
-		final String verificationCardSetDataJSON = objectMapper.writeValueAsString(verifiedVerificationCardSetData);
-		verificationcardSet.setJson(verificationCardSetDataJSON);
-		verificationcardSet.setSignature(signatureVerificationCardSetData);
-
-		// Save verification card set data
-		try {
-			verificationSetRepository.save(verificationcardSet);
-
 			// Build verification content data
 			final VerificationContent verificationContent = new VerificationContent();
 			verificationContent.setElectionEventId(electionEventId);
 			verificationContent.setTenantId(tenantId);
 			verificationContent.setVerificationCardSetId(verificationCardSetId);
 
-			final String signedVoteVerificationContextData = verificationCardSetData.getVoteVerificationContextData();
+			final String signedVoteVerificationContextData = voteVerificationContextDataPayload.getVoteVerificationContextData();
 			final SignedObject signedVoteVerificationContextDataObject = objectMapper
 					.readValue(signedVoteVerificationContextData, SignedObject.class);
 			final String signatureVoteVerificationContextData = signedVoteVerificationContextDataObject.getSignature();
@@ -227,6 +192,16 @@ public class VerificationCardSetDataResource {
 		if (verificationCardSetId == null || verificationCardSetId.isEmpty()) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_NAME,
 					ErrorCodes.MISSING_QUERY_PARAMETER, QUERY_PARAMETER_VERIFICATION_CARD_SET_ID);
+		}
+	}
+
+	private static class VoteVerificationContextDataPayload {
+
+		@NotNull
+		private String voteVerificationContextData;
+
+		public String getVoteVerificationContextData() {
+			return voteVerificationContextData;
 		}
 	}
 }

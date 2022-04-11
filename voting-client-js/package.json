@@ -2,7 +2,7 @@
   "name": "voting-client-js",
   "license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
   "private": true,
-  "version": "0.13.0",
+  "version": "0.14.0",
   "scripts": {
     "force-resolutions": "npx npm-force-resolutions",
     "dev": "gulp dev --dev --skip-unit-tests --skip-linting",

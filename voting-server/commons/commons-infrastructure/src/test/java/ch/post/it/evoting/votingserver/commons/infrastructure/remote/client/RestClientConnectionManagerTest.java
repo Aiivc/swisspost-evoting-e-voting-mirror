@@ -3,38 +3,31 @@
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.remote.client;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
-import java.security.PrivateKey;
 
 import javax.ws.rs.core.HttpHeaders;
 import javax.ws.rs.core.MediaType;
 
 import org.apache.commons.io.IOUtils;
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
-import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystorePasswords;
-import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystorePasswordsReader;
-import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystorePasswordsReaderFactory;
-import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReader;
-import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReaderFactory;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
-import ch.post.it.evoting.votingserver.commons.keystore.TestKeystorePasswordsReader;
-import ch.post.it.evoting.votingserver.commons.keystore.TestKeystoreReader;
 
-import mockit.Mock;
-import mockit.MockUp;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
@@ -46,7 +39,7 @@ public class RestClientConnectionManagerTest {
 	private static final String urlWith_Interceptors = "/urlWith_Interceptors";
 	private static int httpPort;
 
-	@BeforeClass
+	@BeforeAll
 	public static void setUp() {
 		setUpHttpServer();
 	}
@@ -97,7 +90,7 @@ public class RestClientConnectionManagerTest {
 	}
 
 	@Test
-	public void testClientWithoutInterceptor() throws RetrofitException {
+	void testClientWithoutInterceptor() throws RetrofitException {
 
 		String url = "http://localhost:" + httpPort + urlWithout_Interceptors;
 
@@ -109,7 +102,7 @@ public class RestClientConnectionManagerTest {
 
 		Response<ResponseBody> response = RetrofitConsumer.executeCall(retrofitTestResponse.getResponse());
 
-		Assert.assertEquals(200, response.code());
+		assertEquals(200, response.code());
 	}
 
 	private String getSignatureFromResponseHeaders(Response<?> response) {
@@ -125,7 +118,7 @@ public class RestClientConnectionManagerTest {
 	}
 
 	@Test
-	public void testClientWithInterceptor() throws RetrofitException {
+	void testClientWithInterceptor() throws RetrofitException {
 
 		String url = "http://localhost:" + httpPort + urlWith_Interceptors;
 
@@ -143,58 +136,13 @@ public class RestClientConnectionManagerTest {
 
 		String signature = getSignatureFromResponseHeaders(response);
 
-		Assert.assertEquals(200, response.code());
-		Assert.assertNotNull(signature);
+		assertEquals(200, response.code());
+		assertNotNull(signature);
 
 	}
 
 	@Test
-	public void testConfigurationClientWithInterceptor() throws RetrofitException {
-
-		String url = "http://localhost:" + httpPort + urlWith_Interceptors;
-
-		new MockUp<KeystoreReaderFactory>() {
-			@Mock
-			public KeystoreReader getInstance() {
-				return TestKeystoreReader.getInstance();
-			}
-		};
-		new MockUp<KeystorePasswordsReaderFactory>() {
-			@Mock
-			public KeystorePasswordsReader getInstance(final NodeIdentifier nodeIdentifier) {
-				return TestKeystorePasswordsReader.getInstance(nodeIdentifier);
-			}
-		};
-
-		// The following mock is so that tests won't fail in the Jenkins environment
-		// because of Bouncy Castle apparently not getting initialized in the HttpServer.
-		AsymmetricService asymmetricService = new AsymmetricService();
-		KeyPair keyPair = asymmetricService.getKeyPairForSigning();
-		new MockUp<TestKeystoreReader>() {
-			@Mock
-			PrivateKey readSigningPrivateKey(NodeIdentifier nodeIdentifier, KeystorePasswords keystorePasswords) {
-				return keyPair.getPrivate();
-			}
-
-		};
-
-		RestClientConnectionManager restClientConnectionManager = RestClientConnectionManager.getInstance();
-
-		Retrofit restAdapter = restClientConnectionManager.getConfigurationRestClientWithInterceptor(url, NodeIdentifier.SECURE_DATA_MANAGER);
-
-		RetrofitTestResponse retrofitTestResponse = restAdapter.create(RetrofitTestResponse.class);
-
-		Response<ResponseBody> response = RetrofitConsumer.executeCall(retrofitTestResponse.getResponse());
-
-		String signature = getSignatureFromResponseHeaders(response);
-
-		Assert.assertEquals(200, response.code());
-		Assert.assertNotNull(signature);
-
-	}
-
-	@Test
-	public void testClientWithInterceptorAndQueryParams() throws RetrofitException {
+	void testClientWithInterceptorAndQueryParams() throws RetrofitException {
 
 		String url = "http://localhost:" + httpPort + urlWith_Interceptors;
 
@@ -212,13 +160,13 @@ public class RestClientConnectionManagerTest {
 
 		String signature = getSignatureFromResponseHeaders(response);
 
-		Assert.assertEquals(200, response.code());
-		Assert.assertNotNull(signature);
+		assertEquals(200, response.code());
+		assertNotNull(signature);
 
 	}
 
 	@Test
-	public void testPostClientWithInterceptor() throws RetrofitException {
+	void testPostClientWithInterceptor() throws RetrofitException {
 
 		String url = "http://localhost:" + httpPort + urlWith_Interceptors;
 
@@ -238,13 +186,13 @@ public class RestClientConnectionManagerTest {
 
 		String signature = getSignatureFromResponseHeaders(response);
 
-		Assert.assertEquals(200, response.code());
-		Assert.assertNotNull(signature);
+		assertEquals(200, response.code());
+		assertNotNull(signature);
 
 	}
 
 	@Test
-	public void testPostPojo() throws RetrofitException, IOException {
+	void testPostPojo() throws RetrofitException, IOException {
 
 		String url = "http://localhost:" + httpPort + urlWith_Interceptors;
 
@@ -294,10 +242,10 @@ public class RestClientConnectionManagerTest {
 
 		System.out.println(responseBody);
 
-		Assert.assertEquals(200, response.code());
-		Assert.assertNotNull(signature);
-		Assert.assertFalse(responseBody.contains("\\\u003d"));
-		Assert.assertFalse(responseBody.contains("\n"));
+		assertEquals(200, response.code());
+		assertNotNull(signature);
+		assertFalse(responseBody.contains("\\\u003d"));
+		assertFalse(responseBody.contains("\n"));
 
 	}
 

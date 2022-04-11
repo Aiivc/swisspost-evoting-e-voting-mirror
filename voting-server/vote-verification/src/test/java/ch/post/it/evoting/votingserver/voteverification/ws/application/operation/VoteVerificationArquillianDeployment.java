@@ -20,11 +20,9 @@ import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.ResourceNotFo
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.RetrofitErrorHandler;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.exceptions.ValidationExceptionHandler;
 import ch.post.it.evoting.votingserver.commons.util.CryptoUtils;
-import ch.post.it.evoting.votingserver.filter.VvTenantFilter;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.health.HealthCheckRegistryProducer;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.VvRemoteCertificateServiceImpl;
 import ch.post.it.evoting.votingserver.voteverification.service.VoteCastReturnCodeService;
-import ch.post.it.evoting.votingserver.voteverification.service.crypto.CertificateChainValidatorProducer;
 import ch.post.it.evoting.votingserver.voteverification.service.crypto.PrimitivesServiceProducer;
 
 @ArquillianSuiteDeployment
@@ -39,16 +37,21 @@ public class VoteVerificationArquillianDeployment {
 	@Deployment
 	public static WebArchive deploy() throws ArchiveExportException, IllegalArgumentException {
 
-		return ShrinkWrap.create(WebArchive.class, "vv-ws-rest.war").addClasses(VvTenantFilter.class)
+		return ShrinkWrap.create(WebArchive.class, "vv-ws-rest.war")
 				.addPackages(true, Filters.exclude(VoteCastReturnCodeService.class, PrimitivesServiceProducer.class),
-						"ch.post.it.evoting.votingserver.voteverification").addPackages(true, "org.h2").addPackages(true,
+						"ch.post.it.evoting.votingserver.voteverification")
+				.addPackages(true, "org.h2")
+				.addPackages(true,
 						Filters.exclude(ResourceNotFoundExceptionHandler.class, GlobalExceptionHandler.class, ValidationExceptionHandler.class,
 								ApplicationExceptionHandler.class, DuplicateEntryExceptionHandler.class, RetrofitErrorHandler.class,
 								ExtendedKeyStoreService.class), "ch.post.it.evoting.votingserver.commons")
 				.deleteClass(VvRemoteCertificateServiceImpl.class)
-				.addClass(HideVvRemoteCertificateServiceImpl.class).addClass(VoteVerificationArquillianTest.PrimitivesServiceMock.class)
-				.deleteClass(HealthCheckRegistryProducer.class).addPackages(true, "com.fasterxml.jackson.jaxrs")
-				.deleteClass(CertificateChainValidatorProducer.class).addPackages(true, "org.bouncycastle.jce")
-				.addAsManifestResource("test-persistence.xml", "persistence.xml").addAsWebInfResource("beans.xml");
+				.addClass(HideVvRemoteCertificateServiceImpl.class)
+				.addClass(VoteVerificationArquillianTest.PrimitivesServiceMock.class)
+				.deleteClass(HealthCheckRegistryProducer.class)
+				.addPackages(true, "com.fasterxml.jackson.jaxrs")
+				.addPackages(true, "org.bouncycastle.jce")
+				.addAsManifestResource("test-persistence.xml", "persistence.xml")
+				.addAsWebInfResource("beans.xml");
 	}
 }

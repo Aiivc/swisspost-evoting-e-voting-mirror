@@ -16,7 +16,6 @@ import ch.post.it.evoting.domain.election.model.authentication.AuthenticationCon
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication.AuthenticationToken;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 
 /**
  * Decorator for authentication token validation service.
@@ -25,7 +24,6 @@ import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessage
 public class AuthenticationTokenValidationServiceDecorator implements AuthenticationTokenValidationService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationTokenValidationServiceDecorator.class);
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 
 	@Inject
 	@Delegate
@@ -35,16 +33,17 @@ public class AuthenticationTokenValidationServiceDecorator implements Authentica
 	 * @see AuthenticationTokenValidationService#validate(String, String, String, AuthenticationToken)
 	 */
 	@Override
-	public ValidationResult validate(final String tenantId, final String electionEventId, final String votingCardId, final AuthenticationToken authenticationToken)
+	public ValidationResult validate(final String tenantId, final String electionEventId, final String votingCardId,
+			final AuthenticationToken authenticationToken)
 			throws ResourceNotFoundException, CertificateException {
-		LOGGER.info(I18N.getMessage("AuthenticationTokenValidationService.validate.start"));
+		LOGGER.info("Starting validation of Authentication Token.");
 		try {
 			final ValidationResult validationResult = authenticationTokenValidationService
 					.validate(tenantId, electionEventId, votingCardId, authenticationToken);
-			LOGGER.info(I18N.getMessage("AuthenticationTokenValidationService.validate.resultOfValidation"), validationResult.isResult());
+			LOGGER.info("Result of Authentication Token validation. [result {}]", validationResult.isResult());
 			return validationResult;
 		} catch (final ResourceNotFoundException | CertificateException e) {
-			LOGGER.info(I18N.getMessage("AuthenticationTokenValidationService.validate.resultOfValidation"), false);
+			LOGGER.info("Result of Authentication Token validation. [result {}]", false);
 			throw e;
 		}
 	}

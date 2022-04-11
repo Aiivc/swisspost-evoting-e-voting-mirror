@@ -10,7 +10,6 @@ import ch.post.it.evoting.domain.election.validation.ValidationError;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.domain.model.rule.AbstractRule;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 
 /**
  * Handler of the execution of rules.
@@ -20,8 +19,6 @@ import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessage
 public class RuleExecutor<T> {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(RuleExecutor.class);
-
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 
 	/**
 	 * Applies the rules from the given list to the given object.
@@ -33,19 +30,19 @@ public class RuleExecutor<T> {
 	 */
 	public ValidationError execute(Iterable<AbstractRule<T>> rulesList, T object) throws ApplicationException {
 		if (object == null) {
-			LOGGER.error(I18N.getMessage("RuleExecutorImpl.execute.objectNull"));
+			LOGGER.error("The object is null. Can not be validated.");
 			throw new ApplicationException("Object to validate is null!");
 		}
 
 		ValidationError result = new ValidationError();
 		result.setValidationErrorType(ValidationErrorType.SUCCESS);
 		if (rulesList == null) {
-			LOGGER.info(I18N.getMessage("RuleExecutorImpl.execute.ruleListNull"));
+			LOGGER.info("The list of rules to validate a vote is null.");
 			return result;
 		}
 
 		for (AbstractRule<T> rule : rulesList) {
-			LOGGER.info(I18N.getMessage("RuleExecutorImpl.execute.executingRule"), rule.getName());
+			LOGGER.info("Execute the rule: {}.", rule.getName());
 			result = rule.execute(object);
 			if (!result.getValidationErrorType().equals(ValidationErrorType.SUCCESS)) {
 				break;

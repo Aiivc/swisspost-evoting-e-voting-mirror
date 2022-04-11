@@ -13,7 +13,6 @@ import java.nio.file.Paths;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -43,11 +42,8 @@ public class VotersParametersHolderAdapter {
 		final String verificationCardSetID;
 		final String electoralAuthorityID;
 		final Path absoluteBasePath;
-		final int numCredentialsPerFile;
-		final int numProcessors;
 		final String eeID;
 		final Ballot ballot;
-		final List<String> choiceCodesEncryptionKeyAsListStrings;
 		final VotersParametersHolder holder;
 
 		numberVotingCards = input.getNumberVotingCards();
@@ -56,7 +52,6 @@ public class VotersParametersHolderAdapter {
 		votingCardSetID = input.getVotingCardSetID();
 		verificationCardSetID = input.getVerificationCardSetID();
 		electoralAuthorityID = input.getElectoralAuthorityID();
-		choiceCodesEncryptionKeyAsListStrings = input.getChoiceCodesEncryptionKey();
 
 		checkGivenIDsAreUUIDs(ballotID, ballotBoxID, votingCardSetID);
 
@@ -66,10 +61,6 @@ public class VotersParametersHolderAdapter {
 		ballot = getBallot(input.getBallotPath());
 
 		validateBallotAndBallotIDMatch(ballot, ballotID);
-
-		numCredentialsPerFile = input.getNumCredentialsPerFile();
-
-		numProcessors = getNumProcessors(input.getNumProcessors());
 
 		final ZonedDateTime startValidityPeriod;
 		final ZonedDateTime endValidityPeriod;
@@ -90,33 +81,11 @@ public class VotersParametersHolderAdapter {
 			throw new IllegalArgumentException("End date cannot be after Start date plus validity period.");
 		}
 
-		final String keyForProtectingKeystorePassword = input.getKeyForProtectingKeystorePassword();
-
 		holder = new VotersParametersHolder(numberVotingCards, ballotID, ballot, ballotBoxID, votingCardSetID, verificationCardSetID,
-				electoralAuthorityID, absoluteBasePath, numCredentialsPerFile, numProcessors, eeID, startValidityPeriod, endValidityPeriod,
-				keyForProtectingKeystorePassword, input.getVotingCardSetAlias(), choiceCodesEncryptionKeyAsListStrings, platformRootCACertificate,
-				input.getCreateVotingCardSetCertificateProperties());
+				electoralAuthorityID, absoluteBasePath, eeID, startValidityPeriod, endValidityPeriod, input.getVotingCardSetAlias(),
+				platformRootCACertificate, input.getCreateVotingCardSetCertificateProperties());
 
 		return holder;
-	}
-
-	private int getNumProcessors(final int numProcessorsInput) {
-		final int numProcessors;
-
-		if (numProcessorsInput != 0) {
-			numProcessors = numProcessorsInput;
-			if (numProcessors < 1) {
-				throw new IllegalArgumentException("The minimum number of processors should be 1.");
-			}
-			if (numProcessors > Runtime.getRuntime().availableProcessors()) {
-				throw new IllegalArgumentException(
-						"The given number of processors is higher than the maximum allowed, which is: " + Runtime.getRuntime().availableProcessors()
-								+ ". ");
-			}
-		} else {
-			numProcessors = 1;
-		}
-		return numProcessors;
 	}
 
 	private Path parseBaseToAbsolutePath(final String basePath) {

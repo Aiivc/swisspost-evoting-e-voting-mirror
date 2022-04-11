@@ -78,6 +78,9 @@ public class PlatformHealthResourceTest extends JerseyTest {
 	@Mock
 	private HealthMonitoringClient orchestratorMonitoringClient;
 
+	@Mock
+	private HealthMonitoringClient messageBrokerOrchestratorMonitoringClient;
+
 	@InjectMocks
 	private PlatformHealthResource sut;
 
@@ -98,6 +101,7 @@ public class PlatformHealthResourceTest extends JerseyTest {
 		when(certificateRegistryMonitoringClient.checkHealth()).thenReturn(callMock);
 		when(voterMaterialMontoringClient.checkHealth()).thenReturn(callMock);
 		when(orchestratorMonitoringClient.checkHealth()).thenReturn(callMock);
+		when(messageBrokerOrchestratorMonitoringClient.checkHealth()).thenReturn(callMock);
 
 		Response response = target(URL_PLATFORM_HEALTH_CONTEXT_DATA).resolveTemplate("version", VERSION).request().get();
 		int status = response.getStatus();
@@ -127,6 +131,7 @@ public class PlatformHealthResourceTest extends JerseyTest {
 		when(certificateRegistryMonitoringClient.checkHealth()).thenReturn(callMock);
 		when(voterMaterialMontoringClient.checkHealth()).thenReturn(callMock);
 		when(orchestratorMonitoringClient.checkHealth()).thenReturn(callMock);
+		when(messageBrokerOrchestratorMonitoringClient.checkHealth()).thenReturn(callMock);
 
 		Response response = target(URL_PLATFORM_HEALTH_CONTEXT_DATA).resolveTemplate("version", VERSION).request().get();
 		int status = response.getStatus();
@@ -168,6 +173,7 @@ public class PlatformHealthResourceTest extends JerseyTest {
 				bind(votingWorkflowMontoringClient).to(HealthMonitoringClient.class).named(Constants.VW);
 				bind(certificateRegistryMonitoringClient).to(HealthMonitoringClient.class).named(Constants.CR);
 				bind(orchestratorMonitoringClient).to(HealthMonitoringClient.class).named(Constants.OR);
+				bind(messageBrokerOrchestratorMonitoringClient).to(HealthMonitoringClient.class).named(Constants.MO);
 			}
 		};
 

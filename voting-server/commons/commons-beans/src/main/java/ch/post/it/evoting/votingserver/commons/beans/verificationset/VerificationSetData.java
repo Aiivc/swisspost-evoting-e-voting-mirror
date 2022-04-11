@@ -15,9 +15,6 @@ public class VerificationSetData {
 
 	private String verificationCardSetId;
 
-	// certificate
-	private String verificationCardSetIssuerCert;
-
 	private String electionEventId;
 
 	public String getId() {
@@ -42,14 +39,6 @@ public class VerificationSetData {
 
 	public void setVerificationCardSetId(String verificationCardSetId) {
 		this.verificationCardSetId = verificationCardSetId;
-	}
-
-	public String getVerificationCardSetIssuerCert() {
-		return verificationCardSetIssuerCert;
-	}
-
-	public void setVerificationCardSetIssuerCert(String verificationCardSetIssuerCert) {
-		this.verificationCardSetIssuerCert = verificationCardSetIssuerCert;
 	}
 
 	public String getElectionEventId() {

@@ -22,7 +22,6 @@ import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformat
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.crypto.CertificateChainRepository;
 import ch.post.it.evoting.votingserver.commons.crypto.SignatureForObjectService;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 
 /**
  * This class implements the expiration time validation of the server challenge message signature.
@@ -31,7 +30,6 @@ public class ChallengeServerInformationSignatureValidation implements ChallengeI
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChallengeServerInformationSignatureValidation.class);
 
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	private static final String KEYSTORE_ALIAS = "privatekey";
 	private static final String CERT_ALIAS = "AuthTokenSigner ";
 	private static final int RULE_ORDER = 3;
@@ -74,7 +72,7 @@ public class ChallengeServerInformationSignatureValidation implements ChallengeI
 
 			// verify server challenge signature
 			byte[] serverChallengeDataToSignInput = StringUtils.join(challengeInformation.getServerChallengeMessage().getServerChallenge(),
-					challengeInformation.getServerChallengeMessage().getTimestamp(), electionEventId, challengeInformation.getCredentialId())
+							challengeInformation.getServerChallengeMessage().getTimestamp(), electionEventId, challengeInformation.getCredentialId())
 					.getBytes(StandardCharsets.UTF_8);
 
 			// verify signature
@@ -84,7 +82,7 @@ public class ChallengeServerInformationSignatureValidation implements ChallengeI
 			throw new CryptographicOperationException("An error occured verifying signature:", e);
 		}
 
-		LOGGER.info(I18N.getMessage("ChallengeInformationSignatureValidation.execute.verifyServerChallengeSignatureOK"), result);
+		LOGGER.info("Server challenge signature verification. [result: {}]", result);
 
 		return result;
 

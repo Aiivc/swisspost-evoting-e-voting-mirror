@@ -6,11 +6,6 @@ package ch.post.it.evoting.votingserver.electioninformation.services.domain.serv
 import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.security.InvalidKeyException;
-import java.security.PrivateKey;
-import java.security.Signature;
-import java.security.SignatureException;
-import java.util.Base64;
 import java.util.List;
 
 import javax.ejb.Stateless;
@@ -20,15 +15,11 @@ import org.apache.commons.io.output.CloseShieldOutputStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
 import ch.post.it.evoting.domain.election.validation.ValidationError;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.crypto.PrivateKeyForObjectRepository;
 import ch.post.it.evoting.votingserver.commons.infrastructure.config.InfrastructureConfig;
-import ch.post.it.evoting.votingserver.commons.signature.SignatureFactory;
-import ch.post.it.evoting.votingserver.commons.signature.SignatureOutputStream;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.common.csv.ExportedBallotBoxItemWriter;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBox;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxRepository;
@@ -41,20 +32,13 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
 public class BallotBoxServiceImpl implements BallotBoxService {
 
 	private static final int PAGE_SIZE = Integer.parseInt(InfrastructureConfig.getEnvWithDefaultOption("BALLOT_BOX_PAGE_SIZE", "7"));
-
-	// The keystore alias
-	private static final String KEYSTORE_ALIAS = "privatekey";
-
 	private static final byte[] LINE_SEPARATOR = "\n".getBytes(StandardCharsets.UTF_8);
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxServiceImpl.class);
-	@Inject
-	private SignatureFactory signatureFactory;
+
 	@Inject
 	private BallotBoxRepository ballotBoxRepository;
 	@Inject
 	private BallotBoxInformationService ballotBoxInformationService;
-	@Inject
-	private PrivateKeyForObjectRepository privateKeyRepository;
 
 	/**
 	 * @see BallotBoxService#checkIfBallotBoxesAreEmpty(String, String, String)
@@ -80,20 +64,9 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 	public void writeEncryptedBallotBox(final OutputStream stream, final String tenantId, final String electionEventId, final String ballotBoxId,
 			final boolean test) throws IOException {
 		LOGGER.info("Retrieving encrypted ballot box box {} for tenant {} and election event {}.", ballotBoxId, tenantId, electionEventId);
-		final Signature signature = getSignature(tenantId, electionEventId, ballotBoxId);
-		writeEncryptedBallotBoxItems(new SignatureOutputStream(stream, signature), tenantId, electionEventId, ballotBoxId);
-		writeSignature(stream, signature);
-	}
-
-	private Signature getSignature(final String tenantId, final String electionEventId, final String ballotBoxId) throws IOException {
-		final Signature signature = signatureFactory.newSignature();
-		try {
-			final PrivateKey privateKey = privateKeyRepository.findByTenantEEIDObjectIdAlias(tenantId, electionEventId, ballotBoxId, KEYSTORE_ALIAS);
-			signature.initSign(privateKey);
-		} catch (final InvalidKeyException | ResourceNotFoundException | CryptographicOperationException e) {
-			throw new IOException("Failed to get signature.", e);
-		}
-		return signature;
+		writeEncryptedBallotBoxItems(stream, tenantId, electionEventId, ballotBoxId);
+		stream.write(LINE_SEPARATOR);
+		stream.write("EOF".getBytes(StandardCharsets.UTF_8));
 	}
 
 	private void writeEncryptedBallotBoxItems(final OutputStream stream, final String tenantId, final String electionEventId,
@@ -112,17 +85,6 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 				page = ballotBoxRepository.getEncryptedVotesByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId, first, last);
 			}
 		}
-	}
-
-	private void writeSignature(final OutputStream stream, final Signature signature) throws IOException {
-		final byte[] base64Signature;
-		try {
-			base64Signature = Base64.getEncoder().encode(signature.sign());
-		} catch (final SignatureException e) {
-			throw new IOException("Failed to sign encrypted ballot box.", e);
-		}
-		stream.write(LINE_SEPARATOR);
-		stream.write(base64Signature);
 	}
 
 	/**

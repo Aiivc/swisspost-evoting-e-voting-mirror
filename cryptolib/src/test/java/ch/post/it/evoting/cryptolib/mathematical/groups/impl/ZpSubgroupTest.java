@@ -40,16 +40,6 @@ class ZpSubgroupTest {
 	}
 
 	@Test
-	void givenAJsonStringThenCreateGroup() throws GeneralCryptoLibException {
-
-		final String jsonStr = "{\"zpSubgroup\":{\"q\":\"Cw==\",\"p\":\"Fw==\",\"g\":\"Ag==\"}}";
-
-		final ZpSubgroup newGroup = ZpSubgroup.fromJson(jsonStr);
-
-		assertEquals(newGroup, _groupSmall);
-	}
-
-	@Test
 	void givenAGroupMemberThenCheckMembership() throws GeneralCryptoLibException {
 
 		final String errorMessage = "This element should be a group element";
@@ -131,21 +121,6 @@ class ZpSubgroupTest {
 	@Test
 	void givenANullOrderWhenCreatingGroupThenError() {
 		assertThrows(GeneralCryptoLibException.class, () -> new ZpSubgroup(_g, _p, null));
-	}
-
-	/**
-	 * Serializes a group to JSON format and shows that the group can be successfully reconstructed after JSON deserialization.
-	 *
-	 * @throws GeneralCryptoLibException
-	 */
-	@Test
-	void testJsonSerializationAndDeserialization() throws GeneralCryptoLibException {
-
-		final String jsonStr = _groupSmall.toJson();
-
-		final ZpSubgroup reconstructedGroup = ZpSubgroup.fromJson(jsonStr);
-
-		assertEquals(reconstructedGroup, _groupSmall, "The group could not be reconstructed from a JSON string.");
 	}
 
 	@Test

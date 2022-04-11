@@ -11,7 +11,6 @@ import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotRepository;
@@ -23,8 +22,6 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ball
 public class BallotRepositoryImpl implements BallotRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotRepositoryImpl.class);
-
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 
 	private static final PropertiesFileReader PROPERTIES = PropertiesFileReader.getInstance();
 
@@ -39,9 +36,8 @@ public class BallotRepositoryImpl implements BallotRepository {
 	}
 
 	/**
-	 * Searches for a ballot identified by tenant, election event and ballot identifier. The
-	 * implementation is a REST Client invoking to an get operation of a REST web service to obtain
-	 * the ballot for the given parameters.
+	 * Searches for a ballot identified by tenant, election event and ballot identifier. The implementation is a REST Client invoking to an get
+	 * operation of a REST web service to obtain the ballot for the given parameters.
 	 *
 	 * @param tenantId        - the identifier of the tenant.
 	 * @param electionEventId - the identifier of the election event.
@@ -51,15 +47,15 @@ public class BallotRepositoryImpl implements BallotRepository {
 	 */
 	@Override
 	public String findByTenantIdElectionEventIdBallotId(String tenantId, String electionEventId, String ballotId) throws ResourceNotFoundException {
-		LOGGER.info(I18N.getMessage("BallotRepositoryImpl.findByTenantIdAndBallotId"), tenantId, ballotId);
+		LOGGER.info("Getting ballot. [tenantId: {}, ballotId: {}]", tenantId, ballotId);
 
 		try {
 			String result = RetrofitConsumer
 					.processResponse(electionInformationClient.getBallot(trackId.getTrackId(), PATH_BALLOTS, tenantId, electionEventId, ballotId));
-			LOGGER.info(I18N.getMessage("BallotRepositoryImpl.findByTenantIdAndBallotId.found"), tenantId, ballotId);
+			LOGGER.info("Ballot found. [tenantId: {}, ballotId: {}]", tenantId, ballotId);
 			return result;
 		} catch (ResourceNotFoundException e) {
-			LOGGER.info(I18N.getMessage("BallotRepositoryImpl.findByTenantIdAndBallotId.notFound"), tenantId, ballotId);
+			LOGGER.info("Ballot not found. [tenantId: {}, ballotId: {}]", tenantId, ballotId);
 			throw e;
 		}
 	}

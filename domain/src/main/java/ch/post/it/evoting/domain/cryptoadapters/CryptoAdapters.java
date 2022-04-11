@@ -9,18 +9,15 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalCiphertext;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.Exponent;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -36,14 +33,6 @@ public final class CryptoAdapters {
 
 	private CryptoAdapters() {
 		//Intentionally left blank
-	}
-
-	/*
-		Converts a cryptolib ZpSubGroup to a ZqGroup
-	 */
-	public static ZqGroup convert(ZpSubgroup cryptolibGroup) {
-		checkNotNull(cryptolibGroup);
-		return new ZqGroup(cryptolibGroup.getQ());
 	}
 
 	/*
@@ -109,18 +98,6 @@ public final class CryptoAdapters {
 		return ElGamalMultiRecipientKeyPair.from(privateKey, generator);
 	}
 
-	public static ElGamalMultiRecipientCiphertext convert(final ElGamalCiphertext cryptolibCiphertext, final ZpSubgroup cryptolibGroup) {
-		final ZpGroupElement generator = cryptolibGroup.getGenerator();
-		final GqGroup group = new GqGroup(generator.getP(), generator.getQ(), generator.getValue());
-
-		final GqElement gamma = CryptoAdapters.convert(cryptolibCiphertext.getGamma(), group);
-
-		final List<GqElement> phis = cryptolibCiphertext.getPhis().stream().map(phi -> CryptoAdapters.convert(phi, group))
-				.collect(Collectors.toList());
-
-		return ElGamalMultiRecipientCiphertext.create(gamma, phis);
-	}
-
 	// -----------------------------------------------------------------------------------------------------------------------------------------------
 	// Crypto-primitives to cryptolib.
 	// -----------------------------------------------------------------------------------------------------------------------------------------------
@@ -167,18 +144,6 @@ public final class CryptoAdapters {
 		} catch (GeneralCryptoLibException e) {
 			throw new IllegalArgumentException("Failed to convert to ElGamalPublicKey");
 		}
-	}
-
-	public static List<ElGamalCiphertext> convert(final ElGamalMultiRecipientCiphertext elGamalMultiRecipientCiphertext) {
-		final ZpGroupElement gamma = convert(elGamalMultiRecipientCiphertext.getGamma());
-
-		return elGamalMultiRecipientCiphertext.getPhi().stream().map(CryptoAdapters::convert).map(phi -> {
-			try {
-				return new ElGamalCiphertext(gamma, Collections.singletonList(phi));
-			} catch (GeneralCryptoLibException e) {
-				throw new IllegalArgumentException("Failed to convert ElGamalMultiRecipientCiphertext.", e);
-			}
-		}).collect(Collectors.toList());
 	}
 
 	public static ZpGroupElement convert(final GqElement gqElement) {

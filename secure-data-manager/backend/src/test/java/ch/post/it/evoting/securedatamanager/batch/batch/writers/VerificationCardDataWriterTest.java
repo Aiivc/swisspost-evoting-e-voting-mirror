@@ -4,19 +4,15 @@
 package ch.post.it.evoting.securedatamanager.batch.batch.writers;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.math.BigInteger;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SecureRandom;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 
@@ -26,12 +22,9 @@ import org.junit.Test;
 import org.junit.rules.TemporaryFolder;
 import org.springframework.batch.item.ExecutionContext;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
 import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalService;
-import ch.post.it.evoting.domain.election.VerificationCardPublicKeyAndSignature;
 import ch.post.it.evoting.securedatamanager.batch.batch.GeneratedVotingCardOutput;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardCredentialDataPack;
@@ -81,14 +74,6 @@ public class VerificationCardDataWriterTest {
 
 		verificationCardDataWriter.open(new ExecutionContext(Collections.emptyMap()));
 
-		// for later verification
-		final String signatureBase64 = Base64.getEncoder().encodeToString(randomByteArray);
-		final VerificationCardPublicKeyAndSignature original = new VerificationCardPublicKeyAndSignature();
-		final String verificationCardPublicKeyB64 = Base64.getEncoder()
-				.encodeToString(elGamalKeyPair.getPublicKeys().toJson().getBytes(StandardCharsets.UTF_8));
-		original.setPublicKey(verificationCardPublicKeyB64);
-		original.setSignature(signatureBase64);
-
 		final List<GeneratedVotingCardOutput> items = new ArrayList<>();
 		items.add(createOutput());
 		for (int i = 0; i < numberCredentials; i++) {
@@ -106,28 +91,14 @@ public class VerificationCardDataWriterTest {
 			}
 		}
 
-		final int expectedFormatLength = 5; // There are 5 parameters in the expected format.
-		final ObjectMapper jsonMapper = new ObjectMapper();
-
+		final int expectedFormatLength = 4; // There are 4 parameters in the expected format.
 		strings.forEach((String l) -> {
 			final String[] columns = l.split(",");
 			assertEquals(expectedFormatLength, columns.length);
 			assertEquals(verificationCardId, columns[0]);
 			assertEquals(verificationCardSerializedKeyStoreB64, columns[1]);
-
-			try {
-				final String json = new String(Base64.getDecoder().decode(columns[2]), StandardCharsets.UTF_8);
-				final VerificationCardPublicKeyAndSignature deserialized = jsonMapper.readValue(json, VerificationCardPublicKeyAndSignature.class);
-
-				assertEquals(original.getPublicKey(), deserialized.getPublicKey());
-				assertEquals(original.getSignature(), deserialized.getSignature());
-
-			} catch (final IOException e) {
-				fail("invalid format");
-			}
-
-			assertEquals(electionEventId, columns[3]);
-			assertEquals(verificationCardSetId, columns[4]);
+			assertEquals(electionEventId, columns[2]);
+			assertEquals(verificationCardSetId, columns[3]);
 		});
 	}
 
@@ -135,7 +106,6 @@ public class VerificationCardDataWriterTest {
 
 		final VerificationCardCredentialDataPack verificationCardCredentialDataPack = mock(VerificationCardCredentialDataPack.class);
 		when(verificationCardCredentialDataPack.getSerializedKeyStore()).thenReturn("{}");
-		when(verificationCardCredentialDataPack.getSignatureVCardPubKeyEEIDVCID()).thenReturn(randomByteArray);
 		when(verificationCardCredentialDataPack.getVerificationCardKeyPair()).thenReturn(elGamalKeyPair);
 
 		return GeneratedVotingCardOutput.success(null, null, null, null, null, electionEventId, verificationCardId, verificationCardSetId, null, null,

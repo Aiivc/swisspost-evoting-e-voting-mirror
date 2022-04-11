@@ -19,7 +19,7 @@
 	<bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource">
 		<property name="username" value="user"/>
 		<property name="password" value=""/>
-		<property name="url" value="jdbc:h2:mem:election_info_db"/>
+		<property name="url" value="jdbc:h2:mem:election_info_db;NON_KEYWORDS=KEY,VALUE"/>
 		<property name="driverClassName" value="org.h2.Driver"/>
 	</bean>
 

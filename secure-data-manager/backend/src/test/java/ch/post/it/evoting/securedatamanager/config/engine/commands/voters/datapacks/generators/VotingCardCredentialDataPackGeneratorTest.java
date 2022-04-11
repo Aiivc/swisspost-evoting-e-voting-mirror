@@ -89,15 +89,13 @@ class VotingCardCredentialDataPackGeneratorTest {
 		when(cryptoExtendedKeyStoreWithPBKDFMock.toJSON(KEYSTORE_PASSWORD_TO_USE)).thenReturn("This is the keystore as a json");
 		when(storesServiceMock.createKeyStore()).thenReturn(cryptoExtendedKeyStoreWithPBKDFMock);
 
-		final Properties credentialsSignCertificatePropertiesAsString = getCertificateParameters(
-				"certificateProperties/credentialSignX509Certificate.properties");
 		final Properties credentialsAuthCertificatePropertiesAsString = getCertificateParameters(
 				"certificateProperties/credentialAuthX509Certificate.properties");
 		final VotingCardCredentialInputDataPack votingCardCredentialInputDataPack = createInputDataPack();
 
 		assertDoesNotThrow(() -> votingCardCredentialDataPackGenerator
 				.generate(votingCardCredentialInputDataPack, votingCardCredentialInputDataPack.getReplacementsHolder(), KEYSTORE_PASSWORD_TO_USE,
-						CREDENTIAL_ID, VOTING_CARD_SET_ID, credentialsSignCertificatePropertiesAsString, credentialsAuthCertificatePropertiesAsString,
+						CREDENTIAL_ID, VOTING_CARD_SET_ID, credentialsAuthCertificatePropertiesAsString,
 						certificateMock));
 	}
 
@@ -114,14 +112,6 @@ class VotingCardCredentialDataPackGeneratorTest {
 
 	private VotingCardCredentialInputDataPack createInputDataPack() {
 
-		final CredentialProperties credentialSignProperties = new CredentialProperties();
-		credentialSignProperties.setAlias(new LinkedHashMap<>(1));
-		credentialSignProperties.getAlias().put("privateKey", "sign");
-		credentialSignProperties.setCredentialType(CertificateParameters.Type.SIGN);
-		credentialSignProperties.setName("credentialSign");
-		credentialSignProperties.setParentName("credentialsca");
-		credentialSignProperties.setPropertiesFile("certificateProperties/credentialSignX509Certificate.properties");
-
 		final CredentialProperties credentialAuthProperties = new CredentialProperties();
 		credentialAuthProperties.setAlias(new LinkedHashMap<>(1));
 		credentialAuthProperties.getAlias().put("privateKey", "auth_sign");
@@ -130,8 +120,7 @@ class VotingCardCredentialDataPackGeneratorTest {
 		credentialAuthProperties.setParentName("credentialsca");
 		credentialAuthProperties.setPropertiesFile("certificateProperties/credentialAuthX509Certificate.properties");
 
-		final VotingCardCredentialInputDataPack inputDataPack = new VotingCardCredentialInputDataPack(credentialSignProperties,
-				credentialAuthProperties);
+		final VotingCardCredentialInputDataPack inputDataPack = new VotingCardCredentialInputDataPack(credentialAuthProperties);
 		inputDataPack.setParentKeyPair(asymmetricService.getKeyPairForSigning());
 		inputDataPack.setEeid(ELECTION_EVENT_ID);
 		inputDataPack.setReplacementsHolder(new ReplacementsHolder(ELECTION_EVENT_ID, CREDENTIAL_ID));

@@ -19,7 +19,6 @@ import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformat
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication.AuthenticationTokenMessage;
@@ -40,7 +39,6 @@ public class AuthenticationTokenRepositoryImpl implements AuthenticationTokenRep
 	// The path to the resource for validate the authentication token.
 	private static final String VALIDATION_AUTHENTICATION_TOKEN_PATH = PROPERTIES.getPropertyValue("VALIDATION_AUTHENTICATION_TOKEN_PATH");
 	private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationTokenRepositoryImpl.class);
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	private final AuthenticationClient authenticationClient;
 
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -60,8 +58,7 @@ public class AuthenticationTokenRepositoryImpl implements AuthenticationTokenRep
 	 * @param tenantId             - the identifier of the tenant.
 	 * @param electionEventId      - the identifier of the election event.
 	 * @param credentialId         - the identifier of the credential.
-	 * @param challengeInformation - the challenge information including client challenge, server
-	 *                             challenge, and server timestamp.
+	 * @param challengeInformation - the challenge information including client challenge, server challenge, and server timestamp.
 	 * @return An AuthenticationToken.
 	 * @throws ResourceNotFoundException if authentication token can not be successfully build.
 	 */
@@ -81,8 +78,7 @@ public class AuthenticationTokenRepositoryImpl implements AuthenticationTokenRep
 	 * @param votingCardId        - the voting card identifier.
 	 * @param authenticationToken - the token to be validated.
 	 * @return an AuthenticationTokenValidationResult object.
-	 * @throws IOException               if there is a problem during conversion of authentication token to json
-	 *                                   format.
+	 * @throws IOException               if there is a problem during conversion of authentication token to json format.
 	 * @throws ResourceNotFoundException if there are problems validating token.
 	 */
 	@Override
@@ -93,8 +89,8 @@ public class AuthenticationTokenRepositoryImpl implements AuthenticationTokenRep
 					.validateAuthenticationToken(VALIDATION_AUTHENTICATION_TOKEN_PATH, tenantId, electionEventId, votingCardId, trackId.getTrackId(),
 							authenticationToken));
 		} catch (RetrofitException e) {
-			LOGGER.info(I18N.getMessage("AuthenticationTokenRepoImpl.validatingAuthenticationToken.error"), tenantId, electionEventId, votingCardId,
-					authenticationToken, e);
+			LOGGER.info("Error validating authentication token. [tenantId: {}, electionEventId: {}, votingCardId: {}, authenticationToken {}]",
+					tenantId, electionEventId, votingCardId, authenticationToken, e);
 			return objectMapper.readValue(e.getErrorBody().byteStream(), ValidationResult.class);
 		}
 	}

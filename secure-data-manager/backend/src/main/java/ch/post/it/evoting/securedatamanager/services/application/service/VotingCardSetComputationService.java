@@ -11,13 +11,11 @@ import java.security.cert.X509Certificate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 import ch.post.it.evoting.securedatamanager.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -49,10 +47,6 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 	@Autowired
 	private PlatformRootCAService platformRootCAService;
-
-	@Autowired
-	@Qualifier("cryptoPrimitivesHashService")
-	private HashService hashService;
 
 	@Autowired
 	private CryptolibPayloadSignatureService payloadSignatureService;
@@ -103,9 +97,7 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 						.retrieve(electionEventId, verificationCardSetId, i);
 
 				// Validate the signature.
-				final byte[] requestPayloadHash = hashService.recursiveHash(payload);
-				final boolean isSignatureValid = payloadSignatureService
-						.verify(payload.getSignature(), platformRootCACertificate, requestPayloadHash);
+				final boolean isSignatureValid = payloadSignatureService.verify(payload, platformRootCACertificate);
 
 				if (isSignatureValid) {
 					// The signature is valid, send chunk for processing.

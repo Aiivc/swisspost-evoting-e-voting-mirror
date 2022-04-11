@@ -19,7 +19,6 @@ import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.validation.ChallengeInformationValidation;
 import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 
 /**
  * This service provides the functionality to validate a challenge information based on the predefined rules.
@@ -27,7 +26,6 @@ import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessage
 @Stateless
 public class ChallengeInformationValidationService {
 
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChallengeInformationValidationService.class);
 	private final Map<Integer, ChallengeInformationValidation> validations = new TreeMap<>();
 
@@ -50,9 +48,10 @@ public class ChallengeInformationValidationService {
 	 * @throws ResourceNotFoundException
 	 * @throws CryptographicOperationException
 	 */
-	public ValidationResult validate(final String tenantId, final String electionEventId, final String votingCardId, final ChallengeInformation challengeInformation)
+	public ValidationResult validate(final String tenantId, final String electionEventId, final String votingCardId,
+			final ChallengeInformation challengeInformation)
 			throws ResourceNotFoundException, CryptographicOperationException {
-		LOGGER.info(I18N.getMessage("ChallengeInformationValidationService.validate.start"));
+		LOGGER.info("Starting validation of Challenge Information.");
 
 		// result of validation
 		final ValidationResult validationResult = new ValidationResult();
@@ -61,16 +60,15 @@ public class ChallengeInformationValidationService {
 		// execute validations
 		for (final ChallengeInformationValidation validation : validations.values()) {
 			if (validation.execute(tenantId, electionEventId, votingCardId, challengeInformation)) {
-				LOGGER.info(I18N.getMessage("ChallengeInformationValidationService.validate.validationSuccess"),
-						validation.getClass().getSimpleName());
+				LOGGER.info("Challenge Information validation successful. [class: {}]", validation.getClass().getSimpleName());
 			} else {
-				LOGGER.info(I18N.getMessage("ChallengeInformationValidationService.validate.validationFail"), validation.getClass().getSimpleName());
+				LOGGER.info("Challenge Information validation fails. [class: {}]", validation.getClass().getSimpleName());
 				validationResult.setResult(false);
 				break;
 			}
 		}
 
-		LOGGER.info(I18N.getMessage("ChallengeInformationValidationService.validate.resultOfValidation"), validationResult.isResult());
+		LOGGER.info("Result of Challenge Information validation. [isResult: {}]", validationResult.isResult());
 
 		return validationResult;
 	}

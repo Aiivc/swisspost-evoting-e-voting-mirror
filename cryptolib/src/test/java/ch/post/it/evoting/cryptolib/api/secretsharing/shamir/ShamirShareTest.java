@@ -6,7 +6,6 @@ package ch.post.it.evoting.cryptolib.api.secretsharing.shamir;
 import java.math.BigInteger;
 import java.util.Collections;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -47,18 +46,5 @@ class ShamirShareTest {
 		Assertions.assertEquals(p1, p1b);
 		Assertions.assertNotEquals(p1, p0);
 		Assertions.assertNotEquals(p0, p1);
-	}
-
-	@AfterEach
-	public void cleanUp() {
-		s0.destroy();
-		Assertions.assertEquals(0, s0.getModulus().intValue());
-		Assertions.assertEquals(0, s0.getPoints().get(0).getX().intValue());
-		Assertions.assertEquals(0, s0.getPoints().get(0).getY().intValue());
-
-		s1.destroy();
-		Assertions.assertEquals(0, s1.getModulus().intValue());
-		Assertions.assertEquals(0, s1.getPoints().get(0).getX().intValue());
-		Assertions.assertEquals(0, s1.getPoints().get(0).getY().intValue());
 	}
 }

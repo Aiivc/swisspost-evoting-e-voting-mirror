@@ -19,6 +19,7 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 
 import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
@@ -121,7 +122,7 @@ public class RestClientService {
 			validUrl = url.concat(retrofit2CompatibleUrlEnding);
 		}
 		Factory factory;
-		factory = JacksonConverterFactory.create();
+		factory = JacksonConverterFactory.create(DomainObjectMapper.getNewInstance());
 
 		return new Retrofit.Builder().addCallAdapterFactory(RxJavaCallAdapterFactory.create()).addConverterFactory(factory).baseUrl(validUrl)
 				.client(newBuilder.build()).build();

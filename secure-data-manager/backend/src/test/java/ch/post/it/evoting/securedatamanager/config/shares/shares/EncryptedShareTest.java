@@ -10,24 +10,47 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigInteger;
+import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
+import java.security.interfaces.RSAPrivateKey;
 import java.util.HashSet;
 import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
+import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
+import ch.post.it.evoting.cryptolib.secretsharing.service.ThresholdSecretSharingService;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
 
-class EncryptedShareTest extends AbstractWithSharesTest {
+class EncryptedShareTest {
 
+	protected static KeyPair keyPair;
+	protected static Set<Share> shares;
+	protected static byte[] originalSecretBytes;
+	protected static byte[] clonedSecretBytes;
+	protected static ThresholdSecretSharingService thresholdSecretSharingService;
+	protected static AsymmetricServiceAPI asymmetricService;
 	private EncryptedShare encryptedShare;
 
 	@BeforeEach
 	void init() {
+		thresholdSecretSharingService = new ThresholdSecretSharingService();
+		asymmetricService = new AsymmetricService();
+		keyPair = asymmetricService.getKeyPairForEncryption();
+
+		final BigInteger privateExponent = ((RSAPrivateKey) keyPair.getPrivate()).getPrivateExponent();
+		originalSecretBytes = privateExponent.toByteArray();
+
+		// The split method clears the original secret bytes.
+		clonedSecretBytes = originalSecretBytes.clone();
+
+		shares = thresholdSecretSharingService.split(clonedSecretBytes, 5, 3, privateExponent.nextProbablePrime());
 		encryptedShare = new EncryptedShare(shares.iterator().next(), keyPair.getPrivate());
 	}
 
@@ -38,11 +61,11 @@ class EncryptedShareTest extends AbstractWithSharesTest {
 		for (final Share share : shares) {
 			final EncryptedShare encrypting = new EncryptedShare(share, keyPair.getPrivate());
 			writtenShares
-					.add(new WrittenShare(encrypting.getSecretKeyBytes(), encrypting.getEncryptedShare(), encrypting.getEncryptedShareSignature()));
+					.add(new WrittenShare(encrypting.getSecretKeyBytes(), encrypting.getEncryptedShareBytes(), encrypting.getEncryptedShareSignature()));
 
 			encrypting.destroy();
 			assertEmpty(encrypting.getSecretKeyBytes());
-			assertEmpty(encrypting.getEncryptedShare());
+			assertEmpty(encrypting.getEncryptedShareBytes());
 			assertEmpty(encrypting.getEncryptedShareSignature());
 		}
 
@@ -58,7 +81,7 @@ class EncryptedShareTest extends AbstractWithSharesTest {
 	void testShareOfDifferentBoard() {
 
 		final SharesException sharesException = assertThrows(SharesException.class,
-				() -> new EncryptedShare(encryptedShare.getEncryptedShare(), encryptedShare.getEncryptedShareSignature(),
+				() -> new EncryptedShare(encryptedShare.getEncryptedShareBytes(), encryptedShare.getEncryptedShareSignature(),
 						asymmetricService.getKeyPairForEncryption().getPublic()));
 
 		assertEquals("This share does not belong to this board", sharesException.getMessage());
@@ -71,7 +94,7 @@ class EncryptedShareTest extends AbstractWithSharesTest {
 		keyPairGenerator.initialize(3072);
 
 		final SharesException sharesException = assertThrows(SharesException.class,
-				() -> new EncryptedShare(encryptedShare.getEncryptedShare(), encryptedShare.getEncryptedShareSignature(),
+				() -> new EncryptedShare(encryptedShare.getEncryptedShareBytes(), encryptedShare.getEncryptedShareSignature(),
 						keyPairGenerator.generateKeyPair().getPublic()));
 
 		assertAll(() -> assertTrue(sharesException.getMessage().contains(
@@ -82,6 +105,12 @@ class EncryptedShareTest extends AbstractWithSharesTest {
 	@Test
 	void testDecryptWithNullKey() throws SharesException {
 		assertNull(encryptedShare.decrypt(null));
+	}
+
+	private void assertEmpty(final byte[] bytes) {
+		for (byte b : bytes) {
+			assertEquals(0x00, b);
+		}
 	}
 
 }

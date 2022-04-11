@@ -11,10 +11,9 @@ public class ShortChoiceReturnCodeAndComputeResults extends ComputeResults {
 		return shortChoiceReturnCodes;
 	}
 
-	public void setShortChoiceReturnCodes(String shortChoiceReturnCodes) {
+	public void setShortChoiceReturnCodes(final String shortChoiceReturnCodes) {
 		this.shortChoiceReturnCodes = shortChoiceReturnCodes;
 	}
-
 }
 
 

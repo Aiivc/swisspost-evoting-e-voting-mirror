@@ -32,20 +32,16 @@ import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.BallotBox;
-import ch.post.it.evoting.domain.election.BallotBoxContextData;
 import ch.post.it.evoting.domain.election.model.certificate.CertificateEntity;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.service.RemoteCertificateService;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.common.SignedObject;
-import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxContent;
-import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxContentRepository;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxData;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxInformation;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxInformationRepository;
@@ -59,7 +55,7 @@ import ch.post.it.evoting.votingserver.electioninformation.services.infrastructu
 public class BallotBoxDataResource {
 
 	public static final String ADMINISTRATION_BOARD_CN_PREFIX = "AdministrationBoard ";
-	private static final String ADD_BALLOT_BOX_CONTENT_AND_INFORMATION_PATH = "tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/adminboard/{adminBoardId}";
+	private static final String ADD_BALLOT_BOX_INFORMATION_PATH = "tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/adminboard/{adminBoardId}";
 	private static final String RESOURCE_NAME = "ballotboxdata";
 
 	private static final String QUERY_PARAMETER_TENANT_ID = "tenantId";
@@ -74,8 +70,6 @@ public class BallotBoxDataResource {
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 
 	@EJB
-	private BallotBoxContentRepository ballotBoxContentRepository;
-	@EJB
 	private BallotBoxInformationRepository ballotBoxInformationRepository;
 
 	@Inject
@@ -86,7 +80,7 @@ public class BallotBoxDataResource {
 	private TrackIdInstance trackIdInstance;
 
 	/**
-	 * Adds ballot box "content" and "information" to the ballot box
+	 * Adds ballot box "information" to the ballot box
 	 *
 	 * @param trackingId      - the track id to be used for logging purposes.
 	 * @param jsonContent     - the data to be added to a ballot box.
@@ -95,15 +89,14 @@ public class BallotBoxDataResource {
 	 * @param ballotBoxId     - the ballot identifier.
 	 * @param request         - the http servlet request.
 	 * @return http status
-	 * @throws ApplicationException      if the input parameters are not valid.
-	 * @throws IOException               if there are errors during conversion of ballot to json format.
-	 * @throws ResourceNotFoundException if the ballot is not found.
+	 * @throws ApplicationException if the input parameters are not valid.
+	 * @throws IOException          if there are errors during conversion of ballot to json format.
 	 */
 	@POST
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
-	@Path(ADD_BALLOT_BOX_CONTENT_AND_INFORMATION_PATH)
-	public Response addBallotBoxContentAndInformation(
+	@Path(ADD_BALLOT_BOX_INFORMATION_PATH)
+	public Response addBallotBoxInformation(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
 					String trackingId,
 			@NotNull
@@ -125,18 +118,18 @@ public class BallotBoxDataResource {
 		// validate parameters
 		validateParameters(tenantId, electionEventId, ballotBoxId);
 
-		LOGGER.info("Adding ballot box content for ballotBoxId: {}, electionEventId: {}, and tenantId: {}.", ballotBoxId, electionEventId, tenantId);
+		LOGGER.info("Adding ballot box information. [ballotBoxId: {}, electionEventId: {}, tenantId: {}]", ballotBoxId, electionEventId, tenantId);
 
-		LOGGER.info("Fetching the administration board certificate");
+		LOGGER.info("Fetching the administration board certificate.");
 		final String adminBoardCommonName = ADMINISTRATION_BOARD_CN_PREFIX + adminBoardId;
 
-		Certificate adminBoardCert;
+		final Certificate adminBoardCert;
 		try {
 			final CertificateEntity adminBoardCertificateEntity = remoteCertificateService.getAdminBoardCertificate(adminBoardCommonName);
 			final String adminBoardCertPEM = adminBoardCertificateEntity.getCertificateContent();
 			adminBoardCert = PemUtils.certificateFromPem(adminBoardCertPEM);
 		} catch (final GeneralCryptoLibException | RetrofitException e) {
-			LOGGER.error("An error occurred while fetching the administration board certificate", e);
+			LOGGER.error("An error occurred while fetching the administration board certificate.", e);
 			return Response.status(Response.Status.PRECONDITION_FAILED).build();
 		}
 		final PublicKey adminBoardPublicKey = adminBoardCert.getPublicKey();
@@ -150,49 +143,22 @@ public class BallotBoxDataResource {
 		final SignedObject signedBallotBoxObject = objectMapper.readValue(signedBallotBox, SignedObject.class);
 		final String signatureBallotBox = signedBallotBoxObject.getSignature();
 
-		BallotBox ballotBox;
+		final BallotBox ballotBox;
 		try {
-			LOGGER.info("Verifying ballot box signature");
+			LOGGER.info("Verifying ballot box signature.");
 			ballotBox = JsonSignatureService.verify(adminBoardPublicKey, signatureBallotBox, BallotBox.class);
-			LOGGER.info("Ballot box signature was successfully verified");
+			LOGGER.info("Ballot box signature was successfully verified.");
 		} catch (final Exception e) {
-			LOGGER.error("Ballot box signature could not be verified", e);
+			LOGGER.error("Ballot box signature could not be verified.", e);
 			return Response.status(Response.Status.PRECONDITION_FAILED).build();
 		}
 
 		try {
 			final String ballotBoxJSON = objectMapper.writeValueAsString(ballotBox);
 			ballotBoxInformation.setJson(ballotBoxJSON);
-			ballotBoxInformation.setSignature(signatureBallotBox);
 			ballotBoxInformationRepository.save(ballotBoxInformation);
-
-			final BallotBoxContent ballotBoxContent = new BallotBoxContent();
-			ballotBoxContent.setTenantId(tenantId);
-			ballotBoxContent.setElectionEventId(electionEventId);
-			ballotBoxContent.setBallotBoxId(ballotBoxId);
-
-			final String signedBallotBoxContents = jsonContent.getBallotBoxContextData();
-			final SignedObject signedBallotBoxContentsObject = objectMapper.readValue(signedBallotBoxContents, SignedObject.class);
-			final String signatureBallotBoxContents = signedBallotBoxContentsObject.getSignature();
-
-			BallotBoxContextData ballotBoxContents;
-			try {
-				LOGGER.info("Verifying ballot context data signature");
-				ballotBoxContents = JsonSignatureService.verify(adminBoardPublicKey, signatureBallotBoxContents, BallotBoxContextData.class);
-				LOGGER.info("Ballot context data signature was successfully verified");
-			} catch (final Exception e) {
-				LOGGER.error("Ballot context data signature could not be verified", e);
-				return Response.status(Response.Status.PRECONDITION_FAILED).build();
-			}
-			final String ballotBoxContentsJSON = objectMapper.writeValueAsString(ballotBoxContents);
-			ballotBoxContent.setJson(ballotBoxContentsJSON);
-			ballotBoxContentRepository.save(ballotBoxContent);
-
-			LOGGER.info("Ballot box content for ballotBoxId: {}, electionEventId: {}, and tenantId: {} added.", ballotBoxId, electionEventId,
-					tenantId);
 		} catch (final DuplicateEntryException ex) {
-			LOGGER.warn("Duplicate entry tried to be inserted for ballot box: {}, electionEventId: {}, and tenantId: {}", ballotBoxId,
-					electionEventId, tenantId, ex);
+			LOGGER.warn("Duplicate entry tried to be inserted for ballot information.", ex);
 		}
 
 		return Response.ok().build();

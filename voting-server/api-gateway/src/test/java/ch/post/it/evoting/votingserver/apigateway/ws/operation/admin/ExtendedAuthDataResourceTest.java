@@ -33,7 +33,6 @@ import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
-import mockit.Deencapsulation;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
@@ -68,17 +67,18 @@ public class ExtendedAuthDataResourceTest extends JerseyTest {
 	@Test
 	public void putExtendedAuth() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
 
 		commonPreparation();
 		when(client.saveExtendedAuthentication(eq(ExtendedAuthDataResource.EXT_AUTH_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID), eq(ADMIN_BOARD_ID),
 				eq(X_FORWARDER_VALUE), eq(TRACK_ID), any())).thenReturn(callMock);
 
-		int status = target(URL_SAVE_ED_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
+		final int status = target(URL_SAVE_ED_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID)
+				.resolveTemplate("electionEventId", ELECTION_EVENT_ID)
 				.resolveTemplate("adminBoardId", ADMIN_BOARD_ID).request().post(Entity.entity("", "text/csv")).getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
@@ -87,10 +87,10 @@ public class ExtendedAuthDataResourceTest extends JerseyTest {
 	@Test
 	public void putExtendedAuthUnsuccessful() throws IOException {
 
-		int mockedInvocationStatus = 407;
+		final int mockedInvocationStatus = 407;
 
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute())
 				.thenReturn(Response.error(mockedInvocationStatus, ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
 
@@ -98,16 +98,18 @@ public class ExtendedAuthDataResourceTest extends JerseyTest {
 		when(client.saveExtendedAuthentication(eq(ExtendedAuthDataResource.EXT_AUTH_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID), eq(ADMIN_BOARD_ID),
 				eq(X_FORWARDER_VALUE), eq(TRACK_ID), any())).thenReturn(callMock);
 
-		int status = target(URL_SAVE_ED_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
-				.resolveTemplate("adminBoardId", ADMIN_BOARD_ID).request().post(Entity.entity("", "text/csv")).getStatus();
+		final int status = target(URL_SAVE_ED_CONTEXT_DATA)
+				.resolveTemplate("tenantId", TENANT_ID)
+				.resolveTemplate("electionEventId", ELECTION_EVENT_ID)
+				.resolveTemplate("adminBoardId", ADMIN_BOARD_ID)
+				.request().post(Entity.entity("", "text/csv"))
+				.getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
 
 	private void commonPreparation() {
-		Deencapsulation.setField(sut, "trackIdGenerator", trackIdGenerator);
-
-		when(servletRequest.getHeader(eq(XForwardedForFactoryImpl.HEADER))).thenReturn("localhost");
+		when(servletRequest.getHeader(XForwardedForFactoryImpl.HEADER)).thenReturn("localhost");
 
 		when(servletRequest.getRemoteAddr()).thenReturn("");
 		when(servletRequest.getLocalAddr()).thenReturn("");
@@ -118,9 +120,9 @@ public class ExtendedAuthDataResourceTest extends JerseyTest {
 	protected Application configure() {
 
 		environmentVariables.set("EXTENDED_AUTHENTICATION_CONTEXT_URL", "localhost");
-		MockitoAnnotations.initMocks(this);
+		MockitoAnnotations.openMocks(this);
 
-		AbstractBinder binder = new AbstractBinder() {
+		final AbstractBinder binder = new AbstractBinder() {
 			@Override
 			protected void configure() {
 				bind(logger).to(Logger.class);

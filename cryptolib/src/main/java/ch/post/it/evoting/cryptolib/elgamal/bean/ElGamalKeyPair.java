@@ -3,8 +3,13 @@
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
+import java.util.List;
+import java.util.stream.Collectors;
+
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.commons.validations.Validate;
+import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
+import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 
 /**
  * Representation of a list of ElGamal key pairs. Each key pair is composed of a private key and a public key.
@@ -92,5 +97,23 @@ public final class ElGamalKeyPair {
 		} else {
 			return publicKey.equals(other.publicKey);
 		}
+	}
+
+	public static boolean validateKeys(final ElGamalPrivateKey privateKey, final ElGamalPublicKey publicKey) {
+		final ZpSubgroup group = privateKey.getGroup();
+		final ZpGroupElement g = group.getGenerator();
+		final List<ZpGroupElement> resultingPublicKeyElements = privateKey.getKeys().stream()
+				.map(privateKeyElement -> {
+					try {
+						return g.exponentiate(privateKeyElement);
+					} catch (GeneralCryptoLibException e) {
+						throw new IllegalArgumentException(e);
+					}
+				})
+				.collect(Collectors.toList());
+		final boolean areGroupsEqual = publicKey.getGroup().equals(group);
+		final boolean areKeyElementsEqual = publicKey.getKeys().equals(resultingPublicKeyElements);
+
+		return areGroupsEqual && areKeyElementsEqual;
 	}
 }

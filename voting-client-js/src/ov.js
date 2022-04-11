@@ -93,10 +93,6 @@ const OV = {
 	parseVerificationCard: require('./parsers/verification-card.js'),
 	parseCredentials: require('./parsers/credential-extractor.js'),
 
-	// signature
-	signData: require('./signature/signature.js').signData,
-	verifySignature: require('./signature/signature.js').verifySignature,
-
 	// certificate chain validation
 	validateCertificateChain: require('./certificate/certificate-chain.js'),
 };

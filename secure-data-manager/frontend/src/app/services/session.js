@@ -2,14 +2,14 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 angular
-    .module('app.sessionService', [
-        // 'conf.globals'
-    ])
+	.module('app.sessionService', [
+		// 'conf.globals'
+	])
 
-    .factory('sessionService', function ($timeout) {
-        'use strict';
+	.factory('sessionService', function ($timeout) {
+		'use strict';
 
-        // key expiration config
+		// key expiration config
 		const keyExpiration = {
 			ab: {
 				ms: 60 * 60 * 1000,
@@ -56,9 +56,17 @@ angular
 		};
 
 		this.userJWTToken = null;
-        this.authenticated = false;
-        this.status = ''; // partial|voted
-        this.membersPoll = {};
+		this.authenticated = false;
+		this.status = ''; // partial|voted
+		this.membersPoll = {};
+
+		const setHostMode = function (hostMode) {
+			this.hostMode = hostMode;
+		}
+
+		const getHostMode = function () {
+			return this.hostMode;
+		}
 
 		const setElectionEvents = function (electionEvents) {
 			this.electionEvents = electionEvents;
@@ -233,49 +241,51 @@ angular
 		};
 
 		return {
-            getElectionEvents: getElectionEvents,
-            setElectionEvents: setElectionEvents,
-            setAdminBoards: setAdminBoards,
-            getAdminBoards: getAdminBoards,
-            setElectoralAuthorities: setElectoralAuthorities,
-            getElectoralAuthorities: getElectoralAuthorities,
-            setSelectedAdminBoard: setSelectedAdminBoard,
-            getSelectedAdminBoard: getSelectedAdminBoard,
-            setSelectedElectoralAuthority: setSelectedElectoralAuthority,
-            getSelectedElectoralAuthority: getSelectedElectoralAuthority,
-            getSelectedElectionEvent: getSelectedElectionEvent,
-            setSelectedElectionEvent: setSelectedElectionEvent,
-            clearSelectedElectionEvent: clearSelectedElectionEvent,
-            getBallots: getBallots,
-            setBallots: setBallots,
-            getVotingCardSets: getVotingCardSets,
-            setVotingCardSets: setVotingCardSets,
-            setSelectedVotingCardSet: setSelectedVotingCardSet,
-            getSelectedVotingCardSet: getSelectedVotingCardSet,
-            setBallotBoxes: setBallotBoxes,
-            getBallotBoxes: getBallotBoxes,
-            setNumberOfSuccessfullyWrittenSmartCards: setNumberOfSuccessfullyWrittenSmartCards,
-            getNumberOfSuccessfullyWrittenSmartCards: getNumberOfSuccessfullyWrittenSmartCards,
-            setMembersPoll: setMembersPoll,
-            getMembersPoll: getMembersPoll,
-            hasValidMembersPoll: hasValidMembersPoll,
-            startSync: startSync,
-            stopSync: stopSync,
-            isSync: isSync,
-            expireAfter: expireAfter,
-            setKeyExpiration: setKeyExpiration,
-            isGeneratePreVotingOutputsEnabled: isGeneratePreVotingOutputsEnabled,
-            setGeneratePreVotingOutputsEnabled: setGeneratePreVotingOutputsEnabled,
-            isGeneratePostVotingOutputsEnabled: isGeneratePostVotingOutputsEnabled,
-            setGeneratePostVotingOutputsEnabled: setGeneratePostVotingOutputsEnabled,
-            isVcPrecomputationEnabled: isVcPrecomputationEnabled,
-            setVcPrecomputationEnabled: setVcPrecomputationEnabled,
-            isVcComputationEnabled: isVcComputationEnabled,
-            setVcComputationEnabled: setVcComputationEnabled,
-            isVcDownloadEnabled: isVcDownloadEnabled,
-            setVcDownloadEnabled: setVcDownloadEnabled,
-            isImportExportEnabled: isImportExportEnabled,
-            setImportExportEnabled: setImportExportEnabled,
-            doesActivatedABBelongToSelectedEE: doesActivatedABBelongToSelectedEE
-        };
-    });
+			setHostMode: setHostMode,
+			getHostMode: getHostMode,
+			getElectionEvents: getElectionEvents,
+			setElectionEvents: setElectionEvents,
+			setAdminBoards: setAdminBoards,
+			getAdminBoards: getAdminBoards,
+			setElectoralAuthorities: setElectoralAuthorities,
+			getElectoralAuthorities: getElectoralAuthorities,
+			setSelectedAdminBoard: setSelectedAdminBoard,
+			getSelectedAdminBoard: getSelectedAdminBoard,
+			setSelectedElectoralAuthority: setSelectedElectoralAuthority,
+			getSelectedElectoralAuthority: getSelectedElectoralAuthority,
+			getSelectedElectionEvent: getSelectedElectionEvent,
+			setSelectedElectionEvent: setSelectedElectionEvent,
+			clearSelectedElectionEvent: clearSelectedElectionEvent,
+			getBallots: getBallots,
+			setBallots: setBallots,
+			getVotingCardSets: getVotingCardSets,
+			setVotingCardSets: setVotingCardSets,
+			setSelectedVotingCardSet: setSelectedVotingCardSet,
+			getSelectedVotingCardSet: getSelectedVotingCardSet,
+			setBallotBoxes: setBallotBoxes,
+			getBallotBoxes: getBallotBoxes,
+			setNumberOfSuccessfullyWrittenSmartCards: setNumberOfSuccessfullyWrittenSmartCards,
+			getNumberOfSuccessfullyWrittenSmartCards: getNumberOfSuccessfullyWrittenSmartCards,
+			setMembersPoll: setMembersPoll,
+			getMembersPoll: getMembersPoll,
+			hasValidMembersPoll: hasValidMembersPoll,
+			startSync: startSync,
+			stopSync: stopSync,
+			isSync: isSync,
+			expireAfter: expireAfter,
+			setKeyExpiration: setKeyExpiration,
+			isGeneratePreVotingOutputsEnabled: isGeneratePreVotingOutputsEnabled,
+			setGeneratePreVotingOutputsEnabled: setGeneratePreVotingOutputsEnabled,
+			isGeneratePostVotingOutputsEnabled: isGeneratePostVotingOutputsEnabled,
+			setGeneratePostVotingOutputsEnabled: setGeneratePostVotingOutputsEnabled,
+			isVcPrecomputationEnabled: isVcPrecomputationEnabled,
+			setVcPrecomputationEnabled: setVcPrecomputationEnabled,
+			isVcComputationEnabled: isVcComputationEnabled,
+			setVcComputationEnabled: setVcComputationEnabled,
+			isVcDownloadEnabled: isVcDownloadEnabled,
+			setVcDownloadEnabled: setVcDownloadEnabled,
+			isImportExportEnabled: isImportExportEnabled,
+			setImportExportEnabled: setImportExportEnabled,
+			doesActivatedABBelongToSelectedEE: doesActivatedABBelongToSelectedEE
+		};
+	});

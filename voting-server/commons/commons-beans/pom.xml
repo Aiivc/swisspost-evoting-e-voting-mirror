@@ -6,17 +6,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 		<artifactId>commons</artifactId>
-		<version>0.13.0.1</version>
+		<version>0.14.0.0</version>
 	</parent>
 
 	<artifactId>commons-beans</artifactId>
 	<packaging>jar</packaging>
 
 	<name>Commons - Beans</name>
-
-	<properties>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-	</properties>
 
 	<dependencies>
 		<!-- CryptoLib dependencies -->

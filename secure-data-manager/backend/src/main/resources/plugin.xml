@@ -56,44 +56,8 @@
 	</Phase>
 
 	<!--:3_after_decryption-->
-	<!-- Generate SIV, SVV, SDF and SVV_decryption and copy files -->
+	<!-- Generate SDF and eCH-0110 files -->
 	<Phase name="decryption">
-		<!--svv-->
-		<Plugin type="cmd" order="1">
-			<![CDATA[java -jar #SDM_PATH#/integration/file_converter_tool/file-converter.jar
-					-action svv
-					-vca2id_in #SDM_PATH#/config/#EE_ID#/CUSTOMER/output/voting_card_alias_to_id_#EE_ALIAS#.csv
-					-folder #SDM_PATH#/config/#EE_ID#/ONLINE/electionInformation/ballots
-					-filename successfulVotes.csv
-					-election_export_in #SDM_PATH#/sdmConfig/elections_config.json
-					-eeId #EE_ID#
-					-csrPath #SDM_PATH#/config/csr
-					-output #SDM_PATH#/config/#EE_ID#/CUSTOMER/output/svv_#EE_ALIAS#.csv
-					-log #SDM_PATH#/config/#EE_ID#/CUSTOMER/logs/file_converter_#EE_ALIAS#.log
-					-privateKey "#PRIVATE_KEY#"
-					-abCaPath #SDM_PATH#/config/tenant-100-CA.pem
-					-abCaPath #SDM_PATH#/config/platformRootCA.pem
-					-bbFilename ballotBox.json
-					-eicPath #SDM_PATH#/config/#EE_ID#/ONLINE/electionInformation/electionInformationContents.json]]>
-		</Plugin>
-		<!--siv-->
-		<Plugin type="cmd" order="2">
-			<![CDATA[java -jar #SDM_PATH#/integration/file_converter_tool/file-converter.jar
-					-action siv
-					-vca2id_in #SDM_PATH#/config/#EE_ID#/CUSTOMER/output/voting_card_alias_to_id_#EE_ALIAS#.csv
-					-folder #SDM_PATH#/config/#EE_ID#/ONLINE/electionInformation/ballots
-					-filename failedVotes.csv
-					-election_export_in #SDM_PATH#/sdmConfig/elections_config.json
-					-eeId #EE_ID#
-					-csrPath #SDM_PATH#/config/csr
-					-output #SDM_PATH#/config/#EE_ID#/CUSTOMER/output/siv_#EE_ALIAS#.csv
-					-log #SDM_PATH#/config/#EE_ID#/CUSTOMER/logs/file_converter_#EE_ALIAS#.log
-					-privateKey "#PRIVATE_KEY#"
-					-abCaPath #SDM_PATH#/config/tenant-100-CA.pem
-					-abCaPath #SDM_PATH#/config/platformRootCA.pem
-					-bbFilename ballotBox.json
-					-eicPath #SDM_PATH#/config/#EE_ID#/ONLINE/electionInformation/electionInformationContents.json]]>
-		</Plugin>
 		<!--sdf-->
 		<Plugin type="cmd" order="1">
 			<![CDATA[java -XX:+UseConcMarkSweepGC -Xms4g -Xmx4g
@@ -106,21 +70,6 @@
 					-eeId #EE_ID#
 					-csrPath #SDM_PATH#/config/csr
 					-output #SDM_PATH#/config/#EE_ID#/CUSTOMER/output/evoting-decrypt_#EE_ALIAS#.xml
-					-log #SDM_PATH#/config/#EE_ID#/CUSTOMER/logs/file_converter_#EE_ALIAS#.log
-					-privateKey "#PRIVATE_KEY#"
-					-abCaPath #SDM_PATH#/config/tenant-100-CA.pem
-					-abCaPath #SDM_PATH#/config/platformRootCA.pem]]>
-		</Plugin>
-		<!--siv_from_decryption-->
-		<Plugin type="cmd" order="2">
-			<![CDATA[java -jar #SDM_PATH#/integration/file_converter_tool/file-converter.jar
-					-action siv_from_decryption
-					-folder #SDM_PATH#/config/#EE_ID#/ONLINE/electionInformation/ballots
-					-pattern auditableVotes
-					-election_export_in #SDM_PATH#/sdmConfig/elections_config.json
-					-eeId #EE_ID#
-					-csrPath #SDM_PATH#/config/csr
-					-output #SDM_PATH#/config/#EE_ID#/CUSTOMER/output/siv_decryption_#EE_ALIAS#.csv
 					-log #SDM_PATH#/config/#EE_ID#/CUSTOMER/logs/file_converter_#EE_ALIAS#.log
 					-privateKey "#PRIVATE_KEY#"
 					-abCaPath #SDM_PATH#/config/tenant-100-CA.pem

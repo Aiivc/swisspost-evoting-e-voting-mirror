@@ -42,6 +42,7 @@
 						listAdminBoards();
 						$rootScope.getConfig();
 					}
+					sessionService.setHostMode(data.hostMode);
 				}, function () {
 					console.warn(`Host not yet reachable : ${endpoints.host() + endpoints.status}`);
 				});

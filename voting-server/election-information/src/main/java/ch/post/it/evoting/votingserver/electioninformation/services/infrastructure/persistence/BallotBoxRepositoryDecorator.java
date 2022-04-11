@@ -30,9 +30,6 @@ public abstract class BallotBoxRepositoryDecorator implements BallotBoxRepositor
 		return ballotBoxRepository.save(ballotBox);
 	}
 
-	/**
-	 * @see BallotBoxRepository#findByTenantIdElectionEventIdVotingCardId(String, String, String)
-	 */
 	@Override
 	public BallotBox findByTenantIdElectionEventIdVotingCardId(final String tenantId, final String electionEventId, final String votingCardId)
 			throws ResourceNotFoundException {
@@ -46,9 +43,6 @@ public abstract class BallotBoxRepositoryDecorator implements BallotBoxRepositor
 				.getEncryptedVotesByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId, firstElement, lastElement);
 	}
 
-	/**
-	 * @see BallotBoxRepository#findByTenantIdElectionEventIdBallotBoxId(String, String, String)
-	 */
 	@Override
 	public List<BallotBox> findByTenantIdElectionEventIdBallotBoxId(final String tenantId, final String electionEventId, final String ballotBoxId) {
 		return ballotBoxRepository.findByTenantIdElectionEventIdBallotBoxId(tenantId, electionEventId, ballotBoxId);

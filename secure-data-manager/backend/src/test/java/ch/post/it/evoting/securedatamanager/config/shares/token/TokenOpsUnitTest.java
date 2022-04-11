@@ -257,7 +257,7 @@ class TokenOpsUnitTest {
 	}
 
 	private byte[] getEncryptedShareBytes() {
-		return encryptedShare.getEncryptedShare();
+		return encryptedShare.getEncryptedShareBytes();
 	}
 
 	private byte[] getEncryptedShareSignatureBytes() {

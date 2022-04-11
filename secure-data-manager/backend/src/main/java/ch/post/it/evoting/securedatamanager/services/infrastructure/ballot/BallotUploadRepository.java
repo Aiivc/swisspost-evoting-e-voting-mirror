@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.ballot;
 
@@ -19,7 +19,7 @@ import org.springframework.stereotype.Repository;
 @Repository
 public class BallotUploadRepository {
 
-	public static final String ADMIN_BOARD_ID_PARAM = "adminBoardId";
+	private static final String ADMIN_BOARD_ID_PARAM = "adminBoardId";
 
 	private static final String BALLOT_ID_PARAM = "ballotId";
 
@@ -38,10 +38,10 @@ public class BallotUploadRepository {
 	/**
 	 * Uploads the available ballots and ballot texts to the voter portal.
 	 */
-	public boolean uploadBallot(JsonObject jsonBallot, String electionEventId, String ballotId, final String adminBoardId) {
+	public boolean uploadBallot(final JsonObject jsonBallot, final String electionEventId, final String ballotId, final String adminBoardId) {
 
-		WebTarget target = ClientBuilder.newClient().target(electionInformationUrl);
-		Response response = target.path(UPLOAD_BALLOT_URL).resolveTemplate(TENANT_ID_PARAM, tenantId)
+		final WebTarget target = ClientBuilder.newClient().target(electionInformationUrl);
+		final Response response = target.path(UPLOAD_BALLOT_URL).resolveTemplate(TENANT_ID_PARAM, tenantId)
 				.resolveTemplate(ELECTION_EVENT_ID_PARAM, electionEventId).resolveTemplate(BALLOT_ID_PARAM, ballotId)
 				.resolveTemplate(ADMIN_BOARD_ID_PARAM, adminBoardId).request()
 				.post(Entity.entity(jsonBallot.toString(), MediaType.APPLICATION_JSON_TYPE));

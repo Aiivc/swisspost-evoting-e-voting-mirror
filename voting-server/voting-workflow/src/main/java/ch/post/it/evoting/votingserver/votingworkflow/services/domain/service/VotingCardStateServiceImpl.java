@@ -24,7 +24,6 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryEx
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.VoteCastCodeRepositoryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.VoteRepositoryException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.common.csv.ExportedPartialVotingCardStateItemWriter;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.confirmation.VoteCastCodeRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information.VoterInformation;
@@ -44,7 +43,6 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 	private static final String TENANT_ID = "tenantId";
 	private static final String ELECTION_EVENT_ID = "electionEventId";
 	private static final String VOTING_CARD_ID = "votingCardId";
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardStateServiceImpl.class);
 
 	@EJB
@@ -80,8 +78,7 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 	}
 
 	/**
-	 * @see VotingCardStateService#getVotingCardState(String,
-	 * String, String)
+	 * @see VotingCardStateService#getVotingCardState(String, String, String)
 	 */
 	@Override
 	@TransactionAttribute(TransactionAttributeType.REQUIRED)
@@ -118,9 +115,7 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 	}
 
 	/**
-	 * @see VotingCardStateService#updateVotingCardState(String,
-	 * String, String,
-	 * VotingCardStates)
+	 * @see VotingCardStateService#updateVotingCardState(String, String, String, VotingCardStates)
 	 */
 	@Override
 	@TransactionAttribute(TransactionAttributeType.REQUIRED)
@@ -142,16 +137,16 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 
 			votingCardStateRepository.save(votingCardState);
 
-			LOGGER.info(I18N.getMessage("VotingCardStateService.updateVotingCardState.updateState"), tenantId, electionEventId, votingCardId,
-					votingCardState.getState().name());
+			LOGGER.info("Updating voting card state found. [tenantId: {}, electionEventId: {}, votingCardId: {}, state: {}]", tenantId,
+					electionEventId, votingCardId, votingCardState.getState().name());
 		} else {
-			LOGGER.warn(I18N.getMessage("VotingCardStateService.getVotingCardState.notFound", tenantId, electionEventId, votingCardId));
+			LOGGER.warn("Voting card state not found. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId,
+					votingCardId);
 		}
 	}
 
 	/**
-	 * @see VotingCardStateService#updateVotingCardState(String,
-	 * String, String, VotingCardStates)
+	 * @see VotingCardStateService#updateVotingCardState(String, String, String, VotingCardStates)
 	 */
 	@Override
 	@TransactionAttribute(TransactionAttributeType.REQUIRED)
@@ -191,10 +186,10 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 			// update state
 			votingCardState.setState(VotingCardStates.BLOCKED);
 			votingCardStateRepository.save(votingCardState);
-			LOGGER.info(I18N.getMessage("VotingCardStateService.blockVotingCardIgnoreUnable.block"), tenantId, electionEventId, votingCardId);
+			LOGGER.info("Blocking voting car. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId, votingCardId);
 		} else {
-			LOGGER.info(I18N.getMessage("VotingCardStateService.blockVotingCardIgnoreUnable.invalidState"), votingCardState.getState().name(),
-					tenantId, electionEventId, votingCardId);
+			LOGGER.info("Invalid state when blocking voting card. [tenantId: {}, electionEventId: {}, votingCardId: {}, state: {}]", tenantId,
+					electionEventId, votingCardId, votingCardState.getState().name());
 		}
 	}
 
@@ -219,8 +214,8 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 			state.incrementAttempts();
 			votingCardStateRepository.save(state);
 
-			LOGGER.info(I18N.getMessage("VotingCardStateService.updateVotingCardState.updateState"), tenantId, electionEventId, votingCardId,
-					state.getState().name());
+			LOGGER.info("Updating voting card state found. [tenantId: {}, electionEventId: {}, votingCardId: {}, state: {}]", tenantId,
+					electionEventId, votingCardId, state.getState().name());
 		}
 	}
 
@@ -290,7 +285,7 @@ public class VotingCardStateServiceImpl implements VotingCardStateService {
 		try {
 			return voterInformationRepository.getByTenantIdElectionEventIdVotingCardId(tenantId, electionEventId, vcId);
 		} catch (ResourceNotFoundException e) {
-			LOGGER.error(I18N.getMessage("VotingCardStateService.getVoterInformation.notFound", tenantId, electionEventId, vcId), e);
+			LOGGER.error("Voter information not found. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId, vcId, e);
 			return null;
 		}
 	}

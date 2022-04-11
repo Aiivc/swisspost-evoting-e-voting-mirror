@@ -13,7 +13,6 @@ import javax.servlet.http.HttpServletRequest;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
-import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
@@ -33,7 +32,6 @@ import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.InputStreamTypedOutput;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
@@ -51,19 +49,13 @@ import okhttp3.ResponseBody;
 public class ComputeResource {
 
 	static final String RESOURCE_PATH = "/or/choicecodes";
-
 	static final String COMPUTE_CHOICE_CODES_REQUEST = "computeGenerationContributions";
-
 	static final String COMPUTE_CHOICE_CODES_RETRIEVAL = "tenant/{tenantId}/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/chunkId/{chunkId}/computeGenerationContributions";
-
-	static final String PATH_KEYS = "tenant/{tenantId}/electionevent/{electionEventId}/keys";
-
 	static final String CHECK_COMPUTATION_STATUS = "tenant/{tenantId}/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/generationContributions/status";
+	static final String COMPUTE_PATH = PropertiesFileReader.getInstance().getPropertyValue("COMPUTE_CHOICE_CODES_PATH");
 
-	private static final PropertiesFileReader PROPERTIES = PropertiesFileReader.getInstance();
-
-	static final String COMPUTE_PATH = PROPERTIES.getPropertyValue("COMPUTE_CHOICE_CODES_PATH");
 	private static final Logger LOGGER = LoggerFactory.getLogger(ComputeResource.class);
+
 	private final XForwardedForFactory xForwardedForFactory = XForwardedForFactoryImpl.getInstance();
 	private final TrackIdGenerator trackIdGenerator;
 	private final OrchestratorClient orchestratorClient;
@@ -152,42 +144,6 @@ public class ComputeResource {
 			return Response.ok().entity(processResponse.toString()).build();
 		} catch (RetrofitException e) {
 			LOGGER.error("Error trying to check computation status.", e);
-			return Response.status(e.getHttpCode()).build();
-		}
-	}
-
-	@POST
-	@Path(PATH_KEYS)
-	@Consumes(MediaType.APPLICATION_JSON)
-	@Produces(RestApplication.MEDIA_TYPE_JSON_UTF_8)
-	public Response generateChoiceCodesKeys(
-			@PathParam(RestApplication.PARAMETER_VALUE_TENANT_ID)
-			final String tenantId,
-			@PathParam(RestApplication.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@NotNull
-			final InputStream keyGenerationRequestParameters,
-			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
-			final String originator,
-			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
-			final String signature,
-			@Context
-			final HttpServletRequest request) {
-
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
-		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, keyGenerationRequestParameters);
-
-		JsonObject response = null;
-
-		try {
-
-			response = RetrofitConsumer.processResponse(orchestratorClient
-					.generateChoiceCodesKeys(COMPUTE_PATH, tenantId, electionEventId, body, originator, signature, xForwardedFor, trackingId));
-			return Response.ok().entity(response.toString()).build();
-
-		} catch (RetrofitException e) {
-			LOGGER.error("Error trying to generate mix decrypt keys.", e);
 			return Response.status(e.getHttpCode()).build();
 		}
 	}

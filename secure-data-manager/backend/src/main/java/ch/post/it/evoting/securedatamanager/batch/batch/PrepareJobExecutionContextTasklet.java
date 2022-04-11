@@ -60,9 +60,6 @@ public class PrepareJobExecutionContextTasklet implements Tasklet {
 			final String verificationCardSetId = (String) jobParameters.get(Constants.VERIFICATION_CARD_SET_ID);
 			jobExecutionContext.setVerificationCardSetId(verificationCardSetId);
 
-			final String choiceCodesEncryptionKey = (String) jobParameters.get(Constants.CHOICE_CODES_ENCRYPTION_KEY);
-			jobExecutionContext.setChoiceCodesEncryptionKey(choiceCodesEncryptionKey);
-
 			final String platformRootCACertificate = (String) jobParameters.get(Constants.PLATFORM_ROOT_CA_CERTIFICATE);
 			jobExecutionContext.setPlatformRootCACertificate(platformRootCACertificate);
 

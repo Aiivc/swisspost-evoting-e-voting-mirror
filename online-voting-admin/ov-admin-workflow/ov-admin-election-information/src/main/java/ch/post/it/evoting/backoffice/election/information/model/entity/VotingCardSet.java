@@ -132,18 +132,6 @@ public class VotingCardSet implements Translatable, Countable, Serializable {
 	private BallotBox ballotBox;
 
 	/**
-	 * The choiceCodesGenerationKey
-	 */
-	@Column(name = "choice_codes_generation_key")
-	private String choiceCodesGenerationKey;
-
-	/**
-	 * The choiceCodesDecryptionKey
-	 */
-	@Column(name = "choice_codes_decryption_key")
-	private String choiceCodesDecryptionKey;
-
-	/**
 	 * The related verification card set id
 	 */
 	@Column(name = "verification_card_set_id")
@@ -347,42 +335,6 @@ public class VotingCardSet implements Translatable, Countable, Serializable {
 	@Override
 	public void setLanguageTag(final String languageTag) {
 		this.languageTag = languageTag;
-	}
-
-	/**
-	 * Gets the choice codes generation key.
-	 *
-	 * @return Returns the choice codes generation key.
-	 */
-	public String getChoiceCodesGenerationKey() {
-		return choiceCodesGenerationKey;
-	}
-
-	/**
-	 * Sets the choice codes generation key.
-	 *
-	 * @param choiceCodesGenerationKey The choice codes generation key to set.
-	 */
-	public void setChoiceCodesGenerationKey(final String choiceCodesGenerationKey) {
-		this.choiceCodesGenerationKey = choiceCodesGenerationKey;
-	}
-
-	/**
-	 * Gets the choice codes decryption key.
-	 *
-	 * @return Returns the choice codes decryption key.
-	 */
-	public String getChoiceCodesDecryptionKey() {
-		return choiceCodesDecryptionKey;
-	}
-
-	/**
-	 * Sets the choice codes decryption key.
-	 *
-	 * @param choiceCodesDecryptionKey The choice codes decryption key to set.
-	 */
-	public void setChoiceCodesDecryptionKey(final String choiceCodesDecryptionKey) {
-		this.choiceCodesDecryptionKey = choiceCodesDecryptionKey;
 	}
 
 	/**

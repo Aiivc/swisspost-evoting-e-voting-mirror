@@ -18,7 +18,7 @@ class PathResolverTest {
 	private static final String electionEventId = "f28493b098604663b6a6969f53f51b56";
 	private static final String ballotId = "f0642fdfe4864f4985ac07c057da54b7";
 	private static final String ballotBoxId = "672b1b49ed0341a3baa953d611b90b74";
-	private final PathResolver pathResolver = new PathResolver();
+	private final PathResolver pathResolver = new PathResolver("unused");
 
 	@Test
 	void resolveBallotBoxPath() {

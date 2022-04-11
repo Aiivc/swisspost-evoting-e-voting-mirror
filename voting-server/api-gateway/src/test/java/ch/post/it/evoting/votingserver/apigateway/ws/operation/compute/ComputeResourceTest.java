@@ -34,7 +34,6 @@ import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
 import org.slf4j.Logger;
 
-import ch.post.it.evoting.domain.election.model.compute.ComputeInput;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.OrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
@@ -95,8 +94,11 @@ public class ComputeResourceTest extends JerseyTest {
 		when(orchestratorClient.requestComputeChoiceCodes(eq(ComputeResource.COMPUTE_PATH), eq(X_FORWARDER_VALUE), eq(TRACK_ID), any()))
 				.thenReturn(callMock);
 
-		int status = target(URL_COMPUTE_REQUEST).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
-				.resolveTemplate("verificationCardSetId", VERIFICATION_CARD_SET_ID).request()
+		int status = target(URL_COMPUTE_REQUEST)
+				.resolveTemplate("tenantId", TENANT_ID)
+				.resolveTemplate("electionEventId", ELECTION_EVENT_ID)
+				.resolveTemplate("verificationCardSetId", VERIFICATION_CARD_SET_ID)
+				.request()
 				.post(Entity.entity(computeInput, MediaType.APPLICATION_JSON_TYPE)).getStatus();
 
 		Assert.assertEquals(status, statusOK);
@@ -153,5 +155,27 @@ public class ComputeResourceTest extends JerseyTest {
 		sut = new ComputeResource(orchestratorClient, trackIdGenerator);
 		forceSet(TestProperties.CONTAINER_PORT, "0");
 		return new ResourceConfig().register(sut).register(binder);
+	}
+
+	private static class ComputeInput {
+
+		private String encryptedRepresentations;
+		private Map<String, String> verificationCardIdsToBallotCastingKeys;
+
+		public String getEncryptedRepresentations() {
+			return encryptedRepresentations;
+		}
+
+		public void setEncryptedRepresentations(String encryptedRepresentations) {
+			this.encryptedRepresentations = encryptedRepresentations;
+		}
+
+		public Map<String, String> getVerificationCardIdsToBallotCastingKeys() {
+			return verificationCardIdsToBallotCastingKeys;
+		}
+
+		public void setVerificationCardIdsToBallotCastingKeys(Map<String, String> verificationCardIdsToBallotCastingKeys) {
+			this.verificationCardIdsToBallotCastingKeys = verificationCardIdsToBallotCastingKeys;
+		}
 	}
 }

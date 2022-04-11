@@ -136,12 +136,7 @@
 
 				simulateFirstClick();
 
-				if ($scope.sharesType === 'electoralAuthorities') {
-					$scope.urlStatus = endpoints.checkElectoralAuthorityShareStatus;
-					$scope.urlWriteShare = endpoints.writeElectoralAuthorityShare
-						.replace('{electionEventId}', $scope.selectedElectionEventId)
-						.replace('{electoralAuthorityId}', $scope.selectedAuthority.id);
-				} else if ($scope.sharesType === 'adminBoard') {
+				if ($scope.sharesType === 'adminBoard') {
 					$scope.urlStatus = endpoints.checkAdminBoardShareStatus;
 					$scope.urlWriteShare = endpoints.writeAdminBoardShare.replace(
 						'{adminBoardId}',

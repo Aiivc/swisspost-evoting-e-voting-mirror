@@ -23,7 +23,6 @@ import ch.post.it.evoting.votingserver.authentication.services.domain.model.vali
 import ch.post.it.evoting.votingserver.authentication.services.domain.service.authenticationcontent.AuthenticationContentService;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.AuthTokenValidationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 
 /**
  * This service provides the functionality to validate a authentication token based on the predefined rules.
@@ -32,7 +31,6 @@ import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessage
 public class AuthenticationTokenValidationServiceImpl implements AuthenticationTokenValidationService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationTokenValidationServiceImpl.class);
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	private final Collection<AuthenticationTokenValidation> validations = new ArrayList<>();
 	@Inject
 	private AuthenticationContentService authenticationContentService;
@@ -49,7 +47,8 @@ public class AuthenticationTokenValidationServiceImpl implements AuthenticationT
 	 * @see AuthenticationTokenValidationService#validate(String, String, String, AuthenticationToken)
 	 */
 	@Override
-	public ValidationResult validate(final String tenantId, final String electionEventId, final String votingCardId, final AuthenticationToken authenticationToken)
+	public ValidationResult validate(final String tenantId, final String electionEventId, final String votingCardId,
+			final AuthenticationToken authenticationToken)
 			throws ResourceNotFoundException, CertificateException {
 		// result of validation
 		final ValidationResult validationResult = new ValidationResult(true);
@@ -60,7 +59,7 @@ public class AuthenticationTokenValidationServiceImpl implements AuthenticationT
 				validation.execute(tenantId, electionEventId, votingCardId, authenticationToken);
 			}
 		} catch (final AuthTokenValidationException atE) {
-			LOGGER.info(I18N.getMessage("AuthenticationTokenValidationService.validate.validationError"), atE);
+			LOGGER.info("Error trying to validate authentication token.", atE);
 			validationResult.setResult(false);
 			validationResult.setValidationError(new ValidationError(atE.getErrorType()));
 		}

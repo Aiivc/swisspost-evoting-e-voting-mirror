@@ -100,7 +100,6 @@ public class VerificationCardSetUploadRepository {
 	 * @param electionEventId        the election event identifier
 	 * @param verificationCardSetId  the verification card set identifier
 	 * @param adminBoardId           the administrative board identifier
-	 * @param voterInformationString the voter information as a JSON object
 	 * @throws IOException failed to upload the data.
 	 */
 	public void uploadVerificationCardSetData(final String electionEventId, final String verificationCardSetId, final String adminBoardId,

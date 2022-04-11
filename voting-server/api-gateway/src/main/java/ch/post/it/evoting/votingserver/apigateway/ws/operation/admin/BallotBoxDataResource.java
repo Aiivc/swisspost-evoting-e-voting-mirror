@@ -44,7 +44,7 @@ import okhttp3.ResponseBody;
 @Path(BallotBoxDataResource.RESOURCE_PATH)
 public class BallotBoxDataResource {
 
-	static final String ADD_BALLOT_BOX_CONTENT_AND_INFORMATION = "tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/adminboard/{adminBoardId}";
+	static final String ADD_BALLOT_BOX_INFORMATION = "tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/adminboard/{adminBoardId}";
 
 	static final String RESOURCE_PATH = "/ei/ballotboxdata";
 
@@ -73,8 +73,8 @@ public class BallotBoxDataResource {
 	@POST
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(RestApplication.MEDIA_TYPE_JSON_UTF_8)
-	@Path(ADD_BALLOT_BOX_CONTENT_AND_INFORMATION)
-	public Response addBallotBoxContentAndInformation(
+	@Path(ADD_BALLOT_BOX_INFORMATION)
+	public Response addBallotBoxInformation(
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
@@ -93,7 +93,7 @@ public class BallotBoxDataResource {
 		RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, info);
 
 		try (ResponseBody responseBody = RetrofitConsumer.processResponse(electionInformationAdminClient
-				.addBallotBoxContentAndInformation(BALLOT_BOX_DATA_PATH, tenantId, electionEventId, ballotBoxId, adminBoardId, xForwardedFor,
+				.addBallotBoxInformation(BALLOT_BOX_DATA_PATH, tenantId, electionEventId, ballotBoxId, adminBoardId, xForwardedFor,
 						trackingId, body))) {
 			return Response.ok().build();
 		} catch (RetrofitException rfE) {

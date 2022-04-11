@@ -8,9 +8,6 @@
 			ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageValidationServiceDecorator
 		</class>
 		<class>
-			ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageCertificateChainValidationDecorator
-		</class>
-		<class>
 			ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageCredentialIdValidationDecorator
 		</class>
 		<class>

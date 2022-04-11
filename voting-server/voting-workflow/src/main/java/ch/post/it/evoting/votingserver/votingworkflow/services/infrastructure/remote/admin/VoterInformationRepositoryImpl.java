@@ -13,7 +13,6 @@ import org.slf4j.LoggerFactory;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientConnectionManager;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information.VoterInformation;
@@ -34,8 +33,6 @@ public class VoterInformationRepositoryImpl implements VoterInformationRepositor
 	private static final String VOTER_INFORMATION_PATH = PROPERTIES.getPropertyValue("VOTER_INFORMATION_PATH");
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoterInformationRepositoryImpl.class);
-
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 
 	@Inject
 	private TrackIdInstance trackId;
@@ -61,22 +58,20 @@ public class VoterInformationRepositoryImpl implements VoterInformationRepositor
 	public VoterInformation getByTenantIdElectionEventIdVotingCardId(final String tenantId, final String electionEventId, final String votingCardId)
 			throws ResourceNotFoundException {
 
-		LOGGER.info(I18N.getMessage("VoterInformationRepositoryImpl.getByTenantIdElectionEventIdVotingCardId"), tenantId, electionEventId,
-				votingCardId);
+		LOGGER.info("Getting voter information. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId, votingCardId);
 
 		try {
 			VoterInformation voterInformation = RetrofitConsumer.processResponse(voterMaterialAdminClient
 					.getVoterInformations(trackId.getTrackId(), VOTER_INFORMATION_PATH, tenantId, electionEventId, votingCardId));
 
 			// voting card id data found
-			LOGGER.info(I18N.getMessage("VoterInformationRepositoryImpl.getByTenantIdElectionEventIdVotingCardId.found"), tenantId, electionEventId,
-					votingCardId);
+			LOGGER.info("Voter information found. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId, votingCardId);
 
 			return voterInformation;
 		} catch (ResourceNotFoundException e) {
 			// voting card id data not found
-			LOGGER.error(I18N.getMessage("VoterInformationRepositoryImpl.getByTenantIdElectionEventIdVotingCardId.notFound"), tenantId,
-					electionEventId, votingCardId);
+			LOGGER.error("Voter information not found. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId,
+					votingCardId);
 			throw e;
 		}
 	}

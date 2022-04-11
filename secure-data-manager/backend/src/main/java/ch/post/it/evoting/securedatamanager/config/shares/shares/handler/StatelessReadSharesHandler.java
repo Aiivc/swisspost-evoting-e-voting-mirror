@@ -14,16 +14,12 @@ import java.util.List;
 import java.util.Set;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
 import ch.post.it.evoting.cryptolib.api.secretsharing.ThresholdSecretSharingServiceAPI;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncrypterValues;
+import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
-import ch.post.it.evoting.cryptolib.elgamal.cryptoapi.CryptoAPIElGamalDecrypter;
-import ch.post.it.evoting.cryptolib.elgamal.cryptoapi.CryptoAPIElGamalEncrypter;
-import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.securedatamanager.config.shares.multishare.ElGamalPrivateKeySharesService;
 import ch.post.it.evoting.securedatamanager.config.shares.multishare.MultipleSharesContainer;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
@@ -44,17 +40,13 @@ public class StatelessReadSharesHandler {
 
 	private final AsymmetricServiceAPI asymmetricServiceAPI;
 
-	private final ElGamalServiceAPI elGamalServiceAPI;
-
 	private final ThresholdSecretSharingServiceAPI thresholdSecretSharingServiceAPI;
 
 	public StatelessReadSharesHandler(final PrivateKeySerializer privateKeySerializer, final SmartCardService smartcardService,
-			final AsymmetricServiceAPI asymmetricService, final ElGamalServiceAPI elGamalService,
-			final ThresholdSecretSharingServiceAPI thresholdSecretSharingServiceAPI) {
+			final AsymmetricServiceAPI asymmetricService, final ThresholdSecretSharingServiceAPI thresholdSecretSharingServiceAPI) {
 		this.privateKeySerializer = privateKeySerializer;
 		this.smartcardService = smartcardService;
 		this.asymmetricServiceAPI = asymmetricService;
-		this.elGamalServiceAPI = elGamalService;
 		this.thresholdSecretSharingServiceAPI = thresholdSecretSharingServiceAPI;
 	}
 
@@ -160,34 +152,13 @@ public class StatelessReadSharesHandler {
 	private void validateKeyPair(final PublicKey subjectPublicKey, final PrivateKey privateKey) throws SharesException {
 
 		if ("EL_GAMAL".equals(subjectPublicKey.getAlgorithm())) {
-
-			// The only number that will be member of any given group
-			final String valueToEncrypt = "1";
-
 			final ElGamalPublicKeyAdapter elGamalPublicKeyAdapter = (ElGamalPublicKeyAdapter) subjectPublicKey;
 			final ElGamalPublicKey elGamalPublicKey = elGamalPublicKeyAdapter.getPublicKey();
 
 			final ElGamalPrivateKeyAdapter elGamalPrivateKeyAdapter = (ElGamalPrivateKeyAdapter) privateKey;
 			final ElGamalPrivateKey elGamalPrivateKey = elGamalPrivateKeyAdapter.getPrivateKey();
 
-			final CryptoAPIElGamalEncrypter encrypter;
-			final List<ZpGroupElement> decrypted;
-
-			try {
-				encrypter = elGamalServiceAPI.createEncrypter(elGamalPublicKey);
-				final List<String> toEncrypt = new ArrayList<>();
-				toEncrypt.add(valueToEncrypt);
-				final ElGamalEncrypterValues elGamalEncrypterValues = encrypter.encryptStrings(toEncrypt);
-
-				final CryptoAPIElGamalDecrypter decrypter = elGamalServiceAPI.createDecrypter(elGamalPrivateKey);
-				decrypted = decrypter.decrypt(elGamalEncrypterValues.getElGamalCiphertext(), true);
-
-			} catch (final GeneralCryptoLibException e) {
-				throw new SharesException("There was an error while validating the reconstructed private key with the given public key", e);
-			}
-			final String decryptedValue = decrypted.get(0).getValue().toString();
-
-			if (!valueToEncrypt.equals(decryptedValue)) {
+			if (!ElGamalKeyPair.validateKeys(elGamalPrivateKey, elGamalPublicKey)) {
 				throw new SharesException("There was an error validating the reconstructed private key with the given public key");
 			}
 

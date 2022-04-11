@@ -9,22 +9,15 @@ import java.util.Properties;
 import ch.post.it.evoting.cryptolib.CryptolibService;
 import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.commons.validations.Validate;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptolib.elgamal.configuration.ConfigGroupType;
 import ch.post.it.evoting.cryptolib.elgamal.configuration.ElGamalPolicy;
 import ch.post.it.evoting.cryptolib.elgamal.configuration.ElGamalPolicyFromProperties;
-import ch.post.it.evoting.cryptolib.elgamal.cryptoapi.CryptoAPIElGamalDecrypter;
-import ch.post.it.evoting.cryptolib.elgamal.cryptoapi.CryptoAPIElGamalEncrypter;
 import ch.post.it.evoting.cryptolib.elgamal.cryptoapi.CryptoAPIElGamalKeyPairGenerator;
 import ch.post.it.evoting.cryptolib.elgamal.factory.CryptoElGamalKeyPairGenerator;
 import ch.post.it.evoting.cryptolib.elgamal.factory.ElGamalFactory;
-import ch.post.it.evoting.cryptolib.mathematical.MathematicalUtils;
 import ch.post.it.evoting.cryptolib.mathematical.groups.MathematicalGroup;
-import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 
 /**
  * Class which provides high-level ElGamal cryptographic services.
@@ -69,28 +62,6 @@ public final class ElGamalService extends CryptolibService implements ElGamalSer
 
 		// Generate the key pair.
 		return getKeyPairGenerator().generateKeys(encryptionParameters, keyCount);
-	}
-
-	@Override
-	public CryptoAPIElGamalEncrypter createEncrypter(final ElGamalPublicKey publicKey) throws GeneralCryptoLibException {
-
-		Validate.notNull(publicKey, "ElGamal public key");
-		final ZpSubgroup group = publicKey.getGroup();
-		checkGroupPolicy(group);
-		publicKey.getKeys().forEach(element -> MathematicalUtils.checkGroupMembership(group, element));
-
-		return elGamalFactory.createEncrypter(publicKey);
-	}
-
-	@Override
-	public CryptoAPIElGamalDecrypter createDecrypter(final ElGamalPrivateKey privateKey) throws GeneralCryptoLibException {
-
-		Validate.notNull(privateKey, "ElGamal private key");
-		final ZpSubgroup group = privateKey.getGroup();
-		checkGroupPolicy(group);
-		privateKey.getKeys().forEach(exponent -> MathematicalUtils.checkGroupMembership(group, exponent));
-
-		return elGamalFactory.createDecrypter(privateKey);
 	}
 
 	@Override

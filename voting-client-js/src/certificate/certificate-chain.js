@@ -8,8 +8,7 @@ const certificateService = require('cryptolib-js/src/certificate').newService();
 module.exports = (function () {
 	'use strict';
 
-	const validateCertificateChain = function (
-		certificateSign,
+	return function (
 		certificateAuth,
 		certificates,
 	) {
@@ -102,14 +101,6 @@ module.exports = (function () {
 			'CA',
 		);
 
-		// [CredentialID Signing Certificate, Credentials CA, Election Root CA]
-		validateChain(
-			certificateSign,
-			[certificates.credentialsCA],
-			certificates.electionRootCA,
-			'Sign',
-		);
-
 		// [CredentialID Authentication Certificate, Credentials CA, Election Root CA]
 		validateChain(
 			certificateAuth,
@@ -118,6 +109,4 @@ module.exports = (function () {
 			'Sign',
 		);
 	};
-
-	return validateCertificateChain;
 })();

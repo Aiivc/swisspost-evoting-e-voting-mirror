@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.commons.domain;
 
-import java.util.List;
-
 public class CreateVotingCardSetInput {
 
 	private String start;
@@ -18,12 +16,8 @@ public class CreateVotingCardSetInput {
 	private String votingCardSetAlias;
 	private String electoralAuthorityID;
 	private String basePath;
-	private int numCredentialsPerFile;
-	private int numProcessors;
 	private String eeID;
 	private String ballotPath;
-	private String keyForProtectingKeystorePassword;
-	private List<String> choiceCodesEncryptionKey;
 	private String platformRootCACertificate;
 	private CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties;
 
@@ -95,7 +89,7 @@ public class CreateVotingCardSetInput {
 		return verificationCardSetID;
 	}
 
-	public void setVerificationCardSetID(String verificationCardSetID) {
+	public void setVerificationCardSetID(final String verificationCardSetID) {
 		this.verificationCardSetID = verificationCardSetID;
 	}
 
@@ -103,24 +97,8 @@ public class CreateVotingCardSetInput {
 		return basePath;
 	}
 
-	public void setBasePath(String basePath) {
+	public void setBasePath(final String basePath) {
 		this.basePath = basePath;
-	}
-
-	public int getNumCredentialsPerFile() {
-		return numCredentialsPerFile;
-	}
-
-	public void setNumCredentialsPerFile(final int numCredentialsPerFile) {
-		this.numCredentialsPerFile = numCredentialsPerFile;
-	}
-
-	public int getNumProcessors() {
-		return numProcessors;
-	}
-
-	public void setNumProcessors(final int numProcessors) {
-		this.numProcessors = numProcessors;
 	}
 
 	public String getEeID() {
@@ -139,35 +117,19 @@ public class CreateVotingCardSetInput {
 		this.electoralAuthorityID = electoralAuthorityID;
 	}
 
-	public String getKeyForProtectingKeystorePassword() {
-		return keyForProtectingKeystorePassword;
-	}
-
-	public void setKeyForProtectingKeystorePassword(final String keyForProtectingKeystorePassword) {
-		this.keyForProtectingKeystorePassword = keyForProtectingKeystorePassword;
-	}
-
 	public String getVotingCardSetAlias() {
 		return votingCardSetAlias;
 	}
 
-	public void setVotingCardSetAlias(String votingCardSetAlias) {
+	public void setVotingCardSetAlias(final String votingCardSetAlias) {
 		this.votingCardSetAlias = votingCardSetAlias;
-	}
-
-	public List<String> getChoiceCodesEncryptionKey() {
-		return choiceCodesEncryptionKey;
-	}
-
-	public void setChoiceCodesEncryptionKey(List<String> choiceCodesEncryptionKey) {
-		this.choiceCodesEncryptionKey = choiceCodesEncryptionKey;
 	}
 
 	public String getPlatformRootCACertificate() {
 		return platformRootCACertificate;
 	}
 
-	public void setPlatformRootCACertificate(String platformRootCACertificate) {
+	public void setPlatformRootCACertificate(final String platformRootCACertificate) {
 		this.platformRootCACertificate = platformRootCACertificate;
 	}
 
@@ -176,7 +138,7 @@ public class CreateVotingCardSetInput {
 	}
 
 	public void setCreateVotingCardSetCertificateProperties(
-			CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties) {
+			final CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties) {
 		this.createVotingCardSetCertificateProperties = createVotingCardSetCertificateProperties;
 	}
 }

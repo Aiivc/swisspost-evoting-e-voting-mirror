@@ -13,8 +13,6 @@ public class VoteVerificationContextData {
 
 	private EncryptionParameters encryptionParameters;
 
-	private String nonCombinedChoiceCodesEncryptionPublicKeys;
-
 	public String getElectoralAuthorityId() {
 		return electoralAuthorityId;
 	}
@@ -45,13 +43,5 @@ public class VoteVerificationContextData {
 
 	public void setEncryptionParameters(final EncryptionParameters encryptionParameters) {
 		this.encryptionParameters = encryptionParameters;
-	}
-
-	public String getNonCombinedChoiceCodesEncryptionPublicKeys() {
-		return nonCombinedChoiceCodesEncryptionPublicKeys;
-	}
-
-	public void setNonCombinedChoiceCodesEncryptionPublicKeys(final String nonCombinedChoiceCodesEncryptionPublicKeys) {
-		this.nonCombinedChoiceCodesEncryptionPublicKeys = nonCombinedChoiceCodesEncryptionPublicKeys;
 	}
 }

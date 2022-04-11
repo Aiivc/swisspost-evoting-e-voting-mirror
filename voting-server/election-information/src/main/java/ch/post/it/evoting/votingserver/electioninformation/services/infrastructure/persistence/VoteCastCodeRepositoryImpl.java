@@ -14,11 +14,11 @@ import org.hibernate.ScrollableResults;
 import org.hibernate.Session;
 import org.hibernate.query.Query;
 import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImpl;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.castcode.VoteCastCode;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.castcode.VoteCastCodeRepository;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.votingcard.VotingCard;
@@ -29,19 +29,12 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
  */
 @Stateless
 public class VoteCastCodeRepositoryImpl extends BaseRepositoryImpl<VoteCastCode, Integer> implements VoteCastCodeRepository {
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 
-	// The name of the parameter which identifies the tenantId
+	private static final Logger LOGGER = LoggerFactory.getLogger(VoteCastCodeRepositoryImpl.class);
+
 	private static final String PARAMETER_TENANT_ID = "tenantId";
-
-	// The name of the parameter which identifies the electionEventId
 	private static final String PARAMETER_ELECTION_EVENT_ID = "electionEventId";
-
-	// The name of the parameter which identifies the voting card id
 	private static final String PARAMETER_VOTING_CARD_ID = "votingCardId";
-
-	@Inject
-	private Logger logger;
 
 	/**
 	 * Searches for a vote cast code with the given tenant, election event and voting card id. This implementation uses database access by executing a
@@ -112,7 +105,8 @@ public class VoteCastCodeRepositoryImpl extends BaseRepositoryImpl<VoteCastCode,
 			}
 			results.close();
 		} catch (NoResultException nrE) {
-			logger.info(I18N.getMessage("VoteCastCodeRepositoryImpl.findAndWriteCastVotingCards.noResult"), tenantId, electionEventId, nrE);
+			LOGGER.info("No result trying to find and write cast voting card for tenant: {} and and election event: {}.", tenantId, electionEventId,
+					nrE);
 		}
 	}
 

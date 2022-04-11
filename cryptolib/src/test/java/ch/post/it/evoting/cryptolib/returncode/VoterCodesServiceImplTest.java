@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.cryptolib.returncode;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -137,19 +136,6 @@ class VoterCodesServiceImplTest {
 		CodesMappingTableEntry codesMappingTableEntry = voterCodesServiceImpl.generateCodesMappingTableEntry(mData, longReturnCode);
 
 		assertNotNull(codesMappingTableEntry);
-	}
-
-	@RepeatedTest(1000)
-	void generateValidBallotCastingKey() {
-		final String ballotCastingKey = voterCodesServiceImpl.generateBallotCastingKey();
-
-		final String errorMsg = String
-				.format("The generated ballot casting key did not have %s digits, it was: %s.", VoterCodesConstants.NUM_DIGITS_BALLOT_CASTING_KEY,
-						ballotCastingKey);
-
-		assertAll(() -> assertNotNull(ballotCastingKey),
-				() -> assertEquals(VoterCodesConstants.NUM_DIGITS_BALLOT_CASTING_KEY, ballotCastingKey.length(), errorMsg));
-
 	}
 
 }

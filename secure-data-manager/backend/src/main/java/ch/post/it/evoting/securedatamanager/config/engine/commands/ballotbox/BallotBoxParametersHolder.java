@@ -4,11 +4,7 @@
 package ch.post.it.evoting.securedatamanager.config.engine.commands.ballotbox;
 
 import java.nio.file.Path;
-import java.security.PrivateKey;
-import java.util.Properties;
 
-import ch.post.it.evoting.cryptolib.certificates.bean.CredentialProperties;
-import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.electionevent.datapacks.beans.ElectionInputDataPack;
@@ -32,20 +28,13 @@ public class BallotBoxParametersHolder {
 	private final String eeID;
 	private final ElectionInputDataPack electionInputDataPack;
 	private final String writeInAlphabet;
-	private final Properties certificateProperties;
-
-	private PrivateKey signerPrivateKey;
-	private CredentialProperties ballotBoxCredentialProperties;
-	private EncryptionParameters encParams;
-	private CryptoAPIX509Certificate servicesCACert;
-	private CryptoAPIX509Certificate electionCACert;
-	private String keyForProtectingKeystorePassword;
+	private EncryptionParameters encryptionParameters;
 	private String test;
 	private String gracePeriod;
 
 	public BallotBoxParametersHolder(final String ballotID, final String electoralAuthorityID, final String ballotBoxID, final String alias,
 			final Path outputPath, final String eeID, final ElectionInputDataPack electionInputDataPack, final String test, final String gracePeriod,
-			final String writeInAlphabet, final Properties certificateProperties) {
+			final String writeInAlphabet) {
 		this.ballotID = ballotID;
 		this.electoralAuthorityID = electoralAuthorityID;
 		this.ballotBoxID = ballotBoxID;
@@ -56,7 +45,6 @@ public class BallotBoxParametersHolder {
 		this.test = test;
 		this.gracePeriod = gracePeriod;
 		this.writeInAlphabet = writeInAlphabet;
-		this.certificateProperties = certificateProperties;
 	}
 
 	public String getBallotBoxID() {
@@ -75,18 +63,6 @@ public class BallotBoxParametersHolder {
 		return electoralAuthorityID;
 	}
 
-	public PrivateKey getSignerPrivateKey() {
-		return signerPrivateKey;
-	}
-
-	public CredentialProperties getBallotBoxCredentialProperties() {
-		return ballotBoxCredentialProperties;
-	}
-
-	public void setBallotBoxCredentialProperties(final CredentialProperties ballotBoxCredentialProperties) {
-		this.ballotBoxCredentialProperties = ballotBoxCredentialProperties;
-	}
-
 	public String getEeID() {
 		return eeID;
 	}
@@ -96,35 +72,11 @@ public class BallotBoxParametersHolder {
 	}
 
 	public EncryptionParameters getEncryptionParameters() {
-		return encParams;
+		return encryptionParameters;
 	}
 
 	public void setEncryptionParameters(final EncryptionParameters encryptionParameters) {
-		encParams = encryptionParameters;
-	}
-
-	public CryptoAPIX509Certificate getServicesCACert() {
-		return servicesCACert;
-	}
-
-	public void setServicesCACert(final CryptoAPIX509Certificate servicesCACert) {
-		this.servicesCACert = servicesCACert;
-	}
-
-	public CryptoAPIX509Certificate getElectionCACert() {
-		return electionCACert;
-	}
-
-	public void setElectionCACert(final CryptoAPIX509Certificate electionCACert) {
-		this.electionCACert = electionCACert;
-	}
-
-	public String getKeyForProtectingKeystorePassword() {
-		return keyForProtectingKeystorePassword;
-	}
-
-	public void setKeyForProtectingKeystorePassword(final String keyForProtectingKeystorePassword) {
-		this.keyForProtectingKeystorePassword = keyForProtectingKeystorePassword;
+		this.encryptionParameters = encryptionParameters;
 	}
 
 	public String getTest() {
@@ -133,10 +85,6 @@ public class BallotBoxParametersHolder {
 
 	public void setTest(final String test) {
 		this.test = test;
-	}
-
-	public void setServicesCAPrivateKey(final PrivateKey servicesCAPrivateKey) {
-		signerPrivateKey = servicesCAPrivateKey;
 	}
 
 	public String getGracePeriod() {
@@ -155,7 +103,4 @@ public class BallotBoxParametersHolder {
 		return writeInAlphabet;
 	}
 
-	public Properties getCertificateProperties() {
-		return certificateProperties;
-	}
 }

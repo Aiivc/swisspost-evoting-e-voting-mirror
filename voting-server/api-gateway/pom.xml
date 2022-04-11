@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.13.0.1</version>
+		<version>0.14.0.0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.apigateway</groupId>
@@ -15,16 +15,9 @@
 	<name>Voting Server API Gateway</name>
 
 	<properties>
-		<esapi.version>2.2.0.0</esapi.version>
 		<maven-surefire-plugin.version>2.22.2</maven-surefire-plugin.version>
 		<org.apache.xmlgraphics.version>1.14</org.apache.xmlgraphics.version>
 		<owasp-json-sanitizer.version>1.2.3</owasp-json-sanitizer.version>
-		<surefire.extra.args>
-			@{argLine}
-			-Xmx2048m
-			-XX:CompileCommand="dontinline,java/lang/System.currentTimeMillis"
-			-javaagent:"${settings.localRepository}/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar"
-		</surefire.extra.args>
 		<war.filename>ag-ws-rest</war.filename>
 	</properties>
 
@@ -83,11 +76,6 @@
 			<artifactId>gson</artifactId>
 		</dependency>
 
-		<dependency>
-			<groupId>org.jmockit</groupId>
-			<artifactId>jmockit</artifactId>
-			<scope>test</scope>
-		</dependency>
 		<dependency>
 			<groupId>org.hamcrest</groupId>
 			<artifactId>hamcrest</artifactId>
@@ -161,34 +149,8 @@
 		<dependency>
 			<groupId>org.owasp.esapi</groupId>
 			<artifactId>esapi</artifactId>
-			<version>${esapi.version}</version>
-			<exclusions>
-				<exclusion>
-					<groupId>commons-io</groupId>
-					<artifactId>commons-io</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>commons-beanutils</groupId>
-					<artifactId>commons-beanutils-core</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>org.owasp.antisamy</groupId>
-					<artifactId>antisamy</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>org.apache.xmlgraphics</groupId>
-					<artifactId>batik-css</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>org.beanshell</groupId>
-					<artifactId>bsh-core</artifactId>
-				</exclusion>
-				<exclusion>
-					<groupId>commons-fileupload</groupId>
-					<artifactId>commons-fileupload</artifactId>
-				</exclusion>
-			</exclusions>
 		</dependency>
+
 		<dependency>
 			<groupId>org.jsoup</groupId>
 			<artifactId>jsoup</artifactId>
@@ -202,16 +164,6 @@
 
 	<build>
 		<finalName>${war.filename}</finalName>
-		<plugins>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-surefire-plugin</artifactId>
-				<version>${maven-surefire-plugin.version}</version>
-				<configuration>
-					<argLine>${surefire.extra.args}</argLine>
-				</configuration>
-			</plugin>
-		</plugins>
 	</build>
 
 </project>

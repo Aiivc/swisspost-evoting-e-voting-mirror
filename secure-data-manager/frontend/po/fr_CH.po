@@ -422,6 +422,9 @@ msgstr "Evénement électoral sécurisé"
 msgid "Election Event securization started..."
 msgstr "Sécurisation de l’événement électoral lancée..."
 
+msgid "Control Components keys do not exist. Please request them first"
+msgstr "Control Components keys do not exist. Please request them first"
+
 #: src/app/views/election-event-list/election-event-list.js:284
 msgid "Election Event(s)"
 msgstr "Evénement(s) électoral(aux)"
@@ -873,6 +876,27 @@ msgstr "Vérifiez vos choix"
 #: src/app/views/voting-cards/voting-cards.js:573
 msgid "seconds"
 msgstr "secondes"
+
+msgid "Request CC keys"
+msgstr "Request CC keys"
+
+msgid "Request Control Components keys"
+msgstr "Request Control Components keys"
+
+msgid "Control Components keys"
+msgstr "Control Components keys"
+
+msgid "Control Components keys requested..."
+msgstr "Control Components keys requested..."
+
+msgid "Control Components keys already exist. Please secure the election event"
+msgstr "Control Components keys already exist. Please secure the election event"
+
+msgid "Control Components keys request for this election event in progress"
+msgstr "Control Components keys request for this election event in progress"
+
+msgid "Control Components keys successfully requested"
+msgstr "Control Components keys successfully requested"
 
 #: src/app/views/election-event-list/election-event-list.html:14
 #: src/app/views/election-event-list/election-event-list.html:15

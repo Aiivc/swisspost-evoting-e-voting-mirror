@@ -230,7 +230,7 @@ public class TokenOps {
 			sessionRW.login(Session.UserType.USER, newPINPUK);
 
 			// save public part
-			sessionRW.createObject(createDataObject(encryptedShare.getEncryptedShare(), ENCRYPTED_SHARE_LABEL.toCharArray(), Boolean.FALSE));
+			sessionRW.createObject(createDataObject(encryptedShare.getEncryptedShareBytes(), ENCRYPTED_SHARE_LABEL.toCharArray(), Boolean.FALSE));
 			sessionRW.createObject(createDataObject(encryptedShare.getEncryptedShareSignature(), SHARE_SIGNATURE_LABEL.toCharArray(), Boolean.FALSE));
 
 			// save private part

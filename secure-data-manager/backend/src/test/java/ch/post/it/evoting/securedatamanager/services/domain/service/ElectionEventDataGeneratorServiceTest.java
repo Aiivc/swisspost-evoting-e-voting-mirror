@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.domain.service;
 
@@ -120,10 +120,9 @@ class ElectionEventDataGeneratorServiceTest {
 		Path offlineFolder = outputFolder.resolve("OFFLINE");
 		Path onlineAuthenticationFolder = outputFolder.resolve("ONLINE").resolve("authentication");
 		Path onlineElectionInformationFolder = outputFolder.resolve("ONLINE").resolve("electionInformation");
-		Path onlineVotingWorkflowFolder = outputFolder.resolve("ONLINE").resolve("votingWorkflow");
 
 		return new CreateElectionEventParametersHolder(null, outputFolder, null, offlineFolder, onlineAuthenticationFolder,
-				onlineElectionInformationFolder, onlineVotingWorkflowFolder, null, null, null, null, null);
+				onlineElectionInformationFolder, null, null, null);
 
 	}
 }

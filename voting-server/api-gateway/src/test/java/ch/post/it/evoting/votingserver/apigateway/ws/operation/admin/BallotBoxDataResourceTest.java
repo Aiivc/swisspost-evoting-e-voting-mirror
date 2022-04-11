@@ -57,7 +57,7 @@ public class BallotBoxDataResourceTest extends JerseyTest {
 	private static final String BALLOT_BOX_ID = "100b";
 	private static final String TENANT_ID = "100t";
 	private static final String URL_BB_CONTEXT_DATA =
-			BallotBoxDataResource.RESOURCE_PATH + "/" + BallotBoxDataResource.ADD_BALLOT_BOX_CONTENT_AND_INFORMATION;
+			BallotBoxDataResource.RESOURCE_PATH + "/" + BallotBoxDataResource.ADD_BALLOT_BOX_INFORMATION;
 	@ClassRule
 	public static EnvironmentVariables environmentVariables = new EnvironmentVariables();
 	@Rule
@@ -79,45 +79,44 @@ public class BallotBoxDataResourceTest extends JerseyTest {
 	BallotBoxDataResource sut;
 
 	@Test
-	public void addBallotBoxContentAndInformation() throws IOException {
+	public void addBallotBoxInformation() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		commonPreparation();
 
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(ResponseBody.create(okhttp3.MediaType.parse("test/html"), new byte[0])));
 
-		when(electionInformationAdminClient
-				.addBallotBoxContentAndInformation(eq(BallotBoxDataResource.BALLOT_BOX_DATA_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID),
-						eq(BALLOT_BOX_ID), eq(ADMIN_BOARD_ID), eq(","), eq(TRACK_ID), any())).thenReturn(callMock);
+		when(electionInformationAdminClient.addBallotBoxInformation(eq(BallotBoxDataResource.BALLOT_BOX_DATA_PATH), eq(TENANT_ID),
+				eq(ELECTION_EVENT_ID), eq(BALLOT_BOX_ID), eq(ADMIN_BOARD_ID), eq(","), eq(TRACK_ID), any())).thenReturn(callMock);
 
-		int status = target(URL_BB_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
+		final int status = target(URL_BB_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
 				.resolveTemplate("ballotBoxId", BALLOT_BOX_ID).resolveTemplate("adminBoardId", ADMIN_BOARD_ID).request()
-				.post(Entity.entity(new ArrayList<Object>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
+				.post(Entity.entity(new ArrayList<>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
 
 	@Test
-	public void addBallotBoxContentAndInformationUnsuccessFul() throws IOException {
+	public void addBallotBoxInformationUnsuccessful() throws IOException {
 
-		int mockedInvocationStatus = 400;
+		final int mockedInvocationStatus = 400;
 
 		commonPreparation();
 
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.error(400, ResponseBody.create(okhttp3.MediaType.parse("test/html"), new byte[0])));
 
 		when(electionInformationAdminClient
-				.addBallotBoxContentAndInformation(eq(BallotBoxDataResource.BALLOT_BOX_DATA_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID),
+				.addBallotBoxInformation(eq(BallotBoxDataResource.BALLOT_BOX_DATA_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID),
 						eq(BALLOT_BOX_ID), eq(ADMIN_BOARD_ID), eq(","), eq(TRACK_ID), any())).thenReturn(callMock);
 
-		int status = target(URL_BB_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
+		final int status = target(URL_BB_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
 				.resolveTemplate("ballotBoxId", BALLOT_BOX_ID).resolveTemplate("adminBoardId", ADMIN_BOARD_ID).request()
-				.post(Entity.entity(new ArrayList<Object>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
+				.post(Entity.entity(new ArrayList<>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
@@ -133,7 +132,7 @@ public class BallotBoxDataResourceTest extends JerseyTest {
 
 		environmentVariables.set("ELECTION_INFORMATION_CONTEXT_URL", "localhost");
 
-		AbstractBinder binder = new AbstractBinder() {
+		final AbstractBinder binder = new AbstractBinder() {
 			@Override
 			protected void configure() {
 				bind(logger).to(Logger.class);

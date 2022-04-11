@@ -9,8 +9,10 @@ import org.bouncycastle.jce.provider.BouncyCastleProvider;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.domain.EntityScan;
+import org.springframework.cache.annotation.EnableCaching;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 
+@EnableCaching
 @EntityScan("ch.post.it.evoting")
 @EnableJpaRepositories("ch.post.it.evoting")
 @SpringBootApplication(scanBasePackages = { "ch.post.it.evoting" })

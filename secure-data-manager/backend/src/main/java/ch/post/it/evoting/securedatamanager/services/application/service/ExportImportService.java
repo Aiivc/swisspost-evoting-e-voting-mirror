@@ -478,7 +478,8 @@ public class ExportImportService {
 		copyFolder(usbFolder, sdmFolder, filter, false);
 	}
 
-	private void copyFolder(final Path source, final Path dest, final Filter<Path> filter, final boolean isExportingElectionInformationFolders) throws IOException {
+	private void copyFolder(final Path source, final Path dest, final Filter<Path> filter, final boolean isExportingElectionInformationFolders)
+			throws IOException {
 		if (!Files.exists(source)) {
 			return;
 		}
@@ -522,17 +523,17 @@ public class ExportImportService {
 		}
 		/*
 		 * The downloaded ballot box containing the raw ballot box information will be present with the
-		 * rest of the audit files (cleansing outputs, previous to last control components mixing
-		 * payloads) when the control component payload containing the mixed ballot box is downloaded.
+		 * rest of the audit files (previous to last control components mixing payloads)
+		 * when the control component payload containing the mixed ballot box is downloaded.
 		 */
 		/*
-		 * This includes legacy offline cleansing and mixing scenarios.
+		 * This includes legacy offline mixing scenarios.
 		 */
 		if (isFilePresent("downloadedBallotBox.csv", source)) {
 			final String ballotBoxId = source.getFileName().toString();
 			// tenantId-(.*)-ballotBoxId(.*)
 			final String payloadRegex = String.format(PAYLOAD_REGEX_FORMAT, ballotBoxId);
-			final String regex = "^ballotBox(.*)|^downloadedBallotBox(.*)|^failedVotes(.*)|^successfulVotes(.*)|^" + payloadRegex;
+			final String regex = "^ballotBox(.*)|^downloadedBallotBox(.*)|^" + payloadRegex;
 			return file -> file.getFileName().toString().matches(regex);
 		}
 
@@ -565,7 +566,8 @@ public class ExportImportService {
 	 * @throws IOException I/O error occurred.
 	 */
 	public void exportComputedChoiceCodes(final String usbDrive, final String electionEventId, final String eeAlias) throws IOException {
-		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
+		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId,
+				Constants.CONFIG_DIR_NAME_ONLINE,
 				Constants.CONFIG_DIR_NAME_VOTERVERIFICATION);
 		final Path destinationFolder = absolutePathResolver
 				.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
@@ -606,7 +608,8 @@ public class ExportImportService {
 	 * @throws IOException I/O error occurred.
 	 */
 	public void exportPreComputedChoiceCodes(final String usbDrive, final String electionEventId, final String eeAlias) throws IOException {
-		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
+		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId,
+				Constants.CONFIG_DIR_NAME_ONLINE,
 				Constants.CONFIG_DIR_NAME_VOTERVERIFICATION);
 		final Path destinationFolder = absolutePathResolver
 				.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
@@ -647,7 +650,8 @@ public class ExportImportService {
 	 * @throws IOException I/O error occurred.
 	 */
 	public void exportBallotBoxes(final String usbDrive, final String electionEventId, final String eeAlias) throws IOException {
-		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
+		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId,
+				Constants.CONFIG_DIR_NAME_ONLINE,
 				Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS);
 		final Path destinationFolder = absolutePathResolver
 				.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
@@ -703,7 +707,8 @@ public class ExportImportService {
 		}
 	}
 
-	private void signFile(final Path filePath, final PrivateKey signingKey, final List<Certificate> chain, final Certificate signerCert) throws IOException, CMSException {
+	private void signFile(final Path filePath, final PrivateKey signingKey, final List<Certificate> chain, final Certificate signerCert)
+			throws IOException, CMSException {
 
 		final Path signedFilePath = filePath.resolveSibling(filePath.getFileName() + CMSSigner.SIGNATURE_FILE_EXTENSION);
 

@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.commons.domain;
 
-import java.util.Properties;
-
 public class CreateBallotBoxesInput {
 
 	private String ballotID;
@@ -23,15 +21,11 @@ public class CreateBallotBoxesInput {
 
 	private Integer validityPeriod;
 
-	private String keyForProtectingKeystorePassword;
-
 	private String test;
 
 	private String gracePeriod;
 
 	private String writeInAlphabet;
-
-	private Properties ballotBoxCertificateProperties;
 
 	public String getBallotID() {
 		return ballotID;
@@ -89,14 +83,6 @@ public class CreateBallotBoxesInput {
 		this.validityPeriod = validityPeriod;
 	}
 
-	public String getKeyForProtectingKeystorePassword() {
-		return keyForProtectingKeystorePassword;
-	}
-
-	public void setKeyForProtectingKeystorePassword(final String keyForProtectingKeystorePassword) {
-		this.keyForProtectingKeystorePassword = keyForProtectingKeystorePassword;
-	}
-
 	public String getTest() {
 		return test;
 	}
@@ -129,11 +115,4 @@ public class CreateBallotBoxesInput {
 		this.writeInAlphabet = writeInAlphabet;
 	}
 
-	public Properties getBallotBoxCertificateProperties() {
-		return ballotBoxCertificateProperties;
-	}
-
-	public void setBallotBoxCertificateProperties(final Properties ballotBoxCertificateProperties) {
-		this.ballotBoxCertificateProperties = ballotBoxCertificateProperties;
-	}
 }

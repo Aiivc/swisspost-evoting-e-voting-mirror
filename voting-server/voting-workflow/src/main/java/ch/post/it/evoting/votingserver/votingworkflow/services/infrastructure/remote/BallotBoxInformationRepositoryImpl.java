@@ -12,7 +12,6 @@ import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballotbox.BallotBoxInformationRepository;
@@ -33,8 +32,6 @@ public class BallotBoxInformationRepositoryImpl implements BallotBoxInformationR
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxInformationRepositoryImpl.class);
 
-	// Instance of the I18N logger messages
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	private final ElectionInformationClient electionInformationClient;
 	// Instance of the track Id which will be written in the logs
 	@Inject
@@ -57,14 +54,14 @@ public class BallotBoxInformationRepositoryImpl implements BallotBoxInformationR
 	public String getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(String tenantId, String electionEventId, String ballotBoxId)
 			throws ResourceNotFoundException {
 
-		LOGGER.info(I18N.getMessage("BallotBoxRepoImpl.getBallotBoxInfo"), tenantId, ballotBoxId);
+		LOGGER.info("Getting ballot box information. [tenantId: {}, ballotBoxId: {}]", tenantId, ballotBoxId);
 		try {
 			String result = RetrofitConsumer.processResponse(electionInformationClient
 					.getBallotBoxInformation(ACCEPT_HEADER, trackId.getTrackId(), BALLOT_BOX_PATH, tenantId, electionEventId, ballotBoxId));
-			LOGGER.info(I18N.getMessage("BallotBoxRepoImpl.getBallotBoxInfo.found"), tenantId, ballotBoxId);
+			LOGGER.info("Ballot box information found. [tenantId: {}, ballotBoxId: {}]", tenantId, ballotBoxId);
 			return result;
 		} catch (ResourceNotFoundException e) {
-			LOGGER.error(I18N.getMessage("BallotBoxRepoImpl.getBallotBoxInfo.notFound"), tenantId, ballotBoxId);
+			LOGGER.error("Ballot box information not found. [tenantId: {}, ballotBoxId: {}]", tenantId, ballotBoxId);
 			throw e;
 
 		}

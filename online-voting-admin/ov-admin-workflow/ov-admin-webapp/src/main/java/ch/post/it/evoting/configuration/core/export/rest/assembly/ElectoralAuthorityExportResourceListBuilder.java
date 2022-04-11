@@ -40,7 +40,7 @@ class ElectoralAuthorityExportResourceListBuilder {
 
 		LogUtil.info("Building list of ElectoralAuthorityExportResource...");
 
-		final List<ElectoralAuthorityExportResource> electoralAuthorityExportResources = new ArrayList<ElectoralAuthorityExportResource>();
+		final List<ElectoralAuthorityExportResource> electoralAuthorityExportResources = new ArrayList<>();
 
 		final List<ElectoralAuthority> electoralAuthorities = exportData.getElectoralAuthorities();
 
@@ -59,13 +59,12 @@ class ElectoralAuthorityExportResourceListBuilder {
 			electoralAuthorityExportResource.setMinimumThreshold(electoralAuthority.getMinimumThreshold().toString());
 			electoralAuthorityExportResource.getElectionEvent().setId(electoralAuthority.getElectionEvent().getId());
 			electoralAuthorityExportResource.setStatus(electoralAuthority.getStatus());
-			electoralAuthorityExportResource.setMixDecKey(electoralAuthority.getMixDecryptionKey());
 
-			final List<ElectoralBoardMember> electoralBoardMembers = new ArrayList<ElectoralBoardMember>(electoralAuthority.getElectoralBoardMembers());
+			final List<ElectoralBoardMember> electoralBoardMembers = new ArrayList<>(electoralAuthority.getElectoralBoardMembers());
 
 			Collections.sort(electoralBoardMembers, new ElectoralBoardMemberSort());
 
-			final List<String> electoralBoardMemberNames = new ArrayList<String>();
+			final List<String> electoralBoardMemberNames = new ArrayList<>();
 
 			for (final ElectoralBoardMember electoralBoardMember : electoralBoardMembers) {
 				electoralBoardMemberNames.add(electoralBoardMember.getName());

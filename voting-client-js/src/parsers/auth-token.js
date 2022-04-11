@@ -24,21 +24,8 @@ module.exports = (function () {
 		return verifyJWSignature(ballot.signature, publicKeyCertificate);
 	};
 
-	const verifyBallotTextsSignature = function (
-		ballotTextsSignature,
-		publicKeyCertificate,
-	) {
+	const verifyBallotTextsSignature = function (ballotTextsSignature, publicKeyCertificate) {
 		return verifyJWSignature(ballotTextsSignature, publicKeyCertificate);
-	};
-
-	const verifyBallotBoxSignature = function (ballotBox, publicKeyCertificate) {
-		return (
-			verifyJWSignature(ballotBox.signature, publicKeyCertificate) &&
-			verifyJWSignature(
-				ballotBox.electionPublicKey.signature,
-				publicKeyCertificate,
-			)
-		);
 	};
 
 	const validateAuthToken = function (authToken, authenticationTokenSignerCert) {
@@ -123,27 +110,14 @@ module.exports = (function () {
 			}
 		});
 
-		if (!verifyBallotBoxSignature(response.ballotBox, adminBoardCertificate)) {
-			throw new Error('TOKEN_ERROR');
-		}
-
-		// verify authentication token content
-		// voting card id can not be verified because it is retrieved for the first time here
-
-		const ballotBox = jsrsasign.jws.JWS.parse(response.ballotBox.signature)
-			.payloadObj.objectToSign;
-
 		// parse ballot as it comes in string format
-		const ballot = JSON.parse(
-			jsrsasign.jws.JWS.parse(response.ballot.signature).payloadObj
-				.objectToSign,
-		);
+		const ballot = JSON.parse(jsrsasign.jws.JWS.parse(response.ballot.signature).payloadObj.objectToSign);
 
 		if (
 			voterInformation.credentialId !== credentialId ||
 			voterInformation.electionEventId !== electionEventId ||
 			voterInformation.ballotId !== ballot.id ||
-			voterInformation.ballotBoxId !== ballotBox.id ||
+			voterInformation.ballotBoxId !== response.ballotBox.id ||
 			voterInformation.verificationCardId !== response.verificationCard.id
 		) {
 			throw new Error('TOKEN_ERROR');

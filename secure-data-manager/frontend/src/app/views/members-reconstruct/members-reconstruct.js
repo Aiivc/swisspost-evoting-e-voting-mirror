@@ -20,8 +20,6 @@
             gettextCatalog,
             boardActivation,
         ) {
-        	const electionEventIdPattern = '{electionEventId}';
-        	const electoralAuthorityIdPattern = '{electoralAuthorityId}';
         	const adminBoardIdPattern = '{adminBoardId}';
 
             function setCaret(x, delay) {
@@ -112,18 +110,7 @@
 
 				simulateFirstClick();
 
-				if ($scope.sharesType === 'electoralAuthorities') {
-					$scope.urlStatus = endpoints.checkElectoralAuthorityShareStatus;
-					$scope.urlActivateAuthority = endpoints.activateElectoralAuthorityShare
-						.replace(electionEventIdPattern, $scope.selectedElectionEventId)
-						.replace(electoralAuthorityIdPattern, $scope.selectedAuthority.id);
-					$scope.urlReadShare = endpoints.readElectoralAuthorityShare
-						.replace(electionEventIdPattern, $scope.selectedElectionEventId)
-						.replace(electoralAuthorityIdPattern, $scope.selectedAuthority.id);
-					$scope.urlReconstructAuthority = endpoints.reconstructElectoralAuthorityShare
-						.replace(electionEventIdPattern, $scope.selectedElectionEventId)
-						.replace(electoralAuthorityIdPattern, $scope.selectedAuthority.id);
-				} else if ($scope.sharesType === 'adminBoard') {
+				if ($scope.sharesType === 'adminBoard') {
 					$scope.urlStatus = endpoints.checkAdminBoardShareStatus;
 					$scope.urlActivateAuthority = endpoints.activateAdminBoardShare.replace(
 						adminBoardIdPattern,
@@ -299,12 +286,7 @@
                 }
                 if ($scope.twoStepsClosing) {
                     $interval.cancel(sessionService.getMembersPoll());
-                    if ($scope.sharesType === 'electoralAuthorities') {
-                        sessionService.setSelectedElectoralAuthority(
-                            $scope.selectedAuthority,
-                        );
-                        sessionService.expireAfter('eb', $scope.selectedAuthority);
-                    } else if ($scope.sharesType === 'adminBoard') {
+                    if ($scope.sharesType === 'adminBoard') {
                         sessionService.setSelectedAdminBoard($scope.selectedAuthority);
                         sessionService.expireAfter('ab', $scope.selectedAuthority);
                     }

@@ -41,12 +41,4 @@ public interface CleansedBallotBoxService {
 	 * @throws DuplicateEntryException if the cleansed vote already exists
 	 */
 	void storeCleansedVote(Vote vote) throws DuplicateEntryException;
-
-	/**
-	 * Store an entry of a successful vote. This entry is composed by the voting card ID and a timestamp
-	 *
-	 * @param votingCardId the voting card ID
-	 * @throws DuplicateEntryException
-	 */
-	void storeSuccessfulVote(String tenantId, String electionEventId, String ballotBoxId, String votingCardId) throws DuplicateEntryException;
 }

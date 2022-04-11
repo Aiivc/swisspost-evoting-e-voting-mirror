@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset;
 
@@ -67,16 +67,16 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 * @return the ballot box identifier.
 	 */
 	public String getBallotBoxId(final String votingCardSetId) {
-		String votingCardSetAsJson = find(votingCardSetId);
+		final String votingCardSetAsJson = find(votingCardSetId);
 		// simple check if there is a voting card set data returned
 		if (JsonConstants.EMPTY_OBJECT.equals(votingCardSetAsJson)) {
 			return "";
 		}
 
-		JsonObject votingCardSet = JsonUtils.getJsonObject(votingCardSetAsJson);
-		JsonObject ballotBox = votingCardSet.getJsonObject(JsonConstants.BALLOT_BOX);
+		final JsonObject votingCardSet = JsonUtils.getJsonObject(votingCardSetAsJson);
+		final JsonObject ballotBox = votingCardSet.getJsonObject(JsonConstants.BALLOT_BOX);
 
-		String ballotBoxId = ballotBox.getString(JsonConstants.ID);
+		final String ballotBoxId = ballotBox.getString(JsonConstants.ID);
 		return ballotBoxId;
 	}
 
@@ -87,20 +87,20 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 */
 	public void updateRelatedBallot(final List<String> votingCardsIds) {
 		try {
-			for (String id : votingCardsIds) {
-				String ballotBoxId = getBallotBoxId(id);
-				JsonObject ballotBoxObject = JsonUtils.getJsonObject(ballotBoxRepository.find(ballotBoxId));
-				String ballotBoxAlias = ballotBoxObject.getString(JsonConstants.ALIAS, "");
-				String ballotId = ballotBoxObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
-				JsonObject ballotObject = JsonUtils.getJsonObject(ballotRepository.find(ballotId));
-				String ballotAlias = ballotObject.getString(JsonConstants.ALIAS, "");
+			for (final String id : votingCardsIds) {
+				final String ballotBoxId = getBallotBoxId(id);
+				final JsonObject ballotBoxObject = JsonUtils.getJsonObject(ballotBoxRepository.find(ballotBoxId));
+				final String ballotBoxAlias = ballotBoxObject.getString(JsonConstants.ALIAS, "");
+				final String ballotId = ballotBoxObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
+				final JsonObject ballotObject = JsonUtils.getJsonObject(ballotRepository.find(ballotId));
+				final String ballotAlias = ballotObject.getString(JsonConstants.ALIAS, "");
 
-				ODocument set = getDocument(id);
+				final ODocument set = getDocument(id);
 				set.field(JsonConstants.BALLOT_ALIAS, ballotAlias);
 				set.field(JsonConstants.BALLOT_BOX_ALIAS, ballotBoxAlias);
 				saveDocument(set);
 			}
-		} catch (OException e) {
+		} catch (final OException e) {
 			throw new DatabaseException("Failed to update related ballot.", e);
 		}
 	}
@@ -113,10 +113,10 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 */
 	public void updateRelatedVerificationCardSet(final String votingCardSetId, final String verificationCardSetId) {
 		try {
-			ODocument set = getDocument(votingCardSetId);
+			final ODocument set = getDocument(votingCardSetId);
 			set.field(JsonConstants.VERIFICATION_CARD_SET_ID, verificationCardSetId);
 			saveDocument(set);
-		} catch (OException e) {
+		} catch (final OException e) {
 			throw new DatabaseException("Failed to update related verification card set.", e);
 		}
 	}
@@ -147,12 +147,12 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 * @return the verification card set id
 	 */
 	public String getVerificationCardSetId(final String votingCardSetId) {
-		String votingCardSetAsJson = find(votingCardSetId);
+		final String votingCardSetAsJson = find(votingCardSetId);
 		if (JsonConstants.EMPTY_OBJECT.equals(votingCardSetAsJson)) {
 			return "";
 		}
 
-		JsonObject votingCardSet = JsonUtils.getJsonObject(votingCardSetAsJson);
+		final JsonObject votingCardSet = JsonUtils.getJsonObject(votingCardSetAsJson);
 
 		return votingCardSet.getString(JsonConstants.VERIFICATION_CARD_SET_ID);
 	}
@@ -165,15 +165,15 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	 * @return the verification card set id
 	 */
 	public JsonObject getVotingCardSetJson(final String electionEventId, final String votingCardSetId) throws ResourceNotFoundException {
-		JsonObject votingCardSet;
-		Map<String, Object> attributeValueMap = new HashMap<>();
+		final JsonObject votingCardSet;
+		final Map<String, Object> attributeValueMap = new HashMap<>();
 		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 		attributeValueMap.put(JsonConstants.ID, votingCardSetId);
-		String votingCardSetResultListAsJson = list(attributeValueMap);
+		final String votingCardSetResultListAsJson = list(attributeValueMap);
 		if (StringUtils.isEmpty(votingCardSetResultListAsJson)) {
 			throw new ResourceNotFoundException("Voting card set not found");
 		} else {
-			JsonArray votingCardSetResultList = JsonUtils.getJsonObject(votingCardSetResultListAsJson).getJsonArray(JsonConstants.RESULT);
+			final JsonArray votingCardSetResultList = JsonUtils.getJsonObject(votingCardSetResultListAsJson).getJsonArray(JsonConstants.RESULT);
 
 			// Searching for a specific electionEventId and votingCardSetId returns just one element in the JsonArray
 			if (votingCardSetResultList != null && !votingCardSetResultList.isEmpty()) {
@@ -201,7 +201,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 		final List<ODocument> documents;
 		try {
 			documents = selectDocuments(sql, parameters, 1);
-		} catch (OException e) {
+		} catch (final OException e) {
 			throw new DatabaseException("Failed to get voting card set alias.", e);
 		}
 		return documents.isEmpty() ? "" : documents.get(0).field("alias", String.class);

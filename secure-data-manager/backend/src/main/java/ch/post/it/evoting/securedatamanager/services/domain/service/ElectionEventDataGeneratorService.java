@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.domain.service;
 
@@ -115,7 +115,7 @@ public class ElectionEventDataGeneratorService {
 	 * @return a bean containing information about the result of the generation.
 	 */
 	public DataGeneratorResponse generate(final String electionEventId) throws IOException {
-		DataGeneratorResponse result = new DataGeneratorResponse();
+		final DataGeneratorResponse result = new DataGeneratorResponse();
 
 		// basic validation of the input
 		if (StringUtils.isBlank(electionEventId)) {
@@ -125,17 +125,17 @@ public class ElectionEventDataGeneratorService {
 		}
 
 		// just in case the directory is not created
-		Path configPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR);
+		final Path configPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR);
 		try {
 			makePath(configPath);
-		} catch (IOException e2) {
+		} catch (final IOException e2) {
 			LOGGER.error("", e2);
 
 			result.setSuccessful(false);
 			return result;
 		}
 
-		String electionEvent = electionEventRepository.find(electionEventId);
+		final String electionEvent = electionEventRepository.find(electionEventId);
 		if (JsonConstants.EMPTY_OBJECT.equals(electionEvent)) {
 
 			result.setSuccessful(false);
@@ -163,7 +163,7 @@ public class ElectionEventDataGeneratorService {
 		try {
 			final CreateElectionEventParametersHolder holder = createElectionEventParametersHolderAdapter.adapt(input);
 			createElectionEvent(holder);
-		} catch (CreateElectionEventException e) {
+		} catch (final CreateElectionEventException e) {
 			LOGGER.error(String.format("Error creating election event. [electionEventId=%s", electionEventId), e);
 			result.setSuccessful(false);
 		}
@@ -204,14 +204,14 @@ public class ElectionEventDataGeneratorService {
 
 			return electionEventOutput;
 
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			throw new CreateElectionEventException(e);
 		}
 	}
 
 	private InputStream getKeysConfiguration() throws FileNotFoundException {
 		// get inputstream to keys_config.json from classpath
-		String resourceName = "/" + Constants.KEYS_CONFIG_FILENAME;
+		final String resourceName = "/" + Constants.KEYS_CONFIG_FILENAME;
 		final InputStream resourceAsStream = this.getClass().getResourceAsStream(resourceName);
 		if (resourceAsStream == null) {
 			throw new FileNotFoundException(String.format("Resource file '%s' was not found on the classpath", resourceName));
@@ -228,16 +228,16 @@ public class ElectionEventDataGeneratorService {
 		LOGGER.info(" {}", authoritiesCaCertificateProperties);
 		LOGGER.info(" {}", authTokenSignerCertificateProperties);
 
-		CreateElectionEventCertificatePropertiesContainer createElectionEventCertificateProperties = new CreateElectionEventCertificatePropertiesContainer();
+		final CreateElectionEventCertificatePropertiesContainer createElectionEventCertificateProperties = new CreateElectionEventCertificatePropertiesContainer();
 
-		Properties loadedServicesCaCertificatePropertiesAsString = getCertificateParameters(servicesCaCertificateProperties);
-		Properties loadedElectionCaCertificatePropertiesAsString = getCertificateParameters(electionCaCertificateProperties);
-		Properties loadedCredentialsCaCertificatePropertiesAsString = getCertificateParameters(credentialsCaCertificateProperties);
-		Properties loadedAuthoritiesCaCertificatePropertiesAsString = getCertificateParameters(authoritiesCaCertificateProperties);
+		final Properties loadedServicesCaCertificatePropertiesAsString = getCertificateParameters(servicesCaCertificateProperties);
+		final Properties loadedElectionCaCertificatePropertiesAsString = getCertificateParameters(electionCaCertificateProperties);
+		final Properties loadedCredentialsCaCertificatePropertiesAsString = getCertificateParameters(credentialsCaCertificateProperties);
+		final Properties loadedAuthoritiesCaCertificatePropertiesAsString = getCertificateParameters(authoritiesCaCertificateProperties);
 
-		Properties loadedAuthTokenSignerCertificatePropertiesAsString = getCertificateParameters(authTokenSignerCertificateProperties);
+		final Properties loadedAuthTokenSignerCertificatePropertiesAsString = getCertificateParameters(authTokenSignerCertificateProperties);
 
-		Map<String, Properties> configProperties = new HashMap<>();
+		final Map<String, Properties> configProperties = new HashMap<>();
 		configProperties.put("electioneventca", loadedElectionCaCertificatePropertiesAsString);
 		configProperties.put("authoritiesca", loadedAuthoritiesCaCertificatePropertiesAsString);
 		configProperties.put("servicesca", loadedServicesCaCertificatePropertiesAsString);
@@ -251,9 +251,9 @@ public class ElectionEventDataGeneratorService {
 		return createElectionEventCertificateProperties;
 	}
 
-	private Properties getCertificateParameters(String path) throws IOException {
+	private Properties getCertificateParameters(final String path) throws IOException {
 		final Properties props = new Properties();
-		try (FileInputStream fis = new FileInputStream(path)) {
+		try (final FileInputStream fis = new FileInputStream(path)) {
 			props.load(fis);
 		}
 		return props;

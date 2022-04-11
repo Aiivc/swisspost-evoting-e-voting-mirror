@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.service;
 
@@ -26,8 +26,8 @@ public class ConfigurationEntityStatusService {
 	 * @param repository the specific entity repository to be used for updating the status.
 	 * @return the content of the fields that were updated.
 	 */
-	public String update(String newStatus, String id, EntityRepository repository) {
-		JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
+	public String update(final String newStatus, final String id, final EntityRepository repository) {
+		final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
 		jsonObjectBuilder.add(JsonConstants.ID, id);
 		jsonObjectBuilder.add(JsonConstants.STATUS, newStatus);
 		jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, Boolean.FALSE.toString());
@@ -43,8 +43,8 @@ public class ConfigurationEntityStatusService {
 	 * @param syncDetails - details of the status of synchronization.
 	 * @return the content of the fields that were updated.
 	 */
-	public String updateWithSynchronizedStatus(String newStatus, String id, EntityRepository repository, SynchronizeStatus syncDetails) {
-		JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
+	public String updateWithSynchronizedStatus(final String newStatus, final String id, final EntityRepository repository, final SynchronizeStatus syncDetails) {
+		final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
 		jsonObjectBuilder.add(JsonConstants.ID, id);
 		jsonObjectBuilder.add(JsonConstants.STATUS, newStatus);
 		jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, syncDetails.getIsSynchronized().toString());

@@ -169,9 +169,7 @@ public final class MultipleSharesContainer extends ShamirShare {
 	 */
 	public boolean isCompatible(final ShamirShare other) {
 
-		if (other == null) {
-			return false;
-		} else if (!(other instanceof MultipleSharesContainer)) {
+		if (!(other instanceof MultipleSharesContainer)) {
 			return false;
 		}
 		MultipleSharesContainer o = (MultipleSharesContainer) other;
@@ -241,18 +239,6 @@ public final class MultipleSharesContainer extends ShamirShare {
 		throw new UnsupportedOperationException(
 				"There is no single point associated with a MultipleSharesContainer (because it can include multiple shares, which all "
 						+ "have their own points).");
-	}
-
-	/**
-	 * Clean up {@link ShamirShare} secret information from memory. Implementations MUST call this method in order to remove any sensitive value from
-	 * memory, once done with this object. Essentially once the secret is split and saved into shares and once the secret is recovered from shares
-	 */
-	@Override
-	public void destroy() {
-
-		for (byte[] share : shares) {
-			Arrays.fill(share, (byte) 0x00);
-		}
 	}
 
 	@Override

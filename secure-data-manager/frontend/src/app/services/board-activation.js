@@ -21,16 +21,10 @@ angular
 			boardIssuerPublicKey = null,
 			boardSubjectPublicKey = null,
 			sharesType = null,
-			adminboardid = null,
-			electoralAuthority = null,
-			electoralAuthorityId = null;
+			adminboardid = null;
 
-		function init(type, eaId) {
+		function init(type) {
             sharesType = type;
-
-            if (eaId) {
-                electoralAuthorityId = eaId;
-            }
 
             if (sharesType == 'adminBoard') {
                 adminboardid = sessionService.getSelectedElectionEvent()
@@ -45,15 +39,6 @@ angular
 
                 selectedAuthority = adminauthority;
                 listOfMembers = adminauthority.administrationBoard;
-            } else if (sharesType == 'electoralAuthorities') {
-                sessionService.electoralAuthorities.map(function (authority) {
-                    if (authority.id === electoralAuthorityId) {
-                        electoralAuthority = authority;
-                    }
-                });
-
-                selectedAuthority = electoralAuthority;
-                listOfMembers = electoralAuthority.electoralBoard;
             }
 
             selectedAuthority.ready = false;
@@ -64,8 +49,6 @@ angular
 
             if (sharesType == 'adminBoard') {
                 sessionService.setSelectedAdminBoard(selectedAuthority);
-            } else if (sharesType == 'electoralAuthorities') {
-                sessionService.setSelectedElectoralAuthority(selectedAuthority);
             }
 
             boardIssuerPublicKey = response.data.issuerPublicKeyPEM;
@@ -96,56 +79,11 @@ angular
             }
         }
 
-        function electoralBoardActivate(selectedElectionEventId) {
-            if (
-                electoralAuthorityId &&
-                electoralAuthorityId.length > 0 &&
-                selectedElectionEventId &&
-                selectedElectionEventId.length > 0
-            ) {
-                try {
-					const url =
-						endpoints.host() +
-						endpoints.activateElectoralAuthorityShare
-							.replace('{electionEventId}', selectedElectionEventId)
-							.replace('{electoralAuthorityId}', electoralAuthorityId);
-					return $http
-                        .post(url)
-                        .then(successCallback)
-                        .catch(errorCallback);
-                } catch (e) {
-                    console.log('Error', e);
-                }
-            } else {
-                return {
-                    data: {error: 'yes'},
-                };
-            }
-        }
-
         /**
          * Opens the admin board for activating
          * @return {Promise}
          */
         function openBoardAdmin() {
-            return $mdDialog.show({
-                controller: 'reconstructMembers',
-                template: $templateCache.get(
-                    'app/views/members-reconstruct/members-reconstruct.html',
-                ),
-                parent: angular.element(document.body),
-                clickOutsideToClose: false,
-                sessionService: sessionService,
-                escapeToClose: false,
-                preserveScope: true,
-            });
-        }
-
-        /**
-         * Opens the electoral authority board for activating
-         * @return {Promise}
-         */
-        function openBoardElectoralAuthority() {
             return $mdDialog.show({
                 controller: 'reconstructMembers',
                 template: $templateCache.get(
@@ -201,7 +139,6 @@ angular
 
         return {
             init: init,
-            electoralBoardActivate: electoralBoardActivate,
             adminBoardActivate: adminBoardActivate,
             openBoardAdmin: openBoardAdmin,
             selectedAuthority: selectedAuthority,
@@ -214,6 +151,5 @@ angular
             sharesType: sharesType,
             boardIssuerPublicKey: boardIssuerPublicKey,
             boardSubjectPublicKey: boardSubjectPublicKey,
-            openBoardElectoralAuthority: openBoardElectoralAuthority,
         };
     });

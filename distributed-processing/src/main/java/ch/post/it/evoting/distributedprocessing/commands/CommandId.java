@@ -13,55 +13,30 @@ public class CommandId implements Serializable {
 	private String correlationId;
 	private Integer nodeId;
 
-	public CommandId(final String contextId, final String context, final String correlationId, final Integer nodeId) {
-		this.contextId = contextId;
-		this.context = context;
-		this.correlationId = correlationId;
-		this.nodeId = nodeId;
+	public CommandId(final Builder builder) {
+		this.contextId = builder.contextId;
+		this.context = builder.context;
+		this.correlationId = builder.correlationId;
+		this.nodeId = builder.nodeId;
 	}
 
-	public CommandId() {
-		// Used by the builder.
-	}
-
-	public CommandId createCommandId() {
-		return new CommandId(contextId, context, correlationId, nodeId);
+	protected CommandId() {
 	}
 
 	public String getContextId() {
 		return contextId;
 	}
 
-	public CommandId setContextId(String contextId) {
-		this.contextId = contextId;
-		return this;
+	public String getContext() {
+		return context;
 	}
 
 	public String getCorrelationId() {
 		return correlationId;
 	}
 
-	public CommandId setCorrelationId(String correlationId) {
-		this.correlationId = correlationId;
-		return this;
-	}
-
 	public Integer getNodeId() {
 		return nodeId;
-	}
-
-	public CommandId setNodeId(Integer nodeId) {
-		this.nodeId = nodeId;
-		return this;
-	}
-
-	public String getContext() {
-		return context;
-	}
-
-	public CommandId setContext(String context) {
-		this.context = context;
-		return this;
 	}
 
 	@Override
@@ -73,8 +48,10 @@ public class CommandId implements Serializable {
 			return false;
 		}
 		final CommandId commandId = (CommandId) o;
-		return Objects.equals(contextId, commandId.contextId) && Objects.equals(context, commandId.context)
-				&& Objects.equals(correlationId, commandId.correlationId) && Objects.equals(nodeId, commandId.nodeId);
+		return Objects.equals(contextId, commandId.contextId) &&
+				Objects.equals(context, commandId.context)
+				&& Objects.equals(correlationId, commandId.correlationId) &&
+				Objects.equals(nodeId, commandId.nodeId);
 	}
 
 	@Override
@@ -90,5 +67,41 @@ public class CommandId implements Serializable {
 				", correlationId='" + correlationId + '\'' +
 				", nodeId=" + nodeId +
 				'}';
+	}
+
+	public static class Builder {
+		private String contextId;
+		private String context;
+		private String correlationId;
+		private Integer nodeId;
+
+		public Builder() {
+			// Do nothing
+		}
+
+		public Builder contextId(String value) {
+			this.contextId = value;
+			return this;
+		}
+
+		public Builder context(String value) {
+			this.context = value;
+			return this;
+		}
+
+		public Builder correlationId(String value) {
+			this.correlationId = value;
+			return this;
+		}
+
+		public Builder nodeId(Integer value) {
+			this.nodeId = value;
+			return this;
+		}
+
+		public CommandId build() {
+
+			return new CommandId(this);
+		}
 	}
 }

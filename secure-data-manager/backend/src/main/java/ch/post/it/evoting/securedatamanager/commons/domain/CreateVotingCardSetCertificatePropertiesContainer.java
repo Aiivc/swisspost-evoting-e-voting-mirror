@@ -16,11 +16,6 @@ public class CreateVotingCardSetCertificatePropertiesContainer {
 	private Properties verificationCardSetCertificateProperties;
 
 	/**
-	 * Properties needed for the creation of the Credential Sign certificate.
-	 */
-	private Properties credentialSignCertificateProperties;
-
-	/**
 	 * Properties needed for the creation of the Credential Authentication certificate.
 	 */
 	private Properties credentialAuthCertificateProperties;
@@ -31,14 +26,6 @@ public class CreateVotingCardSetCertificatePropertiesContainer {
 
 	public void setVerificationCardSetCertificateProperties(final Properties verificationCardSetCertificateProperties) {
 		this.verificationCardSetCertificateProperties = verificationCardSetCertificateProperties;
-	}
-
-	public Properties getCredentialSignCertificateProperties() {
-		return credentialSignCertificateProperties;
-	}
-
-	public void setCredentialSignCertificateProperties(final Properties credentialSignCertificateProperties) {
-		this.credentialSignCertificateProperties = credentialSignCertificateProperties;
 	}
 
 	public Properties getCredentialAuthCertificateProperties() {

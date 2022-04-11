@@ -11,16 +11,14 @@ import org.slf4j.Logger;
 
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.validation.ChallengeInformationValidation;
 import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 
 /**
- * Implementation of {@link ChallengeInformationValidation} which checks that credential identifier
- * passed in URI matches one passed in {@link ChallengeInformation}.
+ * Implementation of {@link ChallengeInformationValidation} which checks that credential identifier passed in URI matches one passed in {@link
+ * ChallengeInformation}.
  */
 public class ChallengeInformationCredentialIdValidation implements ChallengeInformationValidation {
 	public static final int RULE_ORDER = 0;
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	private final int order;
 	@Inject
 	private Logger logger;
@@ -38,7 +36,6 @@ public class ChallengeInformationCredentialIdValidation implements ChallengeInfo
 	 * Constructor. For tests only.
 	 *
 	 * @param logger
-	 * @param trackId
 	 */
 	ChallengeInformationCredentialIdValidation(final Logger logger) {
 		this.logger = logger;
@@ -50,11 +47,11 @@ public class ChallengeInformationCredentialIdValidation implements ChallengeInfo
 			final ChallengeInformation challengeInformation) {
 		boolean valid = Objects.equals(credentialId, challengeInformation.getCredentialId());
 		if (valid) {
-			logger.info(I18N.getMessage("ChallengeInformationCredentialIdValidation.execute.credentialIdOK"), tenantId, electionEventId,
+			logger.info("Credential identifier is valid. [tenantId: {}, electionEventId: {}, credentialId: {}]", tenantId, electionEventId,
 					credentialId);
 		} else {
-			logger.info(I18N.getMessage("ChallengeInformationCredentialIdValidation.execute.credentialIdInvalid"), tenantId, electionEventId,
-					credentialId, challengeInformation.getCredentialId());
+			logger.info("Credential identifier is invalid. [tenantId: {}, electionEventId: {}, credentialId: {}, credentialId from challenge: {}]",
+					tenantId, electionEventId, credentialId, challengeInformation.getCredentialId());
 		}
 		return valid;
 	}

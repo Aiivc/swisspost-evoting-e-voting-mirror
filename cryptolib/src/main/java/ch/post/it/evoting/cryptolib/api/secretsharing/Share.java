@@ -53,12 +53,6 @@ public interface Share {
 	String getShareType();
 
 	/**
-	 * Clean up {@link Share} secret information from memory. Implementations MUST call this method in order to remove any sensitive value from
-	 * memory, once done with this object. Essentially once the secret is split and saved into shares and once the secret is recovered from shares
-	 */
-	void destroy();
-
-	/**
 	 * The Share implementations should use a serialization service, as an implementation of {@link ShareSerializer}. But the MultipleSharesContainer
 	 * class for example uses its own serialization method, which can not be easily moved out.
 	 *

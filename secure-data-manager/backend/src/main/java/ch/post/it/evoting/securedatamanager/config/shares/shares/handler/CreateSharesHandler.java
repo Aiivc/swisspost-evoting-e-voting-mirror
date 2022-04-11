@@ -7,7 +7,6 @@ import java.security.KeyException;
 import java.security.KeyPair;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import java.security.interfaces.RSAPrivateCrtKey;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,7 +17,6 @@ import org.bouncycastle.pkcs.PKCS10CertificationRequest;
 
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
 import ch.post.it.evoting.cryptolib.certificates.csr.CSRGenerator;
-import ch.post.it.evoting.cryptolib.commons.destroy.RSAPrivateKeyDestroyer;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.securedatamanager.config.shares.multishare.ElGamalPrivateKeySharesService;
 import ch.post.it.evoting.securedatamanager.config.shares.multishare.MultipleSharesContainer;
@@ -28,7 +26,6 @@ import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.Share
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SmartcardException;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.keys.KeyPairGenerator;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.keys.elgamal.ElGamalPrivateKeyAdapter;
-import ch.post.it.evoting.securedatamanager.config.shares.shares.keys.elgamal.ElGamalPrivateKeyDestroyer;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.service.PrivateKeySharesService;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.service.SmartCardService;
 
@@ -150,7 +147,6 @@ public final class CreateSharesHandler {
 
 				final ElGamalPrivateKeySharesService service = new ElGamalPrivateKeySharesService();
 				shares = convertToListOfShares(service.split(getElGamalPrivateKey(keyPair), n, threshold));
-				wipeElGamalPrivateKeyFromMemory(keyPair.getPrivate());
 			}
 
 		} catch (final KeyException e) {
@@ -182,7 +178,7 @@ public final class CreateSharesHandler {
 		}
 
 		// Once we wrote the certificate signing request (CSR), the private key can be wiped from memory.
-		wipeRsaPrivateKeyFromMemory();
+		privateKey = null;
 
 		return csr;
 	}
@@ -306,46 +302,8 @@ public final class CreateSharesHandler {
 
 		if (numSharesWritten == shares.size()) {
 			finalOperation.run();
-			wipeAllSharesFromMemory();
+			shares = null;
 		}
-	}
-
-	private void wipeAllSharesFromMemory() {
-
-		for (final Share s : shares) {
-			s.destroy();
-		}
-		// after wiping the secret information from memory, we set the reference to null as a final clean-up step
-		shares = null;
-	}
-
-	private void wipeRsaPrivateKeyFromMemory() throws SharesException {
-
-		final RSAPrivateCrtKey referenceAsRsaPrivateCrtKey;
-		if (privateKey instanceof RSAPrivateCrtKey) {
-			referenceAsRsaPrivateCrtKey = (RSAPrivateCrtKey) privateKey;
-		} else {
-			throw new SharesException("Error while trying to delete the private key from memory - not expected key type", new KeyException());
-		}
-
-		final RSAPrivateKeyDestroyer rsaPrivateKeyDestroyer = new RSAPrivateKeyDestroyer();
-		rsaPrivateKeyDestroyer.destroy(referenceAsRsaPrivateCrtKey);
-
-		// after wiping the secret information from memory, we set the reference to null as a final clean-up step
-		privateKey = null;
-	}
-
-	private void wipeElGamalPrivateKeyFromMemory(final PrivateKey privateKey) throws SharesException {
-
-		if (!(privateKey instanceof ElGamalPrivateKeyAdapter)) {
-			throw new SharesException(
-					"Error while trying to delete the private key - expected that it would be an ElGamal private key but it was not");
-		}
-
-		final ElGamalPrivateKey keyAsElGamalPrivateKey = ((ElGamalPrivateKeyAdapter) privateKey).getPrivateKey();
-
-		final ElGamalPrivateKeyDestroyer destroyer = new ElGamalPrivateKeyDestroyer();
-		destroyer.destroy(keyAsElGamalPrivateKey);
 	}
 
 	private void validateInputs(final int i, final String name, final String pin, final String puk, final PrivateKey privateKey)

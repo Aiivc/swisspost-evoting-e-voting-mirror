@@ -10,16 +10,18 @@ import javax.annotation.PostConstruct;
 import javax.ejb.Singleton;
 import javax.ejb.Startup;
 
-import org.apache.logging.log4j.LogManager;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Singleton
 @Startup
 public class BouncyCastleLoader {
+	private static final Logger LOGGER = LoggerFactory.getLogger(BouncyCastleLoader.class);
 
 	@PostConstruct
 	public void addBouncyCastleProvider() {
 		Security.addProvider(new BouncyCastleProvider());
-		LogManager.getLogger(BouncyCastleLoader.class).info("Added BouncyCastle as a security provider.");
+		LOGGER.info("Added BouncyCastle as a security provider.");
 	}
 }

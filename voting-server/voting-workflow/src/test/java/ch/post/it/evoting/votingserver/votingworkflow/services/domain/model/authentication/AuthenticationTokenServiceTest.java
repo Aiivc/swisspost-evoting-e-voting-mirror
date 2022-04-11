@@ -39,7 +39,6 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.stat
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStates;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.verification.Verification;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.verification.VerificationRepository;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.verificationset.VerificationSetRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VotingCardStateService;
 
 @RunWith(MockitoJUnitRunner.class)
@@ -70,9 +69,6 @@ public class AuthenticationTokenServiceTest {
 	// The EJB instance for retrieving ballot text
 	@Mock
 	private BallotTextRepository ballotTextRepository;
-	// The EJB instance for retrieving verification card sets
-	@Mock
-	private VerificationSetRepository verificationSetRepository;
 	// The voting card state service
 	@Mock
 	private VotingCardStateService votingCardStateService;
@@ -120,7 +116,6 @@ public class AuthenticationTokenServiceTest {
 
 		Verification verificationMock = new Verification();
 		verificationMock.setId("1");
-		verificationMock.setSignedVerificationPublicKey("1");
 		verificationMock.setVerificationCardKeystore("1");
 
 		VerificationSet verificationSetMock = new VerificationSet();
@@ -136,8 +131,6 @@ public class AuthenticationTokenServiceTest {
 				.thenReturn("{}");
 		when(verificationRepository.findByTenantElectionEventVotingCard(TENANT_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_ID))
 				.thenReturn(verificationMock);
-		when(verificationSetRepository.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID))
-				.thenReturn(verificationSetMock);
 
 		JsonObject authToken = sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
 		Assert.assertNotNull(authToken);
@@ -164,7 +157,6 @@ public class AuthenticationTokenServiceTest {
 
 		Verification verificationMock = new Verification();
 		verificationMock.setId("1");
-		verificationMock.setSignedVerificationPublicKey("1");
 		verificationMock.setVerificationCardKeystore("1");
 
 		VerificationSet verificationSetMock = new VerificationSet();
@@ -197,7 +189,6 @@ public class AuthenticationTokenServiceTest {
 
 		Verification verificationMock = new Verification();
 		verificationMock.setId("1");
-		verificationMock.setSignedVerificationPublicKey("1");
 		verificationMock.setVerificationCardKeystore("1");
 
 		VerificationSet verificationSetMock = new VerificationSet();
@@ -232,7 +223,6 @@ public class AuthenticationTokenServiceTest {
 
 		Verification verificationMock = new Verification();
 		verificationMock.setId("1");
-		verificationMock.setSignedVerificationPublicKey("1");
 		verificationMock.setVerificationCardKeystore("1");
 
 		VerificationSet verificationSetMock = new VerificationSet();
@@ -268,7 +258,6 @@ public class AuthenticationTokenServiceTest {
 
 		Verification verificationMock = new Verification();
 		verificationMock.setId("1");
-		verificationMock.setSignedVerificationPublicKey("1");
 		verificationMock.setVerificationCardKeystore("1");
 
 		VerificationSet verificationSetMock = new VerificationSet();
@@ -305,7 +294,6 @@ public class AuthenticationTokenServiceTest {
 
 		Verification verificationMock = new Verification();
 		verificationMock.setId("1");
-		verificationMock.setSignedVerificationPublicKey("1");
 		verificationMock.setVerificationCardKeystore("1");
 
 		VerificationSet verificationSetMock = new VerificationSet();
@@ -344,7 +332,6 @@ public class AuthenticationTokenServiceTest {
 
 		Verification verificationMock = new Verification();
 		verificationMock.setId("1");
-		verificationMock.setSignedVerificationPublicKey("1");
 		verificationMock.setVerificationCardKeystore("1");
 
 		VerificationSet verificationSetMock = new VerificationSet();
@@ -359,49 +346,6 @@ public class AuthenticationTokenServiceTest {
 		when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
 				.thenReturn("{}");
 		when(verificationRepository.findByTenantElectionEventVotingCard(TENANT_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_ID))
-				.thenThrow(new ResourceNotFoundException("exception"));
-
-		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
-	}
-
-	@Test(expected = ResourceNotFoundException.class)
-	public void testGetAuthenticationToken_VerificationSetNotFound()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
-		ChallengeInformation challengeInformation = new ChallengeInformation();
-
-		VoterInformation voterInformationMock = new VoterInformation();
-		voterInformationMock.setVotingCardId(VOTING_CARD_ID);
-		voterInformationMock.setBallotId(BALLOT_ID);
-		voterInformationMock.setBallotBoxId(BALLOT_BOX_ID);
-		voterInformationMock.setVerificationCardId(VERIFICATION_CARD_ID);
-		voterInformationMock.setVerificationCardSetId(VERIFICATION_CARD_SET_ID);
-
-		AuthenticationTokenMessage authTokenMessageMock = new AuthenticationTokenMessage();
-		authTokenMessageMock.setAuthenticationToken(new AuthenticationToken(voterInformationMock, "base64authToken", "timestamp", "signature"));
-		authTokenMessageMock.setValidationError(new ValidationError(ValidationErrorType.SUCCESS));
-
-		VotingCardState votingCardStateMock = new VotingCardState();
-		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
-
-		Verification verificationMock = new Verification();
-		verificationMock.setId("1");
-		verificationMock.setSignedVerificationPublicKey("1");
-		verificationMock.setVerificationCardKeystore("1");
-
-		VerificationSet verificationSetMock = new VerificationSet();
-		verificationSetMock.setId("1");
-
-		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
-				.thenReturn(authTokenMessageMock);
-		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID)).thenReturn(votingCardStateMock);
-		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID)).thenReturn("{}");
-		when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
-				.thenReturn("{ \"ballotTexts\": [ \"text1\", \"text2\" ], \"ballotTextsSignature\": [ \"signature1\",  \"signature2\" ] }");
-		when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
-				.thenReturn("{}");
-		when(verificationRepository.findByTenantElectionEventVotingCard(TENANT_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_ID))
-				.thenReturn(verificationMock);
-		when(verificationSetRepository.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID))
 				.thenThrow(new ResourceNotFoundException("exception"));
 
 		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);

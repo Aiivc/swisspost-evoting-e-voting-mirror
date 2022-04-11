@@ -8,15 +8,12 @@ import java.util.List;
 import java.util.Objects;
 
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
-import ch.post.it.evoting.cryptolib.commons.destroy.BigIntegerDestroyer;
 import ch.post.it.evoting.cryptolib.mathematical.polynomials.Point;
 
 /**
  * A share implementation that holds data needed for the shamir scheme part of a secret.
  */
 public class ShamirShare implements Share {
-
-	private static final BigIntegerDestroyer bigIntegerDestroyer = new BigIntegerDestroyer();
 
 	// Number of secrets this set of shares has.
 	private final int numberOfSecrets;
@@ -116,13 +113,6 @@ public class ShamirShare implements Share {
 	@Override
 	public int getNumberOfSecrets() {
 		return numberOfSecrets;
-	}
-
-	@Override
-	public void destroy() {
-		bigIntegerDestroyer.destroyInstances(modulus);
-		bigIntegerDestroyer.destroyInstances(getPoints().stream().map(Point::getX).toArray(BigInteger[]::new));
-		bigIntegerDestroyer.destroyInstances(getPoints().stream().map(Point::getY).toArray(BigInteger[]::new));
 	}
 
 	@Override

@@ -3,102 +3,28 @@
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.remote.filter;
 
-import java.io.IOException;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.security.KeyPair;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 import java.security.PublicKey;
 import java.security.cert.Certificate;
 
-import org.apache.commons.io.FileUtils;
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReader;
-import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReaderFactory;
-import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.OvCommonsInfrastructureException;
-import ch.post.it.evoting.votingserver.commons.keystore.TestKeystoreReader;
 
-import mockit.Mock;
-import mockit.MockUp;
+class SignedRequestKeyManagerTest {
 
-public class SignedRequestKeyManagerTest {
-
-	@BeforeClass
-	public static void setUpAll() {
+	@BeforeAll
+	static void setUpAll() {
 		// Make sure the SignedRequestKeyManager has not already been instantiated by another JUnit test.
 		SignedRequestKeyManager.instance = null;
 	}
 
-	private static Path getPathOfFileInResources(final Path path) throws URISyntaxException {
-		ClassLoader classLoader = Thread.currentThread().getContextClassLoader();
-		URL resource = classLoader.getResource(path.toString());
-		return Paths.get(resource.toURI());
-	}
-
 	@Test
-	public void testSingletonInstance() throws OvCommonsInfrastructureException, IOException, URISyntaxException {
-
-		copyTestFiles();
-
-		new MockUp<KeystoreReaderFactory>() {
-			@Mock
-			public KeystoreReader getInstance() {
-				return TestKeystoreReader.getInstance();
-			}
-		};
-
-		SignedRequestKeyManager signedRequestKeyManager = SignedRequestKeyManager.getInstance();
-
-		PublicKey sdmPublicKey = signedRequestKeyManager.getPublicKeyFromOriginator(NodeIdentifier.SECURE_DATA_MANAGER);
-		Assert.assertNotNull(sdmPublicKey);
-
-		PublicKey cprPublicKey = signedRequestKeyManager.getPublicKeyFromOriginator(NodeIdentifier.CONFIG_PLATFORM_ROOT);
-		Assert.assertNotNull(cprPublicKey);
-
-		PublicKey apPublicKey = signedRequestKeyManager.getPublicKeyFromOriginator(NodeIdentifier.ADMIN_PORTAL);
-		Assert.assertNotNull(apPublicKey);
-
-		PublicKey agPublicKey = signedRequestKeyManager.getPublicKeyFromOriginator(NodeIdentifier.API_GATEWAY);
-		Assert.assertNotNull(agPublicKey);
-	}
-
-	@Test
-	public void testUpdateKeyForOriginator() throws OvCommonsInfrastructureException {
-
-		new MockUp<KeystoreReaderFactory>() {
-			@Mock
-			public KeystoreReader getInstance() {
-				return TestKeystoreReader.getInstance();
-			}
-		};
-
-		SignedRequestKeyManager signedRequestKeyManager = SignedRequestKeyManager.getInstance();
-
-		PublicKey originalPublicKey = signedRequestKeyManager.getPublicKeyFromOriginator(NodeIdentifier.CONFIG_PLATFORM_ROOT);
-
-		AsymmetricService asymmetricService = new AsymmetricService();
-		KeyPair keyPair = asymmetricService.getKeyPairForSigning();
-		PublicKey newKey = keyPair.getPublic();
-
-		signedRequestKeyManager.setPublicKeyForOriginator(NodeIdentifier.CONFIG_PLATFORM_ROOT, newKey);
-
-		PublicKey finalPublicKey = signedRequestKeyManager.getPublicKeyFromOriginator(NodeIdentifier.CONFIG_PLATFORM_ROOT);
-
-		Assert.assertNotEquals(originalPublicKey, finalPublicKey);
-	}
-
-	@Test
-	public void testGetPublicKeyFromCertificateString() throws GeneralCryptoLibException {
+	void testGetPublicKeyFromCertificateString() throws GeneralCryptoLibException {
 		String certificateContentStr = "-----BEGIN CERTIFICATE-----\n" + "MIIDjzCCAnegAwIBAgIVALxc4pAxqTzXp83vQTNQKwHaERTvMA0GCSqGSIb3DQEB\n"
 				+ "CwUAMFwxFjAUBgNVBAMMDVRlbmFudCAxMDAgQ0ExFjAUBgNVBAsMDU9ubGluZSBW\n"
 				+ "b3RpbmcxEjAQBgNVBAoMCVN3aXNzUG9zdDEJMAcGA1UEBwwAMQswCQYDVQQGEwJD\n"
@@ -125,15 +51,8 @@ public class SignedRequestKeyManagerTest {
 
 		PublicKey publicKey = cryptoAPIX509Certificate.getPublicKey();
 
-		Assert.assertNotNull(publicKey);
+		assertNotNull(publicKey);
 
-	}
-
-	private void copyTestFiles() throws IOException, URISyntaxException {
-		String sourceTestFilesFolderName = "SignedRequestKeyManagerTest";
-		Path sourceTestFilesPath = getPathOfFileInResources(Paths.get(sourceTestFilesFolderName));
-		Path tempDirectory = Files.createTempDirectory(sourceTestFilesFolderName);
-		FileUtils.copyDirectory(sourceTestFilesPath.toFile(), tempDirectory.toFile());
 	}
 
 }

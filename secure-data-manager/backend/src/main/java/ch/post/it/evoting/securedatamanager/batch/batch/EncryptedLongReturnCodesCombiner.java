@@ -26,7 +26,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerati
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.domain.election.model.messaging.InvalidSignatureException;
@@ -46,10 +45,9 @@ public class EncryptedLongReturnCodesCombiner implements ItemProcessor<NodeContr
 
 	private final X509Certificate trustedCertificate;
 
-	private final HashService hashService;
 	private final CryptolibPayloadSignatureService payloadSignatureService;
 
-	public EncryptedLongReturnCodesCombiner(final HashService hashService, final CryptolibPayloadSignatureService payloadSignatureService,
+	public EncryptedLongReturnCodesCombiner(final CryptolibPayloadSignatureService payloadSignatureService,
 			@Value("#{jobExecutionContext['" + Constants.PLATFORM_ROOT_CA_CERTIFICATE + "']}")
 			final String platformRootCACertificate) {
 
@@ -59,7 +57,6 @@ public class EncryptedLongReturnCodesCombiner implements ItemProcessor<NodeContr
 			throw new IllegalArgumentException("Error obtaining platform root certificate", e);
 		}
 
-		this.hashService = hashService;
 		this.payloadSignatureService = payloadSignatureService;
 
 	}
@@ -102,9 +99,8 @@ public class EncryptedLongReturnCodesCombiner implements ItemProcessor<NodeContr
 
 		for (final ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload> returnCodeNoteContribution : nodeContributions) {
 			final ReturnCodeGenerationResponsePayload responsePayload = returnCodeNoteContribution.getPayload();
-			final byte[] responsePayloadHash = hashService.recursiveHash(responsePayload);
 
-			final boolean isSignatureValid = payloadSignatureService.verify(responsePayload.getSignature(), trustedCertificate, responsePayloadHash);
+			final boolean isSignatureValid = payloadSignatureService.verify(responsePayload, trustedCertificate);
 
 			if (!isSignatureValid) {
 				throw new InvalidSignatureException("verification card set", returnCodeNoteContribution.getPayload().getVerificationCardSetId());

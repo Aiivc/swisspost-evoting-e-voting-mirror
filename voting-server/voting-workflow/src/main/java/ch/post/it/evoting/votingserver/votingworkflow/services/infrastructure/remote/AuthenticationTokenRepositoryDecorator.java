@@ -17,7 +17,6 @@ import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformat
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication.AuthenticationTokenMessage;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication.AuthenticationTokenRepository;
 
@@ -29,8 +28,6 @@ public class AuthenticationTokenRepositoryDecorator implements AuthenticationTok
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(AuthenticationTokenRepositoryDecorator.class);
 
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
-
 	@Inject
 	@Delegate
 	private AuthenticationTokenRepository authenticationTokenRepository;
@@ -41,14 +38,14 @@ public class AuthenticationTokenRepositoryDecorator implements AuthenticationTok
 	@Override
 	public AuthenticationTokenMessage getAuthenticationToken(String tenantId, String electionEventId, String credentialId,
 			ChallengeInformation challengeInformation) throws ResourceNotFoundException, ApplicationException {
-		LOGGER.info(I18N.getMessage("AuthenticationInformationRepoImpl.getAuthToken"), tenantId, electionEventId, credentialId);
+		LOGGER.info("Getting authentication token. [tenantId: {}, electionEventId: {}, credentialId: {}]", tenantId, electionEventId, credentialId);
 
 		try {
 
 			AuthenticationTokenMessage authenticationToken = authenticationTokenRepository
 					.getAuthenticationToken(tenantId, electionEventId, credentialId, challengeInformation);
-			LOGGER.info(I18N.getMessage("AuthenticationInformationRepoImpl.getAuthToken.found"), authenticationToken.getAuthenticationToken() != null,
-					tenantId, electionEventId, credentialId);
+			LOGGER.info("AuthenticationToken has been properly generated. [tenantId: {}, electionEventId: {}, credentialId: {}, generated: {}]",
+					tenantId, electionEventId, credentialId, authenticationToken.getAuthenticationToken() != null);
 
 			return authenticationToken;
 
@@ -71,7 +68,8 @@ public class AuthenticationTokenRepositoryDecorator implements AuthenticationTok
 	@Override
 	public ValidationResult validateAuthenticationToken(String tenantId, String electionEventId, String votingCardId, String authenticationToken)
 			throws IOException, ResourceNotFoundException, ApplicationException {
-		LOGGER.info(I18N.getMessage("AuthenticationInformationRepoImpl.validateAuthToken"), tenantId, electionEventId, votingCardId);
+		LOGGER.info("Validating authentication token. [tenantId: {}, electionEventId: {}, votingCardId: {}]", tenantId, electionEventId,
+				votingCardId);
 
 		try {
 
@@ -91,6 +89,6 @@ public class AuthenticationTokenRepositoryDecorator implements AuthenticationTok
 	}
 
 	private void logTokenNotFoundError(String tenant, String electionEvent, String credential) {
-		LOGGER.error(I18N.getMessage("AuthenticationInformationRepoImpl.getAuthToken.notFound"), tenant, electionEvent, credential);
+		LOGGER.error("Voter information not found. [tenantId: {}, electionEventId: {}, credential: {}]", tenant, electionEvent, credential);
 	}
 }

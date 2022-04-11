@@ -25,7 +25,6 @@ import ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi.CryptoAPIExtended
 import ch.post.it.evoting.cryptolib.keystore.KeyStoreReader;
 import ch.post.it.evoting.domain.election.AuthenticationContextData;
 import ch.post.it.evoting.domain.election.AuthenticationVoterData;
-import ch.post.it.evoting.domain.election.ElectionInformationContents;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.ConfigObjectMapper;
@@ -59,11 +58,6 @@ public class CreateElectionEventSerializer {
 			throws IOException {
 
 		saveOnAuthenticationFolder(holder, createElectionEventOutput);
-
-		saveOnElectionInformationFolder(holder, createElectionEventOutput);
-
-		saveOnVotingWorkflowFolder(holder);
-
 	}
 
 	private void saveOnOfflineFolder(final CreateElectionEventParametersHolder holder, final CreateElectionEventOutput createElectionEventOutput)
@@ -104,23 +98,6 @@ public class CreateElectionEventSerializer {
 				Constants.CONFIG_FILE_NAME_AUTH_CONTEXT_DATA);
 		configObjectMapper.fromJavaToJSONFile(authenticationContextData, authenticationContextDataFile);
 
-	}
-
-	private void saveOnElectionInformationFolder(final CreateElectionEventParametersHolder holder,
-			final CreateElectionEventOutput createElectionEventOutput) throws IOException {
-
-		final ElectionInformationContents electionInformationContents = populateElectionInformationContents(holder,
-				createElectionEventOutput.getDataPackMap());
-
-		final File outputFile = new File(holder.getOnlineElectionInformationFolder().toFile(),
-				Constants.CONFIG_FILE_NAME_ELECTION_INFORMATION_CONTESTS);
-		configObjectMapper.fromJavaToJSONFile(electionInformationContents, outputFile);
-	}
-
-	private void saveOnVotingWorkflowFolder(final CreateElectionEventParametersHolder holder) throws IOException {
-
-		final File outputFile = new File(holder.getOnlineVotingWorkflowFolder().toFile(), Constants.CONFIG_FILE_NAME_VOTING_WORKFLOW_CONTEXT_DATA);
-		configObjectMapper.fromJavaToJSONFile(holder.getVotingWorkflowContextData(), outputFile);
 	}
 
 	private AuthenticationVoterData populateAuthenticationVoterData(final CreateElectionEventParametersHolder holder,
@@ -171,36 +148,10 @@ public class CreateElectionEventSerializer {
 		return dataPacksMap.get(name).getCertificate();
 	}
 
-	private ElectionInformationContents populateElectionInformationContents(final CreateElectionEventParametersHolder holder,
-			final Map<String, ElectionCredentialDataPack> dataPacksMap) {
-
-		final ElectionInformationContents electionInformationContents = new ElectionInformationContents();
-
-		final String electionEventId = holder.getInputDataPack().getEeid();
-		electionInformationContents.setElectionEventId(electionEventId);
-
-		final String authoritiesCA = serializeCertificate(getCertFromDataPack(dataPacksMap, Constants.CONFIGURATION_AUTHORITIES_CA_JSON_TAG));
-		electionInformationContents.setAuthoritiesCA(authoritiesCA);
-
-		final String credentialsCA = serializeCertificate(getCertFromDataPack(dataPacksMap, Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG));
-		electionInformationContents.setCredentialsCA(credentialsCA);
-
-		final String electionCA = serializeCertificate(getCertFromDataPack(dataPacksMap, Constants.CONFIGURATION_ELECTION_CA_JSON_TAG));
-		electionInformationContents.setElectionRootCA(electionCA);
-
-		final String servicesCA = serializeCertificate(getCertFromDataPack(dataPacksMap, Constants.CONFIGURATION_SERVICES_CA_JSON_TAG));
-		electionInformationContents.setServicesCA(servicesCA);
-
-		electionInformationContents.setElectionInformationParams(holder.getElectionInformationParams());
-
-		return electionInformationContents;
-	}
-
 	private void createFolderStructure(final CreateElectionEventParametersHolder holder) throws IOException {
 		Files.createDirectories(holder.getOfflineFolder());
 		Files.createDirectories(holder.getOnlineAuthenticationFolder());
 		Files.createDirectories(holder.getOnlineElectionInformationFolder());
-		Files.createDirectories(holder.getOnlineVotingWorkflowFolder());
 	}
 
 	private void saveCertificate(final CryptoAPIX509Certificate certificate, final Path path) throws IOException {

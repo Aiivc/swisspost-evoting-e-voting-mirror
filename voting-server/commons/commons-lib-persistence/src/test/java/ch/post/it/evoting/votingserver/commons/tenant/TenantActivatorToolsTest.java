@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.commons.tenant;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.io.File;
 import java.io.IOException;
@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Properties;
 
 import org.apache.commons.io.FileUtils;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi.CryptoAPIExtendedKeyStore;
@@ -28,69 +28,65 @@ import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreSer
 import ch.post.it.evoting.domain.election.model.tenant.TenantActivationData;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.CryptoException;
 
-public class TenantActivatorToolsTest {
+class TenantActivatorToolsTest {
 
-	private static final TenantActivatorTools _target = new TenantActivatorTools();
+	private final TenantActivatorTools tenantActivatorTools = new TenantActivatorTools();
 
 	@Test
-	public void testGetListTenantsFromPasswordFiles() throws IOException, URISyntaxException {
-
-		String path = getClass().getClassLoader().getResource("tenantDirTwoValidTenants").toURI().getPath();
+	void testGetListTenantsFromPasswordFiles() throws IOException, URISyntaxException {
+		final String path = getClass().getClassLoader().getResource("tenantDirTwoValidTenants").toURI().getPath();
 		System.out.println(path);
 
-		List<TenantActivationData> listTenants = _target.getListTenantsFromPasswordFiles(path, "AU");
+		final List<TenantActivationData> listTenants = tenantActivatorTools.getListTenantsFromPasswordFiles(path, "AU");
 
-		String errorMsg = "Failed to find the expected number of tenants";
-		assertEquals(errorMsg, 2, listTenants.size());
+		final String errorMsg = "Failed to find the expected number of tenants";
+		assertEquals(2, listTenants.size(), errorMsg);
 	}
 
 	@Test
-	public void testGetListTenantsFromEmptyDirectory() throws IOException, URISyntaxException {
-
-		String path = getClass().getClassLoader().getResource("properties").toURI().getPath();
+	void testGetListTenantsFromEmptyDirectory() throws IOException, URISyntaxException {
+		final String path = getClass().getClassLoader().getResource("properties").toURI().getPath();
 		System.out.println(path);
 
-		List<TenantActivationData> listTenants = _target.getListTenantsFromPasswordFiles(path, "AU");
+		final List<TenantActivationData> listTenants = tenantActivatorTools.getListTenantsFromPasswordFiles(path, "AU");
 
-		String errorMsg = "Expected there to be zero tenants found";
-		assertEquals(errorMsg, 0, listTenants.size());
+		final String errorMsg = "Expected there to be zero tenants found";
+		assertEquals(0, listTenants.size(), errorMsg);
 	}
 
 	@Test
-	public void testGetPasswordFromFile() throws URISyntaxException, IOException {
+	void testGetPasswordFromFile() throws URISyntaxException, IOException {
+		final Path path = Paths.get(getClass().getClassLoader().getResource("tenantDirTwoValidTenants").toURI());
+		final String tenantID = "100";
+		final String serviceName = "AU";
+		final int expectedNumberOfCharacters = 26;
 
-		Path path = Paths.get(getClass().getClassLoader().getResource("tenantDirTwoValidTenants").toURI());
-		String tenantID = "100";
-		String serviceName = "AU";
-		int expectedNumberOfCharacters = 26;
+		final char[] password = tenantActivatorTools.getPasswordFromFile(path.toAbsolutePath().toString(), tenantID, serviceName);
 
-		char[] password = _target.getPasswordFromFile(path.toAbsolutePath().toString(), tenantID, serviceName);
-
-		String errorMsg = "Obtained password does not contain the expected number of characters";
-		assertEquals(errorMsg, expectedNumberOfCharacters, password.length);
+		final String errorMsg = "Obtained password does not contain the expected number of characters";
+		assertEquals(expectedNumberOfCharacters, password.length, errorMsg);
 	}
 
 	@Test
-	public void testGetPrivateKeyFromKeystore() throws CryptoException, GeneralCryptoLibException {
+	void testGetPrivateKeyFromKeystore() throws CryptoException, GeneralCryptoLibException {
+		final String pathSystemTanantKeystore = "/keystore/100_AU.sks";
+		final String systemTenantKeystorePassword = "RBW6WD4IPTA73VT4KASLILIIFJ";
 
-		String pathSystemTanantKeystore = "/keystore/100_AU.sks";
-		String systemTenantKeystorePassword = "RBW6WD4IPTA73VT4KASLILIIFJ";
+		final CryptoAPIExtendedKeyStore tenantKeystore = new ExtendedKeyStoreService().loadKeyStore(readKeystoreAsStream(pathSystemTanantKeystore),
+				systemTenantKeystorePassword.toCharArray());
 
-		CryptoAPIExtendedKeyStore tenantKeystore = new ExtendedKeyStoreService()
-				.loadKeyStore(readKeystoreAsStream(pathSystemTanantKeystore), systemTenantKeystorePassword.toCharArray());
+		final PrivateKey privateKey = tenantActivatorTools.getPrivateKeys(tenantKeystore, systemTenantKeystorePassword.toCharArray())
+				.get("encryptionkey");
 
-		PrivateKey privateKey = _target.getPrivateKeys(tenantKeystore, systemTenantKeystorePassword.toCharArray()).get("encryptionkey");
-
-		String errorMsg = "Failed to extract private key from keystore";
-		assertEquals(errorMsg, "RSA", privateKey.getAlgorithm());
+		final String errorMsg = "Failed to extract private key from keystore";
+		assertEquals("RSA", privateKey.getAlgorithm(), errorMsg);
 	}
 
 	@Test
-	public void testLoadPropertiesFromFile() throws URISyntaxException, IOException {
+	void testLoadPropertiesFromFile() throws URISyntaxException, IOException {
+		final Path path = Paths.get(getClass().getClassLoader().getResource("properties/test.properties").toURI());
 
-		Path path = Paths.get(getClass().getClassLoader().getResource("properties/test.properties").toURI());
-
-		Properties props = _target.loadPropertiesFromFile(path.toAbsolutePath().toString());
+		final Properties props = tenantActivatorTools.loadPropertiesFromFile(path.toAbsolutePath().toString());
 
 		assertEquals(3, props.keySet().size());
 		assertEquals("value1", props.getProperty("key1"));
@@ -99,41 +95,40 @@ public class TenantActivatorToolsTest {
 	}
 
 	@Test
-	public void testAttemptToDeletePasswordsFiles() throws URISyntaxException, IOException {
-
-		String testDirectoryName = "testDir";
-		Path testDirectoryAsPath = Paths.get(testDirectoryName);
-		File testDirectoryAsFile = testDirectoryAsPath.toFile();
+	void testAttemptToDeletePasswordsFiles() throws URISyntaxException, IOException {
+		final String testDirectoryName = "testDir";
+		final Path testDirectoryAsPath = Paths.get(testDirectoryName);
+		final File testDirectoryAsFile = testDirectoryAsPath.toFile();
 
 		Files.createDirectories(testDirectoryAsPath);
 
-		File testFileAsFile = new File(
+		final File testFileAsFile = new File(
 				getClass().getClassLoader().getResource("tenantDirTwoValidTenants/tenant_AU_100.properties").toURI().getPath());
-		File destinationFileAsFile = Paths.get(testDirectoryAsPath.toAbsolutePath().toString(), "tenant_AU_100.properties").toFile();
+		final File destinationFileAsFile = Paths.get(testDirectoryAsPath.toAbsolutePath().toString(), "tenant_AU_100.properties").toFile();
 
 		FileUtils.copyFile(testFileAsFile, destinationFileAsFile);
 
-		Collection<File> filesBeforeClean = FileUtils.listFiles(testDirectoryAsFile, null, false);
+		final Collection<File> filesBeforeClean = FileUtils.listFiles(testDirectoryAsFile, null, false);
 		String errorMsg = "Expected that there would be 1 file";
-		assertEquals(errorMsg, 1, filesBeforeClean.size());
+		assertEquals(1, filesBeforeClean.size(), errorMsg);
 
-		_target.attemptToDeletePasswordsFiles(testDirectoryAsPath.toAbsolutePath().toString(), "AU", "100");
+		tenantActivatorTools.attemptToDeletePasswordsFiles(testDirectoryAsPath.toAbsolutePath().toString(), "AU", "100");
 
-		Collection<File> filesAfterClean = FileUtils.listFiles(testDirectoryAsFile, null, false);
+		final Collection<File> filesAfterClean = FileUtils.listFiles(testDirectoryAsFile, null, false);
 		errorMsg = "Expected that there would be 0 files";
-		assertEquals(errorMsg, 0, filesAfterClean.size());
+		assertEquals(0, filesAfterClean.size(), errorMsg);
 	}
 
 	@Test
-	public void testGetCertificateChainFromKeystore() throws CryptoException, GeneralCryptoLibException, CertificateException {
+	void testGetCertificateChainFromKeystore() throws CryptoException, GeneralCryptoLibException, CertificateException {
 
-		String pathSystemTanantKeystore = "/keystore/100_AU.sks";
-		String systemTenantKeystorePassword = "RBW6WD4IPTA73VT4KASLILIIFJ";
+		final String pathSystemTanantKeystore = "/keystore/100_AU.sks";
+		final String systemTenantKeystorePassword = "RBW6WD4IPTA73VT4KASLILIIFJ";
 
-		CryptoAPIExtendedKeyStore tenantKeystore = new ExtendedKeyStoreService()
-				.loadKeyStore(readKeystoreAsStream(pathSystemTanantKeystore), systemTenantKeystorePassword.toCharArray());
+		final CryptoAPIExtendedKeyStore tenantKeystore = new ExtendedKeyStoreService().loadKeyStore(readKeystoreAsStream(pathSystemTanantKeystore),
+				systemTenantKeystorePassword.toCharArray());
 
-		X509Certificate[] certificateChain = _target.getCertificateChains(tenantKeystore).get("encryptionkey");
+		final X509Certificate[] certificateChain = tenantActivatorTools.getCertificateChains(tenantKeystore).get("encryptionkey");
 
 		assertEquals(2, certificateChain.length);
 	}

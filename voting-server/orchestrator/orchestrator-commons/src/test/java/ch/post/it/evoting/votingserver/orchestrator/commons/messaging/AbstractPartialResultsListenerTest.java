@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.commons.messaging;
 
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.eq;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -82,7 +82,7 @@ public class AbstractPartialResultsListenerTest {
 		verify(repository).save(CORRELATION_ID, BYTES1);
 		verify(repository).save(CORRELATION_ID, BYTES2);
 		byte[] notification = { 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1 };
-		verify(messagingService).send(eq(TOPIC), eq(notification));
+		verify(messagingService).send(TOPIC, notification);
 	}
 
 	private static class Message {

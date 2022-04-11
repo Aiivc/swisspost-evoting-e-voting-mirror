@@ -26,7 +26,7 @@ module.exports = (function () {
 	 */
 	function parsePrimitivesParams(tokenResponse, keystoreSymmetricEncryptionKey) {
 		// Encryption group, we assume the signature has been checked and verified
-		const ballotBox = jsrsasign.jws.JWS.parse(tokenResponse.ballotBox.signature).payloadObj.objectToSign;
+		const ballotBox = tokenResponse.ballotBox;
 
 		const p = ImmutableBigInteger.fromString(ballotBox.encryptionParameters.p);
 		const q = ImmutableBigInteger.fromString(ballotBox.encryptionParameters.q);
@@ -34,26 +34,8 @@ module.exports = (function () {
 		const encryptionParameters = new GqGroup(p, q, g);
 
 		// Election public key
-		const electionPublicKeyFromSignature = jsrsasign.jws.JWS.parse(tokenResponse.ballotBox.electionPublicKey.signature).payloadObj.objectToSign;
-		const serializedElectionEncryptionKey = codec.utf8Decode(codec.base64Decode(electionPublicKeyFromSignature.publicKey));
-		const electionElGamalMultiRecipientPublicKey = jsonToElGamalMultiRecipientPublicKey(serializedElectionEncryptionKey, encryptionParameters);
-
-		// Choice Return Codes encryption public key
-		const verificationCardSet = tokenResponse.verificationCardSet.data
-			? tokenResponse.verificationCardSet.data
-			: tokenResponse.verificationCardSet;
-
-		const serializedChoiceReturnCodesEncryptionKey = codec.utf8Decode(codec.base64Decode(verificationCardSet.choicesCodesEncryptionPublicKey));
-		const choiceReturnCodesElGamalMultiRecipientPublicKey = jsonToElGamalMultiRecipientPublicKey(serializedChoiceReturnCodesEncryptionKey,
-			encryptionParameters);
-
-		// Verification card public key
-		const verificationCardKeyFromSignature = JSON.parse(
-			codec.utf8Decode(codec.base64Decode(tokenResponse.verificationCard.signedVerificationPublicKey))
-		);
-		const serializedVerificationCardKey = codec.utf8Decode(codec.base64Decode(verificationCardKeyFromSignature.publicKey));
-		const verificationCardElGamalMultiRecipientPublicKey = jsonToElGamalMultiRecipientPublicKey(serializedVerificationCardKey,
-			encryptionParameters);
+		const identityElementArr = [GqElement.fromValue(ImmutableBigInteger.ONE, encryptionParameters)]
+		const electionPublicKey = new ElGamalMultiRecipientPublicKey(identityElementArr);
 
 		// Verification card secret key
 		const parsedVerificationCard = OV.parseVerificationCard(
@@ -68,29 +50,14 @@ module.exports = (function () {
 		/**
 		 * @typedef {object} PrimitivesParams
 		 * @property {ElGamalMultiRecipientPublicKey} electionPublicKey, the election public key
-		 * @property {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey, the choice return codes encryption public key
-		 * @property {GqElement} verificationCardPublicKey, the verification card public key
 		 * @property {ZqElement} verificationCardSecretKey, the verification card secret key
 		 * @property {GqGroup} encryptionGroup, the encryption group
 		 */
 		return {
-			electionPublicKey: electionElGamalMultiRecipientPublicKey,
-			choiceReturnCodesEncryptionPublicKey: choiceReturnCodesElGamalMultiRecipientPublicKey,
-			verificationCardPublicKey: verificationCardElGamalMultiRecipientPublicKey.get(0),
+			electionPublicKey: electionPublicKey,
 			verificationCardSecretKey: verificationCardSecretKey,
 			encryptionGroup: encryptionParameters
 		};
-	}
-
-	function jsonToElGamalMultiRecipientPublicKey(json, group) {
-		const parsed = JSON.parse(json).publicKey;
-
-		const elements = parsed.elements.map(value => {
-			const immutableValue = byteArrayToInteger(ImmutableUint8Array.from(codec.base64Decode(value)));
-			return GqElement.fromValue(immutableValue, group);
-		});
-
-		return new ElGamalMultiRecipientPublicKey(elements);
 	}
 
 	return parsePrimitivesParams;

@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 
-import javax.servlet.ServletRequest;
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.client.Entity;
 import javax.ws.rs.core.Application;
@@ -42,8 +41,6 @@ import ch.post.it.evoting.votingserver.commons.infrastructure.remote.service.Rem
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.util.CryptoUtils;
 import ch.post.it.evoting.votingserver.commons.verify.JSONVerifier;
-
-import mockit.Deencapsulation;
 
 public class ElectionEventDataResourceTest extends JerseyTest {
 
@@ -101,7 +98,7 @@ public class ElectionEventDataResourceTest extends JerseyTest {
 	@Test
 	public void uploadElectionEventData() throws GeneralCryptoLibException, RetrofitException {
 
-		int expectedStatus = 200;
+		final int expectedStatus = 200;
 		commonPreparation();
 		prepareData();
 		final KeyPair keyPairForSigning = CryptoUtils.getKeyPairForSigning();
@@ -135,9 +132,9 @@ public class ElectionEventDataResourceTest extends JerseyTest {
 	@Override
 	protected Application configure() {
 
-		MockitoAnnotations.initMocks(this);
+		MockitoAnnotations.openMocks(this);
 
-		AbstractBinder binder = new AbstractBinder() {
+		final AbstractBinder binder = new AbstractBinder() {
 			@Override
 			protected void configure() {
 
@@ -146,7 +143,7 @@ public class ElectionEventDataResourceTest extends JerseyTest {
 				bind(remoteCertificateService).to(RemoteCertificateService.class);
 				bind(adminBoardRepository).to(AdminBoardRepository.class);
 				bind(trackIdInstance).to(TrackIdInstance.class);
-				bind(servletRequest).to(ServletRequest.class);
+				bind(servletRequest).to(HttpServletRequest.class);
 				bind(jsonVerifier).to(JSONVerifier.class);
 				bind(electionEventService).to(ElectionEventService.class);
 				bind(LOGGER).to(Logger.class);
@@ -154,10 +151,8 @@ public class ElectionEventDataResourceTest extends JerseyTest {
 			}
 		};
 
-		ElectionEventDataResource electionEventDataResource = new ElectionEventDataResource();
-		ElectionEventService electionEventService = new ElectionEventService();
+		final ElectionEventDataResource electionEventDataResource = new ElectionEventDataResource(electionEventService, trackIdInstance);
 
-		Deencapsulation.setField(electionEventDataResource, "electionEventService", electionEventService);
 		forceSet(TestProperties.CONTAINER_PORT, "0");
 		return new ResourceConfig().register(electionEventDataResource).register(binder);
 

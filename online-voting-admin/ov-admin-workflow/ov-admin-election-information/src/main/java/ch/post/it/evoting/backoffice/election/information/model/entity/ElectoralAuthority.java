@@ -111,11 +111,7 @@ public class ElectoralAuthority implements Countable, Serializable, Authority {
 	 */
 	@Column(name = "minimum_threshold")
 	private Integer minimumThreshold;
-	/**
-	 * The mixDecryptionKey
-	 */
-	@Column(name = "mix_decryption_key")
-	private String mixDecryptionKey;
+
 	/**
 	 * The election event.
 	 */
@@ -271,24 +267,6 @@ public class ElectoralAuthority implements Countable, Serializable, Authority {
 	 */
 	public void setMinimumThreshold(final Integer minimumThreshold) {
 		this.minimumThreshold = minimumThreshold;
-	}
-
-	/**
-	 * Gets the mix decryption key.
-	 *
-	 * @return Returns the mixDecryption key.
-	 */
-	public String getMixDecryptionKey() {
-		return mixDecryptionKey;
-	}
-
-	/**
-	 * Sets the mix decryption key.
-	 *
-	 * @param mixDecryptionKey The mixDecryptionKey to set.
-	 */
-	public void setMixDecryptionKey(final String mixDecryptionKey) {
-		this.mixDecryptionKey = mixDecryptionKey;
 	}
 
 	/**

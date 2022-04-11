@@ -6,13 +6,16 @@ package ch.post.it.evoting.configuration;
 
 import java.security.Security;
 
-import org.apache.logging.log4j.LogManager;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public class BouncyCastleLoader {
+	private static final Logger LOGGER = LoggerFactory.getLogger(BouncyCastleLoader.class);
+
 	static {
 		Security.addProvider(new BouncyCastleProvider());
-		LogManager.getLogger(BouncyCastleLoader.class).info("Added BouncyCastle as a security provider.");
+		LOGGER.info("Added BouncyCastle as a security provider.");
 	}
 
 	private BouncyCastleLoader() {

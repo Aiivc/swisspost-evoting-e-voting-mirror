@@ -46,11 +46,6 @@ public class VotingCardSetExportResource implements Comparable<VotingCardSetExpo
 	private ResourceId ballotBox;
 
 	/**
-	 * The choice codes encryption key.
-	 */
-	private String choiceCodesEncryptionKey;
-
-	/**
 	 * The verification card set id.
 	 */
 	private String verificationCardSetId;
@@ -204,24 +199,6 @@ public class VotingCardSetExportResource implements Comparable<VotingCardSetExpo
 		final String otherOrderInt = other.getDefaultTitle();
 		final String thisOrderInt = getDefaultTitle();
 		return thisOrderInt.compareTo(otherOrderInt);
-	}
-
-	/**
-	 * Gets the choice codes encryption key.
-	 *
-	 * @return the choice codes encryption key.
-	 */
-	public String getChoiceCodesEncryptionKey() {
-		return choiceCodesEncryptionKey;
-	}
-
-	/**
-	 * Sets the choice codes encryption key.
-	 *
-	 * @param choiceCodesEncryptionKey the choice codes encryption key to set.
-	 */
-	public void setChoiceCodesEncryptionKey(final String choiceCodesEncryptionKey) {
-		this.choiceCodesEncryptionKey = choiceCodesEncryptionKey;
 	}
 
 	/**

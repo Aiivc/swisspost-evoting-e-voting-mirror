@@ -24,6 +24,8 @@ import javax.ws.rs.core.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.google.common.annotations.VisibleForTesting;
+
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
 import ch.post.it.evoting.votingserver.commons.infrastructure.exception.OvCommonsInfrastructureException;
@@ -47,8 +49,8 @@ public final class SignedRequestFilter implements Filter {
 	@Override
 	public void init(final FilterConfig filterConfig) throws ServletException {
 
-		LOGGER.info("Initializing filter - name: " + filterConfig.getFilterName() + ", path: " + filterConfig.getServletContext().getContextPath()
-				+ ", container: " + filterConfig.getServletContext().getServerInfo());
+		LOGGER.info("Initializing filter. [name: {}, path: {}, container: {}]", filterConfig.getFilterName(),
+				filterConfig.getServletContext().getContextPath(), filterConfig.getServletContext().getServerInfo());
 
 		this.urlRegularExpression = filterConfig.getInitParameter(URL_REGEX_INIT_PARAM_NAME);
 
@@ -70,7 +72,7 @@ public final class SignedRequestFilter implements Filter {
 
 		if (request instanceof HttpServletRequest) {
 			uri = ((HttpServletRequest) request).getRequestURI();
-			LOGGER.debug("URL: " + uri);
+			LOGGER.debug("URL: {}", uri);
 		} else {
 			LOGGER.info("The request is not a HttpServletRequest. Aborting");
 			return;
@@ -108,18 +110,14 @@ public final class SignedRequestFilter implements Filter {
 				LOGGER.info("Request signature in headers is VALID. Processing...");
 				// PROCEED WITH THE REQUEST
 				filterChain.doFilter(multiReadRequest, response);
-				return;
-
 			} else {
 				LOGGER.warn("Request signature in headers is INVALID. Aborting...");
 				httpServletResponse.setStatus(Response.Status.UNAUTHORIZED.getStatusCode());
-				return;
 			}
 		} else {
 			LOGGER.debug("URL not need to be filtered. Processing...");
 			// PROCEED WITH THE REQUEST
 			filterChain.doFilter(request, response);
-			return;
 		}
 	}
 
@@ -128,12 +126,7 @@ public final class SignedRequestFilter implements Filter {
 		LOGGER.debug("Retrieving Originator public key... ");
 
 		final PublicKey publicKey;
-		try {
-			publicKey = getPublicKey(nodeIdentifier);
-		} catch (final OvCommonsInfrastructureException e) {
-			LOGGER.warn("Error obtaining the public key.", e);
-			return false;
-		}
+		publicKey = getPublicKey(nodeIdentifier);
 
 		LOGGER.debug("Validating signature... ");
 
@@ -159,7 +152,7 @@ public final class SignedRequestFilter implements Filter {
 		final SignedRequestContent signedRequestContent = new SignedRequestContent(multiReadHttpServletRequest.getRequestURI(),
 				multiReadHttpServletRequest.getMethod(), body, nodeIdentifier.name());
 
-		boolean result = false;
+		boolean result;
 
 		try {
 			result = requestVerifier.verifySignature(signedRequestContent, signature, publicKey);
@@ -176,7 +169,8 @@ public final class SignedRequestFilter implements Filter {
 		LOGGER.info("destroying SignedRequestFilter");
 	}
 
-	private PublicKey getPublicKey(final NodeIdentifier nodeIdentifier) throws OvCommonsInfrastructureException {
+	@VisibleForTesting
+	PublicKey getPublicKey(final NodeIdentifier nodeIdentifier) {
 
 		return signedRequestKeyManager.getPublicKeyFromOriginator(nodeIdentifier);
 	}
@@ -187,7 +181,8 @@ public final class SignedRequestFilter implements Filter {
 	 * @param multiReadHttpServletRequest HttpServletRequest that contains the request body
 	 * @return request body as a String or null
 	 */
-	private String getRequestBodyToString(final MultiReadHttpServletRequest multiReadHttpServletRequest) {
+	@VisibleForTesting
+	String getRequestBodyToString(final MultiReadHttpServletRequest multiReadHttpServletRequest) {
 		try {
 			// Read from request
 			final StringBuilder buffer = new StringBuilder();
@@ -205,11 +200,9 @@ public final class SignedRequestFilter implements Filter {
 
 	/**
 	 * Checks the URL against the regular expression to apply the filter.
-	 *
-	 * @param uri
-	 * @return
 	 */
-	private boolean uriNeedsToBeFiltered(final String uri) {
+	@VisibleForTesting
+	boolean uriNeedsToBeFiltered(final String uri) {
 
 		if (this.urlRegularExpression == null) {
 			return false;

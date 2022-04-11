@@ -15,7 +15,8 @@ public enum OperationsOutputCode {
 	ERROR_CERTIFICATE_PARSING(4008, "Error parsing certificate"),
 	KEYSTORE_READING_FAILED(4009, "Error reading keystore"),
 	CONSISTENCY_ERROR(4010, "Consistency check failed"),
-	ERROR_SIGNING_OPERATIONS(4011, "Error signing files");
+	ERROR_SIGNING_OPERATIONS(4011, "Error signing files"),
+	MISSING_CONTROL_COMPONENTS_KEYS(4012, "Missing Control Components keys");
 
 	private final int value;
 	private final String reasonPhrase;

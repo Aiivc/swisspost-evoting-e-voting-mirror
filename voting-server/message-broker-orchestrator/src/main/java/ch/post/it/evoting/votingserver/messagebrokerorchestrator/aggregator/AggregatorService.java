@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.aggregator;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 import org.slf4j.Logger;
@@ -11,10 +10,10 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.github.benmanes.caffeine.cache.Cache;
 
-import ch.post.it.evoting.distributedprocessing.commands.Command;
 import ch.post.it.evoting.distributedprocessing.commands.CommandService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 
@@ -42,10 +41,9 @@ public class AggregatorService {
 		this.applicationEventPublisher = applicationEventPublisher;
 	}
 
+	@Transactional
 	public void notifyPartialResponseReceived(final String correlationId, final String contextId) {
-		final List<Command> allMessagesWithCorrelationId = commandService.findAllCommandsWithResponsePayload(correlationId);
-
-		if (allMessagesWithCorrelationId.size() == MessageBrokerOrchestratorApplication.NODE_IDS.size()) {
+		if (commandService.countAllCommandsWithResponsePayload(correlationId) == MessageBrokerOrchestratorApplication.NODE_IDS.size()) {
 			LOGGER.info("All nodes have returned their contributions. [contextId: {}, correlationId: {}]", contextId, correlationId);
 			applicationEventPublisher.publishEvent(new LocalAggregatorApplicationEvent(this, correlationId));
 		}

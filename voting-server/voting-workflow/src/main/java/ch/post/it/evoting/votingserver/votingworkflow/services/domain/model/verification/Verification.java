@@ -20,11 +20,6 @@ public class Verification {
 	private String verificationCardKeystore;
 
 	/**
-	 * The signed Verification Public Key
-	 */
-	private String signedVerificationPublicKey;
-
-	/**
 	 * Returns the current value of the field id.
 	 *
 	 * @return Returns the id.
@@ -58,24 +53,6 @@ public class Verification {
 	 */
 	public void setVerificationCardKeystore(String verificationCardKeystore) {
 		this.verificationCardKeystore = verificationCardKeystore;
-	}
-
-	/**
-	 * Gets the value of the field signedVerificationPublicKey.
-	 *
-	 * @return the signedVerificationPublicKey
-	 */
-	public String getSignedVerificationPublicKey() {
-		return signedVerificationPublicKey;
-	}
-
-	/**
-	 * Sets the value of the signed masking value signedVerificationPublicKey.
-	 *
-	 * @param signedVerificationPublicKey The signedVerificationPublicKey to set
-	 */
-	public void setSignedVerificationPublicKey(String signedVerificationPublicKey) {
-		this.signedVerificationPublicKey = signedVerificationPublicKey;
 	}
 
 }

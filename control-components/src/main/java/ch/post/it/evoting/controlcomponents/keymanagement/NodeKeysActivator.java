@@ -53,7 +53,7 @@ public class NodeKeysActivator {
 	private static final Logger LOGGER = LoggerFactory.getLogger(NodeKeysActivator.class);
 
 	private final LockRegistry nodeLockRegistry;
-	private final Generator generator;
+	private final KeysAndCertificateGenerator keysAndCertificateGenerator;
 	private final NodeKeysEntityRepository nodeKeysEntityRepository;
 	private final KeysManager keysManager;
 	private final Codec codec;
@@ -61,10 +61,10 @@ public class NodeKeysActivator {
 	String nodeId;
 
 	public NodeKeysActivator(final LockRegistry registry,
-			final Generator generator, final NodeKeysEntityRepository nodeKeysEntityRepository,
+			final KeysAndCertificateGenerator keysAndCertificateGenerator, final NodeKeysEntityRepository nodeKeysEntityRepository,
 			final KeysManager manager, final Codec codec) {
 		this.nodeLockRegistry = registry;
-		this.generator = generator;
+		this.keysAndCertificateGenerator = keysAndCertificateGenerator;
 		this.nodeKeysEntityRepository = nodeKeysEntityRepository;
 		this.keysManager = manager;
 		this.codec = codec;
@@ -144,7 +144,7 @@ public class NodeKeysActivator {
 
 					validateNodeCAX509Elements(privateKeyEntry.getPrivateKey(), certificates);
 
-					nodeKeys = generator.generateNodeKeys(privateKeyEntry.getPrivateKey(), certificates);
+					nodeKeys = keysAndCertificateGenerator.generateNodeKeys(privateKeyEntry.getPrivateKey(), certificates);
 					final byte[] keys = codec.encodeNodeKeysAsKeystore(nodeKeys, password);
 					final NodeKeysEntity nodeKeysEntity = new NodeKeysEntity(nodeId, keys);
 					nodeKeysEntityRepository.save(nodeKeysEntity);

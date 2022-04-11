@@ -17,8 +17,59 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 @Service
 public class PathResolver {
 
-	@Value("${sdm.workspace}")
-	private String workspace;
+	private final String workspace;
+
+	public PathResolver(
+			@Value("${sdm.workspace}")
+			final String workspace) {
+		this.workspace = workspace;
+	}
+
+	/**
+	 * Provides the config directory path in the SDM workspace.
+	 * <p>
+	 * The path corresponds to the location {@value Constants#CONFIG_FILES_BASE_DIR}.
+	 *
+	 * @return the config directory path.
+	 */
+	public Path resolveConfigPath() {
+		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR);
+	}
+
+	/**
+	 * Provides the election event directory path in the SDM workspace for the given election event.
+	 * <p>
+	 * The path corresponds to the location {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the election event path in the SDM workspace.
+	 * @throws NullPointerException     if {@code electionEventId} is null.
+	 * @throws IllegalArgumentException if {@code electionEventId} is not valid.
+	 */
+	public Path resolveElectionEventPath(final String electionEventId) {
+		checkNotNull(electionEventId);
+		validateUUID(electionEventId);
+
+		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId);
+	}
+
+	/**
+	 * Provides the offline directory path in the SDM workspace for the given election event.
+	 * <p>
+	 * The path corresponds to the location {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value
+	 * Constants#CONFIG_DIR_NAME_OFFLINE}.
+	 *
+	 * @param electionEventId the election event id for which to retrieve the election information directory. Must be non-null and a valid UUID.
+	 * @return the offline path in the SDM workspace.
+	 * @throws NullPointerException     if {@code electionEventId} is null.
+	 * @throws IllegalArgumentException if {@code electionEventId} is not valid.
+	 */
+	public Path resolveOfflinePath(final String electionEventId) {
+		checkNotNull(electionEventId);
+		validateUUID(electionEventId);
+
+		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_OFFLINE);
+	}
 
 	/**
 	 * Provides the election information directory path in the SDM workspace for the given election event.
@@ -74,8 +125,8 @@ public class PathResolver {
 	 *
 	 * @param electionEventId the election event the printing directory belongs to. Must be non-null and a valid UUID.
 	 * @return the election event printing path in the SDM workspace.
-	 * @throws NullPointerException     if input is null.
-	 * @throws IllegalArgumentException if input is not valid.
+	 * @throws NullPointerException     if {@code electionEventId} is null.
+	 * @throws IllegalArgumentException if {@code electionEventId} is not valid.
 	 */
 	public Path resolvePrintingPath(final String electionEventId) {
 		checkNotNull(electionEventId);
@@ -93,8 +144,8 @@ public class PathResolver {
 	 *
 	 * @param electionEventId the election event the customer output directory belongs to. Must be non-null and a valid UUID.
 	 * @return the election event customer output path in the SDM workspace.
-	 * @throws NullPointerException     if input is null.
-	 * @throws IllegalArgumentException if input is not valid.
+	 * @throws NullPointerException     if {@code electionEventId} is null.
+	 * @throws IllegalArgumentException if {@code electionEventId} is not valid.
 	 */
 	public Path resolveOutputPath(final String electionEventId) {
 		checkNotNull(electionEventId);
@@ -112,8 +163,8 @@ public class PathResolver {
 	 *
 	 * @param electionEventId the election event the customer input directory belongs to. Must be non-null and a valid UUID.
 	 * @return the election event customer input path in the SDM workspace.
-	 * @throws NullPointerException     if input is null.
-	 * @throws IllegalArgumentException if input is not valid.
+	 * @throws NullPointerException     if {@code electionEventId} is null.
+	 * @throws IllegalArgumentException if {@code electionEventId} is not valid.
 	 */
 	public Path resolveInputPath(final String electionEventId) {
 		checkNotNull(electionEventId);
@@ -131,7 +182,7 @@ public class PathResolver {
 	 *
 	 * @param electionEventAlias the election event the customer output directory belongs to. Must be non-null.
 	 * @return the integration election event output path in the SDM workspace.
-	 * @throws NullPointerException if electionEventAlias is null.
+	 * @throws NullPointerException if {@code electionEventAlias} is null.
 	 */
 	public Path resolveIntegrationOutputPath(final String electionEventAlias) {
 		checkNotNull(electionEventAlias);
@@ -148,7 +199,7 @@ public class PathResolver {
 	 *
 	 * @param electionEventAlias the election event the customer input directory belongs to. Must be non-null.
 	 * @return the integration election event input path in the SDM workspace.
-	 * @throws NullPointerException if electionEventAlias is null.
+	 * @throws NullPointerException if {@code electionEventAlias} is null.
 	 */
 	public Path resolveIntegrationInputPath(final String electionEventAlias) {
 		checkNotNull(electionEventAlias);

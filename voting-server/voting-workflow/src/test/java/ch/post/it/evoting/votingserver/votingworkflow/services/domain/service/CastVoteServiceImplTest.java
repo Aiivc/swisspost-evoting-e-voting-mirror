@@ -84,11 +84,9 @@ public class CastVoteServiceImplTest {
 		voter.setVotingCardSetId("votingCardSetId");
 
 		confirmation = new ConfirmationInformation();
-		confirmation.setCertificate("certificate");
 		confirmation.setCredentialId("credentialId");
 		ConfirmationMessage confirmationMessage = new ConfirmationMessage();
 		confirmationMessage.setConfirmationKey("confirmationKey");
-		confirmationMessage.setSignature("signature");
 		confirmation.setConfirmationMessage(confirmationMessage);
 
 		state = new VotingCardState();

@@ -44,7 +44,7 @@ class FileSystemSmartCardService implements SmartCardService {
 			Files.createDirectories(SMART_CARD_FOLDER);
 			final Path path = SMART_CARD_FILE_PATH;
 			LOGGER.info("Saving smartcard to: {}", path.toAbsolutePath());
-			Files.write(path, Arrays.asList(Base64.getEncoder().encodeToString(encryptedShare.getEncryptedShare()),
+			Files.write(path, Arrays.asList(Base64.getEncoder().encodeToString(encryptedShare.getEncryptedShareBytes()),
 					Base64.getEncoder().encodeToString(encryptedShare.getEncryptedShareSignature()),
 					Base64.getEncoder().encodeToString(encryptedShare.getSecretKeyBytes()), name));
 		} catch (final IOException e) {

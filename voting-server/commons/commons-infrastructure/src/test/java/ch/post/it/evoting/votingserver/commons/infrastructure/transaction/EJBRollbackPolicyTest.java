@@ -3,52 +3,50 @@
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.transaction;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.rmi.RemoteException;
 
 import javax.ejb.ApplicationException;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
-/**
- * Tests of {@link EJBRollbackPolicy}.
- */
-public class EJBRollbackPolicyTest {
+class EJBRollbackPolicyTest {
+
 	@Test
-	public void testImpliesRollbackChecked() {
+	void testImpliesRollbackChecked() {
 		EJBRollbackPolicy policy = EJBRollbackPolicy.getInstance();
 		assertFalse(policy.impliesRollback(new IOException("test")));
 	}
 
 	@Test
-	public void testImpliesRollbackRemote() {
+	void testImpliesRollbackRemote() {
 		EJBRollbackPolicy policy = EJBRollbackPolicy.getInstance();
 		assertTrue(policy.impliesRollback(new RemoteException()));
 	}
 
 	@Test
-	public void testImpliesRollbackUncheckedA() {
+	void testImpliesRollbackUncheckedA() {
 		EJBRollbackPolicy policy = EJBRollbackPolicy.getInstance();
 		assertTrue(policy.impliesRollback(new ExceptionA()));
 	}
 
 	@Test
-	public void testImpliesRollbackUncheckedB() {
+	void testImpliesRollbackUncheckedB() {
 		EJBRollbackPolicy policy = EJBRollbackPolicy.getInstance();
 		assertTrue(policy.impliesRollback(new ExceptionB()));
 	}
 
 	@Test
-	public void testImpliesRollbackUncheckedC() {
+	void testImpliesRollbackUncheckedC() {
 		EJBRollbackPolicy policy = EJBRollbackPolicy.getInstance();
 		assertFalse(policy.impliesRollback(new ExceptionC()));
 	}
 
 	@Test
-	public void testImpliesRollbackUncheckedD() {
+	void testImpliesRollbackUncheckedD() {
 		EJBRollbackPolicy policy = EJBRollbackPolicy.getInstance();
 		assertTrue(policy.impliesRollback(new ExceptionD()));
 	}
@@ -62,7 +60,7 @@ public class EJBRollbackPolicyTest {
 		private static final long serialVersionUID = -230438548958479539L;
 	}
 
-	@ApplicationException(inherited = false, rollback = false)
+	@ApplicationException(inherited = false)
 	public static class ExceptionC extends ExceptionB {
 		private static final long serialVersionUID = 6761900516813693832L;
 	}

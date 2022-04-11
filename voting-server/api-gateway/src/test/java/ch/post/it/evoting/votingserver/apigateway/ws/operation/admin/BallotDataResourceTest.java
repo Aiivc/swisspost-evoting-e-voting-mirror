@@ -35,7 +35,6 @@ import org.slf4j.Logger;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.ElectionInformationAdminClient;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
-import mockit.Deencapsulation;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
@@ -69,34 +68,34 @@ public class BallotDataResourceTest extends JerseyTest {
 	BallotDataResource sut;
 
 	@Test
-	public void addBallotBoxContentAndInformation() throws IOException {
+	public void addBallotBoxInformation() throws IOException {
 
-		int mockedInvocationStatus = 200;
+		final int mockedInvocationStatus = 200;
 
 		commonPreparation();
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.success(ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
 
 		when(electionInformationAdminClient
 				.saveBallotData(eq(BallotDataResource.BALLOTDATA_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID), eq(BALLOT_ID), eq(ADMIN_BOARD_ID),
 						eq(X_FORWARDER_VALUE), eq(TRACK_ID), any())).thenReturn(callMock);
 
-		int status = target(URL_BB_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
+		final int status = target(URL_BB_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
 				.resolveTemplate("ballotId", BALLOT_ID).resolveTemplate("adminBoardId", ADMIN_BOARD_ID).request()
-				.post(Entity.entity(new ArrayList<Object>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
+				.post(Entity.entity(new ArrayList<>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
 
 	@Test
-	public void addBallotBoxContentAndInformationUnsuccessFul() throws IOException {
+	public void addBallotBoxInformationUnsuccessful() throws IOException {
 
-		int mockedInvocationStatus = 400;
+		final int mockedInvocationStatus = 400;
 
 		commonPreparation();
 		@SuppressWarnings("unchecked")
-		Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
+		final Call<ResponseBody> callMock = (Call<ResponseBody>) Mockito.mock(Call.class);
 		when(callMock.execute())
 				.thenReturn(Response.error(mockedInvocationStatus, ResponseBody.create(okhttp3.MediaType.parse("test/html"), new byte[0])));
 
@@ -104,16 +103,14 @@ public class BallotDataResourceTest extends JerseyTest {
 				.saveBallotData(eq(BallotDataResource.BALLOTDATA_PATH), eq(TENANT_ID), eq(ELECTION_EVENT_ID), eq(BALLOT_ID), eq(ADMIN_BOARD_ID),
 						eq(X_FORWARDER_VALUE), eq(TRACK_ID), any())).thenReturn(callMock);
 
-		int status = target(URL_BB_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
+		final int status = target(URL_BB_CONTEXT_DATA).resolveTemplate("tenantId", TENANT_ID).resolveTemplate("electionEventId", ELECTION_EVENT_ID)
 				.resolveTemplate("ballotId", BALLOT_ID).resolveTemplate("adminBoardId", ADMIN_BOARD_ID).request()
-				.post(Entity.entity(new ArrayList<Object>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
+				.post(Entity.entity(new ArrayList<>(), MediaType.APPLICATION_JSON_TYPE)).getStatus();
 
 		Assert.assertEquals(mockedInvocationStatus, status);
 	}
 
 	private void commonPreparation() {
-		Deencapsulation.setField(sut, "trackIdGenerator", trackIdGenerator);
-
 		when(servletRequest.getHeader(anyString())).thenReturn("");
 		when(servletRequest.getRemoteAddr()).thenReturn("");
 		when(servletRequest.getLocalAddr()).thenReturn("");
@@ -125,9 +122,9 @@ public class BallotDataResourceTest extends JerseyTest {
 
 		environmentVariables.set("ELECTION_INFORMATION_CONTEXT_URL", "localhost");
 
-		MockitoAnnotations.initMocks(this);
+		MockitoAnnotations.openMocks(this);
 
-		AbstractBinder binder = new AbstractBinder() {
+		final AbstractBinder binder = new AbstractBinder() {
 			@Override
 			protected void configure() {
 				bind(logger).to(Logger.class);

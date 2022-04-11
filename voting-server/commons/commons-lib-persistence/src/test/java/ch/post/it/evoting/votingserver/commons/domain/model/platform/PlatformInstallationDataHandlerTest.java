@@ -3,12 +3,15 @@
  */
 package ch.post.it.evoting.votingserver.commons.domain.model.platform;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
 import java.security.KeyPair;
 import java.util.Calendar;
 
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
@@ -21,7 +24,7 @@ import ch.post.it.evoting.votingserver.commons.beans.validation.CertificateValid
 import ch.post.it.evoting.votingserver.commons.beans.validation.CertificateValidationServiceImpl;
 import ch.post.it.evoting.votingserver.commons.domain.model.BaseRepository;
 
-public class PlatformInstallationDataHandlerTest {
+class PlatformInstallationDataHandlerTest {
 
 	// Common Name: Root Org CA
 	// Organization: Root Org
@@ -57,104 +60,97 @@ public class PlatformInstallationDataHandlerTest {
 	@SuppressWarnings("unchecked")
 	protected BaseRepository<PlatformCAEntity, Long> repository = Mockito.mock(BaseRepository.class);
 
-	@BeforeClass
-	public static void setUp() throws GeneralCryptoLibException {
+	@BeforeAll
+	static void setUp() throws GeneralCryptoLibException {
 		createCertificates();
 	}
 
 	private static void createCertificates() throws GeneralCryptoLibException {
-		AsymmetricServiceAPI asymmetricService = new AsymmetricService();
-		Calendar platformNow = Calendar.getInstance();
-		Calendar platformFuture = Calendar.getInstance();
+		final AsymmetricServiceAPI asymmetricService = new AsymmetricService();
+		final Calendar platformNow = Calendar.getInstance();
+		final Calendar platformFuture = Calendar.getInstance();
 		platformFuture.add(Calendar.YEAR, 1);
-		KeyPair platformKeyPair = asymmetricService.getKeyPairForSigning();
-		CryptoAPIX509Certificate createRootSelfSignedCertificate = CertificateUtil
+		final KeyPair platformKeyPair = asymmetricService.getKeyPairForSigning();
+		final CryptoAPIX509Certificate createRootSelfSignedCertificate = CertificateUtil
 				.createRootSelfSignedCertificate("Root Org CA", "Root Org", "Online Voting", "CH", platformNow.getTime(), platformFuture.getTime(),
 						platformKeyPair);
 		PLATFORM_CA = PemUtils.certificateToPem(createRootSelfSignedCertificate.getCertificate());
 
-		Calendar maintTrustedNow = Calendar.getInstance();
-		Calendar maintTrustedFuture = Calendar.getInstance();
+		final Calendar maintTrustedNow = Calendar.getInstance();
+		final Calendar maintTrustedFuture = Calendar.getInstance();
 		maintTrustedFuture.add(Calendar.YEAR, 3);
-		KeyPair maintTrustedAuthKeyPair = asymmetricService.getKeyPairForSigning();
-		CryptoAPIX509Certificate maintTrustedAuthSelfSignedCertificate = CertificateUtil
+		final KeyPair maintTrustedAuthKeyPair = asymmetricService.getKeyPairForSigning();
+		final CryptoAPIX509Certificate maintTrustedAuthSelfSignedCertificate = CertificateUtil
 				.createRootSelfSignedCertificate("TEST ROOT CA", "TEST ORGANIZATION", "TEST ORGANIZATIONAL UNIT", "CH", maintTrustedNow.getTime(),
 						maintTrustedFuture.getTime(), maintTrustedAuthKeyPair);
 
-		Calendar intermediateNow = Calendar.getInstance();
-		Calendar intermediateFuture = Calendar.getInstance();
+		final Calendar intermediateNow = Calendar.getInstance();
+		final Calendar intermediateFuture = Calendar.getInstance();
 		intermediateFuture.add(Calendar.YEAR, 2);
-		KeyPair intermediateKeyPair = asymmetricService.getKeyPairForSigning();
-		CryptoAPIX509Certificate intermediateCert = CertificateUtil
+		final KeyPair intermediateKeyPair = asymmetricService.getKeyPairForSigning();
+		final CryptoAPIX509Certificate intermediateCert = CertificateUtil
 				.createIntermediateCertificate("TEST INTERMEDIATE CA", "TEST ORGANIZATION", "TEST ORGANIZATIONAL UNIT", "CH",
 						intermediateNow.getTime(), intermediateFuture.getTime(), intermediateKeyPair, maintTrustedAuthKeyPair,
 						maintTrustedAuthSelfSignedCertificate.getSubjectDn());
 		INTERMEDIATE_CA = PemUtils.certificateToPem(intermediateCert.getCertificate());
 
-		Calendar platformRecertifiedNow = Calendar.getInstance();
-		Calendar platformRecertifiedFuture = Calendar.getInstance();
+		final Calendar platformRecertifiedNow = Calendar.getInstance();
+		final Calendar platformRecertifiedFuture = Calendar.getInstance();
 		platformRecertifiedFuture.add(Calendar.YEAR, 1);
-		KeyPair platformRecertifiedKeyPair = asymmetricService.getKeyPairForSigning();
-		CryptoAPIX509Certificate platformRecertifiedCert = CertificateUtil
+		final KeyPair platformRecertifiedKeyPair = asymmetricService.getKeyPairForSigning();
+		final CryptoAPIX509Certificate platformRecertifiedCert = CertificateUtil
 				.createIntermediateCertificate("swisspost Root CA", "SwissPost", "Online Voting", "CH", platformRecertifiedNow.getTime(),
 						platformRecertifiedFuture.getTime(), platformRecertifiedKeyPair, intermediateKeyPair, intermediateCert.getSubjectDn());
 		PLATFORM_CA_RECERTIFIED = PemUtils.certificateToPem(platformRecertifiedCert.getCertificate());
 	}
 
 	@Test
-	public void testPlatformCertificateChain() {
-		PlatformInstallationData data = new PlatformInstallationData();
-		try {
-			data.setPlatformRootCaPEM(PLATFORM_CA_RECERTIFIED);
-			data.setPlatformRootIssuerCaPEM(INTERMEDIATE_CA);
-			PlatformInstallationDataHandler
-					.savePlatformCertificateChain(data, repository, certificateValidationService, new PlatformCAEntity(), new PlatformCAEntity());
-		} catch (Exception e) {
-			Assert.fail();
-		}
+	void testPlatformCertificateChain() {
+		final PlatformInstallationData data = new PlatformInstallationData();
+		data.setPlatformRootCaPEM(PLATFORM_CA_RECERTIFIED);
+		data.setPlatformRootIssuerCaPEM(INTERMEDIATE_CA);
+
+		assertDoesNotThrow(() -> PlatformInstallationDataHandler.savePlatformCertificateChain(data, repository, certificateValidationService,
+				new PlatformCAEntity(), new PlatformCAEntity()));
+	}
+
+	@Test
+	void testInvalidPlatformCertificateChain() {
+		final PlatformInstallationData data = new PlatformInstallationData();
+		data.setPlatformRootCaPEM(INTERMEDIATE_CA);
+		data.setPlatformRootIssuerCaPEM(PLATFORM_CA);
+
+		final PlatformCAEntity platformRoot = new PlatformCAEntity();
+		final PlatformCAEntity issuerCert = new PlatformCAEntity();
+
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> PlatformInstallationDataHandler.savePlatformCertificateChain(data, repository, certificateValidationService, platformRoot,
+						issuerCert));
+		assertEquals("Certificate validation failed for the following validation types: [SIGNATURE]", exception.getMessage());
 
 	}
 
 	@Test
-	public void testInvalidPlatformCertificateChain() {
-		PlatformInstallationData data = new PlatformInstallationData();
-		try {
-			data.setPlatformRootCaPEM(INTERMEDIATE_CA);
-			data.setPlatformRootIssuerCaPEM(PLATFORM_CA);
-			PlatformInstallationDataHandler
-					.savePlatformCertificateChain(data, repository, certificateValidationService, new PlatformCAEntity(), new PlatformCAEntity());
-			Assert.fail();
-		} catch (Exception e) {
-			Assert.assertEquals("Certificate validation failed for the following validation types: [SIGNATURE]", e.getMessage());
-		}
+	void testSelfSignedPlatformCertificate() {
+		final PlatformInstallationData data = new PlatformInstallationData();
+		data.setPlatformRootCaPEM(PLATFORM_CA);
 
+		assertDoesNotThrow(() -> PlatformInstallationDataHandler.savePlatformCertificateChain(data, repository, certificateValidationService,
+				new PlatformCAEntity(), new PlatformCAEntity()));
 	}
 
 	@Test
-	public void testSelfSignedPlatformCertificate() {
-		PlatformInstallationData data = new PlatformInstallationData();
-		try {
-			data.setPlatformRootCaPEM(PLATFORM_CA);
-			PlatformInstallationDataHandler
-					.savePlatformCertificateChain(data, repository, certificateValidationService, new PlatformCAEntity(), new PlatformCAEntity());
-		} catch (Exception e) {
-			Assert.fail();
-		}
+	void testInvalidSelfSignedPlatformCertificate() {
+		final PlatformInstallationData data = new PlatformInstallationData();
+		data.setPlatformRootCaPEM(PLATFORM_CA_RECERTIFIED);
 
-	}
+		final PlatformCAEntity platformRoot = new PlatformCAEntity();
+		final PlatformCAEntity issuerCert = new PlatformCAEntity();
 
-	@Test
-	public void testInvalidSelfSignedPlatformCertificate() {
-		PlatformInstallationData data = new PlatformInstallationData();
-		try {
-			data.setPlatformRootCaPEM(PLATFORM_CA_RECERTIFIED);
-			PlatformInstallationDataHandler
-					.savePlatformCertificateChain(data, repository, certificateValidationService, new PlatformCAEntity(), new PlatformCAEntity());
-			Assert.fail();
-		} catch (Exception e) {
-			Assert.assertEquals("Certificate validation failed for the following validation types: [SIGNATURE]", e.getMessage());
-		}
-
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> PlatformInstallationDataHandler.savePlatformCertificateChain(data, repository, certificateValidationService, platformRoot,
+						issuerCert));
+		assertEquals("Certificate validation failed for the following validation types: [SIGNATURE]", exception.getMessage());
 	}
 
 }

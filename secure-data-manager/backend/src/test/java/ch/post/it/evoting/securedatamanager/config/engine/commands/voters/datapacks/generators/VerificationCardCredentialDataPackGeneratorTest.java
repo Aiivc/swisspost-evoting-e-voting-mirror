@@ -5,7 +5,6 @@ package ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datap
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.math.BigInteger;
@@ -13,9 +12,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyPair;
-import java.security.PrivateKey;
-import java.security.PublicKey;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.util.HashSet;
@@ -46,7 +42,6 @@ import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalService;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.domain.election.helpers.ReplacementsHolder;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardCredentialDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardCredentialInputDataPack;
 
 @ExtendWith(MockitoExtension.class)
@@ -113,33 +108,10 @@ class VerificationCardCredentialDataPackGeneratorTest {
 	void generateCredentialHappyPath() {
 
 		final VerificationCardCredentialInputDataPack inputDataPack = createInputDataPack();
-		final PrivateKey verificationCardSetIssuerPrivateKey = asymmetricService.getKeyPairForSigning().getPrivate();
 
 		assertDoesNotThrow(() -> verificationCardCredentialDataPackGenerator
-				.generate(inputDataPack, ELECTION_EVENT_ID, VERIFICATION_CARD_ID, VERIFICATION_CARD_SET_ID, verificationCardSetIssuerPrivateKey,
+				.generate(inputDataPack, ELECTION_EVENT_ID, VERIFICATION_CARD_ID, VERIFICATION_CARD_SET_ID,
 						KEYSTORE_SYMMETRIC_ENCRYPTION_KEY.toCharArray(), Paths.get("")));
-	}
-
-	@Test
-	void generateCorrectVerificationCardSignature() throws GeneralCryptoLibException {
-
-		final KeyPair keyPairForSigning = asymmetricService.getKeyPairForSigning();
-		final PrivateKey verificationCardSetIssuerPrivateKey = keyPairForSigning.getPrivate();
-
-		final VerificationCardCredentialDataPack dataPack = verificationCardCredentialDataPackGenerator
-				.generate(createInputDataPack(), ELECTION_EVENT_ID, VERIFICATION_CARD_ID, VERIFICATION_CARD_SET_ID,
-						verificationCardSetIssuerPrivateKey, KEYSTORE_SYMMETRIC_ENCRYPTION_KEY.toCharArray(), Paths.get(""));
-
-		final byte[] signature = dataPack.getSignatureVCardPubKeyEEIDVCID();
-		final PublicKey publicKeyFromSigningKeyPair = keyPairForSigning.getPublic();
-
-		final byte[] eeidAsBytes = ELECTION_EVENT_ID.getBytes(StandardCharsets.UTF_8);
-		final byte[] verificationCardIDAsBytes = VERIFICATION_CARD_ID.getBytes(StandardCharsets.UTF_8);
-		final byte[] publicKeyBytesFromVerificationCardKeyPair = dataPack.getVerificationCardKeyPair().getPublicKeys().toJson()
-				.getBytes(StandardCharsets.UTF_8);
-
-		assertTrue(asymmetricService.verifySignature(signature, publicKeyFromSigningKeyPair, publicKeyBytesFromVerificationCardKeyPair, eeidAsBytes,
-				verificationCardIDAsBytes));
 	}
 
 	@Test

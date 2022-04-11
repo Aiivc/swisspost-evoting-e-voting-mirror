@@ -13,7 +13,6 @@ import ch.post.it.evoting.votingserver.authentication.services.domain.model.vali
 import ch.post.it.evoting.votingserver.authentication.services.domain.service.authenticationcontent.AuthenticationContentService;
 import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 
 /**
  * This class implements the expiration time validation of the challenge information.
@@ -21,8 +20,6 @@ import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessage
 public class ChallengeInformationExpirationTimeValidation implements ChallengeInformationValidation {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChallengeInformationExpirationTimeValidation.class);
-
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 
 	private static final Long CONSTANT_ZERO = 0l;
 
@@ -56,19 +53,19 @@ public class ChallengeInformationExpirationTimeValidation implements ChallengeIn
 		// convert server timestamp to long
 		final long serverTimestamp = Long.parseLong(challengeInformation.getServerChallengeMessage().getTimestamp());
 
-		LOGGER.info(I18N.getMessage("ChallengeInformationExpirationTimeValidation.currentTimestamp"), currentTimestamp);
-		LOGGER.info(I18N.getMessage("ChallengeInformationExpirationTimeValidation.serverTimestamp"), serverTimestamp);
+		LOGGER.info("Current timestamp {}", currentTimestamp);
+		LOGGER.info("Server timestamp {}", serverTimestamp);
 
 		// positive server timestamp
 		if (serverTimestamp < CONSTANT_ZERO) {
-			LOGGER.info(I18N.getMessage("ChallengeInformationExpirationTimeValidation.negativeServerTimestamp"));
+			LOGGER.info("Server timestamp is negative");
 			return false;
 		}
 
 		// positive difference between timestamps
 		final long timestampDifference = currentTimestamp - serverTimestamp;
 		if (timestampDifference < CONSTANT_ZERO) {
-			LOGGER.info(I18N.getMessage("ChallengeInformationExpirationTimeValidation.negativeDifferenceTimestamp"));
+			LOGGER.info("Difference of timestamps is negative");
 			return false;
 		}
 
@@ -78,7 +75,7 @@ public class ChallengeInformationExpirationTimeValidation implements ChallengeIn
 
 		// valid = not expired = true
 		final boolean valid = timestampDifference <= expirationTimeInMilliseconds;
-		LOGGER.info(I18N.getMessage("ChallengeInformationExpirationTimeValidation.expirationTimestampValidationOK"), valid);
+		LOGGER.info("Expiration time OK {}", valid);
 
 		return valid;
 	}

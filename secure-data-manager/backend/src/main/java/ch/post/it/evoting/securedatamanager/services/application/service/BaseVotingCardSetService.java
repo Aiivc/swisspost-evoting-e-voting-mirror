@@ -21,7 +21,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
  * This is an application service that manages voting card sets.
  */
 @Service
-class BaseVotingCardSetService {
+public class BaseVotingCardSetService {
 
 	@Autowired
 	protected PathResolver pathResolver;

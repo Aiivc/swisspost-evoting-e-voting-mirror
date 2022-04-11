@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
-import static java.util.Arrays.asList;
-import static java.util.Collections.emptyList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -23,9 +21,6 @@ import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 
 class ElGamalPublicKeyTest {
 
-	private static BigInteger p;
-	private static BigInteger q;
-	private static BigInteger g;
 	private static ZpSubgroup smallGroup;
 	private static int numKeys;
 	private static List<ZpGroupElement> pubKeys;
@@ -34,9 +29,9 @@ class ElGamalPublicKeyTest {
 	@BeforeAll
 	static void setUp() throws GeneralCryptoLibException {
 
-		p = new BigInteger("23");
-		q = new BigInteger("11");
-		g = new BigInteger("2");
+		BigInteger p = new BigInteger("23");
+		BigInteger q = new BigInteger("11");
+		BigInteger g = new BigInteger("2");
 
 		smallGroup = new ZpSubgroup(g, p, q);
 
@@ -198,84 +193,5 @@ class ElGamalPublicKeyTest {
 		final ElGamalPublicKey other = new ElGamalPublicKey(elements, group);
 
 		assertThrows(GeneralCryptoLibException.class, () -> elGamalPublicKey.multiply(other));
-	}
-
-	@Test
-	void givenArrayOfKeysWhenMultiplyThenOK() throws GeneralCryptoLibException {
-		List<ZpGroupElement> elements = Collections.singletonList(new ZpGroupElement(BigInteger.valueOf(3), smallGroup));
-		final ElGamalPublicKey first = new ElGamalPublicKey(elements, smallGroup);
-		elements = Collections.singletonList(new ZpGroupElement(BigInteger.valueOf(4), smallGroup));
-		final ElGamalPublicKey other = new ElGamalPublicKey(elements, smallGroup);
-
-		final ElGamalPublicKey product = ElGamalPublicKey.multiply(elGamalPublicKey, first, other);
-		assertEquals(smallGroup, product.getGroup());
-
-		final List<ZpGroupElement> productElements = product.getKeys();
-		assertEquals(1, productElements.size());
-		assertEquals(new ZpGroupElement(BigInteger.ONE, smallGroup), productElements.get(0));
-	}
-
-	@Test
-	void givenCollectionOfKeysWhenCombineThenOK() throws GeneralCryptoLibException {
-		final List<ZpGroupElement> elements = Collections.singletonList(new ZpGroupElement(BigInteger.valueOf(3), smallGroup));
-		final ElGamalPublicKey other = new ElGamalPublicKey(elements, smallGroup);
-
-		final ElGamalPublicKey product = ElGamalPublicKey.multiply(asList(elGamalPublicKey, other));
-		assertEquals(smallGroup, product.getGroup());
-
-		final List<ZpGroupElement> productElements = product.getKeys();
-		assertEquals(1, productElements.size());
-		assertEquals(new ZpGroupElement(BigInteger.valueOf(6), smallGroup), productElements.get(0));
-	}
-
-	@Test
-	void givenCollectionOfKeysWithNullWhenCombineThenException() {
-		assertThrows(GeneralCryptoLibException.class, () -> ElGamalPublicKey.multiply(asList(elGamalPublicKey, null)));
-	}
-
-	@Test
-	void givenCollectionOfKeysWithDifferentGroupWhenCombineThenException() throws GeneralCryptoLibException {
-		final ZpSubgroup group = new ZpSubgroup(BigInteger.valueOf(2), BigInteger.valueOf(7), BigInteger.valueOf(3));
-		final List<ZpGroupElement> elements = Collections.singletonList(new ZpGroupElement(BigInteger.valueOf(3), group));
-		final ElGamalPublicKey other = new ElGamalPublicKey(elements, group);
-
-		assertThrows(GeneralCryptoLibException.class, () -> ElGamalPublicKey.multiply(asList(elGamalPublicKey, other)));
-	}
-
-	@Test
-	void givenEmptyCollectionOfKeysWhenCombineThenException() {
-		assertThrows(GeneralCryptoLibException.class, () -> ElGamalPublicKey.multiply(emptyList()));
-	}
-
-	@Test
-	void testBinarySerialization() throws GeneralCryptoLibException {
-		final byte[] bytes = elGamalPublicKey.toBytes();
-		final ElGamalPublicKey other = ElGamalPublicKey.fromBytes(bytes);
-
-		assertEquals(other, elGamalPublicKey);
-	}
-
-	@Test
-	void testInvert() throws GeneralCryptoLibException {
-		final ElGamalPublicKey inverted = elGamalPublicKey.invert();
-		assertEquals(smallGroup, inverted.getGroup());
-		final List<ZpGroupElement> invertedElements = inverted.getKeys();
-
-		assertEquals(2, invertedElements.size());
-		assertEquals(new ZpGroupElement(BigInteger.valueOf(12), smallGroup), invertedElements.get(0));
-		assertEquals(new ZpGroupElement(BigInteger.valueOf(12), smallGroup), invertedElements.get(1));
-	}
-
-	@Test
-	void testDivide() throws GeneralCryptoLibException {
-		final List<ZpGroupElement> elements = Collections.singletonList(new ZpGroupElement(BigInteger.valueOf(6), smallGroup));
-		final ElGamalPublicKey other = new ElGamalPublicKey(elements, smallGroup);
-
-		final ElGamalPublicKey quotient = elGamalPublicKey.divide(other);
-		assertEquals(smallGroup, quotient.getGroup());
-
-		final List<ZpGroupElement> quotientElements = quotient.getKeys();
-		assertEquals(1, quotientElements.size());
-		assertEquals(new ZpGroupElement(BigInteger.valueOf(8), smallGroup), quotientElements.get(0));
 	}
 }

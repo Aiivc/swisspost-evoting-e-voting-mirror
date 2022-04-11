@@ -9,8 +9,6 @@ import static java.util.Collections.unmodifiableList;
 
 import java.math.BigInteger;
 import java.util.Arrays;
-import java.util.Collection;
-import java.util.Iterator;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -69,55 +67,6 @@ public final class ElGamalPublicKey extends AbstractJsonSerializable {
 	 */
 	public static ElGamalPublicKey fromJson(final String json) throws GeneralCryptoLibException {
 		return AbstractJsonSerializable.fromJson(json, ElGamalPublicKey.class);
-	}
-
-	/**
-	 * Deserializes the instance from a given byte array.
-	 *
-	 * @param bytes the bytes
-	 * @return the instance
-	 * @throws GeneralCryptoLibException failed to deserialize the instance.
-	 */
-	public static ElGamalPublicKey fromBytes(final byte[] bytes) throws GeneralCryptoLibException {
-		Validate.notNull(bytes, "bytes");
-		return Codec.decodePublicKey(bytes);
-	}
-
-	/**
-	 * Multiplies given keys. See {@link #multiply(ElGamalPublicKey)} for details.
-	 *
-	 * @param key1   the first key
-	 * @param key2   the second key
-	 * @param others the other keys
-	 * @return the "product" key
-	 * @throws GeneralCryptoLibException some of the keys is {@code null} or uses a different group.
-	 */
-	public static ElGamalPublicKey multiply(final ElGamalPublicKey key1, final ElGamalPublicKey key2, final ElGamalPublicKey... others)
-			throws GeneralCryptoLibException {
-		ElGamalPublicKey product = key1.multiply(key2);
-		for (final ElGamalPublicKey other : others) {
-			product = product.multiply(other);
-		}
-		return product;
-	}
-
-	/**
-	 * Multiplies given keys. The specified collection must not be empty. See {@link #multiply(ElGamalPublicKey)} for details.
-	 *
-	 * @param keys the keys
-	 * @return the "product" key
-	 * @throws GeneralCryptoLibException some of the keys is {@code null} or uses a different group.
-	 */
-	public static ElGamalPublicKey multiply(final Collection<ElGamalPublicKey> keys) throws GeneralCryptoLibException {
-		final Iterator<ElGamalPublicKey> iterator = keys.iterator();
-		if (!iterator.hasNext()) {
-			throw new GeneralCryptoLibException("Keys are missing.");
-		}
-		ElGamalPublicKey product = iterator.next();
-		while (iterator.hasNext()) {
-			product = product.multiply(iterator.next());
-		}
-		return product;
 	}
 
 	/**
@@ -182,40 +131,6 @@ public final class ElGamalPublicKey extends AbstractJsonSerializable {
 		return new ElGamalPublicKey(newElements, zpSubgroup);
 	}
 
-	/**
-	 * "Inverts" this key.
-	 *
-	 * <p>ElGamal public keys with the same number of elements have a group property, namely they are
-	 * members of {@code Zp^n} subgroup, and inversion is considered as a group operation.
-	 *
-	 * @return the inverted key.
-	 */
-	public ElGamalPublicKey invert() {
-		final ZpGroupElement[] newElements = new ZpGroupElement[elements.length];
-		for (int i = 0; i < newElements.length; i++) {
-			newElements[i] = elements[i].invert();
-		}
-		return new ElGamalPublicKey(newElements, zpSubgroup);
-	}
-
-	/**
-	 * "Divides" this key by a given one.
-	 *
-	 * <p>ElGamal public keys with the same number of elements have a group property, namely they are
-	 * members of {@code Zp^n} subgroup, and division is considered as a group operation.
-	 *
-	 * <p>The element number of the returned public key is the minimum of element number of the keys
-	 * being multiplied.
-	 *
-	 * @param other the other
-	 * @return the "quotient" key
-	 * @throws GeneralCryptoLibException the other key is {@code null} or uses a different group.
-	 */
-	public ElGamalPublicKey divide(final ElGamalPublicKey other) throws GeneralCryptoLibException {
-		Validate.notNull(other, "Other key");
-		return multiply(other.invert());
-	}
-
 	@Override
 	public int hashCode() {
 		final int prime = 31;
@@ -245,15 +160,6 @@ public final class ElGamalPublicKey extends AbstractJsonSerializable {
 		} else {
 			return zpSubgroup.equals(other.zpSubgroup);
 		}
-	}
-
-	/**
-	 * Serializes the instance to a byte array.
-	 *
-	 * @return the bytes.
-	 */
-	public byte[] toBytes() {
-		return Codec.encode(this);
 	}
 
 	/**

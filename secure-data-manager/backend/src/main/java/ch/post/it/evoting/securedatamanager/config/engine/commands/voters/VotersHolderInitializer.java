@@ -14,11 +14,9 @@ import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyStore;
 import java.security.PrivateKey;
-import java.security.cert.CertificateException;
 import java.time.ZonedDateTime;
 import java.util.List;
 
-import org.bouncycastle.cms.CMSException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -28,16 +26,16 @@ import ch.post.it.evoting.cryptolib.api.extendedkeystore.KeyStoreService;
 import ch.post.it.evoting.cryptolib.certificates.bean.CredentialProperties;
 import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
 import ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi.CryptoAPIExtendedKeyStore;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.domain.election.helpers.ReplacementsHolder;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.CreateVotingCardSetException;
 import ch.post.it.evoting.securedatamanager.config.commons.domain.common.ConfigurationInput;
 import ch.post.it.evoting.securedatamanager.config.commons.readers.ConfigurationInputReader;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.EncryptionParametersLoader;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.X509CertificateLoader;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardCredentialInputDataPack;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardSetCredentialInputDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialInputDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardSetCredentialInputDataPack;
 
@@ -52,19 +50,19 @@ public class VotersHolderInitializer {
 
 	private final KeyStoreService storesService;
 
-	private final EncryptionParametersLoader encryptionParametersLoader;
+	private final EncryptionParametersService encryptionParametersService;
 
 	public VotersHolderInitializer(final ConfigurationInputReader configurationInputReader, final X509CertificateLoader x509CertificateLoader,
-			final KeyStoreService storesService, final EncryptionParametersLoader encryptionParametersLoader) {
+			final KeyStoreService storesService, final EncryptionParametersService encryptionParametersService) {
 		this.configurationInputReader = configurationInputReader;
 		this.x509CertificateLoader = x509CertificateLoader;
 		this.storesService = storesService;
-		this.encryptionParametersLoader = encryptionParametersLoader;
+		this.encryptionParametersService = encryptionParametersService;
 
 	}
 
 	public VotersParametersHolder init(final VotersParametersHolder holder, final File configurationInputFile)
-			throws IOException, CertificateException, GeneralCryptoLibException {
+			throws IOException, GeneralCryptoLibException {
 
 		try (final InputStream inputStream = Files.newInputStream(configurationInputFile.toPath())) {
 			return init(holder, inputStream);
@@ -72,18 +70,16 @@ public class VotersHolderInitializer {
 	}
 
 	public VotersParametersHolder init(final VotersParametersHolder holder, final InputStream configurationInputStream)
-			throws CertificateException, GeneralCryptoLibException {
+			throws GeneralCryptoLibException {
 
 		final VotingCardCredentialInputDataPack votingCardCredentialInputDataPack;
 		final VotingCardSetCredentialInputDataPack votingCardSetCredentialInputDataPack;
-		final VerificationCardSetCredentialInputDataPack verificationCardSetCredentialInputDataPack;
 		final VerificationCardCredentialInputDataPack verificationCardCredentialInputDataPack;
 		final PrivateKey credentialCAPrivKey;
 		final PrivateKey servicesCAPrivKey;
 		final CryptoAPIX509Certificate credentialsCACert;
 		final CryptoAPIX509Certificate electionCACert;
 		final CryptoAPIX509Certificate servicesCACert;
-		final EncryptionParameters encryptionParameters;
 
 		final Path absoluteBasePath = holder.getAbsoluteBasePath();
 		final String eeID = holder.getEeid();
@@ -157,32 +153,20 @@ public class VotersHolderInitializer {
 		votingCardSetCredentialInputDataPack = initializeVotingCardSetCredentialInputDataPack(eeID, servicesCAPrivKey, servicesCACert,
 				configurationInput);
 
-		verificationCardSetCredentialInputDataPack = initializeVerificationCardSetCredentialInputDataPack(eeID, servicesCAPrivKey, servicesCACert,
-				configurationInput);
-
 		verificationCardCredentialInputDataPack = initializeVerificationCardCredentialInputDataPack(eeID, configurationInput);
 
 		votingCardCredentialInputDataPack.setStartDate(startValidityPeriod);
 		votingCardCredentialInputDataPack.setEndDate(endValidityPeriod);
 
-		verificationCardSetCredentialInputDataPack.setStartDate(startValidityPeriod);
-		verificationCardSetCredentialInputDataPack.setEndDate(endValidityPeriod);
-
 		votingCardSetCredentialInputDataPack.setStartDate(startValidityPeriod);
 		votingCardSetCredentialInputDataPack.setEndDate(endValidityPeriod);
 
-		try {
-			// encryption params file inside election (id) folder
-			encryptionParameters = encryptionParametersLoader.load(absoluteBasePath);
-		} catch (final IOException | CMSException e) {
-			throw new CreateVotingCardSetException(
-					"An error occurred while loading the encryption parameters from the path " + absoluteBasePath.toString() + ": " + e.getMessage(),
-					e);
-		}
+		final GqGroup encryptionGroup = encryptionParametersService.load(holder.getEeid());
+		final EncryptionParameters encryptionParameters = new EncryptionParameters(encryptionGroup.getP().toString(),
+				encryptionGroup.getQ().toString(), encryptionGroup.getGenerator().getValue().toString());
 
 		holder.setVotingCardCredentialInputDataPack(votingCardCredentialInputDataPack);
 		holder.setVotingCardSetCredentialInputDataPack(votingCardSetCredentialInputDataPack);
-		holder.setVerificationCardSetCredentialInputDataPack(verificationCardSetCredentialInputDataPack);
 		holder.setVerificationCardCredentialInputDataPack(verificationCardCredentialInputDataPack);
 		holder.setCredentialCAPrivKey(credentialCAPrivKey);
 		holder.setServicesCAPrivKey(servicesCAPrivKey);
@@ -275,36 +259,15 @@ public class VotersHolderInitializer {
 		return inputDataPack;
 	}
 
-	private VerificationCardSetCredentialInputDataPack initializeVerificationCardSetCredentialInputDataPack(final String eeID,
-			final PrivateKey servicesCAPrivKey, final CryptoAPIX509Certificate servicesCACert, final ConfigurationInput configurationInput) {
-
-		final CredentialProperties verificationCardSetProperties;
-
-		final VerificationCardSetCredentialInputDataPack inputDataPack;
-		verificationCardSetProperties = configurationInput.getVerificationCardSet();
-
-		inputDataPack = new VerificationCardSetCredentialInputDataPack(verificationCardSetProperties);
-		inputDataPack.setParentKeyPair(new KeyPair(servicesCACert.getPublicKey(), servicesCAPrivKey));
-
-		inputDataPack.setEeid(eeID);
-
-		final ReplacementsHolder replacementsHolder = new ReplacementsHolder(eeID);
-		inputDataPack.setReplacementsHolder(replacementsHolder);
-
-		return inputDataPack;
-	}
-
 	private VotingCardCredentialInputDataPack initializeVotingCardCredentialInputDataPack(final String eeID, final PrivateKey credentialCAPrivKey,
 			final CryptoAPIX509Certificate credentialsCACert, final ConfigurationInput configurationInput) {
-		final CredentialProperties credentialSignProperties;
 		final CredentialProperties credentialAuthProperties;
 
 		final VotingCardCredentialInputDataPack inputDataPack;
-		credentialSignProperties = configurationInput.getCredentialSign();
 
 		credentialAuthProperties = configurationInput.getCredentialAuth();
 
-		inputDataPack = new VotingCardCredentialInputDataPack(credentialSignProperties, credentialAuthProperties);
+		inputDataPack = new VotingCardCredentialInputDataPack(credentialAuthProperties);
 		inputDataPack.setParentKeyPair(new KeyPair(credentialsCACert.getPublicKey(), credentialCAPrivKey));
 
 		inputDataPack.setEeid(eeID);

@@ -7,19 +7,19 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import java.util.Arrays;
+import java.util.Collections;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@RunWith(MockitoJUnitRunner.class)
-public class HealthCheckRegistryTest {
+@ExtendWith(MockitoExtension.class)
+class HealthCheckRegistryTest {
 
 	private final HealthCheckRegistry sut = new HealthCheckRegistry();
 
 	@Test
-	public void whenRegisterHealthCheckThenItShouldRunHealthCheck() {
+	void whenRegisterHealthCheckThenItShouldRunHealthCheck() {
 
 		// given
 		HealthCheck mockHealthCheck = mock(HealthCheck.class);
@@ -33,7 +33,7 @@ public class HealthCheckRegistryTest {
 	}
 
 	@Test
-	public void whenUnregisterHealthCheckThenItShouldNotRunHealthCheck() {
+	void whenUnregisterHealthCheckThenItShouldNotRunHealthCheck() {
 		// given
 		HealthCheck mockHealthCheck = mock(HealthCheck.class);
 
@@ -45,11 +45,10 @@ public class HealthCheckRegistryTest {
 
 		// then
 		verify(mockHealthCheck, times(0)).execute();
-
 	}
 
 	@Test
-	public void testRunOnlySomeChecks() {
+	void testRunOnlySomeChecks() {
 
 		// given
 		HealthCheck mockHealthCheck = mock(HealthCheck.class);
@@ -57,11 +56,10 @@ public class HealthCheckRegistryTest {
 		sut.register(HealthCheckValidationType.LOGGING_INITIALIZED, mockHealthCheck);
 		sut.register(HealthCheckValidationType.DATABASE, mockHealthCheck);
 
-		sut.runChecksDifferentFrom(Arrays.asList(HealthCheckValidationType.LOGGING_INITIALIZED));
+		sut.runChecksDifferentFrom(Collections.singletonList(HealthCheckValidationType.LOGGING_INITIALIZED));
 
 		// then
 		verify(mockHealthCheck, times(1)).execute();
-
 	}
 
 }

@@ -80,16 +80,4 @@ public interface BallotBoxRepository extends BaseRepository<BallotBox, Integer> 
 	 */
 	void findAndWriteUsedVotingCards(String tenantId, String electionEventId, VotingCardWriter writer) throws IOException;
 
-	/**
-	 * Find all the failed votes. A failed vote is obtained by getting all the votes that have not
-	 * been confirmed in a confirmation required votation.
-	 *
-	 * @param tenantId        the tenant identifier
-	 * @param electionEventId the election event identifier
-	 * @param ballotBoxId     the ballot box identifier
-	 * @param first           the index of the first element in the page
-	 * @param maxResult       the maximum number of results returned
-	 * @return a list of failed votes in BallotBox entity format
-	 */
-	List<BallotBox> getFailedVotes(String tenantId, String electionEventId, String ballotBoxId, int first, int maxResult);
 }

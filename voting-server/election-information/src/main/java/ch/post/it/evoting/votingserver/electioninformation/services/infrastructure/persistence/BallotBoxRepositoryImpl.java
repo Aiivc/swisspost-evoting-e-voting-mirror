@@ -95,11 +95,11 @@ public class BallotBoxRepositoryImpl extends BaseRepositoryImpl<BallotBox, Integ
 
 		final String exportedBallotBoxSQL =
 				"select fr.tenant_id, fr.election_event_id, fr.voting_card_id, " + "fr.ballot_id, fr.ballot_box_id, fr.vote, "
-						+ "fr.bb_computation_results, fr.vote_cast_code, fr.vc_computation_results, fr.signature "
+						+ "fr.bb_computation_results, fr.vote_cast_code, fr.vc_computation_results "
 						+ "from ( select /*+ FIRST_ROWS(n) */ ft.*, ROWNUM rnum "
 						+ "from (select rownum, B.TENANT_ID,B.ELECTION_EVENT_ID,B.VOTING_CARD_ID,B.BALLOT_ID,B.BALLOT_BOX_ID,B.VOTE, "
 						+ "B.COMPUTATION_RESULTS AS BB_COMPUTATION_RESULTS, "
-						+ "VC.VOTE_CAST_CODE, VC.COMPUTATION_RESULTS AS VC_COMPUTATION_RESULTS, BB.SIGNATURE " + "FROM  BALLOT_BOX B "
+						+ "VC.VOTE_CAST_CODE, VC.COMPUTATION_RESULTS AS VC_COMPUTATION_RESULTS " + "FROM  BALLOT_BOX B "
 						+ "LEFT OUTER JOIN VOTE_CAST_CODE VC "
 						+ "ON B.VOTING_CARD_ID = VC.VOTING_CARD_ID AND B.TENANT_ID = VC.TENANT_ID AND B.ELECTION_EVENT_ID = VC.ELECTION_EVENT_ID "
 						+ "LEFT OUTER JOIN BALLOT_BOX_INFORMATION BB " + "ON B.BALLOT_BOX_ID = BB.BALLOT_BOX_ID "
@@ -129,20 +129,19 @@ public class BallotBoxRepositoryImpl extends BaseRepositoryImpl<BallotBox, Integ
 			// They can be null. In this case we insert them as Empty
 			final String voteCastCode = record[7] != null ? (String) record[7] : StringUtils.EMPTY;
 			final String castCodeComputationResults = record[8] != null ? blobToBase64((Blob) record[8]) : StringUtils.EMPTY;
-			final String signature = record[9] != null ? clobToString((Clob) record[9]) : StringUtils.EMPTY;
 
 			exportedBallotBoxList
 					.add(new ExportedBallotBoxItem.ExportedBallotBoxItemBuilder().setTenantId(expTenantId).setElectionEventId(expElectionEventId)
 							.setVotingCardId(votingCardId).setBallotId(ballotId).setBallotBoxId(expBallotBoxId).setVote(vote)
 							.setVoteComputationResults(voteComputationResults).setVoteCastCode(voteCastCode)
-							.setCastCodeComputationResults(castCodeComputationResults).setSignature(signature).build());
+							.setCastCodeComputationResults(castCodeComputationResults).build());
 		});
 
 		return exportedBallotBoxList;
 
 	}
 
-	private String blobToBase64(Blob blob) {
+	private String blobToBase64(final Blob blob) {
 		try {
 			return new String(Base64.getEncoder().encode(blob.getBytes(1L, (int) blob.length())), StandardCharsets.UTF_8);
 		} catch (SQLException e) {
@@ -225,21 +224,6 @@ public class BallotBoxRepositoryImpl extends BaseRepositoryImpl<BallotBox, Integ
 		} catch (HibernateException e) {
 			throw new CryptoLibException("Error getting used voting cards", e);
 		}
-	}
-
-	@Override
-	public List<BallotBox> getFailedVotes(String tenantId, String electionEventId, String ballotBoxId, int first, int maxResult) {
-		final TypedQuery<BallotBox> query = entityManager.createQuery(
-				"SELECT b FROM BallotBox b WHERE b.tenantId = :tenantId AND b.electionEventId = :electionEventId "
-						+ "AND b.ballotBoxId = :ballotBoxId "
-						+ "AND b.votingCardId NOT IN ( SELECT cb.votingCardId FROM CleansedBallotBox cb WHERE cb.tenantId = :tenantId AND cb.electionEventId = :electionEventId AND cb.ballotBoxId = :ballotBoxId  )",
-				BallotBox.class);
-		query.setFirstResult(first);
-		query.setMaxResults(maxResult);
-		query.setParameter(PARAMETER_ELECTION_EVENT_ID, electionEventId);
-		query.setParameter(PARAMETER_BALLOT_BOX_ID, ballotBoxId);
-		query.setParameter(PARAMETER_TENANT_ID, tenantId);
-		return query.getResultList();
 	}
 
 }

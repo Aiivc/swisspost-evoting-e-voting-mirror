@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.services;
 
+import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -186,11 +187,7 @@ public class MixDecBallotBoxService {
 		// Send the mixing data to a node.
 		final int nodeId = mixnetState.getNodeToVisit();
 
-		// QUEUE_PATTERN = prefix#nodeId#suffix
-		final String queuePattern = System.getenv().get("MIXING_DECRYPT_REQUEST_QUEUE_PATTERN");
-		final String queueName = queuePattern.replaceFirst("#nodeId#", String.valueOf(nodeId));
-
-		final Queue partialMixingDecryptQueue = new Queue(queueName);
+		final Queue partialMixingDecryptQueue = new Queue(MIX_DEC_ONLINE_REQUEST_PATTERN + nodeId);
 
 		LOGGER.info("Sending MixnetState for mixing... [electionEventId: {}, ballotBoxId: {}, queue {}]",
 				mixnetState.getPayload().getElectionEventId(), mixnetState.getPayload().getBallotBoxId(), partialMixingDecryptQueue);

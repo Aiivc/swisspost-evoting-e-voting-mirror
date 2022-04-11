@@ -46,15 +46,6 @@
     "parentName": "servicesca",
     "credentialType": "SIGN"
   },
-  "credentialSign": {
-    "name": "credentialSign",
-    "alias": {
-      "privateKey": "sign"
-    },
-    "propertiesFile": "certificateProperties/credentialSignX509Certificate.properties",
-    "parentName": "credentialsca",
-    "credentialType": "SIGN"
-  },
   "credentialAuth": {
     "name": "credentialAuth",
     "alias": {

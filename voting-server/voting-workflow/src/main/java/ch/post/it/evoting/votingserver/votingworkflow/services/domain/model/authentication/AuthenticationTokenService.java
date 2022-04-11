@@ -21,7 +21,6 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExcep
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.beans.verificationset.VerificationSet;
 import ch.post.it.evoting.votingserver.commons.util.JsonUtils;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotTextRepository;
@@ -30,7 +29,6 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.stat
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStates;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.verification.Verification;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.verification.VerificationRepository;
-import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.verificationset.VerificationSetRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VotingCardStateService;
 
 /**
@@ -40,8 +38,6 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.Vo
 public class AuthenticationTokenService {
 
 	private static final String VERIFICATION_CARD = "verificationCard";
-
-	private static final String VERIFICATION_CARD_SET = "verificationCardSet";
 
 	private static final String BALLOT_BOX = "ballotBox";
 
@@ -78,10 +74,6 @@ public class AuthenticationTokenService {
 	// The EJB instance for retrieving ballot text
 	@EJB
 	private BallotTextRepository ballotTextRepository;
-
-	// The EJB instance for retrieving verification card sets
-	@EJB
-	private VerificationSetRepository verificationSetRepository;
 
 	// The voting card state service
 	@EJB
@@ -149,14 +141,6 @@ public class AuthenticationTokenService {
 		return authenticationTokenRepository.getAuthenticationToken(tenantId, electionEventId, credentialId, challengeInformation);
 	}
 
-	// Gets the verification card set data json.
-	private JsonObject getVerificationCardSetDataJson(String tenantId, String electionEventId, String verificationCardSetId)
-			throws IOException, ResourceNotFoundException {
-		VerificationSet verificationCardSet = verificationSetRepository
-				.findByTenantElectionEventVerificationCardSetId(tenantId, electionEventId, verificationCardSetId);
-		return JsonUtils.getJsonObject(objectMapper.writeValueAsString(verificationCardSet));
-	}
-
 	// Gets the verification card data json.
 	private JsonObject getVerificationCardDataJson(String tenantId, String electionEventId, String verificationCardId)
 			throws IOException, ResourceNotFoundException {
@@ -214,12 +198,8 @@ public class AuthenticationTokenService {
 		String verificationCardId = authToken.getVoterInformation().getVerificationCardId();
 		JsonValue verificationCardJson = getVerificationCardDataJson(tenantId, electionEventId, verificationCardId);
 
-		// Obtains the verification card set
-		String verificationCardSetId = authToken.getVoterInformation().getVerificationCardSetId();
-		JsonValue verificationCardSetJson = getVerificationCardSetDataJson(tenantId, electionEventId, verificationCardSetId);
-
 		authTokenObjectBuilder.add(BALLOT, ballotJson).add(BALLOT_TEXTS, ballotTextJson).add(BALLOT_TEXTS_SIGNATURE, ballotTextSignatureJson)
-				.add(BALLOT_BOX, ballotBoxJson).add(VERIFICATION_CARD, verificationCardJson).add(VERIFICATION_CARD_SET, verificationCardSetJson);
+				.add(BALLOT_BOX, ballotBoxJson).add(VERIFICATION_CARD, verificationCardJson);
 	}
 
 }

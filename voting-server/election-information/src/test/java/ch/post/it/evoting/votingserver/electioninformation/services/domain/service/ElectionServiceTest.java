@@ -23,14 +23,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxInformation;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxInformationRepository;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.validation.ElectionValidationRequest;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.service.election.ElectionService;
-import ch.post.it.evoting.votingserver.electioninformation.services.domain.service.election.ElectionServiceImpl;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ElectionServiceTest {
@@ -44,7 +42,7 @@ public class ElectionServiceTest {
 	public static String seconds_600 = "600";
 	private static LocalDateTime now;
 	@InjectMocks
-	private final ElectionService electionService = new ElectionServiceImpl();
+	private final ElectionService electionService = new ElectionService();
 	@Mock
 	private BallotBoxInformationRepository ballotBoxInformationRepository;
 	private DateTimeFormatter formatter;
@@ -69,7 +67,7 @@ public class ElectionServiceTest {
 	}
 
 	@Test
-	public void electionBeforeDateFrom() throws ResourceNotFoundException, GeneralCryptoLibException {
+	public void electionBeforeDateFrom() throws ResourceNotFoundException {
 		final JsonObjectBuilder jsonObject = Json.createObjectBuilder();
 		final BallotBoxInformation ballotBoxInformation = new BallotBoxInformation();
 		jsonObject.add("startDate", now.plusDays(days_4).format(formatter)).add("endDate", now.plusDays(days_8).format(formatter))

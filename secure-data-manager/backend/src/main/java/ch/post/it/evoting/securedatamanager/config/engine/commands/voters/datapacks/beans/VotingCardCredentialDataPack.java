@@ -10,21 +10,9 @@ import ch.post.it.evoting.securedatamanager.config.commons.datapacks.beans.Seria
 
 public class VotingCardCredentialDataPack extends SerializedCredentialDataPack {
 
-	private KeyPair keyPairSign;
-
 	private KeyPair keyPairAuth;
 
-	private CryptoAPIX509Certificate certificateSign;
-
 	private CryptoAPIX509Certificate certificateAuth;
-
-	public KeyPair getKeyPairSign() {
-		return keyPairSign;
-	}
-
-	public void setKeyPairSign(final KeyPair keyPairSign) {
-		this.keyPairSign = keyPairSign;
-	}
 
 	public KeyPair getKeyPairAuth() {
 		return keyPairAuth;
@@ -32,14 +20,6 @@ public class VotingCardCredentialDataPack extends SerializedCredentialDataPack {
 
 	public void setKeyPairAuth(final KeyPair keyPairAuth) {
 		this.keyPairAuth = keyPairAuth;
-	}
-
-	public CryptoAPIX509Certificate getCertificateSign() {
-		return certificateSign;
-	}
-
-	public void setCertificateSign(final CryptoAPIX509Certificate certificateSign) {
-		this.certificateSign = certificateSign;
 	}
 
 	public CryptoAPIX509Certificate getCertificateAuth() {

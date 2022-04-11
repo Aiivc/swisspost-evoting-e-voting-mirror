@@ -17,7 +17,15 @@ import java.math.BigInteger;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.DeserializationFeature;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
+import com.fasterxml.jackson.databind.module.SimpleModule;
+
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.cryptolib.commons.serialization.BigIntegerDeserializer;
+import ch.post.it.evoting.cryptolib.commons.serialization.BigIntegerSerializer;
 
 class ZpGroupElementTest {
 
@@ -34,18 +42,6 @@ class ZpGroupElementTest {
 		g = new BigInteger("2");
 
 		groupG2Q11 = new ZpSubgroup(g, p, q);
-	}
-
-	@Test
-	void givenToJsonStringThenCanReconstructElement() throws GeneralCryptoLibException {
-		final ZpGroupElement element = new ZpGroupElement(new BigInteger("2"), p, q);
-
-		final String jsonStr = element.toJson();
-
-		final ZpGroupElement reconstructedElement = ZpGroupElement.fromJson(jsonStr);
-
-		final String errorMsg = "Reconstructed Zp group element does not equal original element.";
-		assertEquals(reconstructedElement, element, errorMsg);
 	}
 
 	@Test
@@ -104,22 +100,6 @@ class ZpGroupElementTest {
 		final ZpGroupElement element = new ZpGroupElement(value, groupG2Q11);
 
 		assertEquals(value, element.getValue(), "The result has a wrong value");
-	}
-
-	@Test
-	void givenAnElementWhenInvertedThenSucceeds() throws GeneralCryptoLibException {
-		final BigInteger value = new BigInteger("16");
-		final BigInteger expectedInverseValue = new BigInteger("13");
-
-		invertAndAssert(value, expectedInverseValue);
-	}
-
-	@Test
-	void givenAnElementWithValueOneWhenInvertedThenResultIsOne() throws GeneralCryptoLibException {
-		final BigInteger value = BigInteger.ONE;
-		final BigInteger expectedInverseValue = BigInteger.ONE;
-
-		invertAndAssert(value, expectedInverseValue);
 	}
 
 	@Test
@@ -252,12 +232,19 @@ class ZpGroupElementTest {
 	 * the ZpGroupElement.
 	 */
 	@Test
-	void testToJson() throws GeneralCryptoLibException {
+	void testToJson() throws GeneralCryptoLibException, JsonProcessingException {
 		final ZpGroupElement element = new ZpGroupElement(new BigInteger("2"), groupG2Q11);
 
 		final String jsonStr = element.toJson();
 
-		final ZpGroupElement reconstructedElement = ZpGroupElement.fromJson(jsonStr);
+		ObjectMapper mapper = new ObjectMapper();
+		mapper.configure(SerializationFeature.WRAP_ROOT_VALUE, true);
+		mapper.configure(DeserializationFeature.UNWRAP_ROOT_VALUE, true);
+		final SimpleModule module = new SimpleModule();
+		module.addSerializer(new BigIntegerSerializer());
+		module.addDeserializer(BigInteger.class, new BigIntegerDeserializer());
+		mapper.registerModule(module);
+		final ZpGroupElement reconstructedElement = mapper.readValue(jsonStr, ZpGroupElement.class);
 
 		final String errorMessage = "The reconstructed Zp group element does not equal the original element.";
 		assertEquals(reconstructedElement, element, errorMessage);
@@ -270,22 +257,6 @@ class ZpGroupElementTest {
 
 		assertAll(() -> assertTrue(toString.contains("=2,")), () -> assertTrue(toString.contains("=" + groupG2Q11.getP().toString())),
 				() -> assertTrue(toString.contains("=" + groupG2Q11.getQ().toString())));
-	}
-
-	@Test
-	final void givenNullZpSubgroupPParamThenJsonDeserializationThrowsException() {
-		final String jsonStr = "{\"zpGroupElement\":{\"q\":\"Cw==\",\"p\":null,\"value\":\"Ag==\"}}";
-
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> ZpGroupElement.fromJson(jsonStr));
-		assertEquals("Zp subgroup p parameter is null.", exception.getMessage());
-	}
-
-	@Test
-	final void givenNullZpSubgroupQParamThenJsonDeserializationThrowsException() {
-		final String jsonStr = "{\"zpGroupElement\":{\"q\":null,\"p\":\"Fw==\",\"value\":\"Ag==\"}}";
-
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> ZpGroupElement.fromJson(jsonStr));
-		assertEquals("Zp subgroup q parameter is null.", exception.getMessage());
 	}
 
 	/**
@@ -325,17 +296,4 @@ class ZpGroupElementTest {
 		assertEquals(expectedResult, result.getValue(), "The multiplication result is not the expected one");
 	}
 
-	/**
-	 * Inverts the element with the value {@code elementValue}, and checks whether the result is the {@code expectedInverseValue}.
-	 *
-	 * @param elementValue         The value of the element to invert.
-	 * @param expectedInverseValue The expected result of the invert operation of the element with value {@code elementValue}.
-	 */
-	private void invertAndAssert(final BigInteger elementValue, final BigInteger expectedInverseValue) throws GeneralCryptoLibException {
-		final ZpGroupElement element = new ZpGroupElement(elementValue, groupG2Q11);
-
-		final ZpGroupElement inverse = element.invert();
-
-		assertEquals(expectedInverseValue, inverse.getValue(), "The returned element is not the inverse");
-	}
 }

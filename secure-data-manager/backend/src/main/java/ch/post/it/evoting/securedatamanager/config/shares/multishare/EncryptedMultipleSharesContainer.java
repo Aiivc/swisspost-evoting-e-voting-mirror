@@ -8,11 +8,9 @@ import java.security.PublicKey;
 import java.util.Arrays;
 
 import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
 import ch.post.it.evoting.cryptolib.api.secretsharing.ThresholdSecretSharingServiceAPI;
-import ch.post.it.evoting.cryptolib.commons.destroy.SecretKeyDestroyer;
 import ch.post.it.evoting.cryptolib.secretsharing.service.ThresholdSecretSharingService;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.EncryptedShare;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.SharesCrypto;
@@ -25,13 +23,13 @@ import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.Share
 public class EncryptedMultipleSharesContainer {
 
 	// public part
-	private final transient byte[] encryptedShare;
+	private final byte[] encryptedShare;
 
 	// public part
-	private final transient byte[] encryptedShareSignature;
+	private final byte[] encryptedShareSignature;
 
 	// private part
-	private transient byte[] secretKeyBytes;
+	private byte[] secretKeyBytes;
 
 	// cryptographic helper
 	private SharesCrypto sharesCrypto;
@@ -75,11 +73,9 @@ public class EncryptedMultipleSharesContainer {
 	public EncryptedMultipleSharesContainer(final Share share, final PrivateKey boardPrivate) {
 		initServices();
 
-		final SecretKeyDestroyer secretKeyDestroyer = new SecretKeyDestroyer();
 		final SecretKey shareSecretKey = sharesCrypto.generateSecretKey();
 		secretKeyBytes = sharesCrypto.serializeSecretKey(shareSecretKey);
 		encryptedShare = sharesCrypto.encryptShare(thresholdSecretSharingServiceAPI.serialize(share), shareSecretKey);
-		secretKeyDestroyer.destroyInstances((SecretKeySpec) shareSecretKey);
 		encryptedShareSignature = sharesCrypto.signShare(encryptedShare, boardPrivate);
 	}
 
@@ -125,11 +121,7 @@ public class EncryptedMultipleSharesContainer {
 	}
 
 	private byte[] clone(final byte[] value) {
-		if (value == null) {
-			return null;
-		} else {
-			return value.clone();
-		}
+		return value == null ? null : value.clone();
 	}
 
 	private void initServices() {

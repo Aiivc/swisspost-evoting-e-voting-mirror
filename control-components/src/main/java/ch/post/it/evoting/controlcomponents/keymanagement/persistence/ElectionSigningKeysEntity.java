@@ -11,7 +11,7 @@ import javax.persistence.Table;
 import javax.persistence.Version;
 
 @Entity
-@Table(name = "CC_ELECTION_SIGNING_KEYS")
+@Table(name = "ELECTION_SIGNING_KEYS")
 @IdClass(ElectionSigningKeysEntityPrimaryKey.class)
 public class ElectionSigningKeysEntity {
 
@@ -22,8 +22,8 @@ public class ElectionSigningKeysEntity {
 	private String electionEventId;
 
 	@Version
-	@Column(name = "CHANGECONTROLID")
-	private Integer version;
+	@Column(name = "CHANGE_CONTROL_ID")
+	private Integer changeControlId;
 
 	private byte[] keys;
 

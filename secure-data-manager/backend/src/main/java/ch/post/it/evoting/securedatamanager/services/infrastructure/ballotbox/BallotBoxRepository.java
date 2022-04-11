@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox;
 
@@ -67,13 +67,13 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	 * @return the ballot identifier.
 	 */
 	public String getBallotId(final String ballotBoxId) {
-		String ballotBoxAsJson = find(ballotBoxId);
+		final String ballotBoxAsJson = find(ballotBoxId);
 		// simple check if there is a voting card set data returned
 		if (JsonConstants.EMPTY_OBJECT.equals(ballotBoxAsJson)) {
 			return "";
 		}
 
-		JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
+		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
 		return ballotBox.getJsonObject(JSON_NAME_PARAM_BALLOT).getString(JsonConstants.ID);
 	}
 
@@ -85,16 +85,16 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	 * @throws DatabaseException failed to list aliases.
 	 */
 	public List<String> listAliases(final String ballotId) {
-		String sql = "select alias from " + entityName() + " where ballot.id = :ballotId";
-		Map<String, Object> parameters = singletonMap("ballotId", ballotId);
-		List<ODocument> documents;
+		final String sql = "select alias from " + entityName() + " where ballot.id = :ballotId";
+		final Map<String, Object> parameters = singletonMap("ballotId", ballotId);
+		final List<ODocument> documents;
 		try {
 			documents = selectDocuments(sql, parameters, -1);
-		} catch (OException e) {
+		} catch (final OException e) {
 			throw new DatabaseException("Failed to list aliases.", e);
 		}
-		List<String> aliases = new ArrayList<>(documents.size());
-		for (ODocument document : documents) {
+		final List<String> aliases = new ArrayList<>(documents.size());
+		for (final ODocument document : documents) {
 			aliases.add(document.field("alias", String.class));
 		}
 		return aliases;
@@ -107,17 +107,17 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	 */
 	public void updateRelatedBallotAlias(final List<String> ballotBoxIds) {
 		try {
-			for (String id : ballotBoxIds) {
-				ODocument ballotBox = getDocument(id);
-				String ballotId = ballotBox.field("ballot.id", String.class);
-				List<String> aliases = ballotRepository.listAliases(ballotId);
+			for (final String id : ballotBoxIds) {
+				final ODocument ballotBox = getDocument(id);
+				final String ballotId = ballotBox.field("ballot.id", String.class);
+				final List<String> aliases = ballotRepository.listAliases(ballotId);
 				// should be only one alias. to maintain compatibility with FE,
 				// save
 				// as comma-separated string
 				ballotBox.field(JSON_NAME_PARAM_BALLOT_ALIAS, StringUtils.join(aliases, ","));
 				saveDocument(ballotBox);
 			}
-		} catch (OException e) {
+		} catch (final OException e) {
 			throw new DatabaseException("Failed to update related ballot aliases.", e);
 		}
 	}
@@ -129,7 +129,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	 * @return the ballot boxes in JSON format
 	 */
 	public String findByElectoralAuthority(final String id) {
-		Map<String, Object> attributes = singletonMap(JsonConstants.ELECTORAL_AUTHORITY_DOT_ID, id);
+		final Map<String, Object> attributes = singletonMap(JsonConstants.ELECTORAL_AUTHORITY_DOT_ID, id);
 		return list(attributes);
 	}
 

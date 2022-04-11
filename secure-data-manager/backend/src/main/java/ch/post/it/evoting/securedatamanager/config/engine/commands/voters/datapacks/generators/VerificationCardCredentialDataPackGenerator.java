@@ -39,18 +39,13 @@ public class VerificationCardCredentialDataPackGenerator extends ElGamalCredenti
 	}
 
 	public VerificationCardCredentialDataPack generate(final VerificationCardCredentialInputDataPack inputDataPack, final String eeid,
-			final String verificationCardID, final String verificationCardSetID, final PrivateKey verificationCardSetIssuerPrivKey,
+			final String verificationCardID, final String verificationCardSetID,
 			final char[] keystoreSymmetricEncryptionKey, final Path absoluteBasePath) throws GeneralCryptoLibException {
 
 		final VerificationCardCredentialDataPack dataPack = new VerificationCardCredentialDataPack();
 
 		final ElGamalKeyPair verificationCardKeypair = retrieveVerificationCardKeyPair(eeid, verificationCardID, verificationCardSetID, dataPack,
 				absoluteBasePath);
-
-		final byte[] signature = generateSignature(eeid, verificationCardID, verificationCardSetID, verificationCardSetIssuerPrivKey,
-				verificationCardKeypair);
-
-		dataPack.setSignatureVCardPubKeyEEIDVCID(signature);
 
 		final CryptoExtendedKeyStoreWithPBKDF keyStore = createCryptoKeyStoreWithPBKDF();
 		saveToKeyStore(inputDataPack, keyStore, keystoreSymmetricEncryptionKey, verificationCardKeypair);
@@ -63,31 +58,6 @@ public class VerificationCardCredentialDataPackGenerator extends ElGamalCredenti
 
 		putKeyInKeystore(keyStore, verificationCardKeypair.getPrivateKeys(), keystoreSymmetricEncryptionKey,
 				inputDataPack.getVerificationCardProperties().getAlias().get(Constants.CONFIGURATION_VERIFICATION_CARD_PRIVATE_KEY_JSON_TAG));
-	}
-
-	private byte[] generateSignature(final String eeid, final String verificationCardID, final String verificationCardSetID,
-			final PrivateKey verificationCardSetIssuerPrivKey, final ElGamalKeyPair verificationCardKeypair) {
-
-		final byte[] eeidAsBytes = eeid.getBytes(StandardCharsets.UTF_8);
-		final byte[] verificationCardIDAsBytes = verificationCardID.getBytes(StandardCharsets.UTF_8);
-
-		final byte[] signature;
-		try {
-			final byte[] verificationCardPublicKeyAsBytes = verificationCardKeypair.getPublicKeys().toJson().getBytes(StandardCharsets.UTF_8);
-			signature = asymmetricService
-					.sign(verificationCardSetIssuerPrivKey, verificationCardPublicKeyAsBytes, eeidAsBytes, verificationCardIDAsBytes);
-		} catch (final GeneralCryptoLibException e) {
-
-			LOGGER.error(ConfigGeneratorLogEvents.GENVCD_ERROR_GENERATING_VERIFICATION_CARD_PUBLIC_KEY.getInfo(), eeid, Constants.ADMIN_ID,
-					Constants.VERIFCS_ID, verificationCardSetID, Constants.VERIFC_ID, verificationCardID, Constants.ERR_DESC, e.getMessage());
-
-			throw new GenerateVerificationCardDataException(
-					"An error occurred while trying to sign using the Verification Card Issuer Private Key: " + e.getMessage(), e);
-		}
-
-		LOGGER.debug(ConfigGeneratorLogEvents.GENVCD_SUCCESS_GENERATING_VERIFICATION_CARD_PUBLIC_KEY.getInfo(), eeid, Constants.ADMIN_ID,
-				Constants.VERIFCS_ID, verificationCardSetID, Constants.VERIFC_ID, verificationCardID);
-		return signature;
 	}
 
 	private ElGamalKeyPair retrieveVerificationCardKeyPair(final String eeid, final String verificationCardID, final String verificationCardSetID,

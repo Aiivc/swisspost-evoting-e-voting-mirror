@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.health;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
@@ -14,63 +16,60 @@ import java.sql.Statement;
 
 import javax.sql.DataSource;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@RunWith(MockitoJUnitRunner.class)
-public class DatabaseHealthCheckTest {
+@ExtendWith(MockitoExtension.class)
+class DatabaseHealthCheckTest {
 
 	@Mock
-	DataSource mockDataSource;
+	private DataSource mockDataSource;
 
 	@Test
-	public void whenDatabaseIsAvailableShouldReturnHealthy_WithoutValidationQuery() throws Exception {
-
+	void whenDatabaseIsAvailableShouldReturnHealthyWithoutValidationQuery() {
 		// given
-		DatabaseHealthCheck sut = new DatabaseHealthCheck(mockDataSource);
+		final DatabaseHealthCheck sut = new DatabaseHealthCheck(mockDataSource);
 
 		// when
-		HealthCheck.HealthCheckResult result = sut.execute();
+		final HealthCheck.HealthCheckResult result = sut.execute();
 
 		// then
-		Assert.assertTrue(result.getHealthy());
+		assertTrue(result.getHealthy());
 	}
 
 	@Test
-	public void whenDatabaseIsAvailableShouldReturnHealthy_WithValidationQuery() throws Exception {
-
+	void whenDatabaseIsAvailableShouldReturnHealthyWithValidationQuery() throws Exception {
 		// given
-		DatabaseHealthCheck sut = new DatabaseHealthCheck(mockDataSource, null, null, "select 1");
-		Connection mockConnection = mock(Connection.class);
-		Statement mockStatement = mock(Statement.class);
+		final DatabaseHealthCheck sut = new DatabaseHealthCheck(mockDataSource, null, null, "select 1");
+		final Connection mockConnection = mock(Connection.class);
+		final Statement mockStatement = mock(Statement.class);
 		when(mockStatement.execute(anyString())).thenReturn(true);
 		when(mockConnection.createStatement()).thenReturn(mockStatement);
 		when(mockDataSource.getConnection()).thenReturn(mockConnection);
 
 		// when
-		HealthCheck.HealthCheckResult result = sut.execute();
+		final HealthCheck.HealthCheckResult result = sut.execute();
 
 		// then
-		Assert.assertTrue(result.getHealthy());
+		assertTrue(result.getHealthy());
 	}
 
 	@Test
-	public void whenDatabaseIsNotAvailableShouldReturnHealthy_WithValidationQuery() throws Exception {
-
+	void whenDatabaseIsNotAvailableShouldReturnHealthyWithValidationQuery() throws Exception {
 		// given
-		DatabaseHealthCheck sut = new DatabaseHealthCheck(mockDataSource, null, null, "select 1");
-		Connection mockConnection = mock(Connection.class);
-		Statement mockStatement = mock(Statement.class);
+		final DatabaseHealthCheck sut = new DatabaseHealthCheck(mockDataSource, null, null, "select 1");
+		final Connection mockConnection = mock(Connection.class);
+		final Statement mockStatement = mock(Statement.class);
 		doThrow(SQLException.class).when(mockStatement).execute(anyString());
 		when(mockConnection.createStatement()).thenReturn(mockStatement);
 		when(mockDataSource.getConnection()).thenReturn(mockConnection);
+
 		// when
-		HealthCheck.HealthCheckResult result = sut.execute();
+		final HealthCheck.HealthCheckResult result = sut.execute();
 
 		// then
-		Assert.assertFalse(result.getHealthy());
+		assertFalse(result.getHealthy());
 	}
 }

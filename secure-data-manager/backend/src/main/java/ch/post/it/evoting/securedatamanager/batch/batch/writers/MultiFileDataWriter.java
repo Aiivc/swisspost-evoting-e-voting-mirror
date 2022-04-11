@@ -10,41 +10,29 @@ import java.nio.file.Path;
 import java.util.stream.Stream;
 
 import org.apache.commons.io.FilenameUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.batch.item.ExecutionContext;
 import org.springframework.batch.item.file.FlatFileItemWriter;
 import org.springframework.batch.item.file.transform.LineAggregator;
 import org.springframework.core.io.FileSystemResource;
 
-import ch.post.it.evoting.logging.api.domain.Level;
-import ch.post.it.evoting.logging.api.domain.LogContent;
-import ch.post.it.evoting.logging.api.factory.LoggingFactory;
-import ch.post.it.evoting.logging.api.formatter.MessageFormatter;
-import ch.post.it.evoting.logging.api.writer.LoggingWriter;
-import ch.post.it.evoting.logging.core.factory.LoggingFactoryLog4j;
-import ch.post.it.evoting.logging.core.formatter.PipeSeparatedFormatter;
 import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateVerificationCardCodesException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents;
 
 public class MultiFileDataWriter<T> extends FlatFileItemWriter<T> {
 
-	protected final LoggingWriter loggingWriter;
+	private static final Logger LOGGER = LoggerFactory.getLogger(MultiFileDataWriter.class);
+
 	private final Path basePath;
 	private final int maxNumCredentialsPerFile;
 	private int numLinesRead;
 	private int fileNumber;
 
 	protected MultiFileDataWriter(final Path basePath, final int maxNumCredentialsPerFile) {
-
 		this.basePath = basePath;
 		this.maxNumCredentialsPerFile = maxNumCredentialsPerFile;
-
-		final MessageFormatter formatter = new PipeSeparatedFormatter("OV", "SDM");
-		final LoggingFactory loggerFactory = new LoggingFactoryLog4j(formatter);
-		this.loggingWriter = loggerFactory.getLogger(MultiFileDataWriter.class);
-
 		validateInput();
-
 		initialize();
 	}
 
@@ -89,9 +77,7 @@ public class MultiFileDataWriter<T> extends FlatFileItemWriter<T> {
 					.forEach(File::delete);
 		} catch (final IOException e) {
 			final String errorMsg = "Error - could not delete all pre-existing credential data files. " + e.getMessage();
-			loggingWriter.log(Level.ERROR,
-					new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENCREDAT_ERROR_GENERATING_KEYSTORE).user(Constants.ADMIN_ID)
-							.additionalInfo(Constants.ERR_DESC, errorMsg).createLogInfo());
+			LOGGER.error(errorMsg);
 			throw new GenerateVerificationCardCodesException(errorMsg);
 		}
 	}

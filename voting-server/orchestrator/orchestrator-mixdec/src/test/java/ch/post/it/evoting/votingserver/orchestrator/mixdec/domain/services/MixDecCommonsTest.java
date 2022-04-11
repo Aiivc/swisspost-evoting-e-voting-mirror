@@ -3,28 +3,28 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.services;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.domain.returncodes.KeyCreationDTO;
 
-public class MixDecCommonsTest {
+class MixDecCommonsTest {
 
 	@Test
-	public void whenGenerateKeyThenExpectedValue() {
+	void whenGenerateKeyThenExpectedValue() {
 
-		String ee = "AAAAAAAAAAA";
-		String ea = "BBBBBBBBBBB";
-		String tracking = "CCCCCCCCCCC";
+		final String ee = "AAAAAAAAAAA";
+		final String ea = "BBBBBBBBBBB";
+		final String tracking = "CCCCCCCCCCC";
 
-		KeyCreationDTO keyCreationDTO = new KeyCreationDTO();
+		final KeyCreationDTO keyCreationDTO = new KeyCreationDTO();
 		keyCreationDTO.setElectionEventId(ee);
 		keyCreationDTO.setResourceId(ea);
 		keyCreationDTO.setRequestId(tracking);
 
-		String output = MixDecCommons.getMixDecKeyGenerationKey(keyCreationDTO);
-		String expectedOutput = String.format("MIXDEC_KEY_GENERATION.%s.%s.%s", ee, ea, tracking);
+		final String output = MixDecCommons.getMixDecKeyGenerationKey(keyCreationDTO);
+		final String expectedOutput = String.format("MIXDEC_KEY_GENERATION.%s.%s.%s", ee, ea, tracking);
 
 		assertEquals(expectedOutput, output);
 	}

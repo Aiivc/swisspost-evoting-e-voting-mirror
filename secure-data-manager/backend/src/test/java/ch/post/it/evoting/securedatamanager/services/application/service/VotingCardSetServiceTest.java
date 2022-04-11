@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 import static java.nio.file.Files.exists;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -26,36 +25,28 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.PublicKey;
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
 import java.util.stream.Collectors;
 
-import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.input.ReversedLinesFileReader;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
-
-import com.google.gson.Gson;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
-import ch.post.it.evoting.domain.election.VerificationCardSetData;
 import ch.post.it.evoting.domain.election.VoteVerificationContextData;
+import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedObject;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.ConfigObjectMapper;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.application.service.requestBeans.SignRequest;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -71,16 +62,12 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 @ExtendWith(MockitoExtension.class)
 @SpringJUnitConfig(VotingCardSetServiceTestSpringConfig.class)
 class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
-	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetServiceTest.class);
 
 	private static final String ELECTION_EVENT_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
 	private static final String VERIFICATION_CARD_SET_ID = "9a0";
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
 	private static final String ONLINE_PATH = "ONLINE";
 	private static final String VOTE_VERIFICATION_FOLDER = "voteVerification";
-
-	@TempDir
-	Path tempDir;
 
 	@Autowired
 	private VotingCardSetService votingCardSetService;
@@ -140,25 +127,18 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 
 	private void verifyVoteVerificationJSONs(final PublicKey publicKey, final Path outputPath) throws IOException {
 
-		final Path signedVerificationCardSetData = Paths
-				.get(outputPath.toString(), "voteVerification/9a0/", Constants.CONFIG_FILE_NAME_SIGNED_VERIFICATIONSET_DATA);
 		final Path signedVerificationContextData = Paths
 				.get(outputPath.toString(), "voteVerification/9a0/", Constants.CONFIG_FILE_NAME_SIGNED_VERIFICATION_CONTEXT_DATA);
 
-		assertAll(() -> assertTrue(exists(signedVerificationCardSetData)), () -> assertTrue(exists(signedVerificationContextData)));
+		assertTrue(exists(signedVerificationContextData));
 
 		final ConfigObjectMapper mapper = new ConfigObjectMapper();
-
-		final SignedObject signedVerificationCardSetDataObj = mapper.fromJSONFileToJava(signedVerificationCardSetData.toFile(), SignedObject.class);
-		final String signatureVerCardSetData = signedVerificationCardSetDataObj.getSignature();
 
 		final SignedObject signedVerificationContextDataObj = mapper.fromJSONFileToJava(signedVerificationContextData.toFile(), SignedObject.class);
 		final String signatureVerCardContextData = signedVerificationContextDataObj.getSignature();
 
-		JsonSignatureService.verify(publicKey, signatureVerCardSetData, VerificationCardSetData.class);
 		JsonSignatureService.verify(publicKey, signatureVerCardContextData, VoteVerificationContextData.class);
 
-		Files.deleteIfExists(signedVerificationCardSetData);
 		Files.deleteIfExists(signedVerificationContextData);
 	}
 
@@ -297,7 +277,7 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void generateEncryptParamsGenerationFails() throws IOException, ResourceNotFoundException, InvalidStatusTransitionException {
+	void generateEncryptParamsGenerationFails() throws ResourceNotFoundException, InvalidStatusTransitionException {
 		setStatusForVotingCardSetFromRepository("VCS_DOWNLOADED", votingCardSetRepositoryMock);
 
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
@@ -306,7 +286,7 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void generateReadBallotBoxId4VotingCardSetIdEmpty() throws IOException, ResourceNotFoundException, InvalidStatusTransitionException {
+	void generateReadBallotBoxId4VotingCardSetIdEmpty() throws ResourceNotFoundException, InvalidStatusTransitionException {
 		setStatusForVotingCardSetFromRepository("VCS_DOWNLOADED", votingCardSetRepositoryMock);
 
 		when(votingCardSetRepositoryMock.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
@@ -316,7 +296,7 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void generateReadBallotId4BallotBoxIdEmpty() throws IOException, ResourceNotFoundException, InvalidStatusTransitionException {
+	void generateReadBallotId4BallotBoxIdEmpty() throws ResourceNotFoundException, InvalidStatusTransitionException {
 
 		when(votingCardSetRepositoryMock.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn("");
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
@@ -327,7 +307,7 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void generateGenerateBallotDataFails() throws IOException, ResourceNotFoundException, InvalidStatusTransitionException {
+	void generateGenerateBallotDataFails() throws ResourceNotFoundException, InvalidStatusTransitionException {
 		setStatusForVotingCardSetFromRepository("VCS_DOWNLOADED", votingCardSetRepositoryMock);
 
 		when(votingCardSetRepositoryMock.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
@@ -343,7 +323,7 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void generateGenerateBallotBoxDataDoneFails() throws IOException, ResourceNotFoundException, InvalidStatusTransitionException {
+	void generateGenerateBallotBoxDataDoneFails() throws ResourceNotFoundException, InvalidStatusTransitionException {
 		setStatusForVotingCardSetFromRepository("VCS_DOWNLOADED", votingCardSetRepositoryMock);
 
 		when(votingCardSetRepositoryMock.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
@@ -365,7 +345,7 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void generateFailsGenerateBallotBoxDataDone() throws IOException, ResourceNotFoundException, InvalidStatusTransitionException {
+	void generateFailsGenerateBallotBoxDataDone() throws ResourceNotFoundException, InvalidStatusTransitionException {
 
 		when(votingCardSetRepositoryMock.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
 		when(ballotBoxRepository.getBallotId(BALLOT_BOX_ID)).thenReturn(BALLOT_ID);
@@ -394,7 +374,7 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void generateFailsGenerateBallotBoxDataNotDone() throws IOException, ResourceNotFoundException, InvalidStatusTransitionException {
+	void generateFailsGenerateBallotBoxDataNotDone() throws ResourceNotFoundException, InvalidStatusTransitionException {
 		setStatusForVotingCardSetFromRepository("VCS_DOWNLOADED", votingCardSetRepositoryMock);
 
 		when(votingCardSetRepositoryMock.getBallotBoxId(VOTING_CARD_SET_ID)).thenReturn(BALLOT_BOX_ID);
@@ -416,7 +396,7 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	void generateGenerateBallotBoxDataNotDone() throws IOException, ResourceNotFoundException, InvalidStatusTransitionException {
+	void generateGenerateBallotBoxDataNotDone() throws ResourceNotFoundException, InvalidStatusTransitionException {
 		when(idleStatusService.getIdLock(anyString())).thenReturn(false);
 
 		assertTrue(votingCardSetService.generate(VOTING_CARD_SET_ID, ELECTION_EVENT_ID).isSuccessful());
@@ -453,52 +433,4 @@ class VotingCardSetServiceTest extends VotingCardSetServiceTestBase {
 
 		assertThrows(InvalidStatusTransitionException.class, () -> votingCardSetService.download(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
 	}
-
-	private void copyTestFiles() throws IOException, URISyntaxException {
-		FileUtils.copyDirectory(getPathOfFileInResources(Paths.get("VotingCardSetServiceTest")).toFile(), tempDir.toFile());
-	}
-
-	@Test
-	void testBeanToJson() throws IOException, URISyntaxException {
-
-		copyTestFiles();
-
-		final SignRequest signRequest = getSignRequest();
-		final Gson gson = new Gson();
-		final SignRequest fromJson = gson.fromJson(gson.toJson(signRequest), SignRequest.class);
-
-		assertAll(() -> assertEquals(signRequest.getElectionEventId(), fromJson.getElectionEventId()),
-				() -> assertEquals(signRequest.getCertificatesChain().size(), fromJson.getCertificatesChain().size()));
-
-	}
-
-	private SignRequest getSignRequest() throws IOException {
-		final SignRequest signRequest = new SignRequest();
-		signRequest.setVotingCardSetId(VOTING_CARD_SET_ID);
-		signRequest.setElectionEventId(ELECTION_EVENT_ID);
-		signRequest.setPrivateKeyPEM(SigningTestData.PRIVATE_KEY_PEM);
-		signRequest.setCertificatesChain(getCertificatesChain());
-
-		return signRequest;
-	}
-
-	private List<String> getCertificatesChain() throws IOException {
-
-		final String adapterSignTenantCertName = "tenant_100.pem";
-		final String adapterSignRootCertName = "rootCA.pem";
-
-		final String certificatesPathStr = tempDir.toAbsolutePath().toString();
-		final Path tenantCertPath = Paths.get(certificatesPathStr, adapterSignTenantCertName);
-		final Path rootCertPath = Paths.get(certificatesPathStr, adapterSignRootCertName);
-
-		final List<String> certificates = new ArrayList<>();
-		certificates.add(new String(Files.readAllBytes(tenantCertPath), StandardCharsets.UTF_8));
-		certificates.add(new String(Files.readAllBytes(rootCertPath), StandardCharsets.UTF_8));
-
-		LOGGER.info("Used Tenant certificate: {}", adapterSignTenantCertName);
-		LOGGER.info("Used Root certificate: {}", adapterSignRootCertName);
-
-		return certificates;
-	}
-
 }

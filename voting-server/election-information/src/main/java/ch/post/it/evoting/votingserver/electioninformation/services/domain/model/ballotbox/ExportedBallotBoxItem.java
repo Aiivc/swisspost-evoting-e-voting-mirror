@@ -23,8 +23,6 @@ public class ExportedBallotBoxItem {
 
 	private final String castCodeComputationResults;
 
-	private final String signature;
-
 	private ExportedBallotBoxItem(final ExportedBallotBoxItemBuilder builder) {
 		this.tenantId = builder.tenantId;
 		this.electionEventId = builder.electionEventId;
@@ -35,7 +33,6 @@ public class ExportedBallotBoxItem {
 		this.voteComputationResults = builder.voteComputationResults;
 		this.voteCastCode = builder.voteCastCode;
 		this.castCodeComputationResults = builder.castCodeComputationResults;
-		this.signature = builder.signature;
 	}
 
 	public String getTenantId() {
@@ -66,10 +63,6 @@ public class ExportedBallotBoxItem {
 		return voteCastCode;
 	}
 
-	public String getSignature() {
-		return signature;
-	}
-
 	public String getCastCodeComputationResults() {
 		return castCodeComputationResults;
 	}
@@ -97,8 +90,6 @@ public class ExportedBallotBoxItem {
 		private String voteCastCode;
 
 		private String castCodeComputationResults;
-
-		private String signature;
 
 		public ExportedBallotBoxItemBuilder setTenantId(final String tenantId) {
 			this.tenantId = tenantId;
@@ -142,11 +133,6 @@ public class ExportedBallotBoxItem {
 
 		public ExportedBallotBoxItemBuilder setVoteComputationResults(final String voteComputationResults) {
 			this.voteComputationResults = voteComputationResults;
-			return this;
-		}
-
-		public ExportedBallotBoxItemBuilder setSignature(final String signature) {
-			this.signature = signature;
 			return this;
 		}
 

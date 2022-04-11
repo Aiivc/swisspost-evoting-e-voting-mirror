@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 package ch.post.it.evoting.controlcomponents.keymanagement;
 
 import static java.nio.file.Files.createTempFile;
@@ -18,7 +21,6 @@ import org.springframework.stereotype.Service;
 public class NodeKeyTestService {
 
 	public static final String NODE_ALIAS = "ccncakey";
-
 
 	public static IntermediateCAKeystore getOneIntermediateCAKeystore() throws IOException {
 		return copyIntermediateCAKeystore(1).get(0);

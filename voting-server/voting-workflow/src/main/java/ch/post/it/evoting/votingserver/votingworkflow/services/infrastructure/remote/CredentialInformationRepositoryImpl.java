@@ -13,7 +13,6 @@ import ch.post.it.evoting.votingserver.commons.beans.authentication.CredentialIn
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication.CredentialInformationRepository;
@@ -28,8 +27,6 @@ public class CredentialInformationRepositoryImpl implements CredentialInformatio
 
 	private static final String AUTHENTICATION_INFORMATION_PATH = PROPERTIES.getPropertyValue("AUTHENTICATION_INFORMATION_PATH");
 
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
-
 	private static final Logger LOGGER = LoggerFactory.getLogger(CredentialInformationRepositoryImpl.class);
 
 	@Inject
@@ -43,8 +40,7 @@ public class CredentialInformationRepositoryImpl implements CredentialInformatio
 	}
 
 	/**
-	 * Searches the associated authentication information for the given parameters using a Rest
-	 * client.
+	 * Searches the associated authentication information for the given parameters using a Rest client.
 	 *
 	 * @param tenantId        - identifier of the tenant.
 	 * @param electionEventId - identifier of the election event .
@@ -56,17 +52,20 @@ public class CredentialInformationRepositoryImpl implements CredentialInformatio
 	public CredentialInformation findByTenantElectionEventCredential(String tenantId, String electionEventId, String credentialId)
 			throws ResourceNotFoundException, ApplicationException {
 
-		LOGGER.info(I18N.getMessage("CredentialInformationRepoImpl.getAuthInfo"), tenantId, electionEventId, credentialId);
+		LOGGER.info("Getting authentication information. [tenantId: {}, electionEventId: {}, credentialId: {}]", tenantId, electionEventId,
+				credentialId);
 
 		try {
 			CredentialInformation credentialInformation = RetrofitConsumer.processResponse(authenticationClient
 					.findByTenantElectionEventCredential(trackId.getTrackId(), AUTHENTICATION_INFORMATION_PATH, tenantId, electionEventId,
 							credentialId));
-			LOGGER.info(I18N.getMessage("CredentialInformationRepoImpl.getAuthInfo.found"), tenantId, electionEventId, credentialId);
+			LOGGER.info("Authentication information found. [tenantId: {}, electionEventId: {}, credentialId: {}]", tenantId, electionEventId,
+					credentialId);
 
 			return credentialInformation;
 		} catch (ResourceNotFoundException e) {
-			LOGGER.error(I18N.getMessage("CredentialInformationRepoImpl.getAuthInfo.notFound"), tenantId, electionEventId, credentialId);
+			LOGGER.error("Authentication information not found. [tenantId: {}, electionEventId: {}, credentialId: {}]", tenantId, electionEventId,
+					credentialId);
 			throw e;
 		}
 	}

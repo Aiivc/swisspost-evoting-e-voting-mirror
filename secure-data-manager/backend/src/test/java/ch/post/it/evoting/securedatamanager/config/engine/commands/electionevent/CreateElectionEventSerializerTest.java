@@ -38,8 +38,6 @@ import ch.post.it.evoting.cryptolib.certificates.service.CertificatesService;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesService;
 import ch.post.it.evoting.domain.election.AuthenticationParams;
-import ch.post.it.evoting.domain.election.ElectionInformationParams;
-import ch.post.it.evoting.domain.election.VotingWorkflowContextData;
 import ch.post.it.evoting.domain.election.helpers.ReplacementsHolder;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.domain.CreateElectionEventCertificatePropertiesContainer;
@@ -95,16 +93,8 @@ class CreateElectionEventSerializerTest {
 		final String challengeResExpTime = (String) inputProperties.get("challengeResExpTime");
 		final String authTokenExpTime = (String) inputProperties.get("authTokenExpTime");
 		final String challengeLength = (String) inputProperties.get("challengeLength");
-		final String numVotesPerVotingCard = (String) inputProperties.get("numVotesPerVotingCard");
-		final String numVotesPerAuthToken = (String) inputProperties.get("numVotesPerAuthToken");
-		final String maxNumberOfAttempts = (String) inputProperties.get("maxNumberOfAttempts");
-
-		final ElectionInformationParams electionInformationParams = new ElectionInformationParams(numVotesPerVotingCard, numVotesPerAuthToken);
 
 		final AuthenticationParams authenticationParams = new AuthenticationParams(challengeResExpTime, authTokenExpTime, challengeLength);
-
-		final VotingWorkflowContextData votingWorkflowContextData = new VotingWorkflowContextData();
-		votingWorkflowContextData.setMaxNumberOfAttempts(maxNumberOfAttempts);
 
 		final String outputPath = "./target/output";
 		final Path electionPath = Paths.get(outputPath, ELECTION_EVENT_ID);
@@ -112,13 +102,12 @@ class CreateElectionEventSerializerTest {
 		final Path onlinePath = electionPath.resolve(Constants.CONFIG_DIR_NAME_ONLINE);
 		final Path autenticationPath = onlinePath.resolve(Constants.CONFIG_DIR_NAME_AUTHENTICATION);
 		final Path electionInformationPath = onlinePath.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION);
-		final Path votingWorkFlowPath = onlinePath.resolve(Constants.CONFIG_DIR_NAME_VOTINGWORKFLOW);
 
 		final CreateElectionEventCertificatePropertiesContainer createElectionEventCertificateProperties = getCertificateProperties();
 
 		final CreateElectionEventParametersHolder holder = new CreateElectionEventParametersHolder(electionInputDataPack, Paths.get(outputPath),
-				electionPath, offlinePath, autenticationPath, electionInformationPath, votingWorkFlowPath, authenticationParams,
-				electionInformationParams, votingWorkflowContextData, Constants.EMPTY, createElectionEventCertificateProperties);
+				electionPath, offlinePath, autenticationPath, electionInformationPath, authenticationParams, Constants.EMPTY,
+				createElectionEventCertificateProperties);
 
 		final Path outputDirectory = electionPath.resolve(Constants.CONFIG_DIR_NAME_CUSTOMER).resolve(Constants.CONFIG_DIR_NAME_OUTPUT);
 		createDirectories(outputDirectory);
@@ -146,17 +135,20 @@ class CreateElectionEventSerializerTest {
 		final File onLineFolder = new File(eeidFolder, Constants.CONFIG_DIR_NAME_ONLINE);
 		final File authenticationFolder = new File(onLineFolder, Constants.CONFIG_DIR_NAME_AUTHENTICATION);
 		final File electionInformationFolder = new File(onLineFolder, Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION);
-		final File votingWorkflowFolder = new File(onLineFolder, Constants.CONFIG_DIR_NAME_VOTINGWORKFLOW);
 
 		assertAll(
 				// check folders structure
-				() -> assertTrue(outputFolder.exists()), () -> assertTrue(eeidFolder.exists()), () -> assertTrue(offLineFolder.exists()),
-				() -> assertTrue(onLineFolder.exists()), () -> assertTrue(authenticationFolder.exists()),
-				() -> assertTrue(electionInformationFolder.exists()), () -> assertTrue(votingWorkflowFolder.exists()),
+				() -> assertTrue(outputFolder.exists()),
+				() -> assertTrue(eeidFolder.exists()),
+				() -> assertTrue(offLineFolder.exists()),
+				() -> assertTrue(onLineFolder.exists()),
+				() -> assertTrue(authenticationFolder.exists()),
+				() -> assertTrue(electionInformationFolder.exists()),
 
 				// check number of files generated
-				() -> assertEquals(9, offLineFolder.list().length), () -> assertEquals(2, authenticationFolder.list().length),
-				() -> assertEquals(1, electionInformationFolder.list().length), () -> assertEquals(1, votingWorkflowFolder.list().length));
+				() -> assertEquals(9, offLineFolder.list().length),
+				() -> assertEquals(2, authenticationFolder.list().length),
+				() -> assertEquals(0, electionInformationFolder.list().length));
 	}
 
 	private void setInputDataProperties(final Properties inputProperties, final ElectionInputDataPack electionInputDataPack) {

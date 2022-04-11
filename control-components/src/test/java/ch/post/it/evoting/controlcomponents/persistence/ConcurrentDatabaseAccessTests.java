@@ -27,9 +27,9 @@ import org.springframework.test.context.ActiveProfiles;
 
 import com.google.common.base.Strings;
 
-import ch.post.it.evoting.controlcomponents.returncodes.domain.ComputedVerificationCard;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.ComputedVerificationCardRepository;
-import ch.post.it.evoting.controlcomponents.returncodes.domain.primarykey.ComputedVerificationCardPrimaryKey;
+import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateEntity;
+import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateEntityRepository;
+import ch.post.it.evoting.controlcomponents.voting.VerificationCardStatePrimaryKey;
 
 /**
  * These test are here to simulate multiple JVMs accessing the same shared resources on the database. This is the case when the control components are
@@ -43,11 +43,11 @@ import ch.post.it.evoting.controlcomponents.returncodes.domain.primarykey.Comput
 class ConcurrentDatabaseAccessTests {
 
 	@Autowired
-	ComputedVerificationCardRepository computedVerificationCardRepository;
+	VerificationCardStateEntityRepository verificationCardStateEntityRepository;
 
 	@AfterEach
 	public void cleanUp() {
-		computedVerificationCardRepository.deleteAll();
+		verificationCardStateEntityRepository.deleteAll();
 	}
 
 	@RepeatedTest(5)
@@ -57,6 +57,7 @@ class ConcurrentDatabaseAccessTests {
 
 		final String electionEventId = Strings.padEnd("", 32, '0');
 		final String verificationCardSetId = Strings.padEnd("", 32, '0');
+		final String verificationCardId = Strings.padEnd("", 32, '0');
 
 		final CountDownLatch checkLatch = new CountDownLatch(numThreads);
 		final CountDownLatch saveLatch = new CountDownLatch(1);
@@ -64,10 +65,10 @@ class ConcurrentDatabaseAccessTests {
 		final ExecutorService executorService = Executors.newFixedThreadPool(numThreads, new CustomizableThreadFactory("lock-"));
 
 		final CompletableFuture<?> saveFirst = CompletableFuture.runAsync(
-				checkTogetherThenSaveFirst(checkLatch, saveLatch, electionEventId, verificationCardSetId),
+				checkTogetherThenSaveFirst(checkLatch, saveLatch, electionEventId, verificationCardSetId, verificationCardId),
 				executorService);
 		final CompletableFuture<?> saveSecond = CompletableFuture.runAsync(
-				checkTogetherThenSaveSecond(checkLatch, saveLatch, electionEventId, verificationCardSetId),
+				checkTogetherThenSaveSecond(checkLatch, saveLatch, electionEventId, verificationCardSetId, verificationCardId),
 				executorService);
 
 		executorService.shutdown();
@@ -77,43 +78,49 @@ class ConcurrentDatabaseAccessTests {
 		assertFalse(saveFirst.isCompletedExceptionally());
 		assertTrue(saveSecond.isCompletedExceptionally());
 
-		final ComputedVerificationCardPrimaryKey id = new ComputedVerificationCardPrimaryKey(electionEventId, verificationCardSetId);
-		final Optional<ComputedVerificationCard> optionalComputedVerificationCard = computedVerificationCardRepository.findById(id);
-		assertTrue(optionalComputedVerificationCard.isPresent());
-		assertEquals(0, optionalComputedVerificationCard.get().getConfirmationAttempts());
+		final VerificationCardStatePrimaryKey id = new VerificationCardStatePrimaryKey(electionEventId, verificationCardSetId, verificationCardId);
+		final Optional<VerificationCardStateEntity> optionalVerificationCardState = verificationCardStateEntityRepository.findById(id);
+		assertTrue(optionalVerificationCardState.isPresent());
+		assertEquals(0, optionalVerificationCardState.get().getConfirmationAttempts());
 
 		final Throwable cause = getCause(saveSecond);
 		assertInstanceOf(DataIntegrityViolationException.class, cause);
 	}
 
-	Runnable checkTogetherThenSaveFirst(final CountDownLatch checkLatch, final CountDownLatch saveLatch, final String electionEventId, final String verificationCardSetId) {
+	Runnable checkTogetherThenSaveFirst(final CountDownLatch checkLatch, final CountDownLatch saveLatch, final String electionEventId,
+			final String verificationCardSetId, final String verificationCardId) {
 		return () -> {
-			final ComputedVerificationCardPrimaryKey primaryKey = new ComputedVerificationCardPrimaryKey(electionEventId, verificationCardSetId);
+			final VerificationCardStatePrimaryKey id = new VerificationCardStatePrimaryKey(electionEventId, verificationCardSetId,
+					verificationCardId);
 
-			if (!computedVerificationCardRepository.findById(primaryKey).isPresent()) {
+			if (!verificationCardStateEntityRepository.findById(id).isPresent()) {
 				checkLatch.countDown();
 
-				awaitWithRuntimeException(checkLatch, 1, TimeUnit.SECONDS);
+				awaitOneSecondWithRuntimeException(checkLatch);
 
-				final ComputedVerificationCard entity = new ComputedVerificationCard(electionEventId, verificationCardSetId);
-				computedVerificationCardRepository.save(entity);
+				final VerificationCardStateEntity entity = new VerificationCardStateEntity(electionEventId, verificationCardSetId,
+						verificationCardId);
+				verificationCardStateEntityRepository.save(entity);
 				saveLatch.countDown();
 			}
 		};
 	}
 
-	Runnable checkTogetherThenSaveSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch, final String electionEventId, final String verificationCardSetId) {
+	Runnable checkTogetherThenSaveSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch, final String electionEventId,
+			final String verificationCardSetId, final String verificationCardId) {
 		return () -> {
-			final ComputedVerificationCardPrimaryKey primaryKey = new ComputedVerificationCardPrimaryKey(electionEventId, verificationCardSetId);
+			final VerificationCardStatePrimaryKey id = new VerificationCardStatePrimaryKey(electionEventId, verificationCardSetId,
+					verificationCardId);
 
-			if (!computedVerificationCardRepository.findById(primaryKey).isPresent()) {
+			if (!verificationCardStateEntityRepository.findById(id).isPresent()) {
 				checkLatch.countDown();
 
-				awaitWithRuntimeException(checkLatch, 1, TimeUnit.SECONDS);
-				awaitWithRuntimeException(saveLatch, 1, TimeUnit.SECONDS);
+				awaitOneSecondWithRuntimeException(checkLatch);
+				awaitOneSecondWithRuntimeException(saveLatch);
 
-				final ComputedVerificationCard entity = new ComputedVerificationCard(electionEventId, verificationCardSetId);
-				computedVerificationCardRepository.save(entity);
+				final VerificationCardStateEntity entity = new VerificationCardStateEntity(electionEventId, verificationCardSetId,
+						verificationCardId);
+				verificationCardStateEntityRepository.save(entity);
 			}
 		};
 	}
@@ -123,9 +130,10 @@ class ConcurrentDatabaseAccessTests {
 
 		final String electionEventId = Strings.padEnd("", 32, '0');
 		final String verificationCardSetId = Strings.padEnd("", 32, '0');
+		final String verificationCardId = Strings.padEnd("", 32, '0');
 
-		final ComputedVerificationCard entity = new ComputedVerificationCard(electionEventId, verificationCardSetId);
-		computedVerificationCardRepository.save(entity);
+		final VerificationCardStateEntity entity = new VerificationCardStateEntity(electionEventId, verificationCardSetId, verificationCardId);
+		verificationCardStateEntityRepository.save(entity);
 
 		final int numThreads = 2;
 		final CountDownLatch getLatch = new CountDownLatch(numThreads);
@@ -135,11 +143,10 @@ class ConcurrentDatabaseAccessTests {
 
 		final int firstUpdateValue = 1;
 		final CompletableFuture<?> updateFirst = CompletableFuture.runAsync(
-				getTogetherThenUpdateFirst(getLatch, saveLatch, electionEventId, verificationCardSetId, firstUpdateValue),
+				getTogetherThenUpdateFirst(getLatch, saveLatch, electionEventId, verificationCardSetId, verificationCardId),
 				executorService);
-		final int secondUpdateValue = 2;
 		final CompletableFuture<?> updateSecond = CompletableFuture.runAsync(
-				getTogetherThenUpdateSecond(getLatch, saveLatch, electionEventId, verificationCardSetId, secondUpdateValue),
+				getTogetherThenUpdateSecond(getLatch, saveLatch, electionEventId, verificationCardSetId, verificationCardId),
 				executorService);
 
 		executorService.shutdown();
@@ -149,47 +156,51 @@ class ConcurrentDatabaseAccessTests {
 		assertFalse(updateFirst.isCompletedExceptionally());
 		assertTrue(updateSecond.isCompletedExceptionally());
 
-		final ComputedVerificationCardPrimaryKey id = new ComputedVerificationCardPrimaryKey(electionEventId, verificationCardSetId);
-		final Optional<ComputedVerificationCard> optionalComputedVerificationCard = computedVerificationCardRepository.findById(id);
-		assertTrue(optionalComputedVerificationCard.isPresent());
-		assertEquals(firstUpdateValue, optionalComputedVerificationCard.get().getConfirmationAttempts());
+		final VerificationCardStatePrimaryKey id = new VerificationCardStatePrimaryKey(electionEventId, verificationCardSetId, verificationCardId);
+		final Optional<VerificationCardStateEntity> optionalVerificationCardState = verificationCardStateEntityRepository.findById(id);
+		assertTrue(optionalVerificationCardState.isPresent());
+		assertEquals(firstUpdateValue, optionalVerificationCardState.get().getConfirmationAttempts());
 
 		final Throwable cause = getCause(updateSecond);
 		assertInstanceOf(OptimisticLockingFailureException.class, cause);
 	}
 
-	Runnable getTogetherThenUpdateFirst(final CountDownLatch checkLatch, final CountDownLatch saveLatch, final String electionEventId, final String verificationCardSetId,
-			final int updateValue) {
+	Runnable getTogetherThenUpdateFirst(final CountDownLatch checkLatch, final CountDownLatch saveLatch, final String electionEventId,
+			final String verificationCardSetId, final String verificationCardId) {
+
 		return () -> {
-			final ComputedVerificationCardPrimaryKey primaryKey = new ComputedVerificationCardPrimaryKey(electionEventId, verificationCardSetId);
-			final Optional<ComputedVerificationCard> optionalComputedVerificationCard = computedVerificationCardRepository.findById(primaryKey);
-			if (optionalComputedVerificationCard.isPresent()) {
-				final ComputedVerificationCard computedVerificationCard = optionalComputedVerificationCard.get();
+			final VerificationCardStatePrimaryKey id = new VerificationCardStatePrimaryKey(electionEventId, verificationCardSetId,
+					verificationCardId);
+			final Optional<VerificationCardStateEntity> optionalVerificationCardState = verificationCardStateEntityRepository.findById(id);
+			if (optionalVerificationCardState.isPresent()) {
+				final VerificationCardStateEntity verificationCardState = optionalVerificationCardState.get();
 				checkLatch.countDown();
 
-				awaitWithRuntimeException(checkLatch, 1, TimeUnit.SECONDS);
+				awaitOneSecondWithRuntimeException(checkLatch);
 
-				computedVerificationCard.setConfirmationAttempts(updateValue);
-				computedVerificationCardRepository.save(computedVerificationCard);
+				verificationCardState.setConfirmationAttempts(1);
+				verificationCardStateEntityRepository.save(verificationCardState);
 				saveLatch.countDown();
 			}
 		};
 	}
 
-	Runnable getTogetherThenUpdateSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch, final String electionEventId, final String verificationCardSetId,
-			final int updateValue) {
+	Runnable getTogetherThenUpdateSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch, final String electionEventId,
+			final String verificationCardSetId, final String verificationCardId) {
+
 		return () -> {
-			final ComputedVerificationCardPrimaryKey primaryKey = new ComputedVerificationCardPrimaryKey(electionEventId, verificationCardSetId);
-			final Optional<ComputedVerificationCard> optionalComputedVerificationCard = computedVerificationCardRepository.findById(primaryKey);
-			if (optionalComputedVerificationCard.isPresent()) {
-				final ComputedVerificationCard computedVerificationCard = optionalComputedVerificationCard.get();
+			final VerificationCardStatePrimaryKey id = new VerificationCardStatePrimaryKey(electionEventId, verificationCardSetId,
+					verificationCardId);
+			final Optional<VerificationCardStateEntity> optionalVerificationCardState = verificationCardStateEntityRepository.findById(id);
+			if (optionalVerificationCardState.isPresent()) {
+				final VerificationCardStateEntity verificationCardState = optionalVerificationCardState.get();
 				checkLatch.countDown();
 
-				awaitWithRuntimeException(checkLatch, 1, TimeUnit.SECONDS);
-				awaitWithRuntimeException(saveLatch, 1, TimeUnit.SECONDS);
+				awaitOneSecondWithRuntimeException(checkLatch);
+				awaitOneSecondWithRuntimeException(saveLatch);
 
-				computedVerificationCard.setConfirmationAttempts(updateValue);
-				computedVerificationCardRepository.save(computedVerificationCard);
+				verificationCardState.setConfirmationAttempts(2);
+				verificationCardStateEntityRepository.save(verificationCardState);
 			}
 		};
 	}
@@ -204,10 +215,14 @@ class ConcurrentDatabaseAccessTests {
 		throw new IllegalStateException("Shouldn't reach this state.");
 	}
 
-	void awaitWithRuntimeException(final CountDownLatch countDownLatch, final long timeout, final TimeUnit unit) {
+	void awaitOneSecondWithRuntimeException(final CountDownLatch countDownLatch) {
+		awaitWithRuntimeException(countDownLatch, 1);
+	}
+
+	void awaitWithRuntimeException(final CountDownLatch countDownLatch, int timeout) {
 		final boolean awaited;
 		try {
-			awaited = countDownLatch.await(timeout, unit);
+			awaited = countDownLatch.await(timeout, TimeUnit.SECONDS);
 		} catch (final InterruptedException e) {
 			throw new IllegalStateException("We should not reach this state.");
 		}

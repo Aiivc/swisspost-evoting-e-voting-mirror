@@ -1,7 +1,5 @@
 (function() {
-	let model;
-
-	model = {
+	const model = {
         ballot: require('./ballot')
     };
 

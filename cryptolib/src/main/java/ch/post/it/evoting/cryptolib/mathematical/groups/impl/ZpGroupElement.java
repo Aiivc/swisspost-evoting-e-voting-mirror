@@ -9,7 +9,6 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonRootName;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.commons.serialization.AbstractJsonSerializable;
 import ch.post.it.evoting.cryptolib.commons.validations.Validate;
@@ -73,17 +72,6 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 		this.q = q;
 	}
 
-	/**
-	 * Deserializes the instance from a string in JSON format.
-	 *
-	 * @param json the JSON
-	 * @return the instance
-	 * @throws GeneralCryptoLibException failed to deserialize the instance.
-	 */
-	public static ZpGroupElement fromJson(final String json) throws GeneralCryptoLibException {
-		return AbstractJsonSerializable.fromJson(json, ZpGroupElement.class);
-	}
-
 	private static BigInteger getPFromGroup(final ZpSubgroup group) throws GeneralCryptoLibException {
 		Validate.notNull(group, "Zp subgroup");
 		return group.getP();
@@ -130,21 +118,6 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 		validateReceivedExponent(exponent);
 		final BigInteger valueExponentiated = BigIntegers.modPow(value, exponent.getValue(), p);
 		return new ZpGroupElement(valueExponentiated, p, q);
-	}
-
-	/**
-	 * In this implementation of {@link GroupElement}, the invert operation returns ZpSubgroupElement whose value is the inverse of this element mod
-	 * p.
-	 *
-	 * @return the inverse of this element mod p.
-	 */
-	@Override
-	public ZpGroupElement invert() {
-		try {
-			return new ZpGroupElement(value.modInverse(p), p, q);
-		} catch (final GeneralCryptoLibException e) {
-			throw new CryptoLibException(e);
-		}
 	}
 
 	/**

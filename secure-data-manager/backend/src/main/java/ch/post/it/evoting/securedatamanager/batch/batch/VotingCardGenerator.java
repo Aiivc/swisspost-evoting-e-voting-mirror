@@ -4,11 +4,19 @@
 package ch.post.it.evoting.securedatamanager.batch.batch;
 
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENCREDAT_ERROR_DERIVING_CREDENTIAL_ID;
+import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENCREDAT_SUCCESS_CREDENTIAL_ID_DERIVED;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_ERROR_DERIVING_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_ERROR_GENERATING_SVK;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_ERROR_GENERATING_VCID;
+import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_SUCCESS_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY_DERIVED;
+import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_SUCCESS_SVK_GENERATED;
+import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_SUCCESS_VCIDS_GENERATED;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENVCC_ERROR_GENERATING_LONGVOTECASTCODE;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENVCC_ERROR_STORING_VOTECASTCODE;
+import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENVCC_SUCCESS_LONGCHOICECODES_GENERATED;
+import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENVCC_SUCCESS_LONGVOTECASTCODE_GENERATED;
+import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENVCC_SUCCESS_PRE_CHOICECODES_GENERATED;
+import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENVCC_SUCCESS_VOTECASTCODE_STORED;
 import static java.util.Arrays.fill;
 
 import java.io.IOException;
@@ -17,7 +25,6 @@ import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.PrivateKey;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -26,8 +33,6 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import javax.annotation.PostConstruct;
 
 import org.apache.commons.codec.binary.Hex;
 import org.slf4j.Logger;
@@ -61,10 +66,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.domain.election.helpers.ReplacementsHolder;
-import ch.post.it.evoting.logging.api.domain.Level;
-import ch.post.it.evoting.logging.api.domain.LogContent;
-import ch.post.it.evoting.logging.api.factory.LoggingFactory;
-import ch.post.it.evoting.logging.api.writer.LoggingWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateCredentialIdException;
 import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateSVKVotingCardIdPassKeystoreException;
 import ch.post.it.evoting.securedatamanager.batch.batch.exceptions.GenerateVerificationCardCodesException;
@@ -73,7 +74,6 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.domain.VcIdCombinedReturnCodesGenerationValues;
 import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.CreateVotingCardSetException;
-import ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ExtendedAuthInformation;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.StartVotingKey;
 import ch.post.it.evoting.securedatamanager.config.engine.actions.ExtendedAuthenticationService;
@@ -81,7 +81,6 @@ import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExe
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardCodesDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardCredentialDataPack;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardSetCredentialDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VotingCardCredentialDataPackGenerator;
@@ -107,7 +106,6 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 	private final CryptoAPIPBKDFDeriver pbkdfDeriver;
 	private final VotersParametersHolder holder;
 
-	private final LoggingFactory loggerFactory;
 	private final JobExecutionObjectContext objectContext;
 	private final VoterCodesService voterCodesService;
 	private final ExtendedAuthenticationService extendedAuthenticationService;
@@ -115,19 +113,19 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 	private final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator;
 	private final VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorWithJobScope;
 	private final PathResolver pathResolver;
-	private LoggingWriter logWriter;
 
-	public VotingCardGenerator(final LoggingFactory loggerFactory, final LoggingWriter logWriter, final VoterCodesService voterCodesService,
+	public VotingCardGenerator(final VoterCodesService voterCodesService,
 			@Qualifier("extendedAuthenticationServiceWithJobScope")
-			final ExtendedAuthenticationService extendedAuthenticationService, final StartVotingKeyService startVotingKeyService,
+			final ExtendedAuthenticationService extendedAuthenticationService,
+			final StartVotingKeyService startVotingKeyService,
 			final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator,
 			@Qualifier("verificationCardCredentialDataPackGeneratorWithJobScope")
 			final VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorWithJobScope,
-			final PathResolver pathResolver, final PrimitivesServiceAPI primitivesService, final JobExecutionObjectContext objectContext,
+			final PathResolver pathResolver,
+			final PrimitivesServiceAPI primitivesService,
+			final JobExecutionObjectContext objectContext,
 			@Value("#{jobExecution}")
 			final JobExecution jobExecution) {
-		this.loggerFactory = loggerFactory;
-		this.logWriter = logWriter;
 		this.objectContext = objectContext;
 		this.voterCodesService = voterCodesService;
 		this.extendedAuthenticationService = extendedAuthenticationService;
@@ -163,11 +161,6 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 
 	}
 
-	@PostConstruct
-	private void initializeLogger() {
-		logWriter = loggerFactory.getLogger(VotingCardGenerator.class);
-	}
-
 	@Override
 	public GeneratedVotingCardOutput process(final VcIdCombinedReturnCodesGenerationValues vcIdCombinedReturnCodesGenerationValues) throws Exception {
 
@@ -192,15 +185,9 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 			final VotingCardCredentialDataPack voterCredentialDataPack = generateVotersCredentialDataPack(keystoreSymmetricEncryptionKey,
 					credentialId);
 
-			final VerificationCardSetCredentialDataPack verificationCardSetCredentialDataPack = objectContext
-					.get(jobInstanceId, VerificationCardSetCredentialDataPack.class);
-
-			final PrivateKey verificationCardSetIssuerPrivateKey = verificationCardSetCredentialDataPack.getVerificationCardSetIssuerKeyPair()
-					.getPrivate();
-
 			final VerificationCardCredentialDataPack verificationCardCredentialDataPack = verificationCardCredentialDataPackGeneratorWithJobScope
 					.generate(holder.getVerificationCardInputDataPack(), electionEventId, verificationCardId, verificationCardSetId,
-							verificationCardSetIssuerPrivateKey, keystoreSymmetricEncryptionKey, holder.getAbsoluteBasePath());
+							keystoreSymmetricEncryptionKey, holder.getAbsoluteBasePath());
 
 			final GqGroup gqGroup = vcIdCombinedReturnCodesGenerationValues.getEncryptedPreChoiceReturnCodes().getGroup();
 			final ElGamalMultiRecipientPrivateKey setupPrivateKey = getSetupPrivateKey(gqGroup);
@@ -325,16 +312,12 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 		}
 
 		// success - pre-Choice Return Codes successfully generated
-		logWriter.log(Level.DEBUG, new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENVCC_SUCCESS_PRE_CHOICECODES_GENERATED)
-				.electionEvent(enrichedBallot.getElectionEvent().getId()).user(Constants.ADMIN_ID).objectId(verificationCardSetId)
-				.additionalInfo(Constants.VERIFC_ID, verificationCardId).additionalInfo("num_cc", Integer.toString(n))
-				.createLogInfo());
+		LOGGER.debug("{}. [electionEventId: {}, verificationCardId: {}, encodedVotingOptions size: {}]",
+				GENVCC_SUCCESS_PRE_CHOICECODES_GENERATED.getInfo(), enrichedBallot.getElectionEvent().getId(), verificationCardId, n);
 
 		// success - long Choice Return Code successfully generated
-		logWriter.log(Level.DEBUG, new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENVCC_SUCCESS_LONGCHOICECODES_GENERATED)
-				.electionEvent(enrichedBallot.getElectionEvent().getId()).objectId(verificationCardSetId).user(Constants.ADMIN_ID)
-				.additionalInfo(Constants.VERIFC_ID, verificationCardId).additionalInfo("num_cc", Integer.toString(n))
-				.createLogInfo());
+		LOGGER.debug("{}. [electionEventId: {}, verificationCardId: {}, encodedVotingOptions size: {}]",
+				GENVCC_SUCCESS_LONGCHOICECODES_GENERATED.getInfo(), enrichedBallot.getElectionEvent().getId(), verificationCardId, n);
 
 		final byte[] longVoteCastReturnCode = generateLongVoteCastReturnCode(enrichedBallot, holder.getEeid(), verificationCardId,
 				preVoteCastReturnCode, Collections.emptyList());
@@ -349,18 +332,16 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 
 		} catch (final GeneralCryptoLibException e) {
 			// error storing the Vote Cast Return Code in the Codes Mapping Table
-			logWriter.log(Level.ERROR, new LogContent.LogContentBuilder().logEvent(GENVCC_ERROR_STORING_VOTECASTCODE)
-					.electionEvent(enrichedBallot.getElectionEvent().getId()).user(Constants.ADMIN_ID).objectId(verificationCardSetId)
-					.additionalInfo(Constants.VERIFC_ID, verificationCardId).additionalInfo(Constants.ERR_DESC, e.getMessage()).createLogInfo());
+			LOGGER.error("{}. [electionEventId: {}, verificationCardId: {}]", GENVCC_ERROR_STORING_VOTECASTCODE.getInfo(),
+					enrichedBallot.getElectionEvent().getId(), verificationCardId);
 			throw new GenerateVerificationCardCodesException(GENVCC_ERROR_STORING_VOTECASTCODE.getInfo(), e);
 		}
 
 		putKeyValuePairInMap(enrichedBallot, verificationCardId, shuffledCodesMappingTable, keyAsBase64, dataAsBase64);
 
 		// Vote Cast Return Code correctly stored
-		logWriter.log(Level.DEBUG, new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENVCC_SUCCESS_VOTECASTCODE_STORED)
-				.electionEvent(enrichedBallot.getElectionEvent().getId()).user(Constants.ADMIN_ID).objectId(verificationCardSetId)
-				.additionalInfo(Constants.VERIFC_ID, verificationCardId).createLogInfo());
+		LOGGER.debug("{}. [electionEventId: {}, verificationCardId: {}]", GENVCC_SUCCESS_VOTECASTCODE_STORED.getInfo(),
+				enrichedBallot.getElectionEvent().getId(), verificationCardId);
 
 		return new VerificationCardCodesDataPack(shuffledCodesMappingTable, ballotCastingKey, voteCastReturnCode,
 				choiceCodes2BallotVotingOptionOrderedBasedOnInsertion);
@@ -370,10 +351,8 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 			final Map<String, String> shuffledCodesMappingTable, final String keyAsBase64, final String dataAsBase64) {
 
 		if (shuffledCodesMappingTable.containsKey(keyAsBase64)) {
-			logWriter.log(Level.ERROR, new LogContent.LogContentBuilder().logEvent(GENVCC_ERROR_STORING_VOTECASTCODE)
-					.electionEvent(enrichedBallot.getElectionEvent().getId()).user(Constants.ADMIN_ID).objectId(verificationCardSetId)
-					.additionalInfo(Constants.VERIFC_ID, verificationCardId)
-					.additionalInfo(Constants.ERR_DESC, String.format(KEY_ALREADY_EXISTS, keyAsBase64)).createLogInfo());
+			LOGGER.error("{}. {}. [electionEventId: {}, verificationCardId: {}]", GENVCC_ERROR_STORING_VOTECASTCODE.getInfo(),
+					String.format(KEY_ALREADY_EXISTS, keyAsBase64), enrichedBallot.getElectionEvent().getId(), verificationCardId);
 			throw new GenerateVerificationCardCodesException(GENVCC_ERROR_STORING_VOTECASTCODE.getInfo());
 		}
 
@@ -389,16 +368,14 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 					.generateLongReturnCode(electionEventId, verificationCardId, preVoteCastReturnCode, attributesWithCorrectness);
 		} catch (final Exception e) {
 			// error generating the long Vote Cast Return Code
-			logWriter.log(Level.ERROR, new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENVCC_ERROR_GENERATING_LONGVOTECASTCODE)
-					.electionEvent(enrichedBallot.getElectionEvent().getId()).user(Constants.ADMIN_ID).objectId(verificationCardSetId)
-					.additionalInfo(Constants.VERIFC_ID, verificationCardId).additionalInfo(Constants.ERR_DESC, e.getMessage()).createLogInfo());
+			LOGGER.error("{}. [electionEventId: {}, verificationCardId: {}]", GENVCC_ERROR_GENERATING_LONGVOTECASTCODE.getInfo(),
+					enrichedBallot.getElectionEvent().getId(), verificationCardId);
 			throw new GenerateVerificationCardCodesException(GENVCC_ERROR_GENERATING_LONGVOTECASTCODE.getInfo(), e);
 		}
 
 		// success - long Vote Cast Return Code successfully generated
-		logWriter.log(Level.DEBUG, new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENVCC_SUCCESS_LONGVOTECASTCODE_GENERATED)
-				.electionEvent(enrichedBallot.getElectionEvent().getId()).user(Constants.ADMIN_ID).objectId(verificationCardSetId)
-				.additionalInfo(Constants.VERIFC_ID, verificationCardId).createLogInfo());
+		LOGGER.debug("{}. [electionEventId: {}, verificationCardId: {}]", GENVCC_SUCCESS_LONGVOTECASTCODE_GENERATED.getInfo(),
+				enrichedBallot.getElectionEvent().getId(), verificationCardId);
 
 		return longVoteCastReturnCode;
 	}
@@ -428,7 +405,6 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 			voterCredentialDataPack = votingCardCredentialDataPackGenerator
 					.generate(holder.getVotingCardCredentialInputDataPack(), replacementsHolder, keystoreSymmetricEncryptionKey, credentialId,
 							holder.getVotingCardSetID(),
-							holder.getCreateVotingCardSetCertificateProperties().getCredentialSignCertificateProperties(),
 							holder.getCreateVotingCardSetCertificateProperties().getCredentialAuthCertificateProperties(),
 							holder.getCredentialCACert(), holder.getElectionCACert());
 
@@ -443,14 +419,10 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 
 		try {
 			votingCardId = cryptoPrimitives.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-			logWriter.log(Level.DEBUG,
-					new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENSVPK_SUCCESS_VCIDS_GENERATED).user(Constants.ADMIN_ID)
-							.electionEvent(electionEventId).objectId(votingCardSetId).additionalInfo("vcid", votingCardId).createLogInfo());
+			LOGGER.debug("{}. [electionEventId: {}, votingCardSetId: {}, votingCardId: {}]", GENSVPK_SUCCESS_VCIDS_GENERATED.getInfo(),
+					electionEventId, votingCardSetId, votingCardId);
 		} catch (final Exception e) {
-			logWriter.log(Level.ERROR,
-					new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENSVPK_ERROR_GENERATING_VCID).user(Constants.ADMIN_ID)
-							.electionEvent(electionEventId).objectId(votingCardSetId).additionalInfo(Constants.ERR_DESC, e.getMessage())
-							.createLogInfo());
+			LOGGER.error("{}. [electionEventId: {}, votingCardSetId: {}]", GENSVPK_ERROR_GENERATING_VCID.getInfo(), electionEventId, votingCardSetId);
 			throw new GenerateVotingcardIdException(GENSVPK_ERROR_GENERATING_VCID.getInfo(), e);
 		}
 
@@ -463,16 +435,12 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 		try {
 			credentialId = String.valueOf(getDerivedBytesInHEX(pbkdfDeriver, salt, startVotingKey));
 		} catch (final Exception e) {
-			logWriter.log(Level.ERROR, new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENCREDAT_ERROR_DERIVING_CREDENTIAL_ID)
-					.user(Constants.ADMIN_ID).objectId(votingCardSetId).electionEvent(electionEventId)
-					.additionalInfo(Constants.VCS_SIZE, Integer.toString(numberOfVotingCards)).additionalInfo(Constants.ERR_DESC, e.getMessage())
-					.createLogInfo());
+			LOGGER.error("{}. [electionEventId: {}, votingCardSetId: {}, voting card size: {}]", GENCREDAT_ERROR_DERIVING_CREDENTIAL_ID.getInfo(),
+					electionEventId, votingCardSetId, numberOfVotingCards);
 			throw new GenerateCredentialIdException(GENCREDAT_ERROR_DERIVING_CREDENTIAL_ID.getInfo(), e);
 		}
-
-		logWriter.log(Level.DEBUG,
-				new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENCREDAT_SUCCESS_CREDENTIAL_ID_DERIVED).user(Constants.ADMIN_ID)
-						.electionEvent(electionEventId).objectId(votingCardSetId).additionalInfo("c_id", credentialId).createLogInfo());
+		LOGGER.debug("{}. [electionEventId: {}, votingCardSetId: {}, credentialId: {}]", GENCREDAT_SUCCESS_CREDENTIAL_ID_DERIVED.getInfo(),
+				electionEventId, votingCardSetId, credentialId);
 
 		return credentialId;
 	}
@@ -485,19 +453,14 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 			keystoreSymmetricEncryptionKey = getDerivedBytesInHEX(pbkdfDeriver, salt, startVotingKey);
 		} catch (final Exception e) {
 			// error deriving the keystore symmetric encryption key KSKey
-			logWriter.log(Level.ERROR,
-					new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENSVPK_ERROR_DERIVING_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY)
-							.user(Constants.ADMIN_ID).objectId(votingCardSetId).electionEvent(electionEventId)
-							.additionalInfo(Constants.VCS_SIZE, Integer.toString(numberOfVotingCards))
-							.additionalInfo(Constants.ERR_DESC, e.getMessage()).createLogInfo());
+			LOGGER.error("{}. [electionEventId: {}, votingCardSetId: {}, voting card size: {}]",
+					GENSVPK_ERROR_DERIVING_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY.getInfo(), electionEventId, votingCardSetId, numberOfVotingCards);
 			throw new GenerateSVKVotingCardIdPassKeystoreException(GENSVPK_ERROR_DERIVING_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY.getInfo(), e);
 		}
 
 		// success - Keystore symmetric encryption key KSKey successfully derived
-		logWriter.log(Level.DEBUG,
-				new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENSVPK_SUCCESS_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY_DERIVED)
-						.electionEvent(electionEventId).objectId(votingCardSetId).user(Constants.ADMIN_ID)
-						.additionalInfo(Constants.VCS_SIZE, Integer.toString(numberOfVotingCards)).createLogInfo());
+		LOGGER.debug("{}. [electionEventId: {}, votingCardSetId: {}, voting card size: {}]",
+				GENSVPK_SUCCESS_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY_DERIVED.getInfo(), electionEventId, votingCardSetId, numberOfVotingCards);
 
 		return keystoreSymmetricEncryptionKey;
 	}
@@ -509,19 +472,15 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 			startVotingKey = startVotingKeyService.generateStartVotingKey();
 		} catch (final Exception e) {
 			// error when generating the Start Voting Key
-			logWriter.log(Level.ERROR,
-					new LogContent.LogContentBuilder().logEvent(GENSVPK_ERROR_GENERATING_SVK).electionEvent(electionEventId).user(Constants.ADMIN_ID)
-							.objectId(holder.getVotingCardSetID()).additionalInfo(Constants.VCS_SIZE, Integer.toString(numberOfVotingCards))
-							.additionalInfo(Constants.ERR_DESC, e.getMessage()).createLogInfo());
+			LOGGER.error("{}. [electionEventId: {}, votingCardSetId: {}, voting card size: {}]", GENSVPK_ERROR_GENERATING_SVK.getInfo(),
+					electionEventId, holder.getVotingCardSetID(), numberOfVotingCards);
 
 			throw new CreateVotingCardSetException(GENSVPK_ERROR_GENERATING_SVK.getInfo() + ":" + e.getMessage(), e);
 		}
 
 		// success - Start Voting Key successfully generated
-		logWriter.log(Level.INFO,
-				new LogContent.LogContentBuilder().logEvent(ConfigGeneratorLogEvents.GENSVPK_SUCCESS_SVK_GENERATED).electionEvent(electionEventId)
-						.objectId(votingCardSetId).user(Constants.ADMIN_ID).additionalInfo(Constants.VCS_SIZE, Integer.toString(numberOfVotingCards))
-						.createLogInfo());
+		LOGGER.info("{}. [electionEventId: {}, votingCardSetId: {}, voting card size: {}]", GENSVPK_SUCCESS_SVK_GENERATED.getInfo(), electionEventId,
+				votingCardSetId, numberOfVotingCards);
 
 		return startVotingKey;
 	}

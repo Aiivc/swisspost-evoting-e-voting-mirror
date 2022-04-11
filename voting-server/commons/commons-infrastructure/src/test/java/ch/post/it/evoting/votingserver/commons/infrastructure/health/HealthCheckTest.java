@@ -3,23 +3,24 @@
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.health;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.junit.jupiter.MockitoExtension;
 
-@RunWith(MockitoJUnitRunner.class)
-public class HealthCheckTest {
+@ExtendWith(MockitoExtension.class)
+class HealthCheckTest {
 
 	private final HealthCheck sut = spy(HealthCheck.class);
 
 	@Test
-	public void whenCheckThrowsResultShouldBeUnhealthy() {
+	void whenCheckThrowsResultShouldBeUnhealthy() {
 
 		// given
 		doThrow(new RuntimeException("exception")).when(sut).check();
@@ -28,11 +29,11 @@ public class HealthCheckTest {
 		HealthCheck.HealthCheckResult result = sut.execute();
 
 		// then
-		Assert.assertFalse(result.getHealthy());
+		assertFalse(result.getHealthy());
 	}
 
 	@Test
-	public void executeShouldReturnSameResultAsCheck() {
+	void executeShouldReturnSameResultAsCheck() {
 		HealthCheck.HealthCheckResult mockResult = mock(HealthCheck.HealthCheckResult.class);
 		when(mockResult.getHealthy()).thenReturn(false);
 
@@ -43,7 +44,6 @@ public class HealthCheckTest {
 		HealthCheck.HealthCheckResult result = sut.execute();
 
 		// then
-		Assert.assertEquals(mockResult.getHealthy(), result.getHealthy());
-
+		assertEquals(mockResult.getHealthy(), result.getHealthy());
 	}
 }

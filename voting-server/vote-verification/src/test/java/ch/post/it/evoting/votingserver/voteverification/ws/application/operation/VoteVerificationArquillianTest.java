@@ -44,8 +44,6 @@ public class VoteVerificationArquillianTest {
 			HeuristicRollbackException {
 		userTransaction.begin();
 		entityManager.createQuery("delete from Verification").executeUpdate();
-		entityManager.createQuery("delete from VerificationSetEntity").executeUpdate();
-		entityManager.createQuery("delete from ElectionPublicKey").executeUpdate();
 		entityManager.createQuery("delete from VerificationContent ").executeUpdate();
 		entityManager.createQuery("delete from CodesMapping ").executeUpdate();
 		userTransaction.commit();

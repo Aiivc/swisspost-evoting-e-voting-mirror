@@ -33,6 +33,7 @@ angular
 			readAdminBoardShare: 'adminboards/{adminBoardId}/read/{shareNum}',
 			reconstructAdminBoardShare: 'adminboards/{adminBoardId}/reconstruct',
 			electionEvent: 'electionevents/{electionEventId}',
+			requestKeys: 'electionevents/{electionEventId}/keys',
 			preconfiguration: 'preconfiguration',
 			ballots: 'ballots/electionevent/{electionEventId}',
 			ballottexts:

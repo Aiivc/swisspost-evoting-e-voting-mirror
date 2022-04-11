@@ -3,8 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.transaction;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -14,28 +15,22 @@ import static org.mockito.Mockito.when;
 import javax.ejb.EJBContext;
 import javax.ejb.EJBException;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-/**
- * Tests of {@link AbstractTransactionController}.
- */
-public class AbstractTransactionControllerTest {
+class AbstractTransactionControllerTest {
+
 	private static final Exception SYSTEM_EXCEPTION = new EJBException("test");
-
 	private static final Exception TRANSACTIONAL_ACTION_EXCEPTION = new TransactionalActionException(new Exception("test"));
 
 	private EJBContext context;
-
 	private TransactionalAction<Boolean> action;
-
 	private RollbackPolicy policy;
-
 	private AbstractTransactionController controller;
 
+	@BeforeEach
 	@SuppressWarnings("unchecked")
-	@Before
-	public void setUp() throws Exception {
+	void setUp() throws Exception {
 		context = mock(EJBContext.class);
 		action = mock(TransactionalAction.class);
 		when(action.execute(any(TransactionContext.class))).thenReturn(true);
@@ -47,146 +42,118 @@ public class AbstractTransactionControllerTest {
 	}
 
 	@Test
-	public void testDoInNewTransactionTransactionalActionOfT() throws TransactionalActionException {
+	void testDoInNewTransactionTransactionalActionOfT() throws TransactionalActionException {
 		assertTrue(controller.doInNewTransaction(action));
 	}
 
-	@Test(expected = TransactionalActionException.class)
-	public void testDoInNewTransactionTransactionalActionOfTApplicationException() throws Exception {
+	@Test
+	void testDoInNewTransactionTransactionalActionOfTApplicationException() throws Exception {
 		when(action.execute(any(TransactionContext.class))).thenThrow(TRANSACTIONAL_ACTION_EXCEPTION);
-		try {
-			controller.doInNewTransaction(action);
-		} catch (TransactionalActionException e) {
-			assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, e.getCause());
-			verify(context, never()).setRollbackOnly();
-			throw e;
-		}
+
+		final TransactionalActionException exception = assertThrows(TransactionalActionException.class, () -> controller.doInNewTransaction(action));
+		assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, exception.getCause());
+		verify(context, never()).setRollbackOnly();
 	}
 
 	@Test
-	public void testDoInNewTransactionTransactionalActionOfTRollbackPolicy() throws TransactionalActionException {
+	void testDoInNewTransactionTransactionalActionOfTRollbackPolicy() throws TransactionalActionException {
 		assertTrue(controller.doInNewTransaction(action, policy));
 	}
 
-	@Test(expected = EJBException.class)
-	public void testDoInNewTransactionTransactionalActionOfTRollbackPolicyEJBException() throws Exception {
+	@Test
+	void testDoInNewTransactionTransactionalActionOfTRollbackPolicyEJBException() throws Exception {
 		when(action.execute(any(TransactionContext.class))).thenThrow(SYSTEM_EXCEPTION);
-		try {
-			controller.doInNewTransaction(action, policy);
-		} catch (EJBException e) {
-			assertEquals(SYSTEM_EXCEPTION, e);
-			verify(context).setRollbackOnly();
-			throw e;
-		}
-	}
 
-	@Test(expected = TransactionalActionException.class)
-	public void testDoInNewTransactionTransactionalActionOfTRollbackPolicyIOException() throws Exception {
-		when(action.execute(any(TransactionContext.class))).thenThrow(TRANSACTIONAL_ACTION_EXCEPTION);
-		try {
-			controller.doInNewTransaction(action, policy);
-		} catch (TransactionalActionException e) {
-			assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, e.getCause());
-			verify(context, never()).setRollbackOnly();
-			throw e;
-		}
-	}
-
-	@Test(expected = EJBException.class)
-	public void testDoInNewTransactionTransactionalActionOfTSystemException() throws Exception {
-		when(action.execute(any(TransactionContext.class))).thenThrow(SYSTEM_EXCEPTION);
-		try {
-			controller.doInNewTransaction(action);
-		} catch (EJBException e) {
-			assertEquals(SYSTEM_EXCEPTION, e);
-			verify(context).setRollbackOnly();
-			throw e;
-		}
+		final EJBException exception = assertThrows(EJBException.class, () -> controller.doInNewTransaction(action, policy));
+		assertEquals(SYSTEM_EXCEPTION, exception);
+		verify(context).setRollbackOnly();
 	}
 
 	@Test
-	public void testDoInTransactionTransactionalActionOfT() throws TransactionalActionException {
+	void testDoInNewTransactionTransactionalActionOfTRollbackPolicyIOException() throws Exception {
+		when(action.execute(any(TransactionContext.class))).thenThrow(TRANSACTIONAL_ACTION_EXCEPTION);
+
+		final TransactionalActionException exception = assertThrows(TransactionalActionException.class,
+				() -> controller.doInNewTransaction(action, policy));
+		assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, exception.getCause());
+		verify(context, never()).setRollbackOnly();
+	}
+
+	@Test
+	void testDoInNewTransactionTransactionalActionOfTSystemException() throws Exception {
+		when(action.execute(any(TransactionContext.class))).thenThrow(SYSTEM_EXCEPTION);
+
+		final EJBException exception = assertThrows(EJBException.class, () -> controller.doInNewTransaction(action));
+		assertEquals(SYSTEM_EXCEPTION, exception);
+		verify(context).setRollbackOnly();
+	}
+
+	@Test
+	void testDoInTransactionTransactionalActionOfT() throws TransactionalActionException {
 		assertTrue(controller.doInTransaction(action));
 	}
 
-	@Test(expected = TransactionalActionException.class)
-	public void testDoInTransactionTransactionalActionOfTApplicationException() throws Exception {
+	@Test
+	void testDoInTransactionTransactionalActionOfTApplicationException() throws Exception {
 		when(action.execute(any(TransactionContext.class))).thenThrow(TRANSACTIONAL_ACTION_EXCEPTION);
-		try {
-			controller.doInTransaction(action);
-		} catch (TransactionalActionException e) {
-			assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, e.getCause());
-			verify(context, never()).setRollbackOnly();
-			throw e;
-		}
+
+		final TransactionalActionException exception = assertThrows(TransactionalActionException.class, () -> controller.doInTransaction(action));
+		assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, exception.getCause());
+		verify(context, never()).setRollbackOnly();
 	}
 
 	@Test
-	public void testDoInTransactionTransactionalActionOfTRollbackPolicy() throws TransactionalActionException {
+	void testDoInTransactionTransactionalActionOfTRollbackPolicy() throws TransactionalActionException {
 		assertTrue(controller.doInTransaction(action, policy));
 	}
 
-	@Test(expected = TransactionalActionException.class)
-	public void testDoInTransactionTransactionalActionOfTRollbackPolicyApplicationException() throws Exception {
+	@Test
+	void testDoInTransactionTransactionalActionOfTRollbackPolicyApplicationException() throws Exception {
 		when(action.execute(any(TransactionContext.class))).thenThrow(TRANSACTIONAL_ACTION_EXCEPTION);
-		try {
-			controller.doInTransaction(action, policy);
-		} catch (TransactionalActionException e) {
-			assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, e.getCause());
-			verify(context, never()).setRollbackOnly();
-			throw e;
-		}
-	}
 
-	@Test(expected = EJBException.class)
-	public void testDoInTransactionTransactionalActionOfTRollbackPolicySystemException() throws Exception {
-		when(action.execute(any(TransactionContext.class))).thenThrow(SYSTEM_EXCEPTION);
-		try {
-			controller.doInTransaction(action, policy);
-		} catch (EJBException e) {
-			assertEquals(SYSTEM_EXCEPTION, e);
-			verify(context).setRollbackOnly();
-			throw e;
-		}
-	}
-
-	@Test(expected = EJBException.class)
-	public void testDoInTransactionTransactionalActionOfTSystemException() throws Exception {
-		when(action.execute(any(TransactionContext.class))).thenThrow(SYSTEM_EXCEPTION);
-		try {
-			controller.doInTransaction(action);
-		} catch (EJBException e) {
-			assertEquals(SYSTEM_EXCEPTION, e);
-			verify(context).setRollbackOnly();
-			throw e;
-		}
+		final TransactionalActionException exception = assertThrows(TransactionalActionException.class,
+				() -> controller.doInTransaction(action, policy));
+		assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, exception.getCause());
+		verify(context, never()).setRollbackOnly();
 	}
 
 	@Test
-	public void testDoOutOfTransaction() throws TransactionalActionException {
+	void testDoInTransactionTransactionalActionOfTRollbackPolicySystemException() throws Exception {
+		when(action.execute(any(TransactionContext.class))).thenThrow(SYSTEM_EXCEPTION);
+
+		final EJBException exception = assertThrows(EJBException.class, () -> controller.doInTransaction(action, policy));
+		assertEquals(SYSTEM_EXCEPTION, exception);
+		verify(context).setRollbackOnly();
+	}
+
+	@Test
+	void testDoInTransactionTransactionalActionOfTSystemException() throws Exception {
+		when(action.execute(any(TransactionContext.class))).thenThrow(SYSTEM_EXCEPTION);
+
+		final EJBException exception = assertThrows(EJBException.class, () -> controller.doInTransaction(action));
+		assertEquals(SYSTEM_EXCEPTION, exception);
+		verify(context).setRollbackOnly();
+	}
+
+	@Test
+	void testDoOutOfTransaction() throws TransactionalActionException {
 		assertTrue(controller.doOutOfTransaction(action));
 	}
 
-	@Test(expected = TransactionalActionException.class)
-	public void testDoOutOfTransactionApplicationException() throws Exception {
+	@Test
+	void testDoOutOfTransactionApplicationException() throws Exception {
 		when(action.execute(any(TransactionContext.class))).thenThrow(TRANSACTIONAL_ACTION_EXCEPTION);
-		try {
-			controller.doOutOfTransaction(action);
-		} catch (TransactionalActionException e) {
-			assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, e.getCause());
-			throw e;
-		}
+
+		final TransactionalActionException exception = assertThrows(TransactionalActionException.class, () -> controller.doOutOfTransaction(action));
+		assertEquals(TRANSACTIONAL_ACTION_EXCEPTION, exception.getCause());
 	}
 
-	@Test(expected = EJBException.class)
-	public void testDoOutOfTransactionSystemException() throws Exception {
+	@Test
+	void testDoOutOfTransactionSystemException() throws Exception {
 		when(action.execute(any(TransactionContext.class))).thenThrow(SYSTEM_EXCEPTION);
-		try {
-			controller.doOutOfTransaction(action);
-		} catch (EJBException e) {
-			assertEquals(SYSTEM_EXCEPTION, e);
-			throw e;
-		}
+
+		final EJBException exception = assertThrows(EJBException.class, () -> controller.doOutOfTransaction(action));
+		assertEquals(SYSTEM_EXCEPTION, exception);
 	}
 
 	private static class TestableTransactionController extends AbstractTransactionController {

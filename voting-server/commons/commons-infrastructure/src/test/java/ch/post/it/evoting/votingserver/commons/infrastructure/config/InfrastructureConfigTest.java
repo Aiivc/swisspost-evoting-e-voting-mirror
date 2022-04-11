@@ -4,33 +4,39 @@
 
 package ch.post.it.evoting.votingserver.commons.infrastructure.config;
 
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.ClassRule;
-import org.junit.Test;
-import org.junit.contrib.java.lang.system.EnvironmentVariables;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
-public class InfrastructureConfigTest {
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
-	@ClassRule
-	public static EnvironmentVariables environmentVariables = new EnvironmentVariables();
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-	@BeforeClass
-	public static void setup() {
+@ExtendWith(SystemStubsExtension.class)
+class InfrastructureConfigTest {
+
+	@SystemStub
+	private static EnvironmentVariables environmentVariables;
+
+	@BeforeAll
+	static void setup() {
 		environmentVariables.set("VAR_ONE", "123");
 	}
 
-	//Given the correct setting of an environment variable then its value should be returned
 	@Test
-	public void shouldFindEnvironmentVariable() {
-		String var_one = InfrastructureConfig.getEnvWithDefaultOption("VAR_ONE", "123");
-		Assert.assertEquals(Integer.valueOf(123), Integer.valueOf(var_one));
+	@DisplayName("Given the correct setting of an environment variable then its value should be returned")
+	void shouldFindEnvironmentVariable() {
+		final String var_one = InfrastructureConfig.getEnvWithDefaultOption("VAR_ONE", "123");
+		assertEquals(Integer.valueOf(123), Integer.valueOf(var_one));
 	}
 
-	// "Given no environment variable then the default value should be returned"
 	@Test
-	public void shouldReturnDefault() {
-		String var_one = InfrastructureConfig.getEnvWithDefaultOption("VAR_TWO", "456");
-		Assert.assertEquals(Integer.valueOf(456), Integer.valueOf(var_one));
+	@DisplayName("Given no environment variable then the default value should be returned")
+	void shouldReturnDefault() {
+		final String var_one = InfrastructureConfig.getEnvWithDefaultOption("VAR_TWO", "456");
+		assertEquals(Integer.valueOf(456), Integer.valueOf(var_one));
 	}
 }

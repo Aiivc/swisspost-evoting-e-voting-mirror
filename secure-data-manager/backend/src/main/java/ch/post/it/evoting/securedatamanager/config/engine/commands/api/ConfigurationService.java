@@ -10,7 +10,6 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.ELECTORAL_A
 import static ch.post.it.evoting.securedatamanager.commons.Constants.GENERATED_VC_COUNT;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.JOB_INSTANCE_ID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.NUMBER_VOTING_CARDS;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.SEMICOLON;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.TENANT_ID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.VALIDITY_PERIOD_END;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.VALIDITY_PERIOD_START;
@@ -139,8 +138,6 @@ public class ConfigurationService {
 		jobParametersBuilder.addString(VALIDITY_PERIOD_END, input.getCertificatesEndValidityPeriod().toString());
 		jobParametersBuilder.addString(Constants.BASE_PATH, input.getAbsoluteBasePath().toString());
 
-		final String choiceCodeEncryptionKeyAsString = String.join(SEMICOLON, input.getChoiceCodesEncryptionKey());
-		jobParametersBuilder.addString(Constants.CHOICE_CODES_ENCRYPTION_KEY, choiceCodeEncryptionKeyAsString);
 		jobParametersBuilder.addString(Constants.PLATFORM_ROOT_CA_CERTIFICATE, input.getPlatformRootCACertificate());
 
 		return jobParametersBuilder.toJobParameters();

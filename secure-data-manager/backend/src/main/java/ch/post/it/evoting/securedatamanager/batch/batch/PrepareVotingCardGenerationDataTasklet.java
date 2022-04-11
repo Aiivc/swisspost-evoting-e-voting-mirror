@@ -16,7 +16,6 @@ import org.springframework.batch.core.StepContribution;
 import org.springframework.batch.core.scope.context.ChunkContext;
 import org.springframework.batch.core.step.tasklet.Tasklet;
 import org.springframework.batch.repeat.RepeatStatus;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
@@ -26,26 +25,22 @@ import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.Cre
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersHolderInitializer;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardSetCredentialDataPack;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardSetCredentialInputDataPack;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardSetCredentialDataPackGenerator;
 
 @Component
 public class PrepareVotingCardGenerationDataTasklet implements Tasklet {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PrepareVotingCardGenerationDataTasklet.class);
 
-	@Autowired
-	private JobExecutionObjectContext stepExecutionObjectContext;
+	private final JobExecutionObjectContext stepExecutionObjectContext;
+	private final VotersHolderInitializer votersHolderInitializer;
+	private final PrimitivesServiceAPI primitivesService;
 
-	@Autowired
-	private VerificationCardSetCredentialDataPackGenerator verificationCardSetCredentialDataPackGenerator;
-
-	@Autowired
-	private VotersHolderInitializer votersHolderInitializer;
-
-	@Autowired
-	private PrimitivesServiceAPI primitivesService;
+	public PrepareVotingCardGenerationDataTasklet(final JobExecutionObjectContext stepExecutionObjectContext,
+			final VotersHolderInitializer votersHolderInitializer, final PrimitivesServiceAPI primitivesService) {
+		this.stepExecutionObjectContext = stepExecutionObjectContext;
+		this.votersHolderInitializer = votersHolderInitializer;
+		this.primitivesService = primitivesService;
+	}
 
 	@Override
 	public RepeatStatus execute(final StepContribution contribution, final ChunkContext chunkContext) throws Exception {
@@ -57,22 +52,16 @@ public class PrepareVotingCardGenerationDataTasklet implements Tasklet {
 			final String electionEventId = jobExecutionContext.getElectionEventId();
 			final String jobInstanceId = jobExecutionContext.getJobInstanceId();
 			final VotersParametersHolder parametersHolder = stepExecutionObjectContext.get(jobInstanceId, VotersParametersHolder.class);
-			final String verificationCardSetId = jobExecutionContext.getVerificationCardSetId();
 			final VotersParametersHolder updatedParametersHolder;
 			try (final InputStream is = getKeysConfiguration()) {
 				updatedParametersHolder = votersHolderInitializer.init(parametersHolder, is);
 			}
 			stepExecutionObjectContext.put(jobInstanceId, updatedParametersHolder, VotersParametersHolder.class);
 
-			final String choiceCodesEncryptionKey = jobExecutionContext.getChoiceCodesEncryptionKey();
-
-			final VerificationCardSetCredentialDataPack verificationCardSetCredentialDataPack = getVerificationCardSetCredentialDataPack(
-					updatedParametersHolder, verificationCardSetId, choiceCodesEncryptionKey);
-			stepExecutionObjectContext.put(jobInstanceId, verificationCardSetCredentialDataPack, VerificationCardSetCredentialDataPack.class);
-
 			final byte[] saltCredentialId = primitivesService.getHash((CREDENTIAL_ID + electionEventId).getBytes(StandardCharsets.UTF_8));
 			jobExecutionContext.setSaltCredentialId(Base64.getEncoder().encodeToString(saltCredentialId));
-			final byte[] saltKeystoreSymmetricEncryptionKey = primitivesService.getHash((KEYSTORE_PIN + electionEventId).getBytes(StandardCharsets.UTF_8));
+			final byte[] saltKeystoreSymmetricEncryptionKey = primitivesService.getHash(
+					(KEYSTORE_PIN + electionEventId).getBytes(StandardCharsets.UTF_8));
 			jobExecutionContext.setSaltKeystoreSymmetricEncryptionKey(Base64.getEncoder().encodeToString(saltKeystoreSymmetricEncryptionKey));
 
 		} catch (final CreateVotingCardSetException e) {
@@ -92,16 +81,4 @@ public class PrepareVotingCardGenerationDataTasklet implements Tasklet {
 	private InputStream getKeysConfiguration() {
 		return getClass().getClassLoader().getResourceAsStream(Constants.KEYS_CONFIG_FILENAME);
 	}
-
-	private VerificationCardSetCredentialDataPack getVerificationCardSetCredentialDataPack(final VotersParametersHolder holder,
-			final String verificationCardSetID, final String choiceCodesEncryptionKey) {
-
-		final VerificationCardSetCredentialInputDataPack verificationCardSetCredentialInputDataPack = holder
-				.getVerificationCardSetCredentialInputDataPack();
-
-		return verificationCardSetCredentialDataPackGenerator
-				.generate(verificationCardSetCredentialInputDataPack, verificationCardSetID, choiceCodesEncryptionKey,
-						holder.getCreateVotingCardSetCertificateProperties().getVerificationCardSetCertificateProperties());
-	}
-
 }

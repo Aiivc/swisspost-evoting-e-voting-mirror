@@ -26,7 +26,6 @@ import ch.post.it.evoting.cryptolib.symmetric.key.configuration.SymmetricKeyPoli
 
 public class VoterCodesServiceImpl implements VoterCodesService {
 
-	private static final String ALL_ZERO_BALLOT_CASTING_KEY = StringUtils.repeat("0", VoterCodesConstants.NUM_DIGITS_BALLOT_CASTING_KEY);
 	private static final int RADIX_TEN = 10;
 
 	private final PrimitivesServiceAPI primitivesService;
@@ -45,17 +44,6 @@ public class VoterCodesServiceImpl implements VoterCodesService {
 	@Override
 	public String generateShortChoiceReturnCode() {
 		return genRandomCode(VoterCodesConstants.NUM_DIGITS_SHORT_CHOICE_CODE);
-	}
-
-	@Override
-	public String generateBallotCastingKey() {
-		String randomCode;
-
-		do {
-			randomCode = genRandomCode(VoterCodesConstants.NUM_DIGITS_BALLOT_CASTING_KEY);
-		} while (randomCode.equals(ALL_ZERO_BALLOT_CASTING_KEY));
-
-		return randomCode;
 	}
 
 	@Override

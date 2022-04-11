@@ -18,7 +18,7 @@ import ch.post.it.evoting.domain.election.model.messaging.StreamSerializable;
 import ch.post.it.evoting.domain.election.model.messaging.StreamSerializableClassType;
 import ch.post.it.evoting.domain.returncodes.safestream.StreamSerializableUtil;
 
-public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializable, WithDTOResultsKeyFields {
+public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializable {
 
 	private String requestId;
 
@@ -114,7 +114,6 @@ public class KeyCreationDTO extends CorrelatedSupport implements StreamSerializa
 		this.to = to;
 	}
 
-	@Override
 	public String[] getResultsKeyFields() {
 		return new String[] { getElectionEventId(), getResourceId(), getRequestId() };
 	}

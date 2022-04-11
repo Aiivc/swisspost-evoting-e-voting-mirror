@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.ws.application.operation;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.io.IOException;
 import java.io.Reader;
 
@@ -26,7 +28,6 @@ import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationExc
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SemanticErrorException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SyntaxErrorException;
@@ -83,13 +84,15 @@ public class ChoiceReturnCodesResource {
 			final Reader voteReader,
 			@Context
 			final HttpServletRequest request)
-			throws ApplicationException, IOException, SyntaxErrorException, SemanticErrorException, ResourceNotFoundException,
+			throws IOException, SyntaxErrorException, SemanticErrorException, ResourceNotFoundException,
 			CryptographicOperationException {
 
 		// Set the track id to be logged.
 		trackIdInstance.setTrackId(trackingId);
 
-		validateInput(tenantId, electionEventId, verificationCardId);
+		checkNotNull(tenantId);
+		checkNotNull(electionEventId);
+		checkNotNull(verificationCardId);
 
 		// Convert json to object.
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -104,15 +107,4 @@ public class ChoiceReturnCodesResource {
 		return Response.ok(shortChoiceReturnCodesAndComputeResults).build();
 	}
 
-	private void validateInput(final String tenantId, final String electionEventId, final String verificationCardId) throws ApplicationException {
-		if (tenantId == null) {
-			throw new ApplicationException(TENANT_ID_IS_NULL, RESOURCE, ERROR_CODE_MANDATORY_FIELD, PARAMETER_VALUE_TENANT_ID);
-		}
-		if (electionEventId == null) {
-			throw new ApplicationException(ELECTION_EVENT_ID_IS_NULL, RESOURCE, ERROR_CODE_MANDATORY_FIELD, PARAMETER_VALUE_ELECTION_EVENT_ID);
-		}
-		if (verificationCardId == null) {
-			throw new ApplicationException(VERIFIATION_CARD_ID_IS_NULL, RESOURCE, ERROR_CODE_MANDATORY_FIELD, PARAMETER_VALUE_VERIFICATION_CARD_ID);
-		}
-	}
 }

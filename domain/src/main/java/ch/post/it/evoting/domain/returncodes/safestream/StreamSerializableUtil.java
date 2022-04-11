@@ -13,7 +13,6 @@ import org.msgpack.core.MessageUnpacker;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalCiphertext;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.domain.election.model.messaging.SafeStreamDeserializationException;
 import ch.post.it.evoting.domain.election.model.messaging.StreamSerializableClassType;
@@ -101,30 +100,6 @@ public class StreamSerializableUtil {
 		} else {
 			try {
 				return ElGamalPublicKey.fromJson(unpacker.unpackString());
-			} catch (GeneralCryptoLibException e) {
-				throw new IOException(e);
-			}
-		}
-	}
-
-	public static void storeElGamalCiphertextValueWithNullCheck(final MessagePacker packer, final ElGamalCiphertext value) throws IOException {
-		if (value == null) {
-			packer.packNil();
-		} else {
-			try {
-				packer.packString(value.toJson());
-			} catch (GeneralCryptoLibException e) {
-				throw new IOException(e);
-			}
-		}
-	}
-
-	public static ElGamalCiphertext retrieveElGamalCiphertextValueWithNullCheck(final MessageUnpacker unpacker) throws IOException {
-		if (unpacker.tryUnpackNil()) {
-			return null;
-		} else {
-			try {
-				return ElGamalCiphertext.fromJson(unpacker.unpackString());
 			} catch (GeneralCryptoLibException e) {
 				throw new IOException(e);
 			}

@@ -14,17 +14,6 @@ public class ConfirmationInformation {
 
 	private ConfirmationMessage confirmationMessage;
 
-	// certificate sent to verify signatures
-	private String certificate;
-
-	public String getCertificate() {
-		return certificate;
-	}
-
-	public void setCertificate(final String certificate) {
-		this.certificate = certificate;
-	}
-
 	public String getCredentialId() {
 		return credentialId;
 	}

@@ -11,10 +11,7 @@ import java.math.BigInteger;
 
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.primitives.securerandom.factory.CryptoRandomInteger;
-import ch.post.it.evoting.cryptolib.primitives.securerandom.factory.SecureRandomFactory;
 
 /**
  * Tests for {@link Exponents}.
@@ -56,16 +53,5 @@ class ExponentsTest extends ExponentTestBase {
 		assertNotEquals(exponent1.getValue(), exponent2.getValue(), errorMessage);
 		assertNotEquals(exponent1.getValue(), exponent3.getValue(), errorMessage);
 		assertNotEquals(exponent2.getValue(), exponent3.getValue(), errorMessage);
-	}
-
-	@Test
-	void givenTooShortGroupQWhenGenerateShortExponentThenException() throws GeneralCryptoLibException {
-		final BigInteger p = new BigInteger("23");
-		final BigInteger q = new BigInteger("11");
-		final BigInteger g = new BigInteger("2");
-		final ZpSubgroup subgroup = new ZpSubgroup(g, p, q);
-		final CryptoRandomInteger cryptoRandomInteger = new SecureRandomFactory(getSecureRandomPolicy()).createIntegerRandom();
-
-		assertThrows(CryptoLibException.class, () -> Exponents.shortRandom(subgroup, cryptoRandomInteger));
 	}
 }

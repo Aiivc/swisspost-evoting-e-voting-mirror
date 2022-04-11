@@ -60,54 +60,6 @@ public interface OrchestratorClient {
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 					String trackingId);
 
-	@POST("{pathGenerateMixDecKeys}/tenant/{tenantId}/electionevent/{electionEventId}/keys")
-	Call<JsonObject> generateMixDecKeys(
-			@Path(Constants.PARAMETER_PATH_GENERATE_MIXDEC_KEYS)
-					String pathGenerateMixDecKeys,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
-			@NotNull
-			@Body
-					RequestBody electoralAuthorityIds,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
-					String originator,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_SIGNATURE)
-					String signature,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId);
-
-	@POST("{pathGenerateChoiceCodesKeys}/tenant/{tenantId}/electionevent/{electionEventId}/keys")
-	Call<JsonObject> generateChoiceCodesKeys(
-			@Path(Constants.PARAMETER_PATH_GENERATE_CHOICE_CODES_KEYS)
-					String pathGenerateChoiceCodesKeys,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
-			@NotNull
-			@Body
-					RequestBody votingCardSetIds,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
-					String originator,
-			@NotNull
-			@Header(RestClientInterceptor.HEADER_SIGNATURE)
-					String signature,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId);
-
 	@POST("{pathMixDecrypt}/secured/tenant/{tenantId}/electionevent/{electionEventId}/ballotboxes")
 	Call<ResponseBody> processBallotBoxes(
 			@Path(Constants.PARAMETER_PATH_MIX_DECRYPT)

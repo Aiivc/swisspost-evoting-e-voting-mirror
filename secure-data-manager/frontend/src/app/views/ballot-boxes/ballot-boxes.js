@@ -63,7 +63,6 @@ angular
 		const ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID = 'The Administration Board could not be activated';
 		const CUSTOM_FILES_MSG_ID = 'Custom files';
 		const CUSTOM_FILES_GENERATED_MSG_ID = 'Custom files generated successfully';
-		const ELECTORAL_AUTH_ACTIVATION_ERROR_MSG_ID = 'The Electoral Authority could not be activated';
 		const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
 		const ERROR_CODE_MSG_ID = 'Error code';
 
@@ -461,29 +460,6 @@ angular
 			$scope.selectAll = false;
 		});
 
-// Recover electoral authority private key
-		function activateElectoralAuthorityThruDialog(electoralAuthorityId) {
-			boardActivation.init('electoralAuthorities', electoralAuthorityId);
-			boardActivation
-				.electoralBoardActivate($scope.selectedElectionEventId)
-				.then(function (response) {
-					if (response && response.data && response.data.error != '') {
-						$mdToast.show(
-							toastCustom.topCenter(
-								gettextCatalog.getString(ELECTORAL_AUTH_ACTIVATION_ERROR_MSG_ID),
-								'error',
-							),
-						);
-					} else {
-						boardActivation
-							.openBoardElectoralAuthority()
-							.then(function (success) {
-								$scope.decrypt();
-							});
-					}
-				});
-		}
-
 		$scope.decrypt = function () {
 			// collect ballot boxes to decrypt
 			const boxesToDecrypt = [];
@@ -568,7 +544,7 @@ angular
 								);
 							} else {
 								boardActivation.openBoardAdmin().then(function (success) {
-									checkElectoralAuthority();
+									mix();
 								});
 							}
 						});
@@ -579,70 +555,49 @@ angular
 				);
 
 			} else {
-				if (!$scope.isElectoralAuthorityActivated()) {
-					activateElectoralAuthorityThruDialog(electoralAuthorityId);
-				} else {
-					checkElectoralAuthority();
-				}
+				mix();
 			}
 
-			function checkElectoralAuthority() {
+			function mix() {
 				$scope.selectedAuthority = boardActivation.getSelectedAuthority();
-				const adminBoard = sessionService.getSelectedAdminBoard();
 
-				let electoralAuthorityPrivateKey = null;
-				if (sessionService.getSelectedElectoralAuthority()) {
-					electoralAuthorityPrivateKey = sessionService.getSelectedElectoralAuthority()
-						.privateKey;
-					sessionService.expireAfter('eb', $scope.selectedAuthority);
-				}
-
-				if (electoralAuthorityPrivateKey) {
-					$q.allSettled(
-						boxesToDecrypt.map(function (ballotBox) {
-							const url =
-								endpoints.host() +
-								endpoints.mixing
-									.replace(electionEventIdPattern, $scope.selectedElectionEventId)
-									.replace(ballotBoxIdPattern, ballotBox.id);
-							const body = {
-								serializedPrivateKey: electoralAuthorityPrivateKey,
-								privateKeyPEM: adminBoard.privateKey,
-								adminBoardId: adminBoard.id,
-							};
-							return $http.post(url, body);
-						}),
-					).then(function (responses) {
-						const settled = settler.settle(responses);
-						if (settled.ok) {
-							if (!$scope.checkOkBecauseExtraFastClick(settled.fulfilled)) {
-								$mdToast.show(
-									toastCustom.topCenter(
-										gettextCatalog.getString(BALLOT_BOX_DECRYPTING_COMPLETE_MSG_ID),
-										'success',
-									),
-								);
-							}
+				$q.allSettled(
+					boxesToDecrypt.map(function (ballotBox) {
+						const url =
+							endpoints.host() +
+							endpoints.mixing
+								.replace(electionEventIdPattern, $scope.selectedElectionEventId)
+								.replace(ballotBoxIdPattern, ballotBox.id);
+						return $http.post(url);
+					}),
+				).then(function (responses) {
+					const settled = settler.settle(responses);
+					if (settled.ok) {
+						if (!$scope.checkOkBecauseExtraFastClick(settled.fulfilled)) {
+							$mdToast.show(
+								toastCustom.topCenter(
+									gettextCatalog.getString(BALLOT_BOX_DECRYPTING_COMPLETE_MSG_ID),
+									'success',
+								),
+							);
 						}
-						if (settled.error) {
-							new CustomDialog()
-								.title(gettextCatalog.getString(BALLOT_BOX_DECRYPTING_MSG_ID))
-								.error()
-								.show();
-						}
-						$scope.listBallotBoxes();
-					});
+					}
+					if (settled.error) {
+						new CustomDialog()
+							.title(gettextCatalog.getString(BALLOT_BOX_DECRYPTING_MSG_ID))
+							.error()
+							.show();
+					}
+					$scope.listBallotBoxes();
+				});
 
-					$mdToast.show(
-						toastCustom.topCenter(
-							gettextCatalog.getString(BALLOT_BOX_DECRYPTING_STARTED_MSG_ID),
-							'success',
-						),
-					);
-					$scope.unselectAll();
-				} else {
-					activateElectoralAuthorityThruDialog(electoralAuthorityId);
-				}
+				$mdToast.show(
+					toastCustom.topCenter(
+						gettextCatalog.getString(BALLOT_BOX_DECRYPTING_STARTED_MSG_ID),
+						'success',
+					),
+				);
+				$scope.unselectAll();
 			}
 		};
 
@@ -666,14 +621,6 @@ angular
 				return false;
 			}
 			return adminBoard.privateKey;
-		};
-
-		$scope.isElectoralAuthorityActivated = function () {
-			const electoralBoard = sessionService.getSelectedElectoralAuthority();
-			if (!electoralBoard) {
-				return false;
-			}
-			return sessionService.getSelectedElectoralAuthority().privateKey;
 		};
 
 		const showSigningError = function () {

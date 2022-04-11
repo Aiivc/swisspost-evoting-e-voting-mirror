@@ -31,7 +31,6 @@ import ch.post.it.evoting.votingserver.authentication.services.domain.model.auth
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SemanticErrorException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SyntaxErrorException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.commons.util.JsonUtils;
 import ch.post.it.evoting.votingserver.commons.util.ValidationUtils;
 
@@ -46,8 +45,6 @@ public class CertificateChainValidationService {
 	private static final String CREDENTIALS_CA = "credentialsCA";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(CertificateChainValidationService.class);
-
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 
 	@Inject
 	private AuthenticationCertsRepository authenticationCertsRepository;
@@ -64,7 +61,7 @@ public class CertificateChainValidationService {
 	 * @return a result of validation.
 	 */
 	public ValidationResult validate(final String tenantId, final String electionEventId, final String certificateString) {
-		LOGGER.info(I18N.getMessage("CertificateChainValidationService.validate.starting"));
+		LOGGER.info("Starting certificate chain validation.");
 
 		final ValidationResult result = new ValidationResult(true);
 
@@ -88,10 +85,11 @@ public class CertificateChainValidationService {
 			final X509DistinguishedName[] subjectDnsRoot = {};
 
 			// Validate
-			final boolean validateCertRootResult = validateCert(electionRootCA, distinguishedNameElectionRootCA, X509CertificateType.CERTIFICATE_AUTHORITY,
+			final boolean validateCertRootResult = validateCert(electionRootCA, distinguishedNameElectionRootCA,
+					X509CertificateType.CERTIFICATE_AUTHORITY,
 					certificateChainRoot, subjectDnsRoot, electionRootCA);
 
-			LOGGER.info(I18N.getMessage("CertificateChainValidationService.validate.rootValidated"), validateCertRootResult);
+			LOGGER.info("Certificate root chain validation. [result: {}]", validateCertRootResult);
 
 			if (validateCertRootResult) {
 				// Leaf certificate -> CredentialId Auth Certificate
@@ -117,10 +115,10 @@ public class CertificateChainValidationService {
 				result.setResult(validateCertResult);
 
 				if (validateCertResult) {
-					LOGGER.info(I18N.getMessage("CertificateChainValidationService.validate.certValidated"), validateCertResult);
+					LOGGER.info("Certificate chain validation. [result: {}]", validateCertResult);
 
 				} else {
-					LOGGER.warn(I18N.getMessage("CertificateChainValidationService.validate.certValidated"), validateCertResult);
+					LOGGER.warn("Certificate chain validation. [result: {}]", validateCertResult);
 
 					final ValidationError validationError = new ValidationError();
 					validationError.setValidationErrorType(ValidationErrorType.INVALID_CERTIFICATE_CHAIN);
@@ -133,19 +131,19 @@ public class CertificateChainValidationService {
 			}
 
 		} catch (final CertificateException | GeneralCryptoLibException e1) {
-			LOGGER.error(I18N.getMessage("CertificateChainValidationService.validate.cryptoError"), e1);
+			LOGGER.error("Cryptography error.", e1);
 			result.setResult(false);
 			result.setValidationError(new ValidationError(ValidationErrorType.INVALID_CERTIFICATE_CHAIN));
 		} catch (final ResourceNotFoundException e2) {
-			LOGGER.error(I18N.getMessage("CertificateChainValidationService.validate.certNotFound"), e2);
+			LOGGER.error("An error occurred getting auth certificates.", e2);
 			result.setResult(false);
 			result.setValidationError(new ValidationError(ValidationErrorType.INVALID_CERTIFICATE_CHAIN));
 		} catch (final SyntaxErrorException e3) {
-			LOGGER.error(I18N.getMessage("CertificateChainValidationService.validate.syntaxError"), e3);
+			LOGGER.error("Syntax error.", e3);
 			result.setResult(false);
 			result.setValidationError(new ValidationError(ValidationErrorType.INVALID_CERTIFICATE_CHAIN));
 		} catch (final SemanticErrorException e4) {
-			LOGGER.error(I18N.getMessage("CertificateChainValidationService.validate.semanticError"), e4);
+			LOGGER.error("Semantic error.", e4);
 			result.setResult(false);
 			result.setValidationError(new ValidationError(ValidationErrorType.INVALID_CERTIFICATE_CHAIN));
 		}
@@ -165,7 +163,8 @@ public class CertificateChainValidationService {
 	}
 
 	private boolean validateCert(final X509Certificate certLeaf, final X509DistinguishedName subjectDnsLeaf, final X509CertificateType certType,
-			final X509Certificate[] certChain, final X509DistinguishedName[] subjectDns, final X509Certificate certTrusted) throws GeneralCryptoLibException {
+			final X509Certificate[] certChain, final X509DistinguishedName[] subjectDns, final X509Certificate certTrusted)
+			throws GeneralCryptoLibException {
 		final X509CertificateChainValidator certificateChainValidator = createCertificateChainValidator(certLeaf, subjectDnsLeaf, certType, certChain,
 				subjectDns, certTrusted);
 		final List<String> validationResult = certificateChainValidator.validate();
@@ -185,7 +184,8 @@ public class CertificateChainValidationService {
 	 * @throws GeneralCryptoLibException if fails trying to create a new object.
 	 */
 	public X509CertificateChainValidator createCertificateChainValidator(final X509Certificate certLeaf, final X509DistinguishedName subjectDnsLeaf,
-			final X509CertificateType certType, final X509Certificate[] certChain, final X509DistinguishedName[] subjectDns, final X509Certificate certTrusted)
+			final X509CertificateType certType, final X509Certificate[] certChain, final X509DistinguishedName[] subjectDns,
+			final X509Certificate certTrusted)
 			throws GeneralCryptoLibException {
 		return new X509CertificateChainValidator(certLeaf, certType, subjectDnsLeaf, new Date(), certChain, subjectDns, certTrusted);
 	}

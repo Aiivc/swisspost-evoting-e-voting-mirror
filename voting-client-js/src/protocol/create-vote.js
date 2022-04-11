@@ -27,8 +27,6 @@ module.exports = (function () {
 	 * @param {string} verificationCardId, vc_id the verification card id
 	 * @param {number[]} votersSelections, s_id the voter's selections
 	 * @param {ElGamalMultiRecipientPublicKey} electionPublicKey, EL_pk the election public key
-	 * @param {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey, pk_CCR the Choice Return Codes encryption public key
-	 * @param {GqElement} verificationCardPublicKey, K_id the verification card public key
 	 * @param {ZqElement} verificationCardSecretKey, k_id the verification card secret key
 	 * @param {string} electionEventId, ee the election event id
 	 * @returns {Vote}, the vote object.
@@ -37,31 +35,28 @@ module.exports = (function () {
 		verificationCardId,
 		votersSelections,
 		electionPublicKey,
-		choiceReturnCodesEncryptionPublicKey,
-		verificationCardPublicKey,
 		verificationCardSecretKey,
 		electionEventId
 	) {
 		const vc_id = checkNotNull(verificationCardId);
 		const s_id = checkNotNull(votersSelections);
 		const EL_pk = checkNotNull(electionPublicKey);
-		const pk_CCR = checkNotNull(choiceReturnCodesEncryptionPublicKey);
-		const K_id = checkNotNull(verificationCardPublicKey);
 		const k_id = checkNotNull(verificationCardSecretKey);
 		const ee = checkNotNull(electionEventId);
 
 		const randomService = new RandomService();
 		const zeroKnowledgeProofService = new ZeroKnowledgeProofService();
-		const gqGroup = K_id.group;
+		const gqGroup = EL_pk.group;
 		const q = gqGroup.q;
 		const psi = s_id.length;
+
+		const identityElement = GqElement.fromValue(ImmutableBigInteger.ONE, gqGroup)
+		const pk_CCR = new ElGamalMultiRecipientPublicKey(s_id.map(() => identityElement));
 
 		// Input cross validations
 		checkArgument(EL_pk.group.equals(pk_CCR.group), "The election public key and the choice return codes encryption public key" +
 			" must have the same group");
-		checkArgument(pk_CCR.group.equals(K_id.group), "The choice return codes encryption public key and the verification card public key" +
-			" must have the same group");
-		checkArgument(K_id.group.hasSameOrderAs(k_id.group), "The verification card public and secret key must have same group order");
+		checkArgument(EL_pk.group.hasSameOrderAs(k_id.group), "The election public key and the verification card secret key must have same group order.");
 
 		// Ensures
 		checkArgument(new Set(s_id).size === s_id.length, "The voter cannot select the same option twice.");
@@ -99,6 +94,8 @@ module.exports = (function () {
 
 		const E2_tilde_phis = E2.phis.elements.reduce(reducer, identity);
 		const E2_tilde = ElGamalMultiRecipientCiphertext.create(E2.gamma, [E2_tilde_phis]);
+
+		const K_id = gqGroup.generator.exponentiate(k_id);
 
 		const EL_pk_toString = EL_pk.stream().map(element => integerToString(element.value));
 		const i_aux = [ee, vc_id, ...EL_pk_toString, "CreateVote"];

@@ -38,9 +38,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.cmssigner.CMSSigner;
 import ch.post.it.evoting.cryptolib.stores.service.StoresService;
-import ch.post.it.evoting.domain.election.model.ballotbox.BallotBoxIdImpl;
-import ch.post.it.evoting.domain.election.model.vote.VoteSetId;
-import ch.post.it.evoting.domain.election.model.vote.VoteSetIdImpl;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -58,15 +55,11 @@ class ExportImportServiceTest {
 	private static final String USB_DRIVE = "usbDrive";
 	private static final String TENANT_ID = "tenantId";
 	private static final String EE_ID = "eeid";
-	private static final String BALLOT_BOX_ID = "ballotBoxId";
 	private static final String ALIAS = "alias";
 	private static final String EXPORT = "export";
 	private static final String DOWNLOADED = "downloaded";
 	private static final String DECRYPTED = "decrypted";
 	private static final String VOTING_CARD_SETS_FOLDER_NAME = "vcs";
-
-	private final VoteSetId voteSetId = new VoteSetIdImpl(new BallotBoxIdImpl(TENANT_ID, EE_ID, BALLOT_BOX_ID), 0);
-	private final String mixingPayloadJson = String.format("%s-control_component_id.json", voteSetId);
 
 	@InjectMocks
 	@Spy
@@ -180,10 +173,6 @@ class ExportImportServiceTest {
 		exportImportService.exportElectionEventElectionInformation(USB_DRIVE, EE_ID, ALIAS);
 
 		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_ELECTION_INFORMATION_DOWNLOADED_BALLOT_BOX, usbDrive));
-		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_SUCCESSFUL_VOTES, usbDrive));
-		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_FAILED_VOTES, usbDrive));
-		assertTrue(checkIfExists(mixingPayloadJson, usbDrive));
-
 	}
 
 	@Test

@@ -27,8 +27,8 @@ angular
         const ELECTORAL_AUTH_MSG_ID = 'Electoral Authority';
         const ELECTORAL_AUTH_SELECT_FIRST_MSG_ID = 'Please select first a constituted Electoral authority';
         const ELECTORAL_AUTH_CONSTITUTE_MSG_ID = 'Constitute electoral authority';
-        const ELECTORAL_AUTH_CONSTITUTE_SUCCESS_MSG_ID = 'Electoral Authority successfully constituted';
-        const ELECTORAL_AUTH_MEMBERS_MSG_ID = 'Electoral Authority Members';
+		const ELECTORAL_AUTH_CONSTITUTE_SUCCESS_MSG_ID = 'Electoral Authority successfully constituted';
+		const ELECTORAL_AUTH_MEMBERS_MSG_ID = 'Electoral Authority Members';
         const ADMIN_BOARD_ACTIVATE_MSG_ID = 'Please, activate the administration board.';
 		const ADMIN_BOARD_ACTIVATE_OK_MSG_ID = 'Activate now';
 		const ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID = 'The Administration Board could not be activated';
@@ -141,6 +141,15 @@ angular
 			const successCallback = function successCallback() {
 				$scope.selectedAuthority.ready = true;
 				sessionService.setSelectedElectoralAuthority($scope.selectedAuthority);
+
+				$scope.listElectoralAuthorities();
+
+				$mdToast.show(
+					toastCustom.topCenter(
+						gettextCatalog.getString(ELECTORAL_AUTH_CONSTITUTE_SUCCESS_MSG_ID),
+						'success',
+					),
+				);
 			};
 
 			const errorCallback = function errorCallback() {
@@ -155,42 +164,6 @@ angular
 				.replace(electoralAuthorityIdPattern, $scope.selectedAuthority.id);
 
 			$http.post(url).then(successCallback, errorCallback);
-
-            sessionService.setNumberOfSuccessfullyWrittenSmartCards(0);
-            $scope.listOfMembers = $scope.electoralAuthorityMembers;
-            $scope.sharesType = 'electoralAuthorities';
-
-            $scope.dialogPromise = $mdDialog.show({
-                controller: DialogController,
-                template: $templateCache.get(
-                    'app/views/members-constitute/members-constitute.html',
-                ),
-                parent: angular.element(document.body),
-                clickOutsideToClose: false,
-                scope: $scope,
-                sessionService: sessionService,
-                escapeToClose: false,
-                preserveScope: true,
-            });
-
-            $scope.dialogPromise.finally(function () {
-                $scope.listElectoralAuthorities();
-
-                if (
-                    sessionService.getNumberOfSuccessfullyWrittenSmartCards() ===
-                    $scope.electoralAuthorityMembers.length
-                ) {
-                    $mdToast.show(
-                        toastCustom.topCenter(
-                            gettextCatalog.getString(ELECTORAL_AUTH_CONSTITUTE_SUCCESS_MSG_ID),
-                            'success',
-                        ),
-                    );
-
-                    sessionService.setNumberOfSuccessfullyWrittenSmartCards(0);
-                    $scope.unselectAll();
-                }
-            });
         };
 
         $scope.showMembers = function (electoralAuthorityId, ev) {

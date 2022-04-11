@@ -6,43 +6,20 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 		<artifactId>commons</artifactId>
-		<version>0.13.0.1</version>
+		<version>0.14.0.0</version>
 	</parent>
 
 	<artifactId>commons-infrastructure</artifactId>
 	<name>Commons - Infrastructure</name>
 
-	<properties>
-		<httpclient.version>4.5.13</httpclient.version>
-		<maven-surefire-plugin.version>2.22.2</maven-surefire-plugin.version>
-		<surefire.extra.args>
-			@{argLine}
-			-Xmx2048m
-			-XX:CompileCommand="dontinline,java/lang/System.currentTimeMillis"
-			-javaagent:"${settings.localRepository}/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar"
-		</surefire.extra.args>
-	</properties>
-
-	<dependencyManagement>
-		<dependencies>
-			<!-- Apache HTTP Components -->
-			<dependency>
-				<groupId>org.apache.httpcomponents</groupId>
-				<artifactId>httpclient</artifactId>
-				<version>${httpclient.version}</version>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 	<dependencies>
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 			<artifactId>commons-beans</artifactId>
-			<version>${project.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 			<artifactId>commons-sign</artifactId>
-			<version>${project.version}</version>
 		</dependency>
 
 		<!-- CSV PARSER -->
@@ -65,7 +42,6 @@
 		<dependency>
 			<groupId>com.squareup.retrofit2</groupId>
 			<artifactId>converter-gson</artifactId>
-			<version>${retrofit.version}</version>
 		</dependency>
 		<dependency>
 			<groupId>com.squareup.okhttp3</groupId>
@@ -100,11 +76,6 @@
 
 		<!-- Test dependencies -->
 		<dependency>
-			<groupId>org.jmockit</groupId>
-			<artifactId>jmockit</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
 			<groupId>org.glassfish.jersey.containers</groupId>
 			<artifactId>jersey-container-servlet</artifactId>
 			<scope>test</scope>
@@ -129,12 +100,6 @@
 			<artifactId>slf4j-simple</artifactId>
 			<scope>test</scope>
 		</dependency>
-		<dependency>
-			<groupId>com.github.stefanbirkner</groupId>
-			<artifactId>system-rules</artifactId>
-			<scope>test</scope>
-		</dependency>
-
 	</dependencies>
 
 	<build>
@@ -142,12 +107,10 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
-				<version>${maven-surefire-plugin.version}</version>
 				<configuration>
 					<environmentVariables>
 						<keystore_location>${project.basedir}/src/test/resources/keystore</keystore_location>
 					</environmentVariables>
-					<argLine>${surefire.extra.args}</argLine>
 				</configuration>
 			</plugin>
 			<plugin>

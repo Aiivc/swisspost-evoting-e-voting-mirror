@@ -1,1 +1,0 @@
-ALTER TABLE ovc_electoral_authority ADD mix_decryption_key CLOB;

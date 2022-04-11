@@ -5,18 +5,8 @@
 			<PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} [%thread] %highlight{%-5level}{STYLE=Logback} %logger{1.}:%line - %message%n"
 										 disableAnsi="false"/>
 		</Console>
-
-		<SecureLogAppender name="SecureLogAppender" linesBetweenCheckpoints="12"
-											 fileName="logs/ccr_secure.log" filePattern="logs/${date:yyyy-MM}/app-%d{MM-dd-yyyy}-%i.log.gz" sizePolicy="250 MB">
-			<SecureLogLayout>
-				<PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSSXX} %-5p %c{1}:%L - %m"/>
-			</SecureLogLayout>
-		</SecureLogAppender>
 	</Appenders>
 	<Loggers>
-		<Logger name="SecureLog" level="INFO" additivity="false">
-			<AppenderRef ref="SecureLogAppender"/>
-		</Logger>
 		<Root level="INFO">
 			<AppenderRef ref="ConsoleAppender"/>
 		</Root>

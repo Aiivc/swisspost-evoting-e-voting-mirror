@@ -1,6 +1,6 @@
 #!groovy
 /*
- * Copyright 2022 by Swiss Post, Information Technology Services
+ * (c) Copyright 2022 Swiss Post Ltd.
 *
 */
 
@@ -15,7 +15,7 @@ def MAVEN_RESOLVE_REPO = 'maven-evoting-virtual'
 def MAVEN_PARAMS = '-U --settings .mvn/settings.xml -DskipTests'
 
 // Tools
-def MAVEN = 'maven-3.8.4'
+def MAVEN = 'maven-3'
 
 pipeline {
 
@@ -28,6 +28,10 @@ pipeline {
 		buildDiscarder(logRotator(numToKeepStr: '10'))
 		ansiColor('xterm')
 		timestamps()
+	}
+
+	tools {
+		maven "${MAVEN}"
 	}
 
 	stages {
@@ -137,7 +141,7 @@ pipeline {
 					sh "docker push docker.tools.post.ch/ev/control-components:${BUILD_INFO.version}"
 
 					//H2
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${BUILD_INFO.version} -f database/h2.dockerfile ./database/"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.post.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${BUILD_INFO.version} -f database/h2.dockerfile ./database/"
 					sh "docker push docker.tools.post.ch/ev/h2:${BUILD_INFO.version}"
 				}
 			}

@@ -4,15 +4,6 @@
 				 xsi:schemaLocation="http://java.sun.com/xml/ns/javaee http://java.sun.com/xml/ns/javaee/web-app_2_5.xsd"
 				 version="2.5">
 
-	<filter>
-		<filter-name>TenantFilter</filter-name>
-		<filter-class>ch.post.it.evoting.votingserver.filter.VvTenantFilter</filter-class>
-	</filter>
-	<filter-mapping>
-		<filter-name>TenantFilter</filter-name>
-		<url-pattern>/*</url-pattern>
-	</filter-mapping>
-
 
 	<filter>
 		<filter-name>SignedRequestFilter</filter-name>
@@ -26,10 +17,5 @@
 		<filter-name>SignedRequestFilter</filter-name>
 		<url-pattern>/*</url-pattern>
 	</filter-mapping>
-
-
-	<listener>
-		<listener-class>ch.post.it.evoting.votingserver.voteverification.infrastructure.log.VvContextListener</listener-class>
-	</listener>
 
 </web-app>

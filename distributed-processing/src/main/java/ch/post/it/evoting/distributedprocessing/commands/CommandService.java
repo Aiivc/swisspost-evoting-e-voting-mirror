@@ -9,16 +9,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @Transactional
 public class CommandService {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(CommandService.class);
 
 	private final CommandRepository commandRepository;
 
@@ -30,15 +26,16 @@ public class CommandService {
 		checkNotNull(commandId);
 		checkNotNull(payload);
 
-		final Command command = new Command()
-				.setContextId(commandId.getContextId())
-				.setContext(commandId.getContext())
-				.setCorrelationId(commandId.getCorrelationId())
-				.setNodeId(commandId.getNodeId())
-				.setRequestPayload(payload)
-				.setRequestDateTime(LocalDateTime.now())
-				.createCommand();
+		final Command command = new Command.Builder()
+				.commandId(commandId)
+				.requestPayload(payload)
+				.requestDateTime(LocalDateTime.now())
+				.build();
 		commandRepository.save(command);
+	}
+
+	public boolean existsByIdCommandId(CommandId commandId) {
+		return commandRepository.existsById(commandId);
 	}
 
 	public boolean isRequestForContextIdAndContextAlreadyPresent(final String contextId, final String context) {
@@ -77,20 +74,20 @@ public class CommandService {
 		return commandRepository.findAllByCorrelationIdAndResponsePayloadIsNotNull(correlationId);
 	}
 
+	/**
+	 * Count the number of commands with a response payload for this correlationId.
+	 *
+	 * @param correlationId the correlationId to aggregate on
+	 * @return the count
+	 */
+	public Integer countAllCommandsWithResponsePayload(final String correlationId) {
+		return commandRepository.countByCorrelationIdAndResponsePayloadIsNotNull(correlationId);
+	}
+
 	public Optional<Command> findIdenticalCommand(final CommandId commandId) {
 		checkNotNull(commandId);
 
-		final String contextId = commandId.getContextId();
-		final String context = commandId.getContext();
-		final String correlationId = commandId.getCorrelationId();
-		final Integer nodeId = commandId.getNodeId();
-
-		final Optional<Command> identicalCommand = commandRepository.findById(commandId);
-		identicalCommand.ifPresent(
-				c -> LOGGER.warn("An identical command has already been processed. [contextId: {}, context: {}, correlationId: {}, nodeId: {}]",
-						contextId, context, correlationId, nodeId));
-
-		return identicalCommand;
+		return commandRepository.findById(commandId);
 	}
 
 	public Optional<Command> findSemanticallyIdenticalCommand(final CommandId commandId) {
@@ -98,15 +95,8 @@ public class CommandService {
 
 		final String contextId = commandId.getContextId();
 		final String context = commandId.getContext();
-		final String correlationId = commandId.getCorrelationId();
 		final Integer nodeId = commandId.getNodeId();
 
-		final Optional<Command> identicalCommand = commandRepository.findByContextIdAndContextAndNodeId(contextId, context, nodeId);
-		identicalCommand.ifPresent(
-				c -> LOGGER.warn(
-						"A semantically identical request has already been processed. [contextId: {}, context {}, original correlationId: {}, nodeId {}]",
-						contextId, context, correlationId, nodeId));
-
-		return identicalCommand;
+		return commandRepository.findByContextIdAndContextAndNodeId(contextId, context, nodeId);
 	}
 }

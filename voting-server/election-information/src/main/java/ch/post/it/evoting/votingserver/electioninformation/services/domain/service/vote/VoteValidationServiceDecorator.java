@@ -15,7 +15,6 @@ import ch.post.it.evoting.domain.election.payload.verify.ValidationException;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBox;
 
 /**
@@ -26,27 +25,24 @@ public abstract class VoteValidationServiceDecorator implements VoteValidationSe
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteValidationServiceDecorator.class);
 
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
-
 	@Inject
 	@Delegate
 	private VoteValidationService validationService;
 
 	/**
-	 * @see VoteValidationService#validate(ch.post.it.evoting.votingserver.electioninformation.services.domain.model.vote.Vote,
-	 * String, String, String)
+	 * @see VoteValidationService#validate(Vote, String, String, String)
 	 */
 	@Override
 	public ValidationResult validate(Vote vote, String tenantId, String electionEventId, String ballotId)
 			throws ApplicationException, ResourceNotFoundException {
-		LOGGER.info(I18N.getMessage("ValidationServiceImpl.validate.startVoteValidation"), tenantId, ballotId);
+		LOGGER.info("Start the validation of the vote. [tenantId: {}, ballotId: {}]", tenantId, ballotId);
 
 		ValidationResult validationResult = validationService.validate(vote, tenantId, electionEventId, ballotId);
 		if (validationResult.isResult()) {
-			LOGGER.info(I18N.getMessage("ValidationServiceImpl.validate.voteValid"), validationResult.isResult());
+			LOGGER.info("Result of validation. [result: {}]", validationResult.isResult());
 		}
 
-		LOGGER.info(I18N.getMessage("ValidationServiceImpl.validate.endVoteValidation"));
+		LOGGER.info("End of validation!");
 
 		return validationResult;
 	}

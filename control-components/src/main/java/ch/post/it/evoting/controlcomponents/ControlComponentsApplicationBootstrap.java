@@ -24,7 +24,6 @@ import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.controlcomponents.keymanagement.NodeKeysActivator;
-import ch.post.it.evoting.controlcomponents.returncodes.securelogger.SecureLogAppender;
 
 @Component
 public class ControlComponentsApplicationBootstrap {
@@ -66,7 +65,6 @@ public class ControlComponentsApplicationBootstrap {
 	@EventListener(value = ApplicationReadyEvent.class, condition = "@isApplicationBootstrapEnabled")
 	public void bootstrap() throws IOException, KeyManagementException, InterruptedException, TimeoutException {
 		activateNodeKeys();
-		logInitialSecureLogAppender();
 		startRabbitMQListeningContainers();
 	}
 
@@ -85,12 +83,6 @@ public class ControlComponentsApplicationBootstrap {
 		return rabbitListenerEndpointRegistry.getListenerContainerIds().stream()
 				.filter(c -> c.contains(containerPrefix))
 				.collect(Collectors.toList());
-	}
-
-	private void logInitialSecureLogAppender() {
-		// Log initial checkpoint of Secure Logs
-		final SecureLogAppender secureLogAppender = SecureLogAppender.getAppender();
-		secureLogAppender.logInitialCheckpoint();
 	}
 
 	private void activateNodeKeys() throws IOException, KeyManagementException, InterruptedException, TimeoutException {

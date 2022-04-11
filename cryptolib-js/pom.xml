@@ -5,20 +5,19 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.13.0.1</version>
+		<version>0.14.0.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.cryptolib</groupId>
 	<artifactId>cryptolib-js</artifactId>
-	<version>0.13.0.1</version>
+	<version>0.14.0.0</version>
 	<packaging>pom</packaging>
 	<name>Cryptolib (Javascript library)</name>
 
 	<properties>
 		<skipTests>false</skipTests>
 		<jacoco.skip>true</jacoco.skip>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<sonar.sources>src,test</sonar.sources>
 	</properties>
 

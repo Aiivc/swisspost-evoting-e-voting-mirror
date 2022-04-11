@@ -16,7 +16,6 @@ import org.slf4j.LoggerFactory;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication.AuthenticationContent;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication.AuthenticationContentRepository;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 import ch.post.it.evoting.votingserver.commons.util.JsonUtils;
 
 /**
@@ -25,7 +24,6 @@ import ch.post.it.evoting.votingserver.commons.util.JsonUtils;
 @Stateless
 public class AuthenticationContentService {
 
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	private static final String KEYSTORE = "authenticationTokenSignerKeystore";
 	private static final String CHALLENGE_LENGTH = "challengeLength";
 	private static final String TOKEN_EXPIRATION_TIME = "authTokenExpTime";
@@ -49,7 +47,7 @@ public class AuthenticationContentService {
 	public ch.post.it.evoting.domain.election.model.authentication.AuthenticationContent getAuthenticationContent(String tenantId,
 			String electionEventId) throws ResourceNotFoundException {
 
-		LOGGER.info(I18N.getMessage("AuthenticationContentService.getAuthenticationContent.recoveringAuthContent"), tenantId, electionEventId);
+		LOGGER.info("Recovering AuthenticationContent. [tenantId: {}, electionEventId: {}]", tenantId, electionEventId);
 
 		AuthenticationContent authenticationContent = authenticationContentRepository.findByTenantIdElectionEventId(tenantId, electionEventId);
 
@@ -66,7 +64,7 @@ public class AuthenticationContentService {
 		String keyStore = new String(Base64.getDecoder().decode(object.getString(KEYSTORE)), StandardCharsets.UTF_8);
 		result.setKeystore(JsonUtils.getJsonObject(keyStore));
 
-		LOGGER.info(I18N.getMessage("AuthenticationContentService.getAuthenticationContent.authContentFound"), tenantId, electionEventId);
+		LOGGER.info("AuthenticationContent found. [tenantId: {}, electionEvent: {}]", tenantId, electionEventId);
 
 		return result;
 	}

@@ -24,7 +24,6 @@ import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationExc
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.validation.ChallengeInformationValidation;
 import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.logging.service.I18nLoggerMessages;
 
 /**
  * This class implements the validation of the server challenge message signature.
@@ -33,7 +32,6 @@ public class ChallengeClientInformationSignatureValidation implements ChallengeI
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChallengeClientInformationSignatureValidation.class);
 
-	private static final I18nLoggerMessages I18N = I18nLoggerMessages.getInstance();
 	private static final int RULE_ORDER = 2;
 	private final int order;
 	@Inject
@@ -68,7 +66,8 @@ public class ChallengeClientInformationSignatureValidation implements ChallengeI
 			CertificateFactory cf = CertificateFactory.getInstance("X.509");
 			X509Certificate certificate = (X509Certificate) cf.generateCertificate(inputStream);
 			PublicKey publicKey = certificate.getPublicKey();
-			LOGGER.info(I18N.getMessage("ChallengeInformationSignatureValidation.execute.publicKeyOK"), tenantId, electionEventId, credentialId);
+			LOGGER.info("Public key obtained from certificate. [tenantId: {}, electionEventId: {}, credentialId: {}]", tenantId, electionEventId,
+					credentialId);
 
 			// verify client challenge signature
 			String clientSignature = challengeInformation.getClientChallengeMessage().getSignature();
@@ -78,11 +77,11 @@ public class ChallengeClientInformationSignatureValidation implements ChallengeI
 					.join(serverSignature, challengeInformation.getClientChallengeMessage().getClientChallenge()).getBytes(StandardCharsets.UTF_8);
 			byte[] clientSignatureBytes = Base64.getDecoder().decode(clientSignature);
 			if (asymmetricService.verifySignature(clientSignatureBytes, publicKey, clientChallengeDataToVerify)) {
-				LOGGER.info(I18N.getMessage("ChallengeInformationSignatureValidation.execute.verifyClientChallengeSignatureOK"));
+				LOGGER.info("Client challenge signature successfully verified.");
 
 				result = true;
 			} else {
-				LOGGER.info(I18N.getMessage("ChallengeInformationSignatureValidation.execute.verifyClientChallengeSignatureFailed"));
+				LOGGER.info("Client challenge signature verification fails.");
 			}
 		} catch (CertificateException | GeneralCryptoLibException e) {
 			throw new CryptographicOperationException("An error occured encoding a certificate object:", e);

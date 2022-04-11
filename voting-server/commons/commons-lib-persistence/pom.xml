@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 		<artifactId>commons</artifactId>
-		<version>0.13.0.1</version>
+		<version>0.14.0.0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
@@ -14,18 +14,7 @@
 	<packaging>jar</packaging>
 	<name>Commons - Persistence</name>
 
-	<properties>
-		<maven-surefire-plugin.version>2.22.2</maven-surefire-plugin.version>
-		<surefire.extra.args>
-			@{argLine}
-			-Xmx2048m
-			-XX:CompileCommand="dontinline,java/lang/System.currentTimeMillis"
-			-javaagent:"${settings.localRepository}/org/jmockit/jmockit/${jmockit.version}/jmockit-${jmockit.version}.jar"
-		</surefire.extra.args>
-	</properties>
-
 	<dependencies>
-
 		<!-- Hibernate related dependencies - provided.
 		This dependency is needed to check that the DB exception that is thrown is actually ConstraintViolation Exception,
 		it may be better to divide this module in 2 parts: 1 JPA dependent and another module JPA
@@ -41,15 +30,6 @@
 			<scope>provided</scope>
 		</dependency>
 		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
-			<version>${cryptolib.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-api</artifactId>
-		</dependency>
-		<dependency>
 			<groupId>org.bouncycastle</groupId>
 			<artifactId>bcprov-jdk15on</artifactId>
 			<scope>test</scope>
@@ -62,18 +42,6 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 			<artifactId>commons-infrastructure</artifactId>
-			<version>${project.version}</version>
-		</dependency>
-		<dependency>
-			<groupId>org.jmockit</groupId>
-			<artifactId>jmockit</artifactId>
-			<version>${jmockit.version}</version>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>com.github.stefanbirkner</groupId>
-			<artifactId>system-rules</artifactId>
-			<scope>test</scope>
 		</dependency>
 	</dependencies>
 
@@ -90,14 +58,6 @@
 						</goals>
 					</execution>
 				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-surefire-plugin</artifactId>
-				<version>${maven-surefire-plugin.version}</version>
-				<configuration>
-					<argLine>${surefire.extra.args}</argLine>
-				</configuration>
 			</plugin>
 		</plugins>
 	</build>

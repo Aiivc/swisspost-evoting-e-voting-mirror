@@ -147,14 +147,6 @@ public class VotingCardGenerationJobExecutionContext {
 		setExecutionContextValue(Constants.VOTING_CARD_SET_NAME, value);
 	}
 
-	public String getChoiceCodesEncryptionKey() {
-		return getExecutionContextValue(Constants.CHOICE_CODES_ENCRYPTION_KEY);
-	}
-
-	public void setChoiceCodesEncryptionKey(final String value) {
-		setExecutionContextValue(Constants.CHOICE_CODES_ENCRYPTION_KEY, value);
-	}
-
 	public void setPlatformRootCACertificate(final String value) {
 		setExecutionContextValue(Constants.PLATFORM_ROOT_CA_CERTIFICATE, value);
 	}

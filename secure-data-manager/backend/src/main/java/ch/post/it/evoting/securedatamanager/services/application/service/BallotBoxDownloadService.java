@@ -38,9 +38,9 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientSe
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.ElectionInformationClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.OrchestratorClient;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.mixnetpayload.MixnetInitialPayloadFileRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.mixnetpayload.MixnetShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
+import ch.post.it.evoting.securedatamanager.tally.MixnetInitialPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.MixnetShufflePayloadFileRepository;
 
 import okhttp3.ResponseBody;
 import retrofit2.Response;

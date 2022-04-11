@@ -58,11 +58,6 @@ public class BallotBoxInformation {
 	@JsonIgnore
 	private String electionEventId;
 
-	@Lob
-	@Column(name = "SIGNATURE", length = Integer.MAX_VALUE)
-	@NotNull
-	private String signature;
-
 	@JsonIgnore
 	public Integer getId() {
 		return id;
@@ -102,14 +97,6 @@ public class BallotBoxInformation {
 
 	public void setElectionEventId(String electionEventId) {
 		this.electionEventId = electionEventId;
-	}
-
-	public String getSignature() {
-		return signature;
-	}
-
-	public void setSignature(String signature) {
-		this.signature = signature;
 	}
 
 }

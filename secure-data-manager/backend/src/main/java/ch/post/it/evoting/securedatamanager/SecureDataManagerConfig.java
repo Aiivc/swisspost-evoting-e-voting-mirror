@@ -41,8 +41,6 @@ import ch.post.it.evoting.cryptolib.certificates.factory.builders.CertificateDat
 import ch.post.it.evoting.cryptolib.certificates.service.CertificatesServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptolibPayloadSigningCertificateValidator;
 import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificateValidator;
-import ch.post.it.evoting.cryptolib.elgamal.codec.ElGamalCiphertextCodec;
-import ch.post.it.evoting.cryptolib.elgamal.codec.ElGamalCiphertextCodecImpl;
 import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreServiceFactoryHelper;
@@ -55,9 +53,13 @@ import ch.post.it.evoting.cryptolib.symmetric.service.SymmetricServiceFactoryHel
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
+import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
+import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 import ch.post.it.evoting.domain.election.payload.sign.CryptolibPayloadSigner;
@@ -65,11 +67,6 @@ import ch.post.it.evoting.domain.election.payload.sign.PayloadSigner;
 import ch.post.it.evoting.domain.election.payload.verify.CryptolibPayloadVerifier;
 import ch.post.it.evoting.domain.election.payload.verify.PayloadVerifier;
 import ch.post.it.evoting.domain.returncodes.safestream.StreamSerializableObjectWriterImpl;
-import ch.post.it.evoting.logging.api.factory.LoggingFactory;
-import ch.post.it.evoting.logging.api.formatter.MessageFormatter;
-import ch.post.it.evoting.logging.api.writer.LoggingWriter;
-import ch.post.it.evoting.logging.core.factory.LoggingFactoryLog4j;
-import ch.post.it.evoting.logging.core.formatter.PipeSeparatedFormatter;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.services.application.config.SmartCardConfig;
@@ -134,11 +131,6 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	public ElGamalCiphertextCodec elGamalCiphertextCodec() {
-		return ElGamalCiphertextCodecImpl.getInstance();
-	}
-
-	@Bean
 	public GenericObjectPoolConfig genericObjectPoolConfig(final Environment env) {
 
 		final GenericObjectPoolConfig genericObjectPoolConfig = new GenericObjectPoolConfig();
@@ -166,7 +158,8 @@ public class SecureDataManagerConfig {
 	}
 
 	@Bean
-	public PayloadVerifier payloadVerifier(final AsymmetricServiceAPI asymmetricService, final PayloadSigningCertificateValidator certificateValidator) {
+	public PayloadVerifier payloadVerifier(final AsymmetricServiceAPI asymmetricService,
+			final PayloadSigningCertificateValidator certificateValidator) {
 		return new CryptolibPayloadVerifier(asymmetricService, certificateValidator);
 	}
 
@@ -183,21 +176,6 @@ public class SecureDataManagerConfig {
 	@Bean
 	public ObjectMapper objectMapper() {
 		return DomainObjectMapper.getNewInstance();
-	}
-
-	@Bean
-	public MessageFormatter messageFormatter() {
-		return new PipeSeparatedFormatter("OV", "SDM");
-	}
-
-	@Bean
-	public LoggingFactory loggingFactory(final MessageFormatter messageFormatter) {
-		return new LoggingFactoryLog4j(messageFormatter);
-	}
-
-	@Bean
-	public LoggingWriter defaultLoggingWriter(final LoggingFactory loggingFactory) {
-		return loggingFactory.getLogger("splunkable");
 	}
 
 	@Bean
@@ -340,4 +318,23 @@ public class SecureDataManagerConfig {
 		return HashService.getInstance();
 	}
 
+	@Bean
+	RandomService randomService() {
+		return new RandomService();
+	}
+
+	@Bean
+	ElGamalService elGamalService() {
+		return new ElGamalService();
+	}
+
+	@Bean
+	KDFService kdfService() {
+		return KDFService.getInstance();
+	}
+
+	@Bean
+	SymmetricService symmetricService() {
+		return new SymmetricService();
+	}
 }

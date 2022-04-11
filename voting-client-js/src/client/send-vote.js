@@ -44,8 +44,6 @@ module.exports = (function () {
 			session('verificationCardId'),
 			votersSelections,
 			primitivesParams.electionPublicKey,
-			primitivesParams.choiceReturnCodesEncryptionPublicKey,
-			primitivesParams.verificationCardPublicKey,
 			primitivesParams.verificationCardSecretKey,
 			config('electionEventId')
 		);
@@ -64,26 +62,10 @@ module.exports = (function () {
 
 		const serializedCorrectnessIds = JSON.stringify(correctnessIds);
 
-		// sign vote
-
-		const dataToSign = [
-			serializedEncryptedVote,
-			serializedCorrectnessIds,
-			session('verificationCardPublicKey').signature,
-			session('authenticationToken').signature,
-			session('votingCardId'),
-			config('electionEventId'),
-		];
-		const signature = OV.signData(dataToSign, session('credentials').voterPrivateKey);
-
 		return {
 			encryptedOptions: serializedEncryptedVote,
 			encryptedPartialChoiceCodes: serializedEncryptedPartialChoiceReturnCodes,
 			correctnessIds: serializedCorrectnessIds,
-			verificationCardPublicKey: session('verificationCardPublicKey').publicKey,
-			verificationCardPKSignature: session('verificationCardPublicKey').signature,
-			signature: signature,
-			certificate: session('credentials').certificate,
 			credentialId: session('credentials').credentialId,
 			exponentiationProof: serializedExponentiationProof,
 			plaintextEqualityProof: serializedPlaintextEqualityProof,

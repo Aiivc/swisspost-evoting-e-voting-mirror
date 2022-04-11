@@ -9,11 +9,9 @@ import java.security.PublicKey;
 import java.util.Arrays;
 
 import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
-import ch.post.it.evoting.cryptolib.commons.destroy.SecretKeyDestroyer;
 import ch.post.it.evoting.cryptolib.secretsharing.service.ThresholdSecretSharingService;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
 
@@ -24,7 +22,7 @@ import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.Share
  */
 public class EncryptedShare {
 	// public part
-	private final byte[] encryptedShare;
+	private final byte[] encryptedShareBytes;
 	// public part
 	private final byte[] encryptedShareSignature;
 	// private part
@@ -40,19 +38,19 @@ public class EncryptedShare {
 	 * The constructor will verify the signature before finishing, and throw a {@link SharesException} if the signature is not correct. See {@link
 	 * #decrypt(byte[])}.
 	 *
-	 * @param encryptedShare          byte[] with the encrypted share.
+	 * @param encryptedShareBytes          byte[] with the encrypted share.
 	 * @param encryptedShareSignature byte[] with a signature over the encryptedShare
 	 * @param boardPublic             Public key to verify the encryptedShareSignature
 	 * @throws SharesException if the signature is not correct
 	 */
-	public EncryptedShare(final byte[] encryptedShare, final byte[] encryptedShareSignature, final PublicKey boardPublic) throws SharesException {
+	public EncryptedShare(final byte[] encryptedShareBytes, final byte[] encryptedShareSignature, final PublicKey boardPublic) throws SharesException {
 
 		initServices();
 
-		this.encryptedShare = encryptedShare.clone();
+		this.encryptedShareBytes = encryptedShareBytes.clone();
 		this.encryptedShareSignature = encryptedShareSignature.clone();
 
-		if (!sharesCrypto.verifyShare(this.encryptedShare, this.encryptedShareSignature, boardPublic)) {
+		if (!sharesCrypto.verifyShare(this.encryptedShareBytes, this.encryptedShareSignature, boardPublic)) {
 			throw new SharesException("This share does not belong to this board");
 		}
 	}
@@ -72,11 +70,8 @@ public class EncryptedShare {
 
 		final SecretKey shareSecretKey = sharesCrypto.generateSecretKey();
 		secretKeyBytes = sharesCrypto.serializeSecretKey(shareSecretKey);
-		encryptedShare = sharesCrypto.encryptShare(thresholdSecretSharingService.serialize(share), shareSecretKey);
-		encryptedShareSignature = sharesCrypto.signShare(encryptedShare, boardPrivate);
-
-		final SecretKeyDestroyer secretKeyDestroyer = new SecretKeyDestroyer();
-		secretKeyDestroyer.destroyInstances((SecretKeySpec) shareSecretKey);
+		encryptedShareBytes = sharesCrypto.encryptShare(thresholdSecretSharingService.serialize(share), shareSecretKey);
+		encryptedShareSignature = sharesCrypto.signShare(encryptedShareBytes, boardPrivate);
 	}
 
 	/**
@@ -93,7 +88,7 @@ public class EncryptedShare {
 			return null;
 		}
 		try {
-			return thresholdSecretSharingService.deserialize(sharesCrypto.decryptShare(encryptedShare, secretKeyBytes));
+			return thresholdSecretSharingService.deserialize(sharesCrypto.decryptShare(encryptedShareBytes, secretKeyBytes));
 		} catch (final GeneralCryptoLibException e) {
 			throw new SharesException("Exception while decrypting the share.", e);
 		}
@@ -106,8 +101,8 @@ public class EncryptedShare {
 		if (secretKeyBytes != null) {
 			Arrays.fill(secretKeyBytes, (byte) 0x00);
 		}
-		if (encryptedShare != null) {
-			Arrays.fill(encryptedShare, (byte) 0x00);
+		if (encryptedShareBytes != null) {
+			Arrays.fill(encryptedShareBytes, (byte) 0x00);
 		}
 		if (encryptedShareSignature != null) {
 			Arrays.fill(encryptedShareSignature, (byte) 0x00);
@@ -129,8 +124,8 @@ public class EncryptedShare {
 	 *
 	 * @return Returns the encryptedShare.
 	 */
-	public byte[] getEncryptedShare() {
-		return encryptedShare.clone();
+	public byte[] getEncryptedShareBytes() {
+		return encryptedShareBytes.clone();
 	}
 
 	/**

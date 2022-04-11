@@ -5,8 +5,6 @@ package ch.post.it.evoting.cryptolib.elgamal.factory;
 
 import ch.post.it.evoting.cryptolib.CryptolibFactory;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptolib.elgamal.configuration.ElGamalPolicy;
 import ch.post.it.evoting.cryptolib.primitives.securerandom.factory.CryptoRandomInteger;
 import ch.post.it.evoting.cryptolib.primitives.securerandom.factory.SecureRandomFactory;
@@ -39,28 +37,6 @@ public final class ElGamalFactory extends CryptolibFactory {
 	public CryptoElGamalKeyPairGenerator createCryptoElGamalKeyPairGenerator() {
 
 		return new CryptoElGamalKeyPairGenerator(cryptoRandomInteger);
-	}
-
-	/**
-	 * Creates a {@link CryptoElGamalEncrypter}.
-	 *
-	 * @param elGamalPublicKey the public key that should be set in the created CryptoElGamalEncrypter.
-	 * @return a new {@link CryptoElGamalEncrypter}.
-	 */
-	public CryptoElGamalEncrypter createEncrypter(final ElGamalPublicKey elGamalPublicKey) {
-
-		return new CryptoElGamalEncrypter(elGamalPublicKey, cryptoRandomInteger);
-	}
-
-	/**
-	 * Creates a {@link CryptoElGamalDecrypter}.
-	 *
-	 * @param elGamalPrivateKey the private keys that should be set in the created CryptoElGamalDecrypter.
-	 * @return a new CryptoElGamalDecrypter.
-	 */
-	public CryptoElGamalDecrypter createDecrypter(final ElGamalPrivateKey elGamalPrivateKey) {
-
-		return new CryptoElGamalDecrypter(elGamalPrivateKey);
 	}
 
 }

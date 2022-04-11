@@ -5,7 +5,7 @@ package ch.post.it.evoting.votingserver.extendedauthentication.domain.actions;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.IsInstanceOf.instanceOf;
-import static org.mockito.ArgumentMatchers.anyObject;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -35,7 +35,7 @@ public class ValidateExtendedAuthUpdateActionTest {
 
 	@BeforeClass
 	public static void setup() {
-		MockitoAnnotations.initMocks(ValidateExtendedAuthUpdateActionTest.class);
+		MockitoAnnotations.openMocks(ValidateExtendedAuthUpdateActionTest.class);
 	}
 
 	@Test
@@ -45,11 +45,11 @@ public class ValidateExtendedAuthUpdateActionTest {
 
 		final ExtendedAuthenticationUpdateRequest mockExtendedAuthenticationUpdateRequest = new ExtendedAuthenticationUpdateRequest();
 
-		when(mockExtendedAuthValidationService.verifySignature(anyObject(), anyObject())).thenReturn(mockExtendedAuthenticationUpdate);
+		when(mockExtendedAuthValidationService.verifySignature(any(), any())).thenReturn(mockExtendedAuthenticationUpdate);
 
-		when(mockExtendedAuthValidationService.validateToken(anyString(), anyString(), anyObject())).thenReturn(true);
+		when(mockExtendedAuthValidationService.validateToken(anyString(), anyString(), any())).thenReturn(true);
 		Mockito.doNothing().when(mockExtendedAuthValidationService)
-				.validateTokenWithAuthIdAndCredentialId(anyObject(), anyObject(), anyString(), anyString());
+				.validateTokenWithAuthIdAndCredentialId(any(), any(), anyString(), anyString());
 
 		assertThat(validateExtendedAuthUpdateAction.validate("", "", new AuthenticationToken(), mockExtendedAuthenticationUpdateRequest),
 				instanceOf(ExtendedAuthenticationUpdate.class));

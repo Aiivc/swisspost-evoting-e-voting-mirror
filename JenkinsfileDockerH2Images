@@ -1,6 +1,6 @@
 #!groovy
 /*
- * Copyright 2022 by Swiss Post, Information Technology Services
+ * (c) Copyright 2022 Swiss Post Ltd.
 *
 */
 
@@ -17,7 +17,7 @@ def MAVEN_PARAMS = '-U --settings .mvn/settings.xml --no-transfer-progress -pl d
 
 // Tools
 def NODEJS = 'node-8.16.2'
-def MAVEN = 'maven-3.8.4'
+def MAVEN = 'maven-3'
 
 pipeline {
 
@@ -32,6 +32,10 @@ pipeline {
 		booleanParam(name: 'ARTIFACTORY', defaultValue: true, description: 'Push on artifactory')
 	}
 
+	tools {
+		nodejs "${NODEJS}"
+		maven "${MAVEN}"
+	}
 
 	options {
 		disableConcurrentBuilds()
@@ -73,11 +77,11 @@ pipeline {
 			steps {
 
 				withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 'GITLAB_CRED_ID', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS']]) {
-					sh "docker login -u ${GIT_USER} -p ${GIT_PASS} registry.gitlab.com"
-
-					sh "docker pull registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION}"
-					sh "docker tag registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION} registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION}"
-					sh "docker push registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION}"
+//					sh "docker login -u ${GIT_USER} -p ${GIT_PASS} registry.gitlab.com"
+//
+//					sh "docker pull registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION}"
+//					sh "docker tag registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION} registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION}"
+//					sh "docker push registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION}"
 				}
 			}
 		}
@@ -91,11 +95,11 @@ pipeline {
 			steps {
 
 				withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 'GITLAB_CRED_ID', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_PASS']]) {
-					sh "docker login -u ${GIT_USER} -p ${GIT_PASS} registry.gitlab.com"
-
-					//H2
-					sh "docker build --build-arg no_proxy=.pnet.ch --build-arg DOCKER_REGISTRY=registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev --build-arg http_proxy=outappl.pnet.ch:3128 --build-arg https_proxy=outappl.pnet.ch:3128 --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz --no-cache --force-rm -t registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION} -f database/h2.dockerfile ./database/"
-					sh "docker push registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION}"
+//					sh "docker login -u ${GIT_USER} -p ${GIT_PASS} registry.gitlab.com"
+//
+//					//H2
+//					sh "docker build --build-arg no_proxy=.pnet.ch --build-arg DOCKER_REGISTRY=registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev --build-arg http_proxy=outappl.pnet.ch:3128 --build-arg https_proxy=outappl.pnet.ch:3128 --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz --no-cache --force-rm -t registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION} -f database/h2.dockerfile ./database/"
+//					sh "docker push registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION}"
 				}
 			}
 		}
@@ -112,7 +116,7 @@ pipeline {
 					sh "docker login -u ${DOCKER_USER} -p ${DOCKER_PASS} docker.tools.post.ch"
 
 					//H2
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION} -f database/h2.dockerfile ./database/"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.post.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION} -f database/h2.dockerfile ./database/"
 					sh "docker push docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION}"
 				}
 			}

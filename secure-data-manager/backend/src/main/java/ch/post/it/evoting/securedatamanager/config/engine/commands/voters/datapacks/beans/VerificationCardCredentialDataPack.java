@@ -10,8 +10,6 @@ public class VerificationCardCredentialDataPack extends SerializedCredentialData
 
 	private ElGamalKeyPair verificationCardKeyPair;
 
-	private byte[] signatureVCardPubKeyEEIDVCID;
-
 	public ElGamalKeyPair getVerificationCardKeyPair() {
 		return verificationCardKeyPair;
 	}
@@ -19,14 +17,4 @@ public class VerificationCardCredentialDataPack extends SerializedCredentialData
 	public void setVerificationCardKeyPair(final ElGamalKeyPair verificationCardKeyPair) {
 		this.verificationCardKeyPair = verificationCardKeyPair;
 	}
-
-	public byte[] getSignatureVCardPubKeyEEIDVCID() {
-		return signatureVCardPubKeyEEIDVCID;
-	}
-
-	public void setSignatureVCardPubKeyEEIDVCID(final byte[] signatureVCardPubKeyEEIDVCID) {
-		this.signatureVCardPubKeyEEIDVCID = new byte[signatureVCardPubKeyEEIDVCID.length];
-		System.arraycopy(signatureVCardPubKeyEEIDVCID, 0, this.signatureVCardPubKeyEEIDVCID, 0, signatureVCardPubKeyEEIDVCID.length);
-	}
-
 }

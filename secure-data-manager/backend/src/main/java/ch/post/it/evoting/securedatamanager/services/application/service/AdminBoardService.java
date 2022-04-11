@@ -37,7 +37,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.extendedkeystore.KeyStoreService;
 import ch.post.it.evoting.cryptolib.api.secretsharing.ThresholdSecretSharingServiceAPI;
@@ -51,7 +50,6 @@ import ch.post.it.evoting.cryptolib.certificates.csr.CSRGenerator;
 import ch.post.it.evoting.cryptolib.certificates.csr.CertificateRequestSigner;
 import ch.post.it.evoting.cryptolib.certificates.factory.CryptoX509Certificate;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalService;
 import ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi.CryptoAPIExtendedKeyStore;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.cryptolib.secretsharing.service.ThresholdSecretSharingService;
@@ -136,7 +134,6 @@ public class AdminBoardService {
 	public void init() throws GeneralCryptoLibException {
 
 		final AsymmetricServiceAPI asymmetricServiceAPI = new AsymmetricService();
-		final ElGamalServiceAPI elGamalServiceAPI = new ElGamalService();
 		final ThresholdSecretSharingServiceAPI thresholdSecretSharingServiceAPI = new ThresholdSecretSharingService();
 
 		rsaKeyPairGenerator = new RSAKeyPairGenerator(asymmetricServiceAPI);
@@ -146,7 +143,7 @@ public class AdminBoardService {
 		final PrivateKeySerializer rsaPrivateKeySerializer = new RSAPrivateKeySerializer();
 
 		statelessReadSharesHandler = new StatelessReadSharesHandler(rsaPrivateKeySerializer, smartcardService, asymmetricServiceAPI,
-				elGamalServiceAPI, thresholdSecretSharingServiceAPI);
+				thresholdSecretSharingServiceAPI);
 
 		keyStoreService = new ExtendedKeyStoreService();
 	}

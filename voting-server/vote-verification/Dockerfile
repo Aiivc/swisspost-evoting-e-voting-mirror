@@ -11,12 +11,6 @@ ENV TC_HTTP_PORT=8003 \
  DEBUG_PORT=6003 \
  APP_CONTEXT=vv-ws-rest
 
-ENV CATALINA_OPTS -Dtc.http.port=${TC_HTTP_PORT} -Djava.security.egd=file:/dev/./urandom -Djava.awt.headless=true -server -XX:+UseParallelGC -Dch.post.it.environment=dev \
-    -Dch.post.it.container=tomcat -Dch.post.it.config.dir=${CATALINA_HOME}/etc -Dch.post.it.logging.dir=${CATALINA_HOME}/logs \
-    -Dch.post.it.logging.defaultSeverity=WARN -XX:+HeapDumpOnOutOfMemoryError \
-    -Dtenantpasswordsdirectory=${CATALINA_HOME}/conf/password/tenant \
-    -Donetimefiledirectory=${CATALINA_HOME}/conf/password '-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address='${DEBUG_PORT}
-
 RUN chown evote:evote -R /data/appl
 
 # REST TIME OUT PROPERTIES

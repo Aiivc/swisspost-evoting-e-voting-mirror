@@ -3,11 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.ws.operation;
 
-import java.nio.charset.StandardCharsets;
-import java.time.ZonedDateTime;
-import java.util.Base64;
-import java.util.List;
-
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.json.Json;
@@ -30,21 +25,16 @@ import javax.ws.rs.core.StreamingOutput;
 
 import org.slf4j.Logger;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.commons.beans.key.generation.request.KeyGenerationRequestParameters;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.model.computedvalues.ChoiceCodesComputationStatus;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesGenerationContributionsService;
-import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesKeyGenerationService;
-import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.services.ChoiceCodesKeysResponse;
 
 @Path(ChoiceCodesResource.RESOURCE_PATH)
 @Stateless(name = "or-ChoiceCodesResource")
@@ -58,8 +48,6 @@ public class ChoiceCodesResource {
 	static final String PATH_COMPUTE_GENERATION_CONTRIBUTIONS_RETRIEVAL = "tenant/{tenantId}/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/chunkId/{chunkId}/computeGenerationContributions";
 
 	static final String PATH_COMPUTE_GENERATION_CONTRIBUTIONS_STATUS = "tenant/{tenantId}/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/generationContributions/status";
-
-	static final String PATH_KEYS = "tenant/{tenantId}/electionevent/{electionEventId}/keys";
 
 	static final String PATH_PARAMETER_TENANT_ID = "tenantId";
 
@@ -81,9 +69,6 @@ public class ChoiceCodesResource {
 
 	@Inject
 	private ChoiceCodesGenerationContributionsService choiceCodesGenerationContributionsService;
-
-	@Inject
-	private ChoiceCodesKeyGenerationService choiceCodesKeyGenerationService;
 
 	@POST
 	@Path(PATH_COMPUTE_GENERATION_CONTRIBUTIONS_REQUEST)
@@ -196,41 +181,6 @@ public class ChoiceCodesResource {
 		}
 	}
 
-	@POST
-	@Path(PATH_KEYS)
-	@Consumes(MediaType.APPLICATION_JSON)
-	@Produces(MediaType.APPLICATION_JSON)
-	public Response generateKeys(
-			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-			final String trackingId,
-			@PathParam(PATH_PARAMETER_TENANT_ID)
-			final String tenantId,
-			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@NotNull
-			final KeyGenerationRequestParameters keyGenerationRequestParameters,
-			@Context
-			final HttpServletRequest request) throws ApplicationException, ResourceNotFoundException, GeneralCryptoLibException {
-
-		trackIdInstance.setTrackId(trackingId);
-
-		validateTenantIDAndElectionEventID(tenantId, electionEventId);
-
-		final List<String> verificationCardSetIds = keyGenerationRequestParameters.getResourceIds();
-		final ZonedDateTime keysDateFrom = ZonedDateTime.parse(keyGenerationRequestParameters.getKeysDateFrom());
-		final ZonedDateTime keysDateTo = ZonedDateTime.parse(keyGenerationRequestParameters.getKeysDateTo());
-		final ElGamalEncryptionParameters elGamalEncryptionParameters = recoverEncryptionParameters(
-				keyGenerationRequestParameters.getElGamalEncryptionParameters());
-
-		logger.info("Requesting Choice Codes key generation for tenant {} electionEventId {}", tenantId, electionEventId);
-
-		final ChoiceCodesKeysResponse choiceCodesKeyResponse = choiceCodesKeyGenerationService
-				.requestChoiceCodesKeyGenerationSync(trackingId, tenantId, electionEventId, verificationCardSetIds, keysDateFrom, keysDateTo,
-						elGamalEncryptionParameters);
-
-		return Response.ok().entity(choiceCodesKeyResponse).build();
-	}
-
 	private void validateParameters(final String tenantId, final String electionEventId, final String verificationCardSetId)
 			throws ApplicationException {
 
@@ -240,14 +190,6 @@ public class ChoiceCodesResource {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_PATH,
 					ErrorCodes.MISSING_QUERY_PARAMETER, PATH_PARAMETER_VERIFICATION_CARD_ID);
 		}
-	}
-
-	private static ElGamalEncryptionParameters recoverEncryptionParameters(final String encodedEncryptionParameters)
-			throws GeneralCryptoLibException {
-
-		final String encryptionParamsAsJson = new String(Base64.getDecoder().decode(encodedEncryptionParameters), StandardCharsets.UTF_8);
-
-		return ElGamalEncryptionParameters.fromJson(encryptionParamsAsJson);
 	}
 
 	private static void validateTenantIDAndElectionEventID(final String tenantId, final String electionEventId) throws ApplicationException {

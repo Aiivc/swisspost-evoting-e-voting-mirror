@@ -20,8 +20,6 @@ describe('Create vote', function () {
 			testData.authResponse.verificationCard.id,
 			[67, 127, 223],
 			primitivesParams.electionPublicKey,
-			primitivesParams.choiceReturnCodesEncryptionPublicKey,
-			primitivesParams.verificationCardPublicKey,
 			primitivesParams.verificationCardSecretKey,
 			testData.eventId
 		)).not.toThrow();

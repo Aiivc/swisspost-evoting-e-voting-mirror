@@ -10,6 +10,7 @@ import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.ElectionInformationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoterMaterialAdminClient;
+import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.OrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.ExtendedAuthenticationVotingClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.VotingWorkflowVotingClient;
@@ -75,5 +76,10 @@ public class RemoteClientProducer {
 	@Produces
 	OrchestratorClient orchestratorClient() {
 		return ClientUtil.createRestClient(URI_ORCHESTRATOR_CONTEXT, OrchestratorClient.class);
+	}
+
+	@Produces
+	MessageBrokerOrchestratorClient messageBrokerOrchestratorClient() {
+		return ClientUtil.createRestClient(URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT, MessageBrokerOrchestratorClient.class);
 	}
 }

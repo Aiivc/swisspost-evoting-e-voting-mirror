@@ -80,7 +80,7 @@
                        ng-attr-title="{{getSelectVCSText()}}"
                        ng-click="generatePreVotingOutputs()"
                        ng-disabled="isThereNoVCSSelected()"
-                       ng-if="generatePreVotingOutputsEnabled()">
+                       ng-if="generatePreVotingOutputsEnabled() && tableFilter === 'SIGNED'">
                 <md-icon aria-label="{{'Custom files' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
                 <span class="hide-xs" translate>Custom files</span>
             </md-button>

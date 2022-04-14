@@ -47,10 +47,10 @@ public interface VoterMaterialAdminClient {
 			@Body
 					RequestBody credentials);
 
-	@POST("{pathVoterinformationdata}/tenant/{tenantId}/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/adminboard/{adminBoardId}")
+	@POST("{pathVoterInformationData}/tenant/{tenantId}/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/adminboard/{adminBoardId}")
 	Call<ResponseBody> saveVoterInformationData(
 			@Path(Constants.PARAMETER_PATH_VOTERINFORMATIONDATA)
-					String pathVoterinformationdata,
+					String pathVoterInformationData,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
 					String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)

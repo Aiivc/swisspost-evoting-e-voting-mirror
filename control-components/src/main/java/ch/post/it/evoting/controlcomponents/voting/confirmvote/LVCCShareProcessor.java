@@ -107,7 +107,8 @@ public class LVCCShareProcessor {
 		final String verificationCardSetId = contextIds.getVerificationCardSetId();
 		final String verificationCardId = contextIds.getVerificationCardId();
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
+		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, correlationId));
+
 		LOGGER.info("Received create LVCC share request. [contextId: {}, correlationId: {}, nodeId {}]", contextId, correlationId, nodeId);
 
 		// Compute the Long Vote Cast Return Code shares.

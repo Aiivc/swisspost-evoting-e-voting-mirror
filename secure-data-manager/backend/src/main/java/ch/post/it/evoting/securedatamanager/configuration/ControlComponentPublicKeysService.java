@@ -94,8 +94,8 @@ public class ControlComponentPublicKeysService {
 	public List<ControlComponentPublicKeys> load(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = controlComponentPublicKeysPayloadFileRepository.findAll(
-				electionEventId);
+		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads =
+				controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(electionEventId);
 
 		// Ensure we received all payloads corresponds to the node ids.
 		final List<Integer> payloadsNodeIds = controlComponentPublicKeysPayloads.stream()

@@ -71,7 +71,7 @@
                        ng-attr-title="{{getTextByBallotBoxSelected()}}"
                        ng-click="generatePostVotingOutputs()"
                        ng-disabled="isThereNoBBSelectedWithAppropiateStatus()"
-                       ng-if="generatePostVotingOutputsEnabled() && ( tableFilter === 'BB_DOWNLOADED' || tableFilter === 'DECRYPTED' )">
+                       ng-if="generatePostVotingOutputsEnabled() && tableFilter === 'DECRYPTED'">
                 <md-icon aria-label="{{'Custom files' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
                 <span class="hide-xs" translate>Custom files</span>
             </md-button>

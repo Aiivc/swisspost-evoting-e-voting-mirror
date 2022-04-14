@@ -203,13 +203,13 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 	}
 
 	@Nested
-	@DisplayName("calling findAll")
+	@DisplayName("calling findAllOrderByNodeId")
 	class FindAllTest {
 
 		@Test
 		@DisplayName("returns all payloads")
 		void allPayloads() {
-			final List<ControlComponentPublicKeysPayload> publicKeys = controlComponentPublicKeysPayloadFileRepository.findAll(ELECTION_EVENT_ID);
+			final List<ControlComponentPublicKeysPayload> publicKeys = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(ELECTION_EVENT_ID);
 
 			assertEquals(publicKeys.size(), NODE_IDS.size());
 		}
@@ -217,7 +217,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@Test
 		@DisplayName("for non existing election event returns empty list")
 		void nonExistingElectionEvent() {
-			final List<ControlComponentPublicKeysPayload> payloads = controlComponentPublicKeysPayloadFileRepository.findAll(WRONG_ELECTION_EVENT_ID);
+			final List<ControlComponentPublicKeysPayload> payloads = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(WRONG_ELECTION_EVENT_ID);
 
 			assertEquals(Collections.emptyList(), payloads);
 		}
@@ -226,7 +226,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		@DisplayName("with one corrupted payload throws UncheckedIOException")
 		void corruptedPayload() {
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-					() -> controlComponentPublicKeysPayloadFileRepository.findAll(CORRUPTED_ELECTION_EVENT_ID));
+					() -> controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(CORRUPTED_ELECTION_EVENT_ID));
 
 			final Path electionEventPath = pathResolver.resolveElectionEventPath(CORRUPTED_ELECTION_EVENT_ID);
 			final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, CORRUPTED_NODE_ID));

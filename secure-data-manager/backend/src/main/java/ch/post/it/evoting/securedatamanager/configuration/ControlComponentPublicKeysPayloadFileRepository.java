@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
@@ -26,6 +27,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -133,14 +135,15 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 	}
 
 	/**
-	 * Retrieves all control component public keys payloads corresponding to the given election event id.
+	 * Retrieves all control component public keys payloads corresponding to the given election event id. The returned list is ordered by the {@link
+	 * ControlComponentPublicKeys}.nodeId.
 	 *
 	 * @param electionEventId the election event id for which to retrieve the payloads.
-	 * @return all payloads for {@code electionEventId}.
+	 * @return all payloads for {@code electionEventId} ordered by node id.
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws UncheckedIOException      if the deserialization of the payload fails.
 	 */
-	public List<ControlComponentPublicKeysPayload> findAll(final String electionEventId) {
+	public List<ControlComponentPublicKeysPayload> findAllOrderByNodeId(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
@@ -162,6 +165,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 											electionEventId, payloadPath), e);
 						}
 					})
+					.sorted(Comparator.comparingInt(e -> e.getControlComponentPublicKeys().getNodeId()))
 					.collect(Collectors.toList());
 		} catch (final IOException e) {
 			throw new UncheckedIOException(

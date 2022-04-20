@@ -45,6 +45,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCipherte
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
@@ -72,12 +73,12 @@ class GenCMTableServiceTest {
 	private static ElGamalGenerator elGamalGenerator;
 	private static ElGamalGenerator otherElGamalGenerator;
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preChoiceReturnCodesVector;
-	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preVoteCastReturnCodesVector;
-	private static HashMap<String, String> CMtable;
+	private static GroupVector<GqElement, GqGroup> preVoteCastReturnCodesVector;
+	private static Map<String, String> CMtable;
 	private static List<List<String>> shortCC;
 	private static List<String> shortVCC;
-	private static GenCMTableService.GenCMTableContext genCMTableContext;
-	private static GenCMTableService.GenCMTableInput genCMTableInput;
+	private static GenCMTableContext genCMTableContext;
+	private static GenCMTableInput genCMTableInput;
 
 	@BeforeAll
 	static void setup() {
@@ -90,7 +91,8 @@ class GenCMTableServiceTest {
 		otherElGamalGenerator = new ElGamalGenerator(otherGroup);
 
 		preChoiceReturnCodesVector = elGamalGenerator.genRandomCiphertextVector(3, 1);
-		preVoteCastReturnCodesVector = elGamalGenerator.genRandomCiphertextVector(3, 1);
+		preVoteCastReturnCodesVector = GroupVector.from(elGamalGenerator.genRandomCiphertextVector(3, 1)
+				.stream().map(ElGamalMultiRecipientCiphertext::getGamma).collect(Collectors.toList()));
 
 		CMtable = new HashMap<>();
 		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash1");
@@ -107,8 +109,11 @@ class GenCMTableServiceTest {
 		shortVCC = Arrays.asList(randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH),
 				randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH));
 
-		genCMTableContext = new GenCMTableService.GenCMTableContext(group, ELECTION_EVENT_ID, BALLOT_ID, VERIFICATION_CARD_SET_ID, setupSecretKey);
-		genCMTableInput = new GenCMTableService.GenCMTableInput(VERIFICATION_CARD_IDS, preChoiceReturnCodesVector, preVoteCastReturnCodesVector);
+		genCMTableContext = new GenCMTableContext.Builder().setEncryptionGroup(group).setElectionEventId(ELECTION_EVENT_ID).setBallotId(BALLOT_ID)
+				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(setupSecretKey).build();
+		genCMTableInput = new GenCMTableInput.Builder().setVerificationCardIds(VERIFICATION_CARD_IDS)
+				.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodesVector).setPreVoteCastReturnCodes(preVoteCastReturnCodesVector)
+				.build();
 	}
 
 	@Nested
@@ -130,8 +135,10 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableContext constructor with null values throws NullPointerException")
 		void genCMTableContextWithNullValuesThrows(final GqGroup encryptionGroup, final String electionEventId, final String ballotId,
 				final String verificationCardSetId, final ElGamalMultiRecipientPrivateKey setupSecretKey) {
-			assertThrows(NullPointerException.class,
-					() -> new GenCMTableService.GenCMTableContext(encryptionGroup, electionEventId, ballotId, verificationCardSetId, setupSecretKey));
+			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setBallotId(ballotId).setVerificationCardSetId(verificationCardSetId).setSetupSecretKey(setupSecretKey);
+			assertThrows(NullPointerException.class, builder::build);
 		}
 
 		private Stream<Arguments> provideInvalidUUIDInputsForGenCMTableContext() {
@@ -147,42 +154,46 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableContext constructor with invalid UUID values throws FailedValidationException")
 		void genCMTableContextWithInvalidUUIDValuesThrows(final GqGroup encryptionGroup, final String electionEventId, final String ballotId,
 				final String verificationCardSetId, final ElGamalMultiRecipientPrivateKey setupSecretKey) {
-			assertThrows(FailedValidationException.class,
-					() -> new GenCMTableService.GenCMTableContext(encryptionGroup, electionEventId, ballotId, verificationCardSetId, setupSecretKey));
+			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(encryptionGroup)
+					.setElectionEventId(electionEventId)
+					.setBallotId(ballotId).setVerificationCardSetId(verificationCardSetId).setSetupSecretKey(setupSecretKey);
+			assertThrows(FailedValidationException.class, builder::build);
 		}
 
 		@Test
 		@DisplayName("calling GenCMTableContext constructor with incorrect group throws IllegalArgumentException")
 		void genCMTableContextWithIncorrectGroupThrows() {
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableContext(otherGroup, ELECTION_EVENT_ID, BALLOT_ID, VERIFICATION_CARD_SET_ID,
-							setupSecretKey));
-			assertEquals("The secret key must have the same group order than the encryption group.", exception.getMessage());
+			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(otherGroup)
+					.setElectionEventId(ELECTION_EVENT_ID).setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
+					.setSetupSecretKey(setupSecretKey);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
+			assertEquals("The setup secret key must have the same group order than the encryption group.", exception.getMessage());
 		}
 
 		@Test
 		@DisplayName("calling GenCMTableContext constructor with invalid setup secret key size throws IllegalArgumentException")
 		void genCMTableContextWithInvalidSetupSecretKeySizeThrows() {
-			final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(
-					Collections.singletonList(zqElement));
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableContext(group, ELECTION_EVENT_ID, BALLOT_ID, VERIFICATION_CARD_SET_ID,
-							invalidSetupSecretKey));
-			assertEquals("The secret key must have omega elements.", exception.getMessage());
+			final ElGamalMultiRecipientPrivateKey invalidSetupSecretKey = new ElGamalMultiRecipientPrivateKey(Collections.singletonList(zqElement));
+			final GenCMTableContext.Builder builder = new GenCMTableContext.Builder().setEncryptionGroup(group).setElectionEventId(ELECTION_EVENT_ID)
+					.setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(invalidSetupSecretKey);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
+			assertEquals("The setup secret key must have omega elements.", exception.getMessage());
 		}
 
 		@Test
 		@DisplayName("calling GenCMTableContext constructor with valid inputs does not throw")
 		void genCMTableContextWithValidValues() {
-			assertDoesNotThrow(() -> new GenCMTableService.GenCMTableContext(group, ELECTION_EVENT_ID, BALLOT_ID, VERIFICATION_CARD_SET_ID,
-					setupSecretKey));
+			assertDoesNotThrow(() -> new GenCMTableContext.Builder().setEncryptionGroup(group).setElectionEventId(ELECTION_EVENT_ID)
+					.setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(setupSecretKey)
+					.build());
 		}
 
 		@Test
 		@DisplayName("calling GenCMTableContext getters")
 		void genCMTableContextGetters() {
-			final GenCMTableService.GenCMTableContext genCMTableContext = new GenCMTableService.GenCMTableContext(group, ELECTION_EVENT_ID, BALLOT_ID,
-					VERIFICATION_CARD_SET_ID, setupSecretKey);
+			final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder().setEncryptionGroup(group)
+					.setElectionEventId(ELECTION_EVENT_ID).setBallotId(BALLOT_ID).setVerificationCardSetId(VERIFICATION_CARD_SET_ID)
+					.setSetupSecretKey(setupSecretKey).build();
 			assertEquals(group, genCMTableContext.getEncryptionGroup());
 			assertEquals(ELECTION_EVENT_ID, genCMTableContext.getElectionEventId());
 			assertEquals(BALLOT_ID, genCMTableContext.getBallotId());
@@ -208,18 +219,19 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableInput constructor with null values throws NullPointerException")
 		void genCMTableInputWithNullValuesThrows(final List<String> verificationCardIds,
 				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preChoiceReturnCodes,
-				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preVoteCastReturnCodes) {
-			assertThrows(NullPointerException.class,
-					() -> new GenCMTableService.GenCMTableInput(verificationCardIds, preChoiceReturnCodes, preVoteCastReturnCodes));
+				final GroupVector<GqElement, GqGroup> preVoteCastReturnCodes) {
+			final GenCMTableInput.Builder builder = new GenCMTableInput.Builder().setVerificationCardIds(verificationCardIds)
+					.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodes).setPreVoteCastReturnCodes(preVoteCastReturnCodes);
+			assertThrows(NullPointerException.class, builder::build);
 		}
 
 		@Test
 		@DisplayName("calling GenCMTableInput constructor with invalid UUID values throws FailedValidationException")
 		void genCMTableInputWithInvalidValuesThrows() {
 			final List<String> invalidVerificationCardIds = Collections.singletonList("invalidUUID");
-			assertThrows(FailedValidationException.class,
-					() -> new GenCMTableService.GenCMTableInput(invalidVerificationCardIds, preChoiceReturnCodesVector,
-							preVoteCastReturnCodesVector));
+			final GenCMTableInput.Builder builder = new GenCMTableInput.Builder().setVerificationCardIds(invalidVerificationCardIds)
+					.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodesVector).setPreVoteCastReturnCodes(preVoteCastReturnCodesVector);
+			assertThrows(FailedValidationException.class, builder::build);
 		}
 
 		private Stream<Arguments> provideEmptyElementSizeForGenCMTableInput() {
@@ -236,10 +248,11 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableInput constructor with empty elements size throws IllegalArgumentException")
 		void genCMTableInputWithEmptyElementSizeThrows(final List<String> verificationCardIds,
 				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preChoiceReturnCodes,
-				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preVoteCastReturnCodes) {
+				final GroupVector<GqElement, GqGroup> preVoteCastReturnCodes) {
 
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableInput(verificationCardIds, preChoiceReturnCodes, preVoteCastReturnCodes));
+			final GenCMTableInput.Builder builder = new GenCMTableInput.Builder().setVerificationCardIds(verificationCardIds)
+					.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodes).setPreVoteCastReturnCodes(preVoteCastReturnCodes);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
 			assertEquals("All inputs must not be empty.", exception.getMessage());
 		}
@@ -262,10 +275,10 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableInput constructor with incorrect elements size throws IllegalArgumentException")
 		void genCMTableInputWithIncorrectElementSizeThrows(final List<String> verificationCardIds,
 				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preChoiceReturnCodes,
-				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preVoteCastReturnCodes) {
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableInput(verificationCardIds, preChoiceReturnCodes, preVoteCastReturnCodes));
+				final GroupVector<GqElement, GqGroup> preVoteCastReturnCodes) {
+			final GenCMTableInput.Builder builder = new GenCMTableInput.Builder().setVerificationCardIds(verificationCardIds)
+					.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodes).setPreVoteCastReturnCodes(preVoteCastReturnCodes);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 
 			assertEquals("All inputs sizes must be the same.", exception.getMessage());
 		}
@@ -273,9 +286,11 @@ class GenCMTableServiceTest {
 		@Test
 		@DisplayName("calling GenCMTableInput constructor with incorrect group throws IllegalArgumentException")
 		void genCMTableInputWithIncorrectGroupThrows() {
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherVector = otherElGamalGenerator.genRandomCiphertextVector(3, 1);
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableInput(VERIFICATION_CARD_IDS, preChoiceReturnCodesVector, otherVector));
+			final GroupVector<GqElement, GqGroup> otherVector = GroupVector.from(otherElGamalGenerator.genRandomCiphertextVector(3, 1)
+					.stream().map(ElGamalMultiRecipientCiphertext::getGamma).collect(Collectors.toList()));
+			final GenCMTableInput.Builder builder = new GenCMTableInput.Builder().setVerificationCardIds(VERIFICATION_CARD_IDS)
+					.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodesVector).setPreVoteCastReturnCodes(otherVector);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 			assertEquals("All inputs must have the same Gq group.", exception.getMessage());
 		}
 
@@ -283,17 +298,20 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableInput constructor with valid inputs does not throw")
 		void genCMTableInputWithValidValues() {
 			assertDoesNotThrow(
-					() -> new GenCMTableService.GenCMTableInput(VERIFICATION_CARD_IDS, preChoiceReturnCodesVector, preVoteCastReturnCodesVector));
+					() -> new GenCMTableInput.Builder().setVerificationCardIds(VERIFICATION_CARD_IDS)
+							.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodesVector)
+							.setPreVoteCastReturnCodes(preVoteCastReturnCodesVector).build());
 		}
 
 		@Test
 		@DisplayName("calling GenCMTableInput getters")
 		void genCMTableInputGetter() {
-			final GenCMTableService.GenCMTableInput genCMTableInput = new GenCMTableService.GenCMTableInput(VERIFICATION_CARD_IDS,
-					preChoiceReturnCodesVector, preVoteCastReturnCodesVector);
+			final GenCMTableInput genCMTableInput = new GenCMTableInput.Builder().setVerificationCardIds(VERIFICATION_CARD_IDS)
+					.setEncryptedPreChoiceReturnCodes(preChoiceReturnCodesVector).setPreVoteCastReturnCodes(preVoteCastReturnCodesVector)
+					.build();
 			assertEquals(VERIFICATION_CARD_IDS, genCMTableInput.getVerificationCardIds());
 			assertEquals(preChoiceReturnCodesVector, genCMTableInput.getEncryptedPreChoiceReturnCodes());
-			assertEquals(preVoteCastReturnCodesVector, genCMTableInput.getEncryptedPreVoteCastReturnCodes());
+			assertEquals(preVoteCastReturnCodesVector, genCMTableInput.getPreVoteCastReturnCodes());
 			assertEquals(preChoiceReturnCodesVector.getGroup(), genCMTableInput.getGroup());
 		}
 	}
@@ -315,8 +333,9 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableOutput constructor with null values throws NullPointerException")
 		void genCMTableOutputWithNullValuesThrows(final Map<String, String> returnCodesMappingTable, final List<List<String>> shortChoiceReturnCodes,
 				final List<String> shortVoteCastReturnCodes) {
-			assertThrows(NullPointerException.class,
-					() -> new GenCMTableService.GenCMTableOutput(returnCodesMappingTable, shortChoiceReturnCodes, shortVoteCastReturnCodes));
+			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(returnCodesMappingTable)
+					.setShortChoiceReturnCodes(shortChoiceReturnCodes).setShortVoteCastReturnCodes(shortVoteCastReturnCodes);
+			assertThrows(NullPointerException.class, builder::build);
 		}
 
 		@Test
@@ -325,26 +344,33 @@ class GenCMTableServiceTest {
 			assertAll(
 					() -> {
 						final HashMap<String, String> returnCodesMappingTable = new HashMap<>();
+						final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(returnCodesMappingTable)
+								.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVCC);
 						final IllegalArgumentException returnCodesMappingTableException = assertThrows(IllegalArgumentException.class,
-								() -> new GenCMTableService.GenCMTableOutput(returnCodesMappingTable, shortCC, shortVCC));
+								builder::build);
 						assertEquals("Return Codes Mapping table must not be empty.", returnCodesMappingTableException.getMessage());
 					},
 					() -> {
 						final List<List<String>> shortChoiceReturnCodes = Collections.emptyList();
-						final IllegalArgumentException shortChoiceReturnCodesException = assertThrows(IllegalArgumentException.class,
-								() -> new GenCMTableService.GenCMTableOutput(CMtable, shortChoiceReturnCodes, shortVCC));
+						final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
+								.setShortChoiceReturnCodes(shortChoiceReturnCodes).setShortVoteCastReturnCodes(shortVCC);
+						final IllegalArgumentException shortChoiceReturnCodesException = assertThrows(IllegalArgumentException.class, builder::build);
 						assertEquals("Short Choice Return Codes must not be empty.", shortChoiceReturnCodesException.getMessage());
 					},
 					() -> {
 						final List<List<String>> shortChoiceReturnCodes = Collections.singletonList(Collections.emptyList());
+						final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
+								.setShortChoiceReturnCodes(shortChoiceReturnCodes).setShortVoteCastReturnCodes(shortVCC);
 						final IllegalArgumentException shortChoiceReturnCodesElementsException = assertThrows(IllegalArgumentException.class,
-								() -> new GenCMTableService.GenCMTableOutput(CMtable, shortChoiceReturnCodes, shortVCC));
+								builder::build);
 						assertEquals("Short Choice Return Codes must not contain empty lists.", shortChoiceReturnCodesElementsException.getMessage());
 					},
 					() -> {
 						final List<String> shortVoteCastReturnCodes = Collections.emptyList();
+						final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
+								.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVoteCastReturnCodes);
 						final IllegalArgumentException shortVoteCastReturnCodesException = assertThrows(IllegalArgumentException.class,
-								() -> new GenCMTableService.GenCMTableOutput(CMtable, shortCC, shortVoteCastReturnCodes));
+								builder::build);
 						assertEquals("Vote Cast Return Codes must not be empty.", shortVoteCastReturnCodesException.getMessage());
 					}
 			);
@@ -356,8 +382,9 @@ class GenCMTableServiceTest {
 			final HashMap<String, String> invalidCMtable = new HashMap<>();
 			invalidCMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash");
 			invalidCMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH + 1), "hash");
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableOutput(invalidCMtable, shortCC, shortVCC));
+			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(invalidCMtable)
+					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVCC);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 			assertEquals(String.format("Return Codes Mapping table keys must have a length of %s.", BASE64_ENCODE_HASH_OUTPUT_LENGTH),
 					exception.getMessage());
 		}
@@ -368,9 +395,9 @@ class GenCMTableServiceTest {
 			final List<String> choiceCodes = Arrays.asList(randomService.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH),
 					randomService.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH + 1));
 			final List<List<String>> invalidShortCC = Arrays.asList(choiceCodes, choiceCodes);
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableOutput(CMtable, invalidShortCC, shortVCC));
+			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
+					.setShortChoiceReturnCodes(invalidShortCC).setShortVoteCastReturnCodes(shortVCC);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 			assertEquals(String.format("Short Choice Return Codes values must have a length of %s.", CHOICE_RETURN_CODES_LENGTH),
 					exception.getMessage());
 		}
@@ -380,9 +407,9 @@ class GenCMTableServiceTest {
 		void genCMTableOutputWithInvalidVoteCastCodeLengthThrows() {
 			final List<String> invalidShortVCC = Arrays.asList(randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH),
 					randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH + 1));
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableOutput(CMtable, shortCC, invalidShortVCC));
+			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
+					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(invalidShortVCC);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 			assertEquals(String.format("Short Vote Cast Return Codes values must have a length of %s.", VOTE_CAST_RETURN_CODE_LENGTH),
 					exception.getMessage());
 		}
@@ -392,8 +419,9 @@ class GenCMTableServiceTest {
 		void genCMTableOutputWithInvalidShortCodeListSizeThrows() {
 			final List<String> invalidShortVCC = new ArrayList<>(shortVCC);
 			invalidShortVCC.add(randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH));
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableOutput(CMtable, shortCC, invalidShortVCC));
+			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
+					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(invalidShortVCC);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 			assertEquals("Short Choice Return Codes and short Vote Cast Return Codes must have the same number of elements.", exception.getMessage());
 		}
 
@@ -403,8 +431,9 @@ class GenCMTableServiceTest {
 			final HashMap<String, String> invalidCMtable = new HashMap<>(CMtable);
 			invalidCMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash7");
 			final int expectedReturnCodesMappingTableSize = shortCC.size() * (shortCC.get(0).size() + 1);
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> new GenCMTableService.GenCMTableOutput(invalidCMtable, shortCC, shortVCC));
+			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(invalidCMtable)
+					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVCC);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
 			assertEquals(String.format("Return Codes Mapping table must have a size of %s.", expectedReturnCodesMappingTableSize),
 					exception.getMessage());
 		}
@@ -412,13 +441,15 @@ class GenCMTableServiceTest {
 		@Test
 		@DisplayName("calling GenCMTableOutput constructor with valid input does not throw")
 		void genCMTableOutputWithValidValues() {
-			assertDoesNotThrow(() -> new GenCMTableService.GenCMTableOutput(CMtable, shortCC, shortVCC));
+			assertDoesNotThrow(() -> new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable).setShortChoiceReturnCodes(shortCC)
+					.setShortVoteCastReturnCodes(shortVCC).build());
 		}
 
 		@Test
 		@DisplayName("calling GenCMTableOutput getters")
 		void genCMTableOutputGetters() {
-			final GenCMTableService.GenCMTableOutput genCMTableOutput = new GenCMTableService.GenCMTableOutput(CMtable, shortCC, shortVCC);
+			final GenCMTableOutput genCMTableOutput = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
+					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVCC).build();
 			assertEquals(CMtable, genCMTableOutput.getReturnCodesMappingTable());
 			assertEquals(shortCC, genCMTableOutput.getShortChoiceReturnCodes());
 			assertEquals(shortVCC, genCMTableOutput.getShortVoteCastReturnCodes());
@@ -430,20 +461,18 @@ class GenCMTableServiceTest {
 	class GenCMTableTest {
 
 		private GenCMTableService genCMTableService;
-		private KDFService kdfService;
 		private BallotService ballotService;
-		private ElGamalService elGamalService;
-		private SymmetricService symmetricService;
 
 		@BeforeAll
 		void setup() {
-			kdfService = KDFService.getInstance();
-			ballotService = mock(BallotService.class);
-			elGamalService = new ElGamalService();
-			symmetricService = new SymmetricService();
+			final KDFService kdfService = KDFService.getInstance();
+			final HashService hashService = HashService.getInstance();
+			final ElGamalService elGamalService = new ElGamalService();
+			final SymmetricService symmetricService = new SymmetricService();
 
-			genCMTableService = new GenCMTableService(kdfService, HashService.getInstance(), ballotService, randomService, elGamalService,
-					symmetricService);
+			ballotService = mock(BallotService.class);
+
+			genCMTableService = new GenCMTableService(kdfService, hashService, ballotService, randomService, elGamalService, symmetricService);
 		}
 
 		@Test
@@ -458,10 +487,12 @@ class GenCMTableServiceTest {
 		void genCMTableWithInconsistentGroupThrows() {
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherPreChoiceReturnCodesVector = otherElGamalGenerator.genRandomCiphertextVector(
 					3, 1);
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherPreVoteCastReturnCodesVector = otherElGamalGenerator.genRandomCiphertextVector(
-					3, 1);
-			final GenCMTableService.GenCMTableInput otherGenCMTableInput = new GenCMTableService.GenCMTableInput(VERIFICATION_CARD_IDS,
-					otherPreChoiceReturnCodesVector, otherPreVoteCastReturnCodesVector);
+			final GroupVector<GqElement, GqGroup> otherPreVoteCastReturnCodesVector =
+					GroupVector.from(otherElGamalGenerator.genRandomCiphertextVector(3, 1)
+							.stream().map(ElGamalMultiRecipientCiphertext::getGamma).collect(Collectors.toList()));
+			final GenCMTableInput otherGenCMTableInput = new GenCMTableInput.Builder().setVerificationCardIds(VERIFICATION_CARD_IDS)
+					.setEncryptedPreChoiceReturnCodes(otherPreChoiceReturnCodesVector)
+					.setPreVoteCastReturnCodes(otherPreVoteCastReturnCodesVector).build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> genCMTableService.genCMTable(genCMTableContext, otherGenCMTableInput));
@@ -473,8 +504,9 @@ class GenCMTableServiceTest {
 		void genCMTableWithTooManyChoiceReturnCodesThrows() {
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> otherPreChoiceReturnCodesVector = elGamalGenerator.genRandomCiphertextVector(
 					3, OMEGA + 1);
-			final GenCMTableService.GenCMTableInput otherGenCMTableInput = new GenCMTableService.GenCMTableInput(VERIFICATION_CARD_IDS,
-					otherPreChoiceReturnCodesVector, preVoteCastReturnCodesVector);
+			final GenCMTableInput otherGenCMTableInput = new GenCMTableInput.Builder().setVerificationCardIds(VERIFICATION_CARD_IDS)
+					.setEncryptedPreChoiceReturnCodes(otherPreChoiceReturnCodesVector)
+					.setPreVoteCastReturnCodes(preVoteCastReturnCodesVector).build();
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> genCMTableService.genCMTable(genCMTableContext, otherGenCMTableInput));

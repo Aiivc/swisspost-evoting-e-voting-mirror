@@ -76,26 +76,6 @@ public class Codec {
 		return new ElectionSigningKeys(entry.getPrivateKey(), (X509Certificate[]) entry.getCertificateChain());
 	}
 
-	public ElGamalPrivateKey decryptElGamalPrivateKey(final byte[] bytes, final PrivateKey encryptionKey) throws KeyManagementException {
-
-		try {
-			final byte[] decryptedBytes = asymmetricService.decrypt(encryptionKey, bytes);
-			final String json = new String(decryptedBytes, StandardCharsets.UTF_8);
-			return ElGamalPrivateKey.fromJson(json);
-		} catch (final GeneralCryptoLibException e) {
-			throw new KeyManagementException("Failed to decode ElGamal private key.", e);
-		}
-	}
-
-	public ElGamalPublicKey decodeElGamalPublicKey(final byte[] bytes) throws KeyManagementException {
-		final String json = new String(bytes, StandardCharsets.UTF_8);
-		try {
-			return ElGamalPublicKey.fromJson(json);
-		} catch (final GeneralCryptoLibException e) {
-			throw new KeyManagementException("Failed to decode ElGamal public key.", e);
-		}
-	}
-
 	public NodeKeys decodeNodeKeys(final byte[] bytes, final PasswordProtection password) throws KeyManagementException {
 		final KeyStore store = decodeKeyStore(bytes, password);
 		return new NodeKeys.Builder().setCAKeys(getPrivateKeyEntry(store, NODE_CA_ALIAS, password))

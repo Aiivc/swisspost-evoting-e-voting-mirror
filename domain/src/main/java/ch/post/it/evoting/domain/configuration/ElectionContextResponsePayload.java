@@ -89,7 +89,7 @@ public class ElectionContextResponsePayload implements SignedPayload {
 			return false;
 		}
 		ElectionContextResponsePayload that = (ElectionContextResponsePayload) o;
-		return nodeId == that.nodeId && electionEventId.equals(that.electionEventId) && signature.equals(that.signature);
+		return nodeId == that.nodeId && electionEventId.equals(that.electionEventId) && Objects.equals(signature, that.signature);
 	}
 
 	@Override

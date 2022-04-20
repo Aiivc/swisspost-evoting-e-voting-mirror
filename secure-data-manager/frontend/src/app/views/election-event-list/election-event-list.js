@@ -402,6 +402,7 @@
 							computedChoiceCodes: $scope.includeElectoralEvent,
 							ballotBoxes: $scope.includeElectoralEvent,
 							preComputedChoiceCodes: $scope.includeElectoralEvent,
+							electionEventContextAndControlComponentKeys: $scope.includeElectoralEvent,
 							votingCardsData: $scope.includeVotingCards,
 							customerData: $scope.includeCustomerSpecific,
 							password: $scope.password,

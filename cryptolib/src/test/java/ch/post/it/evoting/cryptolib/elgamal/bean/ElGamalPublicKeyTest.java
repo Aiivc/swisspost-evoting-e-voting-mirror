@@ -169,29 +169,4 @@ class ElGamalPublicKeyTest {
 		final String errorMsg = "The reconstructed ElGamal public key is not equal to the expected key";
 		assertEquals(expectedElGamalPublicKey, reconstructedPublicKey, errorMsg);
 	}
-
-	@Test
-	void givenKeyWhenMultiplyThenOK() throws GeneralCryptoLibException {
-		final List<ZpGroupElement> elements = Collections.singletonList(new ZpGroupElement(BigInteger.valueOf(3), smallGroup));
-		final ElGamalPublicKey other = new ElGamalPublicKey(elements, smallGroup);
-		final ElGamalPublicKey product = elGamalPublicKey.multiply(other);
-		assertEquals(smallGroup, product.getGroup());
-		final List<ZpGroupElement> productElements = product.getKeys();
-		assertEquals(1, productElements.size());
-		assertEquals(new ZpGroupElement(BigInteger.valueOf(6), smallGroup), productElements.get(0));
-	}
-
-	@Test
-	void givenNullWhenMultiplyThenException() {
-		assertThrows(GeneralCryptoLibException.class, () -> elGamalPublicKey.multiply((ElGamalPublicKey) null));
-	}
-
-	@Test
-	void givenKeyWithDifferentGroupWhenMultiplyThenException() throws GeneralCryptoLibException {
-		final ZpSubgroup group = new ZpSubgroup(BigInteger.valueOf(2), BigInteger.valueOf(7), BigInteger.valueOf(3));
-		final List<ZpGroupElement> elements = Collections.singletonList(new ZpGroupElement(BigInteger.valueOf(3), group));
-		final ElGamalPublicKey other = new ElGamalPublicKey(elements, group);
-
-		assertThrows(GeneralCryptoLibException.class, () -> elGamalPublicKey.multiply(other));
-	}
 }

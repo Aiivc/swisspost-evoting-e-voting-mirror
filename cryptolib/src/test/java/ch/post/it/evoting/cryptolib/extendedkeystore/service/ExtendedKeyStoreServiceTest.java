@@ -30,19 +30,14 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.utils.AsymmetricTestDataGenerator;
 import ch.post.it.evoting.cryptolib.certificates.utils.X509CertificateTestDataGenerator;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
-import ch.post.it.evoting.cryptolib.elgamal.utils.ElGamalTestDataGenerator;
 import ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi.CryptoAPIExtendedKeyStore;
 import ch.post.it.evoting.cryptolib.extendedkeystore.utils.SksTestDataGenerator;
-import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
-import ch.post.it.evoting.cryptolib.mathematical.groups.utils.MathematicalTestDataGenerator;
 import ch.post.it.evoting.cryptolib.symmetric.utils.SymmetricTestDataGenerator;
 import ch.post.it.evoting.cryptolib.test.tools.utils.CommonTestDataGenerator;
 
 class ExtendedKeyStoreServiceTest {
 
 	private static final String EXTENDED_KEY_STORE_PATH = "target/keystore.sks";
-	private static final int NUM_ELGAMAL_KEY_ELEMENTS = 5;
 
 	private static ExtendedKeyStoreService keyStoreService;
 	private static CryptoAPIExtendedKeyStore extendedKeyStore;
@@ -50,11 +45,8 @@ class ExtendedKeyStoreServiceTest {
 	private static String leafPrivateKeyAlias;
 	private static String secretKey1Alias;
 	private static String secretKey2Alias;
-	private static String elGamalPrivateKey1Alias;
-	private static String elGamalPrivateKey2Alias;
 	private static char[] privateKeyPassword;
 	private static char[] secretKeyPassword;
-	private static char[] elGamalPrivateKeyPassword;
 	private static PrivateKey rootPrivateKey;
 	private static Certificate rootCertificate;
 	private static Certificate[] rootCertificateChain;
@@ -63,8 +55,6 @@ class ExtendedKeyStoreServiceTest {
 	private static Certificate[] leafCertificateChain;
 	private static SecretKey secretKey1;
 	private static SecretKey secretKey2;
-	private static ElGamalPrivateKey elGamalPrivateKey1;
-	private static ElGamalPrivateKey elGamalPrivateKey2;
 	private static char[] extendedKeyStorePassword;
 	private static CryptoAPIExtendedKeyStore loadedExtendedKeyStore;
 	private static String extendedKeyStoreAsJson;
@@ -88,14 +78,8 @@ class ExtendedKeyStoreServiceTest {
 			secretKey2Alias = SksTestDataGenerator.getAlias();
 		} while (secretKey2Alias.equals(secretKey1Alias));
 
-		elGamalPrivateKey1Alias = SksTestDataGenerator.getAlias();
-		do {
-			elGamalPrivateKey2Alias = SksTestDataGenerator.getAlias();
-		} while (elGamalPrivateKey2Alias.equals(elGamalPrivateKey1Alias));
-
 		privateKeyPassword = SksTestDataGenerator.getPassword();
 		secretKeyPassword = SksTestDataGenerator.getPassword();
-		elGamalPrivateKeyPassword = SksTestDataGenerator.getPassword();
 
 		final KeyPair rootKeyPair = AsymmetricTestDataGenerator.getKeyPairForSigning();
 		rootPrivateKey = rootKeyPair.getPrivate();
@@ -113,18 +97,11 @@ class ExtendedKeyStoreServiceTest {
 		secretKey1 = SymmetricTestDataGenerator.getSecretKeyForEncryption();
 		secretKey2 = SymmetricTestDataGenerator.getSecretKeyForEncryption();
 
-		final ZpSubgroup group = MathematicalTestDataGenerator.getQrSubgroup();
-		elGamalPrivateKey1 = ElGamalTestDataGenerator.getKeyPair(group, NUM_ELGAMAL_KEY_ELEMENTS).getPrivateKeys();
-		elGamalPrivateKey2 = ElGamalTestDataGenerator.getKeyPair(group, NUM_ELGAMAL_KEY_ELEMENTS).getPrivateKeys();
-
 		extendedKeyStore.setPrivateKeyEntry(rootPrivateKeyAlias, rootPrivateKey, privateKeyPassword, rootCertificateChain);
 		extendedKeyStore.setPrivateKeyEntry(leafPrivateKeyAlias, leafPrivateKey, privateKeyPassword, leafCertificateChain);
 
 		extendedKeyStore.setSecretKeyEntry(secretKey1Alias, secretKey1, secretKeyPassword);
 		extendedKeyStore.setSecretKeyEntry(secretKey2Alias, secretKey2, secretKeyPassword);
-
-		extendedKeyStore.setElGamalPrivateKeyEntry(elGamalPrivateKey1Alias, elGamalPrivateKey1, elGamalPrivateKeyPassword);
-		extendedKeyStore.setElGamalPrivateKeyEntry(elGamalPrivateKey2Alias, elGamalPrivateKey2, elGamalPrivateKeyPassword);
 
 		extendedKeyStorePassword = SksTestDataGenerator.getPassword();
 
@@ -190,17 +167,6 @@ class ExtendedKeyStoreServiceTest {
 	}
 
 	@Test
-	void whenSetAndGetElGamalPrivateKeysFromKeyStoreThenOk() throws GeneralCryptoLibException {
-		ElGamalPrivateKey elGamalPrivateKey = extendedKeyStore.getElGamalPrivateKeyEntry(elGamalPrivateKey1Alias, elGamalPrivateKeyPassword);
-
-		assertEquals(elGamalPrivateKey, elGamalPrivateKey1);
-
-		elGamalPrivateKey = extendedKeyStore.getElGamalPrivateKeyEntry(elGamalPrivateKey2Alias, elGamalPrivateKeyPassword);
-
-		assertEquals(elGamalPrivateKey, elGamalPrivateKey2);
-	}
-
-	@Test
 	void whenPrivateKeyGetAliasesFromKeyStoreThenOk() {
 		final List<String> privateKeyAliases = extendedKeyStore.getPrivateKeyAliases();
 
@@ -217,14 +183,6 @@ class ExtendedKeyStoreServiceTest {
 	}
 
 	@Test
-	void whenGetElGamalPrivateKeyAliasesFromKeyStoreThenOk() {
-		final List<String> elGamalPrivateKeyAliases = extendedKeyStore.getElGamalPrivateKeyAliases();
-
-		assertEquals(elGamalPrivateKeyAliases.get(0), elGamalPrivateKey1Alias);
-		assertEquals(elGamalPrivateKeyAliases.get(1), elGamalPrivateKey2Alias);
-	}
-
-	@Test
 	void whenSetKeyEntryUsingAliasWithUnderscoreCharThenOk() {
 		assertAll(() -> assertDoesNotThrow(
 						() -> extendedKeyStore.setPrivateKeyEntry(aliasWithUnderscoreChar, rootPrivateKey, privateKeyPassword, rootCertificateChain)),
@@ -232,21 +190,16 @@ class ExtendedKeyStoreServiceTest {
 						() -> extendedKeyStore.setPrivateKeyEntry(aliasWithUnderscoreChar, leafPrivateKey, privateKeyPassword, leafCertificateChain)),
 
 				() -> assertDoesNotThrow(() -> extendedKeyStore.setSecretKeyEntry(aliasWithUnderscoreChar, secretKey1, secretKeyPassword)),
-				() -> assertDoesNotThrow(() -> extendedKeyStore.setSecretKeyEntry(aliasWithUnderscoreChar, secretKey2, secretKeyPassword)),
-
-				() -> assertDoesNotThrow(
-						() -> extendedKeyStore.setElGamalPrivateKeyEntry(aliasWithUnderscoreChar, elGamalPrivateKey1, elGamalPrivateKeyPassword)),
-				() -> assertDoesNotThrow(
-						() -> extendedKeyStore.setElGamalPrivateKeyEntry(aliasWithUnderscoreChar, elGamalPrivateKey2, elGamalPrivateKeyPassword)));
+				() -> assertDoesNotThrow(() -> extendedKeyStore.setSecretKeyEntry(aliasWithUnderscoreChar, secretKey2, secretKeyPassword))
+		);
 	}
 
 	@Test
 	void whenSetKeyEntryUsingAliasWithHyphenCharThenOk() {
 		assertAll(() -> assertDoesNotThrow(
 						() -> extendedKeyStore.setPrivateKeyEntry(aliasWithHyphenChar, leafPrivateKey, privateKeyPassword, rootCertificateChain)),
-				() -> assertDoesNotThrow(() -> extendedKeyStore.setSecretKeyEntry(aliasWithHyphenChar, secretKey1, secretKeyPassword)),
-				() -> assertDoesNotThrow(
-						() -> extendedKeyStore.setElGamalPrivateKeyEntry(aliasWithHyphenChar, elGamalPrivateKey1, elGamalPrivateKeyPassword)));
+				() -> assertDoesNotThrow(() -> extendedKeyStore.setSecretKeyEntry(aliasWithHyphenChar, secretKey1, secretKeyPassword))
+		);
 	}
 
 	@Test
@@ -260,11 +213,6 @@ class ExtendedKeyStoreServiceTest {
 		assertArrayEquals(secretKey.getEncoded(), secretKey1.getEncoded());
 		secretKey = loadedExtendedKeyStore.getSecretKeyEntry(secretKey2Alias, secretKeyPassword);
 		assertArrayEquals(secretKey.getEncoded(), secretKey2.getEncoded());
-
-		ElGamalPrivateKey elGamalPrivateKey = loadedExtendedKeyStore.getElGamalPrivateKeyEntry(elGamalPrivateKey1Alias, elGamalPrivateKeyPassword);
-		assertEquals(elGamalPrivateKey, elGamalPrivateKey1);
-		elGamalPrivateKey = loadedExtendedKeyStore.getElGamalPrivateKeyEntry(elGamalPrivateKey2Alias, elGamalPrivateKeyPassword);
-		assertEquals(elGamalPrivateKey, elGamalPrivateKey2);
 	}
 
 	@Test
@@ -283,11 +231,5 @@ class ExtendedKeyStoreServiceTest {
 		assertArrayEquals(secretKey.getEncoded(), secretKey1.getEncoded());
 		secretKey = deserializedExtendedKeyStore.getSecretKeyEntry(secretKey2Alias, secretKeyPassword);
 		assertArrayEquals(secretKey.getEncoded(), secretKey2.getEncoded());
-
-		ElGamalPrivateKey elGamalPrivateKey = deserializedExtendedKeyStore
-				.getElGamalPrivateKeyEntry(elGamalPrivateKey1Alias, elGamalPrivateKeyPassword);
-		assertEquals(elGamalPrivateKey, elGamalPrivateKey1);
-		elGamalPrivateKey = deserializedExtendedKeyStore.getElGamalPrivateKeyEntry(elGamalPrivateKey2Alias, elGamalPrivateKeyPassword);
-		assertEquals(elGamalPrivateKey, elGamalPrivateKey2);
 	}
 }

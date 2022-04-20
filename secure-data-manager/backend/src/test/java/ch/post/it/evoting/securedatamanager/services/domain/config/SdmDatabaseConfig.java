@@ -18,12 +18,17 @@ import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTableFileCreationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.SignatureService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetChoiceCodesService;
-import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetService;
+import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetDownloadService;
+import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetGenerateBallotService;
+import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetGenerateService;
+import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetSignService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.ElectionEventDataGeneratorService;
@@ -72,15 +77,41 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public VotingCardSetService getVotingCardSetService(final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
-			final BallotBoxDataGeneratorService ballotBoxDataGeneratorService, final BallotDataGeneratorService ballotDataGeneratorService,
-			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
-			final ConfigurationEntityStatusService configurationEntityStatusService, final SignatureService signatureService,
-			final ExtendedAuthenticationService extendedAuthenticationService, final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
+	public VotingCardSetDownloadService votingCardSetDownloadService(
+			final IdleStatusService idleStatusService,
+			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
+			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository) {
-		return new VotingCardSetService(idleStatusService, ballotBoxRepository, ballotBoxDataGeneratorService, ballotDataGeneratorService,
-				votingCardSetDataGeneratorService, configurationEntityStatusService, signatureService, extendedAuthenticationService,
-				votingCardSetChoiceCodesService, returnCodeGenerationRequestPayloadRepository);
+		return new VotingCardSetDownloadService(idleStatusService, votingCardSetChoiceCodesService, configurationEntityStatusService,
+				returnCodeGenerationRequestPayloadRepository);
+	}
+
+	@Bean
+	public VotingCardSetGenerateBallotService votingCardSetGenerateBallotService(
+			final BallotBoxRepository ballotBoxRepository,
+			final BallotDataGeneratorService ballotDataGeneratorService,
+			final BallotBoxDataGeneratorService ballotBoxDataGeneratorService,
+			final ConfigurationEntityStatusService configurationEntityStatusService) {
+		return new VotingCardSetGenerateBallotService(ballotBoxRepository, ballotDataGeneratorService, ballotBoxDataGeneratorService,
+				configurationEntityStatusService);
+	}
+
+	@Bean
+	public VotingCardSetGenerateService votingCardSetGenerateService(
+			final IdleStatusService idleStatusService,
+			final ReturnCodesMappingTableFileCreationService returnCodesMappingTableFileCreationService,
+			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
+			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService) {
+		return new VotingCardSetGenerateService(idleStatusService, votingCardSetDataGeneratorService, votingCardSetGenerateBallotService,
+				returnCodesMappingTableFileCreationService);
+	}
+
+	@Bean
+	public VotingCardSetSignService votingCardSetSignService(
+			final SignatureService signatureService,
+			final ExtendedAuthenticationService extendedAuthenticationService,
+			final ConfigurationEntityStatusService configurationEntityStatusService) {
+		return new VotingCardSetSignService(signatureService, extendedAuthenticationService, configurationEntityStatusService);
 	}
 
 	@Bean
@@ -113,4 +144,8 @@ public class SdmDatabaseConfig {
 		return new AsymmetricService();
 	}
 
+	@Bean
+	EncryptedNodeLongReturnCodeSharesService encryptedNodeLongCodeSharesService() {
+		return mock(EncryptedNodeLongReturnCodeSharesService.class);
+	}
 }

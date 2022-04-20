@@ -11,7 +11,4 @@ public final class ConfigSharesException extends RuntimeException {
 		super(message, cause);
 	}
 
-	public ConfigSharesException(final String cause) {
-		super(cause);
-	}
 }

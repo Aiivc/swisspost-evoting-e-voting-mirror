@@ -97,7 +97,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 			when(payloadSignatureService.verify(any(), any())).thenReturn(true);
 
 			final Path representationsFile = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH)).resolve(ELECTION_EVENT_ID)
-					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTERVERIFICATION).resolve(VERIFICATION_CARD_SET_ID)
+					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(VERIFICATION_CARD_SET_ID)
 					.resolve(Constants.CONFIG_FILE_NAME_ELECTION_OPTION_REPRESENTATIONS);
 			write(representationsFile, singletonList("2"));
 

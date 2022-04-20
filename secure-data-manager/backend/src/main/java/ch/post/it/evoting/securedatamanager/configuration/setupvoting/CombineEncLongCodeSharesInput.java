@@ -23,22 +23,22 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
  * <ul>
  *    <li>C<sub>expPCC</sub>, The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.</li>
  *    <li>C<sub>expCK</sub>, The Matrix of exponentiated, encrypted, hashed Confirmation Keys.</li>
- *    <li>vc, The List of Verification card IDs.</li>
+ *    <li>vc, The List of Verification card ids.</li>
  * </ul>
  **/
 public class CombineEncLongCodeSharesInput {
 
 	private final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix;
 	private final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeysMatrix;
-	private final List<String> verificationCardIDs;
+	private final List<String> verificationCardIds;
 
 	private CombineEncLongCodeSharesInput(
 			final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix,
 			final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeysMatrix,
-			final List<String> verificationCardIDs) {
+			final List<String> verificationCardIds) {
 		this.exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix = exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix;
 		this.exponentiatedEncryptedHashedConfirmationKeysMatrix = exponentiatedEncryptedHashedConfirmationKeysMatrix;
-		this.verificationCardIDs = verificationCardIDs;
+		this.verificationCardIds = verificationCardIds;
 	}
 
 	public GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix() {
@@ -49,30 +49,29 @@ public class CombineEncLongCodeSharesInput {
 		return this.exponentiatedEncryptedHashedConfirmationKeysMatrix;
 	}
 
-	public List<String> getVerificationCardIDs() {
-		return this.verificationCardIDs;
+	public List<String> getVerificationCardIds() {
+		return this.verificationCardIds;
 	}
 
 	public static class Builder {
 		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix;
 		private GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeysMatrix;
-		private List<String> verificationCardIDs;
+		private List<String> verificationCardIds;
 
-		public Builder exponentiatedEncryptedChoiceReturnCodesMatrix(
-				GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedChoiceReturnCodesMatrix) {
+		public Builder setExponentiatedEncryptedChoiceReturnCodesMatrix(
+				final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedChoiceReturnCodesMatrix) {
 			this.exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix = exponentiatedEncryptedChoiceReturnCodesMatrix;
 			return this;
 		}
 
-		public Builder exponentiatedEncryptedConfirmationKeysMatrix(
-				GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedConfirmationKeysMatrix) {
+		public Builder setExponentiatedEncryptedConfirmationKeysMatrix(
+				final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedConfirmationKeysMatrix) {
 			this.exponentiatedEncryptedHashedConfirmationKeysMatrix = exponentiatedEncryptedConfirmationKeysMatrix;
 			return this;
 		}
 
-		public Builder verificationCardIDs(
-				List<String> verificationCardIDs) {
-			this.verificationCardIDs = verificationCardIDs != null ? ImmutableList.copyOf(verificationCardIDs) : null;
+		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
+			this.verificationCardIds = verificationCardIds != null ? ImmutableList.copyOf(verificationCardIds) : null;
 			return this;
 		}
 
@@ -88,10 +87,10 @@ public class CombineEncLongCodeSharesInput {
 		 *                                     <li>The Matrix of exponentiated, encrypted, hashed Confirmation Keys does not have any rows.</li>
 		 *                                     <li>The exponentiated, encrypted, hashed partial Choice Return Codes Matrix and exponentiated, encrypted, hashed Confirmation Keys Matrix
 		 *                                     do not have the same number of rows.</li>
-		 *                                     <li>The Vector of verification card IDs does not have the same size as the number of rows of the matrix's</li>
+		 *                                     <li>The Vector of verification card ids does not have the same size as the number of rows of the matrix's</li>
 		 *                                     <li>All inputs do not have the same Gq group.</li>
 		 *                                   </ul>
-		 * @throws FailedValidationException if any of the Vector of verification card IDs does not comply with the required UUID format.
+		 * @throws FailedValidationException if any of the Vector of verification card ids does not comply with the required UUID format.
 		 */
 		public CombineEncLongCodeSharesInput build() {
 
@@ -102,10 +101,10 @@ public class CombineEncLongCodeSharesInput {
 					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes must not be null.");
 			checkNotNull(exponentiatedEncryptedHashedConfirmationKeysMatrix,
 					"The Matrix of exponentiated, encrypted, hashed Confirmation Keys must not be null.");
-			checkNotNull(verificationCardIDs,
-					"The Vector of verification card IDs must not be null.");
+			checkNotNull(verificationCardIds,
+					"The Vector of verification card ids must not be null.");
 
-			verificationCardIDs.forEach(UUIDValidations::validateUUID);
+			verificationCardIds.forEach(UUIDValidations::validateUUID);
 
 			// Size checks.
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns() == NUM_COLUMNS,
@@ -119,8 +118,8 @@ public class CombineEncLongCodeSharesInput {
 					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes must have more than zero rows.");
 			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.numRows() > 0,
 					"The Matrix of exponentiated, encrypted, hashed Confirmation Keys must have more than zero rows.");
-			checkArgument(!verificationCardIDs.isEmpty(),
-					"The Vector of verification card IDs must have more than zero elements.");
+			checkArgument(!verificationCardIds.isEmpty(),
+					"The Vector of verification card Ids must have more than zero elements.");
 
 			checkArgument(
 					exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows()
@@ -130,11 +129,11 @@ public class CombineEncLongCodeSharesInput {
 					exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows(),
 					exponentiatedEncryptedHashedConfirmationKeysMatrix.numRows());
 			checkArgument(
-					exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows() == verificationCardIDs.size(),
-					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes and Vector of Verification Card IDs must have the "
+					exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows() == verificationCardIds.size(),
+					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes and Vector of Verification Card Ids must have the "
 							+ "same number of rows. [rows: 1): %s, 2): %s]",
 					exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows(),
-					verificationCardIDs.size());
+					verificationCardIds.size());
 
 			final int ciphertextSize = exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.get(0, 0).size();
 
@@ -153,7 +152,7 @@ public class CombineEncLongCodeSharesInput {
 
 			return new CombineEncLongCodeSharesInput(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix,
 					exponentiatedEncryptedHashedConfirmationKeysMatrix,
-					verificationCardIDs);
+					verificationCardIds);
 		}
 	}
 }

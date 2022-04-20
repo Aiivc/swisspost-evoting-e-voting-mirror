@@ -136,7 +136,7 @@ public class BroadcastProducerService {
 
 		MessageBrokerOrchestratorApplication.NODE_IDS
 				.forEach(nodeId -> {
-					commandFacade.saveRequest(contextId, context, correlationId, payload, nodeId);
+					commandFacade.saveRequest(payload, correlationId, contextId, context, nodeId);
 					MessageProperties messageProperties = new MessageProperties();
 					messageProperties.setCorrelationId(correlationId);
 					Message message = new Message(payload, messageProperties);

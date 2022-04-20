@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static java.util.Collections.singletonMap;
 
 import java.util.ArrayList;
@@ -20,6 +21,7 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.domain.election.BallotBox;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
@@ -75,6 +77,28 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 
 		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
 		return ballotBox.getJsonObject(JSON_NAME_PARAM_BALLOT).getString(JsonConstants.ID);
+	}
+
+	/**
+	 * Indicates if the ballot box corresponding to the given ballot box id is a test ballot box.
+	 *
+	 * @param ballotBoxId the ballot box id. Must be non-null and a valid UUID.
+	 * @return true if the corresponding ballot box is a test ballot box, false otherwise.
+	 * @throws FailedValidationException if the given ballot box is null or not a valid UUID.
+	 * @throws IllegalArgumentException  if the found ballot box is a {@link JsonConstants#EMPTY_OBJECT}.
+	 * @throws DatabaseException         if no ballot box is found.
+	 */
+	public boolean isTestBallotBox(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
+		final String ballotBoxAsJson = find(ballotBoxId);
+
+		if (JsonConstants.EMPTY_OBJECT.equals(ballotBoxAsJson)) {
+			throw new IllegalArgumentException(String.format("Found an empty ballot box object. [ballotBoxId: %s]", ballotBoxId));
+		}
+
+		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
+		return Boolean.parseBoolean(ballotBox.getString(JsonConstants.TEST));
 	}
 
 	/**

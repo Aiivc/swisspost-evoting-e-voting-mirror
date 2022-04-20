@@ -40,7 +40,7 @@ public class LVCCShareService {
 		final String verificationCardSetId = contextIds.getVerificationCardSetId();
 		final String verificationCardId = contextIds.getVerificationCardId();
 
-		final ZqElement secretKey = ccrjReturnCodesKeysService.load(nodeId, electionEventId).getCcrjReturnCodesGenerationSecretKey();
+		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).getCcrjReturnCodesGenerationSecretKey();
 
 		// Long Vote Cast Return Code share computation.
 		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, confirmationKey.getElement()

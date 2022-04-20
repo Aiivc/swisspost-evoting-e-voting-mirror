@@ -19,7 +19,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponents.VerificationCardPublicKeyExtendedRepository;
+import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -43,19 +43,19 @@ public class PartialDecryptService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(PartialDecryptService.class);
 
 	private final VerifyBallotCCRService verifyBallotCCRService;
+	private final VerificationCardService verificationCardService;
 	private final PartialDecryptPCCService partialDecryptPCCService;
-	private final VerificationCardPublicKeyExtendedRepository verificationCardPublicKeyExtendedRepository;
 
 	@Value("${nodeID}")
 	private int nodeId;
 
 	public PartialDecryptService(
 			final VerifyBallotCCRService verifyBallotCCRService,
-			final PartialDecryptPCCService partialDecryptPCCService,
-			final VerificationCardPublicKeyExtendedRepository verificationCardPublicKeyExtendedRepository) {
+			final VerificationCardService verificationCardService,
+			final PartialDecryptPCCService partialDecryptPCCService) {
 		this.verifyBallotCCRService = verifyBallotCCRService;
+		this.verificationCardService = verificationCardService;
 		this.partialDecryptPCCService = partialDecryptPCCService;
-		this.verificationCardPublicKeyExtendedRepository = verificationCardPublicKeyExtendedRepository;
 	}
 
 	/**
@@ -78,13 +78,8 @@ public class PartialDecryptService {
 		// Verify the encrypted vote's zero-knowledge proofs.
 		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, gqGroup);
 
-		final GqElement verificationCardPublicKey =
-				verificationCardPublicKeyExtendedRepository.findById(electionEventId, verificationCardId, verificationCardSetId)
-						.orElseThrow(() -> new IllegalArgumentException(
-								String.format("No key found for id. [electionEventId: %s, verificationCardId: %s, verificationCardSetId: %s]",
-										electionEventId, verificationCardId, verificationCardSetId)))
-						.getVerificationCardPublicKey()
-						.get(0);
+		final GqElement verificationCardPublicKey = verificationCardService.getVerificationCard(verificationCardId).getVerificationCardPublicKey()
+				.get(0);
 
 		final GqElement identityGqElement = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
 

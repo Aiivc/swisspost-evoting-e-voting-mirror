@@ -115,11 +115,6 @@ public class ShamirShare implements Share {
 		return numberOfSecrets;
 	}
 
-	@Override
-	public String getShareType() {
-		return getClass().getName();
-	}
-
 	/**
 	 * Get the {@link Point} evaluation of the Lagrange polynomial this {@link Share} stores.
 	 *

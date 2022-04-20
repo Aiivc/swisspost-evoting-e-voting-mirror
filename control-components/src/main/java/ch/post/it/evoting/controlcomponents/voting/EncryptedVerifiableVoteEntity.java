@@ -3,28 +3,31 @@
  */
 package ch.post.it.evoting.controlcomponents.voting;
 
-import javax.persistence.Column;
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
-import javax.persistence.IdClass;
+import javax.persistence.JoinColumn;
+import javax.persistence.MapsId;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Version;
 
+import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
+
 @Entity
 @Table(name = "ENCRYPTED_VERIFIABLE_VOTE")
-@IdClass(EncryptedVerifiableVotePrimaryKey.class)
 public class EncryptedVerifiableVoteEntity {
 
 	@Id
-	String electionEventId;
+	private Long id;
 
-	@Id
-	private String verificationCardSetId;
+	@OneToOne(fetch = FetchType.LAZY)
+	@MapsId
+	@JoinColumn(name = "VERIFICATION_CARD_FK_ID")
+	private VerificationCardEntity verificationCardEntity;
 
-	@Id
-	private String verificationCardId;
-
-	@Column(name = "CONTEXT_IDS")
 	private byte[] contextIds;
 
 	private byte[] encryptedVote;
@@ -38,36 +41,21 @@ public class EncryptedVerifiableVoteEntity {
 	private byte[] plaintextEqualityProof;
 
 	@Version
-	@Column(name = "CHANGE_CONTROL_ID")
 	private Integer changeControlId;
 
-	private EncryptedVerifiableVoteEntity(String electionEventId, String verificationCardSetId, String verificationCardId, byte[] contextIds,
-			byte[] encryptedVote, byte[] exponentiatedEncryptedVote, byte[] encryptedPartialChoiceReturnCodes, byte[] exponentiationProof,
-			byte[] plaintextEqualityProof) {
-		this.electionEventId = electionEventId;
-		this.verificationCardSetId = verificationCardSetId;
-		this.verificationCardId = verificationCardId;
+	public EncryptedVerifiableVoteEntity() {
+	}
+
+	private EncryptedVerifiableVoteEntity(final byte[] contextIds, final byte[] encryptedVote, final byte[] exponentiatedEncryptedVote,
+			final byte[] encryptedPartialChoiceReturnCodes, final byte[] exponentiationProof, final byte[] plaintextEqualityProof,
+			final VerificationCardEntity verificationCardEntity) {
 		this.contextIds = contextIds;
 		this.encryptedVote = encryptedVote;
 		this.exponentiatedEncryptedVote = exponentiatedEncryptedVote;
 		this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
 		this.exponentiationProof = exponentiationProof;
 		this.plaintextEqualityProof = plaintextEqualityProof;
-	}
-
-	public EncryptedVerifiableVoteEntity() {
-	}
-
-	public String getElectionEventId() {
-		return electionEventId;
-	}
-
-	public String getVerificationCardSetId() {
-		return verificationCardSetId;
-	}
-
-	public String getVerificationCardId() {
-		return verificationCardId;
+		this.verificationCardEntity = verificationCardEntity;
 	}
 
 	public byte[] getEncryptedVote() {
@@ -98,65 +86,66 @@ public class EncryptedVerifiableVoteEntity {
 		return changeControlId;
 	}
 
+	public VerificationCardEntity getVerificationCardEntity() {
+		return verificationCardEntity;
+	}
+
 	public static class Builder {
-		private String electionEventId;
-		private String verificationCardSetId;
-		private String verificationCardId;
+
 		private byte[] contextIds;
 		private byte[] encryptedVote;
 		private byte[] exponentiatedEncryptedVote;
 		private byte[] encryptedPartialChoiceReturnCodes;
 		private byte[] exponentiationProof;
 		private byte[] plaintextEqualityProof;
+		private VerificationCardEntity verificationCardEntity;
 
-		public Builder setElectionEventId(String electionEventId) {
-			this.electionEventId = electionEventId;
+		public Builder setContextIds(final byte[] contextIds) {
+			this.contextIds = checkNotNull(contextIds);
 			return this;
 		}
 
-		public Builder setVerificationCardSetId(String verificationCardSetId) {
-			this.verificationCardSetId = verificationCardSetId;
+		public Builder setEncryptedVote(final byte[] encryptedVote) {
+			this.encryptedVote = checkNotNull(encryptedVote);
 			return this;
 		}
 
-		public Builder setVerificationCardId(String verificationCardId) {
-			this.verificationCardId = verificationCardId;
+		public Builder setExponentiatedEncryptedVote(final byte[] exponentiatedEncryptedVote) {
+			this.exponentiatedEncryptedVote = checkNotNull(exponentiatedEncryptedVote);
 			return this;
 		}
 
-		public Builder setContextIds(byte[] contextIds) {
-			this.contextIds = contextIds;
+		public Builder setEncryptedPartialChoiceReturnCodes(final byte[] encryptedPartialChoiceReturnCodes) {
+			this.encryptedPartialChoiceReturnCodes = checkNotNull(encryptedPartialChoiceReturnCodes);
 			return this;
 		}
 
-		public Builder setEncryptedVote(byte[] encryptedVote) {
-			this.encryptedVote = encryptedVote;
+		public Builder setExponentiationProof(final byte[] exponentiationProof) {
+			this.exponentiationProof = checkNotNull(exponentiationProof);
 			return this;
 		}
 
-		public Builder setExponentiatedEncryptedVote(byte[] exponentiatedEncryptedVote) {
-			this.exponentiatedEncryptedVote = exponentiatedEncryptedVote;
+		public Builder setPlaintextEqualityProof(final byte[] plaintextEqualityProof) {
+			this.plaintextEqualityProof = checkNotNull(plaintextEqualityProof);
 			return this;
 		}
 
-		public Builder setEncryptedPartialChoiceReturnCodes(byte[] encryptedPartialChoiceReturnCodes) {
-			this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
-			return this;
-		}
-
-		public Builder setExponentiationProof(byte[] exponentiationProof) {
-			this.exponentiationProof = exponentiationProof;
-			return this;
-		}
-
-		public Builder setPlaintextEqualityProof(byte[] plaintextEqualityProof) {
-			this.plaintextEqualityProof = plaintextEqualityProof;
+		public Builder setVerificationCardEntity(final VerificationCardEntity verificationCardEntity) {
+			this.verificationCardEntity = verificationCardEntity;
 			return this;
 		}
 
 		public EncryptedVerifiableVoteEntity build() {
-			return new EncryptedVerifiableVoteEntity(electionEventId, verificationCardSetId, verificationCardId, contextIds, encryptedVote,
-					exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, exponentiationProof, plaintextEqualityProof);
+			checkNotNull(contextIds);
+			checkNotNull(encryptedVote);
+			checkNotNull(exponentiatedEncryptedVote);
+			checkNotNull(encryptedPartialChoiceReturnCodes);
+			checkNotNull(exponentiationProof);
+			checkNotNull(plaintextEqualityProof);
+			checkNotNull(verificationCardEntity);
+
+			return new EncryptedVerifiableVoteEntity(contextIds, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes,
+					exponentiationProof, plaintextEqualityProof, verificationCardEntity);
 		}
 	}
 }

@@ -17,8 +17,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
-import ch.post.it.evoting.securedatamanager.config.shares.multishare.EncryptedMultipleSharesContainer;
-import ch.post.it.evoting.securedatamanager.config.shares.multishare.MultipleSharesContainer;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.EncryptedShare;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SmartcardException;
@@ -96,18 +94,6 @@ class FileSystemSmartCardService implements SmartCardService {
 	private List<String> readFile() throws IOException {
 		Files.createDirectories(SMART_CARD_FOLDER);
 		return Files.readAllLines(SMART_CARD_FILE_PATH);
-	}
-
-	@Override
-	public MultipleSharesContainer readElGamal(final String pin, final PublicKey signatureVerificationPublicKey) throws SmartcardException {
-		try {
-			final List<String> lines = readFile();
-			final EncryptedMultipleSharesContainer es = new EncryptedMultipleSharesContainer(Base64.getDecoder().decode(lines.get(0)),
-					Base64.getDecoder().decode(lines.get(1)), signatureVerificationPublicKey);
-			return es.decrypt(Base64.getDecoder().decode(lines.get(2)));
-		} catch (final SharesException | IOException e) {
-			throw new SmartcardException(e.getMessage(), e);
-		}
 	}
 
 }

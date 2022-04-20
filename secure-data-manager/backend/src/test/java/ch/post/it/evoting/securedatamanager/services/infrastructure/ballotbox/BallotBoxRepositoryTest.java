@@ -156,4 +156,9 @@ class BallotBoxRepositoryTest {
 		final List<String> unknownBallotBox = singletonList("unknownBallotBox");
 		assertThrows(DatabaseException.class, () -> repository.updateRelatedBallotAlias(unknownBallotBox));
 	}
+
+	@Test
+	void testIsTestBallotBox() {
+		assertTrue(repository.isTestBallotBox("03bbc588d0b04d9bbfe60df81b94943e"));
+	}
 }

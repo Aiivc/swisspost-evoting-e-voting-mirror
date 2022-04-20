@@ -3,121 +3,103 @@
  */
 package ch.post.it.evoting.controlcomponents.voting;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.util.List;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class VerificationCardStateService {
 
-	private final VerificationCardStateEntityRepository verificationCardStateEntityRepository;
+	private final VerificationCardStateRepository verificationCardStateRepository;
 
-	public void save(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		VerificationCardStateEntity verificationCardStateEntity = new VerificationCardStateEntity(electionEventId, verificationCardSetId,
-				verificationCardId);
-		verificationCardStateEntityRepository.save(verificationCardStateEntity);
+	public VerificationCardStateService(
+			final VerificationCardStateRepository verificationCardStateRepository) {
+		this.verificationCardStateRepository = verificationCardStateRepository;
 	}
 
-	public void saveAll(final List<VerificationCardStateEntity> items) {
-		verificationCardStateEntityRepository.saveAll(items);
+	@Transactional
+	public boolean isNotPartiallyDecrypted(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
+
+		return !verificationCardStateEntity.isPartiallyDecrypted();
 	}
 
-	public VerificationCardStateService(final VerificationCardStateEntityRepository verificationCardStateEntityRepository) {
-		this.verificationCardStateEntityRepository = verificationCardStateEntityRepository;
+	@Transactional
+	public void setPartiallyDecrypted(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
+		verificationCardStateEntity.setPartiallyDecrypted(true);
+
+		verificationCardStateRepository.save(verificationCardStateEntity);
 	}
 
-	private VerificationCardStateEntity find(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		final VerificationCardStatePrimaryKey id = new VerificationCardStatePrimaryKey(electionEventId, verificationCardSetId, verificationCardId);
-		return verificationCardStateEntityRepository.findById(id)
-				.orElseThrow(() -> new IllegalStateException(String.format("No corresponding verificationCard found. [id: %s] ", id)));
+	@Transactional
+	public boolean isLCCShareCreated(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
+
+		return verificationCardStateEntity.isLccShareCreated();
 	}
 
-	public boolean isNotPartiallyDecrypted(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
+	@Transactional
+	public void setLCCShareCreated(final String verificationCardId) {
+		validateUUID(verificationCardId);
 
-		return !isPartiallyDecrypted(electionEventId, verificationCardSetId, verificationCardId);
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
+		verificationCardStateEntity.setLccShareCreated(true);
+
+		verificationCardStateRepository.save(verificationCardStateEntity);
 	}
 
-	private boolean isPartiallyDecrypted(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
+	@Transactional
+	public boolean isNotConfirmed(final String verificationCardId) {
+		validateUUID(verificationCardId);
 
-		final VerificationCardStateEntity verificationCardState = find(electionEventId, verificationCardSetId, verificationCardId);
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
 
-		return verificationCardState.isPartiallyDecrypted();
+		return !verificationCardStateEntity.isConfirmed();
 	}
 
-	public void setPartiallyDecrypted(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
+	@Transactional
+	public void setConfirmed(final String verificationCardId) {
+		validateUUID(verificationCardId);
 
-		final VerificationCardStateEntity verificationCardState = find(electionEventId, verificationCardSetId, verificationCardId);
-		verificationCardState.setPartiallyDecrypted(true);
-		verificationCardStateEntityRepository.save(verificationCardState);
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
+		verificationCardStateEntity.setConfirmed(true);
+
+		verificationCardStateRepository.save(verificationCardStateEntity);
 	}
 
-	public boolean isLCCShareCreated(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
+	@Transactional
+	public int getConfirmationAttempts(final String verificationCardId) {
+		validateUUID(verificationCardId);
 
-		return !isLCCShareNotCreated(electionEventId, verificationCardSetId, verificationCardId);
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
+
+		return verificationCardStateEntity.getConfirmationAttempts();
 	}
 
-	public boolean isLCCShareNotCreated(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
+	@Transactional
+	public void incrementConfirmationAttempts(final String verificationCardId) {
+		validateUUID(verificationCardId);
 
-		final VerificationCardStateEntity verificationCardState = find(electionEventId, verificationCardSetId, verificationCardId);
-		return !verificationCardState.isLccShareCreated();
+		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
+
+		int confirmationAttempts = verificationCardStateEntity.getConfirmationAttempts();
+		verificationCardStateEntity.setConfirmationAttempts(++confirmationAttempts);
+
+		verificationCardStateRepository.save(verificationCardStateEntity);
 	}
 
-	public void setLCCShareCreated(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
+	private VerificationCardStateEntity getVerificationCardState(final String verificationCardId) {
+		validateUUID(verificationCardId);
 
-		final VerificationCardStateEntity verificationCardState = find(electionEventId, verificationCardSetId, verificationCardId);
-		verificationCardState.setLccShareCreated(true);
-		verificationCardStateEntityRepository.save(verificationCardState);
-	}
-
-	public int getConfirmationAttempts(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
-
-		final VerificationCardStateEntity verificationCardState = find(electionEventId, verificationCardSetId, verificationCardId);
-
-		return verificationCardState.getConfirmationAttempts();
-	}
-
-	public void incrementConfirmationAttempts(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
-
-		final VerificationCardStateEntity verificationCardState = find(electionEventId, verificationCardSetId, verificationCardId);
-
-		int confirmationAttempts = verificationCardState.getConfirmationAttempts();
-		verificationCardState.setConfirmationAttempts(++confirmationAttempts);
-		verificationCardStateEntityRepository.save(verificationCardState);
-	}
-
-	public boolean isNotConfirmed(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
-		checkNotNull(electionEventId);
-		checkNotNull(verificationCardSetId);
-		checkNotNull(verificationCardId);
-
-		final VerificationCardStateEntity verificationCardState = find(electionEventId, verificationCardSetId, verificationCardId);
-
-		return !verificationCardState.isConfirmed();
+		return verificationCardStateRepository.findByVerificationCardId(verificationCardId)
+				.orElseThrow(() -> new IllegalStateException("No verification card state found. [verificationCardId: %s]"));
 	}
 }

@@ -25,7 +25,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.core.task.TaskExecutor;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomString;
 import ch.post.it.evoting.cryptolib.certificates.factory.X509CertificateGenerator;
@@ -75,13 +74,13 @@ public class ConfigJobConfig {
 	@JobScope
 	public VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorWithJobScope(
 			final PrimitivesServiceAPI primitivesService, final AsymmetricServiceAPI asymmetricService,
-			final X509CertificateGenerator certificatesGenerator, final ElGamalServiceAPI elgamalService) {
+			final X509CertificateGenerator certificatesGenerator) {
 
 		final ExtendedKeyStoreService keyStoreService = new ExtendedKeyStoreService();
 		final CryptoAPIRandomString cryptoRandomString = primitivesService.get32CharAlphabetCryptoRandomString();
 
-		return new VerificationCardCredentialDataPackGenerator(asymmetricService, cryptoRandomString, certificatesGenerator, keyStoreService,
-				elgamalService);
+		return new VerificationCardCredentialDataPackGenerator(asymmetricService, cryptoRandomString, certificatesGenerator, keyStoreService
+		);
 
 	}
 

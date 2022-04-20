@@ -7,6 +7,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyStore;
@@ -45,34 +46,34 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 
 		LOGGER.info("Starting the generation of key store");
 
-		final KeyStoreParametersContainer holder = keyStoreParametersAdapter.adapt(parameters);
-		final DigitalSignatures digitalSignatures = new GenKeysAndCertService(randomService, holder.getAuthorityInformation());
+		final KeyStoreParametersContainer container = keyStoreParametersAdapter.adapt(parameters);
+		final DigitalSignatures digitalSignatures = new GenKeysAndCertService(randomService, container.getAuthorityInformation());
 
-		final Path keystorePath = holder.getOutputPath().resolve("signing_keystore_" + holder.getKeyStoreName() + ".jks");
-		final Path passwordFilePath = holder.getOutputPath().resolve("signing_pw_" + holder.getKeyStoreName() + ".txt");
-		final Path certificatePath = holder.getOutputPath().resolve("signing_certificate_" + holder.getKeyStoreName() + ".crt");
+		final Path keystorePath = container.getOutputPath().resolve("signing_keystore_" + container.getAlias() + ".jks");
+		final Path passwordFilePath = container.getOutputPath().resolve("signing_pw_" + container.getAlias() + ".txt");
+		final Path certificatePath = container.getOutputPath().resolve("signing_certificate_" + container.getAlias() + ".crt");
 
 		LOGGER.info("Parameters collected");
 
-		createFileStructure(holder.getOutputPath(), keystorePath, passwordFilePath, certificatePath);
+		createFileStructure(container.getOutputPath(), keystorePath, passwordFilePath, certificatePath);
 
 		LOGGER.info("File structure created");
 
-		GenKeysAndCertOutput output = digitalSignatures.genKeysAndCert(holder.getValidFrom(), holder.getValidUntil());
+		GenKeysAndCertOutput output = digitalSignatures.genKeysAndCert(container.getValidFrom(), container.getValidUntil());
 
 		LOGGER.info("Key and cert generated");
 
-		String password = randomService.genRandomBase64String(holder.getPasswordLength());
+		String password = randomService.genRandomBase64String(container.getPasswordLength());
 
 		LOGGER.info("Password generated");
 
-		KeyStore keyStore = createKeyStore(holder, output, password);
+		KeyStore keyStore = createKeyStore(container, output, password);
 
 		LOGGER.info("KeyStore created");
 
 		writeOutputsToFile(keystorePath, passwordFilePath, certificatePath, output, password, keyStore);
 
-		LOGGER.info("Data written to output dir '{}'...", holder.getOutputPath());
+		LOGGER.info("Data written to output dir '{}'...", container.getOutputPath());
 	}
 
 	private void writeOutputsToFile(final Path keystorePath, final Path passwordFilePath, final Path certificatePath,
@@ -92,7 +93,9 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 	private void createFileStructure(final Path containingDirectory, final Path keystorePath, final Path passwordFilePath,
 			final Path certificatePath) {
 		try {
-			Files.createDirectory(containingDirectory);
+			Files.createDirectories(containingDirectory);
+		} catch (FileAlreadyExistsException e) {
+			LOGGER.info("Directory already exist.");
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
@@ -109,7 +112,7 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 		try {
 			final KeyStore keyStore = KeyStore.getInstance("JKS");
 			keyStore.load(null, password.toCharArray());
-			keyStore.setKeyEntry(parameters.getKeyStoreName(), output.getPrivateKey(), "".toCharArray(),
+			keyStore.setKeyEntry(parameters.getAlias(), output.getPrivateKey(), "".toCharArray(),
 					new Certificate[] { output.getCertificate() });
 			return keyStore;
 		} catch (KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {

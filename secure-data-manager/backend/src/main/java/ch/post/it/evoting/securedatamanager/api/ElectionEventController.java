@@ -161,7 +161,7 @@ public class ElectionEventController {
 				.body(ExceptionUtils.getRootCauseMessage(exception));
 	}
 
-	private ObjectNode prepareJsonError(String electionEventId, String code, String description) {
+	private ObjectNode prepareJsonError(final String electionEventId, final String code, final String description) {
 		final ObjectNode rootNode = JsonNodeFactory.instance.objectNode();
 		final ObjectNode errorNode = rootNode.putObject("error");
 		errorNode.put("code", code);

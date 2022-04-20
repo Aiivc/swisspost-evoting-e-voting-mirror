@@ -8,11 +8,13 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.google.common.collect.ImmutableList;
@@ -54,24 +56,26 @@ public class ElectionEventContext implements HashableList {
 	@JsonProperty
 	private final LocalDateTime finishTime;
 
+	private final int maxNumberOfWriteInFields;
+
 	@JsonCreator
 	public ElectionEventContext(
 			@JsonProperty("electionEventId")
-					String electionEventId,
+			final String electionEventId,
 			@JsonProperty("verificationCardSetContexts")
-					List<VerificationCardSetContext> verificationCardSetContexts,
+			final List<VerificationCardSetContext> verificationCardSetContexts,
 			@JsonProperty("combinedControlComponentPublicKeys")
-					List<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
+			final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys,
 			@JsonProperty("electoralBoardPublicKey")
-					ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
+			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
 			@JsonProperty("electionPublicKey")
-					ElGamalMultiRecipientPublicKey electionPublicKey,
+			final ElGamalMultiRecipientPublicKey electionPublicKey,
 			@JsonProperty("choiceReturnCodesEncryptionPublicKey")
-					ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
+			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey,
 			@JsonProperty("startTime")
-					LocalDateTime startTime,
+			final LocalDateTime startTime,
 			@JsonProperty("finishTime")
-					LocalDateTime finishTime
+			final LocalDateTime finishTime
 
 	) {
 		checkNotNull(electoralBoardPublicKey);
@@ -82,7 +86,6 @@ public class ElectionEventContext implements HashableList {
 		checkNotNull(startTime);
 		checkNotNull(finishTime);
 
-		checkNotNull(electionEventId);
 		validateUUID(electionEventId);
 
 		final int verificationCardSetContextsSize = verificationCardSetContexts.size();
@@ -110,15 +113,23 @@ public class ElectionEventContext implements HashableList {
 		checkArgument(choiceReturnCodesEncryptionPublicKey.equals(combinedCCrChoiceReturnCodesPublicKeys),
 				"Multiplication of the ccrChoiceReturnCodesPublicKeys must equal the choiceReturnCodesPublicKey");
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
+		this.maxNumberOfWriteInFields = verificationCardSetContexts.stream()
+				.max(Comparator.comparingInt(VerificationCardSetContext::getNumberOfWriteInFields)).orElseThrow(IllegalArgumentException::new)
+				.getNumberOfWriteInFields();
+
+		checkArgument(electoralBoardPublicKey.size() == (maxNumberOfWriteInFields + 1),
+				"The size of the electoralBoardPublicKey must equal the maximum number of write-ins fields in all verification card sets + 1");
+
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::getCcmElectionPublicKey),
+						.map(ControlComponentPublicKeys::getCcmElectionPublicKey)
+						.filter(ccmElectionPublicKey -> ccmElectionPublicKey.size() >= maxNumberOfWriteInFields + 1)
+						.map(ccmElectionPublicKey ->
+								new ElGamalMultiRecipientPublicKey(ccmElectionPublicKey.getKeyElements().subList(0, maxNumberOfWriteInFields + 1))),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
-		final ElGamalMultiRecipientPublicKey combinedCCmElectionPublicKeys = elGamalService.combinePublicKeys(ccmElectionPublicKeys);
-
-		checkArgument(electionPublicKey.equals(combinedCCmElectionPublicKeys),
-				"Multiplication of the ccmElectionPublicKeys times the electoralBoardPublicKey equals the electionPublicKey");
+		checkArgument(electionPublicKey.equals(elGamalService.combinePublicKeys(publicKeys)),
+				"Multiplication of the ccmElectionPublicKeys times the electoralBoardPublicKey must equal the electionPublicKey");
 
 		this.electionEventId = electionEventId;
 		this.verificationCardSetContexts = verificationCardSetContexts;
@@ -128,6 +139,14 @@ public class ElectionEventContext implements HashableList {
 		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
 		this.startTime = startTime;
 		this.finishTime = finishTime;
+	}
+
+	/**
+	 * @return the maximum number of write-ins fields in all verification card sets.
+	 */
+	@JsonIgnore
+	public int getMaxNumberOfWriteInFields() {
+		return maxNumberOfWriteInFields;
 	}
 
 	public String getElectionEventId() {
@@ -192,7 +211,6 @@ public class ElectionEventContext implements HashableList {
 	@Override
 	public int hashCode() {
 		return Objects.hash(electionEventId, verificationCardSetContexts, combinedControlComponentPublicKeys, electoralBoardPublicKey,
-				electionPublicKey,
-				choiceReturnCodesEncryptionPublicKey, startTime, finishTime);
+				electionPublicKey, choiceReturnCodesEncryptionPublicKey, startTime, finishTime);
 	}
 }

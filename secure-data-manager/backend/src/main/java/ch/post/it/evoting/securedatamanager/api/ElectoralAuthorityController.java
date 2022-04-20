@@ -21,8 +21,8 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.application.service.ElectoralBoardService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.electoralauthority.ElectoralAuthoritySignInputData;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
 

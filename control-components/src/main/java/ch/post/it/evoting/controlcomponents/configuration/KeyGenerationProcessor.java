@@ -29,7 +29,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.CryptolibPayloadSignatureService;
-import ch.post.it.evoting.controlcomponents.EncryptionParametersService;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceProcessor;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceTask;
 import ch.post.it.evoting.controlcomponents.Messages;
@@ -50,7 +50,7 @@ public class KeyGenerationProcessor {
 	private final RabbitTemplate rabbitTemplate;
 	private final KeyGenerationService keyGenerationService;
 	private final ExactlyOnceProcessor exactlyOnceProcessor;
-	private final EncryptionParametersService encryptionParametersService;
+	private final ElectionEventService electionEventService;
 	private final CryptolibPayloadSignatureService payloadSignatureService;
 
 	@Value("${nodeID}")
@@ -63,13 +63,13 @@ public class KeyGenerationProcessor {
 			final RabbitTemplate rabbitTemplate,
 			final KeyGenerationService keyGenerationService,
 			final ExactlyOnceProcessor exactlyOnceProcessor,
-			final EncryptionParametersService encryptionParametersService,
+			final ElectionEventService electionEventService,
 			final CryptolibPayloadSignatureService payloadSignatureService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.keyGenerationService = keyGenerationService;
 		this.exactlyOnceProcessor = exactlyOnceProcessor;
-		this.encryptionParametersService = encryptionParametersService;
+		this.electionEventService = electionEventService;
 		this.payloadSignatureService = payloadSignatureService;
 	}
 
@@ -113,7 +113,7 @@ public class KeyGenerationProcessor {
 		final GqGroup encryptionParameters = controlComponentKeyGenerationRequestPayload.getEncryptionParameters();
 
 		// Save the encryption parameters.
-		encryptionParametersService.save(electionEventId, controlComponentKeyGenerationRequestPayload.getEncryptionParameters());
+		electionEventService.save(electionEventId, controlComponentKeyGenerationRequestPayload.getEncryptionParameters());
 		LOGGER.info("Saved encryption parameters. [electionEventId: {}]", electionEventId);
 
 		// Generate ccrj and ccmj keys.

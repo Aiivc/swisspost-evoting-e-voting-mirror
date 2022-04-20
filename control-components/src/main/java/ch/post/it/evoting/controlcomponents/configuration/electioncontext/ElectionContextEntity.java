@@ -3,23 +3,34 @@
  */
 package ch.post.it.evoting.controlcomponents.configuration.electioncontext;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.time.LocalDateTime;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.MapsId;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Version;
+
+import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 
 @Entity
 @Table(name = "ELECTION_EVENT_CONTEXT")
 public class ElectionContextEntity {
 
 	@Id
-	private String electionEventId;
+	private Long id;
+
+	@OneToOne(fetch = FetchType.LAZY)
+	@MapsId
+	@JoinColumn(name = "ELECTION_EVENT_FK_ID")
+	private ElectionEventEntity electionEventEntity;
 
 	private byte[] combinedControlComponentPublicKeys;
 
@@ -41,28 +52,22 @@ public class ElectionContextEntity {
 
 	}
 
-	private ElectionContextEntity(final String electionEventId, final byte[] combinedControlComponentPublicKeys, final byte[] electoralBoardPublicKey,
-			final byte[] electionPublicKey, final byte[] choiceReturnCodesEncryptionPublicKey, final LocalDateTime startTime,
-			final LocalDateTime finishTime) {
-		validateUUID(electionEventId);
-		checkNotNull(combinedControlComponentPublicKeys);
-		checkNotNull(electoralBoardPublicKey);
-		checkNotNull(electionPublicKey);
-		checkNotNull(choiceReturnCodesEncryptionPublicKey);
+	private ElectionContextEntity(final ElectionEventEntity electionEventEntity, final byte[] combinedControlComponentPublicKeys,
+			final byte[] electoralBoardPublicKey, final byte[] electionPublicKey, final byte[] choiceReturnCodesEncryptionPublicKey,
+			final LocalDateTime startTime, final LocalDateTime finishTime) {
+
+		this.electionEventEntity = checkNotNull(electionEventEntity);
+		this.combinedControlComponentPublicKeys = checkNotNull(combinedControlComponentPublicKeys);
+		this.electoralBoardPublicKey = checkNotNull(electoralBoardPublicKey);
+		this.electionPublicKey = checkNotNull(electionPublicKey);
+		this.choiceReturnCodesEncryptionPublicKey = checkNotNull(choiceReturnCodesEncryptionPublicKey);
+
 		checkNotNull(startTime);
 		checkNotNull(finishTime);
+		checkArgument(startTime.isBefore(finishTime), "Start time must be before finish time.");
 
-		this.electionEventId = electionEventId;
-		this.combinedControlComponentPublicKeys = combinedControlComponentPublicKeys;
-		this.electoralBoardPublicKey = electoralBoardPublicKey;
-		this.electionPublicKey = electionPublicKey;
-		this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
 		this.startTime = startTime;
 		this.finishTime = finishTime;
-	}
-
-	public String getElectionEventId() {
-		return electionEventId;
 	}
 
 	public byte[] getCombinedControlComponentPublicKeys() {
@@ -91,7 +96,7 @@ public class ElectionContextEntity {
 
 	public static class Builder {
 
-		private String electionEventId;
+		private ElectionEventEntity electionEventEntity;
 		private byte[] combinedControlComponentPublicKeys;
 		private byte[] electoralBoardPublicKey;
 		private byte[] electionPublicKey;
@@ -103,9 +108,8 @@ public class ElectionContextEntity {
 			// Do nothing
 		}
 
-		public Builder setElectionEventId(final String electionEventId) {
-			validateUUID(electionEventId);
-			this.electionEventId = electionEventId;
+		public Builder setElectionEventEntity(final ElectionEventEntity electionEventEntity) {
+			this.electionEventEntity = checkNotNull(electionEventEntity);
 			return this;
 		}
 
@@ -146,7 +150,7 @@ public class ElectionContextEntity {
 		}
 
 		public ElectionContextEntity build() {
-			return new ElectionContextEntity(electionEventId, combinedControlComponentPublicKeys, electoralBoardPublicKey, electionPublicKey,
+			return new ElectionContextEntity(electionEventEntity, combinedControlComponentPublicKeys, electoralBoardPublicKey, electionPublicKey,
 					choiceReturnCodesEncryptionPublicKey, startTime, finishTime);
 		}
 	}

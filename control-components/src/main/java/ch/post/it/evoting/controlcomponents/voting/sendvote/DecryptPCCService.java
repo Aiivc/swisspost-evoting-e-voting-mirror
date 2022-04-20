@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.IntStream;
 
@@ -18,9 +17,8 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtended;
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtendedRepository;
-import ch.post.it.evoting.controlcomponents.domain.primarykey.CombinedCorrectnessInformationExtendedPrimaryKey;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -41,16 +39,16 @@ public class DecryptPCCService {
 
 	private final int nodeID;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationRepository;
+	private final VerificationCardSetService verificationCardSetService;
 
 	public DecryptPCCService(
 			@Value("${nodeID}")
 			final Integer nodeID,
 			final ZeroKnowledgeProof zeroKnowledgeProof,
-			final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationRepository) {
+			final VerificationCardSetService verificationCardSetService) {
 		this.nodeID = nodeID;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
-		this.combinedCorrectnessInformationRepository = combinedCorrectnessInformationRepository;
+		this.verificationCardSetService = verificationCardSetService;
 	}
 
 	/**
@@ -72,7 +70,7 @@ public class DecryptPCCService {
 		checkNotNull(input);
 
 		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
-		final int psi = getPsi(context.getElectionEventId(), context.getVerificationCardSetId());
+		final int psi = getPsi(context.getVerificationCardSetId());
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
 				String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi));
 
@@ -96,20 +94,9 @@ public class DecryptPCCService {
 				.collect(GroupVector.toGroupVector());
 	}
 
-	private int getPsi(final String electionEventId, final String verificationCardSetId) {
-		final CombinedCorrectnessInformationExtendedPrimaryKey primaryKey = new CombinedCorrectnessInformationExtendedPrimaryKey(electionEventId,
-				verificationCardSetId);
-		final Optional<CombinedCorrectnessInformationExtended> combinedCorrectnessInformationExtended = combinedCorrectnessInformationRepository
-				.findById(
-						primaryKey);
-
-		if (combinedCorrectnessInformationExtended.isPresent()) {
-			return combinedCorrectnessInformationExtended.get().getCombinedCorrectnessInformation().getTotalNumberOfSelections();
-		} else {
-			throw new IllegalArgumentException(
-					String.format("Requested combinedCorrectnessInformation does not exist. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId));
-		}
+	private int getPsi(final String verificationCardSetId) {
+		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		return verificationCardSet.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
 	}
 
 	public static class DecryptPPCInput {

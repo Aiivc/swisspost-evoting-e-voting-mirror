@@ -49,7 +49,7 @@ class KeyStoreParametersAdapterTest {
 		final AuthorityInformation info = holder.getAuthorityInformation();
 
 		// then
-		assertThat(holder.getKeyStoreName()).isEqualTo(ALIAS_VALUE);
+		assertThat(holder.getAlias()).isEqualTo(ALIAS_VALUE);
 		assertThat(holder.getOutputPath()).isEqualTo(Paths.get(OUT_VALUE));
 		assertThat(holder.getPasswordLength()).isEqualTo(parseInt(PASSWORD_LENGTH_VALUE));
 		assertThat(formatter.format(holder.getValidFrom())).isEqualTo(VALID_FROM_VALUE);

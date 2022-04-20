@@ -16,7 +16,6 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.util.Collections;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -31,9 +30,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtended;
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtendedRepository;
-import ch.post.it.evoting.controlcomponents.domain.primarykey.CombinedCorrectnessInformationExtendedPrimaryKey;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -60,19 +58,18 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 	private static final int l_ID = 32;
 	private static final String CORRECTNESS_ID = "1";
 	private static final ZeroKnowledgeProof zeroKnowledgeProofService = mock(ZeroKnowledgeProofService.class);
-	private static final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationRepositoryMock = mock(
-			CombinedCorrectnessInformationExtendedRepository.class);
+	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 
 	private static VerifyBallotCCRService verifyBallotCCRService;
 
 	@BeforeAll
 	static void setUpAll() {
-		verifyBallotCCRService = new VerifyBallotCCRService(zeroKnowledgeProofService, combinedCorrectnessInformationRepositoryMock);
+		verifyBallotCCRService = new VerifyBallotCCRService(zeroKnowledgeProofService, verificationCardSetServiceMock);
 	}
 
 	@Nested
 	@DisplayName("calling verifyBallotCCR with")
-	class VerifyBallotCCR {
+	class VerifyBallotCCRTest {
 
 		private final RandomService randomService = new RandomService();
 		private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
@@ -116,7 +113,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 					.setPlaintextEqualityProof(plaintextEqualityProof)
 					.build();
 
-			reset(combinedCorrectnessInformationRepositoryMock);
+			reset(verificationCardSetServiceMock);
 		}
 
 		@Test
@@ -124,10 +121,9 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 		void validParams() {
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
-			final CombinedCorrectnessInformationExtended combinedCorrectnessInformationExtended = new CombinedCorrectnessInformationExtended(
-					electionEventId, verificationCardSetId, combinedCorrectnessInformation);
-			when(combinedCorrectnessInformationRepositoryMock.findById(new CombinedCorrectnessInformationExtendedPrimaryKey(electionEventId,
-					verificationCardSetId))).thenReturn(Optional.of(combinedCorrectnessInformationExtended));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
 			when(zeroKnowledgeProofService.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
@@ -140,10 +136,10 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 		void invalidExponentiationProof() {
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
-			final CombinedCorrectnessInformationExtended combinedCorrectnessInformationExtended = new CombinedCorrectnessInformationExtended(
-					electionEventId, verificationCardSetId, combinedCorrectnessInformation);
-			when(combinedCorrectnessInformationRepositoryMock.findById(new CombinedCorrectnessInformationExtendedPrimaryKey(electionEventId,
-					verificationCardSetId))).thenReturn(Optional.of(combinedCorrectnessInformationExtended));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(
+					verificationCardSetEntity);
 
 			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
 			when(zeroKnowledgeProofService.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
@@ -176,26 +172,14 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("non existing combinedCorrectnessInformation throws IllegalArgumentException")
-		void nonExistingCombinedCorrectendInformation() {
-			when(combinedCorrectnessInformationRepositoryMock.findById(new CombinedCorrectnessInformationExtendedPrimaryKey(electionEventId,
-					verificationCardSetId))).thenReturn(Optional.empty());
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> verifyBallotCCRService.verifyBallotCCR(context, input));
-			assertEquals(String.format("Requested combinedCorrectnessInformation does not exist. [electionEventId: %s, verificationCardSetId: %s]",
-					electionEventId, verificationCardSetId), Throwables.getRootCause(exception).getMessage());
-		}
-
-		@Test
 		@DisplayName("wrong size encrypted partial Choice Return Codes")
 		void wrongSizeEncryptedPartialChoiceReturnCodes() {
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, 4, PSI)));
-			final CombinedCorrectnessInformationExtended combinedCorrectnessInformationExtended = new CombinedCorrectnessInformationExtended(
-					electionEventId, verificationCardSetId, combinedCorrectnessInformation);
-			when(combinedCorrectnessInformationRepositoryMock.findById(new CombinedCorrectnessInformationExtendedPrimaryKey(electionEventId,
-					verificationCardSetId))).thenReturn(Optional.of(combinedCorrectnessInformationExtended));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(
+					verificationCardSetEntity);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> verifyBallotCCRService.verifyBallotCCR(context, input));
@@ -208,10 +192,9 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 		void wrongSizePsi() {
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PHI + 1, PHI + 1)));
-			final CombinedCorrectnessInformationExtended combinedCorrectnessInformationExtended = new CombinedCorrectnessInformationExtended(
-					electionEventId, verificationCardSetId, combinedCorrectnessInformation);
-			when(combinedCorrectnessInformationRepositoryMock.findById(new CombinedCorrectnessInformationExtendedPrimaryKey(electionEventId,
-					verificationCardSetId))).thenReturn(Optional.of(combinedCorrectnessInformationExtended));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 			final ElGamalMultiRecipientCiphertext diff = elGamalGenerator.genRandomCiphertext(PHI + 1);
 			final VerifyBallotCCRInput otherInput = builder.setEncryptedPartialChoiceReturnCodes(diff)

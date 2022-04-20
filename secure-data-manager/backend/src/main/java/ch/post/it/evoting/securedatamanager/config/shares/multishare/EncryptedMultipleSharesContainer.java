@@ -3,15 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.config.shares.multishare;
 
-import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.Arrays;
 
-import javax.crypto.SecretKey;
-
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
-import ch.post.it.evoting.cryptolib.api.secretsharing.ThresholdSecretSharingServiceAPI;
-import ch.post.it.evoting.cryptolib.secretsharing.service.ThresholdSecretSharingService;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.EncryptedShare;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.SharesCrypto;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
@@ -28,13 +23,8 @@ public class EncryptedMultipleSharesContainer {
 	// public part
 	private final byte[] encryptedShareSignature;
 
-	// private part
-	private byte[] secretKeyBytes;
-
 	// cryptographic helper
-	private SharesCrypto sharesCrypto;
-
-	private ThresholdSecretSharingServiceAPI thresholdSecretSharingServiceAPI;
+	private final SharesCrypto sharesCrypto;
 
 	/**
 	 * Constructor in decryption mode: The information is retrieved from the smartcard, and this class will be used to validate and decrypt the
@@ -51,32 +41,12 @@ public class EncryptedMultipleSharesContainer {
 	public EncryptedMultipleSharesContainer(final byte[] encryptedShare, final byte[] encryptedShareSignature, final PublicKey boardPublic)
 			throws SharesException {
 
-		initServices();
-
+		this.sharesCrypto = new SharesCrypto();
 		this.encryptedShare = clone(encryptedShare);
 		this.encryptedShareSignature = clone(encryptedShareSignature);
 		if (!sharesCrypto.verifyShare(this.encryptedShare, this.encryptedShareSignature, boardPublic)) {
 			throw new SharesException("This share does not belong to this board");
 		}
-	}
-
-	/**
-	 * Constructor in encryption mode: The information to encrypt is provided in the {@link Share} object, and the {@link PrivateKey} is used to
-	 * encrypt it. The constructor generates a {@link SecretKey} which is used to encrypt the {@link Share} content.
-	 * <p>
-	 * It is the responsibility of the caller to control the {@link PrivateKey} and {@link Share} life cycles, which contain sensitive information.
-	 * This method will not make any copy of them.
-	 *
-	 * @param share        the {@link Share} to encrypt.
-	 * @param boardPrivate the board private key.
-	 */
-	public EncryptedMultipleSharesContainer(final Share share, final PrivateKey boardPrivate) {
-		initServices();
-
-		final SecretKey shareSecretKey = sharesCrypto.generateSecretKey();
-		secretKeyBytes = sharesCrypto.serializeSecretKey(shareSecretKey);
-		encryptedShare = sharesCrypto.encryptShare(thresholdSecretSharingServiceAPI.serialize(share), shareSecretKey);
-		encryptedShareSignature = sharesCrypto.signShare(encryptedShare, boardPrivate);
 	}
 
 	/**
@@ -100,9 +70,6 @@ public class EncryptedMultipleSharesContainer {
 	 * the secret.
 	 */
 	public void destroy() {
-		if (secretKeyBytes != null) {
-			Arrays.fill(secretKeyBytes, (byte) 0x00);
-		}
 		if (encryptedShare != null) {
 			Arrays.fill(encryptedShare, (byte) 0x00);
 		}
@@ -122,11 +89,6 @@ public class EncryptedMultipleSharesContainer {
 
 	private byte[] clone(final byte[] value) {
 		return value == null ? null : value.clone();
-	}
-
-	private void initServices() {
-		this.thresholdSecretSharingServiceAPI = new ThresholdSecretSharingService();
-		this.sharesCrypto = new SharesCrypto();
 	}
 
 }

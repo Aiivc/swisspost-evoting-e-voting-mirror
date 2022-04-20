@@ -3,17 +3,18 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset;
 
-import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static java.util.Collections.singletonMap;
 
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
 import javax.json.JsonArray;
 import javax.json.JsonObject;
+import javax.json.JsonString;
 
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -44,12 +46,6 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	@Autowired
 	BallotRepository ballotRepository;
 
-	/**
-	 * Constructor
-	 *
-	 * @param databaseManager the injected database manager
-	 */
-	@Autowired
 	public VotingCardSetRepository(final DatabaseManager databaseManager) {
 		super(databaseManager);
 	}
@@ -63,10 +59,13 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	/**
 	 * Returns the ballot box id from the voting card set identified by the given id.
 	 *
-	 * @param votingCardSetId identifies the voting card set where to search.
+	 * @param votingCardSetId identifies the voting card set where to search. Must be non-null and a valid UUID.
 	 * @return the ballot box identifier.
+	 * @throws FailedValidationException if {@code votingCardSetId} is null or not a valid UUID.
 	 */
 	public String getBallotBoxId(final String votingCardSetId) {
+		validateUUID(votingCardSetId);
+
 		final String votingCardSetAsJson = find(votingCardSetId);
 		// simple check if there is a voting card set data returned
 		if (JsonConstants.EMPTY_OBJECT.equals(votingCardSetAsJson)) {
@@ -76,18 +75,17 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 		final JsonObject votingCardSet = JsonUtils.getJsonObject(votingCardSetAsJson);
 		final JsonObject ballotBox = votingCardSet.getJsonObject(JsonConstants.BALLOT_BOX);
 
-		final String ballotBoxId = ballotBox.getString(JsonConstants.ID);
-		return ballotBoxId;
+		return ballotBox.getString(JsonConstants.ID);
 	}
 
 	/**
-	 * Update the related ballot for the given voting cards Ids
+	 * Updates the related ballot for the given voting card ids
 	 *
 	 * @param votingCardIds for which to update the related ballot.
 	 */
-	public void updateRelatedBallot(final List<String> votingCardsIds) {
+	public void updateRelatedBallot(final List<String> votingCardIds) {
 		try {
-			for (final String id : votingCardsIds) {
+			for (final String id : votingCardIds) {
 				final String ballotBoxId = getBallotBoxId(id);
 				final JsonObject ballotBoxObject = JsonUtils.getJsonObject(ballotBoxRepository.find(ballotBoxId));
 				final String ballotBoxAlias = ballotBoxObject.getString(JsonConstants.ALIAS, "");
@@ -108,7 +106,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	/**
 	 * Update the related verification card set id for the given voting cards id.
 	 *
-	 * @param votingCardIds         for which to update the verification card set id.
+	 * @param votingCardSetId       for which to update the verification card set id.
 	 * @param verificationCardSetId for the corresponding verification card set to be updated.
 	 */
 	public void updateRelatedVerificationCardSet(final String votingCardSetId, final String verificationCardSetId) {
@@ -133,6 +131,26 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	}
 
 	/**
+	 * Finds all voting card set ids related to the given election event id.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return a list of all voting card set ids related to the given election event id.
+	 * @throws FailedValidationException if {@code electionEventId} is null or not a valid UUID.
+	 */
+	public List<String> findAllVotingCardSetIds(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final String json = listByElectionEvent(electionEventId);
+		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
+
+		return array.stream()
+				.map(JsonObject.class::cast)
+				.map(votingCardSet -> votingCardSet.getJsonString(JsonConstants.ID))
+				.map(JsonString::getString)
+				.collect(Collectors.toList());
+	}
+
+	/**
 	 * @see AbstractEntityRepository#entityName()
 	 */
 	@Override
@@ -143,10 +161,13 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	/**
 	 * Returns the verification card set id related to the given voting card set id
 	 *
-	 * @param votingCardSetId identifies the voting card set where to search.
+	 * @param votingCardSetId identifies the voting card set where to search. Must be non-null and a valid UUID.
 	 * @return the verification card set id
+	 * @throws FailedValidationException if {@code votingCardSetId} is null or not a valid UUID.
 	 */
 	public String getVerificationCardSetId(final String votingCardSetId) {
+		validateUUID(votingCardSetId);
+
 		final String votingCardSetAsJson = find(votingCardSetId);
 		if (JsonConstants.EMPTY_OBJECT.equals(votingCardSetAsJson)) {
 			return "";
@@ -189,11 +210,11 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	/**
 	 * Returns the voting card set alias related to the given voting card set id.
 	 *
-	 * @param votingCardSetId identifies the voting card set where to search.
+	 * @param votingCardSetId identifies the voting card set where to search. Must be non-null and a valid UUID.
 	 * @return the voting card set alias
+	 * @throws FailedValidationException if {@code votingCardSetId} is null or not a valid UUID.
 	 */
 	public String getVotingCardSetAlias(final String votingCardSetId) {
-		checkNotNull(votingCardSetId);
 		validateUUID(votingCardSetId);
 
 		final String sql = "select alias from " + entityName() + " where id = :id";

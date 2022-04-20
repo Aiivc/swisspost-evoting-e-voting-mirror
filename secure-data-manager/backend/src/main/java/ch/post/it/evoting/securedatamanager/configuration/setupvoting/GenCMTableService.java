@@ -4,34 +4,26 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.stringToByteArray;
-import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.function.Function;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -115,7 +107,7 @@ public class GenCMTableService {
 
 		final List<String> vc = input.getVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pC = input.getEncryptedPreChoiceReturnCodes();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_pVCC = input.getEncryptedPreVoteCastReturnCodes();
+		final GroupVector<GqElement, GqGroup> pVCC = input.getPreVoteCastReturnCodes();
 
 		final int N_E = input.getEncryptedPreChoiceReturnCodes().size();
 		final int n = input.getEncryptedPreChoiceReturnCodes().get(0).size();
@@ -126,8 +118,8 @@ public class GenCMTableService {
 		// Require n ≤ ω.
 		checkArgument(n <= omega, "There cannot be more encrypted pre-Choice Return codes elements than secret key elements.");
 
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = getCombinedCorrectnessInformation(context.electionEventId,
-				context.ballotId);
+		final CombinedCorrectnessInformation combinedCorrectnessInformation = getCombinedCorrectnessInformation(context.getElectionEventId(),
+				context.getBallotId());
 
 		// Operation.
 		final Map<String, String> CMtable = new HashMap<>();
@@ -154,7 +146,7 @@ public class GenCMTableService {
 				CMtable.put(lCC_id_k_HB64, ctCC_id_k_B64);
 			}
 
-			final ElGamalMultiRecipientMessage pVCC_id = elGamalService.getMessage(c_pVCC.get(id), sk_setup);
+			final GqElement pVCC_id = pVCC.get(id);
 
 			final byte[] lVCC_id = hashService.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
 
@@ -176,7 +168,11 @@ public class GenCMTableService {
 		// Order(CMtable, 1). The TreeMap reorders the entries by their key to ensure that the original order of insertion is completely lost.
 		final Map<String, String> ordered_CMtable = new TreeMap<>(CMtable);
 
-		return new GenCMTableOutput(ordered_CMtable, CC, VCC);
+		return new GenCMTableOutput.Builder()
+				.setReturnCodesMappingTable(ordered_CMtable)
+				.setShortChoiceReturnCodes(CC)
+				.setShortVoteCastReturnCodes(VCC)
+				.build();
 	}
 
 	private CombinedCorrectnessInformation getCombinedCorrectnessInformation(final String electionEventId, final String ballotId) {
@@ -184,212 +180,4 @@ public class GenCMTableService {
 		return new CombinedCorrectnessInformation(ballot);
 	}
 
-	/**
-	 * Regroups the context values needed by the GenCMTable algorithm.
-	 */
-	public static class GenCMTableContext {
-		private final GqGroup encryptionGroup;
-		private final String electionEventId;
-		private final String ballotId;
-		private final String verificationCardSetId;
-		private final ElGamalMultiRecipientPrivateKey setupSecretKey;
-
-		/**
-		 * @throws NullPointerException      if any of the fields is null.
-		 * @throws IllegalArgumentException  if
-		 *                                   <ul>
-		 *                                       <li>The {@code encryptionGroup} and {@code setupSecretKey} do not have the same group order.</li>
-		 *                                       <li>The {@code setupSecretKey} does not have omega elements.</li>
-		 *                                   </ul>
-		 * @throws FailedValidationException if the {@code electionEventId}, {@code ballotId} and {@code votingCardSetId} do not comply with the UUID
-		 *                                   format.
-		 */
-		public GenCMTableContext(final GqGroup encryptionGroup, final String electionEventId, final String ballotId,
-				final String verificationCardSetId,
-				final ElGamalMultiRecipientPrivateKey setupSecretKey) {
-			checkNotNull(encryptionGroup);
-			validateUUID(electionEventId);
-			validateUUID(ballotId);
-			validateUUID(verificationCardSetId);
-			checkNotNull(setupSecretKey);
-
-			checkArgument(encryptionGroup.hasSameOrderAs(setupSecretKey.getGroup()),
-					"The secret key must have the same group order than the encryption group.");
-
-			checkArgument(setupSecretKey.size() == OMEGA, "The secret key must have omega elements.");
-
-			this.encryptionGroup = encryptionGroup;
-			this.electionEventId = electionEventId;
-			this.ballotId = ballotId;
-			this.verificationCardSetId = verificationCardSetId;
-			this.setupSecretKey = setupSecretKey;
-		}
-
-		public GqGroup getEncryptionGroup() {
-			return encryptionGroup;
-		}
-
-		public String getElectionEventId() {
-			return electionEventId;
-		}
-
-		public String getBallotId() {
-			return ballotId;
-		}
-
-		public String getVerificationCardSetId() {
-			return verificationCardSetId;
-		}
-
-		public ElGamalMultiRecipientPrivateKey getSetupSecretKey() {
-			return setupSecretKey;
-		}
-	}
-
-	/**
-	 * Regroups the inputs of the GenCMTable algorithm.
-	 */
-	public static class GenCMTableInput {
-		private final ImmutableList<String> verificationCardIds;
-		private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes;
-		private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreVoteCastReturnCodes;
-
-		/**
-		 * @throws NullPointerException      if any of the fields is null or {@code verificationCardIds} contains any null value.
-		 * @throws IllegalArgumentException  if
-		 *                                   <ul>
-		 *                                       <li>Any of the {@code verificationCardIds}, {@code encryptedPreChoiceReturnCodes} and {@code encryptedPreVoteCastReturnCodes} is empty.</li>
-		 *                                       <li>The sizes of {@code verificationCardIds}, {@code encryptedPreChoiceReturnCodes} and {@code encryptedPreVoteCastReturnCodes} are not equal.</li>
-		 *                                       <li>The GqGroup of {@code encryptedPreChoiceReturnCodes} and {@code encryptedPreVoteCastReturnCodes} are not equal.</li>
-		 *                                   </ul>
-		 * @throws FailedValidationException if the {@code verificationCardIds} values do not comply with the UUID format.
-		 */
-		public GenCMTableInput(final List<String> verificationCardIds,
-				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes,
-				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreVoteCastReturnCodes) {
-
-			checkNotNull(verificationCardIds);
-			checkNotNull(encryptedPreChoiceReturnCodes);
-			checkNotNull(encryptedPreVoteCastReturnCodes);
-
-			final ImmutableList<String> verificationCardIdsCopy = ImmutableList.copyOf(verificationCardIds);
-			verificationCardIdsCopy.forEach(UUIDValidations::validateUUID);
-
-			// Input size checks.
-			final List<Integer> inputsSize = Arrays.asList(verificationCardIdsCopy.size(), encryptedPreChoiceReturnCodes.size(),
-					encryptedPreVoteCastReturnCodes.size());
-			checkArgument(inputsSize.stream().allMatch(size -> size > 0), "All inputs must not be empty.");
-			checkArgument(allEqual(inputsSize.stream(), Function.identity()), "All inputs sizes must be the same.");
-
-			// Cross group checks.
-			checkArgument(encryptedPreChoiceReturnCodes.getGroup().equals(encryptedPreVoteCastReturnCodes.getGroup()),
-					"All inputs must have the same Gq group.");
-
-			// Ensure that all verificationCardIds are unique
-			checkArgument(verificationCardIds.stream().distinct().count() == verificationCardIds.size(),
-					"All verificationCardIds must be unique.");
-
-			this.verificationCardIds = verificationCardIdsCopy;
-			this.encryptedPreChoiceReturnCodes = encryptedPreChoiceReturnCodes;
-			this.encryptedPreVoteCastReturnCodes = encryptedPreVoteCastReturnCodes;
-		}
-
-		public List<String> getVerificationCardIds() {
-			return verificationCardIds;
-		}
-
-		public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedPreChoiceReturnCodes() {
-			return encryptedPreChoiceReturnCodes;
-		}
-
-		public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedPreVoteCastReturnCodes() {
-			return encryptedPreVoteCastReturnCodes;
-		}
-
-		public GqGroup getGroup() {
-			return this.encryptedPreChoiceReturnCodes.getGroup();
-		}
-	}
-
-	/**
-	 * Regroups the outputs needed by the GenCMTable algorithm.
-	 */
-	@SuppressWarnings("java:S115")
-	public static class GenCMTableOutput {
-		private static final int l_HB64 = BASE64_ENCODE_HASH_OUTPUT_LENGTH;
-
-		private final ImmutableMap<String, String> returnCodesMappingTable;
-		private final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
-		private final ImmutableList<String> shortVoteCastReturnCodes;
-
-		/**
-		 * @throws NullPointerException     if any of the fields is null.
-		 * @throws IllegalArgumentException if
-		 *                                  <ul>
-		 *                                      <li>The size of {@code returnCodesMappingTable} is zero.</li>
-		 *                                      <li>The size of {@code shortChoiceReturnCodes} is zero.</li>
-		 *                                      <li>The size of any {@code shortChoiceReturnCodes} element is zero.</li>
-		 *                                      <li>The size of {@code shortVoteCastReturnCodesCopy} is zero.</li>
-		 *                                      <li>The Return Codes Mapping table key length is not {@value l_HB64}.</li>
-		 *                                      <li>The short Choice Return Codes elements length is not {@value CHOICE_RETURN_CODES_LENGTH}.</li>
-		 *                                      <li>The short Vote Cast Return elements length is not {@value VOTE_CAST_RETURN_CODE_LENGTH}.</li>
-		 *                                      <li>The number of elements of {@code shortChoiceReturnCodes} and {@code shortVoteCastReturnCodes} are not equal.</li>
-		 *                                      <li>The {@code returnCodesMappingTable} size is not equal to N_E * (n + 1).</li>
-		 *                                  </ul>
-		 */
-		public GenCMTableOutput(final Map<String, String> returnCodesMappingTable, final List<List<String>> shortChoiceReturnCodes,
-				final List<String> shortVoteCastReturnCodes) {
-
-			checkNotNull(returnCodesMappingTable);
-			checkNotNull(shortChoiceReturnCodes);
-			checkNotNull(shortVoteCastReturnCodes);
-
-			final ImmutableMap<String, String> returnCodesMappingTableCopy = ImmutableMap.copyOf(returnCodesMappingTable);
-			final ImmutableList<ImmutableList<String>> shortChoiceReturnCodesCopy = shortChoiceReturnCodes.stream()
-					.map(ImmutableList::copyOf)
-					.collect(ImmutableList.toImmutableList());
-			final ImmutableList<String> shortVoteCastReturnCodesCopy = ImmutableList.copyOf(shortVoteCastReturnCodes);
-
-			// Not empty lists check
-			checkArgument(returnCodesMappingTable.size() > 0, "Return Codes Mapping table must not be empty.");
-			checkArgument(!shortChoiceReturnCodesCopy.isEmpty(), "Short Choice Return Codes must not be empty.");
-			checkArgument(shortChoiceReturnCodesCopy.stream().map(List::size).allMatch(size -> size > 0),
-					"Short Choice Return Codes must not contain empty lists.");
-			checkArgument(!shortVoteCastReturnCodesCopy.isEmpty(), "Vote Cast Return Codes must not be empty.");
-
-			// Values length check
-			checkArgument(returnCodesMappingTableCopy.keySet().stream().allMatch(key -> key.length() == l_HB64),
-					String.format("Return Codes Mapping table keys must have a length of %s.", l_HB64));
-			checkArgument(
-					shortChoiceReturnCodesCopy.stream().flatMap(Collection::stream).allMatch(cc -> cc.length() == CHOICE_RETURN_CODES_LENGTH),
-					String.format("Short Choice Return Codes values must have a length of %s.", CHOICE_RETURN_CODES_LENGTH));
-			checkArgument(shortVoteCastReturnCodesCopy.stream().allMatch(vcc -> vcc.length() == VOTE_CAST_RETURN_CODE_LENGTH),
-					String.format("Short Vote Cast Return Codes values must have a length of %s.", VOTE_CAST_RETURN_CODE_LENGTH));
-
-			// Elements size checks.
-			checkArgument(shortChoiceReturnCodesCopy.size() == shortVoteCastReturnCodesCopy.size(),
-					"Short Choice Return Codes and short Vote Cast Return Codes must have the same number of elements.");
-
-			// Expected CMtable size : N_E * (n + 1)
-			final int expectedReturnCodesMappingTableSize = shortChoiceReturnCodesCopy.size() * (shortChoiceReturnCodesCopy.get(0).size() + 1);
-			checkArgument(returnCodesMappingTable.size() == expectedReturnCodesMappingTableSize,
-					String.format("Return Codes Mapping table must have a size of %s.", expectedReturnCodesMappingTableSize));
-
-			this.returnCodesMappingTable = returnCodesMappingTableCopy;
-			this.shortChoiceReturnCodes = shortChoiceReturnCodesCopy;
-			this.shortVoteCastReturnCodes = shortVoteCastReturnCodesCopy;
-		}
-
-		public Map<String, String> getReturnCodesMappingTable() {
-			return returnCodesMappingTable;
-		}
-
-		public List<List<String>> getShortChoiceReturnCodes() {
-			return new ArrayList<>(shortChoiceReturnCodes);
-		}
-
-		public List<String> getShortVoteCastReturnCodes() {
-			return shortVoteCastReturnCodes;
-		}
-	}
 }

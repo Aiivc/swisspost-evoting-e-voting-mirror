@@ -14,6 +14,7 @@ public class OperationsData {
 	private boolean computedChoiceCodes;
 	private boolean preComputedChoiceCodes;
 	private boolean ballotBoxes;
+	private boolean electionEventContextAndControlComponentKeys;
 
 	public String getPath() {
 		return path;
@@ -85,5 +86,13 @@ public class OperationsData {
 
 	public void setBallotBoxes(final boolean ballotBoxes) {
 		this.ballotBoxes = ballotBoxes;
+	}
+
+	public boolean isElectionEventContextAndControlComponentKeys() {
+		return electionEventContextAndControlComponentKeys;
+	}
+
+	public void setElectionEventContextAndControlComponentKeys(final boolean electionEventContextAndControlComponentKeys) {
+		this.electionEventContextAndControlComponentKeys = electionEventContextAndControlComponentKeys;
 	}
 }

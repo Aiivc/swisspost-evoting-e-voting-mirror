@@ -6,11 +6,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>0.14.0.1</version>
+		<version>0.14.1.0</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>0.14.0.1</version>
+	<version>0.14.1.0</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -41,9 +41,9 @@
 		<awaitility.version>4.1.1</awaitility.version>
 		<bouncycastle.version>1.70</bouncycastle.version>
 		<build.version>${project.version}</build.version>
-		<crypto-primitives.version>0.14.0.1</crypto-primitives.version>
-		<crypto-primitives-domain.version>0.14.0.1</crypto-primitives-domain.version>
-		<crypto-primitives-ts.version>0.14.0.1</crypto-primitives-ts.version>
+		<crypto-primitives.version>0.14.1.0</crypto-primitives.version>
+		<crypto-primitives-domain.version>0.14.1.0</crypto-primitives-domain.version>
+		<crypto-primitives-ts.version>0.14.1.0</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.5.0</commons-cli.version>
 		<commons-codec.version>1.15</commons-codec.version>

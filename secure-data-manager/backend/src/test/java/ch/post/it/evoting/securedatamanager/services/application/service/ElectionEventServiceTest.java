@@ -37,6 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
+import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysService;
@@ -59,15 +60,17 @@ class ElectionEventServiceTest {
 	@Mock
 	private PathResolver pathResolver;
 	@Mock
+	private SetupKeyPairService setupKeyPairService;
+	@Mock
 	private EncryptionParametersService encryptionParametersServiceMock;
 	@Mock
 	private GenSetupEncryptionKeysService genSetupEncryptionKeysService;
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
-	private ElectionEventDataGeneratorService electionEventDataGeneratorServiceMock;
-	@Mock
 	private ControlComponentPublicKeysService controlComponentPublicKeysService;
+	@Mock
+	private ElectionEventDataGeneratorService electionEventDataGeneratorServiceMock;
 
 	@InjectMocks
 	private ElectionEventService electionEventService;
@@ -101,6 +104,8 @@ class ElectionEventServiceTest {
 
 			when(genSetupEncryptionKeysService.genSetupEncryptionKeys(any())).thenReturn(keyPair);
 
+			doNothing().when(setupKeyPairService).save(anyString(), any());
+
 			doNothing().when(mapper).writeValue((File) any(), any());
 
 			final DataGeneratorResponse resultElectionEventGeneration = new DataGeneratorResponse();
@@ -131,6 +136,8 @@ class ElectionEventServiceTest {
 			when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
 
 			when(genSetupEncryptionKeysService.genSetupEncryptionKeys(any())).thenReturn(keyPair);
+
+			doNothing().when(setupKeyPairService).save(anyString(), any());
 
 			final DataGeneratorResponse resultElectionEventGeneration = new DataGeneratorResponse();
 			resultElectionEventGeneration.setSuccessful(true);

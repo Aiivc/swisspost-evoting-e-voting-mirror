@@ -63,7 +63,7 @@ public class ReturnCodeGenerationRequestPayloadFileSystemRepository {
 
 	private static Path getVerificationCardSetFolder(final PathResolver pathResolver, final String electionEventId, final String verificationCardSetId) {
 		return pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_VOTERVERIFICATION).resolve(verificationCardSetId);
+				.resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(verificationCardSetId);
 	}
 
 	private static boolean isPayloadFile(final Path file) {

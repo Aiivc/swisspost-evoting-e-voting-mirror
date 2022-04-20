@@ -59,14 +59,14 @@ public class CombineEncLongCodeSharesService {
 		checkNotNull(input, "The input cannot be null.");
 
 		// Context
-		final String ee = context.getElectionEventID();
-		final String vcs = context.getVerificationCardSetID();
+		final String ee = context.getElectionEventId();
+		final String vcs = context.getVerificationCardSetId();
 		final ElGamalMultiRecipientPrivateKey sk_setup = context.getSetupSecretKey();
 
 		// Input
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> C_expPCC = input.getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix();
 		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> C_expCK = input.getExponentiatedEncryptedHashedConfirmationKeysMatrix();
-		final List<String> vc = input.getVerificationCardIDs();
+		final List<String> vc = input.getVerificationCardIds();
 
 		final int N_E = C_expPCC.numRows();
 		final int n = C_expPCC.get(0, 0).size();
@@ -113,9 +113,9 @@ public class CombineEncLongCodeSharesService {
 		}
 
 		return new CombineEncLongCodeSharesOutput.Builder()
-				.encryptedPreChoiceReturnCodesVector(GroupVector.from(c_pC))
-				.preVoteCastReturnCodesVector(GroupVector.from(pVCC))
-				.longVoteCastReturnCodesVector(L_lVCC)
+				.setEncryptedPreChoiceReturnCodesVector(GroupVector.from(c_pC))
+				.setPreVoteCastReturnCodesVector(GroupVector.from(pVCC))
+				.setLongVoteCastReturnCodesAllowList(L_lVCC)
 				.build();
 	}
 

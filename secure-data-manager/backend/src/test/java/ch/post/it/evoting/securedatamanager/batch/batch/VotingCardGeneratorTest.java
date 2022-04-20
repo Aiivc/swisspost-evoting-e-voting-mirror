@@ -38,24 +38,26 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
-import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
-import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalService;
+import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
+import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptolib.returncode.CodesMappingTableEntry;
 import ch.post.it.evoting.cryptolib.returncode.VoterCodesService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -87,7 +89,7 @@ class VotingCardGeneratorTest {
 	private VotingCardGenerator votingCardGenerator;
 
 	@Autowired
-	private ElGamalKeyPair secureDataManagerKeyPair;
+	private ElGamalGenerator elGamalGenerator;
 
 	@Autowired
 	private RandomService randomService;
@@ -101,7 +103,7 @@ class VotingCardGeneratorTest {
 		final GqGroup group = new GqGroup(new BigInteger(P), new BigInteger(Q), new BigInteger(G));
 		final GqElement powerOfPrime = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
 		final ZqElement r1 = ZqElement.create(randomService.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
-		final ElGamalMultiRecipientPublicKey publicKey = CryptoAdapters.convert(secureDataManagerKeyPair.getPublicKeys());
+		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		final ElGamalMultiRecipientCiphertext preChoiceReturnCodes = ElGamalMultiRecipientCiphertext.getCiphertext(
 				new ElGamalMultiRecipientMessage(singletonList(powerOfPrime)), r1, publicKey);
 		final GqElement computedBck = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
@@ -152,6 +154,11 @@ class VotingCardGeneratorTest {
 
 	@Configuration
 	static class PrivateConfiguration {
+
+		@Bean
+		ElGamalGenerator elGamalGenerator() {
+			return new ElGamalGenerator(new GqGroup(new BigInteger(P), new BigInteger(Q), new BigInteger(G)));
+		}
 
 		@Bean
 		JobExecutionObjectContext executionObjectContext() throws IOException, URISyntaxException {
@@ -221,8 +228,12 @@ class VotingCardGeneratorTest {
 			final VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorMock =
 					mock(VerificationCardCredentialDataPackGenerator.class);
 
-			final ElGamalEncryptionParameters params = new ElGamalEncryptionParameters(new BigInteger(P), new BigInteger(Q), new BigInteger(G));
-			final ElGamalKeyPair elGamalKeyPair = new ElGamalService().generateKeyPair(params, 1);
+			final GqGroup gqGroup = new GqGroup(new BigInteger(P), new BigInteger(Q), new BigInteger(G));
+			final ElGamalMultiRecipientPrivateKey cryptoPrimitivesPrivateKey = elGamalGenerator().genRandomPrivateKey(1);
+			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.from(cryptoPrimitivesPrivateKey, gqGroup.getGenerator());
+			final ElGamalPublicKey publicKey = CryptoAdapters.convert(keyPair.getPublicKey());
+			final ElGamalPrivateKey privateKey = CryptoAdapters.convert(keyPair.getPrivateKey(), gqGroup);
+			final ElGamalKeyPair elGamalKeyPair = new ElGamalKeyPair(privateKey, publicKey);
 			final VerificationCardCredentialDataPack verificationCardCredentialDataPack = mock(VerificationCardCredentialDataPack.class);
 
 			when(verificationCardCredentialDataPack.getVerificationCardKeyPair()).thenReturn(elGamalKeyPair);
@@ -244,20 +255,8 @@ class VotingCardGeneratorTest {
 		}
 
 		@Bean
-		ElGamalKeyPair secureDataManagerKeyPair(final ElGamalServiceAPI elGamalService) throws GeneralCryptoLibException {
-			final ElGamalEncryptionParameters parameters = new ElGamalEncryptionParameters(new BigInteger(VotingCardGeneratorTest.P),
-					new BigInteger(VotingCardGeneratorTest.Q), new BigInteger(VotingCardGeneratorTest.G));
-			return elGamalService.generateKeyPair(parameters, 1);
-		}
-
-		@Bean
 		CryptoAPIPBKDFDeriver deriver() {
 			return mock(CryptoAPIPBKDFDeriver.class);
-		}
-
-		@Bean
-		ElGamalServiceAPI elGamalService() {
-			return new ElGamalService();
 		}
 
 		@Bean

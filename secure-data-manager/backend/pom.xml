@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.14.0.1</version>
+		<version>0.14.1.0</version>
 	</parent>
 
 	<artifactId>backend</artifactId>
@@ -21,6 +21,7 @@
 		<orientdb.version>3.1.16</orientdb.version>
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
+		<spring-integration-core.version>5.5.10</spring-integration-core.version>
 	</properties>
 
 	<dependencyManagement>
@@ -60,6 +61,11 @@
 				<groupId>com.sun.xml.bind</groupId>
 				<artifactId>jaxb-core</artifactId>
 				<version>${javax.xml.bind.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.integration</groupId>
+				<artifactId>spring-integration-core</artifactId>
+				<version>${spring-integration-core.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
@@ -297,6 +303,10 @@
 			<artifactId>spring-batch-infrastructure</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>org.springframework.integration</groupId>
+			<artifactId>spring-integration-core</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>com.opencsv</groupId>
 			<artifactId>opencsv</artifactId>
 		</dependency>
@@ -378,6 +388,11 @@
 		<dependency>
 			<groupId>com.github.stefanbirkner</groupId>
 			<artifactId>system-lambda</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

@@ -33,6 +33,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.Objects;
 import java.util.Optional;
@@ -43,6 +44,7 @@ import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
 import org.bouncycastle.cert.X509v3CertificateBuilder;
 import org.bouncycastle.operator.ContentSigner;
 import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
@@ -61,12 +63,20 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponents.EncryptionParametersService;
+import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
+import ch.post.it.evoting.controlcomponents.VerificationCard;
+import ch.post.it.evoting.controlcomponents.VerificationCardService;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeysService;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.distributedprocessing.commands.Command;
 import ch.post.it.evoting.distributedprocessing.commands.CommandId;
 import ch.post.it.evoting.distributedprocessing.commands.CommandService;
@@ -80,7 +90,6 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
 	private static byte[] encryptedVotePayloadBytes;
 	private static PartiallyDecryptedEncryptedPCCPayload partiallyDecryptedEncryptedPCCPayload;
-	private static GqGroup encryptionParameters;
 	private static String firstRequestUUID;
 
 	@Value("${nodeID}")
@@ -102,26 +111,37 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	private ElectionSigningKeysService electionSigningKeysService;
 
 	@MockBean
-	private EncryptionParametersService encryptionParametersService;
-
-	@MockBean
 	private PartialDecryptService partialDecryptService;
-
-	@Autowired
-	private static VerificationCardStateService verificationCardStateService;
 
 	@BeforeAll
 	static void setUpAll(
 			@Autowired
 			final ObjectMapper objectMapper,
 			@Autowired
-			final VerificationCardStateService verificationCardStateService) throws IOException, URISyntaxException {
+			final ElectionEventService electionEventService,
+			@Autowired
+			final VerificationCardSetService verificationCardSetService,
+			@Autowired
+			final VerificationCardService verificationCardService) throws IOException, URISyntaxException {
 
-		final String electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
-		final String verificationCardSetId = "e77dbe3c70874ea584c490a0c6ac0ca4";
+		// Must match the group in the json.
+		final GqGroup encryptionGroup = new GqGroup(BigInteger.valueOf(59), BigInteger.valueOf(29), BigInteger.valueOf(3));
+
+		// Save election event.
+		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
+
+		// Save verification card set.
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
+		verificationCardSetEntity.setAllowList(Collections.emptyList());
+		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+		verificationCardSetService.save(verificationCardSetEntity);
+
+		// Save verification card.
+		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
+		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		final String verificationCardId = "dd4063884c144446a6dfb63c42eb9e86";
 
-		verificationCardStateService.save(electionEventId, verificationCardSetId, verificationCardId);
+		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
 
 		// Request payload.
 		final Path encryptedVotePayloadPath = Paths.get(
@@ -134,11 +154,16 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 				"/voting/sendvote/partially-decrypted-encrypted-pcc-payload.json");
 		partiallyDecryptedEncryptedPCCPayload = objectMapper.readValue(partiallyDecryptedPCCPayloadUrl, PartiallyDecryptedEncryptedPCCPayload.class);
 
-		// Must match the group in the json.
-		encryptionParameters = new GqGroup(BigInteger.valueOf(59), BigInteger.valueOf(29), BigInteger.valueOf(3));
-
 		// UUID of the first request received.
 		firstRequestUUID = UUID.randomUUID().toString();
+	}
+
+	@AfterAll
+	static void cleanUp(
+			@Autowired
+			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+
+		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test
@@ -147,8 +172,6 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	void firstTimeCommand() throws KeyManagementException, NoSuchAlgorithmException {
 		when(partialDecryptService.performPartialDecrypt(any())).thenReturn(
 				partiallyDecryptedEncryptedPCCPayload.getPartiallyDecryptedEncryptedPCC());
-
-		doReturn(encryptionParameters).when(encryptionParametersService).load(electionEventId);
 
 		final KeyPair keyPair = KeyPairGenerator.getInstance("RSA").generateKeyPair();
 		final X509Certificate[] x509CertificateChain = new X509Certificate[] { generateTestCertificate() };
@@ -189,8 +212,6 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	@Order(1)
 	@DisplayName("an identical command does not save request/response and sends previous response")
 	void sendPreviousResponseWithIdenticalCommand() {
-		doReturn(encryptionParameters).when(encryptionParametersService).load(electionEventId);
-
 		// Send to request queue the EncryptedVerifiableVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
 		messageProperties.setCorrelationId(firstRequestUUID);
@@ -211,7 +232,7 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	@Order(2)
 	@DisplayName("an identical command but different payload is rejected")
 	void rejectIdenticalCommandDifferentPayload() throws IOException, URISyntaxException {
-		doReturn(encryptionParameters).when(encryptionParametersService).load(electionEventId);
+		//		doReturn(encryptionParameters).when(electionEventService).getEncryptionGroup(electionEventId);
 
 		// Payload with same ids but a different encrypted vote.
 		final Path encryptedVotePayloadPath = Paths.get(

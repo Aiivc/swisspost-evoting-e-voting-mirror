@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.extendedkeystore.KeyStoreService;
 import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomString;
@@ -16,13 +15,9 @@ import ch.post.it.evoting.securedatamanager.config.commons.datapacks.generators.
 
 public class ElGamalCredentialDataPackGenerator extends CredentialDataPackGenerator {
 
-	protected final ElGamalServiceAPI elGamalService;
-
 	public ElGamalCredentialDataPackGenerator(final AsymmetricServiceAPI asymmetricService, final CryptoAPIRandomString cryptoRandomString,
-			final X509CertificateGenerator certificateGenerator, final KeyStoreService storesService, final ElGamalServiceAPI elGamalService) {
+			final X509CertificateGenerator certificateGenerator, final KeyStoreService storesService) {
 		super(asymmetricService, cryptoRandomString, certificateGenerator, storesService);
-
-		this.elGamalService = elGamalService;
 	}
 
 	protected CryptoExtendedKeyStoreWithPBKDF createCryptoKeyStoreWithPBKDF() {

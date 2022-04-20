@@ -110,6 +110,16 @@ public final class ApplicationExceptionMessages {
 	public static final String EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL = "Query parameter can not be null!";
 
 	/**
+	 * The name of the exception message in case of a query parameter is null or invalid.
+	 */
+	public static final String EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL_OR_INVALID = "Query parameter is null or invalid!";
+
+	/**
+	 * The name of the exception message in case of a query parameter does not correspond to the received payload.
+	 */
+	public static final String EXCEPTION_MESSAGE_QUERY_PARAMETER_NOT_MATCH_PAYLOAD = "Query parameter does not correspond to the payload!";
+
+	/**
 	 * Exception message which is shown when there are more than one election event for a given tenant and id.
 	 */
 	public static final String EXCEPTION_MESSAGE_ELECTION_EVENT_NOT_UNIQUE = "Election event error: there are more than one election event identified by the same id for this tenant!";

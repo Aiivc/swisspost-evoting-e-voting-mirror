@@ -58,13 +58,13 @@ class KeyGenerationService {
 		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.getCcrjReturnCodesGenerationSecretKey();
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = genKeysCCROutput.getCcrjChoiceReturnCodesEncryptionKeyPair();
 
-		final CcrjReturnCodesKeys newCcrjReturnCodesKeys = new CcrjReturnCodesKeys(ccrjReturnCodesGenerationSecretKey,
+		final CcrjReturnCodesKeys newCcrjReturnCodesKeys = new CcrjReturnCodesKeys(electionEventId, ccrjReturnCodesGenerationSecretKey,
 				ccrjChoiceReturnCodesEncryptionKeyPair);
-		ccrjReturnCodesKeysService.save(nodeId, electionEventId, newCcrjReturnCodesKeys);
+		ccrjReturnCodesKeysService.save(newCcrjReturnCodesKeys);
 
 		// Generate ccm election key pair and save it.
 		final ElGamalMultiRecipientKeyPair ccmElectionKeyPair = setupTallyCCMService.setupTallyCCM(encryptionParameters);
-		ccmjElectionKeysService.save(nodeId, electionEventId, ccmElectionKeyPair);
+		ccmjElectionKeysService.save(electionEventId, ccmElectionKeyPair);
 
 		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey(), ccmElectionKeyPair.getPublicKey());
 	}

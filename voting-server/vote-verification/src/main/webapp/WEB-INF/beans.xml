@@ -8,5 +8,7 @@
 		<class>ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.CodesMappingRepositoryDecorator</class>
 		<class>ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.VerificationRepositoryDecorator</class>
 		<class>ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.VerificationContentRepositoryDecorator</class>
+		<class>ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.ElectionEventContextRepositoryDecorator</class>
+		<class>ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.ReturnCodesMappingTableRepositoryDecorator</class>
 	</decorators>
 </beans>

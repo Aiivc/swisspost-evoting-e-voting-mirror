@@ -40,7 +40,7 @@ To improve code quality, we focus on the following tools:
 
 We parametrize SonarQube with the built-in Sonar way quality profile. The SonarQube analysis of the evoting code reveals 0 bugs and 0 vulnerabilities.
 Moreover, we manually reviewed the security hotspots and identified no security issues. While we significantly reduced the number from the source code
-of 2019, we still have >1'150 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are
+of 2019, we still have >1'000 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are
 maintainability-related issues that might increase the likelihood of errors in future code changes but do not directly impact the code's security and
 robustness. An example would be a method that contains too many if/else statements, therefore has a high cognitive complexity, hence is difficult to
 maintain. We plan to fix code smells continuously in future versions of the e-voting solution.
@@ -49,43 +49,61 @@ maintain. We plan to fix code smells continuously in future versions of the e-vo
 
 ### JFrog X-Ray Analysis
 
-At the time of writing (February 2022), the published source code contains one directly dependent Java component with known vulnerabilities:
+At the time of writing (April 2022), the published source code contains no directly dependent Java component with known vulnerabilities.
 
-* H2 version 1.4.200 is affected by the vulnerability [CVE-2022-23221](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-23221).
+## Change Log Release 0.14
 
-H2 is a Java database engine that we use for integration testing; in production, we use Oracle databases. We plan a major version update of H2 for the
-next version.
-
-In this release, we did not update the Javascript dependencies, but we plan to do so for the next release.
-
-## Change Log Release 0.13
-
-Release 0.13 fixes the following known issues or incorporates feedback from the Federal Chancellery's mandated experts. We want to thank the experts
+Release 0.14 fixes the following known issues and incorporates feedback from the Federal Chancellery's mandated experts. We want to thank the experts
 for their high-quality, constructive remarks:
 
 * Vanessa Teague (Thinking Cybersecurity), Olivier Pereira (Université catholique Louvain), Thomas Edmund Haines (Australian National University)
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
 
-Release 0.13 includes the following functionalities and improvements:
+Release 0.14 includes the following functionalities and improvements:
+
+* Allowed the SDM to request the control component keys generated in the algorithms GenKeysCCR and SetupTallyCCM.
+* Enforce exactly-once processing in the control components (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Improved the alignment between code and specification in various algorithms.
+* [Temporary] Replaced the election public key and Choice Return Codes encryption public key with dummy keys (see known issues below).
+* Integrated the KDFtoZq method (feedback from Vanessa Teague, Olivier Pereira, and Thomas
+  Haines).
+* Enriched the CombineEncLongCodeShares algorithm with the lVCC allow list.
+* Provided a new functionality in the config cryptographic parameters tool to generate key stores and certificates for digital signatures.
+* Reorganized the control component's database tables.
+* Increased the size of the Start Voting Key from 20 to 24 characters (feedback from
+  Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis, Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Removed the electoral board smart card functionality (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric
+  Dubuis).
+* Removed the legacy cryptolib ElGamal key pair generation functionality (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric
+  Dubuis).
+* Removed the unused verification card set issuer, ballot box signer, and credential ID signing key pair.
+* Remove SecureLogging functionality from control components since it is no longer required with the protocol improvements.
+* Updated the version of H2 database, fixing the vulnerability [CVE-2022-23221](https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-23221).
+* Updated outdated and vulnerable dependencies.
+* Various minor improvements.
+
+## Change Log Release 0.13
+
+Release 0.13 incorporates feedback from the Federal Chancellery's mandated experts (see above), improves the alignment of the Swiss Post Voting
+System, and contains the following changes:
 
 * Introduced a new robust message broker service for communication with the control components.
 * Implemented synchronisation (via a database locking mechanism) during key generation operations. Introducing message validation and additional
   locking mechanisms to prevent mulitiple different responses to the same message. (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric
   Dubuis).
-* Incorporated the HashAndSquare operation before exponentiating to the Confirmation Key (feedback from Vanessa Teague, Olivier Pereira, and Thomas
-  Haines).
+* Incorporated the HashAndSquare operation before exponentiating to the Confirmation Key (feedback from Vanessa Teague, Olivier Pereira, and Thomas Haines).
 * Merged the control components' Return Codes and mixing services.
 * Implemented the partial Choice Return Codes allow list in the GenVerDat and CreateLCCShare algorithms. This point refers
   to [Gitlab issue #7](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/7).
 * Implemented the DecryptPCC_j algorithm in the control components.
 * Implemented the CreateVote algorithm using a TypeScript implementation of the crypto-primitives implementation (open-source).
 * Aligned the following algorithms:
-    * CreateVote
-    * VerifyBallotCCR
-    * PartialDecryptPCC (this point solves the issue #YWH-PGM2323-51 mentioned
-      in [Gitlab issue #32](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/32))
-    * DecryptPCC
+  * CreateVote
+  * VerifyBallotCCR
+  * PartialDecryptPCC (this point solves the issue #YWH-PGM2323-51 mentioned
+    in [Gitlab issue #32](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/32))
+  * DecryptPCC
 * Removed key compression (feedback from Vanessa Teague, Olivier Pereira, and Thomas Haines).
 * Removed the readObject method which could lead to insecure deserializations. This point refers to issue #YWH-PGM2323-44 mentioned
   in [Gitlab issue #32](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/32).
@@ -107,10 +125,10 @@ System's verifier, and contains the following changes:
 * Updated references and component names to align with the latest draft version of the Ordinance on Electronic Voting (OEV).
 * Aligned the control components' zero-knowledge proofs to the system specification using the crypto-primitives implementation. Previously, we
   indicated this point as a known issue. Specifically, we improved the alignment of the algorithms:
-    * CreateLCCShare
-    * CreateLVCCShare
-    * ExtractCRC
-    * ExtractVCC
+  * CreateLCCShare
+  * CreateLVCCShare
+  * ExtractCRC
+  * ExtractVCC
 * Implemented the generation of prime numbers for encoding voting options using the crypto-primitives GetSmallPrimeGroupMembers method (feedback from
   Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis, Vanessa Teague, Olivier Pereira, and Thomas Haines).
 * Moved shared domain objects to the crypto-primitives-domain library.
@@ -128,25 +146,29 @@ Moreover, release 0.12 contains the following bug fixes and improvements. These 
 
 ## Known Issues
 
-We are currently doing a major refactoring of the source code. Therefore, release 0.13 must be considered as an intermediary release that is not fully
-aligned to the system specification. We highlight the following non-exhaustive list of missing functionalities.
+IMPORTANT: We are currently doing a major refactoring in release 0.14 of the source code and we replaced the
+actual election public key and Choice Return Codes encryption public key with dummy keys.
+We are going to replace the dummy keys with the actual keys in release 0.15.
+Therefore, release 0.14 must be considered as an intermediary release that is not fully
+aligned to the system specification.
 
+Moreover, we highlight the following non-exhaustive list of missing functionalities.
+
+* The setup component does not verify the control components' Schnorr proofs of knowledge
+  of correct key generation in the SetupTallyEB algorithm.
+* The control components do not yet implement the new ConfirmVote protocol.
+* The control components and the Tally control component do not yet implement the new Tally protocol.
 * The control components and voting server omit many signature and consistency checks during the voting phase.
 * The control components do not yet have a robust way for handling certificates and verifying signatures.
 * The control components do not check the zero-knowledge proofs in the DecryptPCC algorithm (due to missing public keys).
 * The control components do not check the list of ballot boxes that they already partially decrypted. This refers
   to [Gitlab issue #11](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/11)
-* The DecryptPCC_j algorithm is not implemented. Currently, the voting server decrypts the PCC and sends them to the control components.
-* The control components do not receive the CCR_j Choice Return Codes Encryption public keys during the configuration phase. They only received the
-  combined Choice Return Codes Encryption public key during voting (signed by the administration board key)
 
 Moreover, we plan to address the following issues in future releases:
 
 * Implement an allow list when copying files from USB keys (
   fixes [Gitlab issue #5](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/5))
 * Write-ins are currently not supported
-* Some cryptographic primitives are implemented both in the crypto-primitives and the cryptolib (for instance the ElGamal encryption scheme). The
-  implementations are functionally equivalent. We are continuously replacing the cryptolib implementation with the more robust crypto-primitives one.
 * The voter portal (a component considered untrustworthy in our threat model) is built using AngularJS. Even though there are long-term support
   options, covering both security weaknesses and future browser compatibility support, ideally, the frontend would be migrated to / rewritten in
   Angular.
@@ -178,12 +200,12 @@ highlights limitations regarding quantum-resistance, attacks against vote privac
 
 ## Build Prerequisites
 
-We tested the build with the following operating systems and configurations:
+We tested the build with the following operating systems:
 
-* Windows (Microsoft Windows 10 Enterprise, 10.0.18363, Java 1.8.0_312 (Temurin OpenJDK), Apache Maven 3.8.5)
-* Linux (debian 4.19.0-17-amd64, OpenJDK Runtime Environment 1.8.0_282-b08, Apache Maven 3.6.0)
+* Windows (Microsoft Windows 10 Enterprise)
+* Linux (CentOS 7)
 
-Please note that you might have to adapt specific steps if you use a different distribution or configuration.
+Please note that you might have to adapt specific steps if you use a different operating system or distribution.
 
 ### Enable Long Path (Windows)
 
@@ -208,21 +230,16 @@ git clone https://gitlab.com/swisspost-evoting/e-voting/e-voting.git
 ### Prepare Build Environment
 
 You must install the following tools to build the e-voting solution. We recommend installing them in a dedicated directory (e.g., C:
-\work\jrepo-local\tools). Due to a [bug in java-jdk1.8.0_292](https://bugs.openjdk.java.net/browse/JDK-8266929) - fixed in version 302 - the build
-under Linux fails with version 292.
+\work\jrepo-local\tools).
 
 | Name     | Version    | Source    | Install Location (if installed under C:\work\jrepo-local\tools)    | Remarks |
 | --------|---------|---------|---------|---------|
-| **
-Java**  | Temurin OpenJDK 1.8.0_312b07    | [https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u312-b07](https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u312-b07) | C:\work\jrepo-local\tools\java\java-jdk1.8.0_312b07 ||
+| **Java**  | Temurin OpenJDK 1.8.0_312b07    | [https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u312-b07](https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u312-b07) | C:\work\jrepo-local\tools\java\java-jdk1.8.0_312b07 ||
 | **Chrome** | > = 59 | [https://www.google.com/intl/de/chrome/](https://www.google.com/intl/de/chrome/) | Default ||
 | **Node** | 14.17.5  | [https://nodejs.org/dist/v14.17.5/](https://nodejs.org/dist/v14.17.5/) | C:\work\jrepo-local\tools\node\node-v14.17.5-x64 ||
-| **
-Maven** | 3.8.5  | [https://archive.apache.org/dist/maven/maven-3/3.8.5/binaries/](https://archive.apache.org/dist/maven/maven-3/3.8.5/binaries/) | C:\work\jrepo-local\tools\maven\maven-3.8.5 ||
-| **
-PhantomJS** | 2.1.1 | [https://bitbucket.org/ariya/phantomjs/downloads/phantomjs-2.1.1-windows.zip](https://bitbucket.org/ariya/phantomjs/downloads/phantomjs-2.1.1-windows.zip) | C:\work\jrepo-local\tools\phantomjs\phantomjs-2.1.1-windows ||
-| **
-Docker** | 4.5.1 | [https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe](https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe) | Default | Docker is only needed if you want to execute the integration tests. You can also disable them by adding `-DskipITs` to mvn build command
+| **Maven** | 3.8.5  | [https://archive.apache.org/dist/maven/maven-3/3.8.5/binaries/](https://archive.apache.org/dist/maven/maven-3/3.8.5/binaries/) | C:\work\jrepo-local\tools\maven\maven-3.8.5 ||
+| **PhantomJS** | 2.1.1 | [https://bitbucket.org/ariya/phantomjs/downloads/phantomjs-2.1.1-windows.zip](https://bitbucket.org/ariya/phantomjs/downloads/phantomjs-2.1.1-windows.zip) | C:\work\jrepo-local\tools\phantomjs\phantomjs-2.1.1-windows ||
+| **Docker** | 4.5.1 | [https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe](https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe) | Default | Docker is only needed if you want to execute the integration tests. You can also disable them by adding `-DskipITs` to mvn build command
 
 #### Prepare Environment Variables
 

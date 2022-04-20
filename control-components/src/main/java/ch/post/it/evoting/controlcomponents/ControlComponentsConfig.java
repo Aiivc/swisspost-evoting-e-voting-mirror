@@ -17,14 +17,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.certificates.CertificatesServiceAPI;
-import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.api.stores.StoresServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.PollingAsymmetricServiceFactory;
 import ch.post.it.evoting.cryptolib.certificates.service.PollingCertificatesServiceFactory;
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptolibPayloadSigningCertificateValidator;
 import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificateValidator;
-import ch.post.it.evoting.cryptolib.elgamal.service.PollingElGamalServiceFactory;
 import ch.post.it.evoting.cryptolib.primitives.service.PollingPrimitivesServiceFactory;
 import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
@@ -51,11 +49,6 @@ public class ControlComponentsConfig {
 	@Bean
 	public CertificatesServiceAPI certificatesService() {
 		return new PollingCertificatesServiceFactory().create();
-	}
-
-	@Bean
-	public ElGamalServiceAPI elGamalService() {
-		return new PollingElGamalServiceFactory().create();
 	}
 
 	@Bean

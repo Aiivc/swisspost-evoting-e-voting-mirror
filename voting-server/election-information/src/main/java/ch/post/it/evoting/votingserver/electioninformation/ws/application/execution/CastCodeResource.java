@@ -169,7 +169,8 @@ public class CastCodeResource {
 			// no exception, we found it. ignore result.
 			return Response.ok().build();
 		} catch (ResourceNotFoundException e) {
-			LOGGER.info("Resource not found checking the vote cast code.", e);
+			LOGGER.info("Resource not found checking the vote cast code availability [electionEventId: {}, votingCardId: {}].", electionEventId,
+					votingCardId);
 			return Response.status(Response.Status.NOT_FOUND).build();
 		}
 	}

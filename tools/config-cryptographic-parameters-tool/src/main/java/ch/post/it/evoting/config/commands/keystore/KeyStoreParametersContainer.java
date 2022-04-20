@@ -17,26 +17,26 @@ import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
  */
 public final class KeyStoreParametersContainer {
 
-	private final String keyStoreName;
+	private final String alias;
 	private final Path outputPath;
 	private final Date validFrom;
 	private final Date validUntil;
 	private final AuthorityInformation authorityInformation;
 	private final int passwordLength;
 
-	private KeyStoreParametersContainer(final String keyStoreName, final Path outputPath, final Date validFrom, final Date validUntil,
+	private KeyStoreParametersContainer(final String alias, final Path outputPath, final Date validFrom, final Date validUntil,
 			final AuthorityInformation authorityInformation, final int passwordLength) {
-		checkNotNull(keyStoreName);
+		checkNotNull(alias);
 		checkNotNull(outputPath);
 		checkNotNull(validFrom);
 		checkNotNull(validUntil);
 		checkNotNull(authorityInformation);
 
-		checkArgument(!keyStoreName.isEmpty(), "keyStoreName must not be empty.");
+		checkArgument(!alias.isEmpty(), "alias must not be empty.");
 		checkArgument(validFrom.before(validUntil), "validFrom must be set before validuntil.");
 		checkArgument(passwordLength > 0, "passwordLength must be greater than 0.");
 
-		this.keyStoreName = keyStoreName.toLowerCase(Locale.ROOT);
+		this.alias = alias.toLowerCase(Locale.ROOT);
 		this.outputPath = outputPath;
 		this.validFrom = validFrom;
 		this.validUntil = validUntil;
@@ -44,8 +44,8 @@ public final class KeyStoreParametersContainer {
 		this.passwordLength = passwordLength;
 	}
 
-	public String getKeyStoreName() {
-		return keyStoreName;
+	public String getAlias() {
+		return alias;
 	}
 
 	public Path getOutputPath() {
@@ -73,15 +73,15 @@ public final class KeyStoreParametersContainer {
 	}
 
 	public static class Builder {
-		private String keyStoreName;
+		private String alias;
 		private Path outputPath;
 		private Date validFrom;
 		private Date validUntil;
 		private AuthorityInformation authorityInformation;
 		private int passwordLength;
 
-		public Builder setKeyStoreName(String keyStoreName) {
-			this.keyStoreName = keyStoreName;
+		public Builder setAlias(String alias) {
+			this.alias = alias;
 			return this;
 		}
 
@@ -111,7 +111,7 @@ public final class KeyStoreParametersContainer {
 		}
 
 		public KeyStoreParametersContainer build() {
-			return new KeyStoreParametersContainer(keyStoreName, outputPath, validFrom, validUntil, authorityInformation, passwordLength);
+			return new KeyStoreParametersContainer(alias, outputPath, validFrom, validUntil, authorityInformation, passwordLength);
 		}
 	}
 }

@@ -19,46 +19,18 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
-import ch.post.it.evoting.cryptolib.elgamal.configuration.ElGamalPolicyFromProperties;
-import ch.post.it.evoting.cryptolib.elgamal.cryptoapi.CryptoAPIElGamalKeyPairGenerator;
-import ch.post.it.evoting.cryptolib.elgamal.factory.ElGamalFactory;
-import ch.post.it.evoting.cryptolib.elgamal.utils.ElGamalTestDataGenerator;
-import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
-import ch.post.it.evoting.cryptolib.mathematical.groups.utils.MathematicalTestDataGenerator;
 import ch.post.it.evoting.cryptolib.primitives.securerandom.constants.SecureRandomConstants;
 import ch.post.it.evoting.cryptolib.test.tools.utils.CommonTestDataGenerator;
 
 class ElGamalServiceValidationTest {
 
-	private static final int MIN_NUM_TEST_ELEMENTS = 3;
-	private static final int MAX_NUM_TEST_ELEMENTS = 10;
-
 	private static String whiteSpaceString;
-	private static ElGamalEncryptionParameters encryptionParameters;
-	private static int numElements;
-	private static CryptoAPIElGamalKeyPairGenerator keyPairGenerator;
 
 	@BeforeAll
-	static void setUp() throws GeneralCryptoLibException {
-
-		final ElGamalPolicyFromProperties policy = new ElGamalPolicyFromProperties();
-		final ElGamalFactory elGamalFactory = new ElGamalFactory(policy);
-		keyPairGenerator = elGamalFactory.createCryptoElGamalKeyPairGenerator();
-
+	static void setUp() {
 		whiteSpaceString = CommonTestDataGenerator
 				.getWhiteSpaceString(CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_STRING_LENGTH));
 
-		final ZpSubgroup qrSubgroup = MathematicalTestDataGenerator.getQrSubgroup();
-
-		encryptionParameters = ElGamalTestDataGenerator.getElGamalEncryptionParameters(qrSubgroup);
-
-		numElements = CommonTestDataGenerator.getInt(MIN_NUM_TEST_ELEMENTS, MAX_NUM_TEST_ELEMENTS);
-	}
-
-	static Stream<Arguments> generateKeyPair() {
-
-		return Stream.of(arguments(null, numElements, "Mathematical group parameters object is null."),
-				arguments(encryptionParameters, 0, "Length of ElGamal key pair to generate must be a positive integer; Found 0"));
 	}
 
 	static Stream<Arguments> deserializeElGamalEncryptionParameters() throws SecurityException, IllegalArgumentException {
@@ -112,14 +84,6 @@ class ElGamalServiceValidationTest {
 				arguments(privateKeyWithNullElementList, "List of ElGamal private key exponents is null."),
 				arguments(privateKeyWithEmptyElementList, "List of ElGamal private key exponents is empty."),
 				arguments(privateKeyWithNullInElementList, "List of ElGamal private key exponents contains one or more null elements."));
-	}
-
-	@ParameterizedTest
-	@MethodSource("generateKeyPair")
-	void testKeyPairGenerationValidation(final ElGamalEncryptionParameters encryptionParameters, final int length, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
-				() -> keyPairGenerator.generateKeys(encryptionParameters, length));
-		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest

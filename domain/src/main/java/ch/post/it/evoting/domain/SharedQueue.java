@@ -19,6 +19,9 @@ public class SharedQueue {
 	public static final String MIX_DEC_ONLINE_REQUEST_PATTERN = "tally.mixing.MixDecOnlineRequest.";
 	public static final String MIX_DEC_ONLINE_RESPONSE_PATTERN = "tally.mixing.MixDecOnlineResponse.";
 
+	public static final String NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN = "new.orchestrator.tally.mixing.MixDecOnlineRequest.";
+	public static final String NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN = "new.orchestrator.tally.mixing.MixDecOnlineResponse.";
+
 	public static final String PARTIAL_DECRYPT_PCC_REQUEST_PATTERN = "voting.return-codes.PartialDecryptPCCRequest.";
 	public static final String PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN = "voting.return-codes.PartialDecryptPCCResponse.";
 
@@ -44,6 +47,8 @@ public class SharedQueue {
 			return PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN;
 		case "ELECTION_CONTEXT_RESPONSE_PATTERN":
 			return ELECTION_CONTEXT_RESPONSE_PATTERN;
+		case "NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN":
+			return NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN;
 		default:
 			throw new IllegalArgumentException(String.format("Unknown shared queue name provided. [provided name: %s]", name));
 		}

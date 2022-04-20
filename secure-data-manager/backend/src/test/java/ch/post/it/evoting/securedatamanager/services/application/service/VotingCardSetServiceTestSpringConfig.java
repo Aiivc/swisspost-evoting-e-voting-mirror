@@ -13,6 +13,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.api.ConfigurationService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTableFileCreationService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTablePayloadService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
@@ -32,15 +35,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 public class VotingCardSetServiceTestSpringConfig {
 
 	@Bean
-	public VotingCardSetService votingCardSetService(final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
-			final BallotBoxDataGeneratorService ballotBoxDataGeneratorService, final BallotDataGeneratorService ballotDataGeneratorService,
-			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
-			final ConfigurationEntityStatusService configurationEntityStatusService, final SignatureService signatureService,
-			final ExtendedAuthenticationService extendedAuthenticationService, final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
-			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository) {
-		return new VotingCardSetService(idleStatusService, ballotBoxRepository, ballotBoxDataGeneratorService, ballotDataGeneratorService,
-				votingCardSetDataGeneratorService, configurationEntityStatusService, signatureService, extendedAuthenticationService,
-				votingCardSetChoiceCodesService, returnCodeGenerationRequestPayloadRepository);
+	public IdleStatusService idleStatusService() {
+		return mock(IdleStatusService.class);
 	}
 
 	@Bean
@@ -51,6 +47,11 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public ExtendedAuthenticationService extendedAuthenticationService() {
 		return new ExtendedAuthenticationService();
+	}
+
+	@Bean
+	public ConfigurationEntityStatusService configurationEntityStatusService() {
+		return mock(ConfigurationEntityStatusService.class);
 	}
 
 	@Bean
@@ -71,11 +72,6 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public ObjectMapper objectMapper() {
 		return mock(ObjectMapper.class);
-	}
-
-	@Bean
-	public IdleStatusService idleStatusService() {
-		return mock(IdleStatusService.class);
 	}
 
 	@Bean
@@ -101,11 +97,6 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public VotingCardSetDataGeneratorService votingCardSetDataGeneratorService() {
 		return mock(VotingCardSetDataGeneratorService.class);
-	}
-
-	@Bean
-	public ConfigurationEntityStatusService configurationEntityStatusService() {
-		return mock(ConfigurationEntityStatusService.class);
 	}
 
 	@Bean
@@ -161,6 +152,64 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public VotersParametersHolderAdapter votersParametersHolderAdapter() {
 		return mock(VotersParametersHolderAdapter.class);
+	}
+
+	@Bean
+	public EncryptedNodeLongReturnCodeSharesService encryptedNodeLongCodeSharesService() {
+		return mock(EncryptedNodeLongReturnCodeSharesService.class);
+	}
+
+	//	@Bean
+	//	public CombineEncLongCodeSharesService combineEncLongCodeSharesService() {
+	//		return new CombineEncLongCodeSharesService();
+	//	}
+
+	@Bean
+	public VotingCardSetDownloadService votingCardSetDownloadService(
+			final IdleStatusService idleStatusService,
+			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
+			final ConfigurationEntityStatusService configurationEntityStatusService,
+			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository) {
+		return new VotingCardSetDownloadService(idleStatusService, votingCardSetChoiceCodesService, configurationEntityStatusService,
+				returnCodeGenerationRequestPayloadRepository);
+	}
+
+	@Bean
+	public VotingCardSetGenerateBallotService votingCardSetGenerateBallotService(
+			final BallotBoxRepository ballotBoxRepository,
+			final BallotDataGeneratorService ballotDataGeneratorService,
+			final BallotBoxDataGeneratorService ballotBoxDataGeneratorService,
+			final ConfigurationEntityStatusService configurationEntityStatusService) {
+		return new VotingCardSetGenerateBallotService(ballotBoxRepository, ballotDataGeneratorService, ballotBoxDataGeneratorService,
+				configurationEntityStatusService);
+	}
+
+	@Bean
+	public VotingCardSetGenerateService votingCardSetGenerateService(
+			final IdleStatusService idleStatusService,
+			final ReturnCodesMappingTableFileCreationService returnCodesMappingTableFileCreationService,
+			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
+			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService) {
+		return new VotingCardSetGenerateService(idleStatusService, votingCardSetDataGeneratorService, votingCardSetGenerateBallotService,
+				returnCodesMappingTableFileCreationService);
+	}
+
+	@Bean
+	public VotingCardSetSignService votingCardSetSignService(
+			final SignatureService signatureService,
+			final ExtendedAuthenticationService extendedAuthenticationService,
+			final ConfigurationEntityStatusService configurationEntityStatusService) {
+		return new VotingCardSetSignService(signatureService, extendedAuthenticationService, configurationEntityStatusService);
+	}
+
+	@Bean
+	public ReturnCodesMappingTablePayloadService returnCodesMappingTablePayloadService() {
+		return mock(ReturnCodesMappingTablePayloadService.class);
+	}
+
+	@Bean
+	public ReturnCodesMappingTableFileCreationService returnCodesMappingTableFileCreationService() {
+		return mock(ReturnCodesMappingTableFileCreationService.class);
 	}
 
 }

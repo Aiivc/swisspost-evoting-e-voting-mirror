@@ -3,17 +3,23 @@
  */
 package ch.post.it.evoting.controlcomponents.voting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectReader;
 
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardService;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
@@ -25,16 +31,26 @@ import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
 public class EncryptedVerifiableVoteService {
 
 	private final ObjectMapper objectMapper;
-	private final EncryptedVerifiableVoteEntityRepository encryptedVerifiableVoteEntityRepository;
+	private final ElectionEventService electionEventService;
+	private final VerificationCardService verificationCardService;
+	private final EncryptedVerifiableVoteRepository encryptedVerifiableVoteRepository;
 
-	public EncryptedVerifiableVoteService(ObjectMapper objectMapper,
-			EncryptedVerifiableVoteEntityRepository encryptedVerifiableVoteEntityRepository) {
+	public EncryptedVerifiableVoteService(
+			final ObjectMapper objectMapper,
+			final ElectionEventService electionEventService,
+			final VerificationCardService verificationCardService,
+			final EncryptedVerifiableVoteRepository encryptedVerifiableVoteRepository) {
 		this.objectMapper = objectMapper;
-		this.encryptedVerifiableVoteEntityRepository = encryptedVerifiableVoteEntityRepository;
+		this.electionEventService = electionEventService;
+		this.verificationCardService = verificationCardService;
+		this.encryptedVerifiableVoteRepository = encryptedVerifiableVoteRepository;
 	}
 
-	public void save(EncryptedVerifiableVote encryptedVerifiableVote) {
+	@Transactional
+	public void save(final EncryptedVerifiableVote encryptedVerifiableVote) {
 		checkNotNull(encryptedVerifiableVote);
+
+		final ContextIds contextIds = encryptedVerifiableVote.getContextIds();
 
 		byte[] serializedEncodeEncryptedVote;
 		byte[] serializedExponentiatedEncryptedVote;
@@ -42,7 +58,6 @@ public class EncryptedVerifiableVoteService {
 		byte[] serializedExponentiationProof;
 		byte[] serializedPlaintextEqualityProof;
 		byte[] serializedContextIds;
-		ContextIds contextIds = encryptedVerifiableVote.getContextIds();
 		try {
 			serializedContextIds = objectMapper.writeValueAsBytes(contextIds);
 			serializedEncodeEncryptedVote = objectMapper.writeValueAsBytes(encryptedVerifiableVote.getEncryptedVote());
@@ -52,48 +67,46 @@ public class EncryptedVerifiableVoteService {
 			serializedExponentiationProof = objectMapper.writeValueAsBytes(encryptedVerifiableVote.getExponentiationProof());
 			serializedPlaintextEqualityProof = objectMapper.writeValueAsBytes(encryptedVerifiableVote.getPlaintextEqualityProof());
 
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize encrypted verifiable vote.", e);
 		}
-		EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity = new EncryptedVerifiableVoteEntity.Builder()
-				.setElectionEventId(contextIds.getElectionEventId())
-				.setVerificationCardSetId(contextIds.getVerificationCardSetId())
-				.setVerificationCardId(contextIds.getVerificationCardId())
+
+		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.getVerificationCardId());
+
+		final EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity = new EncryptedVerifiableVoteEntity.Builder()
 				.setContextIds(serializedContextIds)
 				.setEncryptedVote(serializedEncodeEncryptedVote)
 				.setExponentiatedEncryptedVote(serializedExponentiatedEncryptedVote)
 				.setEncryptedPartialChoiceReturnCodes(serializedEncryptedPartialChoiceReturnCodes)
 				.setExponentiationProof(serializedExponentiationProof)
 				.setPlaintextEqualityProof(serializedPlaintextEqualityProof)
+				.setVerificationCardEntity(verificationCardEntity)
 				.build();
-		encryptedVerifiableVoteEntityRepository.save(encryptedVerifiableVoteEntity);
-
+		encryptedVerifiableVoteRepository.save(encryptedVerifiableVoteEntity);
 	}
 
-	public EncryptedVerifiableVote getEncryptedVerifiableVoteEntity(ContextIds contextIds, GqGroup gqGroup) {
-		checkNotNull(contextIds);
-		checkNotNull(gqGroup);
+	@Transactional
+	public EncryptedVerifiableVote getEncryptedVerifiableVote(final String verificationCardId) {
+		validateUUID(verificationCardId);
 
-		String electionEventId = contextIds.getElectionEventId();
-		String verificationCardSetId = contextIds.getVerificationCardSetId();
-		String verificationCardId = contextIds.getVerificationCardId();
-
-		EncryptedVerifiableVotePrimaryKey encryptedVerifiableVotePrimayKey = new EncryptedVerifiableVotePrimaryKey(electionEventId,
-				verificationCardSetId, verificationCardId);
-
-		EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity = encryptedVerifiableVoteEntityRepository.findById(
-						encryptedVerifiableVotePrimayKey)
+		final EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity = encryptedVerifiableVoteRepository.findByVerificationCardId(
+						verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("No entity found for the given id. [id: %s]", encryptedVerifiableVotePrimayKey)));
+						String.format("Encrypted verifiable vote not found. [verificationCardId: %s]", verificationCardId)));
 
-		ElGamalMultiRecipientCiphertext encryptedVote;
-		ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
-		ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-		ExponentiationProof exponentiationProof;
-		PlaintextEqualityProof plaintextEqualityProof;
+		final VerificationCardSetEntity verificationCardSetEntity = encryptedVerifiableVoteEntity.getVerificationCardEntity()
+				.getVerificationCardSetEntity();
+		final String electionEventId = verificationCardSetEntity.getElectionEventEntity().getElectionEventId();
+		final String verificationCardSetId = verificationCardSetEntity.getVerificationCardSetId();
 
-		ObjectReader reader = objectMapper.reader().withAttribute("group", gqGroup);
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+		final ObjectReader reader = objectMapper.reader().withAttribute("group", encryptionGroup);
 
+		final ElGamalMultiRecipientCiphertext encryptedVote;
+		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
+		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
+		final ExponentiationProof exponentiationProof;
+		final PlaintextEqualityProof plaintextEqualityProof;
 		try {
 			encryptedVote = reader.readValue(encryptedVerifiableVoteEntity.getEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
 			exponentiatedEncryptedVote = reader.readValue(encryptedVerifiableVoteEntity.getExponentiatedEncryptedVote(),
@@ -102,9 +115,11 @@ public class EncryptedVerifiableVoteService {
 					ElGamalMultiRecipientCiphertext.class);
 			exponentiationProof = reader.readValue(encryptedVerifiableVoteEntity.getExponentiationProof(), ExponentiationProof.class);
 			plaintextEqualityProof = reader.readValue(encryptedVerifiableVoteEntity.getPlaintextEqualityProof(), PlaintextEqualityProof.class);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to deserialize encrypted verifiable vote.", e);
 		}
+
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		return new EncryptedVerifiableVote(contextIds,
 				encryptedVote,

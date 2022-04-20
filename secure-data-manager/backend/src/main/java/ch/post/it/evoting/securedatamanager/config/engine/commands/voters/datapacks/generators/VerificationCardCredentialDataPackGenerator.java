@@ -7,13 +7,11 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.PrivateKey;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.extendedkeystore.KeyStoreService;
 import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomString;
@@ -33,9 +31,9 @@ public class VerificationCardCredentialDataPackGenerator extends ElGamalCredenti
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardCredentialDataPackGenerator.class);
 
 	public VerificationCardCredentialDataPackGenerator(final AsymmetricServiceAPI asymmetricService, final CryptoAPIRandomString cryptoRandomString,
-			final X509CertificateGenerator certificateGenerator, final KeyStoreService storesService, final ElGamalServiceAPI elGamalService) {
+			final X509CertificateGenerator certificateGenerator, final KeyStoreService storesService) {
 
-		super(asymmetricService, cryptoRandomString, certificateGenerator, storesService, elGamalService);
+		super(asymmetricService, cryptoRandomString, certificateGenerator, storesService);
 	}
 
 	public VerificationCardCredentialDataPack generate(final VerificationCardCredentialInputDataPack inputDataPack, final String eeid,

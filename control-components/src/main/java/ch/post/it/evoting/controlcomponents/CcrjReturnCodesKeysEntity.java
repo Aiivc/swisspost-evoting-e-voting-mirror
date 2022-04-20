@@ -5,9 +5,12 @@ package ch.post.it.evoting.controlcomponents;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import javax.persistence.Column;
 import javax.persistence.Entity;
+import javax.persistence.FetchType;
 import javax.persistence.Id;
+import javax.persistence.JoinColumn;
+import javax.persistence.MapsId;
+import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Version;
 
@@ -16,10 +19,14 @@ import javax.persistence.Version;
 public class CcrjReturnCodesKeysEntity {
 
 	@Id
-	private String electionEventId;
+	private Long id;
+
+	@OneToOne(fetch = FetchType.LAZY)
+	@MapsId
+	@JoinColumn(name = "ELECTION_EVENT_FK_ID")
+	private ElectionEventEntity electionEventEntity;
 
 	@Version
-	@Column(name = "CHANGE_CONTROL_ID")
 	private Integer changeControlId;
 
 	private byte[] ccrjReturnCodesGenerationSecretKey;
@@ -31,10 +38,8 @@ public class CcrjReturnCodesKeysEntity {
 	}
 
 	public CcrjReturnCodesKeysEntity(
-			final String electionEventId,
 			final byte[] ccrjReturnCodesGenerationSecretKey,
 			final byte[] ccrjChoiceReturnCodesEncryptionKeyPair) {
-		this.electionEventId = checkNotNull(electionEventId);
 		this.ccrjReturnCodesGenerationSecretKey = checkNotNull(ccrjReturnCodesGenerationSecretKey);
 		this.ccrjChoiceReturnCodesEncryptionKeyPair = checkNotNull(ccrjChoiceReturnCodesEncryptionKeyPair);
 	}
@@ -45,5 +50,9 @@ public class CcrjReturnCodesKeysEntity {
 
 	public byte[] getCcrjChoiceReturnCodesEncryptionKeyPair() {
 		return ccrjChoiceReturnCodesEncryptionKeyPair;
+	}
+
+	public void setElectionEventEntity(final ElectionEventEntity electionEventEntity) {
+		this.electionEventEntity = checkNotNull(electionEventEntity);
 	}
 }

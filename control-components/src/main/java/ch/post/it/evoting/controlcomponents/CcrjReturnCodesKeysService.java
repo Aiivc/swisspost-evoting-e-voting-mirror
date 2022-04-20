@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -10,6 +11,7 @@ import java.io.UncheckedIOException;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -24,21 +26,23 @@ public class CcrjReturnCodesKeysService {
 	private static final String GROUP = "group";
 
 	private final ObjectMapper objectMapper;
-	private final EncryptionParametersService encryptionParametersService;
-	private final CcrjReturnCodesKeysEntityRepository ccrjReturnCodesKeysEntityRepository;
+	private final ElectionEventService electionEventService;
+	private final CcrjReturnCodesKeysRepository ccrjReturnCodesKeysRepository;
 
 	public CcrjReturnCodesKeysService(
 			final ObjectMapper objectMapper,
-			final EncryptionParametersService encryptionParametersService,
-			final CcrjReturnCodesKeysEntityRepository ccrjReturnCodesKeysEntityRepository) {
+			final ElectionEventService electionEventService,
+			final CcrjReturnCodesKeysRepository ccrjReturnCodesKeysRepository) {
 		this.objectMapper = objectMapper;
-		this.encryptionParametersService = encryptionParametersService;
-		this.ccrjReturnCodesKeysEntityRepository = ccrjReturnCodesKeysEntityRepository;
+		this.electionEventService = electionEventService;
+		this.ccrjReturnCodesKeysRepository = ccrjReturnCodesKeysRepository;
 	}
 
-	public void save(final int nodeId, final String electionEventId, final CcrjReturnCodesKeys ccrjReturnCodesKeys) {
-		checkNotNull(electionEventId);
+	@Transactional
+	public CcrjReturnCodesKeysEntity save(final CcrjReturnCodesKeys ccrjReturnCodesKeys) {
 		checkNotNull(ccrjReturnCodesKeys);
+
+		final String electionEventId = ccrjReturnCodesKeys.getElectionEventId();
 
 		final ZqElement ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesKeys.getCcrjReturnCodesGenerationSecretKey();
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjReturnCodesKeys.getCcrjChoiceReturnCodesEncryptionKeyPair();
@@ -49,25 +53,27 @@ public class CcrjReturnCodesKeysService {
 			ccrjReturnCodesGenerationSecretKeyBytes = objectMapper.writeValueAsBytes(ccrjReturnCodesGenerationSecretKey);
 			ccrjChoiceReturnCodesEncryptionKeyPairBytes = objectMapper.writeValueAsBytes(ccrjChoiceReturnCodesEncryptionKeyPair);
 		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to serialize ccrj Return Codes keys. [nodeId: %s, electionEventId: %s]", nodeId, electionEventId), e);
+			throw new UncheckedIOException(String.format("Failed to serialize ccrj Return Codes keys. [electionEventId: %s]", electionEventId), e);
 		}
 
-		final CcrjReturnCodesKeysEntity entityToSave = new CcrjReturnCodesKeysEntity(electionEventId, ccrjReturnCodesGenerationSecretKeyBytes,
+		final CcrjReturnCodesKeysEntity entityToSave = new CcrjReturnCodesKeysEntity(ccrjReturnCodesGenerationSecretKeyBytes,
 				ccrjChoiceReturnCodesEncryptionKeyPairBytes);
+		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
+		entityToSave.setElectionEventEntity(electionEventEntity);
 
-		ccrjReturnCodesKeysEntityRepository.save(entityToSave);
+		return ccrjReturnCodesKeysRepository.save(entityToSave);
 	}
 
+	@Transactional
 	@Cacheable("ccrjReturnCodesKeys")
-	public CcrjReturnCodesKeys load(final int nodeId, final String electionEventId) {
-		checkNotNull(electionEventId);
+	public CcrjReturnCodesKeys getCcrjReturnCodesKeys(final String electionEventId) {
+		validateUUID(electionEventId);
 
-		final CcrjReturnCodesKeysEntity ccrjReturnCodesKeysEntity = ccrjReturnCodesKeysEntityRepository.findById(electionEventId)
+		final CcrjReturnCodesKeysEntity ccrjReturnCodesKeysEntity = ccrjReturnCodesKeysRepository.findByElectionEventId(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("The ccrj Return Codes Keys are missing. [nodeId: %s, electionEventId: %s]", nodeId, electionEventId)));
+						String.format("The ccrj Return Codes Keys are missing. [electionEventId: %s]", electionEventId)));
 
-		final GqGroup encryptionGroup = encryptionParametersService.load(electionEventId);
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		final ZqElement ccrjReturnCodesGenerationSecretKey;
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair;
@@ -79,11 +85,10 @@ public class CcrjReturnCodesKeysService {
 					.withAttribute(GROUP, encryptionGroup)
 					.readValue(ccrjReturnCodesKeysEntity.getCcrjChoiceReturnCodesEncryptionKeyPair(), ElGamalMultiRecipientKeyPair.class);
 		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize ccrj Return Codes keys. [nodeId: %s, electionEventId: %s]", nodeId, electionEventId), e);
+			throw new UncheckedIOException(String.format("Failed to deserialize ccrj Return Codes keys. [electionEventId: %s]", electionEventId), e);
 		}
 
-		return new CcrjReturnCodesKeys(ccrjReturnCodesGenerationSecretKey, ccrjChoiceReturnCodesEncryptionKeyPair);
+		return new CcrjReturnCodesKeys(electionEventId, ccrjReturnCodesGenerationSecretKey, ccrjChoiceReturnCodesEncryptionKeyPair);
 	}
 
 }

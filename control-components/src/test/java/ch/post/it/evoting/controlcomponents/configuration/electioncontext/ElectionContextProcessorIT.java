@@ -19,6 +19,7 @@ import java.nio.file.Paths;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.MethodOrderer;
@@ -33,9 +34,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.annotation.DirtiesContext;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.distributedprocessing.commands.Command;
 import ch.post.it.evoting.distributedprocessing.commands.CommandId;
 import ch.post.it.evoting.distributedprocessing.commands.CommandService;
@@ -68,9 +70,10 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 	@BeforeAll
 	static void setUpAll(
 			@Autowired
-			final ObjectMapper objectMapper) throws IOException, URISyntaxException {
+			final ElectionEventService electionEventService) throws IOException, URISyntaxException {
 
 		electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
+		electionEventService.save(electionEventId, GroupTestData.getGqGroup());
 
 		// Request payload.
 		final Path electionContextPayloadPath = Paths.get(
@@ -80,6 +83,14 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 
 		// UUID of the first request received.
 		firstRequestUUID = UUID.randomUUID().toString();
+	}
+
+	@AfterAll
+	static void cleanUp(
+			@Autowired
+			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
+
+		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test

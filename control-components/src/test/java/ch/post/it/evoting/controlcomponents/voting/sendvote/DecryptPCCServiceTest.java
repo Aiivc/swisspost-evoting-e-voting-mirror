@@ -16,7 +16,6 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import java.util.Collections;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -32,9 +31,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtended;
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtendedRepository;
-import ch.post.it.evoting.controlcomponents.domain.primarykey.CombinedCorrectnessInformationExtendedPrimaryKey;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
@@ -61,8 +59,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 	private static final int ID_STRING_LENGTH = 32;
 	private static final RandomService randomService = new RandomService();
 	private static final ZeroKnowledgeProof zeroKnowledgeProofMock = spy(ZeroKnowledgeProofService.class);
-	private static final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationRepositoryMock = mock(
-			CombinedCorrectnessInformationExtendedRepository.class);
+	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 
 	private static DecryptPCCService decryptPCCService;
 	private static ElGamalGenerator elGamalGenerator;
@@ -72,7 +69,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void init() {
-		decryptPCCService = new DecryptPCCService(NODE_ID, zeroKnowledgeProofMock, combinedCorrectnessInformationRepositoryMock);
+		decryptPCCService = new DecryptPCCService(NODE_ID, zeroKnowledgeProofMock, verificationCardSetServiceMock);
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 	}
 
@@ -311,17 +308,18 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("valid arguments does not throw")
 		void decryptPCCWithValidInputDoesNotThrow() {
-			final CombinedCorrectnessInformationExtended combinedCorrectnessInformation = new CombinedCorrectnessInformationExtended(
-					returnCodesNodeContext.getElectionEventId(),
-					returnCodesNodeContext.getVerificationCardSetId(),
-					new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI))));
-			when(combinedCorrectnessInformationRepositoryMock.findById(new CombinedCorrectnessInformationExtendedPrimaryKey(
-					returnCodesNodeContext.getElectionEventId(),
-					returnCodesNodeContext.getVerificationCardSetId()))).thenReturn(
-					Optional.of(combinedCorrectnessInformation));
+			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
+					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.getVerificationCardSetId())).thenReturn(
+					verificationCardSetEntity);
+
 			doReturn(true).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
+
 			final GroupVector<GqElement, GqGroup> gqElements = assertDoesNotThrow(
 					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPCCInput));
+
 			assertEquals(PSI, gqElements.size());
 		}
 
@@ -338,14 +336,12 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("encrypted partial choice return codes with a size different from psi throws an IllegalArgumentException")
 		void decryptPCCWithEncryptedPartialChoiceReturnCodesWrongSizeThrows() {
-			final CombinedCorrectnessInformationExtended combinedCorrectnessInformation = new CombinedCorrectnessInformationExtended(
-					returnCodesNodeContext.getElectionEventId(),
-					returnCodesNodeContext.getVerificationCardSetId(),
-					new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI))));
-			when(combinedCorrectnessInformationRepositoryMock.findById(new CombinedCorrectnessInformationExtendedPrimaryKey(
-					returnCodesNodeContext.getElectionEventId(),
-					returnCodesNodeContext.getVerificationCardSetId())))
-					.thenReturn(Optional.of(combinedCorrectnessInformation));
+			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
+					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.getVerificationCardSetId())).thenReturn(
+					verificationCardSetEntity);
 
 			// Encrypted partial choice return codes of size psi - 1
 			final DecryptPPCInput decryptPPCInputSpy = spy(decryptPCCInput);
@@ -369,15 +365,15 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		@Disabled("proofs verification are currently disabled until the current control-component has the other ccr encryption keys.")
 		@DisplayName("with failing zero knowledge proof validation throws an IllegalStateException")
 		void decryptPCCWithFailingZeroKnowledgeProofVerification() {
-			final CombinedCorrectnessInformationExtended combinedCorrectnessInformation = new CombinedCorrectnessInformationExtended(
-					returnCodesNodeContext.getElectionEventId(),
-					returnCodesNodeContext.getVerificationCardSetId(),
-					new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI))));
-			when(combinedCorrectnessInformationRepositoryMock.findById(new CombinedCorrectnessInformationExtendedPrimaryKey(
-					returnCodesNodeContext.getElectionEventId(),
-					returnCodesNodeContext.getVerificationCardSetId())))
-					.thenReturn(Optional.of(combinedCorrectnessInformation));
+			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
+					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.getVerificationCardSetId())).thenReturn(
+					verificationCardSetEntity);
+
 			doReturn(false).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
+
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPCCInput));
 			assertEquals(String.format("The verification of the other control component's exponentiation proof failed [control component: %d]", 2),

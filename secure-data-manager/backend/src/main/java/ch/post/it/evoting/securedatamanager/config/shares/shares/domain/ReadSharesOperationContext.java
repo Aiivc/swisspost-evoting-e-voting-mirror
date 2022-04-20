@@ -10,29 +10,18 @@ import java.security.PublicKey;
  */
 public final class ReadSharesOperationContext {
 
-	private final SharesType sharesType;
-
 	private final PublicKey authoritiesPublicKey;
 
 	private final PublicKey boardPublicKey;
 
 	/**
-	 * @param sharesType           the type of key that the shares comprise.
 	 * @param authoritiesPublicKey the public key corresponding to the private key with which the shares are signed.
 	 * @param boardPublicKey       the board's public key, that will be used to extract parameters that will help the reconstruction of the private
 	 *                             key.
 	 */
-	public ReadSharesOperationContext(final SharesType sharesType, final PublicKey authoritiesPublicKey, final PublicKey boardPublicKey) {
-		this.sharesType = sharesType;
+	public ReadSharesOperationContext(final PublicKey authoritiesPublicKey, final PublicKey boardPublicKey) {
 		this.authoritiesPublicKey = authoritiesPublicKey;
 		this.boardPublicKey = boardPublicKey;
-	}
-
-	/**
-	 * @return the sharesType.
-	 */
-	public SharesType getSharesType() {
-		return sharesType;
 	}
 
 	/**

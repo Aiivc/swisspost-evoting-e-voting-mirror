@@ -44,7 +44,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersFileRepository;
 import ch.post.it.evoting.securedatamanager.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -80,7 +79,7 @@ class ControlComponentPublicKeysServiceTest {
 		gqGroup = GroupTestData.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		objectMapper = DomainObjectMapper.getNewInstance();
-		final Path path = Paths.get(EncryptionParametersFileRepository.class.getResource("/controlComponentPublicKeysTest/").toURI());
+		final Path path = Paths.get(ControlComponentPublicKeysServiceTest.class.getResource("/controlComponentPublicKeysTest/").toURI());
 		final PathResolver pathResolver = new PathResolver(path.toString());
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(

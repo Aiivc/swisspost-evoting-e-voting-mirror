@@ -27,6 +27,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
@@ -38,6 +40,7 @@ class ElectionContextServiceTest {
 
 	private static final ObjectMapper objectMapper = mock(ObjectMapper.class);
 	private static final ElectionContextRepository electionContextRepository = mock(ElectionContextRepository.class);
+	private static final ElectionEventService electionEventService = mock(ElectionEventService.class);
 
 	private static ElectionContextService electionContextService;
 	private static ElectionEventContext electionEventContext;
@@ -56,8 +59,10 @@ class ElectionContextServiceTest {
 			electionEventContext = electionEventContextPayload.getElectionEventContext();
 		}
 		electionEventId = electionEventContext.getElectionEventId();
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity();
 
-		electionContextEntity = new ElectionContextEntity.Builder().setElectionEventId(electionEventId)
+		electionContextEntity = new ElectionContextEntity.Builder()
+				.setElectionEventEntity(electionEventEntity)
 				.setCombinedControlComponentPublicKey(electionEventId.getBytes(StandardCharsets.UTF_8))
 				.setElectoralBoardPublicKey(electionEventId.getBytes(StandardCharsets.UTF_8))
 				.setElectionPublicKey(electionEventId.getBytes(StandardCharsets.UTF_8))
@@ -66,9 +71,11 @@ class ElectionContextServiceTest {
 				.setFinishTime(electionEventContext.getFinishTime()).build();
 
 		when(electionContextRepository.save(any())).thenReturn(new ElectionContextEntity());
-		when(electionContextRepository.findById(electionEventContext.getElectionEventId())).thenReturn(Optional.ofNullable(electionContextEntity));
+		when(electionContextRepository.findByElectionEventId(electionEventContext.getElectionEventId())).thenReturn(
+				Optional.ofNullable(electionContextEntity));
+		when(electionEventService.getElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 
-		electionContextService = new ElectionContextService(objectMapper, electionContextRepository);
+		electionContextService = new ElectionContextService(objectMapper, electionEventService, electionContextRepository);
 	}
 
 	@Test
@@ -84,7 +91,7 @@ class ElectionContextServiceTest {
 	void loadNonExisting() {
 		final String nonExistingElectionId = "e77dbe3c70874ea584c490a0c6ac0ca4";
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
-				() -> electionContextService.load(nonExistingElectionId));
+				() -> electionContextService.getElectionContextEntity(nonExistingElectionId));
 		assertEquals(String.format("Election context entity not found. [electionEventId: %s]", nonExistingElectionId),
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -95,6 +102,6 @@ class ElectionContextServiceTest {
 		when(objectMapper.writeValueAsBytes(any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
 		electionContextService.save(electionEventContext);
 		verify(electionContextRepository, times(1)).save(any());
-		assertEquals(electionContextEntity, electionContextService.load(electionEventId));
+		assertEquals(electionContextEntity, electionContextService.getElectionContextEntity(electionEventId));
 	}
 }

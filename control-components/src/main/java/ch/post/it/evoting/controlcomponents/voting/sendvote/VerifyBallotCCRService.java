@@ -12,7 +12,6 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -21,9 +20,8 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtended;
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtendedRepository;
-import ch.post.it.evoting.controlcomponents.domain.primarykey.CombinedCorrectnessInformationExtendedPrimaryKey;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -43,12 +41,13 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 public class VerifyBallotCCRService {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProofService;
-	private final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationRepository;
+	private final VerificationCardSetService verificationCardSetService;
 
-	public VerifyBallotCCRService(final ZeroKnowledgeProof zeroKnowledgeProofService,
-			final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationRepository) {
+	public VerifyBallotCCRService(
+			final ZeroKnowledgeProof zeroKnowledgeProofService,
+			final VerificationCardSetService verificationCardSetService) {
 		this.zeroKnowledgeProofService = checkNotNull(zeroKnowledgeProofService);
-		this.combinedCorrectnessInformationRepository = checkNotNull(combinedCorrectnessInformationRepository);
+		this.verificationCardSetService = verificationCardSetService;
 	}
 
 	/**
@@ -75,7 +74,7 @@ public class VerifyBallotCCRService {
 		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
 		// Size check.
-		final int psi = getPsi(context.getElectionEventId(), context.getVerificationCardSetId());
+		final int psi = getPsi(context.getVerificationCardSetId());
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
 				String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi));
 
@@ -124,20 +123,9 @@ public class VerifyBallotCCRService {
 		return verifExp && verifEqEnc;
 	}
 
-	private int getPsi(final String electionEventId, final String verificationCardSetId) {
-		final CombinedCorrectnessInformationExtendedPrimaryKey primaryKey = new CombinedCorrectnessInformationExtendedPrimaryKey(electionEventId,
-				verificationCardSetId);
-		final Optional<CombinedCorrectnessInformationExtended> combinedCorrectnessInformationExtended = combinedCorrectnessInformationRepository
-				.findById(
-						primaryKey);
-
-		if (combinedCorrectnessInformationExtended.isPresent()) {
-			return combinedCorrectnessInformationExtended.get().getCombinedCorrectnessInformation().getTotalNumberOfSelections();
-		} else {
-			throw new IllegalArgumentException(
-					String.format("Requested combinedCorrectnessInformation does not exist. [electionEventId: %s, verificationCardSetId: %s]",
-							electionEventId, verificationCardSetId));
-		}
+	private int getPsi(final String verificationCardSetId) {
+		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		return verificationCardSet.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
 	}
 
 	/**

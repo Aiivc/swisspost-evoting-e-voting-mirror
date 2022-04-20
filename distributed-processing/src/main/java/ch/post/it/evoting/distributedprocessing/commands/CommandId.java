@@ -61,7 +61,7 @@ public class CommandId implements Serializable {
 
 	@Override
 	public String toString() {
-		return "MessageId{" +
+		return "CommandId{" +
 				"contextId='" + contextId + '\'' +
 				", context='" + context + '\'' +
 				", correlationId='" + correlationId + '\'' +

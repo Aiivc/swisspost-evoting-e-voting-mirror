@@ -105,32 +105,6 @@ public final class ElGamalPublicKey extends AbstractJsonSerializable {
 		return zpSubgroup;
 	}
 
-	/**
-	 * "Multiplies" this key by a given one.
-	 *
-	 * <p>ElGamal public keys with the same number of elements have a group property, namely they are
-	 * members of {@code Zp^n} subgroup, and multiplication is considered as a group operation.
-	 *
-	 * <p>The element number of the returned public key is the minimum of element number of the keys
-	 * being multiplied.
-	 *
-	 * @param other the other
-	 * @return the "product" key
-	 * @throws GeneralCryptoLibException the other key is {@code null} or uses a different group.
-	 */
-	public ElGamalPublicKey multiply(final ElGamalPublicKey other) throws GeneralCryptoLibException {
-		Validate.notNull(other, "Other key");
-		if (!zpSubgroup.equals(other.zpSubgroup)) {
-			throw new GeneralCryptoLibException("The other key uses a different group.");
-		}
-		final int length = min(elements.length, other.elements.length);
-		final ZpGroupElement[] newElements = new ZpGroupElement[length];
-		for (int i = 0; i < newElements.length; i++) {
-			newElements[i] = elements[i].multiply(other.elements[i]);
-		}
-		return new ElGamalPublicKey(newElements, zpSubgroup);
-	}
-
 	@Override
 	public int hashCode() {
 		final int prime = 31;

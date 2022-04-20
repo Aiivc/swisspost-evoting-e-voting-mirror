@@ -92,7 +92,7 @@ public class LCCShareService {
 		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceCodes = decryptPCCService.decryptPCC(context, decryptPPCInput);
 
 		// Create LCC shares.
-		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.load(nodeId, electionEventId);
+		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final ZqElement ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesKeys.getCcrjReturnCodesGenerationSecretKey();
 		final CreateLCCShareOutput createLCCShareOutput = createLCCShareService.createLCCShare(decryptedPartialChoiceCodes,
 				ccrjReturnCodesGenerationSecretKey, verificationCardId, context);
@@ -126,7 +126,7 @@ public class LCCShareService {
 				.map(PartiallyDecryptedEncryptedPCC::getExponentiationProofs)
 				.collect(toGroupVector());
 
-		final EncryptedVerifiableVote encryptedVerifiableVote = encryptedVerifiableVoteService.getEncryptedVerifiableVoteEntity(contextIds, gqGroup);
+		final EncryptedVerifiableVote encryptedVerifiableVote = encryptedVerifiableVoteService.getEncryptedVerifiableVote(verificationCardId);
 
 		// Keys will be provided by sdm configuration in the future. For now, use dummy keys and skip proof verification in DecryptPCC_j.
 		final ElGamalMultiRecipientPublicKey dummyOtherCcrEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(

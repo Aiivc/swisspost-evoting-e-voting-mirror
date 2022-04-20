@@ -22,10 +22,8 @@ import org.springframework.stereotype.Service;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.controlcomponents.VerificationCardPublicKeyExtended;
-import ch.post.it.evoting.controlcomponents.VerificationCardPublicKeyExtendedRepository;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateEntity;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.VerificationCard;
+import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -42,18 +40,15 @@ public class GenEncLongCodeSharesService {
 
 	private final KDFService kdfService;
 	private final ZeroKnowledgeProof zeroKnowledgeProofService;
-	private final VerificationCardStateService verificationCardStateService;
-	private final VerificationCardPublicKeyExtendedRepository verificationCardPublicKeyExtendedRepository;
+	private final VerificationCardService verificationCardService;
 
 	public GenEncLongCodeSharesService(
 			final KDFService kdfService,
 			final ZeroKnowledgeProof zeroKnowledgeProofService,
-			final VerificationCardStateService verificationCardStateService,
-			final VerificationCardPublicKeyExtendedRepository verificationCardPublicKeyExtendedRepository) {
+			final VerificationCardService verificationCardService) {
 		this.kdfService = kdfService;
 		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
-		this.verificationCardStateService = verificationCardStateService;
-		this.verificationCardPublicKeyExtendedRepository = verificationCardPublicKeyExtendedRepository;
+		this.verificationCardService = verificationCardService;
 	}
 
 	/**
@@ -91,16 +86,15 @@ public class GenEncLongCodeSharesService {
 		final List<ExponentiationProof> pi_expPCC_j = new ArrayList<>();
 		final List<ElGamalMultiRecipientCiphertext> c_expCK_j = new ArrayList<>();
 		final List<ExponentiationProof> pi_expCK_j = new ArrayList<>();
-		final List<VerificationCardPublicKeyExtended> L_genVC_j = new ArrayList<>();
+		final List<VerificationCard> L_genVC_j = new ArrayList<>();
 
 		final List<ElGamalMultiRecipientPublicKey> vcPublicKeys = input.getVerificationCardPublicKeys();
-		final List<VerificationCardPublicKeyExtended> ids =
-				IntStream.range(0, N_E)
-						.mapToObj(id -> new VerificationCardPublicKeyExtended(ee, vc.get(id), vcs, vcPublicKeys.get(id)))
-						.collect(Collectors.toList());
+		final List<String> ids = IntStream.range(0, N_E)
+				.mapToObj(vc::get)
+				.collect(Collectors.toList());
 
 		// Require
-		checkArgument(!alreadyGenerated(ids), "Voting cards have already been generated.");
+		checkArgument(!verificationCardService.exist(ids), "Voting cards have already been generated.");
 
 		// Algorithm.
 		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
@@ -139,7 +133,7 @@ public class GenEncLongCodeSharesService {
 			final GroupVector<GqElement, GqGroup> exponentiationsCK = GroupVector.from(exponentiations);
 			final ExponentiationProof pi_expCK_j_id = zeroKnowledgeProofService.genExponentiationProof(basesCK, kc_j_id, exponentiationsCK, i_aux);
 
-			L_genVC_j.add(new VerificationCardPublicKeyExtended(ee, vc_id, vcs, vcPublicKeys.get(id)));
+			L_genVC_j.add(new VerificationCard(vc_id, vcs, vcPublicKeys.get(id)));
 
 			// Output.
 			K_j.add(K_j_id);
@@ -149,9 +143,7 @@ public class GenEncLongCodeSharesService {
 			c_expCK_j.add(c_expCK_j_id);
 			pi_expCK_j.add(pi_expCK_j_id);
 		}
-
-		verificationCardStateService.saveAll(toVerificationCardStateEntity(L_genVC_j));
-		verificationCardPublicKeyExtendedRepository.saveAll(L_genVC_j);
+		verificationCardService.saveAll(L_genVC_j);
 
 		return new GenEncLongCodeSharesOutput.Builder()
 				.setVoterChoiceReturnCodeGenerationPublicKeys(K_j)
@@ -163,14 +155,4 @@ public class GenEncLongCodeSharesService {
 				.build();
 	}
 
-	private List<VerificationCardStateEntity> toVerificationCardStateEntity(final List<VerificationCardPublicKeyExtended> LgenVCj) {
-		return LgenVCj.stream()
-				.map(item -> new VerificationCardStateEntity(item.getElectionEventId(), item.getVerificationCardSetId(),
-						item.getVerificationCardId()))
-				.collect(Collectors.toList());
-	}
-
-	private boolean alreadyGenerated(final List<VerificationCardPublicKeyExtended> ids) {
-		return verificationCardPublicKeyExtendedRepository.existsByIds(ids);
-	}
 }

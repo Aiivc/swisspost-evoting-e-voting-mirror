@@ -214,6 +214,10 @@ public class OperationsController {
 				exportImportService.exportBallotBoxes(request.getPath(), electionEventId, eeAlias);
 			}
 
+			if (request.isElectionEventContextAndControlComponentKeys()) {
+				exportImportService.exportElectionEventContextAndControlComponentKeys(request.getPath(), electionEventId, eeAlias);
+			}
+
 		} catch (final InvalidParameterException e) {
 			final OperationsOutputCode code = OperationsOutputCode.MISSING_PARAMETER;
 			return handleInvalidParamException(e, code.value());

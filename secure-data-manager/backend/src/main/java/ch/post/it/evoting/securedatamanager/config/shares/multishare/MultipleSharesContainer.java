@@ -50,28 +50,6 @@ public final class MultipleSharesContainer extends ShamirShare {
 	private ThresholdSecretSharingServiceAPI thresholdSecretSharingServiceAPI;
 
 	/**
-	 * Initialize from a list of shares.
-	 *
-	 * @param numberOfParts Number of fragments of the set of shares this one belongs to.
-	 * @param threshold     Threshold of the set of shares this one belongs to.
-	 * @param shares        the shares contained in this super-shares.
-	 * @param modulus       the modulus for each secret of the set of shares this one belongs to.
-	 */
-	public MultipleSharesContainer(final int numberOfParts, final int threshold, List<byte[]> shares, final BigInteger modulus)
-			throws SharesException {
-
-		super(0, 0, modulus, 0, Collections.emptyList());
-
-		initSecretSharingService();
-
-		this.numberOfParts = numberOfParts;
-		this.threshold = threshold;
-
-		basicInputValidations(shares);
-		this.shares = shares;
-	}
-
-	/**
 	 * Initialize from a serialized object.
 	 *
 	 * @param serialized the serialised object.
@@ -249,13 +227,6 @@ public final class MultipleSharesContainer extends ShamirShare {
 	@Override
 	public int hashCode() {
 		return HashCodeBuilder.reflectionHashCode(this, true);
-	}
-
-	private void basicInputValidations(List<byte[]> shares) throws SharesException {
-
-		if (shares == null || shares.isEmpty()) {
-			throw new SharesException("The receive list of shares was not an initialized non-empty list");
-		}
 	}
 
 	private void basicInputValidations(byte[] serialized) throws SharesException {

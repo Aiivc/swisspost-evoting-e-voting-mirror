@@ -30,7 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.CryptolibPayloadSignatureService;
-import ch.post.it.evoting.controlcomponents.EncryptionParametersService;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceProcessor;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceTask;
 import ch.post.it.evoting.controlcomponents.Messages;
@@ -60,7 +60,7 @@ public class PartialDecryptProcessor {
 	private final ExactlyOnceProcessor exactlyOnceProcessor;
 	private final PartialDecryptService partialDecryptService;
 	private final ElectionSigningKeysService electionSigningKeysService;
-	private final EncryptionParametersService encryptionParametersService;
+	private final ElectionEventService electionEventService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final CryptolibPayloadSignatureService cryptolibPayloadSignatureService;
 
@@ -75,7 +75,7 @@ public class PartialDecryptProcessor {
 			final ExactlyOnceProcessor exactlyOnceProcessor,
 			final PartialDecryptService partialDecryptService,
 			final ElectionSigningKeysService electionSigningKeysService,
-			final EncryptionParametersService encryptionParametersService,
+			final ElectionEventService electionEventService,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
 			final CryptolibPayloadSignatureService cryptolibPayloadSignatureService) {
 		this.objectMapper = objectMapper;
@@ -83,7 +83,7 @@ public class PartialDecryptProcessor {
 		this.exactlyOnceProcessor = exactlyOnceProcessor;
 		this.partialDecryptService = partialDecryptService;
 		this.electionSigningKeysService = electionSigningKeysService;
-		this.encryptionParametersService = encryptionParametersService;
+		this.electionEventService = electionEventService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.cryptolibPayloadSignatureService = cryptolibPayloadSignatureService;
 	}
@@ -146,7 +146,7 @@ public class PartialDecryptProcessor {
 		}
 
 		// Verify consistency.
-		final GqGroup ccGqGroup = encryptionParametersService.load(electionEventId);
+		final GqGroup ccGqGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		if (!encryptedVerifiableVotePayload.getEncryptionGroup().equals(ccGqGroup)) {
 			throw new IllegalArgumentException(

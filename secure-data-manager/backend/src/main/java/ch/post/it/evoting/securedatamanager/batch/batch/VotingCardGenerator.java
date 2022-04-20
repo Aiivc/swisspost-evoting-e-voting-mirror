@@ -165,7 +165,6 @@ public class VotingCardGenerator implements ItemProcessor<VcIdCombinedReturnCode
 	public GeneratedVotingCardOutput process(final VcIdCombinedReturnCodesGenerationValues vcIdCombinedReturnCodesGenerationValues) throws Exception {
 
 		final String verificationCardId = vcIdCombinedReturnCodesGenerationValues.getVerificationCardId();
-		final String jobInstanceId = jobExecutionContext.getJobInstanceId();
 		final String electionEventId = jobExecutionContext.getElectionEventId();
 		final byte[] saltCredentialId = Base64.getDecoder().decode(jobExecutionContext.getSaltCredentialId());
 		final byte[] saltKeystoreSymmetricEncryptionKey = Base64.getDecoder().decode(jobExecutionContext.getSaltKeystoreSymmetricEncryptionKey());

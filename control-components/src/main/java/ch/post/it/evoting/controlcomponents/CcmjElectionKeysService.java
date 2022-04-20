@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -10,6 +11,7 @@ import java.io.UncheckedIOException;
 
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -21,42 +23,47 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 public class CcmjElectionKeysService {
 
 	private final ObjectMapper objectMapper;
-	private final EncryptionParametersService encryptionParametersService;
-	private final CcmjElectionKeysEntityRepository ccmjElectionKeysEntityRepository;
+	private final ElectionEventService electionEventService;
+	private final CcmjElectionKeysRepository ccmjElectionKeysRepository;
 
 	public CcmjElectionKeysService(
-			final ObjectMapper objectMapper, final EncryptionParametersService encryptionParametersService,
-			final CcmjElectionKeysEntityRepository ccmjElectionKeysEntityRepository) {
+			final ObjectMapper objectMapper,
+			final ElectionEventService electionEventService,
+			final CcmjElectionKeysRepository ccmjElectionKeysRepository) {
 		this.objectMapper = objectMapper;
-		this.encryptionParametersService = encryptionParametersService;
-		this.ccmjElectionKeysEntityRepository = ccmjElectionKeysEntityRepository;
+		this.electionEventService = electionEventService;
+		this.ccmjElectionKeysRepository = ccmjElectionKeysRepository;
 	}
 
-	public void save(final int nodeId, final String electionEventId, final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair) {
-		checkNotNull(electionEventId);
+	@Transactional
+	public CcmjElectionKeysEntity save(final String electionEventId, final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair) {
+		validateUUID(electionEventId);
 		checkNotNull(ccmjElectionKeyPair);
 
 		final byte[] ccmjElectionKeyPairBytes;
 		try {
 			ccmjElectionKeyPairBytes = objectMapper.writeValueAsBytes(ccmjElectionKeyPair);
 		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to serialize ccmj election keys. [nodeId: %s, electionEventId: %s]", nodeId, electionEventId), e);
+			throw new UncheckedIOException(String.format("Failed to serialize ccmj election key pair. [electionEventId: %s]", electionEventId), e);
 		}
 
-		final CcmjElectionKeysEntity entityToSave = new CcmjElectionKeysEntity(electionEventId, ccmjElectionKeyPairBytes);
-		ccmjElectionKeysEntityRepository.save(entityToSave);
+		final CcmjElectionKeysEntity entityToSave = new CcmjElectionKeysEntity(ccmjElectionKeyPairBytes);
+		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
+		entityToSave.setElectionEventEntity(electionEventEntity);
+
+		return ccmjElectionKeysRepository.save(entityToSave);
 	}
 
-	@Cacheable("ccmjElectionKeyPair")
-	public ElGamalMultiRecipientKeyPair load(final int nodeId, final String electionEventId) {
-		checkNotNull(electionEventId);
+	@Transactional
+	@Cacheable("ccmjElectionKeyPairs")
+	public ElGamalMultiRecipientKeyPair getCcmjElectionKeyPair(final String electionEventId) {
+		validateUUID(electionEventId);
 
-		final CcmjElectionKeysEntity ccmjElectionKeysEntity = ccmjElectionKeysEntityRepository.findById(electionEventId)
+		final CcmjElectionKeysEntity ccmjElectionKeysEntity = ccmjElectionKeysRepository.findByElectionEventId(electionEventId)
 				.orElseThrow(() -> new IllegalStateException(
-						String.format("The ccmj election keys are missing. [nodeId: %s, electionEventId: %s]", nodeId, electionEventId)));
+						String.format("The ccmj election key pair are missing. [electionEventId: %s]", electionEventId)));
 
-		final GqGroup encryptionGroup = encryptionParametersService.load(electionEventId);
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair;
 		try {
@@ -64,8 +71,7 @@ public class CcmjElectionKeysService {
 					.withAttribute("group", encryptionGroup)
 					.readValue(ccmjElectionKeysEntity.getCcmjElectionKeyPair(), ElGamalMultiRecipientKeyPair.class);
 		} catch (final IOException e) {
-			throw new UncheckedIOException(
-					String.format("Failed to deserialize ccmj election keys. [nodeId: %s, electionEventId: %s]", nodeId, electionEventId), e);
+			throw new UncheckedIOException(String.format("Failed to deserialize ccmj election key pair. [electionEventId: %s]", electionEventId), e);
 		}
 
 		return ccmjElectionKeyPair;

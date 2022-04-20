@@ -3,11 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.PrivateKey;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -22,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
+import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysService;
@@ -50,6 +56,7 @@ public class ElectionEventService {
 	private final ObjectMapper mapper;
 	private final PathResolver pathResolver;
 	private final KeyStoreService keystoreService;
+	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventRepository electionEventRepository;
 	private final EncryptionParametersService encryptionParametersService;
 	private final GenSetupEncryptionKeysService genSetupEncryptionKeysService;
@@ -64,6 +71,7 @@ public class ElectionEventService {
 			final ObjectMapper mapper,
 			final PathResolver pathResolver,
 			final KeyStoreService keystoreService,
+			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventRepository electionEventRepository,
 			final EncryptionParametersService encryptionParametersService,
 			final GenSetupEncryptionKeysService genSetupEncryptionKeysService,
@@ -73,6 +81,7 @@ public class ElectionEventService {
 		this.mapper = mapper;
 		this.pathResolver = pathResolver;
 		this.keystoreService = keystoreService;
+		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
 		this.encryptionParametersService = encryptionParametersService;
 		this.genSetupEncryptionKeysService = genSetupEncryptionKeysService;
@@ -98,11 +107,16 @@ public class ElectionEventService {
 		// Load the election encryption parameters.
 		final GqGroup group = encryptionParametersService.load(electionEventId);
 
+		// Generate the setup key pair
 		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupEncryptionKeysService.genSetupEncryptionKeys(group);
 
-		// Persist the setup key pair.
 		final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
 		Files.createDirectories(offlinePath);
+
+		// Persist the setup key pair.
+		setupKeyPairService.save(electionEventId, setupKeyPair);
+
+		// Persist the setup secret key.
 		mapper.writeValue(offlinePath.resolve(Constants.SETUP_SECRET_KEY_FILE_NAME).toFile(), setupKeyPair.getPrivateKey());
 
 		// Create election event data.
@@ -162,6 +176,18 @@ public class ElectionEventService {
 	public List<String> getAllElectionEventIds() {
 
 		return electionEventRepository.listIds();
+	}
+
+	public LocalDateTime getDateFrom(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return LocalDateTime.parse(electionEventRepository.getDateFrom(electionEventId), DateTimeFormatter.ISO_DATE_TIME.withZone(ZoneOffset.UTC));
+	}
+
+	public LocalDateTime getDateTo(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return LocalDateTime.parse(electionEventRepository.getDateTo(electionEventId), DateTimeFormatter.ISO_DATE_TIME.withZone(ZoneOffset.UTC));
 	}
 
 	/**

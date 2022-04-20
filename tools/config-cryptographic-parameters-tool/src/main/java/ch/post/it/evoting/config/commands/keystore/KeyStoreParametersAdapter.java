@@ -48,7 +48,7 @@ public final class KeyStoreParametersAdapter {
 				.build();
 
 		return KeyStoreParametersContainer.builder()
-				.setKeyStoreName(receivedParameters.getParam(ALIAS.getParameterName()))
+				.setAlias(receivedParameters.getParam(ALIAS.getParameterName()))
 				.setOutputPath(Paths.get(receivedParameters.getParam(OUT.getParameterName())))
 				.setValidFrom(stringToDate(receivedParameters.getParam(VALID_FROM.getParameterName())))
 				.setValidUntil(stringToDate(receivedParameters.getParam(VALID_UNTIL.getParameterName())))

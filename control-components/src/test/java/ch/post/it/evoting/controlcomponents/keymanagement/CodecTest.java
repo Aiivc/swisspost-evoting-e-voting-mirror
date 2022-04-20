@@ -21,7 +21,6 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.controlcomponents.keymanagement.exception.InvalidPasswordException;
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.certificates.CertificatesServiceAPI;
-import ch.post.it.evoting.cryptolib.api.elgamal.ElGamalServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.api.stores.StoresServiceAPI;
@@ -30,11 +29,6 @@ import ch.post.it.evoting.cryptolib.certificates.bean.RootCertificateData;
 import ch.post.it.evoting.cryptolib.certificates.bean.ValidityDates;
 import ch.post.it.evoting.cryptolib.certificates.bean.X509DistinguishedName;
 import ch.post.it.evoting.cryptolib.certificates.service.CertificatesService;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
-import ch.post.it.evoting.cryptolib.elgamal.service.ElGamalService;
 import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesService;
 import ch.post.it.evoting.cryptolib.stores.service.StoresService;
 
@@ -42,12 +36,9 @@ import ch.post.it.evoting.cryptolib.stores.service.StoresService;
  * Tests of {@link Codec}.
  */
 class CodecTest {
-	private static final String ENCRYPTION_PARAMETERS_JSON = "{\"encryptionParams\":{\"p\":\"AMoeTsDNAOCZ1I+tv3/xjI/HVT8Ab3h8Ifm/d1623VoBQaL8mzFgtUerEiw/FcjyUnjwvu0cc2kPR6uM4eMgK6c7YXE/LSJ2BDgNMVLUgIIC+qVZLiEG/yPZAT+8akHS0Audz7XIxBnd1EzqsnkIFjsgtER3iVWpC7BTxJ1sT19pB+OaA2b+L6nVW0sZNwiHFCvvQ5rLTEc4uDEBcT6aNIXCK4Qkztc1hTfccn3k6158NNGMddvBB5GzqBoQMzjW35mKUBXOufRhQTYVQjNSoapfVfVKDsTkD1BDvdffJC/gP82m+/kud0x0p6RWfmfHgFoNmG6EjJkoMGfGLVJAMVs=\",\"q\":\"ZQ8nYGaAcEzqR9bfv/jGR+Oqn4A3vD4Q/N+7r1turQCg0X5NmLBao9WJFh+K5HkpPHhfdo45tIej1cZw8ZAV052wuJ+WkTsCHAaYqWpAQQF9UqyXEIN/keyAn941IOloBc7n2uRiDO7qJnVZPIQLHZBaIjvEqtSF2CniTrYnr7SD8c0Bs38X1OqtpYybhEOKFfehzWWmI5xcGIC4n00aQuEVwhJna5rCm+45PvJ1rz4aaMY67eCDyNnUDQgZnGtvzMUoCudc+jCgmwqhGalQ1S+q+qUHYnIHqCHe6++SF/Af5tN9/Jc7pjpT0is/M+PALQbMN0JGTJQYM+MWqSAYrQ==\",\"g\":\"Aw==\"}}";
-	private static ElGamalServiceAPI elGamalService;
 	private static KeysAndCertificateGenerator keysAndCertificateGenerator;
 	private static Codec codec;
 	private static NodeKeys nodeKeys;
-	private static ElGamalEncryptionParameters parameters;
 	private PasswordProtection pwd = new PasswordProtection("pwdpwd".toCharArray());
 
 	@BeforeAll
@@ -56,7 +47,6 @@ class CodecTest {
 		StoresServiceAPI storesService = new StoresService();
 		AsymmetricServiceAPI asymmetricService = new AsymmetricService();
 		CertificatesServiceAPI certificatesService = new CertificatesService();
-		elGamalService = new ElGamalService();
 		PrimitivesServiceAPI primitivesService = new PrimitivesService();
 
 		KeyPair pair = asymmetricService.getKeyPairForSigning();
@@ -75,8 +65,6 @@ class CodecTest {
 
 		keysAndCertificateGenerator = new KeysAndCertificateGenerator(asymmetricService, certificatesService, primitivesService, "nodeId");
 		nodeKeys = keysAndCertificateGenerator.generateNodeKeys(caPrivateKey, caCertificateChain);
-
-		parameters = ElGamalEncryptionParameters.fromJson(ENCRYPTION_PARAMETERS_JSON);
 	}
 
 	@BeforeEach
@@ -112,38 +100,6 @@ class CodecTest {
 
 		assertThrows(InvalidPasswordException.class,
 				() -> codec.decodeElectionSigningKeys(bytes, new PasswordProtection("pwdpwd2".toCharArray())));
-	}
-
-	@Test
-	void testDecodeElGamalPrivateKey() throws GeneralCryptoLibException, KeyManagementException {
-		ElGamalKeyPair pair = elGamalService.generateKeyPair(parameters, 3);
-		ElGamalPrivateKey key = pair.getPrivateKeys();
-		byte[] bytes = codec.encryptAndEncodeElGamalPrivateKey(key, nodeKeys.encryptionPublicKey());
-		ElGamalPrivateKey key2 = codec.decryptElGamalPrivateKey(bytes, nodeKeys.encryptionPrivateKey());
-
-		assertEquals(key, key2);
-	}
-
-	@Test
-	void testDecodeElGamalPrivateKeyInvalidBytes() {
-		assertThrows(KeyManagementException.class, () -> codec.decryptElGamalPrivateKey(new byte[257], nodeKeys.encryptionPrivateKey()));
-	}
-
-	@Test
-	void testDecodeElGamalPublicKey() throws GeneralCryptoLibException, KeyManagementException {
-		ElGamalKeyPair pair = elGamalService.generateKeyPair(parameters, 3);
-		ElGamalPublicKey key = pair.getPublicKeys();
-		byte[] bytes = codec.encodeElGamalPublicKey(key);
-		ElGamalPublicKey key2 = codec.decodeElGamalPublicKey(bytes);
-
-		assertEquals(key, key2);
-	}
-
-	@Test
-	void testDecodeElGamalPublicKeyInvalidBytes() {
-		byte[] bytes = { 1, 2, 3, 4 };
-
-		assertThrows(KeyManagementException.class, () -> codec.decodeElGamalPublicKey(bytes));
 	}
 
 	@Test

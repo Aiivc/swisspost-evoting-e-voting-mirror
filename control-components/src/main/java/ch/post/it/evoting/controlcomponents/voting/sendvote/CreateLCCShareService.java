@@ -14,19 +14,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.controlcomponents.domain.AllowListEntity;
-import ch.post.it.evoting.controlcomponents.domain.AllowListEntityPrimaryKey;
-import ch.post.it.evoting.controlcomponents.domain.AllowListRepository;
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtended;
-import ch.post.it.evoting.controlcomponents.domain.CombinedCorrectnessInformationExtendedRepository;
-import ch.post.it.evoting.controlcomponents.domain.primarykey.CombinedCorrectnessInformationExtendedPrimaryKey;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -46,27 +41,23 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @Service
 public class CreateLCCShareService {
 
-	private final HashService hashService;
-	private final AllowListRepository allowListRepository;
-	private final ZeroKnowledgeProof zeroKnowledgeProofService;
-	private final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationExtendedRepository;
-	private final VerificationCardStateService verificationCardStateService;
 	private final KDFService kdfService;
+	private final HashService hashService;
+	private final ZeroKnowledgeProof zeroKnowledgeProofService;
+	private final VerificationCardSetService verificationCardSetService;
+	private final VerificationCardStateService verificationCardStateService;
 
 	public CreateLCCShareService(
+			final KDFService kdfService,
 			final HashService hashService,
-			final AllowListRepository allowListRepository,
 			final ZeroKnowledgeProof zeroKnowledgeProofService,
-			final CombinedCorrectnessInformationExtendedRepository combinedCorrectnessInformationExtendedRepository,
-			final VerificationCardStateService verificationCardStateService,
-			final KDFService kdfService) {
-
-		this.hashService = hashService;
-		this.allowListRepository = allowListRepository;
-		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
-		this.combinedCorrectnessInformationExtendedRepository = combinedCorrectnessInformationExtendedRepository;
-		this.verificationCardStateService = verificationCardStateService;
+			final VerificationCardSetService verificationCardSetService,
+			final VerificationCardStateService verificationCardStateService) {
 		this.kdfService = kdfService;
+		this.hashService = hashService;
+		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
+		this.verificationCardSetService = verificationCardSetService;
+		this.verificationCardStateService = verificationCardStateService;
 	}
 
 	/**
@@ -107,15 +98,8 @@ public class CreateLCCShareService {
 		checkArgument(partialChoiceReturnCodes.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),
 				"The partial choice return codes and return codes generation secret key must have the same group order.");
 
-		final CombinedCorrectnessInformationExtendedPrimaryKey combinedCorrectnessInformationExtendedPrimaryKey = new CombinedCorrectnessInformationExtendedPrimaryKey(
-				electionEventId, verificationCardSetId);
-		final Optional<CombinedCorrectnessInformationExtended> combinedCorrectnessInformationExtended = combinedCorrectnessInformationExtendedRepository.findById(
-				combinedCorrectnessInformationExtendedPrimaryKey);
-
-		checkState(combinedCorrectnessInformationExtended.isPresent(),
-				"No combinedCorrectnessInformation found. [electionEventId: %s, verificationCardId: %s]", electionEventId, verificationCardId);
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = combinedCorrectnessInformationExtended.get()
-				.getCombinedCorrectnessInformation();
+		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		final CombinedCorrectnessInformation combinedCorrectnessInformation = verificationCardSet.getCombinedCorrectnessInformation();
 
 		// Check correct number of partial choice return codes.
 		final int psi = combinedCorrectnessInformation.getTotalNumberOfSelections();
@@ -128,7 +112,7 @@ public class CreateLCCShareService {
 		checkArgument(pCCDistinct, "All pCC must be distinct.");
 
 		// Corresponds to vc_id ∈ L_decPCC,j.
-		checkArgument(verificationCardStateService.isLCCShareNotCreated(electionEventId, verificationCardSetId, verificationCardId),
+		checkArgument(!verificationCardStateService.isLCCShareCreated(verificationCardId),
 				String.format("The CCR_j already generated the long Choice Return Code share in a previous attempt for verification card %s.",
 						verificationCardId));
 
@@ -140,8 +124,8 @@ public class CreateLCCShareService {
 		final String ee = electionEventId;
 		final String vcs_id = verificationCardSetId;
 
-		// Retrieve the partial Choice Return Codes allow list for the current election event id and verification card set id.
-		final List<String> allowList = getAllowList(ee, vcs_id);
+		// Retrieve the partial Choice Return Codes allow list for the current verification card set id.
+		final List<String> allowList = getAllowList(vcs_id);
 
 		// Operation.
 		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
@@ -175,20 +159,20 @@ public class CreateLCCShareService {
 		final GroupVector<GqElement, GqGroup> exponentiations = lCC_j_id.prepend(K_j_id);
 		final ExponentiationProof pi_expLCC_j_id = zeroKnowledgeProofService.genExponentiationProof(bases, k_j_id, exponentiations, i_aux);
 
-		verificationCardStateService.setLCCShareCreated(electionEventId, verificationCardSetId, verificationCardId);
+		verificationCardStateService.setLCCShareCreated(verificationCardId);
 
 		return new CreateLCCShareOutput(hpCC_id, lCC_j_id, K_j_id, pi_expLCC_j_id);
 	}
 
-	private List<String> getAllowList(final String electionEventID, final String verificationCardSetID) {
-		final AllowListEntityPrimaryKey allowListEntityPrimaryKey = new AllowListEntityPrimaryKey(electionEventID, verificationCardSetID);
-		final Optional<AllowListEntity> allowListEntity = allowListRepository.findById(allowListEntityPrimaryKey);
+	private List<String> getAllowList(final String verificationCardSetId) {
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		final List<String> allowList = verificationCardSetEntity.getAllowList();
 
-		checkState(allowListEntity.isPresent(),
-				"The partial Choice Return Codes allow list must exist for electionEventId and verificationCardSetId. [electionEventId: %s, verificationCardSetId: %s]",
-				electionEventID, verificationCardSetID);
+		checkState(!allowList.isEmpty(),
+				"The partial Choice Return Codes allow list must exist for verification card set. [verificationCardSetId: %s]",
+				verificationCardSetId);
 
-		return allowListEntity.get().getAllowList();
+		return allowList;
 	}
 
 	/**

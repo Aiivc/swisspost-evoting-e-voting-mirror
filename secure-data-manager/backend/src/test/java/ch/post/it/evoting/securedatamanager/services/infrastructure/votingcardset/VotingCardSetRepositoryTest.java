@@ -12,6 +12,8 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URL;
+import java.util.Collections;
+import java.util.List;
 
 import javax.json.Json;
 import javax.json.JsonArray;
@@ -23,6 +25,7 @@ import org.junit.jupiter.api.Test;
 
 import com.orientechnologies.common.exception.OException;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -75,7 +78,8 @@ class VotingCardSetRepositoryTest {
 
 	@Test
 	void testGetBallotBoxIdNotFound() {
-		assertTrue(repository.getBallotBoxId("unknownVotingCardSet").isEmpty());
+		final String ballotBoxId = "101549c5a4a04c7b88a0cb9be8ab3df6";
+		assertTrue(repository.getBallotBoxId(ballotBoxId).isEmpty());
 	}
 
 	@Test
@@ -130,7 +134,7 @@ class VotingCardSetRepositoryTest {
 	@Test
 	void testGetVotingCardSetAliasWithNullAndInvalidParameter() {
 		assertThrows(NullPointerException.class, () -> repository.getVotingCardSetAlias(null));
-		assertThrows(IllegalArgumentException.class, () -> repository.getVotingCardSetAlias(INVALID_VOTING_CARD_SET_ID));
+		assertThrows(FailedValidationException.class, () -> repository.getVotingCardSetAlias(INVALID_VOTING_CARD_SET_ID));
 	}
 
 	@Test
@@ -143,5 +147,16 @@ class VotingCardSetRepositoryTest {
 	void testGetNumberOfVotingCardsWithInvalidParameters() {
 		assertThrows(ResourceNotFoundException.class, () -> repository.getNumberOfVotingCards("", VOTING_CARD_SET_ID));
 		assertThrows(ResourceNotFoundException.class, () -> repository.getNumberOfVotingCards(ELECTION_EVENT_ID, ""));
+	}
+
+	@Test
+	void testFindAllVotingCardSetIds() {
+		final List<String> votingCardSetIds = repository.findAllVotingCardSetIds(ELECTION_EVENT_ID);
+		assertEquals(Collections.singletonList("1d9bf23fecd24f899c30b11fe1a6cb5f"), votingCardSetIds);
+	}
+
+	@Test
+	void testFindAllVotingCardSetIdsFailedValidation() {
+		assertThrows(FailedValidationException.class, () -> repository.findAllVotingCardSetIds("ELECTION_EVENT_ID"));
 	}
 }

@@ -7,6 +7,8 @@ import java.util.List;
 
 import javax.ws.rs.core.MediaType;
 
+import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
+import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
@@ -85,5 +87,20 @@ public interface MessageBrokerOrchestratorClient {
 			final String verificationCardId,
 			@Body
 			final ConfirmationKeyPayload confirmationKeyPayload);
+
+	/**
+	 * Requests the Control Components to save the election event context.
+	 *
+	 * @param electionEventId             the election event id.
+	 * @param electionEventContextPayload the payload with the election event context.
+	 * @return the list of ElectionContextResponsePayload (one per control component)
+	 */
+	@POST("api/v1/configuration/electioncontext/electionevent/{electionEventId}")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<List<ElectionContextResponsePayload>> saveElectionEventContext(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Body
+			final ElectionEventContextPayload electionEventContextPayload);
 
 }

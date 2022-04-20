@@ -65,7 +65,7 @@ public performRelease(projectName, gitUrl, branchName, autoMerge, mavenGoals, ma
 		//Update package.json version
 		commonBuildPipeline.LOGGER('service version', "set new service version ${releaseVersion} in package.json!")
 
-		def npmReleaseVersion = substring("\\d+\\.\\d+\\.\\d+", releaseVersion)
+		def npmReleaseVersion = substring("\\d+\\.\\d+\\.\\d+", releaseVersion) + "-" + releaseVersion.substring(releaseVersion.lastIndexOf(".") + 1, releaseVersion.length())
 
 		sh "cd ${EVOTING_HOME}/cryptolib-js/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/voter-portal/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
@@ -205,7 +205,7 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 
 	//Update package.json version
 	commonBuildPipeline.LOGGER('service version', "set new service version ${newSnapshotVersion} in package.json!")
-	def npmNewSnapshotVersion = substring("\\d+\\.\\d+\\.\\d+", newSnapshotVersion) + "-SNAPSHOT"
+	def npmNewSnapshotVersion = substring("\\d+\\.\\d+\\.\\d+", newSnapshotVersion) + "-" + newSnapshotVersion.substring(newSnapshotVersion.lastIndexOf(".") + 1, newSnapshotVersion.length()) + "-SNAPSHOT"
 	sh "cd ${EVOTING_HOME}/cryptolib-js/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/voter-portal/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/voting-client-js/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"

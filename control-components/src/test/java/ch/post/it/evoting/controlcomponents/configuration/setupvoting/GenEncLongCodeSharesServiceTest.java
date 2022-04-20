@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -28,8 +27,7 @@ import org.junit.jupiter.api.TestInstance;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponents.VerificationCardPublicKeyExtendedRepository;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
+import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -72,9 +70,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProofService = mock(ZeroKnowledgeProofService.class);
 	private final KDFService kdfService = mock(KDFService.class);
-	private final VerificationCardPublicKeyExtendedRepository verificationCardPublicKeyExtendedRepository = mock(
-			VerificationCardPublicKeyExtendedRepository.class);
-	private final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
+	private final VerificationCardService verificationCardService = mock(VerificationCardService.class);
 	private final RandomService randomService = new RandomService();
 	private final ElGamalMultiRecipientKeyPair ccmKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(GQ_GROUP, NUM_KEY_ELEMENTS, randomService);
 
@@ -84,8 +80,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		genEncLongCodeSharesService = new GenEncLongCodeSharesService(kdfService, zeroKnowledgeProofService, verificationCardStateService,
-				verificationCardPublicKeyExtendedRepository);
+		genEncLongCodeSharesService = new GenEncLongCodeSharesService(kdfService, zeroKnowledgeProofService, verificationCardService);
 
 		returnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 		verificationCardIDs = VERIFICATION_CARD_IDS;
@@ -108,8 +103,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 				.encryptedHashedConfirmationKeys(encryptedHashedConfirmationKeys)
 				.build();
 
-		when(verificationCardPublicKeyExtendedRepository.existsByIds(any())).thenReturn(false);
-		doNothing().when(verificationCardStateService).saveAll(any());
+		when(verificationCardService.exist(any())).thenReturn(false);
 		when(kdfService.KDFToZq(any(), any(), any())).thenReturn(zqGroupGenerator.genRandomZqElementMember());
 		when(zeroKnowledgeProofService.genExponentiationProof(any(), any(), any(), any()))
 				.thenReturn(new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()));
@@ -120,9 +114,8 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 	void validParamDoesNotThrow() {
 		assertDoesNotThrow(() -> genEncLongCodeSharesService.genEncLongCodeShares(context, input));
 
-		verify(verificationCardPublicKeyExtendedRepository, /*atLeastOnce()*/times(1)).existsByIds(any());
-		verify(verificationCardStateService, times(1)).saveAll(any());
-		verify(verificationCardPublicKeyExtendedRepository, times(1)).saveAll(any());
+		verify(verificationCardService, /*atLeastOnce()*/times(1)).exist(any());
+		verify(verificationCardService, times(1)).saveAll(any());
 	}
 
 	@Test
@@ -136,7 +129,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("parameters already been generated voting cards IllegalArgumentException")
 	void alreadyGeneratedVotingCardThrow() {
-		when(verificationCardPublicKeyExtendedRepository.existsByIds(any())).thenReturn(true);
+		when(verificationCardService.exist(any())).thenReturn(true);
 		IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> genEncLongCodeSharesService.genEncLongCodeShares(context, input));
 		assertEquals("Voting cards have already been generated.", Throwables.getRootCause(exception).getMessage());

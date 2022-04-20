@@ -58,8 +58,6 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.ConfigurationEngineException;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
-import ch.post.it.evoting.securedatamanager.config.shares.shares.domain.CreateSharesOperationContext;
-import ch.post.it.evoting.securedatamanager.config.shares.shares.domain.SharesType;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.handler.CreateSharesHandler;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.handler.StatelessReadSharesHandler;
@@ -92,8 +90,6 @@ public class AdminBoardService {
 	private final Map<String, CreateSharesHandler> createSharesHandlerRSAMap = new HashMap<>();
 
 	private final PrivateKeySharesService privateKeySharesServiceRSA = new PrivateKeySharesService(new RSAPrivateKeySerializer());
-
-	private final CreateSharesOperationContext createSharesOperationContextRSA = new CreateSharesOperationContext(SharesType.ADMIN_BOARD);
 
 	private final CSRGenerator csrGenerator = new CSRGenerator();
 	@Autowired
@@ -174,7 +170,7 @@ public class AdminBoardService {
 
 		LOGGER.info("Extracted contents from tenant keystore.");
 
-		final CreateSharesHandler createSharesHandlerRSA = new CreateSharesHandler(createSharesOperationContextRSA, rsaKeyPairGenerator,
+		final CreateSharesHandler createSharesHandlerRSA = new CreateSharesHandler(rsaKeyPairGenerator,
 				privateKeySharesServiceRSA, smartcardService);
 
 		createSharesHandlerRSAMap.put(adminBoardId, createSharesHandlerRSA);

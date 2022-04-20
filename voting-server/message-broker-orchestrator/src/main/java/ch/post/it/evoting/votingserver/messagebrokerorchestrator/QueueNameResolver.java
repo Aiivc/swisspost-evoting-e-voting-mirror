@@ -13,6 +13,7 @@ public class QueueNameResolver {
 
 	public String[] get(final String name) {
 		return MessageBrokerOrchestratorApplication.NODE_IDS.stream()
-				.map(nodeId -> String.format("%s%s", SharedQueue.fromName(name), nodeId)).toArray(String[]::new);
+				.map(nodeId -> String.format("%s%s", SharedQueue.fromName(name), nodeId))
+				.toArray(String[]::new);
 	}
 }

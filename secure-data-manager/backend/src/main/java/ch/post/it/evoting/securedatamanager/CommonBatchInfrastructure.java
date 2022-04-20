@@ -6,7 +6,7 @@ package ch.post.it.evoting.securedatamanager;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_ONLINE;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_PRINTING;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_VOTERMATERIAL;
-import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_VOTERVERIFICATION;
+import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_VOTEVERIFICATION;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILE_EXTENDED_AUTHENTICATION_DATA;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.NUMBER_VOTING_CARDS;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.TENANT_ID;
@@ -135,7 +135,7 @@ public class CommonBatchInfrastructure extends DefaultBatchConfigurer {
 			final String verificationCardSetId) {
 		final Path voterMaterialOnlinePath = Paths.get(basePath, CONFIG_DIR_NAME_ONLINE, CONFIG_DIR_NAME_VOTERMATERIAL, votingCardSetId);
 
-		final Path verificationCardOnlinePath = Paths.get(basePath, CONFIG_DIR_NAME_ONLINE, CONFIG_DIR_NAME_VOTERVERIFICATION, verificationCardSetId);
+		final Path verificationCardOnlinePath = Paths.get(basePath, CONFIG_DIR_NAME_ONLINE, CONFIG_DIR_NAME_VOTEVERIFICATION, verificationCardSetId);
 
 		final Path printingOnlinePath = Paths.get(basePath, CONFIG_DIR_NAME_ONLINE, CONFIG_DIR_NAME_PRINTING, votingCardSetId);
 

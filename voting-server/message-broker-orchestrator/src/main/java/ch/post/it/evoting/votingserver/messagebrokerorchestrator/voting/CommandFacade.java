@@ -33,18 +33,17 @@ public class CommandFacade {
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
-	public void saveRequest(final String contextId, final Context context, final String correlationId, final byte[] payload, final int nodeId) {
-		CommandId commandId =
-				new CommandId.Builder()
-						.contextId(contextId)
-						.context(context.toString())
-						.correlationId(correlationId)
-						.nodeId(nodeId).build();
+	public void saveRequest(final byte[] payload, final String correlationId, final String contextId, final Context context,
+			final int nodeId) {
 
+		final CommandId commandId = new CommandId.Builder()
+				.contextId(contextId)
+				.context(context.toString())
+				.correlationId(correlationId)
+				.nodeId(nodeId)
+				.build();
 		commandService.saveRequest(commandId, payload);
-
 		LOGGER.info("Saved request [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
-
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)

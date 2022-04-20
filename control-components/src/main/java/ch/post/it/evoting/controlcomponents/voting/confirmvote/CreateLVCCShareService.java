@@ -42,24 +42,24 @@ public class CreateLVCCShareService {
 	@VisibleForTesting
 	static final int MAX_CONFIRMATION_ATTEMPTS = 5;
 
-	private final int nodeID;
+	private final int nodeId;
+	private final KDFService kdfService;
 	private final HashService hashService;
 	private final ZeroKnowledgeProof zeroKnowledgeProofService;
 	private final VerificationCardStateService verificationCardStateService;
-	private final KDFService kdfService;
 
 	public CreateLVCCShareService(
 			@Value("${nodeID}")
-			final int nodeID, final HashService hashService,
+			final int nodeId,
+			final KDFService kdfService,
+			final HashService hashService,
 			final ZeroKnowledgeProof zeroKnowledgeProofService,
-			final VerificationCardStateService verificationCardStateService,
-			final KDFService kdfService) {
-
-		this.nodeID = nodeID;
+			final VerificationCardStateService verificationCardStateService) {
+		this.nodeId = nodeId;
+		this.kdfService = kdfService;
 		this.hashService = hashService;
 		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
 		this.verificationCardStateService = verificationCardStateService;
-		this.kdfService = kdfService;
 	}
 
 	/**
@@ -96,10 +96,10 @@ public class CreateLVCCShareService {
 		final String verificationCardSetId = context.getVerificationCardSetId();
 
 		// Ensure vc_id ∈ L_sentVotes,j.
-		checkArgument(verificationCardStateService.isLCCShareCreated(electionEventId, verificationCardSetId, verificationCardId),
+		checkArgument(verificationCardStateService.isLCCShareCreated(verificationCardId),
 				String.format("The CCR_j did not compute the long Choice Return Code shares for verification card %s.", verificationCardId));
 		// Ensure vc_id ∉ L_confirmedVotes,j
-		checkArgument(verificationCardStateService.isNotConfirmed(electionEventId, verificationCardSetId, verificationCardId),
+		checkArgument(verificationCardStateService.isNotConfirmed(verificationCardId),
 				String.format("The CCR_j did already confirm the long Choice Return Code shares for verification card %s.", verificationCardId));
 
 		// Variables.
@@ -111,7 +111,7 @@ public class CreateLVCCShareService {
 		final ZqElement k_prime_j = ccrjReturnCodesGenerationSecretKey;
 
 		// Operation.
-		final int attempts_id = verificationCardStateService.getConfirmationAttempts(electionEventId, verificationCardSetId, verificationCardId);
+		final int attempts_id = verificationCardStateService.getConfirmationAttempts(verificationCardId);
 		checkArgument(attempts_id < MAX_CONFIRMATION_ATTEMPTS, String.format("Max confirmation attempts of %s exceeded.", MAX_CONFIRMATION_ATTEMPTS));
 
 		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
@@ -121,7 +121,7 @@ public class CreateLVCCShareService {
 		final GqElement Kc_j_id = g.exponentiate(kc_j_id);
 		final GqElement hCK_id = hashService.hashAndSquare(CK_id.getValue(), CK_id.getGroup());
 		final GqElement lVCC_id_j = hCK_id.exponentiate(kc_j_id);
-		final List<String> i_aux_1 = ImmutableList.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(nodeID));
+		final List<String> i_aux_1 = ImmutableList.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(nodeId));
 		final HashableList i_aux_1_hashable = HashableList.from(i_aux_1.stream().map(HashableString::from).collect(Collectors.toList()));
 		final String hlVCC_id_j = Base64.getEncoder().encodeToString(hashService.recursiveHash(i_aux_1_hashable, lVCC_id_j));
 		final List<String> i_aux_2 = Stream.concat(i_aux_1.stream(), Stream.of(integerToString(attempts_id)))
@@ -130,9 +130,9 @@ public class CreateLVCCShareService {
 		final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(Kc_j_id, lVCC_id_j);
 		final ExponentiationProof pi_expLVCC_j_id = zeroKnowledgeProofService.genExponentiationProof(bases, kc_j_id, exponentiations, i_aux_2);
 
-		verificationCardStateService.incrementConfirmationAttempts(electionEventId, verificationCardSetId, verificationCardId);
+		verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
 
-		return new CreateLVCCShareOutput(attempts_id + 1, hCK_id, lVCC_id_j, hlVCC_id_j, Kc_j_id, pi_expLVCC_j_id);
+		return new CreateLVCCShareOutput(attempts_id, hCK_id, lVCC_id_j, hlVCC_id_j, Kc_j_id, pi_expLVCC_j_id);
 	}
 
 	public static class CreateLVCCShareOutput {

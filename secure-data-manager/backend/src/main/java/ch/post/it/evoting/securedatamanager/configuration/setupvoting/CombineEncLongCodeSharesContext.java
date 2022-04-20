@@ -4,10 +4,10 @@
 
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 
 /**
@@ -20,23 +20,23 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
  */
 public class CombineEncLongCodeSharesContext {
 
-	private final String electionEventID;
-	private final String verificationCardSetID;
+	private final String electionEventId;
+	private final String verificationCardSetId;
 	private final ElGamalMultiRecipientPrivateKey setupSecretKey;
 
-	private CombineEncLongCodeSharesContext(final String electionEventID, final String verificationCardSetID,
+	private CombineEncLongCodeSharesContext(final String electionEventId, final String verificationCardSetId,
 			final ElGamalMultiRecipientPrivateKey setupSecretKey) {
-		this.electionEventID = electionEventID;
-		this.verificationCardSetID = verificationCardSetID;
+		this.electionEventId = electionEventId;
+		this.verificationCardSetId = verificationCardSetId;
 		this.setupSecretKey = setupSecretKey;
 	}
 
-	public String getElectionEventID() {
-		return electionEventID;
+	public String getElectionEventId() {
+		return electionEventId;
 	}
 
-	public String getVerificationCardSetID() {
-		return verificationCardSetID;
+	public String getVerificationCardSetId() {
+		return verificationCardSetId;
 	}
 
 	public ElGamalMultiRecipientPrivateKey getSetupSecretKey() {
@@ -47,21 +47,21 @@ public class CombineEncLongCodeSharesContext {
 	 * Builder performing input validations before constructing a {@link CombineEncLongCodeSharesContext}.
 	 */
 	public static class Builder {
-		private String electionEventID;
-		private String verificationCardSetID;
+		private String electionEventId;
+		private String verificationCardSetId;
 		private ElGamalMultiRecipientPrivateKey setupSecretKey;
 
-		public Builder electionEventID(final String electionEventID) {
-			this.electionEventID = electionEventID;
+		public Builder setElectionEventId(final String electionEventId) {
+			this.electionEventId = electionEventId;
 			return this;
 		}
 
-		public Builder verificationCardSetID(final String verificationCardSetID) {
-			this.verificationCardSetID = verificationCardSetID;
+		public Builder setVerificationCardSetId(final String verificationCardSetId) {
+			this.verificationCardSetId = verificationCardSetId;
 			return this;
 		}
 
-		public Builder setupSecretKey(final ElGamalMultiRecipientPrivateKey setupSecretKey) {
+		public Builder setSetupSecretKey(final ElGamalMultiRecipientPrivateKey setupSecretKey) {
 			this.setupSecretKey = setupSecretKey;
 			return this;
 		}
@@ -71,18 +71,15 @@ public class CombineEncLongCodeSharesContext {
 		 *
 		 * @return a new CombineEncLongCodeSharesContext.
 		 * @throws NullPointerException      if any of the fields is null.
-		 * @throws FailedValidationException if {@code electionEventID} or {@code verificationCardSetID} have invalid UUID.
+		 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} have invalid UUID.
 		 */
 		public CombineEncLongCodeSharesContext build() {
 
-			checkNotNull(electionEventID, "The Election Event ID must not be null.");
-			checkNotNull(verificationCardSetID, "The VerificationCard Set ID must not be null.");
+			validateUUID(electionEventId);
+			validateUUID(verificationCardSetId);
 			checkNotNull(setupSecretKey, "The Setup Secret Key must not be null.");
 
-			UUIDValidations.validateUUID(electionEventID);
-			UUIDValidations.validateUUID(verificationCardSetID);
-
-			return new CombineEncLongCodeSharesContext(electionEventID, verificationCardSetID, setupSecretKey);
+			return new CombineEncLongCodeSharesContext(electionEventId, verificationCardSetId, setupSecretKey);
 		}
 	}
 }

@@ -46,13 +46,6 @@ public interface Share {
 	int getSecretLength();
 
 	/**
-	 * Get the share type depending on the policy
-	 *
-	 * @return the share type
-	 */
-	String getShareType();
-
-	/**
 	 * The Share implementations should use a serialization service, as an implementation of {@link ShareSerializer}. But the MultipleSharesContainer
 	 * class for example uses its own serialization method, which can not be easily moved out.
 	 *

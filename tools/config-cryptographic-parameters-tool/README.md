@@ -97,7 +97,80 @@ Parameters help:
 - `password_length` is the optional length of the generated password. Default length is `20`.
 - `out` is the optional path where the tool will create the keystore, the password file and the certificate. Default value is `./output/`.
 
-To see how to use this command for the certificates and keys management in e-voting, please see this [file](certificate_and_key_management.md).
+To see how to use this command for the certificates and keys management in e-voting, please follow the section below.
+
+### Usage
+
+The following e-voting components require a signing keystore.
+
+- Setup Component
+- Tally Control Component
+- Voting Server
+- Control Component 1
+- Control Component 2
+- Control Component 3
+- Control Component 4
+
+Each keystore contains the following :
+
+- A private key to sign contents.
+- All the trusted certificates of other components to validate the received content.
+
+#### Alias
+
+Each eVoting Component involved in signing is assigned an alias.
+
+| Component name          | Alias               |
+|-------------------------|---------------------|
+| Setup Component         | SDM_CONFIG          |
+| Tally Control Component | SDM_TALLY           |
+| Voting Server           | VOTING_SERVER       |
+| Control Component 1     | CONTROL_COMPONENT_1 |
+| Control Component 2     | CONTROL_COMPONENT_2 |
+| Control Component 3     | CONTROL_COMPONENT_3 |
+| Control Component 4     | CONTROL_COMPONENT_4 |
+
+#### Process
+
+Follow the steps below to setup the evoting ecosystem:
+
+##### 1. Generate files
+
+As explained in the [README.md](README.md), you can generate the wanted keystore with this command:
+
+```shell
+java -jar config-cryptographic-parameters-tool-{VERSION}.jar \
+     -keystore \
+     -alias <Alias of the component> \
+     -valid_from <dd/MM/yyyy> \
+     -valid_until <dd/MM/yyyy> \
+     -certificate_common_name <string> \
+     -certificate_country <string> \
+     -certificate_state <string> \
+     -certificate_organisation <string> \
+     -certificate_locality <string>
+```
+
+This will generate 3 files in the folder `./output/` named according to the alias you have entered.
+
+##### 2. Certificates exchange
+
+We assume the existence of an out-of-band channel that allows the protocol participants to exchange certificates and check their authenticity.
+
+At the end of the process, the `./output/` folder contains all other parties' certificates.
+
+##### 3. Certificates import
+
+Switch to the `./output/` folder and import all the certificates received into the keystore using this command:
+
+```shell
+keytool -import \
+        -alias <Alias of the component you are importing> \
+        -file <Alias of the component you are importing>.crt \
+		-keystore <Alias of the component you manage>.jks
+```
+
+Now run `keytool -list -keystore <Alias of the component you manage>.jks` and check you have all the entries listed.
 
 ## Development
 

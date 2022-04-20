@@ -7,7 +7,6 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
-import ch.post.it.evoting.securedatamanager.config.shares.multishare.MultipleSharesContainer;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SmartcardException;
 
 public interface SmartCardService {
@@ -50,11 +49,4 @@ public interface SmartCardService {
 	 */
 	String readSmartcardLabel() throws SmartcardException;
 
-	/**
-	 * @param pin
-	 * @param signatureVerificationPublicKey
-	 * @return
-	 * @throws SmartcardException
-	 */
-	MultipleSharesContainer readElGamal(String pin, PublicKey signatureVerificationPublicKey) throws SmartcardException;
 }

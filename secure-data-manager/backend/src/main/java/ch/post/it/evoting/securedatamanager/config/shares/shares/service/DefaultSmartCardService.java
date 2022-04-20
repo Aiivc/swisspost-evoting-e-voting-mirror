@@ -10,8 +10,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptolib.api.secretsharing.Share;
-import ch.post.it.evoting.securedatamanager.config.shares.multishare.MultipleSharesContainer;
-import ch.post.it.evoting.securedatamanager.config.shares.multishare.TokenOpsForMultipleSharesContainer;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.EncryptedShare;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.NoSmartcardFoundException;
 import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.SharesException;
@@ -53,26 +51,6 @@ class DefaultSmartCardService implements SmartCardService {
 		final Share shareRead;
 		try {
 			shareRead = tokenOps.readShare(token, pin.toCharArray(), signatureVerificationPublicKey);
-		} catch (final TokenException | SharesException | IllegalArgumentException e) {
-			// Due to bad design of TokenOps, IllegalArgumentException here means that
-			// the share or it's signature are missing in the smartcard.
-			throw new SmartcardException("There was an error reading the smartcard", e);
-		}
-		if (shareRead == null) {
-			throw new WrongPinException();
-		}
-		return shareRead;
-	}
-
-	@Override
-	public synchronized MultipleSharesContainer readElGamal(final String pin, final PublicKey signatureVerificationPublicKey)
-			throws SmartcardException {
-
-		final TokenOpsForMultipleSharesContainer tokenOpsForMultipleSharesContainer = new TokenOpsForMultipleSharesContainer();
-		final Token token = acquireToken();
-		final MultipleSharesContainer shareRead;
-		try {
-			shareRead = tokenOpsForMultipleSharesContainer.readShare(token, pin.toCharArray(), signatureVerificationPublicKey);
 		} catch (final TokenException | SharesException | IllegalArgumentException e) {
 			// Due to bad design of TokenOps, IllegalArgumentException here means that
 			// the share or it's signature are missing in the smartcard.

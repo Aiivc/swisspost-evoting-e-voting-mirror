@@ -30,7 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.CryptolibPayloadSignatureService;
-import ch.post.it.evoting.controlcomponents.EncryptionParametersService;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceProcessor;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceTask;
 import ch.post.it.evoting.controlcomponents.Messages;
@@ -60,7 +60,7 @@ public class LVCCShareProcessor {
 	private final LVCCShareService lvccShareService;
 	private final ExactlyOnceProcessor exactlyOnceProcessor;
 	private final ElectionSigningKeysService electionSigningKeysService;
-	private final EncryptionParametersService encryptionParametersService;
+	private final ElectionEventService electionEventService;
 	private final CryptolibPayloadSignatureService payloadSignatureService;
 
 	private String responseQueue;
@@ -73,7 +73,7 @@ public class LVCCShareProcessor {
 			final RabbitTemplate rabbitTemplate,
 			final LVCCShareService lvccShareService,
 			final ElectionSigningKeysService electionSigningKeysService,
-			final EncryptionParametersService encryptionParametersService,
+			final ElectionEventService electionEventService,
 			final CryptolibPayloadSignatureService payloadSignatureService,
 			final ExactlyOnceProcessor exactlyOnceProcessor) {
 		this.objectMapper = objectMapper;
@@ -81,7 +81,7 @@ public class LVCCShareProcessor {
 		this.lvccShareService = lvccShareService;
 		this.exactlyOnceProcessor = exactlyOnceProcessor;
 		this.electionSigningKeysService = electionSigningKeysService;
-		this.encryptionParametersService = encryptionParametersService;
+		this.electionEventService = electionEventService;
 		this.payloadSignatureService = payloadSignatureService;
 	}
 
@@ -141,7 +141,7 @@ public class LVCCShareProcessor {
 		final String electionEventId = contextIds.getElectionEventId();
 		final String verificationCardSetId = contextIds.getVerificationCardSetId();
 
-		final GqGroup ccGqGroup = encryptionParametersService.load(electionEventId);
+		final GqGroup ccGqGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		if (!ccGqGroup.equals(confirmationKeyPayload.getEncryptionGroup())) {
 			throw new IllegalStateException(String.format(

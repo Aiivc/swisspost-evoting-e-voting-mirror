@@ -1,13 +1,18 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
+import '../src/app/services/endpoints';
+import '../src/app/services/voting-card-set';
+
 describe("Voting card set service", function () {
-	let votingCardSetService, httpBackend;
+	let _votingCardSetService, httpBackend;
 
-	beforeEach(module("votingCardSet"));
+	beforeEach(angular.mock.module("endpoints"));
+	beforeEach(angular.mock.module("votingCardSet"));
 
-    beforeEach(inject(function (_votingCardSetService, $httpBackend) {
-        votingCardSetService = _votingCardSetService;
+    beforeEach(inject(function (votingCardSetService, $httpBackend) {
+        _votingCardSetService = votingCardSetService;
         httpBackend = $httpBackend;
     }));
 
@@ -21,13 +26,16 @@ describe("Voting card set service", function () {
 			status: 'LOCKED'
 		};
 		// Attempt to change status.
-        httpBackend.whenPUT("/votingcardset/electionevent/electionEvent/votingcardset/votingCardSet").respond({
+        const endpoint = "/sdm-backend/votingcardsets/electionevent/electionEvent/votingcardset/votingCard";
+        const mockResponse = {
             data: {
                 status: 'PRECOMPUTED'
             }
-        });
-        votingCardSetService.changeStatus(votingCardSet, "PRECOMPUTED").then(function (data) {
-            expect(data.status).toEqual('PRECOMPUTED');
+        };
+        httpBackend.whenPUT(endpoint).respond(mockResponse);
+
+        _votingCardSetService.changeStatus(votingCardSet, "PRECOMPUTED").then(function (data) {
+            expect(data).toEqual(mockResponse);
         });
         httpBackend.flush();
     });

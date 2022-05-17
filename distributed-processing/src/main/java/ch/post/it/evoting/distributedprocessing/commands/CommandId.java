@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.distributedprocessing.commands;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.io.Serializable;
 import java.util.Objects;
 
@@ -37,6 +39,10 @@ public class CommandId implements Serializable {
 
 	public Integer getNodeId() {
 		return nodeId;
+	}
+
+	public static CommandId.Builder builder() {
+		return new Builder();
 	}
 
 	@Override
@@ -75,7 +81,7 @@ public class CommandId implements Serializable {
 		private String correlationId;
 		private Integer nodeId;
 
-		public Builder() {
+		private Builder() {
 			// Do nothing
 		}
 
@@ -100,6 +106,9 @@ public class CommandId implements Serializable {
 		}
 
 		public CommandId build() {
+			checkNotNull(contextId);
+			checkNotNull(context);
+			checkNotNull(nodeId);
 
 			return new CommandId(this);
 		}

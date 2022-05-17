@@ -19,11 +19,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.translation.Translatable;
 import ch.post.it.evoting.backoffice.election.information.export.service.bean.BallotBundle;
@@ -53,8 +52,7 @@ import ch.post.it.evoting.configuration.core.export.rest.resource.SDMTenantExpor
 /**
  * The Class SDMTenantExportResourceAssemblyTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(SDMTenantExportResourceAssembly.class)
+@RunWith(MockitoJUnitRunner.class)
 public class SDMTenantExportResourceAssemblyTest {
 
 	private static final String DEFAULT_WRITE_IN_ALPHABET = "I8Ohw6LDpsOgw6XDo8Okw6fDqcOqw6jDq8Otw67DrMOvw7HDs8O0w7LDuMO1w7bFk8O6w7vDucO8w7/DgcOCw4bDgMOFw4PDhMOHw4nDisOIw4vDjcONw4zDj8ORw5PDlMOYw5XDlsWSw5/DmsObw5nDnMW4QUJDREVGR0hJSktMTU7DkU9QUVJTw59UVVZXWFlaLWFiY2RlZmdoaWprbG1uw7FvcHFyc8OfdHV2d3h5eg==";
@@ -63,11 +61,6 @@ public class SDMTenantExportResourceAssemblyTest {
 	 */
 	@InjectMocks
 	private final SDMTenantExportResourceAssembly classUnderTest = new SDMTenantExportResourceAssembly();
-	/**
-	 * The mock sdm tenant export resource.
-	 */
-	@Mock
-	private SDMTenantExportResource mockSDMTenantExportResource;
 	/**
 	 * The mock tenant export resource builder.
 	 */
@@ -115,14 +108,6 @@ public class SDMTenantExportResourceAssemblyTest {
 	private TranslationExportResourceListBuilder mockTranslationExportResourceListBuilder;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test to resource all methods called.
 	 *
 	 * @throws Exception the exception
@@ -134,23 +119,25 @@ public class SDMTenantExportResourceAssemblyTest {
 		final ExportData exportData = new ExportData();
 
 		/* Expectations */
-		PowerMockito.whenNew(SDMTenantExportResource.class).withNoArguments().thenReturn(mockSDMTenantExportResource);
+		try (final MockedConstruction<SDMTenantExportResource> mockedConstruction = Mockito.mockConstruction(SDMTenantExportResource.class)) {
+			/* Execution */
+			classUnderTest.toResource(exportData);
 
-		/* Execution */
-		classUnderTest.toResource(exportData);
-
-		/* Verifications */
-		Mockito.verify(mockSDMTenantExportResource).setResourceType("configuration");
-		Mockito.verify(mockSDMTenantExportResource).setTenant(mockTenantExportResourceBuilder.build(exportData));
-		Mockito.verify(mockSDMTenantExportResource).setElectionEvents(mockElectionEventExportResourceListBuilder.build(exportData));
-		Mockito.verify(mockSDMTenantExportResource).setSettings(mockSettingsExportResourceListBuilder.build(exportData));
-		Mockito.verify(mockSDMTenantExportResource).setBallots(mockBallotExportResourceListBuilder.build(exportData));
-		Mockito.verify(mockSDMTenantExportResource).setBallotBoxes(mockBallotBoxExportResourceListBuilder.build(exportData));
-		Mockito.verify(mockSDMTenantExportResource).setVotingCardSets(mockVotingCardSetExportResourceListBuilder.build(exportData));
-		Mockito.verify(mockSDMTenantExportResource).setElectoralAuthorities(mockElectoralAuthorityExportResourceListBuilder.build(exportData));
-		Mockito.verify(mockSDMTenantExportResource)
-				.setAdministrationAuthorities(mockAdministrationAuthorityExportResourceListBuilder.build(exportData));
-		Mockito.verify(mockSDMTenantExportResource).setTranslations(mockTranslationExportResourceListBuilder.build(exportData));
+			/* Verifications */
+			assertEquals(mockedConstruction.constructed().size(), 1);
+			final SDMTenantExportResource mockSDMTenantExportResource = mockedConstruction.constructed().get(0);
+			Mockito.verify(mockSDMTenantExportResource).setResourceType("configuration");
+			Mockito.verify(mockSDMTenantExportResource).setTenant(mockTenantExportResourceBuilder.build(exportData));
+			Mockito.verify(mockSDMTenantExportResource).setElectionEvents(mockElectionEventExportResourceListBuilder.build(exportData));
+			Mockito.verify(mockSDMTenantExportResource).setSettings(mockSettingsExportResourceListBuilder.build(exportData));
+			Mockito.verify(mockSDMTenantExportResource).setBallots(mockBallotExportResourceListBuilder.build(exportData));
+			Mockito.verify(mockSDMTenantExportResource).setBallotBoxes(mockBallotBoxExportResourceListBuilder.build(exportData));
+			Mockito.verify(mockSDMTenantExportResource).setVotingCardSets(mockVotingCardSetExportResourceListBuilder.build(exportData));
+			Mockito.verify(mockSDMTenantExportResource).setElectoralAuthorities(mockElectoralAuthorityExportResourceListBuilder.build(exportData));
+			Mockito.verify(mockSDMTenantExportResource)
+					.setAdministrationAuthorities(mockAdministrationAuthorityExportResourceListBuilder.build(exportData));
+			Mockito.verify(mockSDMTenantExportResource).setTranslations(mockTranslationExportResourceListBuilder.build(exportData));
+		}
 	}
 
 	/**

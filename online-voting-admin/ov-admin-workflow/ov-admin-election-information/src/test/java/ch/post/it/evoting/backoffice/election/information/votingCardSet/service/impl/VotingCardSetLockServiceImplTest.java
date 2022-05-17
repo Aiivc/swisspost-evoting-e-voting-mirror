@@ -8,14 +8,19 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.UnlockEntitiesResponse;
@@ -28,6 +33,7 @@ import ch.post.it.evoting.backoffice.election.information.votingCardSet.service.
 /**
  * The Class VotingCardSetLockServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardSetLockServiceImplTest {
 
 	/**
@@ -41,14 +47,6 @@ public class VotingCardSetLockServiceImplTest {
 	 */
 	@Mock
 	private VotingCardSetRepository mockVotingCardSetRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock voting card sets happy path.
@@ -77,16 +75,16 @@ public class VotingCardSetLockServiceImplTest {
 		votingCardSets.add(votingCardSet);
 
 		/* Expectations */
-		Mockito.when(mockVotingCardSetRepository.findOne(vcsId)).thenReturn(votingCardSet);
+		Mockito.when(mockVotingCardSetRepository.findById(vcsId)).thenReturn(Optional.of(votingCardSet));
 
-		Mockito.when(mockVotingCardSetRepository.findAll(votingCardSetsToLock)).thenReturn(votingCardSets);
+		Mockito.when(mockVotingCardSetRepository.findAllById(votingCardSetsToLock)).thenReturn(votingCardSets);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockVotingCardSets(electionEventId, votingCardSetsToLock);
 
 		/* Verification */
-		Mockito.verify(mockVotingCardSetRepository).findOne(vcsId);
-		Mockito.verify(mockVotingCardSetRepository).findAll(votingCardSetsToLock);
+		Mockito.verify(mockVotingCardSetRepository).findById(vcsId);
+		Mockito.verify(mockVotingCardSetRepository).findAllById(votingCardSetsToLock);
 		Mockito.verify(mockVotingCardSetRepository).save(votingCardSet);
 
 		assertNotNull(lockEntitiesResponse);
@@ -120,15 +118,15 @@ public class VotingCardSetLockServiceImplTest {
 		votingCardSets.add(votingCardSet);
 
 		/* Expectations */
-		Mockito.when(mockVotingCardSetRepository.findOne(vcsId)).thenReturn(votingCardSet);
-		Mockito.when(mockVotingCardSetRepository.findAll(votingCardSetsToLock)).thenReturn(votingCardSets);
+		Mockito.when(mockVotingCardSetRepository.findById(vcsId)).thenReturn(Optional.of(votingCardSet));
+		Mockito.when(mockVotingCardSetRepository.findAllById(votingCardSetsToLock)).thenReturn(votingCardSets);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockVotingCardSets(electionEventId, votingCardSetsToLock);
 
 		/* Verification */
-		Mockito.verify(mockVotingCardSetRepository).findOne(vcsId);
-		Mockito.verify(mockVotingCardSetRepository).findAll(votingCardSetsToLock);
+		Mockito.verify(mockVotingCardSetRepository).findById(vcsId);
+		Mockito.verify(mockVotingCardSetRepository).findAllById(votingCardSetsToLock);
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesNotFound());
@@ -154,16 +152,16 @@ public class VotingCardSetLockServiceImplTest {
 		votingCardSetsToLock.add(vcsId);
 
 		/* Expectations */
-		Mockito.when(mockVotingCardSetRepository.findOne(vcsId)).thenReturn(null);
+		Mockito.when(mockVotingCardSetRepository.findById(vcsId)).thenReturn(Optional.empty());
 
-		Mockito.when(mockVotingCardSetRepository.findAll(votingCardSetsToLock)).thenReturn(null);
+		Mockito.when(mockVotingCardSetRepository.findAllById(votingCardSetsToLock)).thenReturn(Collections.emptyList());
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockVotingCardSets(electionEventId, votingCardSetsToLock);
 
 		/* Verification */
-		Mockito.verify(mockVotingCardSetRepository).findOne(vcsId);
-		Mockito.verify(mockVotingCardSetRepository).findAll(votingCardSetsToLock);
+		Mockito.verify(mockVotingCardSetRepository).findById(vcsId);
+		Mockito.verify(mockVotingCardSetRepository).findAllById(votingCardSetsToLock);
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(1, lockEntitiesResponse.getNumberOfEntitiesNotFound());
@@ -192,13 +190,13 @@ public class VotingCardSetLockServiceImplTest {
 		votingCardSet.setElectionEvent(electionEvent);
 
 		/* Expectations */
-		Mockito.when(mockVotingCardSetRepository.findOne(vcsId)).thenReturn(votingCardSet);
+		Mockito.when(mockVotingCardSetRepository.findById(vcsId)).thenReturn(Optional.of(votingCardSet));
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockVotingCardSets(electionEventId, votingCardSetsToLock);
 
 		/* Verification */
-		Mockito.verify(mockVotingCardSetRepository).findOne(vcsId);
+		Mockito.verify(mockVotingCardSetRepository).findById(vcsId);
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesNotFound());
@@ -232,16 +230,16 @@ public class VotingCardSetLockServiceImplTest {
 		votingCardSets.add(votingCardSet);
 
 		/* Expectations */
-		Mockito.when(mockVotingCardSetRepository.findOne("a")).thenReturn(votingCardSet);
+		Mockito.when(mockVotingCardSetRepository.findById("a")).thenReturn(Optional.of(votingCardSet));
 
-		Mockito.when(mockVotingCardSetRepository.findAll(votingCardSetToUnlock)).thenReturn(votingCardSets);
+		Mockito.when(mockVotingCardSetRepository.findAllById(votingCardSetToUnlock)).thenReturn(votingCardSets);
 
 		/* Execution */
 		final UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockVotingCardSets(electionEventId, votingCardSetToUnlock);
 
 		/* Verification */
-		Mockito.verify(mockVotingCardSetRepository).findOne("a");
-		Mockito.verify(mockVotingCardSetRepository).findAll(votingCardSetToUnlock);
+		Mockito.verify(mockVotingCardSetRepository).findById("a");
+		Mockito.verify(mockVotingCardSetRepository).findAllById(votingCardSetToUnlock);
 		Mockito.verify(mockVotingCardSetRepository).save(votingCardSet);
 
 		assertNotNull(unlockEntitiesResponse);
@@ -273,16 +271,16 @@ public class VotingCardSetLockServiceImplTest {
 		votingCardSets.add(votingCardSet);
 
 		/* Expectations */
-		Mockito.when(mockVotingCardSetRepository.findOne("a")).thenReturn(null);
+		Mockito.when(mockVotingCardSetRepository.findById("a")).thenReturn(Optional.empty());
 
-		Mockito.when(mockVotingCardSetRepository.findAll(votingCardSetsToUnlock)).thenReturn(votingCardSets);
+		Mockito.when(mockVotingCardSetRepository.findAllById(votingCardSetsToUnlock)).thenReturn(votingCardSets);
 
 		/* Execution */
 		final UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockVotingCardSets(electionEventId, votingCardSetsToUnlock);
 
 		/* Verification */
-		Mockito.verify(mockVotingCardSetRepository).findOne("a");
-		Mockito.verify(mockVotingCardSetRepository).findAll(votingCardSetsToUnlock);
+		Mockito.verify(mockVotingCardSetRepository).findById("a");
+		Mockito.verify(mockVotingCardSetRepository).findAllById(votingCardSetsToUnlock);
 		Mockito.verify(mockVotingCardSetRepository).save(votingCardSet);
 
 		assertNotNull(unlockEntitiesResponse);
@@ -311,13 +309,13 @@ public class VotingCardSetLockServiceImplTest {
 		votingCardSet.setElectionEvent(electionEvent);
 
 		/* Expectations */
-		Mockito.when(mockVotingCardSetRepository.findOne("a")).thenReturn(votingCardSet);
+		Mockito.when(mockVotingCardSetRepository.findById("a")).thenReturn(Optional.of(votingCardSet));
 
 		/* Execution */
 		final UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockVotingCardSets(electionEventId, votingCardSetsToUnlock);
 
 		/* Verification */
-		Mockito.verify(mockVotingCardSetRepository).findOne("a");
+		Mockito.verify(mockVotingCardSetRepository).findById("a");
 
 		assertNotNull(unlockEntitiesResponse);
 		assertNull(unlockEntitiesResponse.getEntitiesNotUnlocked());

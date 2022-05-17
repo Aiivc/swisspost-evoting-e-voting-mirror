@@ -11,12 +11,13 @@ import javax.persistence.Id;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.Size;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import ch.post.it.evoting.votingserver.commons.domain.model.Constants;
 import ch.post.it.evoting.votingserver.commons.domain.model.platform.PlatformCAEntity;
+
+import jakarta.validation.constraints.Size;
 
 /**
  * Entity representing the info of a Certificate

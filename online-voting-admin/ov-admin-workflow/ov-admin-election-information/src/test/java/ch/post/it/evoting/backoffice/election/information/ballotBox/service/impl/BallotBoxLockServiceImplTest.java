@@ -5,16 +5,20 @@ package ch.post.it.evoting.backoffice.election.information.ballotBox.service.imp
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.BallotBoxLockService;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
@@ -27,6 +31,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Ballo
 /**
  * The Class BallotBoxLockServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxLockServiceImplTest {
 
 	/**
@@ -40,14 +45,6 @@ public class BallotBoxLockServiceImplTest {
 	 */
 	@Mock
 	private BallotBoxRepository mockBallotBoxRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock ballot boxes happy path.
@@ -71,16 +68,16 @@ public class BallotBoxLockServiceImplTest {
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
-		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToLock)).thenReturn(ballotBoxes);
+		Mockito.when(mockBallotBoxRepository.findAllById(ballotBoxesToLock)).thenReturn(ballotBoxes);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
-		Mockito.verify(mockBallotBoxRepository).findAll(ballotBoxesToLock);
+		Mockito.verify(mockBallotBoxRepository).findById("a");
+		Mockito.verify(mockBallotBoxRepository).findAllById(ballotBoxesToLock);
 		Mockito.verify(mockBallotBoxRepository).save(ballotBox);
 
 		assertNotNull(lockEntitiesResponse);
@@ -113,16 +110,16 @@ public class BallotBoxLockServiceImplTest {
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
-		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToLock)).thenReturn(ballotBoxes);
+		Mockito.when(mockBallotBoxRepository.findAllById(ballotBoxesToLock)).thenReturn(ballotBoxes);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
-		Mockito.verify(mockBallotBoxRepository).findAll(ballotBoxesToLock);
+		Mockito.verify(mockBallotBoxRepository).findById("a");
+		Mockito.verify(mockBallotBoxRepository).findAllById(ballotBoxesToLock);
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesLocked());
@@ -153,16 +150,16 @@ public class BallotBoxLockServiceImplTest {
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(null);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.empty());
 
-		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToLock)).thenReturn(ballotBoxes);
+		Mockito.when(mockBallotBoxRepository.findAllById(ballotBoxesToLock)).thenReturn(ballotBoxes);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
-		Mockito.verify(mockBallotBoxRepository).findAll(ballotBoxesToLock);
+		Mockito.verify(mockBallotBoxRepository).findById("a");
+		Mockito.verify(mockBallotBoxRepository).findAllById(ballotBoxesToLock);
 		Mockito.verify(mockBallotBoxRepository).save(ballotBox);
 
 		assertNotNull(lockEntitiesResponse);
@@ -189,17 +186,14 @@ public class BallotBoxLockServiceImplTest {
 		ballotBox.setId("1");
 		ballotBox.setElectionEvent(electionEvent);
 
-		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
-		ballotBoxes.add(ballotBox);
-
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallotBoxes(electionEventId, ballotBoxesToLock);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
+		Mockito.verify(mockBallotBoxRepository).findById("a");
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesNotFound());
@@ -208,7 +202,7 @@ public class BallotBoxLockServiceImplTest {
 		assertEquals("id", lockEntitiesResponse.getErrors().get(0).getField());
 		assertEquals("a", lockEntitiesResponse.getErrors().get(0).getValue());
 		assertEquals("system.invalid.election.event.id.for.ballotBox", lockEntitiesResponse.getErrors().get(0).getCode());
-		assertEquals(null, lockEntitiesResponse.getResourceType());
+		assertNull(lockEntitiesResponse.getResourceType());
 	}
 
 	/**
@@ -233,20 +227,20 @@ public class BallotBoxLockServiceImplTest {
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
-		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToUnlock)).thenReturn(ballotBoxes);
+		Mockito.when(mockBallotBoxRepository.findAllById(ballotBoxesToUnlock)).thenReturn(ballotBoxes);
 
 		/* Execution */
 		final UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
-		Mockito.verify(mockBallotBoxRepository).findAll(ballotBoxesToUnlock);
+		Mockito.verify(mockBallotBoxRepository).findById("a");
+		Mockito.verify(mockBallotBoxRepository).findAllById(ballotBoxesToUnlock);
 		Mockito.verify(mockBallotBoxRepository).save(ballotBox);
 
 		assertNotNull(unlockEntitiesResponse);
-		assertEquals(null, unlockEntitiesResponse.getEntitiesNotUnlocked());
+		assertNull(unlockEntitiesResponse.getEntitiesNotUnlocked());
 		assertEquals(0, unlockEntitiesResponse.getNumberOfEntitiesNotFound());
 		assertEquals(0, unlockEntitiesResponse.getErrors().size());
 		assertEquals("BallotBox", unlockEntitiesResponse.getResourceType());
@@ -274,20 +268,20 @@ public class BallotBoxLockServiceImplTest {
 		ballotBoxes.add(ballotBox);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(null);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.empty());
 
-		Mockito.when(mockBallotBoxRepository.findAll(ballotBoxesToUnlock)).thenReturn(ballotBoxes);
+		Mockito.when(mockBallotBoxRepository.findAllById(ballotBoxesToUnlock)).thenReturn(ballotBoxes);
 
 		/* Execution */
 		final UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
-		Mockito.verify(mockBallotBoxRepository).findAll(ballotBoxesToUnlock);
+		Mockito.verify(mockBallotBoxRepository).findById("a");
+		Mockito.verify(mockBallotBoxRepository).findAllById(ballotBoxesToUnlock);
 		Mockito.verify(mockBallotBoxRepository).save(ballotBox);
 
 		assertNotNull(unlockEntitiesResponse);
-		assertEquals(null, unlockEntitiesResponse.getEntitiesNotUnlocked());
+		assertNull(unlockEntitiesResponse.getEntitiesNotUnlocked());
 		assertEquals(0, unlockEntitiesResponse.getNumberOfEntitiesNotFound());
 		assertEquals(0, unlockEntitiesResponse.getErrors().size());
 		assertEquals("BallotBox", unlockEntitiesResponse.getResourceType());
@@ -311,20 +305,17 @@ public class BallotBoxLockServiceImplTest {
 		ballotBox.setId("1");
 		ballotBox.setElectionEvent(electionEvent);
 
-		final List<BallotBox> ballotBoxes = new ArrayList<BallotBox>();
-		ballotBoxes.add(ballotBox);
-
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final UnlockEntitiesResponse unlockEntitiesResponse = classUnderTest.unlockBallotBoxes(electionEventId, ballotBoxesToUnlock);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
+		Mockito.verify(mockBallotBoxRepository).findById("a");
 
 		assertNotNull(unlockEntitiesResponse);
-		assertEquals(null, unlockEntitiesResponse.getEntitiesNotUnlocked());
+		assertNull(unlockEntitiesResponse.getEntitiesNotUnlocked());
 		assertEquals(0, unlockEntitiesResponse.getNumberOfEntitiesNotFound());
 		assertEquals(1, unlockEntitiesResponse.getErrors().size());
 		assertEquals("BallotBox", unlockEntitiesResponse.getErrors().get(0).getResource());

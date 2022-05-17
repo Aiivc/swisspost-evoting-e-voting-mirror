@@ -25,10 +25,12 @@ import java.util.Map;
 import org.apache.commons.io.FileUtils;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -45,6 +47,7 @@ import ch.post.it.evoting.configuration.core.votingCard.rest.resource.EntitiesTo
 import ch.post.it.evoting.configuration.core.votingCard.service.VotingCardBlockProxy;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardBlockProxyImplTest {
 
 	private static final String ELECTION_EVENT_ID = "1";
@@ -75,9 +78,6 @@ public class VotingCardBlockProxyImplTest {
 
 	@Before
 	public void setup() {
-
-		MockitoAnnotations.initMocks(this);
-
 		Mockito.when(keyStoreService.getPrivateKey()).thenReturn(getPrivateKey());
 
 		final Map<String, HttpHandler> httpHandlers = new HashMap<>();

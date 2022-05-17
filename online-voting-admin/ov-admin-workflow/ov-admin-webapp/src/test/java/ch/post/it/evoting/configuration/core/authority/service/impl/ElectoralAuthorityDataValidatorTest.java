@@ -15,10 +15,12 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.contrib.java.lang.system.EnvironmentVariables;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 import org.springframework.validation.FieldError;
 
@@ -40,6 +42,7 @@ import ch.post.it.evoting.configuration.core.commons.error.CustomAbstractBinding
 /**
  * The Class ElectoralAuthorityDataValidatorTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectoralAuthorityDataValidatorTest {
 
 	@ClassRule
@@ -86,14 +89,6 @@ public class ElectoralAuthorityDataValidatorTest {
 	@BeforeClass
 	public static void setupALL() {
 		ENVIRONMENT_VARIABLES.set("LOCKED_IGNORE_STRATEGY", "false");
-	}
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**

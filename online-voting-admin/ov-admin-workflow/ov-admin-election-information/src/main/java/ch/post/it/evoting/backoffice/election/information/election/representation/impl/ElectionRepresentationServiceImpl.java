@@ -44,8 +44,7 @@ public class ElectionRepresentationServiceImpl implements ElectionRepresentation
 
 	@Override
 	public void storeElectionRepresentation(final Stream<Representation> representations) {
-		final Iterable<Representation> representationsIterable = () -> representations.iterator();
-		representationRepository.save(representationsIterable);
+		representationRepository.saveAll(representations::iterator);
 	}
 
 	private ElectionRepresentation buildElectionRepresentation(final ElectionEvent electionEvent) {
@@ -62,7 +61,7 @@ public class ElectionRepresentationServiceImpl implements ElectionRepresentation
 		final BigInteger g = new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG());
 
 		// Request just one element, the lowest prime not used
-		final PageRequest pageRequest = new PageRequest(0, 1);
+		final PageRequest pageRequest = PageRequest.of(0, 1);
 
 		final List<Representation> firstRepresentationAvailable = representationRepository
 				.findLowestAvailableRepresentationByElectionEvent(electionEvent, electionEvent.getEncryptionParameters().getId(), g, pageRequest);

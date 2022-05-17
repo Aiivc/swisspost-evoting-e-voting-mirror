@@ -1,6 +1,9 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
+import toolbarTemplate from './toolbar.html';
+
 angular
     .module('ovToolbar', [])
 
@@ -17,7 +20,7 @@ angular
         return {
             restrict: 'E',
             transclude: true,
-            templateUrl: 'app/directives/toolbar/toolbar.html',
+            template: toolbarTemplate,
 
             link: function (scope) {
                 scope.getMainTitle = function () {

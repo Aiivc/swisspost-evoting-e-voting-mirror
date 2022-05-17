@@ -10,7 +10,7 @@ const createConfirmMessage = require("../../src/protocol/create-confirm-message"
 
 describe('Create confirm message', function () {
 
-	const testData = require('../mocks/testdata.json');
+	const testData = require('../tools/data/testdata.json');
 	const startVotingKey = testData.startVotingKey;
 	const eeId = testData.eventId;
 	const derived = OV.parseStartVotingKey(startVotingKey, eeId);

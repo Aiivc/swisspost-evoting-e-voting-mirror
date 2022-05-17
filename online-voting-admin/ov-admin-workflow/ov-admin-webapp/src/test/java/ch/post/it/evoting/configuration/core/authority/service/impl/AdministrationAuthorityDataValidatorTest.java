@@ -9,10 +9,12 @@ import java.text.ParseException;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.bean.BoardMember;
@@ -29,6 +31,7 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 /**
  * The Class AdministrationAuthorityDataValidatorTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityDataValidatorTest {
 
 	/**
@@ -67,14 +70,6 @@ public class AdministrationAuthorityDataValidatorTest {
 	 */
 	@Mock
 	private FieldStrictnessValidator mockFieldStrictnessValidator;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test validate without errors.

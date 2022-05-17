@@ -7,15 +7,18 @@ import javax.ws.rs.core.MediaType;
 
 import com.google.gson.JsonArray;
 
+import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
 import okhttp3.RequestBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.Headers;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 
 public interface MessageBrokerOrchestratorClient {
@@ -35,5 +38,39 @@ public interface MessageBrokerOrchestratorClient {
 			final String xForwardedFor,
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId);
+
+	@POST("api/v1/configuration/setupvoting/longvotecastreturncodesallowlist/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<Void> uploadLongVoteCastReturnCodesAllowList(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			final String verificationCardSetId,
+			@Body
+			final RequestBody longVoteCastReturnCodesAllowListPayload);
+
+	@PUT("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mix")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<Void> createMixDecryptOnline(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_BALLOT_BOX_ID)
+			final String ballotBoxId);
+
+	@GET("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<String> checkMixDecryptOnlineStatus(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_BALLOT_BOX_ID)
+			final String ballotBoxId);
+
+	@GET("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/download")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<MixDecryptOnlinePayload> downloadMixDecryptOnline(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_BALLOT_BOX_ID)
+			final String ballotBoxId);
 
 }

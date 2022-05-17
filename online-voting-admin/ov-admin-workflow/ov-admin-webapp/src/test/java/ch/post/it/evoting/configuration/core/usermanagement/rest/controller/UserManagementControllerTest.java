@@ -7,10 +7,12 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.ResponseEntity;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
@@ -19,6 +21,7 @@ import ch.post.it.evoting.configuration.core.usermanagement.rest.resource.UserRe
 import ch.post.it.evoting.configuration.core.usermanagement.service.UserManagementService;
 import ch.post.it.evoting.configuration.core.usermanagement.service.beans.UserResourceResponse;
 
+@RunWith(MockitoJUnitRunner.class)
 public class UserManagementControllerTest {
 
 	@InjectMocks
@@ -26,11 +29,6 @@ public class UserManagementControllerTest {
 
 	@Mock
 	private UserManagementService userManagementService;
-
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	@Test
 	public void getUserListSuccessful() {

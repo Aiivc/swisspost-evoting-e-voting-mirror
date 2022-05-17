@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMContext;
+import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMOutput;
 import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMService;
 import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRService;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
@@ -63,10 +65,18 @@ class KeyGenerationService {
 		ccrjReturnCodesKeysService.save(newCcrjReturnCodesKeys);
 
 		// Generate ccm election key pair and save it.
-		final ElGamalMultiRecipientKeyPair ccmElectionKeyPair = setupTallyCCMService.setupTallyCCM(encryptionParameters);
-		ccmjElectionKeysService.save(electionEventId, ccmElectionKeyPair);
+		final SetupTallyCCMContext context = new SetupTallyCCMContext.Builder()
+				.electionEventId(electionEventId)
+				.gqGroup(encryptionParameters)
+				.nodeId(nodeId)
+				.build();
 
-		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey(), ccmElectionKeyPair.getPublicKey());
+		final SetupTallyCCMOutput setupTallyCCMOutput = setupTallyCCMService.setupTallyCCM(context);
+
+		ccmjElectionKeysService.save(electionEventId, setupTallyCCMOutput.getCcmjElectionKeyPair());
+
+		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey(),
+				setupTallyCCMOutput.getCcmjElectionKeyPair().getPublicKey(), setupTallyCCMOutput.getSchnorrProofs());
 	}
 
 	ElectionSigningKeys generateElectionSigningKeys(final String electionEventId) throws KeyManagementException {

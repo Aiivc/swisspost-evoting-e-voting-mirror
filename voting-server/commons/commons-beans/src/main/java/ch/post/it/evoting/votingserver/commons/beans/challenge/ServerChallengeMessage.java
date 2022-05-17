@@ -3,12 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.commons.beans.challenge;
 
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
-
 import ch.post.it.evoting.domain.election.errors.SemanticErrorGroup;
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
 import ch.post.it.evoting.domain.election.model.constants.Patterns;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 
 /**
  * Class containing information of server challenge including challenge, timestamp and signature.

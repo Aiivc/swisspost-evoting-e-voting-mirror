@@ -4,7 +4,7 @@
 package ch.post.it.evoting.backoffice.election.information.election.representation.impl;
 
 import static org.hamcrest.Matchers.is;
-import static org.mockito.Matchers.any;
+import static org.mockito.Mockito.any;
 
 import java.math.BigInteger;
 import java.text.ParseException;
@@ -13,17 +13,19 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Optional;
 
+import org.hamcrest.MatcherAssert;
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
-import org.junit.rules.ExpectedException;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnit;
+import org.mockito.junit.MockitoRule;
 import org.springframework.data.domain.Pageable;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.TestExecutionListeners;
@@ -51,9 +53,6 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Repre
 @TestExecutionListeners({ DependencyInjectionTestExecutionListener.class, DirtiesContextTestExecutionListener.class,
 		TransactionalTestExecutionListener.class, DbUnitTestExecutionListener.class })
 public class ElectionRepresentationServiceImplTest {
-
-	@Rule
-	public ExpectedException exceptionRule = ExpectedException.none();
 	@Mock
 	private ElectionEventRepository electionEventRepository;
 	@Mock
@@ -63,12 +62,14 @@ public class ElectionRepresentationServiceImplTest {
 	@InjectMocks
 	private ElectionRepresentationServiceImpl electionRepresentationService;
 
+	@Rule
+	public MockitoRule rule = MockitoJUnit.rule();
+
 	@Before
 	public void setup() throws ParseException {
-		MockitoAnnotations.initMocks(this);
 		final ElectionEvent electionEvent = generateElectionEvent();
-		Mockito.doReturn(electionEvent).when(electionEventRepository).findOne("51");
-		Mockito.doReturn(generateOption()).when(optionRepository).findOne("candidate");
+		Mockito.doReturn(Optional.of(electionEvent)).when(electionEventRepository).findById("51");
+		Mockito.doReturn(Optional.of(generateOption())).when(optionRepository).findById("candidate");
 	}
 
 	private Representation generateRepresentation(final BigInteger id) {
@@ -134,6 +135,7 @@ public class ElectionRepresentationServiceImplTest {
 		encryptionParameters.setEncryptionParameterQ(
 				"8185259497159793380159895763146767663788219323391069709923002090418551763564517977371021795304710684832972373293942907460425847273228445883822472729562211276881708293257669989007077226079843554580545317683800174632467462070873041030176741653427676096179366225977616000296888777215899490787264927157325546043244213195388405683562504775673044659657555754638673558733553957036819728402579547281296977097980265568026104009671696453408000508744025683259061202409983602300713652133690119131956946329475140796877947373669563265509013399491392665539532563187727646704532770365823469904320136696927628115410254608705755029379");
 		encryptionParameters.setEncryptionParameterG("2");
+		encryptionParameters.setId("someId");
 		electionEvent.setEncryptionParameters(encryptionParameters);
 
 		electionEvent.setElectionEventSettings(electionEventSettings);
@@ -143,9 +145,8 @@ public class ElectionRepresentationServiceImplTest {
 
 	@Test
 	public void assignElectionRepresentations_Prime11() {
-
-		final ElectionEvent electionEvent = electionEventRepository.findOne("51");
-		final Option option = optionRepository.findOne("candidate");
+		final ElectionEvent electionEvent = electionEventRepository.findById("51").orElseThrow(IllegalStateException::new);
+		final Option option = optionRepository.findById("candidate").orElseThrow(IllegalStateException::new);
 		Mockito.doReturn(Arrays.asList(generateRepresentation(BigInteger.valueOf(11)), generateRepresentation(BigInteger.valueOf(13)),
 						generateRepresentation(BigInteger.valueOf(23)), generateRepresentation(BigInteger.valueOf(37)),
 						generateRepresentation(BigInteger.valueOf(53)), generateRepresentation(BigInteger.valueOf(59)),
@@ -156,15 +157,16 @@ public class ElectionRepresentationServiceImplTest {
 
 		electionRepresentationService.assignElectionRepresentations(electionEvent, new HashSet<>(Collections.singletonList(option)));
 
-		Assert.assertThat(option.getElectionRepresentation().getPrimaryKey().getElectionEvent(), is(electionEvent));
-		Assert.assertThat(option.getElectionRepresentation().getPrimaryKey().getRepresentation(), is(generateRepresentation(BigInteger.valueOf(11))));
+		MatcherAssert.assertThat(option.getElectionRepresentation().getPrimaryKey().getElectionEvent(), is(electionEvent));
+		MatcherAssert.assertThat(option.getElectionRepresentation().getPrimaryKey().getRepresentation(),
+				is(generateRepresentation(BigInteger.valueOf(11))));
 	}
 
 	@Test
 	public void assignElectionRepresentations_Prime37() {
 
-		final ElectionEvent electionEvent = electionEventRepository.findOne("51");
-		final Option option = optionRepository.findOne("candidate");
+		final ElectionEvent electionEvent = electionEventRepository.findById("51").orElseThrow(IllegalStateException::new);
+		final Option option = optionRepository.findById("candidate").orElseThrow(IllegalStateException::new);
 
 		Mockito.doReturn(Arrays.asList(generateRepresentation(BigInteger.valueOf(7)), generateRepresentation(BigInteger.valueOf(19)),
 						generateRepresentation(BigInteger.valueOf(31)), generateRepresentation(BigInteger.valueOf(37)),
@@ -176,20 +178,22 @@ public class ElectionRepresentationServiceImplTest {
 
 		electionRepresentationService.assignElectionRepresentations(electionEvent, new HashSet<>(Collections.singletonList(option)));
 
-		Assert.assertThat(option.getElectionRepresentation().getPrimaryKey().getElectionEvent(), is(electionEvent));
-		Assert.assertThat(option.getElectionRepresentation().getPrimaryKey().getRepresentation(), is(generateRepresentation(BigInteger.valueOf(7))));
+		MatcherAssert.assertThat(option.getElectionRepresentation().getPrimaryKey().getElectionEvent(), is(electionEvent));
+		MatcherAssert.assertThat(option.getElectionRepresentation().getPrimaryKey().getRepresentation(),
+				is(generateRepresentation(BigInteger.valueOf(7))));
 	}
 
 	@Test
 	public void assignElectionRepresentations_No_More_Primes_Left() {
 
-		final ElectionEvent electionEvent = electionEventRepository.findOne("51");
-		final Option option = optionRepository.findOne("candidate");
+		final ElectionEvent electionEvent = electionEventRepository.findById("51").orElseThrow(IllegalStateException::new);
+		final Option option = optionRepository.findById("candidate").orElseThrow(IllegalStateException::new);
 		Mockito.doReturn(new ArrayList<>()).when(representationRepository)
 				.findLowestAvailableRepresentationByElectionEvent(any(ElectionEvent.class), any(String.class), any(BigInteger.class),
 						any(Pageable.class));
-		exceptionRule.expect(IllegalStateException.class);
-		exceptionRule.expectMessage("Failed to find a Representation for the Election Event, no more primes available to assign.");
-		electionRepresentationService.assignElectionRepresentations(electionEvent, new HashSet<>(Collections.singletonList(option)));
+
+		Assert.assertThrows("Failed to find a Representation for the Election Event, no more primes available to assign.",
+				IllegalStateException.class,
+				() -> electionRepresentationService.assignElectionRepresentations(electionEvent, new HashSet<>(Collections.singletonList(option))));
 	}
 }

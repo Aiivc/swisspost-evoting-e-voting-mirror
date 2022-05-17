@@ -14,6 +14,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.SortedMap;
 import java.util.TreeMap;
 
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -166,7 +167,7 @@ public class GenCMTableService {
 		}
 
 		// Order(CMtable, 1). The TreeMap reorders the entries by their key to ensure that the original order of insertion is completely lost.
-		final Map<String, String> ordered_CMtable = new TreeMap<>(CMtable);
+		final SortedMap<String, String> ordered_CMtable = new TreeMap<>(CMtable);
 
 		return new GenCMTableOutput.Builder()
 				.setReturnCodesMappingTable(ordered_CMtable)

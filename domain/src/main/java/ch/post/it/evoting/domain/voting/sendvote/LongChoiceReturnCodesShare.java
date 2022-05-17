@@ -22,6 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
+import ch.post.it.evoting.domain.voting.LongReturnCodesShare;
 
 @JsonDeserialize(as = LongChoiceReturnCodesShare.class)
 @JsonPropertyOrder({ "correlationId", "electionEventId", "verificationCardSetId", "verificationCardId", "requestId", "isCastCode", "nodeId",

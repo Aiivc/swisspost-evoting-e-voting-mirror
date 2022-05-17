@@ -11,14 +11,17 @@ import javax.servlet.http.HttpSession;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.core.AuthenticationException;
 
 /**
  * The Class AuthFailureTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class AuthFailureTest {
 
 	/**
@@ -50,16 +53,6 @@ public class AuthFailureTest {
 	 */
 	@InjectMocks
 	private AuthFailure classUnderTest;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-
-		classUnderTest = new AuthFailure();
-	}
 
 	/**
 	 * Test on authentication failure.

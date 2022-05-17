@@ -4,19 +4,20 @@
 package ch.post.it.evoting.distributedprocessing.commands;
 
 import java.util.List;
-import java.util.Optional;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
+@Transactional(propagation = Propagation.MANDATORY)
 public interface CommandRepository extends CrudRepository<Command, CommandId> {
 
 	boolean existsByContextIdAndContext(String contextId, String context);
 
-	Optional<Command> findByContextIdAndContextAndNodeId(String contextId, String context, Integer nodeId);
+	List<Command> findAllByContextIdAndContextAndNodeId(String contextId, String context, Integer nodeId);
 
 	@Transactional(isolation = Isolation.SERIALIZABLE)
 	List<Command> findAllByCorrelationId(String correlationId);

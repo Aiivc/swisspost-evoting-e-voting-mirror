@@ -284,7 +284,7 @@ public class UserManagementServiceImpl implements UserManagementService {
 		final RemoveEntitiesResponse response = new RemoveEntitiesResponse();
 
 		for (final String removeEntityId : entitiesToRemove.getIdsToRemove()) {
-			userRepository.delete(removeEntityId);
+			userRepository.deleteById(removeEntityId);
 		}
 
 		response.setTotalEntities(entitiesToRemove.getIdsToRemove().size());

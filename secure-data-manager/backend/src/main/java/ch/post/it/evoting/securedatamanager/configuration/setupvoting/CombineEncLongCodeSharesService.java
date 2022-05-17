@@ -85,6 +85,7 @@ public class CombineEncLongCodeSharesService {
 			final List<GqElement> lVCC_id = new ArrayList<>();
 			final List<HashableString> hlVCC_id = new ArrayList<>();
 
+			// The specification uses 1 indexing, but we are bound to 0 indexing
 			for (int j = 0; j < 4; j++) {
 				c_pC_id = c_pC_id.multiply(C_expPCC.get(id, j));
 

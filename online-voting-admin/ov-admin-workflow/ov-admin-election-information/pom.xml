@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.admin</groupId>
 		<artifactId>ov-admin-workflow</artifactId>
-		<version>0.14.1.0</version>
+		<version>0.14.2.0</version>
 	</parent>
 
 	<artifactId>ov-admin-election-information</artifactId>
@@ -15,18 +15,47 @@
 	<description>Online Voting - Admin Election Information Module of Scytl Online Voting product</description>
 
 	<dependencies>
-
-		<!-- voting server commons -->
 		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>commons-infrastructure</artifactId>
+			<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>
+			<artifactId>crypto-primitives-domain</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.okhttp3</groupId>
+			<artifactId>okhttp</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.okhttp3</groupId>
+			<artifactId>logging-interceptor</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.retrofit2</groupId>
+			<artifactId>retrofit</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.retrofit2</groupId>
+			<artifactId>converter-gson</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.retrofit2</groupId>
+			<artifactId>adapter-rxjava</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.retrofit2</groupId>
+			<artifactId>converter-jackson</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>javax</groupId>
+			<artifactId>javaee-api</artifactId>
 		</dependency>
 
 		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
-			<artifactId>commons-lib</artifactId>
+			<groupId>org.glassfish</groupId>
+			<artifactId>javax.json</artifactId>
 		</dependency>
-
+		<dependency>
+			<groupId>commons-codec</groupId>
+			<artifactId>commons-codec</artifactId>
+		</dependency>
 		<!-- Spring Context - Application context runtime, including scheduling
 				and remoting abstractions -->
 		<dependency>
@@ -147,15 +176,8 @@
 		<!-- Mocking frameworks used in the unit tests -->
 		<dependency>
 			<groupId>org.mockito</groupId>
-			<artifactId>mockito-all</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.powermock</groupId>
-			<artifactId>powermock-api-mockito</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.powermock</groupId>
-			<artifactId>powermock-module-junit4</artifactId>
+			<artifactId>mockito-core</artifactId>
+			<scope>test</scope>
 		</dependency>
 
 		<!-- Hamcrest -->
@@ -183,6 +205,10 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptolib</groupId>
 			<artifactId>cryptolib</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>javax.annotation</groupId>
+			<artifactId>javax.annotation-api</artifactId>
 		</dependency>
 
 	</dependencies>

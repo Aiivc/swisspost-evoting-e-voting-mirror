@@ -8,6 +8,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -85,10 +86,10 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		Page<Ballot> page = null;
-		BallotPage ballotPage = null;
+		Page<Ballot> page;
+		BallotPage ballotPage;
 
 		try {
 			if (excludedBallotIds == null || excludedBallotIds.isEmpty()) {
@@ -131,16 +132,16 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
 		Page<Contest> page = null;
 
 		try {
 			if (excludedContestIds == null || excludedContestIds.isEmpty()) {
 
-				final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
-				if (electionEvent != null) {
-					page = contestRepository.findByElectionEvent(electionEvent, pageRequest);
+				final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
+				if (electionEvent.isPresent()) {
+					page = contestRepository.findByElectionEvent(electionEvent.get(), pageRequest);
 				}
 			} else {
 				page = contestRepository.findNotBoundToBallotContests(electionEventId, excludedContestIds, pageRequest);
@@ -168,17 +169,19 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 		LogUtil.debug(ActionOnResource.UNBIND, "OBJECT_ID=" + ballotId + " Unbinding contests from ballot.");
 
-		final Ballot ballot = ballotRepository.findOne(ballotId);
+		final Optional<Ballot> ballotOpt = ballotRepository.findById(ballotId);
 
-		if (ballot == null) {
+		if (!ballotOpt.isPresent()) {
 			throw new ContestsBallotsBindingException("Ballot id not found");
 		}
+
+		final Ballot ballot = ballotOpt.get();
 
 		if (ballot.getContestsBallots().isEmpty()) {
 			return;
 		}
 
-		contestsBallotsRepository.delete(ballot.getContestsBallots());
+		contestsBallotsRepository.deleteAll(ballot.getContestsBallots());
 		ballot.getContestsBallots().clear();
 		ballotRepository.saveAndFlush(ballot);
 
@@ -200,22 +203,22 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 		final Set<ContestsBallots> boundContestsBallots = new HashSet<ContestsBallots>();
 
-		final Ballot ballot = ballotRepository.findOne(ballotId);
-		if (ballot == null) {
+		final Optional<Ballot> ballot = ballotRepository.findById(ballotId);
+		if (!ballot.isPresent()) {
 			throw new ContestsBallotsBindingException("Ballot id not found");
 		}
 
 		for (int i = 0; i < contestIds.size(); i++) {
 
-			final Contest contest = contestRepository.findOne(contestIds.get(i));
+			final Optional<Contest> contest = contestRepository.findById(contestIds.get(i));
 
-			if (contest == null) {
+			if (!contest.isPresent()) {
 				throw new ContestsBallotsBindingException("Contest id not found");
 			}
 
 			final ContestsBallots contestsBallots = new ContestsBallots();
-			contestsBallots.getPrimaryKey().setBallot(ballot);
-			contestsBallots.getPrimaryKey().setContest(contest);
+			contestsBallots.getPrimaryKey().setBallot(ballot.get());
+			contestsBallots.getPrimaryKey().setContest(contest.get());
 			contestsBallots.setContestOrder(i);
 			boundContestsBallots.add(contestsBallots);
 
@@ -358,13 +361,13 @@ public class BallotsAndContestsBindingServiceImpl implements BallotsAndContestsB
 
 			for (final String ballotId : frontendBoundBallotIds) {
 
-				final Ballot ballot = ballotRepository.findOne(ballotId);
+				final Optional<Ballot> ballot = ballotRepository.findById(ballotId);
 
-				if (ballot == null) {
+				if (!ballot.isPresent()) {
 					continue;
 				}
 
-				frontendBoundBallots.add(ballot);
+				frontendBoundBallots.add(ballot.get());
 			}
 		}
 

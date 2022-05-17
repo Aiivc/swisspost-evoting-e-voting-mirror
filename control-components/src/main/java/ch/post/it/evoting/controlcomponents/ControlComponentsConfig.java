@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponents;
 
+import java.io.IOException;
+
 import javax.sql.DataSource;
 
 import org.springframework.context.annotation.Bean;
@@ -26,10 +28,14 @@ import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificate
 import ch.post.it.evoting.cryptolib.primitives.service.PollingPrimitivesServiceFactory;
 import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
@@ -69,6 +75,11 @@ public class ControlComponentsConfig {
 	@Bean
 	public ZeroKnowledgeProof zeroKnowledgeProof() {
 		return new ZeroKnowledgeProofService();
+	}
+
+	@Bean
+	public ElGamal elGamalService() {
+		return new ElGamalService();
 	}
 
 	@Bean
@@ -120,5 +131,11 @@ public class ControlComponentsConfig {
 	@Bean
 	KDFService kdfService() {
 		return KDFService.getInstance();
+	}
+
+	@Bean
+	SignatureKeystoreService<Alias> keystoreService(final KeystoreRepository repository, HashService hashService) throws IOException {
+		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+				keystore -> KeyStoreValidator.validateKeyStore(keystore, repository.getKeystoreAlias()), repository.getKeystoreAlias(), hashService);
 	}
 }

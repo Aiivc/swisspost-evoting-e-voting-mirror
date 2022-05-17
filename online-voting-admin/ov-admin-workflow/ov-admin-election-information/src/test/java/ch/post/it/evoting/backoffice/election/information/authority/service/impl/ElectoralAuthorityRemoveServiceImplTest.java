@@ -8,13 +8,16 @@ import static org.junit.Assert.assertNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.ElectoralAuthorityRemoveService;
 import ch.post.it.evoting.backoffice.election.information.binding.service.BindingsResolverService;
@@ -33,6 +36,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Elect
 /**
  * The Class ElectoralAuthorityRemoveServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectoralAuthorityRemoveServiceImplTest {
 
 	/**
@@ -90,14 +94,6 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 	private BindingsResolverService mockBindingsResolverService;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test delete electoral authorities happy path.
 	 */
 	@Test
@@ -121,7 +117,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
+		Mockito.when(mockElectoralAuthorityRepository.findById("a")).thenReturn(Optional.of(electoralAuthority));
 
 		/* Execution */
 		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = classUnderTest
@@ -130,9 +126,9 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockElectoralAuthorityRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockElectoralAuthorityRepository, Mockito.times(2)).findById("a");
 
-		Mockito.verify(mockElectoralAuthorityRepository).delete("a");
+		Mockito.verify(mockElectoralAuthorityRepository).deleteById("a");
 
 		Mockito.verify(mockElectionEventCountersService).updateCount(electionEventCounters, electoralAuthority);
 
@@ -164,7 +160,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
+		Mockito.when(mockElectoralAuthorityRepository.findById("a")).thenReturn(Optional.of(electoralAuthority));
 
 		/* Execution */
 		classUnderTest.deleteElectoralAuthorities(electionEventId, electoralAuthoritiesToDelete);
@@ -172,7 +168,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockElectoralAuthorityRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockElectoralAuthorityRepository, Mockito.times(2)).findById("a");
 	}
 
 	/**
@@ -199,7 +195,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(null);
+		Mockito.when(mockElectoralAuthorityRepository.findById("a")).thenReturn(Optional.empty());
 
 		/* Execution */
 		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = classUnderTest
@@ -208,9 +204,9 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockElectoralAuthorityRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockElectoralAuthorityRepository, Mockito.times(2)).findById("a");
 
-		Mockito.verify(mockElectoralAuthorityRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockElectoralAuthorityRepository, Mockito.never()).deleteById("a");
 
 		assertNotNull(removeElectoralAuthoritiesResponse.getErrors());
 		assertEquals(0, removeElectoralAuthoritiesResponse.getErrors().size());
@@ -240,7 +236,7 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
+		Mockito.when(mockElectoralAuthorityRepository.findById("a")).thenReturn(Optional.of(electoralAuthority));
 
 		/* Execution */
 		final RemoveEntitiesResponse removeElectoralAuthoritiesResponse = classUnderTest
@@ -249,9 +245,9 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockElectoralAuthorityRepository).findOne("a");
+		Mockito.verify(mockElectoralAuthorityRepository).findById("a");
 
-		Mockito.verify(mockElectoralAuthorityRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockElectoralAuthorityRepository, Mockito.never()).deleteById("a");
 
 		assertNotNull(removeElectoralAuthoritiesResponse.getErrors());
 		assertEquals(1, removeElectoralAuthoritiesResponse.getErrors().size());
@@ -283,15 +279,15 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockBindingsResolverService.hasTheElectoralAuthorityBindings("a")).thenReturn(true);
 
-		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
+		Mockito.when(mockElectoralAuthorityRepository.findById("a")).thenReturn(Optional.of(electoralAuthority));
 
 		/* Execution */
 		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
-		Mockito.verify(mockElectoralAuthorityRepository).findOne("a");
+		Mockito.verify(mockElectoralAuthorityRepository).findById("a");
 
-		Mockito.verify(mockElectoralAuthorityRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockElectoralAuthorityRepository, Mockito.never()).deleteById("a");
 
 		assertNotNull(hasBindingsData);
 		assertEquals(0, hasBindingsData.getErrors().size());
@@ -319,13 +315,13 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockBindingsResolverService.hasTheElectoralAuthorityBindings("a")).thenReturn(false);
 
-		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
+		Mockito.when(mockElectoralAuthorityRepository.findById("a")).thenReturn(Optional.of(electoralAuthority));
 
 		/* Execution */
 		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
-		Mockito.verify(mockElectoralAuthorityRepository).findOne("a");
+		Mockito.verify(mockElectoralAuthorityRepository).findById("a");
 
 		assertNotNull(hasBindingsData);
 		assertEquals(0, hasBindingsData.getErrors().size());
@@ -353,15 +349,13 @@ public class ElectoralAuthorityRemoveServiceImplTest {
 		electoralAuthority.setElectionEvent(electionEventOther);
 
 		/* Expectations */
-		Mockito.when(mockBindingsResolverService.hasTheElectoralAuthorityBindings("a")).thenReturn(true);
-
-		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
+		Mockito.when(mockElectoralAuthorityRepository.findById("a")).thenReturn(Optional.of(electoralAuthority));
 
 		/* Execution */
 		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, electoralAuthorityIds);
 
 		/* Verification */
-		Mockito.verify(mockElectoralAuthorityRepository).findOne("a");
+		Mockito.verify(mockElectoralAuthorityRepository).findById("a");
 
 		assertNotNull(hasBindingsData);
 		assertEquals(1, hasBindingsData.getErrors().size());

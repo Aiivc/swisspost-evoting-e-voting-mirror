@@ -42,7 +42,7 @@ public class VoteCastCodeRepositoryDecoratorTest {
 
 	@BeforeClass
 	public static void setup() {
-		MockitoAnnotations.initMocks(VoteCastCodeRepositoryDecoratorTest.class);
+		MockitoAnnotations.openMocks(VoteCastCodeRepositoryDecoratorTest.class);
 	}
 
 	@Test

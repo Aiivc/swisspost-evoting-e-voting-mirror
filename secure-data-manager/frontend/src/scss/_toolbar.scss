@@ -1,25 +1,27 @@
 // ov-toolbar
 // ----------------------------------------
 
+@use 'variables';
+
 ov-toolbar {
-  background-color: $toolbar-bg;
-  color: $toolbar-text;
-  box-shadow: 0px 1px 2px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+  background-color: variables.$toolbar-bg;
+  color: variables.$toolbar-text;
+  box-shadow:0 1px 2px 0 rgba(0, 0, 0, 0.2),0 1px 1px 0 rgba(0, 0, 0, 0.14),0 2px 1px -1px rgba(0, 0, 0, 0.12);
 
   a {
-    color: $toolbar-text;
+    color: variables.$toolbar-text;
     text-decoration: none;
-    border-bottom: 1px solid $toolbar-text;
+    border-bottom: 1px solid variables.$toolbar-text;
 
     &:hover,
     &:focus {
-      color: $toolbar-text-hover;
-      box-shadow: 0 1px 0 $toolbar-text-hover;
+      color: variables.$toolbar-text-hover;
+      box-shadow: 0 1px 0 variables.$toolbar-text-hover;
     }
   }
 
   md-icon {
-    color: $toolbar-text;
+    color: variables.$toolbar-text;
 
     [dir="rtl"] & {
       transform: rotate(180deg);
@@ -32,14 +34,14 @@ ov-toolbar {
 
   md-select {
     .md-select-value {
-      border-bottom-color: $toolbar-text;
+      border-bottom-color: variables.$toolbar-text;
     }
 
     &:not([disabled]):focus,
     &:not([disabled]):hover {
       .md-select-value {
-        border-bottom-color: $toolbar-text;
-        color: $toolbar-text;
+        border-bottom-color: variables.$toolbar-text;
+        color: variables.$toolbar-text;
         border-bottom-width: 2px;
         border-bottom-style: solid;
         padding-bottom: 0;
@@ -51,17 +53,17 @@ ov-toolbar {
     &.md-primary {
       &.md-raised:not([disabled]),
       &.md-fab:not([disabled]) {
-        background-color: $toolbar-primary-bg;
-        color: $toolbar-primary-text;
+        background-color: variables.$toolbar-primary-bg;
+        color: variables.$toolbar-primary-text;
 
         md-icon {
-          color: $toolbar-primary-text;
+          color: variables.$toolbar-primary-text;
         }
 
         &:hover,
         &:focus,
         &.md-focused {
-          background-color: $toolbar-primary-bg-hover;
+          background-color: variables.$toolbar-primary-bg-hover;
         }
       }
     }
@@ -69,16 +71,16 @@ ov-toolbar {
     &.md-secondary {
       &.md-raised:not([disabled]),
       &.md-fab:not([disabled]) {
-        background-color: $toolbar-secondary-bg;
-        color: $toolbar-secondary-text;
+        background-color: variables.$toolbar-secondary-bg;
+        color: variables.$toolbar-secondary-text;
 
         md-icon {
-          color: $toolbar-secondary-text;
+          color: variables.$toolbar-secondary-text;
         }
 
         &:hover,
         &.md-focused {
-          background-color: $toolbar-secondary-bg-hover;
+          background-color: variables.$toolbar-secondary-bg-hover;
         }
       }
     }
@@ -89,7 +91,7 @@ ov-toolbar {
 md-dialog {
   md-toolbar {
     margin: 0;
-    background-color: $toolbar-bg-light;
-    color: $toolbar-bg-light-text;
+    background-color: variables.$toolbar-bg-light;
+    color: variables.$toolbar-bg-light-text;
   }
 }

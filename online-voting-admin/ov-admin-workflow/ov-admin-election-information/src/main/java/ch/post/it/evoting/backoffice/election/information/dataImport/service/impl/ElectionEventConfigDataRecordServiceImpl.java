@@ -105,13 +105,13 @@ public class ElectionEventConfigDataRecordServiceImpl implements ElectionEventCo
 	private ImportRecordPage buildImportRecordPageRequestAndSendIt(final Integer pageNumber, final Integer pageSize, final String[] orderFieldNames,
 			final String[] orderDirections) {
 
-		ImportRecordPage importPage = null;
+		ImportRecordPage importPage;
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		Page<Import> page = null;
+		Page<Import> page;
 
 		try {
 			page = importRepository.findAll(pageRequest);

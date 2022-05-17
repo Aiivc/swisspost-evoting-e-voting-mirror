@@ -12,10 +12,12 @@ import java.util.Set;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
 import ch.post.it.evoting.backoffice.election.information.commons.translation.exception.TranslationException;
@@ -24,6 +26,7 @@ import ch.post.it.evoting.backoffice.election.information.model.entity.Ballot;
 import ch.post.it.evoting.backoffice.election.information.model.entity.Contest;
 import ch.post.it.evoting.backoffice.election.information.model.entity.ContestTranslation;
 
+@RunWith(MockitoJUnitRunner.class)
 public class ContestTranslatorTest {
 
 	@InjectMocks
@@ -33,11 +36,6 @@ public class ContestTranslatorTest {
 	 */
 	@Mock
 	private LocaleService mockLocaleService;
-
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test translate not supported.

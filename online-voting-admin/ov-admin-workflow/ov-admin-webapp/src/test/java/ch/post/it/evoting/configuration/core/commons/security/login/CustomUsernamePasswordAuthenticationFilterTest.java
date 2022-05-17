@@ -6,7 +6,7 @@ package ch.post.it.evoting.configuration.core.commons.security.login;
 import static org.hamcrest.CoreMatchers.containsString;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertThat;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.fail;
 
 import java.nio.charset.StandardCharsets;
@@ -15,10 +15,11 @@ import javax.servlet.http.HttpServletResponse;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.security.authentication.AuthenticationServiceException;
 import org.springframework.security.core.Authentication;
@@ -26,6 +27,7 @@ import org.springframework.security.core.Authentication;
 /**
  * The Class CustomUsernamePasswordAuthenticationFilterTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class CustomUsernamePasswordAuthenticationFilterTest {
 
 	/**
@@ -56,30 +58,7 @@ public class CustomUsernamePasswordAuthenticationFilterTest {
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
 		request = new MockHttpServletRequest();
-		classUnderTest = new CustomUsernamePasswordAuthenticationFilter();
-
-		Whitebox.setInternalState(classUnderTest, "jsonUsername", jsonUsername);
-		Whitebox.setInternalState(classUnderTest, "jsonPw", jsonPw);
-	}
-
-	/**
-	 * Test obtain username.
-	 */
-	@Test
-	public void testObtainUsername() {
-		final String str = classUnderTest.obtainUsername(request);
-		assertEquals(jsonUsername, str);
-	}
-
-	/**
-	 * Test obtain password.
-	 */
-	@Test
-	public void testObtainPassword() {
-		final String str = classUnderTest.obtainPassword(request);
-		assertEquals(jsonPw, str);
 	}
 
 	/**

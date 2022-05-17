@@ -16,11 +16,13 @@ import java.util.Locale;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.bean.BallotBoxPage;
 import ch.post.it.evoting.backoffice.election.information.binding.service.ElectoralAuthorityAndBallotBoxesBindingService;
@@ -42,6 +44,7 @@ import ch.post.it.evoting.configuration.core.commons.validation.PaginationInfoVa
 /**
  * The Class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 
 	/**
@@ -80,7 +83,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 	/**
 	 * The pagination info validator.
 	 */
-	private PaginationInfoValidator paginationInfoValidator;
+	@Spy
+	private PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
 	/**
 	 * The ballot box page.
 	 */
@@ -132,12 +136,6 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 		ballotBoxes.add(bb2);
 
 		ballotBoxPage = new BallotBoxPage(0, 1L, 2, 2, 2, ballotBoxes, "1", "title");
-
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -196,8 +194,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockElectoralAuthorityToBallotBoxesBindingService
-				.getNotBoundBallotBoxesForElectoralAuthority(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject())).thenReturn(null);
+				.getNotBoundBallotBoxesForElectoralAuthority(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any())).thenReturn(null);
 
 		/* Execution */
 		final BallotBoxListResourceWithPagination result = classUnderTest
@@ -207,8 +205,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockElectoralAuthorityToBallotBoxesBindingService)
-				.getNotBoundBallotBoxesForElectoralAuthority(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject());
+				.getNotBoundBallotBoxesForElectoralAuthority(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -1002,8 +1000,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockElectoralAuthorityToBallotBoxesBindingService
-				.getNotBoundBallotBoxesForElectoralAuthority(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject())).thenReturn(ballotBoxPage);
+				.getNotBoundBallotBoxesForElectoralAuthority(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any())).thenReturn(ballotBoxPage);
 	}
 
 	/**
@@ -1014,8 +1012,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingProxyServiceImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockElectoralAuthorityToBallotBoxesBindingService)
-				.getNotBoundBallotBoxesForElectoralAuthority(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject());
+				.getNotBoundBallotBoxesForElectoralAuthority(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any());
 	}
 
 	/**

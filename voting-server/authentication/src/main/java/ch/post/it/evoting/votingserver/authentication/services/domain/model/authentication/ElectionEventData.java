@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Data structure used to upload the election event related data.

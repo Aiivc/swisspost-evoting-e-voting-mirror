@@ -8,9 +8,11 @@ import java.util.Date;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.model.entity.Ballot;
 import ch.post.it.evoting.backoffice.election.information.model.entity.BallotBox;
@@ -33,6 +35,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Votin
 /**
  * The Class DefaultDataSaverTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class DefaultDataSaverTest {
 
 	/**
@@ -100,14 +103,6 @@ public class DefaultDataSaverTest {
 	 */
 	@Mock
 	private AdministrationAuthorityRepository mockAdministrationAuthorityRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test save entities.

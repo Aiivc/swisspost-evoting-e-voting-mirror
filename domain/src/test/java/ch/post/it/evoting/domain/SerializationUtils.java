@@ -67,12 +67,9 @@ import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 public class SerializationUtils {
-
-	private static final GqGroup gqGroup = getGqGroup();
-	private static final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
-	private static ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 	private static final BigInteger ZERO = BigInteger.valueOf(0);
 	private static final BigInteger ONE = BigInteger.valueOf(1);
@@ -81,25 +78,26 @@ public class SerializationUtils {
 	private static final BigInteger FOUR = BigInteger.valueOf(4);
 	private static final BigInteger FIVE = BigInteger.valueOf(5);
 	private static final BigInteger NINE = BigInteger.valueOf(9);
-
-	private static final GqElement gOne = GqElementFactory.fromValue(ONE, gqGroup);
-	private static final GqElement gThree = GqElementFactory.fromValue(THREE, gqGroup);
-	private static final GqElement gFour = GqElementFactory.fromValue(FOUR, gqGroup);
-	private static final GqElement gFive = GqElementFactory.fromValue(FIVE, gqGroup);
-	private static final GqElement gNine = GqElementFactory.fromValue(NINE, gqGroup);
-
+	private static final GqGroup gqGroup = getGqGroup();
+	private static final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 	private static final ZqElement zZero = ZqElement.create(ZERO, zqGroup);
 	private static final ZqElement zOne = ZqElement.create(ONE, zqGroup);
 	private static final ZqElement zTwo = ZqElement.create(TWO, zqGroup);
 	private static final ZqElement zThree = ZqElement.create(THREE, zqGroup);
 	private static final ZqElement zFour = ZqElement.create(FOUR, zqGroup);
+	private static final GqElement gOne = GqElementFactory.fromValue(ONE, gqGroup);
+	private static final GqElement gThree = GqElementFactory.fromValue(THREE, gqGroup);
+	private static final GqElement gFour = GqElementFactory.fromValue(FOUR, gqGroup);
+	private static final GqElement gFive = GqElementFactory.fromValue(FIVE, gqGroup);
+	private static final GqElement gNine = GqElementFactory.fromValue(NINE, gqGroup);
+	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 	private SerializationUtils() {
 		// Intentionally left blank.
 	}
 
 	public static GqGroup getGqGroup() {
-		try (MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
+		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
 			return new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
 		}
@@ -116,17 +114,17 @@ public class SerializationUtils {
 		return new ElGamalMultiRecipientMessage(messageElements);
 	}
 
-	static GroupVector<ElGamalMultiRecipientMessage, GqGroup> getMessages(final int nbr) {
-		return Collections.nCopies(nbr, getMessage()).stream().collect(GroupVector.toGroupVector());
+	static GroupVector<ElGamalMultiRecipientMessage, GqGroup> getMessages(final int copyNumber) {
+		return Collections.nCopies(copyNumber, getMessage()).stream().collect(GroupVector.toGroupVector());
 	}
 
-	public static List<ElGamalMultiRecipientCiphertext> getCiphertexts(final int nbr) {
+	public static List<ElGamalMultiRecipientCiphertext> getCiphertexts(final int copyNumber) {
 		final GqElement gamma = GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup);
 		final List<GqElement> phis = Arrays
 				.asList(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup), GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
 		final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.create(gamma, phis);
 
-		return Collections.nCopies(nbr, ciphertext);
+		return Collections.nCopies(copyNumber, ciphertext);
 	}
 
 	public static ElGamalMultiRecipientCiphertext getSinglePhiCiphertext() {
@@ -136,17 +134,26 @@ public class SerializationUtils {
 		return ElGamalMultiRecipientCiphertext.create(gamma, phis);
 	}
 
-	public static GroupVector<DecryptionProof, ZqGroup> getDecryptionProofs(final int nbr) {
+	public static GroupVector<DecryptionProof, ZqGroup> getDecryptionProofs(final int copyNumber) {
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final ZqElement e = ZqElement.create(2, zqGroup);
 		final GroupVector<ZqElement, ZqGroup> z = GroupVector.of(ZqElement.create(1, zqGroup), ZqElement.create(3, zqGroup));
 		final DecryptionProof decryptionProof = new DecryptionProof(e, z);
 
-		return Collections.nCopies(nbr, decryptionProof).stream().collect(GroupVector.toGroupVector());
+		return Collections.nCopies(copyNumber, decryptionProof).stream().collect(GroupVector.toGroupVector());
 	}
 
-	public static GroupVector<GqElement, GqGroup> getLongChoiceCodes(final int nbr) {
-		return Collections.nCopies(nbr, gFive).stream().collect(GroupVector.toGroupVector());
+	public static GroupVector<SchnorrProof, ZqGroup> getSchnorrProofs(final int copyNumber) {
+		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
+		final ZqElement e = ZqElement.create(2, zqGroup);
+		final ZqElement z = ZqElement.create(2, zqGroup);
+		final SchnorrProof schnorrProof = new SchnorrProof(e, z);
+
+		return Collections.nCopies(copyNumber, schnorrProof).stream().collect(GroupVector.toGroupVector());
+	}
+
+	public static GroupVector<GqElement, GqGroup> getLongChoiceCodes(final int copyNumber) {
+		return Collections.nCopies(copyNumber, gFive).stream().collect(GroupVector.toGroupVector());
 	}
 
 	public static ElGamalMultiRecipientPublicKey getPublicKey() {
@@ -249,7 +256,7 @@ public class SerializationUtils {
 		final JsonNode encryptionGroupNode;
 		try {
 			encryptionGroupNode = mapper.readTree(mapper.writeValueAsString(gqGroup));
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new RuntimeException("Failed to create encryptionGroup node.");
 		}
 
@@ -277,7 +284,7 @@ public class SerializationUtils {
 		final List<GqElement> phis = ciphertext.stream().skip(1).collect(Collectors.toList());
 		final ObjectNode ciphertextNode = mapper.createObjectNode().put("gamma", bigIntegerToHex(gamma.getValue()));
 		final ArrayNode phisArrayNode = ciphertextNode.putArray("phis");
-		for (GqElement phi : phis) {
+		for (final GqElement phi : phis) {
 			phisArrayNode.add(bigIntegerToHex(phi.getValue()));
 		}
 
@@ -286,7 +293,7 @@ public class SerializationUtils {
 
 	public static ArrayNode createCiphertextsNode(final List<ElGamalMultiRecipientCiphertext> ciphertexts) {
 		final ArrayNode ciphertextsArrayNode = mapper.createArrayNode();
-		for (ElGamalMultiRecipientCiphertext ciphertext : ciphertexts) {
+		for (final ElGamalMultiRecipientCiphertext ciphertext : ciphertexts) {
 			ciphertextsArrayNode.add(createCiphertextNode(ciphertext));
 		}
 
@@ -299,12 +306,12 @@ public class SerializationUtils {
 		final List<JsonNode> proofsNodes = decryptionProofs.stream().map(proof -> {
 			try {
 				return mapper.readTree(mapper.writeValueAsString(proof));
-			} catch (JsonProcessingException e) {
+			} catch (final JsonProcessingException e) {
 				throw new RuntimeException("Failed to serialize proofs.");
 			}
 		}).collect(Collectors.toList());
 
-		for (JsonNode jsonNode : proofsNodes) {
+		for (final JsonNode jsonNode : proofsNodes) {
 			decryptionProofsArrayNode.add(jsonNode);
 		}
 
@@ -363,7 +370,7 @@ public class SerializationUtils {
 	public static JsonNode createLVCCNode(final GqElement longVoteCastCode) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(longVoteCastCode));
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to construct long vote cast code node.", e);
 		}
 	}
@@ -453,7 +460,7 @@ public class SerializationUtils {
 				.with_b_prime(GroupVector.of(zFour, zThree)).with_r_prime(zOne).with_s_prime(zThree).with_t_prime(zOne).build();
 
 		// HadamardArgument.
-		GroupVector<GqElement, GqGroup> commitmentsB = GroupVector.of(gNine, gFive);
+		final GroupVector<GqElement, GqGroup> commitmentsB = GroupVector.of(gNine, gFive);
 		final HadamardArgument hadamardArgument = new HadamardArgument(commitmentsB, zeroArgument);
 
 		// SingleValueProductArgument.
@@ -505,7 +512,7 @@ public class SerializationUtils {
 		final JsonNode jsonNode;
 		try {
 			jsonNode = mapper.readTree(getShuffleArgumentJson());
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new RuntimeException("Failed to read ShuffleArgument json.");
 		}
 
@@ -520,7 +527,7 @@ public class SerializationUtils {
 	public static JsonNode createSignatureNode(final CryptoPrimitivesPayloadSignature signature) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(signature));
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new RuntimeException("Failed to serialize signature.");
 		}
 	}
@@ -545,7 +552,7 @@ public class SerializationUtils {
 			final CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
 
 			return (X509Certificate) certificateFactory.generateCertificate(new ByteArrayInputStream(certificateBytes));
-		} catch (Exception e) {
+		} catch (final Exception e) {
 			throw new RuntimeException("Failed to generate X509Certificate.", e);
 		}
 	}

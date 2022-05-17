@@ -4,6 +4,7 @@
 package ch.post.it.evoting.backoffice.election.information.votingCardSet.service.impl;
 
 import java.util.ArrayList;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -89,17 +90,17 @@ public class VotingCardSetServiceImpl implements VotingCardSetService {
 		VotingCardSetPage votingCardSetPage = null;
 
 		try {
-			final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+			final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
-			if (electionEvent == null) {
-				votingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<VotingCardSet>(), "N/A", "N/A");
+			if (!electionEvent.isPresent()) {
+				votingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<>(), "N/A", "N/A");
 				votingCardSetPage.getErrors().add(ResponseError.createError("ElectionEvent", "id", "system.electionEvent.not.found"));
 			} else {
-				votingCardSetPage = buildVotingCardSetPageRequestAndSendIt(electionEvent, pageNumber, pageSize, orderFieldNames, orderDirections);
+				votingCardSetPage = buildVotingCardSetPageRequestAndSendIt(electionEvent.get(), pageNumber, pageSize, orderFieldNames, orderDirections);
 			}
 		} catch (final PropertyReferenceException pre) {
 			LogUtil.warn(pre, "Error trying to get the voting card sets.");
-			votingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<VotingCardSet>(), "N/A", "N/A");
+			votingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<>(), "N/A", "N/A");
 			votingCardSetPage.getErrors().add(ResponseError.createError("VotingCardSet", "N/A", "property.reference.exception"));
 		}
 		LogUtil.info("Number of voting card sets retrieved: " + votingCardSetPage.getTotalElements());
@@ -121,12 +122,12 @@ public class VotingCardSetServiceImpl implements VotingCardSetService {
 
 		final String electionEventId = requestData.getElectionEventId();
 
-		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
 		final CreateVotingCardSetResponse createVotingCardSetResponse = new CreateVotingCardSetResponse();
 
 		try {
-			final VotingCardSetBuilder votingCardSetBuilder = new VotingCardSetBuilderImpl(requestData, electionEvent);
+			final VotingCardSetBuilder votingCardSetBuilder = new VotingCardSetBuilderImpl(requestData, electionEvent.orElseThrow(() -> new VotingCardSetException("no matching election event")));
 
 			final VotingCardSet newVotingCardSet = votingCardSetBuilder.build();
 
@@ -155,14 +156,15 @@ public class VotingCardSetServiceImpl implements VotingCardSetService {
 		LogUtil.debug(ActionOnResource.READ, "Getting voting card set with id: " + votingCardSetId);
 
 		final VotingCardSetData votingCardSetData = new VotingCardSetData();
-		final VotingCardSet votingCardSet = votingCardSetRepository.findOne(votingCardSetId);
+		final Optional<VotingCardSet> votingCardSet = votingCardSetRepository.findById(votingCardSetId);
 
-		if (votingCardSet == null) {
+		if (!votingCardSet.isPresent()) {
 			LogUtil.error("OBJECT_ID=" + votingCardSetId + " Voting card set not found");
 			votingCardSetData.getErrors().add(ResponseError.createError("VotingCardSet", "id", "system.votingCardSet.not.found"));
 		} else {
-			votingCardSetData.setElectionEventTitle(votingCardSet.getElectionEvent().getTitle());
-			votingCardSetData.getVotingCardSets().add(votingCardSet);
+			final VotingCardSet cardSet = votingCardSet.get();
+			votingCardSetData.setElectionEventTitle(cardSet.getElectionEvent().getTitle());
+			votingCardSetData.getVotingCardSets().add(cardSet);
 		}
 
 		return votingCardSetData;
@@ -184,15 +186,15 @@ public class VotingCardSetServiceImpl implements VotingCardSetService {
 		final VotingCardSetData votingCardSetData = new VotingCardSetData();
 
 		try {
-			final VotingCardSet votingCardSet = votingCardSetRepository.findOne(id);
+			final Optional<VotingCardSet> votingCardSet = votingCardSetRepository.findById(id);
 
-			if (votingCardSet == null || requestData == null) {
+			if (!votingCardSet.isPresent() || requestData == null) {
 				votingCardSetData.getErrors().add(ResponseError.createError("VotingCardSet", "N/A", "entity.not.found"));
-			} else if (votingCardSet.getStatus().equals(Status.LOCKED)) {
+			} else if (votingCardSet.get().getStatus().equals(Status.LOCKED)) {
 				votingCardSetData.getErrors().add(ResponseError.createError("VotingCardSet", "N/A", "votingCardSet.could.not.update"));
-			} else if (areElectionEventIdsEqual(votingCardSet.getElectionEvent().getId(), requestData.getElectionEventId())) {
-				buildAndSaveVotingCardSet(requestData, votingCardSet);
-				buildVotingCardSetData(votingCardSet, votingCardSetData);
+			} else if (areElectionEventIdsEqual(votingCardSet.get().getElectionEvent().getId(), requestData.getElectionEventId())) {
+				buildAndSaveVotingCardSet(requestData, votingCardSet.get());
+				buildVotingCardSetData(votingCardSet.get(), votingCardSetData);
 			} else {
 				votingCardSetData.getErrors()
 						.add(ResponseError.createError("VotingCardSet", "electionEventId", "votingCardSet.election.event.id.error"));
@@ -229,13 +231,13 @@ public class VotingCardSetServiceImpl implements VotingCardSetService {
 	private VotingCardSetPage buildVotingCardSetPageRequestAndSendIt(final ElectionEvent electionEvent, final Integer pageNumber,
 			final Integer pageSize, final String[] orderFieldNames, final String[] orderDirections) {
 
-		VotingCardSetPage votingCardSetPage = null;
+		VotingCardSetPage votingCardSetPage;
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		Page<VotingCardSet> page = null;
+		Page<VotingCardSet> page;
 
 		try {
 			page = votingCardSetRepository.findByElectionEvent(electionEvent, pageRequest);
@@ -263,7 +265,7 @@ public class VotingCardSetServiceImpl implements VotingCardSetService {
 		final VotingCardSetPage votingCardSetPage;
 
 		if (page == null) {
-			votingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<VotingCardSet>(), "N/A", "N/A");
+			votingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<>(), "N/A", "N/A");
 		} else {
 			votingCardSetPage = new VotingCardSetPage(page.getTotalPages(), page.getTotalElements(), page.getSize(), page.getNumber(),
 					page.getNumberOfElements(), page.getContent(), electionEventId, electionEventTitle);

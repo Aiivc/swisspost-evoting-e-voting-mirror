@@ -25,7 +25,7 @@ public class ElectionRepresentationId implements Serializable {
 	 * The contest.
 	 */
 	@ManyToOne
-	@JoinColumn(name = "election_event_id")
+	@JoinColumn(name = "election_event_id", referencedColumnName = "id")
 	private ElectionEvent electionEvent;
 
 	/**

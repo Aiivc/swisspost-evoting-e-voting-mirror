@@ -12,10 +12,12 @@ import java.util.stream.Stream;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
 import ch.post.it.evoting.backoffice.election.information.election.event.service.bean.CreateElectionEventResponse;
@@ -37,6 +39,7 @@ import ch.post.it.evoting.configuration.core.election.event.service.ElectionEven
 /**
  * The Class FullElectionEventDataImportProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class FullElectionEventDataImportProxyImplTest {
 
 	public static final String TENANT_ID = "100";
@@ -104,8 +107,6 @@ public class FullElectionEventDataImportProxyImplTest {
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
-
 		fullElectionEventDataImportRequest = prepareRequest();
 
 		encriptionParametersImportRequest = new EncriptionParametersImportRequest();

@@ -16,6 +16,9 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.KeyManagementException;
+import java.time.ZonedDateTime;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -34,9 +37,15 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.annotation.DirtiesContext;
 
+import ch.post.it.evoting.controlcomponents.ElectionContextService;
+import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeysService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.distributedprocessing.commands.Command;
 import ch.post.it.evoting.distributedprocessing.commands.CommandId;
@@ -70,10 +79,20 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 	@BeforeAll
 	static void setUpAll(
 			@Autowired
-			final ElectionEventService electionEventService) throws IOException, URISyntaxException {
+			final ElectionEventService electionEventService,
+			@Autowired
+			final ElectionSigningKeysService electionSigningKeysService,
+			@Autowired
+			final VerificationCardSetService verificationCardSetService) throws IOException, URISyntaxException, KeyManagementException {
 
 		electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
-		electionEventService.save(electionEventId, GroupTestData.getGqGroup());
+		final String verificationCardSetId = "e77dbe3c70874ea584c490a0c6ac0ca4";
+		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, GroupTestData.getGqGroup());
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
+				savedElectionEventEntity);
+		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
+		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Request payload.
 		final Path electionContextPayloadPath = Paths.get(
@@ -83,6 +102,11 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 
 		// UUID of the first request received.
 		firstRequestUUID = UUID.randomUUID().toString();
+
+		final ZonedDateTime validFrom = ZonedDateTime.now();
+		final ZonedDateTime validTo = validFrom.plusSeconds(1);
+
+		electionSigningKeysService.createElectionSigningKeys(electionEventId, validFrom, validTo);
 	}
 
 	@AfterAll
@@ -115,7 +139,7 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 		verify(electionContextService, times(1)).save(any());
 
 		final CommandId commandId =
-				new CommandId.Builder()
+				CommandId.builder()
 						.contextId(electionEventId)
 						.context(Context.CONFIGURATION_ELECTION_CONTEXT.toString())
 						.correlationId(correlationId)

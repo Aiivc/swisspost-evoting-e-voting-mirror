@@ -14,9 +14,11 @@ import java.util.Locale;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 
 import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
@@ -27,6 +29,7 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 /**
  * The Class BallotBoxDateRangesValidatorTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxDateRangesValidatorTest {
 
 	/**
@@ -53,14 +56,6 @@ public class BallotBoxDateRangesValidatorTest {
 
 	@Mock
 	private FieldStrictnessValidator mockFieldStrictnessValidator;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test validate date valid.

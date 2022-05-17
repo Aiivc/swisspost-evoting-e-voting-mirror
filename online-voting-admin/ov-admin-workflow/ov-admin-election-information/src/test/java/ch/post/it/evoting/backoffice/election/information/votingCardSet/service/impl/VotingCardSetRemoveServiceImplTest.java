@@ -8,13 +8,16 @@ import static org.junit.Assert.assertNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.RemoveEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.election.event.service.ElectionEventCountersService;
@@ -30,6 +33,7 @@ import ch.post.it.evoting.backoffice.election.information.votingCardSet.service.
 /**
  * The Class VotingCardSetRemoveServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardSetRemoveServiceImplTest {
 
 	/**
@@ -63,14 +67,6 @@ public class VotingCardSetRemoveServiceImplTest {
 	private ElectionEventCountersRepository mockElectionEventCountersRepository;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test delete voting card sets happy path.
 	 */
 	@Test
@@ -95,7 +91,7 @@ public class VotingCardSetRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockVotingCardSetRepository.findOne("a")).thenReturn(votingCardSet);
+		Mockito.when(mockVotingCardSetRepository.findById("a")).thenReturn(Optional.of(votingCardSet));
 
 		/* Execution */
 		RemoveEntitiesResponse removeEntitiesResponse = classUnderTest.deleteVotingCardSets(electionEventId, votingCardSetsToDelete);
@@ -103,9 +99,9 @@ public class VotingCardSetRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockVotingCardSetRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockVotingCardSetRepository, Mockito.times(2)).findById("a");
 
-		Mockito.verify(mockVotingCardSetRepository).delete("a");
+		Mockito.verify(mockVotingCardSetRepository).deleteById("a");
 
 		Mockito.verify(mockElectionEventCountersService).updateCount(electionEventCounters, votingCardSet);
 
@@ -139,7 +135,7 @@ public class VotingCardSetRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockVotingCardSetRepository.findOne("a")).thenReturn(votingCardSet);
+		Mockito.when(mockVotingCardSetRepository.findById("a")).thenReturn(Optional.of(votingCardSet));
 
 		/* Execution */
 		RemoveEntitiesResponse removeEntitiesResponse = classUnderTest.deleteVotingCardSets(electionEventId, votingCardSetsToDelete);
@@ -147,9 +143,9 @@ public class VotingCardSetRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockVotingCardSetRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockVotingCardSetRepository, Mockito.times(2)).findById("a");
 
-		Mockito.verify(mockVotingCardSetRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockVotingCardSetRepository, Mockito.never()).deleteById("a");
 
 		assertNotNull(removeEntitiesResponse.getErrors());
 		assertEquals(0, removeEntitiesResponse.getErrors().size());
@@ -173,14 +169,10 @@ public class VotingCardSetRemoveServiceImplTest {
 		ElectionEventCounters electionEventCounters = new ElectionEventCounters();
 		electionEventCounters.setId("x");
 
-		VotingCardSet votingCardSet = new VotingCardSet();
-		votingCardSet.setId("100");
-		votingCardSet.setElectionEvent(electionEvent);
-
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockVotingCardSetRepository.findOne("a")).thenReturn(null);
+		Mockito.when(mockVotingCardSetRepository.findById("a")).thenReturn(Optional.empty());
 
 		/* Execution */
 		RemoveEntitiesResponse removeEntitiesResponse = classUnderTest.deleteVotingCardSets(electionEventId, votingCardSetsToDelete);
@@ -188,8 +180,8 @@ public class VotingCardSetRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockVotingCardSetRepository, Mockito.times(2)).findOne("a");
-		Mockito.verify(mockVotingCardSetRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockVotingCardSetRepository, Mockito.times(2)).findById("a");
+		Mockito.verify(mockVotingCardSetRepository, Mockito.never()).deleteById("a");
 
 		assertNotNull(removeEntitiesResponse.getErrors());
 		assertEquals(0, removeEntitiesResponse.getErrors().size());
@@ -219,7 +211,7 @@ public class VotingCardSetRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockVotingCardSetRepository.findOne("a")).thenReturn(votingCardSet);
+		Mockito.when(mockVotingCardSetRepository.findById("a")).thenReturn(Optional.of(votingCardSet));
 
 		/* Execution */
 		RemoveEntitiesResponse removeEntitiesResponse = classUnderTest.deleteVotingCardSets(electionEventId, votingCardSetsToDelete);
@@ -227,8 +219,8 @@ public class VotingCardSetRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockVotingCardSetRepository).findOne("a");
-		Mockito.verify(mockVotingCardSetRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockVotingCardSetRepository).findById("a");
+		Mockito.verify(mockVotingCardSetRepository, Mockito.never()).deleteById("a");
 
 		assertNotNull(removeEntitiesResponse.getErrors());
 		assertEquals(1, removeEntitiesResponse.getErrors().size());

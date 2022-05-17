@@ -9,9 +9,9 @@
 
 	<fileSets>
 		<!-- Win 64 SDM -->
-		<!-- NwJS executable -->
+		<!-- electron executable -->
 		<fileSet>
-			<directory>${project.build.directory}/install/Secure Data Manager/win64</directory>
+			<directory>${project.build.directory}/install/win64</directory>
 			<outputDirectory>win64</outputDirectory>
 		</fileSet>
 		<!-- sdm & sdmConfig folder -->

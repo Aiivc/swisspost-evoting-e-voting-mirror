@@ -53,7 +53,7 @@ public class VoteCorrectnessRuleTest {
 
 	@Before
 	public void initTest() {
-		MockitoAnnotations.initMocks(VoteCorrectnessRuleTest.class);
+		MockitoAnnotations.openMocks(VoteCorrectnessRuleTest.class);
 	}
 
 	@Test

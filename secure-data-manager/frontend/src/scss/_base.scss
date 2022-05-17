@@ -1,6 +1,8 @@
 // base
 // ----------------------------------------
 
+@use 'variables';
+
 // box model
 html {
   box-sizing: border-box;
@@ -17,8 +19,8 @@ html,
 body {
   height: 100vh; // use height instead min-height to properly transmit the height heritage
   min-width: 456px; // to match with angular material lower queries
-  background-color: $color-body-bg;
-  color: $color-body-text;
+  background-color: variables.$color-body-bg;
+  color: variables.$color-body-text;
 }
 
 p {
@@ -26,7 +28,7 @@ p {
 }
 
 a {
-  color: $color-interactive;
+  color: variables.$color-interactive;
 
   &:hover {
     text-decoration: none;

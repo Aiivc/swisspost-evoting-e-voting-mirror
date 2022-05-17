@@ -11,7 +11,6 @@ import java.io.Reader;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -24,7 +23,6 @@ import javax.ws.rs.core.Response;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
@@ -36,30 +34,26 @@ import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.commons.util.ValidationUtils;
 import ch.post.it.evoting.votingserver.voteverification.service.ChoiceReturnCodesService;
 
+import jakarta.validation.constraints.NotNull;
+
 /**
  * Web service for retrieving the short Choice Return Codes (in collaboration with the control components).
  */
 @Stateless
-@Path(ChoiceReturnCodesResource.RESOURCE_PATH)
+@Path("/choicecodes")
 public class ChoiceReturnCodesResource {
 
-	static final String RESOURCE_PATH = "/choicecodes";
-
-	private static final String GENERATE_CHOICE_CODES_PATH = "/tenant/{tenantId}/electionevent/{electionEventId}/verificationcard/{verificationCardId}";
 	private static final String PARAMETER_VALUE_TENANT_ID = "tenantId";
 	private static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 	private static final String PARAMETER_VALUE_VERIFICATION_CARD_ID = "verificationCardId";
-	private static final String RESOURCE = "CHOICE_CODES";
-	private static final String ERROR_CODE_MANDATORY_FIELD = "mandatory.field";
-	private static final String VERIFIATION_CARD_ID_IS_NULL = "Verification card id is null";
-	private static final String ELECTION_EVENT_ID_IS_NULL = "Election event id is null";
-	private static final String TENANT_ID_IS_NULL = "Tenant id is null";
 
 	private final TrackIdInstance trackIdInstance;
 	private final ChoiceReturnCodesService choiceReturnCodesService;
 
 	@Inject
-	public ChoiceReturnCodesResource(final TrackIdInstance trackIdInstance, final ChoiceReturnCodesService choiceReturnCodesService) {
+	public ChoiceReturnCodesResource(
+			final TrackIdInstance trackIdInstance,
+			final ChoiceReturnCodesService choiceReturnCodesService) {
 		this.trackIdInstance = trackIdInstance;
 		this.choiceReturnCodesService = choiceReturnCodesService;
 	}
@@ -67,7 +61,7 @@ public class ChoiceReturnCodesResource {
 	/**
 	 * Retrieves the choice codes taking into account the election event and verification card for a given encrypted vote.
 	 */
-	@Path(GENERATE_CHOICE_CODES_PATH)
+	@Path("/tenant/{tenantId}/electionevent/{electionEventId}/verificationcard/{verificationCardId}")
 	@POST
 	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
@@ -84,8 +78,7 @@ public class ChoiceReturnCodesResource {
 			final Reader voteReader,
 			@Context
 			final HttpServletRequest request)
-			throws IOException, SyntaxErrorException, SemanticErrorException, ResourceNotFoundException,
-			CryptographicOperationException {
+			throws IOException, SyntaxErrorException, SemanticErrorException, ResourceNotFoundException {
 
 		// Set the track id to be logged.
 		trackIdInstance.setTrackId(trackingId);

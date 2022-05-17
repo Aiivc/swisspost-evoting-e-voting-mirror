@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.votermaterial</groupId>
 		<artifactId>voter-material</artifactId>
-		<version>0.14.1.0</version>
+		<version>0.14.2.0</version>
 	</parent>
 
 	<artifactId>voter-material-services</artifactId>
@@ -19,6 +19,16 @@
 		<dependency>
 			<groupId>org.hibernate</groupId>
 			<artifactId>hibernate-entitymanager</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.hibernate</groupId>
+			<artifactId>hibernate-validator</artifactId>
+		</dependency>
+
+		<dependency>
+			<groupId>org.glassfish</groupId>
+			<artifactId>jakarta.el</artifactId>
 		</dependency>
 
 		<!-- com.fasterxml.jackson -->

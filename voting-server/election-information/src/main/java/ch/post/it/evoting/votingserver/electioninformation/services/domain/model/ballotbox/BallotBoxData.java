@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Data structure used to upload the ballot box related data.

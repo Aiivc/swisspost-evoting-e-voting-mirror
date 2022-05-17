@@ -7,7 +7,7 @@ import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
@@ -16,9 +16,11 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotService;
@@ -29,6 +31,8 @@ import ch.post.it.evoting.configuration.core.contest.rest.resource.AttributeExtr
 import ch.post.it.evoting.configuration.core.contest.rest.resource.AttributeRESTData;
 import ch.post.it.evoting.configuration.core.contest.rest.resource.ExtraDataTypeValueRESTData;
 
+
+@RunWith(MockitoJUnitRunner.class)
 public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCase {
 
 	/**
@@ -55,15 +59,6 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 	private ContestAttributesValidator classUnderTest;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		classUnderTest = new ContestAttributesValidator();
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test validate happy path of list&candidates model.
 	 */
 	@Test
@@ -80,7 +75,6 @@ public class ContestAttributesValidatorTest extends ContestValidatorsBaseTestCas
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
 		// Expectation
-		when(mockedBallotService.getBallotById("1")).thenReturn(ballotData);
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 
 		// Executing

@@ -9,7 +9,6 @@ import java.util.Base64;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -35,6 +34,8 @@ import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.castcode.VoteCastCode;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.castcode.VoteCastCodeRepository;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.service.vote.VoteCastCodeService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * The endpoint for cast codes.

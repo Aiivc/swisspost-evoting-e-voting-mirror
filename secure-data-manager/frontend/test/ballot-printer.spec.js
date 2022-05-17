@@ -1,12 +1,16 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
+import '../src/app/3rd-party';
+import '../src/app/services/ballot-printer';
+
 describe('Ballot printer ...', function () {
 
     'use strict';
 
-    beforeEach(module('lodash'));
-    beforeEach(module('ballotprinter'));
+    beforeEach(angular.mock.module('lodash'));
+    beforeEach(angular.mock.module('ballotprinter'));
 
 	const response = [{
 

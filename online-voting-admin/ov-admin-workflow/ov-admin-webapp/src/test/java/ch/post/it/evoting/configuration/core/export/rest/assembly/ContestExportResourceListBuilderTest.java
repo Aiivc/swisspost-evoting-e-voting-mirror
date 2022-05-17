@@ -12,11 +12,13 @@ import java.util.Set;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.ArgumentMatcher;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.export.service.bean.BallotBundle;
 import ch.post.it.evoting.backoffice.election.information.export.service.bean.ContestBundle;
@@ -36,6 +38,7 @@ import ch.post.it.evoting.configuration.core.export.rest.resource.ContestExportR
 /**
  * The Class ContestExportResourceListBuilderTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ContestExportResourceListBuilderTest {
 
 	public static final String ENCRYPTION_CORRECTNESS_FUNCTION = "Encryption Correctness Function";
@@ -58,14 +61,6 @@ public class ContestExportResourceListBuilderTest {
 	private AttributeExportResourceListBuilder mockAttributeExportResourceListBuilder;
 	@Mock
 	private QuestionExportResourceListBuilder mockQuestionExportResourceListBuilder;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test build happy path.
@@ -204,12 +199,5 @@ public class ContestExportResourceListBuilderTest {
 		assertEquals("description2", contestExportResource2.getDefaultDescription());
 		assertEquals("true", contestExportResource2.getFullBlank());
 
-	}
-
-	private class ContainsQuestions extends ArgumentMatcher<Contest> {
-		@Override
-		public boolean matches(final Object object) {
-			return object != null && ((Contest) object).getQuestions().size() > 0;
-		}
 	}
 }

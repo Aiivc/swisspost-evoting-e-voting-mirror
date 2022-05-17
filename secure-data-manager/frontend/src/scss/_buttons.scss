@@ -1,12 +1,14 @@
 // buttons
 // ----------------------------------------
 
+@use 'variables';
+
 .md-button {
   padding: 0 1em;
 
   &:not([disabled]) {
     &.md-focused {
-      background-color: $button-focused-bg;
+      background-color: variables.$button-focused-bg;
     }
   }
 
@@ -15,12 +17,12 @@
   &.md-fab[disabled],
   &.md-accent[disabled],
   &.md-warn[disabled] {
-    background-color: $button-disabled-bg;
-    color: $button-disabled-text;
+    background-color: variables.$button-disabled-bg;
+    color: variables.$button-disabled-text;
     cursor: default;
 
     md-icon {
-      color: $button-disabled-text;
+      color: variables.$button-disabled-text;
     }
   }
 }
@@ -30,20 +32,20 @@ main {
     &.md-primary {
       &.md-raised,
       &.md-fab {
-        color: $button-primary-contrast;
-        background-color: $button-primary;
+        color: variables.$button-primary-contrast;
+        background-color: variables.$button-primary;
 
         &:hover,
         &:focus {
-          background-color: $button-primary-hover;
+          background-color: variables.$button-primary-hover;
 
           md-icon {
-            color: $button-primary-contrast;
+            color: variables.$button-primary-contrast;
           }
         }
 
         md-icon {
-          color: $button-primary-contrast;
+          color: variables.$button-primary-contrast;
         }
       }
     }
@@ -57,10 +59,10 @@ main {
       padding-left: 0;
       text-transform: none;
       text-decoration: underline;
-      color: $color-interactive;
+      color: variables.$color-interactive;
 
       md-icon {
-        color: $color-interactive;
+        color: variables.$color-interactive;
       }
     }
   }

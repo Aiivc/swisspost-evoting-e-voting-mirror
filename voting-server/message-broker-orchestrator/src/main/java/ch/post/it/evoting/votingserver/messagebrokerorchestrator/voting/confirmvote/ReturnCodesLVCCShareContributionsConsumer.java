@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.Context;
-import ch.post.it.evoting.domain.voting.sendvote.LongReturnCodesShare;
-import ch.post.it.evoting.domain.voting.sendvote.LongReturnCodesSharePayload;
+import ch.post.it.evoting.domain.voting.LongReturnCodesShare;
+import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.aggregator.AggregatorService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 

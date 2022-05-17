@@ -13,7 +13,6 @@ import javax.ejb.EJBException;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -54,6 +53,8 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.stat
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.vote.ValidationVoteResult;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VoteService;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VotingCardStateService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web service which will handle the process of voting and storing a ballot. For now this class is implemented only for testing purposes.

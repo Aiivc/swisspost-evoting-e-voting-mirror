@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.ballotBox.service.imp
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -111,11 +112,11 @@ public class BallotBoxRemoveServiceImpl implements BallotBoxRemoveService {
 				continue;
 			}
 
-			final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
+			final Optional<BallotBox> ballotBox = ballotBoxRepository.findById(ballotBoxId);
 
-			if (ballotBox == null) {
+			if (!ballotBox.isPresent()) {
 				LogUtil.error("OBJECT_ID=" + ballotBoxId + " Ballot box for election event with id " + electionEventId + " not found");
-			} else if (ballotBox.getElectionEvent().getId().equals(electionEventId)) {
+			} else if (ballotBox.get().getElectionEvent().getId().equals(electionEventId)) {
 
 				if (bindingsResolverService.hasTheBallotBoxBindings(ballotBoxId)) {
 					LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + ballotBoxId + " Ballot box has bindings.");
@@ -148,11 +149,11 @@ public class BallotBoxRemoveServiceImpl implements BallotBoxRemoveService {
 		for (final String ballotBoxId : ballotBoxIds) {
 			if (ballotBoxId != null) {
 
-				final BallotBox ballotBoxToDelete = ballotBoxRepository.findOne(ballotBoxId);
+				final Optional<BallotBox> ballotBoxToDelete = ballotBoxRepository.findById(ballotBoxId);
 
-				if (ballotBoxToDelete != null) {
+				if (ballotBoxToDelete.isPresent()) {
 
-					electionEventIdOther = ballotBoxToDelete.getElectionEvent().getId();
+					electionEventIdOther = ballotBoxToDelete.get().getElectionEvent().getId();
 
 					if (!electionEventIdOther.equals(electionEventId)) {
 						errors.add(ResponseError.createError("BallotBox", "id", ballotBoxId, "system.invalid.election.event.id.for.ballotBox",
@@ -181,15 +182,15 @@ public class BallotBoxRemoveServiceImpl implements BallotBoxRemoveService {
 
 			if (ballotBoxId != null) {
 
-				final BallotBox ballotBoxToDelete = ballotBoxRepository.findOne(ballotBoxId);
+				final Optional<BallotBox> ballotBoxToDelete = ballotBoxRepository.findById(ballotBoxId);
 
-				if (ballotBoxToDelete == null) {
+				if (!ballotBoxToDelete.isPresent()) {
 					LogUtil.error("OBJECT_ID=" + ballotBoxId + " Ballot box for election event with id " + electionEventId + " not found");
-				} else if (!ballotBoxToDelete.getStatus().equals(Status.LOCKED)) {
+				} else if (!ballotBoxToDelete.get().getStatus().equals(Status.LOCKED)) {
 
 					votingCardSetsBallotBoxesBindingService.unbindVotingCardSetsFromBallotBox(ballotBoxId);
 
-					performDelete(ballotBoxId, electionEventCounters, ballotBoxToDelete);
+					performDelete(ballotBoxId, electionEventCounters, ballotBoxToDelete.get());
 				}
 			}
 		}
@@ -206,7 +207,7 @@ public class BallotBoxRemoveServiceImpl implements BallotBoxRemoveService {
 
 		LogUtil.debug(ActionOnResource.DELETE, "OBJECT_ID=" + ballotBoxId + " Deleting ballot box.");
 
-		ballotBoxRepository.delete(ballotBoxId);
+		ballotBoxRepository.deleteById(ballotBoxId);
 
 		LogUtil.info(ActionOnResource.DELETE, "OBJECT_ID=" + ballotBoxId + " Ballot box deleted.");
 

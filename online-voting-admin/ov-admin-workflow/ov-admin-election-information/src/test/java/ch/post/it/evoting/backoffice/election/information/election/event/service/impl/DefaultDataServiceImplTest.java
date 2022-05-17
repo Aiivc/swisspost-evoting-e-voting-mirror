@@ -5,13 +5,16 @@ package ch.post.it.evoting.backoffice.election.information.election.event.servic
 
 import java.util.Calendar;
 import java.util.Date;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.data.BallotBoxDefaultDataBuilder;
 import ch.post.it.evoting.backoffice.election.information.commons.data.BallotDefaultDataBuilder;
@@ -27,6 +30,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Elect
 /**
  * The Class DefaultDataServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class DefaultDataServiceImplTest {
 
 	/**
@@ -78,14 +82,6 @@ public class DefaultDataServiceImplTest {
 	private DefaultDataSaver mockDefaultDataSaver;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test create default data for election event.
 	 */
 	@Test
@@ -114,7 +110,7 @@ public class DefaultDataServiceImplTest {
 		electionEvent.setElectionEventCounters(electionEventCounters);
 		electionEvent.setGracePeriod(5555);
 		/* Expectation */
-		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById("1")).thenReturn(Optional.of(electionEvent));
 
 		classUnderTest.createDefaultDataForElectionEvent("1");
 

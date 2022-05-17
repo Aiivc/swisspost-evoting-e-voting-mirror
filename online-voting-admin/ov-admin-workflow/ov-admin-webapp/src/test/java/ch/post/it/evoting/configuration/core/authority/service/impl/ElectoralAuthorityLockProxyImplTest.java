@@ -12,10 +12,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.ElectoralAuthorityLockService;
 import ch.post.it.evoting.backoffice.election.information.authority.service.ElectoralAuthorityService;
@@ -34,13 +36,14 @@ import ch.post.it.evoting.configuration.core.commons.bean.EntitiesToLock;
 /**
  * The Class ElectoralAuthorityLockProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectoralAuthorityLockProxyImplTest {
 
 	/**
 	 * The class under test.
 	 */
 	@InjectMocks
-	private ElectoralAuthorityLockProxy classUnderTest;
+	private ElectoralAuthorityLockProxyImpl classUnderTest;
 
 	/**
 	 * The mock election event service.
@@ -65,15 +68,6 @@ public class ElectoralAuthorityLockProxyImplTest {
 	 */
 	@Mock
 	private ElectoralAuthorityRepository mockElectoralAuthorityRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		classUnderTest = new ElectoralAuthorityLockProxyImpl();
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock electoral authorities happy path.
@@ -374,7 +368,7 @@ public class ElectoralAuthorityLockProxyImplTest {
 
 		Mockito.when(mockElectoralAuthorityService.getElectoralAuthorityById("a")).thenReturn(electoralAuthorityData);
 
-		Mockito.when(mockElectoralAuthorityLockService.lockElectoralAuthorities(Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockElectoralAuthorityLockService.lockElectoralAuthorities(Mockito.anyString(), Mockito.any()))
 				.thenReturn(lockEntitiesResponse);
 
 		/* Execution */
@@ -385,7 +379,7 @@ public class ElectoralAuthorityLockProxyImplTest {
 
 		Mockito.verify(mockElectoralAuthorityService, Mockito.times(2)).getElectoralAuthorityById("a");
 
-		Mockito.verify(mockElectoralAuthorityLockService).lockElectoralAuthorities(Mockito.anyString(), Mockito.anyObject());
+		Mockito.verify(mockElectoralAuthorityLockService).lockElectoralAuthorities(Mockito.anyString(), Mockito.any());
 
 		assertNotNull(result);
 		assertEquals(0, result.getNumberOfEntitiesNotFound());

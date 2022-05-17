@@ -20,7 +20,7 @@ public interface BallotRepository extends BaseRepository<Ballot, Integer> {
 	 * @param tenantId        - the identifier of the tenant.
 	 * @param electionEventId - the identifier of the election event.
 	 * @param ballotId        - the external identifier of the ballot.
-	 * @return a entity representing the ballot.
+	 * @return an entity representing the ballot.
 	 * @throws ResourceNotFoundException if ballot is not found.
 	 */
 	Ballot findByTenantIdElectionEventIdBallotId(String tenantId, String electionEventId, String ballotId) throws ResourceNotFoundException;

@@ -7,9 +7,7 @@ import static java.nio.file.Files.newDirectoryStream;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.DirectoryStream;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -26,6 +24,8 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.LongVoteCastReturnCodesAllowListUploadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTablePayloadUploadService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -42,32 +42,44 @@ public class VotingCardSetUploadService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetUploadService.class);
 
 	private static final String NULL_ELECTION_EVENT_ID = "";
-	private static final String CONSTANT_VOTEVERIFICATIONCONTEXTDATA = "voteVerificationContextData";
 
-	private final VotingCardSetRepository votingCardSetRepository;
-	private final VotingCardSetUploadRepository votingCardSetUploadRepository;
-	private final VerificationCardSetUploadRepository verificationCardSetUploadRepository;
-	private final ElectionEventRepository electionEventRepository;
-	private final ExtendedAuthenticationUploadService extendedAuthenticationUploadService;
 	private final PathResolver pathResolver;
 	private final SignatureService signatureService;
+	private final ElectionEventRepository electionEventRepository;
+	private final VotingCardSetRepository votingCardSetRepository;
+	private final VotingCardSetUploadRepository votingCardSetUploadRepository;
+	private final ExtendedAuthenticationUploadService extendedAuthenticationUploadService;
+	private final VerificationCardSetUploadRepository verificationCardSetUploadRepository;
+	private final ReturnCodesMappingTablePayloadUploadService returnCodesMappingTablePayloadUploadService;
+	private final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService;
 
-	public VotingCardSetUploadService(final VotingCardSetRepository votingCardSetRepository,
+	public VotingCardSetUploadService(
+			final PathResolver pathResolver,
+			final SignatureService signatureService,
+			final ElectionEventRepository electionEventRepository,
+			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetUploadRepository votingCardSetUploadRepository,
-			final VerificationCardSetUploadRepository verificationCardSetUploadRepository, final ElectionEventRepository electionEventRepository,
-			final ExtendedAuthenticationUploadService extendedAuthenticationUploadService, final PathResolver pathResolver,
-			final SignatureService signatureService) {
-		this.votingCardSetRepository = votingCardSetRepository;
-		this.votingCardSetUploadRepository = votingCardSetUploadRepository;
-		this.verificationCardSetUploadRepository = verificationCardSetUploadRepository;
-		this.electionEventRepository = electionEventRepository;
-		this.extendedAuthenticationUploadService = extendedAuthenticationUploadService;
+			final ExtendedAuthenticationUploadService extendedAuthenticationUploadService,
+			final VerificationCardSetUploadRepository verificationCardSetUploadRepository,
+			final ReturnCodesMappingTablePayloadUploadService returnCodesMappingTablePayloadUploadService,
+			final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService) {
 		this.pathResolver = pathResolver;
 		this.signatureService = signatureService;
+		this.electionEventRepository = electionEventRepository;
+		this.votingCardSetRepository = votingCardSetRepository;
+		this.votingCardSetUploadRepository = votingCardSetUploadRepository;
+		this.extendedAuthenticationUploadService = extendedAuthenticationUploadService;
+		this.verificationCardSetUploadRepository = verificationCardSetUploadRepository;
+		this.returnCodesMappingTablePayloadUploadService = returnCodesMappingTablePayloadUploadService;
+		this.longVoteCastReturnCodesAllowListUploadService = longVoteCastReturnCodesAllowListUploadService;
 	}
 
 	/**
-	 * Uploads the available ballots and ballot texts to the voter portal.
+	 * Uploads to the voter portal:
+	 * <ul>
+	 *     <li>the available ballots and ballot texts</li>
+	 *     <li>the return codes mapping tables</li>
+	 * </ul>
 	 */
 	public void uploadSynchronizableVotingCardSets(final String electionEvent) {
 
@@ -110,6 +122,12 @@ public class VotingCardSetUploadService {
 				uploadVoteVerificationContents(voteVerificationPath, electionEventId, verificationCardSetId, adminBoardId);
 				LOGGER.info("Uploading extended authentication");
 				extendedAuthenticationUploadService.uploadExtendedAuthenticationFiles(extendedAuthenticationPath, electionEventId, adminBoardId);
+
+				LOGGER.info("Uploading return codes mapping table");
+				returnCodesMappingTablePayloadUploadService.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId);
+
+				LOGGER.info("Uploading long vote cast return codes allow list");
+				longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, verificationCardSetId);
 
 				builder.add(JsonConstants.ID, votingCardSetId);
 				builder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
@@ -169,7 +187,6 @@ public class VotingCardSetUploadService {
 				}
 			}
 		}
-		uploadVerificationCardSetDataFromJSON(electionEventId, verificationCardSetId, adminBoardId, voteVerificationPath);
 	}
 
 	private void uploadVoterInformationFromCSV(final String electionEventId, final String votingCardSetId, final String adminBoardId,
@@ -212,15 +229,4 @@ public class VotingCardSetUploadService {
 		}
 	}
 
-	private void uploadVerificationCardSetDataFromJSON(final String electionEventId, final String verificationCardSetId, final String adminBoardId,
-			final Path filePath) throws IOException {
-		final Path verificationContextPath = filePath.resolve(Constants.CONFIG_FILE_NAME_SIGNED_VERIFICATION_CONTEXT_DATA);
-		final JsonObject verificationContextData = JsonUtils.getJsonObject(
-				new String(Files.readAllBytes(verificationContextPath), StandardCharsets.UTF_8));
-		final JsonObject jsonInput = Json.createObjectBuilder().add(CONSTANT_VOTEVERIFICATIONCONTEXTDATA, verificationContextData.toString()).build();
-
-		LOGGER.info("Uploading verification context configuration");
-
-		verificationCardSetUploadRepository.uploadVerificationCardSetData(electionEventId, verificationCardSetId, adminBoardId, jsonInput);
-	}
 }

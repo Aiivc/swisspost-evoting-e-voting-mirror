@@ -3,15 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin;
 
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MediaType;
 
-import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
+import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
@@ -30,107 +29,85 @@ public interface VoteVerificationAdminClient {
 	@POST("{pathCodesmappingdata}/tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/adminboard/{adminBoardId}")
 	Call<ResponseBody> saveCodesMappingData(
 			@Path(Constants.PARAMETER_PATH_CODESMAPPINGDATA)
-					String pathCodesmappingdata,
+			final String pathCodesmappingdata,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
-					String verificationCardSetId,
+			final String verificationCardSetId,
 			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-					String adminBoardId,
+			final String adminBoardId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			final String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@NotNull
 			@Body
-					RequestBody codesMappings);
+			final RequestBody codesMappings);
 
 	@POST("{pathVerificationcarddata}/tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/adminboard/{adminBoardId}")
 	Call<ResponseBody> saveVerificationCardData(
 			@Path(Constants.PARAMETER_PATH_VERIFICATIONCARDDATA)
-					String pathVerificationcarddata,
+			final String pathVerificationcarddata,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
-					String verificationCardSetId,
+			final String verificationCardSetId,
 			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-					String adminBoardId,
+			final String adminBoardId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			final String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@NotNull
 			@Body
-					RequestBody verificationCardData);
+			final RequestBody verificationCardData);
 
 	@POST("{pathVerificationcardsetdata}/tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/adminboard/{adminBoardId}")
 	Call<ResponseBody> saveVerificationCardSetData(
 			@Path(Constants.PARAMETER_PATH_VERIFICATIONCARDSETDATA)
-					String pathVerificationcardsetdata,
+			final String pathVerificationcardsetdata,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
-					String verificationCardSetId,
+			final String verificationCardSetId,
 			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-					String adminBoardId,
+			final String adminBoardId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			final String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@NotNull
 			@Body
-					RequestBody verificationCardSetData);
-
-	@POST("{pathElectoraldata}/tenant/{tenantId}/electionevent/{electionEventId}/electoralauthority/{electoralAuthorityId}/adminboard/{adminBoardId}")
-	Call<ResponseBody> saveElectoralData(
-			@Path(Constants.PARAMETER_PATH_ELECTORALDATA)
-					String pathElectoraldata,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_ELECTORAL_AUTHORITY_ID)
-					String electoralAuthorityId,
-			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-					String adminBoardId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
-			@NotNull
-			@Body
-					RequestBody electoralData);
+			final RequestBody verificationCardSetData);
 
 	@GET("{pathTenantData}/activatetenant/tenant/{tenantId}")
 	Call<JsonObject> checkTenantActivation(
 			@Path(Constants.PARAMETER_PATH_TENANT_DATA)
-					String pathTenantData,
+			final String pathTenantData,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final String tenantId,
 			@NotNull
 			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-					String xForwardedFor,
+			final String xForwardedFor,
 			@NotNull
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId);
+			final String trackingId);
 
 	@POST("api/v1/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	Call<JsonArray> saveReturnCodesMappingTable(
+	Call<Void> saveReturnCodesMappingTable(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
@@ -148,7 +125,7 @@ public interface VoteVerificationAdminClient {
 
 	@POST("api/v1/configuration/electioncontext/electionevent/{electionEventId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	Call<JsonArray> saveElectionEventContext(
+	Call<Void> uploadElectionEventContext(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Body

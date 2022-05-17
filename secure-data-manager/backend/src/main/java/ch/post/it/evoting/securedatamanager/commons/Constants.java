@@ -103,8 +103,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_TRUSTED_CHAIN_PEM = "trustedChain.pem";
 
-	public static final String CONFIG_FILE_NAME_VERIFICATION_CONTEXT_DATA = "voteVerificationContextData.json";
-
 	public static final String CONFIG_FILE_NAME_VERIFICATIONSET_DATA = "verificationCardSetData.json";
 
 	public static final String CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY = "verificationCardsKeyPairs";
@@ -124,8 +122,6 @@ public final class Constants {
 	public static final String PW_TXT = "passwords.txt";
 
 	public static final String SERVICES_SIGNER_SKS_FILENAME = "servicesca.sks";
-
-	public static final String CONFIG_FILE_NAME_SIGNED_VERIFICATION_CONTEXT_DATA = CONFIG_FILE_NAME_VERIFICATION_CONTEXT_DATA + SIGN;
 
 	public static final String SETUP_SECRET_KEY_FILE_NAME = "setupSecretKey.json";
 
@@ -312,8 +308,6 @@ public final class Constants {
 	public static final String VERIFICATION_CARD_SET_ID = "verificationCardSetID";
 
 	public static final String VERIFICATION_CARD_SET_ID_PARAM = "verificationCardSetId";
-
-	public static final String VOTE_VERIFICATION_CONTEXT_DATA = "voteVerificationContextData";
 
 	public static final String VOTING_CARD_SET_GENERATION = "votingcardset-generation";
 

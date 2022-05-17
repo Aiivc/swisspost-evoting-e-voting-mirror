@@ -14,8 +14,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.api.ConfigurationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTableFileCreationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTablePayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGenerationService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
@@ -187,11 +187,11 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public VotingCardSetGenerateService votingCardSetGenerateService(
 			final IdleStatusService idleStatusService,
-			final ReturnCodesMappingTableFileCreationService returnCodesMappingTableFileCreationService,
+			final ReturnCodesPayloadsGenerationService returnCodesPayloadsGenerationService,
 			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService) {
 		return new VotingCardSetGenerateService(idleStatusService, votingCardSetDataGeneratorService, votingCardSetGenerateBallotService,
-				returnCodesMappingTableFileCreationService);
+				returnCodesPayloadsGenerationService);
 	}
 
 	@Bean
@@ -208,8 +208,8 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public ReturnCodesMappingTableFileCreationService returnCodesMappingTableFileCreationService() {
-		return mock(ReturnCodesMappingTableFileCreationService.class);
+	public ReturnCodesPayloadsGenerationService returnCodesMappingTablePayloadGenerationService() {
+		return mock(ReturnCodesPayloadsGenerationService.class);
 	}
 
 }

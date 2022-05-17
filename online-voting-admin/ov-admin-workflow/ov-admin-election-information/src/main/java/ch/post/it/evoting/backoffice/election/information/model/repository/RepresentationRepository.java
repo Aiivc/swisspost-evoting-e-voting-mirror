@@ -28,8 +28,8 @@ public interface RepresentationRepository extends JpaRepository<Representation, 
 	@Query(value = "SELECT r from Representation r where " + "r.primaryKey.encryptionParametersId = :encryptionParametersId "
 			+ "and concat(r.primaryKey.id, r.primaryKey.encryptionParametersId) not in "
 			+ "	(select concat(er.primaryKey.representation.primaryKey.id, er.primaryKey.representation.primaryKey.encryptionParametersId)"
-			+ "		from ElectionRepresentation er where er.primaryKey.electionEvent = :electionEvent) "
-			+ "and r.primaryKey.id > :encryptionParameterG order by r.id asc")
+			+ "		from ElectionRepresentation er where er.primaryKey.electionEvent= :electionEvent) "
+			+ "and r.primaryKey.id > :encryptionParameterG order by r.primaryKey.id asc")
 	List<Representation> findLowestAvailableRepresentationByElectionEvent(
 			@Param("electionEvent")
 					ElectionEvent electionEvent,

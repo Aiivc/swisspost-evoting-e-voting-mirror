@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.config.Parameters;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.signing.DigitalSignatureFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.DigitalSignatures;
 import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCertOutput;
 import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCertService;
@@ -47,7 +48,8 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 		LOGGER.info("Starting the generation of key store");
 
 		final KeyStoreParametersContainer container = keyStoreParametersAdapter.adapt(parameters);
-		final DigitalSignatures digitalSignatures = new GenKeysAndCertService(randomService, container.getAuthorityInformation());
+		final DigitalSignatures signatureFactory = DigitalSignatureFactory.getInstance();
+		final GenKeysAndCertService genKeysAndCertService = signatureFactory.createGenKeysAndCertService(container.getAuthorityInformation());
 
 		final Path keystorePath = container.getOutputPath().resolve("signing_keystore_" + container.getAlias() + ".jks");
 		final Path passwordFilePath = container.getOutputPath().resolve("signing_pw_" + container.getAlias() + ".txt");
@@ -59,7 +61,7 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 
 		LOGGER.info("File structure created");
 
-		GenKeysAndCertOutput output = digitalSignatures.genKeysAndCert(container.getValidFrom(), container.getValidUntil());
+		GenKeysAndCertOutput output = genKeysAndCertService.genKeysAndCert(container.getValidFrom(), container.getValidUntil());
 
 		LOGGER.info("Key and cert generated");
 

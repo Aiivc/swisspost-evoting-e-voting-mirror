@@ -7,12 +7,13 @@ import static org.junit.Assert.assertEquals;
 import static org.mockito.Mockito.when;
 
 import java.security.InvalidParameterException;
+import java.util.Optional;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.model.entity.Tenant;
 import ch.post.it.evoting.backoffice.election.information.model.repository.TenantRepository;
@@ -46,7 +47,7 @@ public class TenantServiceImplTest {
 		final Tenant retrievedTenant = new Tenant();
 		retrievedTenant.setId(existingTenantId);
 
-		when(tenantRepository.findOne(existingTenantId)).thenReturn(retrievedTenant);
+		when(tenantRepository.findById(existingTenantId)).thenReturn(Optional.of(retrievedTenant));
 
 		final Tenant tenant = tenantService.getTenantById(existingTenantId);
 
@@ -55,7 +56,7 @@ public class TenantServiceImplTest {
 
 	@Test(expected = TenantNotFoundException.class)
 	public void testNonExistingTenantId() {
-		when(tenantRepository.findOne(nonExistingTenantId)).thenReturn(null);
+		when(tenantRepository.findById(nonExistingTenantId)).thenReturn(Optional.empty());
 
 		tenantService.getTenantById(nonExistingTenantId);
 	}

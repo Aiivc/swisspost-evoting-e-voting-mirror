@@ -11,10 +11,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.AdministrationAuthorityLockService;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
@@ -25,6 +27,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Admin
 /**
  * The Class AdministrationAuthorityLockServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityLockServiceImplTest {
 
 	/**
@@ -38,14 +41,6 @@ public class AdministrationAuthorityLockServiceImplTest {
 	 */
 	@Mock
 	private AdministrationAuthorityRepository mockAdministrationAuthorityRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock administration authorities happy path.
@@ -67,13 +62,13 @@ public class AdministrationAuthorityLockServiceImplTest {
 		administrationAuthorities.add(electoralAuthority);
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findAll(administrationAuthoritiesToLock)).thenReturn(administrationAuthorities);
+		Mockito.when(mockAdministrationAuthorityRepository.findAllById(administrationAuthoritiesToLock)).thenReturn(administrationAuthorities);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockAdministrationAuthorities(administrationAuthoritiesToLock);
 
 		/* Verification */
-		Mockito.verify(mockAdministrationAuthorityRepository).findAll(administrationAuthoritiesToLock);
+		Mockito.verify(mockAdministrationAuthorityRepository).findAllById(administrationAuthoritiesToLock);
 		Mockito.verify(mockAdministrationAuthorityRepository).save(electoralAuthority);
 
 		assertNotNull(lockEntitiesResponse);

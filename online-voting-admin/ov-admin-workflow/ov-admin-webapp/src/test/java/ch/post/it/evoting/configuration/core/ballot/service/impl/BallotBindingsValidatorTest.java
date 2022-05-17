@@ -10,10 +10,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotService;
@@ -29,6 +31,7 @@ import ch.post.it.evoting.configuration.core.commons.error.CustomAbstractBinding
 /**
  * The Class BallotBindingsValidatorTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBindingsValidatorTest {
 
 	/**
@@ -53,14 +56,6 @@ public class BallotBindingsValidatorTest {
 	 */
 	@Mock
 	private BallotBoxService mockBallotBoxService;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test check if bound ballot box ids contain locked entity happy path.

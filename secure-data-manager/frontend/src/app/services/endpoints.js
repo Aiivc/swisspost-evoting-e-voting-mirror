@@ -9,14 +9,15 @@ angular
 
 	.factory('endpoints', function () {
 
-		function isNode() {
+		function isElectron() {
 			'use strict';
-			return typeof process === 'object' && process + '' === '[object process]';
+			var userAgent = navigator.userAgent.toLowerCase();
+			return userAgent.indexOf(' electron/') > -1;
 		}
 
 		function host() {
 			'use strict';
-			return isNode() ? 'http://localhost:8090/sdm-backend/' : '/sdm-backend/';
+			return isElectron() ? 'http://localhost:8090/sdm-backend/' : '/sdm-backend/';
 		}
 
 		return {

@@ -45,10 +45,6 @@ public class VotersSerializationDestProvider {
 		return Paths.get(voterMaterialOnlinePath.toString(), Constants.CONFIG_FILE_NAME_CREDENTIAL_DATA + version + Constants.CSV);
 	}
 
-	public Path getTempVoteVerificationContextData(final String version) {
-		return Paths.get(voteVerificationOnlinePath.toString(), Constants.VOTE_VERIFICATION_CONTEXT_DATA + version + Constants.JSON);
-	}
-
 	public Path getTempVerificationCardData(final String version) {
 		return Paths.get(voteVerificationOnlinePath.toString(), Constants.CONFIG_FILE_VERIFICATION_CARD_DATA + version + Constants.CSV);
 	}
@@ -128,10 +124,6 @@ public class VotersSerializationDestProvider {
 
 	public Path getCredentialsData() {
 		return getTempCredentialsData(Constants.EMPTY);
-	}
-
-	public Path getVoteVerificationContextData() {
-		return getTempVoteVerificationContextData(Constants.EMPTY);
 	}
 
 	public Path getVerificationCardData() {

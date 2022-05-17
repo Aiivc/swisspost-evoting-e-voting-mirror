@@ -23,12 +23,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
 import ch.post.it.evoting.backoffice.election.information.commons.locale.impl.LocaleServiceImpl;
@@ -57,8 +56,7 @@ import ch.post.it.evoting.configuration.core.election.event.service.ElectionEven
 /**
  * The Class ElectionEventProxyImplTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({ ElectionEventProxyImpl.class })
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventProxyImplTest {
 
 	/**
@@ -70,6 +68,12 @@ public class ElectionEventProxyImplTest {
 	 * The real locale service.
 	 */
 	private final LocaleService realLocaleService = new LocaleServiceImpl();
+	@Spy
+	private final PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
+	@Mock
+	private ElectionEventDataValidator electionEventDataValidator;
+	@Spy
+	private ElectionEventOverviewValidator electionEventOverviewValidator = new ElectionEventOverviewValidator();
 	/**
 	 * The events.
 	 */
@@ -84,40 +88,12 @@ public class ElectionEventProxyImplTest {
 	 */
 	@Mock
 	private LocaleService mockedLocaleService;
-	/**
-	 * The mocked election event controller.
-	 */
-	@Mock
-	private ElectionEventController mockedElectionEventController;
-	/**
-	 * The get election event validator.
-	 */
-	private PaginationInfoValidator paginationInfoValidator;
-	/**
-	 * The mocked custom abstract binding result.
-	 */
-	@Mock
-	private CustomAbstractBindingResult mockedCustomAbstractBindingResult;
-	/**
-	 * The election event overview.
-	 */
-	@Mock
-	private ElectionEventOverview mockElectionEventOverview;
-	/**
-	 * The create election event request validator.
-	 */
-	@Mock
-	private ElectionEventDataValidator mockElectionEventDataValidator;
 	@Mock
 	private GeneralSettingsService mockGeneralSettingsService;
 	/**
 	 * The election events page.
 	 */
 	private ElectionEventPage electionEventsPage;
-	/**
-	 * The election event overview validator.
-	 */
-	private ElectionEventOverviewValidator electionEventOverviewValidator;
 
 	/**
 	 * Setup.
@@ -162,16 +138,6 @@ public class ElectionEventProxyImplTest {
 		events.add(e2);
 
 		electionEventsPage = new ElectionEventPage(0, 1, 2L, 2, 2, events);
-
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		electionEventOverviewValidator = new ElectionEventOverviewValidator();
-
-		Whitebox.setInternalState(classUnderTest, "electionEventOverviewValidator", electionEventOverviewValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -219,7 +185,7 @@ public class ElectionEventProxyImplTest {
 		/* Expectations */
 		Mockito.when(mockedLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
-		Mockito.when(mockedElectionEventService.getElectionEvents(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+		Mockito.when(mockedElectionEventService.getElectionEvents(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(null);
 
 		/* Execution */
@@ -228,7 +194,7 @@ public class ElectionEventProxyImplTest {
 		/* Verify */
 		Mockito.verify(mockedLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
-		Mockito.verify(mockedElectionEventService).getElectionEvents(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+		Mockito.verify(mockedElectionEventService).getElectionEvents(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -857,10 +823,9 @@ public class ElectionEventProxyImplTest {
 	/**
 	 * Testcreate election event happy path1.
 	 *
-	 * @throws Exception the exception
 	 */
 	@Test
-	public void testCreateElectionEventHappyPath1() throws Exception {
+	public void testCreateElectionEventHappyPath1() {
 
 		/* Prepare Data */
 		final CreateUpdateElectionEventRequest requestData = new CreateUpdateElectionEventRequest();
@@ -877,30 +842,28 @@ public class ElectionEventProxyImplTest {
 		generalSettingsData.setGeneralSettings(new GeneralSettings());
 
 		/* Expectations */
-		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockedCustomAbstractBindingResult);
+		try (final MockedConstruction<CustomAbstractBindingResult> mockedConstruction = Mockito.mockConstruction(CustomAbstractBindingResult.class,
+				((mock, context) -> when(mock.hasFieldErrors()).thenReturn(false)))) {
+			Mockito.when(mockedLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
-		Mockito.when(mockedCustomAbstractBindingResult.hasFieldErrors()).thenReturn(false);
+			Mockito.when(mockedElectionEventService.createElectionEvent(requestData, Locale.UK.toLanguageTag())).thenReturn(response);
 
-		Mockito.when(mockedLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
+			Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
 
-		Mockito.when(mockedElectionEventService.createElectionEvent(requestData, Locale.UK.toLanguageTag())).thenReturn(response);
+			/* Execution */
+			classUnderTest.createElectionEvent(requestData);
 
-		Mockito.when(mockGeneralSettingsService.getGeneralSettings()).thenReturn(generalSettingsData);
+			/* Verify */
+			assertEquals(mockedConstruction.constructed().size(), 1);
+			final CustomAbstractBindingResult mockedCustomAbstractBindingResult = mockedConstruction.constructed().get(0);
 
-		/* Execution */
-		classUnderTest.createElectionEvent(requestData);
+			Mockito.verify(mockedCustomAbstractBindingResult).hasFieldErrors();
 
-		/* Verify */
-		PowerMockito.verifyNew(CustomAbstractBindingResult.class).withArguments("CustomBinding");
+			Mockito.verify(mockedLocaleService).getCurrentUserLocale();
 
-		// Mockito.verify(mockedCreateElectionEventRequestValidator)
-		// .validate(requestData, mockedCustomAbstractBindingResult);
+			Mockito.verify(mockedElectionEventService).createElectionEvent(requestData, Locale.UK.toLanguageTag());
+		}
 
-		Mockito.verify(mockedCustomAbstractBindingResult).hasFieldErrors();
-
-		Mockito.verify(mockedLocaleService).getCurrentUserLocale();
-
-		Mockito.verify(mockedElectionEventService).createElectionEvent(requestData, Locale.UK.toLanguageTag());
 	}
 
 	/**
@@ -1198,7 +1161,7 @@ public class ElectionEventProxyImplTest {
 
 		Mockito.when(mockedLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
-		Mockito.when(mockedElectionEventService.getElectionEvents(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+		Mockito.when(mockedElectionEventService.getElectionEvents(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(electionEventsPage);
 	}
 
@@ -1209,7 +1172,7 @@ public class ElectionEventProxyImplTest {
 
 		Mockito.verify(mockedLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
-		Mockito.verify(mockedElectionEventService).getElectionEvents(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+		Mockito.verify(mockedElectionEventService).getElectionEvents(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 	}
 
 }

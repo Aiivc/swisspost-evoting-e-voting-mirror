@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.ballotBox.service.imp
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.TimeZone;
 
@@ -109,13 +110,13 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 
 		BallotBoxPage ballotBoxPage = null;
 		try {
-			final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+			final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
-			if (electionEvent == null) {
+			if (!electionEvent.isPresent()) {
 				ballotBoxPage = new BallotBoxPage(0, 0L, 0, 0, 0, new ArrayList<>(), "N/A", "N/A");
 				ballotBoxPage.getErrors().add(ResponseError.createError("ElectionEvent", "id", "system.electionEvent.not.found"));
 			} else {
-				ballotBoxPage = buildBallotBoxPageRequestAndSendIt(electionEvent, status, type, pageNumber, pageSize, orderFieldNames,
+				ballotBoxPage = buildBallotBoxPageRequestAndSendIt(electionEvent.get(), status, type, pageNumber, pageSize, orderFieldNames,
 						orderDirections);
 			}
 		} catch (final PropertyReferenceException pre) {
@@ -143,12 +144,12 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 
 		final String electionEventId = requestData.getElectionEventId();
 
-		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
 		final CreateBallotBoxResponse createBallotBoxResponse = new CreateBallotBoxResponse();
 
 		try {
-			final BallotBoxBuilder ballotBoxBuilder = new BallotBoxBuilderImpl(requestData, electionEvent, languageTag);
+			final BallotBoxBuilder ballotBoxBuilder = new BallotBoxBuilderImpl(requestData, electionEvent.orElse(null), languageTag);
 
 			final BallotBox newBallotBox = ballotBoxBuilder.build();
 
@@ -177,14 +178,14 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 		LogUtil.debug("Getting ballot box with id: " + ballotBoxId);
 
 		final BallotBoxData ballotBoxData = new BallotBoxData();
-		final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
+		final Optional<BallotBox> ballotBox = ballotBoxRepository.findById(ballotBoxId);
 
-		if (ballotBox == null) {
+		if (!ballotBox.isPresent()) {
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + ballotBoxId + " Ballot ballot box not found");
 			ballotBoxData.getErrors().add(ResponseError.createError("BallotBox", "id", "system.ballotBox.not.found"));
 		} else {
-			ballotBoxData.setElectionEventTitle(ballotBox.getElectionEvent().getTitle());
-			ballotBoxData.getBallotBoxes().add(ballotBox);
+			ballotBoxData.setElectionEventTitle(ballotBox.get().getElectionEvent().getTitle());
+			ballotBoxData.getBallotBoxes().add(ballotBox.get());
 		}
 
 		return ballotBoxData;
@@ -207,15 +208,15 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 		final BallotBoxData ballotBoxData = new BallotBoxData();
 
 		try {
-			final BallotBox ballotBox = ballotBoxRepository.findOne(id);
+			final Optional<BallotBox> ballotBox = ballotBoxRepository.findById(id);
 
-			if (ballotBox == null || requestData == null) {
+			if (!ballotBox.isPresent() || requestData == null) {
 				ballotBoxData.getErrors().add(ResponseError.createError("BallotBox", "N/A", "entity.not.found"));
-			} else if (ballotBox.getStatus().equals(Status.LOCKED)) {
+			} else if (ballotBox.get().getStatus().equals(Status.LOCKED)) {
 				ballotBoxData.getErrors().add(ResponseError.createError("BallotBox", "N/A", "ballotBox.could.not.update"));
-			} else if (areElectionEventIdsEqual(ballotBox.getElectionEvent().getId(), requestData.getElectionEventId())) {
-				buildAndSaveBallotBox(requestData, ballotBox, languageTag);
-				buildBallotBoxData(ballotBox, ballotBoxData);
+			} else if (areElectionEventIdsEqual(ballotBox.get().getElectionEvent().getId(), requestData.getElectionEventId())) {
+				buildAndSaveBallotBox(requestData, ballotBox.get(), languageTag);
+				buildBallotBoxData(ballotBox.get(), ballotBoxData);
 			} else {
 				ballotBoxData.getErrors().add(ResponseError.createError("BallotBox", "electionEventId", "ballotBox.election.event.id.error"));
 			}
@@ -327,7 +328,7 @@ public class BallotBoxServiceImpl implements BallotBoxService {
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
 		final Page<BallotBox> page;
 

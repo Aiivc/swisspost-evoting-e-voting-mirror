@@ -4,6 +4,7 @@
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -90,15 +91,15 @@ public class AdministrationAuthorityRemoveServiceImpl implements AdministrationA
 
 			if (administrationAuthorityId != null) {
 
-				final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
+				final Optional<AdministrationAuthority> administrationAuthority = administrationAuthorityRepository.findById(administrationAuthorityId);
 
-				if (administrationAuthority != null) {
-					if (!administrationAuthority.getStatus().equals(Status.LOCKED)) {
+				if (administrationAuthority.isPresent()) {
+					if (!administrationAuthority.get().getStatus().equals(Status.LOCKED)) {
 
 						administrationAuthorityAndElectionEventsBindingService
 								.unbindElectionEventsFromAdministrationAuthority(administrationAuthorityId);
 
-						administrationAuthorityRepository.delete(administrationAuthorityId);
+						administrationAuthorityRepository.deleteById(administrationAuthorityId);
 
 						LogUtil.info(ActionOnResource.DELETE, "OBJECT_ID=" + administrationAuthorityId + " Administration authority deleted.");
 					}

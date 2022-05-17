@@ -15,10 +15,12 @@ import org.glassfish.jersey.test.grizzly.GrizzlyWebTestContainerFactory;
 import org.glassfish.jersey.test.spi.TestContainerFactory;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -30,6 +32,7 @@ import ch.post.it.evoting.configuration.core.export.service.ExportProxy;
 /**
  * The Class ExportControllerTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ExportControllerTest extends JerseyTest {
 
 	/**
@@ -43,14 +46,6 @@ public class ExportControllerTest extends JerseyTest {
 	 */
 	@Mock
 	private ExportProxy mockExportProxy;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test get export of election events happy path.

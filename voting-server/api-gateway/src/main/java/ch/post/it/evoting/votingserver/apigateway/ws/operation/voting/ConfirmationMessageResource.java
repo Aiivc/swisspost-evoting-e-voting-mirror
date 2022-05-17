@@ -10,7 +10,6 @@ import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -36,6 +35,7 @@ import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.Retr
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 
+import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
 
 /**

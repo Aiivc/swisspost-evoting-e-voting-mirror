@@ -11,10 +11,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.election.event.service.ElectionEventLockService;
@@ -24,6 +26,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Elect
 /**
  * The Class ElectionEventLockServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventLockServiceImplTest {
 
 	/**
@@ -37,14 +40,6 @@ public class ElectionEventLockServiceImplTest {
 	 */
 	@Mock
 	private ElectionEventRepository mockElectionEventRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock election events happy path.
@@ -63,13 +58,13 @@ public class ElectionEventLockServiceImplTest {
 		electionEvents.add(electionEvent);
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findAll(electionEventsToLock)).thenReturn(electionEvents);
+		Mockito.when(mockElectionEventRepository.findAllById(electionEventsToLock)).thenReturn(electionEvents);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectionEvents(electionEventsToLock);
 
 		/* Verification */
-		Mockito.verify(mockElectionEventRepository).findAll(electionEventsToLock);
+		Mockito.verify(mockElectionEventRepository).findAllById(electionEventsToLock);
 		Mockito.verify(mockElectionEventRepository).save(electionEvent);
 
 		assertNotNull(lockEntitiesResponse);
@@ -92,13 +87,13 @@ public class ElectionEventLockServiceImplTest {
 		electionEvents.add(electionEvent);
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findAll(electionEventsToLock)).thenReturn(electionEvents);
+		Mockito.when(mockElectionEventRepository.findAllById(electionEventsToLock)).thenReturn(electionEvents);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockElectionEvents(electionEventsToLock);
 
 		/* Verification */
-		Mockito.verify(mockElectionEventRepository).findAll(electionEventsToLock);
+		Mockito.verify(mockElectionEventRepository).findAllById(electionEventsToLock);
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesLocked());

@@ -5,6 +5,7 @@ package ch.post.it.evoting.configuration.core.votingCardSet.service.impl;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -12,10 +13,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
@@ -36,13 +39,14 @@ import ch.post.it.evoting.configuration.core.votingCardSet.service.VotingCardSet
 /**
  * The Class VotingCardSetLockProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardSetLockProxyImplTest {
 
 	/**
 	 * The class under test.
 	 */
 	@InjectMocks
-	private VotingCardSetLockProxy classUnderTest;
+	private VotingCardSetLockProxyImpl classUnderTest;
 
 	/**
 	 * The mock election event service.
@@ -73,15 +77,6 @@ public class VotingCardSetLockProxyImplTest {
 	 */
 	@Mock
 	private VotingCardSetRepository mockVotingCardSetRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		classUnderTest = new VotingCardSetLockProxyImpl();
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock voting card sets happy path.
@@ -172,8 +167,6 @@ public class VotingCardSetLockProxyImplTest {
 		List<String> list = new ArrayList<>();
 		list.add("a");
 
-		Mockito.when(mockVotingCardSetLockService.lockVotingCardSets(electionEventId, list)).thenReturn(lockEntitiesResponse);
-
 		/* Execution */
 		LockEntitiesResponse result = classUnderTest.lockVotingCardSets(electionEventId, entitiesToLock);
 
@@ -186,7 +179,7 @@ public class VotingCardSetLockProxyImplTest {
 
 		assertNotNull(result);
 		assertEquals(0, result.getNumberOfEntitiesNotFound());
-		assertEquals(null, result.getResourceType());
+		assertNull(result.getResourceType());
 		assertEquals(1, result.getErrors().size());
 		assertEquals("VotingCardSet", result.getErrors().get(0).getResource());
 		assertEquals("id", result.getErrors().get(0).getField());
@@ -513,8 +506,6 @@ public class VotingCardSetLockProxyImplTest {
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
 		Mockito.when(mockVotingCardSetService.getVotingCardSetById("a")).thenReturn(votingCardSetData);
-
-		Mockito.when(mockVotingCardSetLockService.lockVotingCardSets(electionEventId, Arrays.asList("a"))).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
 		LockEntitiesResponse result = classUnderTest.lockVotingCardSets(electionEventId, entitiesToLock);

@@ -5,8 +5,7 @@ package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.mockito.Matchers.anyString;
-import static org.powermock.reflect.Whitebox.setInternalState;
+import static org.mockito.ArgumentMatchers.anyString;
 
 import java.text.DateFormat;
 import java.text.ParseException;
@@ -18,9 +17,12 @@ import java.util.Locale;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 import org.springframework.validation.FieldError;
 
@@ -50,6 +52,7 @@ import ch.post.it.evoting.configuration.core.commons.validation.TimeZoneOffset;
 /**
  * The Class BallotBoxDataValidatorTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxDataValidatorTest {
 
 	/**
@@ -65,6 +68,7 @@ public class BallotBoxDataValidatorTest {
 	/**
 	 * The class under test.
 	 */
+	@InjectMocks
 	private BallotBoxDataValidator classUnderTest;
 
 	/**
@@ -122,14 +126,6 @@ public class BallotBoxDataValidatorTest {
 	private FieldStrictnessValidator mockFieldStrictnessValidator;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test validate without errors.
 	 *
 	 * @throws ParseException the parse exception
@@ -164,22 +160,13 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-
-		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -221,11 +208,6 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setDateTo(dateTo);
 		electionEvent.setGracePeriod(5555);
 		electionEventData.getElectionEvents().add(electionEvent);
-
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
 
 		// Expectations
 		Mockito.when(mockBallotBoxDateRangesValidator.validateDate("dateFrom", "22/05/2015 10:15", customAbstractBindingResult)).thenReturn(null);
@@ -279,11 +261,6 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setGracePeriod(5555);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
 		Mockito.when(mockBallotBoxDateRangesValidator.validateDate("dateFrom", "22/05/2015 10:15", customAbstractBindingResult)).thenReturn(dateFrom);
 
@@ -336,19 +313,12 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -397,19 +367,11 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
-		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -452,19 +414,11 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
-		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -507,19 +461,12 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -564,19 +511,12 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -620,19 +560,12 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -676,19 +609,15 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
+		requestData.setDateFrom(df.format(dateFrom));
+		requestData.setDateTo(df.format(dateTo));
 
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -730,18 +659,15 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
+		requestData.setDateFrom(df.format(dateFrom));
+		requestData.setDateTo(df.format(dateTo));
 
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -784,18 +710,15 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
+		requestData.setDateFrom(df.format(dateFrom));
+		requestData.setDateTo(df.format(dateTo));
 
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -841,18 +764,12 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -900,18 +817,12 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -957,18 +868,12 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -1020,18 +925,12 @@ public class BallotBoxDataValidatorTest {
 		ballot.setElectionEvent(electionEvent);
 		ballotData.getBallots().add(ballot);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById("10")).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 		Mockito.when(mockBallotService.getBallotById("100")).thenReturn(ballotData);
 
 		// Execution
@@ -1083,18 +982,12 @@ public class BallotBoxDataValidatorTest {
 		final BallotData ballotData = new BallotData();
 		ballotData.getErrors().add(ResponseError.createError("test", "test", "test"));
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 		Mockito.when(mockBallotService.getBallotById("100")).thenReturn(ballotData);
 
 		// Execution
@@ -1144,18 +1037,12 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -1205,19 +1092,13 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setGracePeriod(5555);
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -1278,18 +1159,12 @@ public class BallotBoxDataValidatorTest {
 		electoralAuthority.setElectionEvent(electionEvent);
 		electoralAuthorityData.getElectoralAuthorities().add(electoralAuthority);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById("10")).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 		Mockito.when(mockBallotService.getBallotById("100")).thenReturn(ballotData);
 		Mockito.when(mockElectoralAuthorityService.getElectoralAuthorityById("3000")).thenReturn(electoralAuthorityData);
 
@@ -1351,18 +1226,12 @@ public class BallotBoxDataValidatorTest {
 		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
 		electoralAuthorityData.getErrors().add(ResponseError.createError("test", "test", "test"));
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 		Mockito.when(mockBallotService.getBallotById("x")).thenReturn(ballotData);
 		Mockito.when(mockElectoralAuthorityService.getElectoralAuthorityById("x")).thenReturn(electoralAuthorityData);
 
@@ -1414,19 +1283,12 @@ public class BallotBoxDataValidatorTest {
 		electionEvent.setTimeZone("+00:00");
 		electionEventData.getElectionEvents().add(electionEvent);
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-
 		// Expectations
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject()))
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any()))
 				.thenReturn(dateFrom);
 
-		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.anyObject())).thenReturn(dateTo);
+		Mockito.when(mockBallotBoxDateRangesValidator.validateDate(Mockito.anyString(), Mockito.anyString(), Mockito.any())).thenReturn(dateTo);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
 
 		// Execution
 		classUnderTest.validate(requestData, customAbstractBindingResult, electionEventData);
@@ -1474,13 +1336,6 @@ public class BallotBoxDataValidatorTest {
 		requestData.setTimeZone("+04:00");
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-		setInternalState(classUnderTest, "ballotBoxService", mockBallotBoxService);
-		setInternalState(classUnderTest, "ballotBoxBindingsValidator", mockBallotBoxBindingsValidator);
 
 		// Expectations
 		Mockito.when(mockVotingCardSetService.getVotingCardSetById("vcs1")).thenReturn(votingCardSetData);
@@ -1545,13 +1400,6 @@ public class BallotBoxDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-		setInternalState(classUnderTest, "ballotBoxService", mockBallotBoxService);
-		setInternalState(classUnderTest, "ballotBoxBindingsValidator", mockBallotBoxBindingsValidator);
-
 		// Expectations
 		Mockito.when(mockVotingCardSetService.getVotingCardSetById("vcs1")).thenReturn(votingCardSetData);
 		Mockito.when(mockBallotBoxService.getBallotBoxById(ballotBoxId)).thenReturn(ballotBoxData);
@@ -1610,12 +1458,6 @@ public class BallotBoxDataValidatorTest {
 		requestData.setTimeZone("+04:00");
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-		setInternalState(classUnderTest, "ballotBoxBindingsValidator", mockBallotBoxBindingsValidator);
 
 		// Expectations
 		Mockito.when(mockVotingCardSetService.getVotingCardSetById("vcs1")).thenReturn(votingCardSetData);
@@ -1677,13 +1519,6 @@ public class BallotBoxDataValidatorTest {
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "ballotBoxDateRangesValidator", mockBallotBoxDateRangesValidator);
-		setInternalState(classUnderTest, "ballotBoxService", mockBallotBoxService);
-		setInternalState(classUnderTest, "ballotBoxBindingsValidator", mockBallotBoxBindingsValidator);
-
 		// Expectations
 		Mockito.when(mockVotingCardSetService.getVotingCardSetById("vcs1")).thenReturn(votingCardSetData);
 		Mockito.when(mockBallotBoxService.getBallotBoxById(ballotBoxId)).thenReturn(ballotBoxData);
@@ -1716,8 +1551,6 @@ public class BallotBoxDataValidatorTest {
 
 		// preparation
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
 
 		// executing
 		for (final TimeZoneOffset offset : TimeZoneOffset.values()) {
@@ -1736,8 +1569,6 @@ public class BallotBoxDataValidatorTest {
 
 		// preparation
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
 
 		// executing
 		classUnderTest.validateTimeZone("+24:00", customAbstractBindingResult);
@@ -1755,8 +1586,6 @@ public class BallotBoxDataValidatorTest {
 
 		// preparation
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
 
 		// executing
 		classUnderTest.validateTimeZone(null, customAbstractBindingResult);
@@ -1774,8 +1603,6 @@ public class BallotBoxDataValidatorTest {
 
 		// preparation
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
 
 		// executing
 		classUnderTest.validateTimeZone("+04:33", customAbstractBindingResult);
@@ -1805,11 +1632,6 @@ public class BallotBoxDataValidatorTest {
 
 		final VotingCardSetData votingCardSetData = new VotingCardSetData();
 		votingCardSetData.getVotingCardSets().add(vcs1);
-
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "votingCardSetService", mockVotingCardSetService);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
@@ -1845,11 +1667,6 @@ public class BallotBoxDataValidatorTest {
 		final VotingCardSetData votingCardSetData = new VotingCardSetData();
 		votingCardSetData.getVotingCardSets().add(vcs1);
 		votingCardSetData.getErrors().add(new ResponseError());
-
-		classUnderTest = new BallotBoxDataValidator(mockBallotService, mockElectoralAuthorityService, mockBallotBoxService, mockElectionEventService,
-				mockVotingCardSetService, mockFieldStrictnessValidator);
-
-		setInternalState(classUnderTest, "votingCardSetService", mockVotingCardSetService);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 

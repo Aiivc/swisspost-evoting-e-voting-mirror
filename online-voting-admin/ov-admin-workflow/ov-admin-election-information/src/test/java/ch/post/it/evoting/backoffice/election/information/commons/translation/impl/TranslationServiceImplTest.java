@@ -16,7 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.translation.TranslationService;
 import ch.post.it.evoting.backoffice.election.information.commons.translation.Translator;
@@ -58,14 +58,6 @@ public class TranslationServiceImplTest {
 	 */
 	@Mock
 	private Iterator<Locale> mockLocaleIterator;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test translate happy path1.

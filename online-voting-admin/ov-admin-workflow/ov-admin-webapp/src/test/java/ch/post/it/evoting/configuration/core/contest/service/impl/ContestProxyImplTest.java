@@ -21,9 +21,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
 import ch.post.it.evoting.backoffice.election.information.commons.locale.impl.LocaleServiceImpl;
@@ -50,8 +49,7 @@ import ch.post.it.evoting.configuration.core.election.event.service.impl.Electio
 /**
  * The Class ContestProxyImplTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({ ContestProxyImpl.class, ApplicationContextAwareCore.class, ErrorResults.class })
+@RunWith(MockitoJUnitRunner.class)
 public class ContestProxyImplTest {
 
 	/**
@@ -100,7 +98,8 @@ public class ContestProxyImplTest {
 	/**
 	 * The pagination info validator.
 	 */
-	private PaginationInfoValidator paginationInfoValidator;
+	@Spy
+	private PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
 	/**
 	 * The contest page.
 	 */
@@ -165,11 +164,6 @@ public class ContestProxyImplTest {
 		contests.add(c2);
 
 		contestPage = new ContestPage(0, 1, 2L, 2, 2, contests, "1", "title");
-
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -214,7 +208,7 @@ public class ContestProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockContestService
-				.getContestsForElectionEvent(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+				.getContestsForElectionEvent(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(null);
 
 		/* Execution */
@@ -224,7 +218,7 @@ public class ContestProxyImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockContestService)
-				.getContestsForElectionEvent(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getContestsForElectionEvent(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -858,7 +852,7 @@ public class ContestProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockContestService
-				.getContestsForElectionEvent(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+				.getContestsForElectionEvent(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(contestPage);
 	}
 
@@ -870,7 +864,7 @@ public class ContestProxyImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockContestService)
-				.getContestsForElectionEvent(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getContestsForElectionEvent(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 	}
 
 	/**

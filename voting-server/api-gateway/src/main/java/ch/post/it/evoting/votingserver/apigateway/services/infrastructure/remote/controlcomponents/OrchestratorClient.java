@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remot
 
 import java.util.List;
 
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MediaType;
 
 import com.google.gson.JsonObject;
@@ -13,6 +12,7 @@ import com.google.gson.JsonObject;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
+import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;

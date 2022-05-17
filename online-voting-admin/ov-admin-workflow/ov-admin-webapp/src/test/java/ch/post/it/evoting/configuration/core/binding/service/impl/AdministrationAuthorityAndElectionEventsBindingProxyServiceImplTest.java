@@ -16,11 +16,13 @@ import java.util.Locale;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.binding.service.AdministrationAuthorityAndElectionEventsBindingService;
 import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
@@ -38,6 +40,7 @@ import ch.post.it.evoting.configuration.core.election.event.rest.controller.Elec
 import ch.post.it.evoting.configuration.core.election.event.rest.resource.ElectionEventListResourceWithPagination;
 import ch.post.it.evoting.configuration.core.election.event.rest.resource.ExcludedElectionEvents;
 
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityAndElectionEventsBindingProxyServiceImplTest {
 
 	/**
@@ -76,7 +79,8 @@ public class AdministrationAuthorityAndElectionEventsBindingProxyServiceImplTest
 	/**
 	 * The pagination info validator.
 	 */
-	private PaginationInfoValidator paginationInfoValidator;
+	@Spy
+	private PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
 	/**
 	 * The ballot box page.
 	 */
@@ -127,12 +131,6 @@ public class AdministrationAuthorityAndElectionEventsBindingProxyServiceImplTest
 		electionEvents.add(bb2);
 
 		ballotBoxPage = new ElectionEventPage(2, 0, 1L, 2, 2, electionEvents);
-
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -194,7 +192,7 @@ public class AdministrationAuthorityAndElectionEventsBindingProxyServiceImplTest
 
 		Mockito.when(mockAdministrationAuthorityToElectionEventsBindingService
 				.getNotBoundElectionEventsForAdministrationAuthority(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject())).thenReturn(null);
+						Mockito.any(), Mockito.any())).thenReturn(null);
 
 		/* Execution */
 		final ElectionEventListResourceWithPagination result = classUnderTest
@@ -206,7 +204,7 @@ public class AdministrationAuthorityAndElectionEventsBindingProxyServiceImplTest
 
 		Mockito.verify(mockAdministrationAuthorityToElectionEventsBindingService)
 				.getNotBoundElectionEventsForAdministrationAuthority(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject());
+						Mockito.any(), Mockito.any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -1020,8 +1018,8 @@ public class AdministrationAuthorityAndElectionEventsBindingProxyServiceImplTest
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockAdministrationAuthorityToElectionEventsBindingService
-				.getNotBoundElectionEventsForAdministrationAuthority(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(),
-						Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject())).thenReturn(ballotBoxPage);
+				.getNotBoundElectionEventsForAdministrationAuthority(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(),
+						Mockito.anyInt(), Mockito.any(), Mockito.any())).thenReturn(ballotBoxPage);
 	}
 
 	/**
@@ -1032,8 +1030,8 @@ public class AdministrationAuthorityAndElectionEventsBindingProxyServiceImplTest
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockAdministrationAuthorityToElectionEventsBindingService)
-				.getNotBoundElectionEventsForAdministrationAuthority(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(),
-						Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getNotBoundElectionEventsForAdministrationAuthority(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(),
+						Mockito.anyInt(), Mockito.any(), Mockito.any());
 	}
 
 	/**

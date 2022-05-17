@@ -12,10 +12,12 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballot.service.bean.CreateBallotResponse;
 import ch.post.it.evoting.backoffice.election.information.ballot.service.bean.CreateUpdateBallotRequest;
@@ -28,6 +30,7 @@ import ch.post.it.evoting.configuration.core.dataImport.rest.resource.ElectionEv
 /**
  * The Class BallotFullDataImportHandlerTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotFullDataImportHandlerTest {
 
 	/**
@@ -47,14 +50,6 @@ public class BallotFullDataImportHandlerTest {
 	 */
 	@Mock
 	private BallotProxy mockBallotProxy;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test do ballot create no import.

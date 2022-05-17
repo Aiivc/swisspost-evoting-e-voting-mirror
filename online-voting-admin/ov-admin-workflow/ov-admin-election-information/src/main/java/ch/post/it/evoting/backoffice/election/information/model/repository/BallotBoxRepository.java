@@ -138,7 +138,7 @@ public interface BallotBoxRepository extends JpaRepository<BallotBox, String> {
 	/**
 	 * Find by election event and status.
 	 *
-	 * @param electionEvent the election event
+	 * @param electionEventId the election event
 	 * @param status
 	 * @return the list
 	 */

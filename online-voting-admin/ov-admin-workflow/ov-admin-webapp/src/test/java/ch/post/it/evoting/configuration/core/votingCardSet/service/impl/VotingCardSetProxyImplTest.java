@@ -23,10 +23,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
 import ch.post.it.evoting.backoffice.election.information.commons.locale.impl.LocaleServiceImpl;
@@ -54,10 +52,8 @@ import ch.post.it.evoting.configuration.core.votingCardSet.service.VotingCardSet
 /**
  * The Class VotingCardSetProxyImplTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({ VotingCardSetProxyImpl.class })
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardSetProxyImplTest {
-
 	/**
 	 * The class under test.
 	 */
@@ -67,6 +63,8 @@ public class VotingCardSetProxyImplTest {
 	 * The real locale service.
 	 */
 	private final LocaleService realLocaleService = new LocaleServiceImpl();
+	@Spy
+	private final PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
 	/**
 	 * The votingCardSets.
 	 */
@@ -98,10 +96,6 @@ public class VotingCardSetProxyImplTest {
 	private CustomAbstractBindingResult mockCustomAbstractBindingResult;
 	@Mock
 	private VotingCardSetDataValidator mockVotingCardSetDataValidator;
-	/**
-	 * The pagination info validator.
-	 */
-	private PaginationInfoValidator paginationInfoValidator;
 	/**
 	 * The votingCardSet page.
 	 */
@@ -157,12 +151,6 @@ public class VotingCardSetProxyImplTest {
 		votingCardSets.add(vcs2);
 
 		votingCardSetPage = new VotingCardSetPage(0, 2L, 1, 2, 2, votingCardSets, "1", "title");
-
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -207,7 +195,7 @@ public class VotingCardSetProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockVotingCardSetService
-						.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+						.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(null);
 
 		/* Execution */
@@ -217,7 +205,7 @@ public class VotingCardSetProxyImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockVotingCardSetService)
-				.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -864,9 +852,7 @@ public class VotingCardSetProxyImplTest {
 		response.setId("1");
 
 		// Expectations
-		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
-
-		Mockito.when(mockCustomAbstractBindingResult.hasFieldErrors()).thenReturn(false);
+		//PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
 
 		Mockito.when(mockVotingCardSetService.createVotingCardSet(requestData)).thenReturn(response);
 
@@ -1154,8 +1140,6 @@ public class VotingCardSetProxyImplTest {
 
 		Mockito.when(mockVotingCardSetService.updateVotingCardSetById(requestData, votingCardSetId)).thenReturn(votingCardSetData);
 
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
-
 		/* Execution */
 		final VotingCardSetListResource votingCardSetListResource = classUnderTest
 				.updateVotingCardSets(requestData, "id", votingCardSetId, electionEventId);
@@ -1218,11 +1202,9 @@ public class VotingCardSetProxyImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById("eeID")).thenReturn(electionEventData);
 
-		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
+		//PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
 
 		Mockito.when(mockVotingCardSetService.updateVotingCardSetById(requestData, votingCardSetId)).thenReturn(votingCardSetData);
-
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
 		final VotingCardSetListResource VotingCardSetListResource = classUnderTest
@@ -1245,7 +1227,7 @@ public class VotingCardSetProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockVotingCardSetService
-						.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+						.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(votingCardSetPage);
 	}
 
@@ -1253,11 +1235,12 @@ public class VotingCardSetProxyImplTest {
 	 * Verify common mocks.
 	 */
 	private void verifyCommonMocks() {
+		Mockito.verify(paginationInfoValidator, Mockito.atLeastOnce()).validateOffsetLimitAndSortings(Mockito.any(), Mockito.any());
 
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockVotingCardSetService)
-				.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getVotingCardSets(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 	}
 
 	/**

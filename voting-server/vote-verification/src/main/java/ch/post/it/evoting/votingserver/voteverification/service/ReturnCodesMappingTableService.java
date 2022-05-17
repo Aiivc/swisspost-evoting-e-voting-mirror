@@ -6,7 +6,10 @@ package ch.post.it.evoting.votingserver.voteverification.service;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.SortedMap;
+import java.util.TreeMap;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -15,6 +18,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -36,7 +40,7 @@ public class ReturnCodesMappingTableService {
 	private final ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 
 	@Inject
-	ReturnCodesMappingTableService(final ObjectMapper objectMapper,
+	public ReturnCodesMappingTableService(final ObjectMapper objectMapper,
 			final ReturnCodesMappingTableRepository returnCodesMappingTableRepository) {
 		this.objectMapper = objectMapper;
 		this.returnCodesMappingTableRepository = returnCodesMappingTableRepository;
@@ -60,11 +64,12 @@ public class ReturnCodesMappingTableService {
 
 		final byte[] serializedReturnCodesMappingTable;
 		try {
-			serializedReturnCodesMappingTable = objectMapper.writeValueAsBytes(returnCodesMappingTablePayload.getReturnCodesMappingTable());
+			serializedReturnCodesMappingTable = objectMapper.writeValueAsBytes(
+					new TreeMap<>(returnCodesMappingTablePayload.getReturnCodesMappingTable()));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize return codes mapping table.", e);
 		}
-		returnCodesMappingTableEntity.setReturnCodesMappingTable(serializedReturnCodesMappingTable);
+		returnCodesMappingTableEntity.setMappingTable(serializedReturnCodesMappingTable);
 
 		// save return codes mapping table in vote verification
 		returnCodesMappingTableRepository.save(returnCodesMappingTableEntity);
@@ -80,14 +85,22 @@ public class ReturnCodesMappingTableService {
 	 * @throws FailedValidationException if {@code verificationCardSetId} is invalid.
 	 * @throws ResourceNotFoundException if return codes mapping table is not found.
 	 */
-	public ReturnCodesMappingTableEntity retrieveReturnCodesMappingTable(final String verificationCardSetId) throws ResourceNotFoundException {
+	public SortedMap<String, String> retrieveReturnCodesMappingTable(final String verificationCardSetId) throws ResourceNotFoundException {
 		validateUUID(verificationCardSetId);
 
 		final ReturnCodesMappingTableEntity returnCodesMappingTableEntity = returnCodesMappingTableRepository.find(verificationCardSetId);
 		if (returnCodesMappingTableEntity == null) {
 			throw new ResourceNotFoundException(
-					String.format("No return codes mapping table found for verificationCardSetId: %s", verificationCardSetId));
+					String.format("No return codes mapping table found. [verificationCardSetId: %s]", verificationCardSetId));
 		}
-		return returnCodesMappingTableEntity;
+
+		try {
+			return objectMapper.readValue(returnCodesMappingTableEntity.getMappingTable(), new TypeReference<TreeMap<String, String>>() {
+			});
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Cannot deserialize the return codes mapping table. [electionEventId: %s, verificationCardSetId: %s]",
+							returnCodesMappingTableEntity.getElectionEventId(), returnCodesMappingTableEntity.getVerificationCardSetId()), e);
+		}
 	}
 }

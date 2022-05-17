@@ -23,8 +23,6 @@ import javax.ws.rs.core.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.gson.JsonArray;
-
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
@@ -79,10 +77,10 @@ public class ReturnCodesMappingTableResource {
 		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, returnCodesMappingTablePayload);
 
 		try {
-			final JsonArray response = RetrofitConsumer.processResponse(
+			RetrofitConsumer.processResponse(
 					voteVerificationAdminClient.saveReturnCodesMappingTable(electionEventId, verificationCardSetId, body, originator, signature,
 							xForwardedFor, trackingId));
-			return Response.ok().entity(response.toString()).build();
+			return Response.ok().build();
 		} catch (final RetrofitException e) {
 			LOGGER.error("Error trying request return codes mapping table.", e);
 			return Response.status(e.getHttpCode()).build();

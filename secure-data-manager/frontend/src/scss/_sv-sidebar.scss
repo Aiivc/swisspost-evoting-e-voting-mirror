@@ -1,19 +1,21 @@
 // sv-sidebar
 // ----------------------------------------
 
+@use 'variables';
+
 sv-sidebar {
-  background: $sidebar-bg;
-  color: $sidebar-text;
-  border-right: 1px solid $sidebar-border-color;
+  background: variables.$sidebar-bg;
+  color: variables.$sidebar-text;
+  border-right: 1px solid variables.$sidebar-border-color;
 
   [dir="rtl"] & {
     border-right: none;
-    border-left: 1px solid $sidebar-border-color;
+    border-left: 1px solid variables.$sidebar-border-color;
   }
 
   .sv-toolbar {
     padding: 0 1.5em;
-    border-bottom: 1px solid $sidebar-border-color;
+    border-bottom: 1px solid variables.$sidebar-border-color;
   }
 
   .sv-nav {
@@ -22,20 +24,20 @@ sv-sidebar {
 
       &:hover,
       &:focus {
-        background-color: $sidebar-bg-hover;
+        background-color: variables.$sidebar-bg-hover;
       }
 
       &.current {
-        background-color: $sidebar-current-bg;
-        color: $sidebar-current-text;
+        background-color: variables.$sidebar-current-bg;
+        color: variables.$sidebar-current-text;
       }
 
       md-icon {
-        color: $sidebar-icon;
+        color: variables.$sidebar-icon;
       }
 
       &.current md-icon {
-        color: $sidebar-icon-current;
+        color: variables.$sidebar-icon-current;
       }
     }
   }
@@ -51,24 +53,24 @@ sv-sidebar {
 
   hr {
     border: none;
-    border-bottom: 1px solid $sidebar-border-color;
+    border-bottom: 1px solid variables.$sidebar-border-color;
   }
 
   .lang-selector {
     &:not(.md-input-invalid) {
       > md-select {
         .md-select-value {
-          border-color: $sidebar-text;
+          border-color: variables.$sidebar-text;
         }
 
         &:hover {
-          background-color: $sidebar-bg-hover;
+          background-color: variables.$sidebar-bg-hover;
         }
       }
 
       &.md-input-focused {
         md-select {
-          background-color: $sidebar-bg-hover;
+          background-color: variables.$sidebar-bg-hover;
         }
 
         > md-icon {
@@ -80,22 +82,22 @@ sv-sidebar {
     @media (max-width: 959px) {
       &.md-input-focused,
       &:hover {
-        background-color: $sidebar-bg-hover;
+        background-color: variables.$sidebar-bg-hover;
       }
     }
   }
 
   // animation
-  transition: max-width $sidebar-animation-duration ease-out, background-color $sidebar-animation-duration ease-out;
+  transition: max-width variables.$sidebar-animation-duration ease-out, background-color variables.$sidebar-animation-duration ease-out;
   > * {
-    transition: opacity $sidebar-animation-duration ease-out;
+    transition: opacity variables.$sidebar-animation-duration ease-out;
   }
 }
 
 
 .sidebar-is-closed sv-sidebar {
   max-width: 5px;
-  background-color: $sidebar-bg-closed;
+  background-color: variables.$sidebar-bg-closed;
 
   > * {
     opacity: 0;

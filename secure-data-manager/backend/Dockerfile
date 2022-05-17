@@ -1,7 +1,7 @@
 ARG DOCKER_REGISTRY
 ARG VERSION
 FROM ev/config-tools:$VERSION as config-tools
-FROM $DOCKER_REGISTRY/ev/java:1.8
+FROM $DOCKER_REGISTRY/ev/java:17.0.0
 
 COPY ./src/main/resources/certificateProperties/ /home/evote/sdm/sdmConfig/certificateProperties
 COPY ./src/main/resources/langs/ /home/evote/sdm/langs

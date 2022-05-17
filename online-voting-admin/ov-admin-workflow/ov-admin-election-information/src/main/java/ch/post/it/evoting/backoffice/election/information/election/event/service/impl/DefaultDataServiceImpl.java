@@ -4,6 +4,7 @@
 package ch.post.it.evoting.backoffice.election.information.election.event.service.impl;
 
 import java.util.Calendar;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -76,7 +77,7 @@ public class DefaultDataServiceImpl implements DefaultDataService {
 	@Transactional
 	public void createDefaultDataForElectionEvent(final String electionEventId) {
 
-		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final ElectionEvent electionEvent = electionEventRepository.findById(electionEventId).orElseThrow(() -> new IllegalArgumentException("unknown election event id"));
 
 		final Calendar now = Calendar.getInstance();
 

@@ -73,20 +73,17 @@ class ElectionEventDataValidator {
 	/**
 	 * The administration authority service.
 	 */
-	@Autowired
-	private AdministrationAuthorityService administrationAuthorityService;
+	private final AdministrationAuthorityService administrationAuthorityService;
 
 	/**
 	 * The election event service.
 	 */
-	@Autowired
-	private ElectionEventService electionEventService;
+	private final ElectionEventService electionEventService;
 
 	/**
 	 * The field strictness validator.
 	 */
-	@Autowired
-	private FieldStrictnessValidator fieldStrictnessValidator;
+	private final FieldStrictnessValidator fieldStrictnessValidator;
 
 	/**
 	 * Instantiates a new election event data validator.
@@ -94,8 +91,12 @@ class ElectionEventDataValidator {
 	 * @param localeService the locale service
 	 */
 	@Autowired
-	public ElectionEventDataValidator(final LocaleService localeService) {
+	public ElectionEventDataValidator(final LocaleService localeService, AdministrationAuthorityService administrationAuthorityService,
+			ElectionEventService electionEventService, FieldStrictnessValidator fieldStrictnessValidator) {
 		this.localeService = localeService;
+		this.administrationAuthorityService = administrationAuthorityService;
+		this.electionEventService = electionEventService;
+		this.fieldStrictnessValidator = fieldStrictnessValidator;
 	}
 
 	/**

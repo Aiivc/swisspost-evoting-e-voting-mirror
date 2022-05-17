@@ -23,20 +23,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
-import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastProducerService;
+import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommand;
+import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommandProducer;
 
 @RestController
 @RequestMapping("/api/v1/voting/sendvote")
 public class ReturnCodesPartialDecryptContributionsController {
 
 	private final ObjectMapper objectMapper;
-	private final BroadcastProducerService broadcastProducerService;
+	private final BroadcastCommandProducer broadcastCommandProducer;
 
-	public ReturnCodesPartialDecryptContributionsController(
-			final ObjectMapper objectMapper,
-			final BroadcastProducerService broadcastProducerService) {
+	public ReturnCodesPartialDecryptContributionsController(final ObjectMapper objectMapper,
+			final BroadcastCommandProducer broadcastCommandProducer) {
 		this.objectMapper = objectMapper;
-		this.broadcastProducerService = broadcastProducerService;
+		this.broadcastCommandProducer = broadcastCommandProducer;
 	}
 
 	@PostMapping("/partialdecrypt/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
@@ -52,14 +52,21 @@ public class ReturnCodesPartialDecryptContributionsController {
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 
-		return broadcastProducerService.sendMessagesAwaitingNotification(contextId, Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC,
-				encryptedVerifiableVotePayload, PARTIAL_DECRYPT_PCC_REQUEST_PATTERN, this::deserializePayload);
+		final BroadcastCommand<PartiallyDecryptedEncryptedPCCPayload> broadcastCommand = new BroadcastCommand.Builder<PartiallyDecryptedEncryptedPCCPayload>()
+				.contextId(contextId)
+				.context(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC)
+				.payload(encryptedVerifiableVotePayload)
+				.pattern(PARTIAL_DECRYPT_PCC_REQUEST_PATTERN)
+				.deserialization(this::deserializePayload)
+				.build();
+
+		return broadcastCommandProducer.sendMessagesAwaitingNotification(broadcastCommand);
 	}
 
 	private PartiallyDecryptedEncryptedPCCPayload deserializePayload(final byte[] payload) {
 		try {
 			return objectMapper.readValue(payload, PartiallyDecryptedEncryptedPCCPayload.class);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}

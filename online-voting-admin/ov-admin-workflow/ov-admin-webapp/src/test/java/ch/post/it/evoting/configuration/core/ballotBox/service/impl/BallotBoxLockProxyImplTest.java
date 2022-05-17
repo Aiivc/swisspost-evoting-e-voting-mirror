@@ -5,18 +5,21 @@ package ch.post.it.evoting.configuration.core.ballotBox.service.impl;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.contrib.java.lang.system.EnvironmentVariables;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.BallotBoxLockService;
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.BallotBoxService;
@@ -32,7 +35,6 @@ import ch.post.it.evoting.backoffice.election.information.model.entity.ElectionE
 import ch.post.it.evoting.backoffice.election.information.model.entity.ElectoralAuthority;
 import ch.post.it.evoting.backoffice.election.information.model.entity.Status;
 import ch.post.it.evoting.backoffice.election.information.model.repository.BallotBoxRepository;
-import ch.post.it.evoting.configuration.core.ballotBox.service.BallotBoxLockProxy;
 import ch.post.it.evoting.configuration.core.commons.bean.EntitiesToLock;
 import ch.post.it.evoting.configuration.core.commons.bean.EntitiesToUnlock;
 import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessValidator;
@@ -40,6 +42,7 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 /**
  * The Class BallotBoxLockProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxLockProxyImplTest {
 
 	@ClassRule
@@ -48,7 +51,7 @@ public class BallotBoxLockProxyImplTest {
 	 * The class under test.
 	 */
 	@InjectMocks
-	private BallotBoxLockProxy classUnderTest;
+	private BallotBoxLockProxyImpl classUnderTest;
 	/**
 	 * The mock election event service.
 	 */
@@ -78,11 +81,9 @@ public class BallotBoxLockProxyImplTest {
 	/**
 	 * Setup.
 	 */
-	@Before
-	public void setup() {
+	@BeforeClass
+	public static void setupOnce() {
 		ENVIRONMENT_VARIABLES.set("LOCKED_IGNORE_STRATEGY", "false");
-		classUnderTest = new BallotBoxLockProxyImpl();
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -174,8 +175,6 @@ public class BallotBoxLockProxyImplTest {
 
 		Mockito.when(mockBallotBoxService.getBallotBoxById("a")).thenReturn(ballotBoxData);
 
-		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
-
 		/* Execution */
 		final LockEntitiesResponse result = classUnderTest.lockBallotBoxes(electionEventId, entitiesToLock);
 
@@ -188,7 +187,7 @@ public class BallotBoxLockProxyImplTest {
 
 		assertNotNull(result);
 		assertEquals(0, result.getNumberOfEntitiesNotFound());
-		assertEquals(null, result.getResourceType());
+		assertNull(result.getResourceType());
 		assertEquals(1, result.getErrors().size());
 		assertEquals("BallotBox", result.getErrors().get(0).getResource());
 		assertEquals("id", result.getErrors().get(0).getField());
@@ -787,7 +786,7 @@ public class BallotBoxLockProxyImplTest {
 
 		Mockito.when(mockBallotBoxService.getBallotBoxById("a")).thenReturn(ballotBoxData);
 
-		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(Mockito.anyString(), Mockito.anyListOf(String.class))).thenReturn(lockEntitiesResponse);
+		Mockito.when(mockBallotBoxLockService.lockBallotBoxes(Mockito.anyString(), Mockito.anyList())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
 		final LockEntitiesResponse result = classUnderTest.lockAllBallotBoxes(electionEventId);
@@ -797,7 +796,7 @@ public class BallotBoxLockProxyImplTest {
 
 		Mockito.verify(mockBallotBoxService, Mockito.times(2)).getBallotBoxById("a");
 
-		Mockito.verify(mockBallotBoxLockService).lockBallotBoxes(Mockito.anyString(), Mockito.anyListOf(String.class));
+		Mockito.verify(mockBallotBoxLockService).lockBallotBoxes(Mockito.anyString(), Mockito.anyList());
 
 		assertNotNull(result);
 		assertEquals(0, result.getNumberOfEntitiesNotFound());

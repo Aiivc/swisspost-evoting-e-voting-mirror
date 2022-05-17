@@ -239,6 +239,8 @@ public class VotingCardSetPreparationService {
 		checkNotNull(aliasesMetadataPath);
 		checkNotNull(fileSignature);
 		try {
+			//if the signature already exists, then delete the file to force the recreation
+			Files.deleteIfExists(aliasesMetadataPath);
 			final Path filePath = Files.createFile(aliasesMetadataPath);
 			objectMapper.writeValue(filePath.toFile(), fileSignature);
 		} catch (final IOException e) {

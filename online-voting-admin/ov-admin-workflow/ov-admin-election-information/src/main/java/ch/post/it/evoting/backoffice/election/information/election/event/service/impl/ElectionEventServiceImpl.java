@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.election.event.servic
 
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -121,10 +122,10 @@ class ElectionEventServiceImpl implements ElectionEventService {
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest paginationRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest paginationRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		ElectionEventPage electionEventPage = null;
-		Page<ElectionEvent> pageResults = null;
+		ElectionEventPage electionEventPage;
+		Page<ElectionEvent> pageResults;
 
 		try {
 			pageResults = electionEventRepository.findAll(paginationRequest);
@@ -202,15 +203,15 @@ class ElectionEventServiceImpl implements ElectionEventService {
 	@Override
 	public ElectionEventData getElectionEventById(final String electionEventId) {
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + electionEventId + " Getting election event.");
-		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 		final ElectionEventData electionEventData = new ElectionEventData();
 
-		if (electionEvent == null) {
+		if (!electionEvent.isPresent()) {
 			LogUtil.error("OBJECT_ID=" + electionEventId + " Election event not found");
 			electionEventData.getErrors().add(ResponseError.createError("ElectionEvent", "id", "system.election.event.not.found"));
 		} else {
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + electionEventId + " Got election event.");
-			electionEventData.getElectionEvents().add(electionEvent);
+			electionEventData.getElectionEvents().add(electionEvent.get());
 		}
 		return electionEventData;
 	}
@@ -261,14 +262,14 @@ class ElectionEventServiceImpl implements ElectionEventService {
 		final ElectionEventData electionEventData = new ElectionEventData();
 
 		try {
-			final ElectionEvent electionEvent = electionEventRepository.findOne(id);
+			final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(id);
 
-			if (electionEvent == null || requestData == null) {
+			if (!electionEvent.isPresent() || requestData == null) {
 				electionEventData.getErrors().add(ResponseError.createError("ElectionEvent", "N/A", "entity.not.found"));
-			} else if (electionEvent.getStatus().equals(Status.LOCKED)) {
+			} else if (electionEvent.get().getStatus().equals(Status.LOCKED)) {
 				electionEventData.getErrors().add(ResponseError.createError("ElectionEvent", "N/A", "system.electionEvent.could.not.update"));
 			} else {
-				buildElectionEventData(requestData, electionEvent, languageTag, electionEventData);
+				buildElectionEventData(requestData, electionEvent.get(), languageTag, electionEventData);
 			}
 		} catch (final ElectionEventException eee) {
 			LogUtil.error(eee, "Error trying to update election event by id.");

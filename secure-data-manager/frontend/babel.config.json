@@ -1,0 +1,14 @@
+{
+  "plugins": [
+    "@babel/syntax-dynamic-import",
+    "angularjs-annotate"
+  ],
+  "presets": [
+    [
+      "@babel/preset-env",
+      {
+        "modules": false
+      }
+    ]
+  ]
+}

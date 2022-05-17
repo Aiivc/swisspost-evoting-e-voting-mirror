@@ -107,7 +107,7 @@ class VerifyLVCCHashServiceTest {
 
 		final List<String> allowList = Collections.singletonList("");
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setAllowList(allowList);
+		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -126,7 +126,7 @@ class VerifyLVCCHashServiceTest {
 
 		final List<String> allowList = Collections.singletonList("");
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setAllowList(allowList);
+		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -155,7 +155,7 @@ class VerifyLVCCHashServiceTest {
 		final String hhlVCC_id = Base64.getEncoder().encodeToString(hashService.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 		final List<String> allowList = Collections.singletonList(hhlVCC_id);
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setAllowList(allowList);
+		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 		assertTrue(verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
@@ -171,7 +171,7 @@ class VerifyLVCCHashServiceTest {
 
 		final List<String> allowList = Collections.singletonList("");
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setAllowList(allowList);
+		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
 		assertFalse(verifyLVCCHashService.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));

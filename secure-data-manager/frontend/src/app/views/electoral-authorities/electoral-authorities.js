@@ -1,7 +1,10 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-angular
+
+import dialogShowMembersTemplate from '../dialogs/dialog-show-members.html';
+
+export default angular
     .module('electoral-authorities', [])
     .controller('electoral-authorities', function (
         $scope,
@@ -11,7 +14,6 @@ angular
         sessionService,
         $mdDialog,
         $mdToast,
-        $templateCache,
         CustomDialog,
         gettextCatalog,
         toastCustom,
@@ -181,9 +183,7 @@ angular
             $scope.listOfMembers = $scope.electoralAuthorityMembers;
             $mdDialog.show({
                 controller: DialogController,
-                template: $templateCache.get(
-                    'app/views/dialogs/dialog-show-members.html',
-                ),
+                template: dialogShowMembersTemplate,
                 parent: angular.element(document.body),
                 targetEvent: ev,
                 clickOutsideToClose: true,

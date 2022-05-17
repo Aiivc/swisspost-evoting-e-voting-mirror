@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.contest.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -53,7 +54,7 @@ public class ContestLockServiceImpl implements ContestLockService {
 
 		lockedEntitiesResponse.setResourceType("Contest");
 
-		final List<Contest> contests = contestRepository.findAll(contestsToLock);
+		final List<Contest> contests = contestRepository.findAllById(contestsToLock);
 
 		int numberOfEntitiesLocked = 0;
 		for (final Contest contest : contests) {
@@ -91,11 +92,11 @@ public class ContestLockServiceImpl implements ContestLockService {
 		for (final String contestId : contestIds) {
 			if (contestId != null) {
 
-				final Contest contest = contestRepository.findOne(contestId);
+				final Optional<Contest> contest = contestRepository.findById(contestId);
 
-				if (contest != null) {
+				if (contest.isPresent()) {
 
-					electionEventIdOther = contest.getElectionEvent().getId();
+					electionEventIdOther = contest.get().getElectionEvent().getId();
 
 					if (!electionEventIdOther.equals(electionEventId)) {
 						errors.add(ResponseError.createError("Contest", "id", contestId, "system.invalid.election.event.id.for.contest",

@@ -56,7 +56,7 @@ public class VotingCardStateServiceDecoratorTest {
 
 	@BeforeClass
 	public static void setup() {
-		MockitoAnnotations.initMocks(VotingCardStateServiceDecoratorTest.class);
+		MockitoAnnotations.openMocks(VotingCardStateServiceDecoratorTest.class);
 	}
 
 	@Test

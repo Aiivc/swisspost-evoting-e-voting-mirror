@@ -3,8 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.commons.infrastructure.remote.client;
 
-import javax.validation.constraints.NotNull;
-
+import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;

@@ -6,12 +6,16 @@ package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.Optional;
+
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.binding.service.BindingsResolverService;
 import ch.post.it.evoting.backoffice.election.information.model.entity.AdministrationAuthority;
@@ -32,6 +36,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Votin
 /**
  * The Class BindingsResolverServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BindingsResolverServiceImplTest {
 
 	/**
@@ -81,14 +86,6 @@ public class BindingsResolverServiceImplTest {
 	 */
 	@Mock
 	private VotingCardSetRepository mockVotingCardSetRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test has the election event bindings with ballots.
@@ -327,13 +324,13 @@ public class BindingsResolverServiceImplTest {
 		ballot.getBallotBoxes().add(ballotBox);
 
 		/* Expectations */
-		Mockito.when(mockBallotRepository.findOne("a")).thenReturn(ballot);
+		Mockito.when(mockBallotRepository.findById("a")).thenReturn(Optional.of(ballot));
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheBallotBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockBallotRepository).findOne("a");
+		Mockito.verify(mockBallotRepository).findById("a");
 		Mockito.verify(mockContestsBallotsRepository, Mockito.never()).countByPrimaryKeyBallot(ballot);
 
 		assertTrue(has);
@@ -349,14 +346,14 @@ public class BindingsResolverServiceImplTest {
 		final Ballot ballot = new Ballot();
 
 		/* Expectations */
-		Mockito.when(mockBallotRepository.findOne("a")).thenReturn(ballot);
-		Mockito.when(mockContestsBallotsRepository.countByPrimaryKeyBallot(ballot)).thenReturn(5l);
+		Mockito.when(mockBallotRepository.findById("a")).thenReturn(Optional.of(ballot));
+		Mockito.when(mockContestsBallotsRepository.countByPrimaryKeyBallot(ballot)).thenReturn(5L);
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheBallotBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockBallotRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockBallotRepository, Mockito.times(2)).findById("a");
 		Mockito.verify(mockContestsBallotsRepository).countByPrimaryKeyBallot(ballot);
 
 		assertTrue(has);
@@ -372,13 +369,13 @@ public class BindingsResolverServiceImplTest {
 		final BallotBox ballotBox = new BallotBox();
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheBallotBoxBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
+		Mockito.verify(mockBallotBoxRepository).findById("a");
 
 		assertFalse(has);
 	}
@@ -396,13 +393,13 @@ public class BindingsResolverServiceImplTest {
 		ballotBox.getVotingCardSets().add(votingCardSet);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheBallotBoxBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
+		Mockito.verify(mockBallotBoxRepository).findById("a");
 
 		assertTrue(has);
 	}
@@ -417,14 +414,14 @@ public class BindingsResolverServiceImplTest {
 		final Ballot ballot = new Ballot();
 
 		/* Expectations */
-		Mockito.when(mockBallotRepository.findOne("a")).thenReturn(ballot);
+		Mockito.when(mockBallotRepository.findById("a")).thenReturn(Optional.of(ballot));
 		Mockito.when(mockContestsBallotsRepository.countByPrimaryKeyBallot(ballot)).thenReturn(0l);
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheBallotBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockBallotRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockBallotRepository, Mockito.times(2)).findById("a");
 		Mockito.verify(mockContestsBallotsRepository).countByPrimaryKeyBallot(ballot);
 
 		assertFalse(has);
@@ -440,14 +437,14 @@ public class BindingsResolverServiceImplTest {
 		final Contest contest = new Contest();
 
 		/* Expectations */
-		Mockito.when(mockContestRepository.findOne("a")).thenReturn(contest);
-		Mockito.when(mockContestsBallotsRepository.countByPrimaryKeyContest(contest)).thenReturn(5l);
+		Mockito.when(mockContestRepository.findById("a")).thenReturn(Optional.of(contest));
+		Mockito.when(mockContestsBallotsRepository.countByPrimaryKeyContest(contest)).thenReturn(5L);
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheContestBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockContestRepository).findOne("a");
+		Mockito.verify(mockContestRepository).findById("a");
 		Mockito.verify(mockContestsBallotsRepository).countByPrimaryKeyContest(contest);
 
 		assertTrue(has);
@@ -463,13 +460,13 @@ public class BindingsResolverServiceImplTest {
 		final ElectoralAuthority electoralAuthority = new ElectoralAuthority();
 
 		/* Expectations */
-		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
+		Mockito.when(mockElectoralAuthorityRepository.findById("a")).thenReturn(Optional.of(electoralAuthority));
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheElectoralAuthorityBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockElectoralAuthorityRepository).findOne("a");
+		Mockito.verify(mockElectoralAuthorityRepository).findById("a");
 
 		assertFalse(has);
 	}
@@ -487,13 +484,13 @@ public class BindingsResolverServiceImplTest {
 		electoralAuthority.getBallotBoxes().add(ballotBox);
 
 		/* Expectations */
-		Mockito.when(mockElectoralAuthorityRepository.findOne("a")).thenReturn(electoralAuthority);
+		Mockito.when(mockElectoralAuthorityRepository.findById("a")).thenReturn(Optional.of(electoralAuthority));
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheElectoralAuthorityBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockElectoralAuthorityRepository).findOne("a");
+		Mockito.verify(mockElectoralAuthorityRepository).findById("a");
 
 		assertTrue(has);
 	}
@@ -508,13 +505,13 @@ public class BindingsResolverServiceImplTest {
 		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("a")).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("a")).thenReturn(Optional.of(administrationAuthority));
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheAdministrationAuthorityBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockAdministrationAuthorityRepository).findOne("a");
+		Mockito.verify(mockAdministrationAuthorityRepository).findById("a");
 
 		assertFalse(has);
 	}
@@ -532,13 +529,13 @@ public class BindingsResolverServiceImplTest {
 		administrationAuthority.getElectionEvents().add(electionEvent);
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("a")).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("a")).thenReturn(Optional.of(administrationAuthority));
 
 		/* Execution */
 		final boolean has = classUnderTest.hasTheAdministrationAuthorityBindings("a");
 
 		/* Verifications */
-		Mockito.verify(mockAdministrationAuthorityRepository).findOne("a");
+		Mockito.verify(mockAdministrationAuthorityRepository).findById("a");
 
 		assertTrue(has);
 	}

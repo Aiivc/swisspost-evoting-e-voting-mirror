@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.authority.service.imp
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -91,22 +92,22 @@ public class ElectoralAuthorityRemoveServiceImpl implements ElectoralAuthorityRe
 
 			if (electoralAuthorityId != null) {
 
-				final ElectoralAuthority electoralAuthorityToDelete = electoralAuthorityRepository.findOne(electoralAuthorityId);
+				final Optional<ElectoralAuthority> electoralAuthorityToDelete = electoralAuthorityRepository.findById(electoralAuthorityId);
 
-				if (electoralAuthorityToDelete == null) {
+				if (!electoralAuthorityToDelete.isPresent()) {
 					LogUtil.error("OBJECT_ID=" + electoralAuthorityId + " Electoral authority for election event with id " + electionEventId
 							+ " not found");
 				} else {
 
-					if (!electoralAuthorityToDelete.getStatus().equals(Status.LOCKED)) {
+					if (!electoralAuthorityToDelete.get().getStatus().equals(Status.LOCKED)) {
 
 						electoralAuthorityAndBallotBoxesBindingService.unbindBallotBoxesFromElectoralAuthority(electoralAuthorityId);
 
-						electoralAuthorityRepository.delete(electoralAuthorityId);
+						electoralAuthorityRepository.deleteById(electoralAuthorityId);
 
 						LogUtil.info(ActionOnResource.DELETE, "OBJECT_ID=" + electoralAuthorityId + " Electoral authority deleted.");
 
-						electionEventCountersService.updateCount(electionEventCounters, electoralAuthorityToDelete);
+						electionEventCountersService.updateCount(electionEventCounters, electoralAuthorityToDelete.get());
 					}
 				}
 			}
@@ -132,12 +133,12 @@ public class ElectoralAuthorityRemoveServiceImpl implements ElectoralAuthorityRe
 
 			if (electoralAuthorityId != null) {
 
-				final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
+				final Optional<ElectoralAuthority> electoralAuthority = electoralAuthorityRepository.findById(electoralAuthorityId);
 
-				if (electoralAuthority == null) {
+				if (!electoralAuthority.isPresent()) {
 					LogUtil.error("OBJECT_ID=" + electoralAuthorityId + " Electoral authority for election event with id " + electionEventId
 							+ " not found");
-				} else if (electoralAuthority.getElectionEvent().getId().equals(electionEventId)) {
+				} else if (electoralAuthority.get().getElectionEvent().getId().equals(electionEventId)) {
 
 					if (bindingsResolverService.hasTheElectoralAuthorityBindings(electoralAuthorityId)) {
 						LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + electoralAuthorityId + " The electoral authority has bindings.");
@@ -171,10 +172,10 @@ public class ElectoralAuthorityRemoveServiceImpl implements ElectoralAuthorityRe
 		for (final String electoralAuthorityId : electoralAuthorityIds) {
 			if (electoralAuthorityId != null) {
 
-				final ElectoralAuthority electoralAuthorityToDelete = electoralAuthorityRepository.findOne(electoralAuthorityId);
+				final Optional<ElectoralAuthority> electoralAuthorityToDelete = electoralAuthorityRepository.findById(electoralAuthorityId);
 
-				if (electoralAuthorityToDelete != null) {
-					electionEventIdOther = electoralAuthorityToDelete.getElectionEvent().getId();
+				if (electoralAuthorityToDelete.isPresent()) {
+					electionEventIdOther = electoralAuthorityToDelete.get().getElectionEvent().getId();
 
 					if (!electionEventIdOther.equals(electionEventId)) {
 						errors.add(ResponseError.createError("ElectoralAuthority", "id", electoralAuthorityId,

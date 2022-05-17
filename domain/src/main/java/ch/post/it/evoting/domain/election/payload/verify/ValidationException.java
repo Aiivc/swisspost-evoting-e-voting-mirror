@@ -6,7 +6,7 @@ package ch.post.it.evoting.domain.election.payload.verify;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolation;
 
 /**
  * Exception class for handling a resource which is not found.

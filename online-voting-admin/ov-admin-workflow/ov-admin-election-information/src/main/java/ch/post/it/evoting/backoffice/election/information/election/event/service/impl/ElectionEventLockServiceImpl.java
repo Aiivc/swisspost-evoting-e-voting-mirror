@@ -43,7 +43,7 @@ public class ElectionEventLockServiceImpl implements ElectionEventLockService {
 
 		lockedEntitiesResponse.setResourceType("ElectionEvent");
 
-		final List<ElectionEvent> electionEvents = electionEventRepository.findAll(electionEventsToLock);
+		final List<ElectionEvent> electionEvents = electionEventRepository.findAllById(electionEventsToLock);
 
 		int numberOfEntitiesLocked = 0;
 		for (final ElectionEvent electionEvent : electionEvents) {

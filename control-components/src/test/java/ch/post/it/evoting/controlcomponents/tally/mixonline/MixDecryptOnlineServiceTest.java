@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import ch.post.it.evoting.controlcomponents.WithKeyStoreTest;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -24,9 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 
-@SpringBootTest
-@ActiveProfiles("test")
-class MixDecryptOnlineServiceTest {
+class MixDecryptOnlineServiceTest extends WithKeyStoreTest {
 
 	private static final int NUM_KEY_ELEMENTS = 5;
 	private static final int CIPHERTEXT_SIZE = 1; // Currently, we do not support write-ins.

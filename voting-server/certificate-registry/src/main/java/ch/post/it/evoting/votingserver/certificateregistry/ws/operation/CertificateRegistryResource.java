@@ -11,7 +11,6 @@ import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.persistence.PersistenceException;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -45,6 +44,8 @@ import ch.post.it.evoting.votingserver.commons.beans.validation.CertificateTools
 import ch.post.it.evoting.votingserver.commons.beans.validation.CertificateValidationResult;
 import ch.post.it.evoting.votingserver.commons.beans.validation.CertificateValidationService;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
+
+import jakarta.validation.constraints.NotNull;
 
 @Path(CertificateRegistryResource.RESOURCE_PATH)
 @Stateless(name = "cert-CertificatesDataResource")

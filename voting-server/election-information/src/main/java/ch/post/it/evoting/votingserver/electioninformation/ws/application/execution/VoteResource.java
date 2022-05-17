@@ -9,7 +9,6 @@ import java.io.Reader;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -41,6 +40,8 @@ import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.Message;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.service.vote.VoteService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web Service which receives a vote already validated and tries to store it in the ballot box.

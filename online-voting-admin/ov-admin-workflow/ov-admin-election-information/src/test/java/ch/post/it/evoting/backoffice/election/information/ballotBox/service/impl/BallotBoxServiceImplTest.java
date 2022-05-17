@@ -11,11 +11,14 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalUnit;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -25,8 +28,7 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.internal.verification.VerificationModeFactory;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -57,8 +59,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Elect
 /**
  * The Class BallotBoxServiceImplTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(BallotBoxServiceImpl.class)
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxServiceImplTest {
 
 	/**
@@ -125,7 +126,6 @@ public class BallotBoxServiceImplTest {
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
 		prepareBallotBoxes();
 	}
 
@@ -150,12 +150,12 @@ public class BallotBoxServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		final Sort sort = new Sort(orders);
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Sort sort = Sort.by(orders);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 		final Page<BallotBox> page = new PageImpl<BallotBox>(ballotBoxes, pageRequest, 2);
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById("1")).thenReturn(Optional.of(electionEvent));
 
 		Mockito.when(mockBallotBoxRepository.findByElectionEventByStatusByType(electionEvent.getId(), Status.LOCKED, BallotBoxType.TEST, pageRequest))
 				.thenReturn(page);
@@ -165,7 +165,7 @@ public class BallotBoxServiceImplTest {
 				.getBallotBoxes("1", Status.LOCKED, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
-		Mockito.verify(mockElectionEventRepository).findOne("1");
+		Mockito.verify(mockElectionEventRepository).findById("1");
 
 		Mockito.verify(mockBallotBoxRepository)
 				.findByElectionEventByStatusByType(electionEvent.getId(), Status.LOCKED, BallotBoxType.TEST, pageRequest);
@@ -196,14 +196,14 @@ public class BallotBoxServiceImplTest {
 		orderDirections[0] = "ASC";
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(null);
+		Mockito.when(mockElectionEventRepository.findById("1")).thenReturn(Optional.empty());
 
 		/* Execution */
 		final BallotBoxPage result = classUnderTest
 				.getBallotBoxes("1", Status.NEW, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
-		Mockito.verify(mockElectionEventRepository).findOne("1");
+		Mockito.verify(mockElectionEventRepository).findById("1");
 		assertNotNull(result);
 		assertEquals(0, result.getNumber());
 		assertEquals(0, result.getTotalElements());
@@ -231,20 +231,18 @@ public class BallotBoxServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		final Sort sort = new Sort(orders);
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Sort sort = Sort.by(orders);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
-
-		Mockito.when(mockBallotBoxRepository.findByElectionEvent(electionEvent, pageRequest)).thenReturn(null);
+		Mockito.when(mockElectionEventRepository.findById("1")).thenReturn(Optional.of(electionEvent));
 
 		/* Execution */
 		final BallotBoxPage result = classUnderTest
 				.getBallotBoxes("1", Status.NEW, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
-		Mockito.verify(mockElectionEventRepository).findOne("1");
+		Mockito.verify(mockElectionEventRepository).findById("1");
 		Mockito.verify(mockBallotBoxRepository).findByElectionEventByStatusByType(electionEvent.getId(), Status.NEW, BallotBoxType.TEST, pageRequest);
 		assertNotNull(result);
 		assertEquals(0, result.getNumber());
@@ -271,14 +269,14 @@ public class BallotBoxServiceImplTest {
 		orderDirections[0] = "ASC";
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne("1")).thenThrow(PropertyReferenceException.class);
+		Mockito.when(mockElectionEventRepository.findById("1")).thenThrow(PropertyReferenceException.class);
 
 		/* Execution */
 		final BallotBoxPage result = classUnderTest
 				.getBallotBoxes("1", Status.NEW, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
-		Mockito.verify(mockElectionEventRepository).findOne("1");
+		Mockito.verify(mockElectionEventRepository).findById("1");
 		assertNotNull(result);
 		assertEquals(0, result.getNumber());
 		assertEquals(0, result.getTotalElements());
@@ -307,20 +305,18 @@ public class BallotBoxServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		final Sort sort = new Sort(orders);
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		final Sort sort = Sort.by(orders);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne("1")).thenReturn(electionEvent);
-
-		Mockito.when(mockBallotBoxRepository.findByElectionEvent(electionEvent, pageRequest)).thenThrow(PropertyReferenceException.class);
+		Mockito.when(mockElectionEventRepository.findById("1")).thenReturn(Optional.of(electionEvent));
 
 		/* Execution */
 		final BallotBoxPage result = classUnderTest
 				.getBallotBoxes("1", Status.NEW, BallotBoxType.TEST, pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Verify */
-		Mockito.verify(mockElectionEventRepository).findOne("1");
+		Mockito.verify(mockElectionEventRepository).findById("1");
 
 		Mockito.verify(mockBallotBoxRepository).findByElectionEventByStatusByType(electionEvent.getId(), Status.NEW, BallotBoxType.TEST, pageRequest);
 		assertNotNull(result);
@@ -357,7 +353,7 @@ public class BallotBoxServiceImplTest {
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById(electionEventId)).thenReturn(Optional.of(electionEvent));
 
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
@@ -372,7 +368,7 @@ public class BallotBoxServiceImplTest {
 		assertNotNull(createBallotBoxResponse.getId());
 		assertEquals(32, createBallotBoxResponse.getId().length());
 
-		Mockito.verify(mockElectionEventRepository).findOne(electionEventId);
+		Mockito.verify(mockElectionEventRepository).findById(electionEventId);
 
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
@@ -404,7 +400,7 @@ public class BallotBoxServiceImplTest {
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById(electionEventId)).thenReturn(Optional.of(electionEvent));
 
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
@@ -419,7 +415,7 @@ public class BallotBoxServiceImplTest {
 		assertNotNull(createBallotBoxResponse.getId());
 		assertEquals(32, createBallotBoxResponse.getId().length());
 
-		Mockito.verify(mockElectionEventRepository).findOne(electionEventId);
+		Mockito.verify(mockElectionEventRepository).findById(electionEventId);
 
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
@@ -451,7 +447,7 @@ public class BallotBoxServiceImplTest {
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById(electionEventId)).thenReturn(Optional.of(electionEvent));
 
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
@@ -466,7 +462,7 @@ public class BallotBoxServiceImplTest {
 		assertNotNull(createBallotBoxResponse.getId());
 		assertEquals(32, createBallotBoxResponse.getId().length());
 
-		Mockito.verify(mockElectionEventRepository).findOne(electionEventId);
+		Mockito.verify(mockElectionEventRepository).findById(electionEventId);
 
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
@@ -493,11 +489,8 @@ public class BallotBoxServiceImplTest {
 		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
-		electionEventCounters.setElectionEvent(electionEvent);
-
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById(electionEventId)).thenReturn(Optional.of(electionEvent));
 
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(null);
 
@@ -510,7 +503,7 @@ public class BallotBoxServiceImplTest {
 		assertEquals("ElectionEventCountersService", createBallotBoxResponse.getErrors().get(0).getResource());
 		assertEquals("id", createBallotBoxResponse.getErrors().get(0).getField());
 
-		Mockito.verify(mockElectionEventRepository).findOne(electionEventId);
+		Mockito.verify(mockElectionEventRepository).findById(electionEventId);
 
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 	}
@@ -532,11 +525,8 @@ public class BallotBoxServiceImplTest {
 		requestData.setElectionEventId(electionEventId);
 		requestData.setGracePeriod("5555");
 
-		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
-		electionEventCounters.setElectionEvent(electionEvent);
-
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(null);
+		Mockito.when(mockElectionEventRepository.findById(electionEventId)).thenReturn(Optional.empty());
 
 		/* Execution */
 		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
@@ -547,7 +537,7 @@ public class BallotBoxServiceImplTest {
 		assertEquals("BallotBox", createBallotBoxResponse.getErrors().get(0).getResource());
 		assertEquals("N/A", createBallotBoxResponse.getErrors().get(0).getField());
 
-		Mockito.verify(mockElectionEventRepository).findOne(electionEventId);
+		Mockito.verify(mockElectionEventRepository).findById(electionEventId);
 	}
 
 	/**
@@ -569,11 +559,8 @@ public class BallotBoxServiceImplTest {
 		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
-		electionEventCounters.setElectionEvent(electionEvent);
-
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById(electionEventId)).thenReturn(Optional.of(electionEvent));
 
 		/* Execution */
 		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
@@ -584,7 +571,7 @@ public class BallotBoxServiceImplTest {
 		assertEquals("BallotBox", createBallotBoxResponse.getErrors().get(0).getResource());
 		assertEquals("N/A", createBallotBoxResponse.getErrors().get(0).getField());
 
-		Mockito.verify(mockElectionEventRepository).findOne(electionEventId);
+		Mockito.verify(mockElectionEventRepository).findById(electionEventId);
 
 	}
 
@@ -608,11 +595,8 @@ public class BallotBoxServiceImplTest {
 		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId(electionEventId);
 
-		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
-		electionEventCounters.setElectionEvent(electionEvent);
-
 		/* Expectations */
-		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById(electionEventId)).thenReturn(Optional.of(electionEvent));
 
 		/* Execution */
 		final CreateBallotBoxResponse createBallotBoxResponse = classUnderTest.createBallotBox(requestData, languageTag);
@@ -623,7 +607,7 @@ public class BallotBoxServiceImplTest {
 		assertEquals("BallotBox", createBallotBoxResponse.getErrors().get(0).getResource());
 		assertEquals("N/A", createBallotBoxResponse.getErrors().get(0).getField());
 
-		Mockito.verify(mockElectionEventRepository).findOne(electionEventId);
+		Mockito.verify(mockElectionEventRepository).findById(electionEventId);
 	}
 
 	/**
@@ -636,7 +620,7 @@ public class BallotBoxServiceImplTest {
 		date.set(2015, 0, 1);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(prepareBallotBox(false));
+		Mockito.when(mockBallotBoxRepository.findById("1")).thenReturn(Optional.of(prepareBallotBox(false)));
 
 		/* Execution */
 		final BallotBoxData result = classUnderTest.getBallotBoxById("1");
@@ -658,7 +642,7 @@ public class BallotBoxServiceImplTest {
 	public void testGetBallotBoxByIdNotFound() {
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(null);
+		Mockito.when(mockBallotBoxRepository.findById("1")).thenReturn(Optional.empty());
 
 		/* Execution */
 		final BallotBoxData result = classUnderTest.getBallotBoxById("1");
@@ -692,7 +676,7 @@ public class BallotBoxServiceImplTest {
 		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("1")).thenReturn(Optional.of(ballotBox));
 
 		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
 
@@ -724,7 +708,7 @@ public class BallotBoxServiceImplTest {
 		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("1")).thenReturn(Optional.of(ballotBox));
 
 		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
 
@@ -757,7 +741,7 @@ public class BallotBoxServiceImplTest {
 		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("1")).thenReturn(Optional.of(ballotBox));
 
 		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
 
@@ -788,9 +772,7 @@ public class BallotBoxServiceImplTest {
 		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
-
-		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("1")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
@@ -813,9 +795,7 @@ public class BallotBoxServiceImplTest {
 		final BallotBox ballotBox = prepareBallotBox(false);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
-
-		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("1")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final BallotBoxData result = classUnderTest.updateBallotBoxById(null, "1", languageTag);
@@ -845,9 +825,7 @@ public class BallotBoxServiceImplTest {
 		final BallotBox ballotBox = prepareBallotBox(true);
 
 		/* Expectations */
-		Mockito.when(mockBallotBoxRepository.findOne("1")).thenReturn(ballotBox);
-
-		Mockito.when(mockBallotBoxRepository.save(ballotBox)).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("1")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final BallotBoxData result = classUnderTest.updateBallotBoxById(requestData, "1", languageTag);
@@ -911,7 +889,7 @@ public class BallotBoxServiceImplTest {
 		// from now
 		notExpiredBallotBox.setStatus(Status.LOCKED);
 
-		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(ee);
+		Mockito.when(mockElectionEventRepository.findById(electionEventId)).thenReturn(Optional.of(ee));
 
 		Mockito.when(mockBallotBoxRepository.findByElectionEventStatus(electionEventId, Status.LOCKED))
 				.thenReturn(Arrays.asList(expiredBallotBox, notExpiredBallotBox));
@@ -944,7 +922,7 @@ public class BallotBoxServiceImplTest {
 		notExpiredBallotBox.setStatus(Status.LOCKED);
 		notExpiredBallotBox.setTimeZone("-2"); // expires in two hours from now
 
-		Mockito.when(mockElectionEventRepository.findOne(electionEventId)).thenReturn(ee);
+		Mockito.when(mockElectionEventRepository.findById(electionEventId)).thenReturn(Optional.of(ee));
 
 		Mockito.when(mockBallotBoxRepository.findByElectionEventStatus(electionEventId, Status.LOCKED))
 				.thenReturn(Arrays.asList(expiredBallotBox, notExpiredBallotBox));
@@ -965,7 +943,7 @@ public class BallotBoxServiceImplTest {
 	 */
 	private void prepareBallotBoxes() {
 		final Calendar date = Calendar.getInstance();
-		date.set(2015, 0, 1);
+		date.set(2015, Calendar.JANUARY, 1);
 
 		electionEvent.setId("1");
 		electionEvent.setAlias("Alias1");

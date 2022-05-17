@@ -15,11 +15,12 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.contrib.java.lang.system.EnvironmentVariables;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.core.classloader.annotations.PrepareForTest;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -41,16 +42,12 @@ import ch.post.it.evoting.configuration.core.commons.bean.HasBindingsResponse;
 /**
  * The Class AdministrationAuthorityControllerTest.
  */
-@PrepareForTest(AdministrationAuthorityController.class)
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityControllerTest {
 
 	@ClassRule
 	public static EnvironmentVariables ENVIRONMENT_VARIABLES = new EnvironmentVariables();
-	/**
-	 * The class under test.
-	 */
-	@InjectMocks
-	private final AdministrationAuthorityController classUnderTest = new AdministrationAuthorityController();
+
 	/**
 	 * The mock administration authority proxy.
 	 */
@@ -72,17 +69,15 @@ public class AdministrationAuthorityControllerTest {
 	@Mock
 	private AdministrationAuthorityLockProxy mockAdministrationAuthorityLockProxy;
 
+	/**
+	 * The class under test.
+	 */
+	@InjectMocks
+	private final AdministrationAuthorityController classUnderTest = new AdministrationAuthorityController();
+
 	@BeforeClass
 	public static void setupAll() {
 		ENVIRONMENT_VARIABLES.set("TENANT_ID", "100");
-	}
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**

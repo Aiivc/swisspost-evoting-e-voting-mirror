@@ -9,7 +9,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.PrivateKey;
+import java.security.SignatureException;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
@@ -17,13 +17,16 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
@@ -37,13 +40,11 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.generator.Data
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.service.ElectionEventDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 import retrofit2.Response;
-import retrofit2.Retrofit;
 
 /**
  * This is a service for handling election event entities.
@@ -55,7 +56,7 @@ public class ElectionEventService {
 
 	private final ObjectMapper mapper;
 	private final PathResolver pathResolver;
-	private final KeyStoreService keystoreService;
+	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventRepository electionEventRepository;
 	private final EncryptionParametersService encryptionParametersService;
@@ -63,24 +64,20 @@ public class ElectionEventService {
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
-	@Value("${MO_URL}")
-	private String orchestratorUrl;
-
-	public ElectionEventService(
-			final ObjectMapper mapper,
-			final PathResolver pathResolver,
-			final KeyStoreService keystoreService,
-			final SetupKeyPairService setupKeyPairService,
-			final ElectionEventRepository electionEventRepository,
-			final EncryptionParametersService encryptionParametersService,
+	public ElectionEventService(final ObjectMapper mapper, final PathResolver pathResolver,
+			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient, final SetupKeyPairService setupKeyPairService,
+			final ElectionEventRepository electionEventRepository, final EncryptionParametersService encryptionParametersService,
 			final GenSetupEncryptionKeysService genSetupEncryptionKeysService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
-			final ControlComponentPublicKeysService controlComponentPublicKeysService) {
+			final ControlComponentPublicKeysService controlComponentPublicKeysService,
+			@Qualifier("keystoreServiceSdmConfig")
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.mapper = mapper;
 		this.pathResolver = pathResolver;
-		this.keystoreService = keystoreService;
+		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
 		this.encryptionParametersService = encryptionParametersService;
@@ -88,6 +85,7 @@ public class ElectionEventService {
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -146,7 +144,7 @@ public class ElectionEventService {
 
 		final Response<List<ControlComponentPublicKeysPayload>> response;
 		try {
-			response = getMessageBrokerOrchestratorClient().generateCCKeys(electionEventId, requestPayload).execute();
+			response = messageBrokerOrchestratorClient.generateCCKeys(electionEventId, requestPayload).execute();
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to communicate with message broker orchestrator.", e);
 		}
@@ -154,10 +152,37 @@ public class ElectionEventService {
 		if (!response.isSuccessful()) {
 			throw new IllegalStateException(String.format("Request failed. [electionEventId: %s]", electionEventId));
 		}
+		if (response.body() == null) {
+			throw new IllegalStateException(String.format("Response body is absent. [electionEventId: %s]", electionEventId));
+		}
 		LOGGER.info("Successfully retrieved control component public keys payloads. [electionEventId: {}]", electionEventId);
+
+		response.body().forEach(controlComponentPublicKeysPayload -> validateSignature(controlComponentPublicKeysPayload, electionEventId));
+
+		LOGGER.info("Signature of all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
 
 		response.body().forEach(controlComponentPublicKeysService::save);
 		LOGGER.info("Successfully saved control component public keys payloads. [electionEventId: {}]", electionEventId);
+	}
+
+	private void validateSignature(ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, String electionEventId) {
+
+		int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().getNodeId();
+
+		try {
+
+			boolean signaturesValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId),
+					controlComponentPublicKeysPayload, ChannelSecurityContextData.onlineCCKeys(nodeId, electionEventId),
+					controlComponentPublicKeysPayload.getSignature().getSignatureContents());
+
+			if (!signaturesValid) {
+				throw new IllegalStateException(
+						String.format("The signature of the control component public keys payload is invalid. [electionEventId: %s, nodeId: %s]",
+								electionEventId, nodeId));
+			}
+		} catch (SignatureException e) {
+			throw new IllegalStateException("Cannot verify the signature.", e);
+		}
 	}
 
 	/**
@@ -189,15 +214,4 @@ public class ElectionEventService {
 
 		return LocalDateTime.parse(electionEventRepository.getDateTo(electionEventId), DateTimeFormatter.ISO_DATE_TIME.withZone(ZoneOffset.UTC));
 	}
-
-	/**
-	 * Gets the message broker orchestrator Retrofit client
-	 */
-	private MessageBrokerOrchestratorClient getMessageBrokerOrchestratorClient() {
-		final PrivateKey privateKey = keystoreService.getPrivateKey();
-		final Retrofit restAdapter = RestClientService.getInstance()
-				.getRestClientWithInterceptorAndJacksonConverter(orchestratorUrl, privateKey, "SECURE_DATA_MANAGER");
-		return restAdapter.create(MessageBrokerOrchestratorClient.class);
-	}
-
 }

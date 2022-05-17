@@ -7,18 +7,18 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
 import static org.hamcrest.CoreMatchers.is;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
-import static org.mockito.MockitoAnnotations.initMocks;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 
 import ch.post.it.evoting.configuration.core.commons.error.CustomAbstractBindingResult;
@@ -28,6 +28,7 @@ import ch.post.it.evoting.configuration.core.contest.rest.resource.ExtraDataType
 import ch.post.it.evoting.configuration.core.contest.rest.resource.QuestionRESTData;
 import ch.post.it.evoting.configuration.core.contest.util.AttributesUtil;
 
+@RunWith(MockitoJUnitRunner.class)
 public class ContestTranslationsQuestionsValidatorTest extends ContestValidatorsBaseTestCase {
 
 	/**
@@ -46,16 +47,6 @@ public class ContestTranslationsQuestionsValidatorTest extends ContestValidators
 	 */
 	@Mock
 	private FieldStrictnessValidator fieldStrictnessValidator;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-
-		classUnderTest = new ContestTranslationsQuestionsValidator();
-		initMocks(this);
-	}
 
 	@Test
 	public void testValidateQuestionsTranslationsHappyPath() {
@@ -124,9 +115,6 @@ public class ContestTranslationsQuestionsValidatorTest extends ContestValidators
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
 
-		// Expectation
-		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-
 		classUnderTest.validate(requestQuestions, translationsQuestions, customAbstractBindingResult);
 
 		assertThat(1, is(customAbstractBindingResult.getFieldErrors().size()));
@@ -169,9 +157,6 @@ public class ContestTranslationsQuestionsValidatorTest extends ContestValidators
 		List<QuestionRESTData> translationsQuestions = asList(wrongQuestion, wrongQuestion2);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-
-		// Expectation
-		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 
 		classUnderTest.validate(requestQuestions, translationsQuestions, customAbstractBindingResult);
 

@@ -58,12 +58,12 @@ public class ElectionEventContextPayloadService {
 	/**
 	 * Loads the election event context payload for the given {@code electionEventId}. The result of this method is cached.
 	 *
-	 * @param electionEventId the election event id.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
 	 * @return the election event context payload for this {@code electionEventId}.
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws IllegalStateException     if the requested election event context is not present.
 	 */
-	@Cacheable("electionEventContextPayload")
+	@Cacheable("electionEventContextPayloads")
 	public ElectionEventContextPayload load(final String electionEventId) {
 		validateUUID(electionEventId);
 

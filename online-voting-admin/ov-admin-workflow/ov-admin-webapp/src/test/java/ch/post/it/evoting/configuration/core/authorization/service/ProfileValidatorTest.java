@@ -8,16 +8,16 @@ import static org.mockito.Mockito.when;
 
 import java.security.NoSuchAlgorithmException;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -32,8 +32,7 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 /**
  * The Class ProfileValidatorTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({ SecurityContextHolder.class })
+@RunWith(MockitoJUnitRunner.class)
 public class ProfileValidatorTest {
 
 	/**
@@ -66,13 +65,19 @@ public class ProfileValidatorTest {
 	@Mock
 	private PKBDFProxy mockPkbdfProxy;
 
+	private MockedStatic<SecurityContextHolder> securityContextHolderMockedStatic;
+
 	/**
 	 * Setup.
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
-		PowerMockito.mockStatic(SecurityContextHolder.class);
+		securityContextHolderMockedStatic = Mockito.mockStatic(SecurityContextHolder.class);
+	}
+
+	@After
+	public void cleanup() {
+		securityContextHolderMockedStatic.close();
 	}
 
 	/**
@@ -230,10 +235,6 @@ public class ProfileValidatorTest {
 
 		when(mockAuthentication.getName()).thenReturn("admin");
 
-		when(mockUserService.findByUsername("admin")).thenReturn(user);
-
-		when(mockPkbdfProxy.createPBKDF(Mockito.anyString(), Mockito.anyString())).thenReturn("currentDBPassword");
-
 		/* Execution */
 		classUnder.validate(updateProfileRequest, errors);
 
@@ -272,10 +273,6 @@ public class ProfileValidatorTest {
 
 		when(mockAuthentication.getName()).thenReturn("admin");
 
-		when(mockUserService.findByUsername("admin")).thenReturn(user);
-
-		when(mockPkbdfProxy.createPBKDF(Mockito.anyString(), Mockito.anyString())).thenReturn("currentDBPassword");
-
 		/* Execution */
 		classUnder.validate(updateProfileRequest, errors);
 
@@ -313,10 +310,6 @@ public class ProfileValidatorTest {
 		when(mockAuthentication.isAuthenticated()).thenReturn(true);
 
 		when(mockAuthentication.getName()).thenReturn("admin");
-
-		when(mockUserService.findByUsername("admin")).thenReturn(user);
-
-		when(mockPkbdfProxy.createPBKDF(Mockito.anyString(), Mockito.anyString())).thenReturn("currentDBPassword");
 
 		/* Execution */
 		classUnder.validate(updateProfileRequest, errors);

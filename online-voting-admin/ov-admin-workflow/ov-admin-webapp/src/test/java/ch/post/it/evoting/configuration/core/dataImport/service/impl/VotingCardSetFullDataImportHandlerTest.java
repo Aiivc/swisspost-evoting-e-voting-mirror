@@ -15,10 +15,12 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
 import ch.post.it.evoting.backoffice.election.information.votingCardSet.service.bean.CreateUpdateVotingCardSetRequest;
@@ -31,6 +33,7 @@ import ch.post.it.evoting.configuration.core.votingCardSet.service.VotingCardSet
 /**
  * The Class VotingCardSetFullDataImportHandlerTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardSetFullDataImportHandlerTest {
 
 	/**
@@ -50,14 +53,6 @@ public class VotingCardSetFullDataImportHandlerTest {
 	 */
 	@Mock
 	private VotingCardSetProxy mockVotingCardSetProxy;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test do voting card set create happy path.
@@ -98,6 +93,9 @@ public class VotingCardSetFullDataImportHandlerTest {
 		/* Expectations */
 		Mockito.when(mockVotingCardSetProxy.createVotingCardSet(Mockito.any(CreateUpdateVotingCardSetRequest.class)))
 				.thenReturn(createVotingCardSetResponse);
+
+		Mockito.when(mockVotingCardSetDataImportTransformer.fromImportToBallotBoxCreateRequest(votingCardSetImport, electionEventId))
+				.thenReturn(new CreateUpdateVotingCardSetRequest());
 
 		Mockito.when(mockVotingCardSetDataImportTransformer
 						.fromImportToBallotBoxUpdateRequest(votingCardSetImport, ballotBoxIdsAndExternalIdsRelations, electionEventId))
@@ -151,6 +149,9 @@ public class VotingCardSetFullDataImportHandlerTest {
 		/* Expectations */
 		Mockito.when(mockVotingCardSetProxy.createVotingCardSet(Mockito.any(CreateUpdateVotingCardSetRequest.class)))
 				.thenReturn(createVotingCardSetResponse);
+		Mockito.when(mockVotingCardSetDataImportTransformer.fromImportToBallotBoxCreateRequest(votingCardSetImport, electionEventId))
+				.thenReturn(new CreateUpdateVotingCardSetRequest());
+
 
 		/* Execution */
 		classUnderTest.doVotingCardSetCreate(electionEventImport, electionEventId, votingCardSetIdsAndExternalIdsRelations,
@@ -200,6 +201,8 @@ public class VotingCardSetFullDataImportHandlerTest {
 		Mockito.when(mockVotingCardSetProxy.createVotingCardSet(Mockito.any(CreateUpdateVotingCardSetRequest.class)))
 				.thenReturn(createVotingCardSetResponse);
 
+		Mockito.when(mockVotingCardSetDataImportTransformer.fromImportToBallotBoxCreateRequest(votingCardSetImport, electionEventId))
+				.thenReturn(new CreateUpdateVotingCardSetRequest());
 		Mockito.when(mockVotingCardSetDataImportTransformer
 						.fromImportToBallotBoxUpdateRequest(votingCardSetImport, ballotBoxIdsAndExternalIdsRelations, electionEventId))
 				.thenReturn(updateVotingCardSetRequest);

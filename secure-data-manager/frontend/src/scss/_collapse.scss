@@ -1,6 +1,8 @@
 // collapse
 // ----------------------------------------
 
+@use 'variables';
+
 .collapse {
   display: none;
 
@@ -13,13 +15,7 @@
   position: relative;
   height: 0;
   overflow: hidden;
-  -webkit-transition-timing-function: ease;
-  -o-transition-timing-function: ease;
   transition-timing-function: ease;
-  -webkit-transition-duration: $collpase-duration;
-  -o-transition-duration: $collpase-duration;
-  transition-duration: $collpase-duration;
-  -webkit-transition-property: height, visibility;
-  -o-transition-property: height, visibility;
+  transition-duration: variables.$collpase-duration;
   transition-property: height, visibility;
 }

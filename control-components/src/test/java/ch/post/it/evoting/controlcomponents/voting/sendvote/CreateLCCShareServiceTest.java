@@ -122,7 +122,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-			verificationCardSetEntity.setAllowList(allowList);
+			verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(allowList);
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
@@ -230,7 +230,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-			verificationCardSetEntity.setAllowList(allowList);
+			verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(allowList);
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
@@ -250,7 +250,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 					zqGroupGenerator.genRandomZqElementMember());
 			doReturn(exponentiationProof).when(zeroKnowledgeProofService).genExponentiationProof(any(), any(), any(), any());
 
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> createLCCShareService
+			final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> createLCCShareService
 					.createLCCShare(partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId, context));
 			assertEquals("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.", exception.getMessage());
 		}
@@ -263,7 +263,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-			verificationCardSetEntity.setAllowList(Collections.emptyList());
+			verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 

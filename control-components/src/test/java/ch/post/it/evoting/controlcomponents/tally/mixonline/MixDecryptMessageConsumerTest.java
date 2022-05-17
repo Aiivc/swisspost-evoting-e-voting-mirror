@@ -16,7 +16,10 @@ import java.nio.charset.StandardCharsets;
 import java.security.KeyManagementException;
 import java.security.cert.X509Certificate;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,17 +28,21 @@ import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
-import org.springframework.test.context.ActiveProfiles;
+import org.springframework.core.env.AbstractEnvironment;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.MapPropertySource;
+import org.springframework.core.env.PropertySource;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.CryptolibPayloadSignatureService;
+import ch.post.it.evoting.controlcomponents.WithKeyStoreTest;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
 import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeysService;
 import ch.post.it.evoting.controlcomponents.keymanagement.KeyServicesMock;
@@ -49,9 +56,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 
-@SpringBootTest
-@ActiveProfiles("test")
-class MixDecryptMessageConsumerTest {
+@Import(MixDecryptMessageConsumerTest.TestConfig.class)
+class MixDecryptMessageConsumerTest extends WithKeyStoreTest {
 
 	private static final String BALLOT_BOX_ID = "f0dd956605bb47d589f1bd7b195d6f38";
 	private static final String ELECTION_EVENT_ID = "0b88257ec32142bb8ee0ed1bb70f362e";
@@ -85,8 +91,12 @@ class MixDecryptMessageConsumerTest {
 	@Autowired
 	private ElectionSigningKeysService electionSigningKeysService;
 
+	@Autowired
+	Environment env;
+
 	@BeforeEach
 	void setup() throws PayloadSignatureException, KeyManagementException {
+
 		final List<ElGamalMultiRecipientCiphertext> encryptedVotes = new ArrayList<>(elGamalGenerator.genRandomCiphertextVector(2, 1));
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(1);
 
@@ -136,8 +146,7 @@ class MixDecryptMessageConsumerTest {
 	}
 
 	@Test
-	void onMessageWithIncompatibleArguments()
-			throws IOException, KeyManagementException, PayloadSignatureException {
+	void onMessageWithIncompatibleArguments() throws IOException, KeyManagementException, PayloadSignatureException {
 
 		final List<ElGamalMultiRecipientCiphertext> otherEncryptedVotes = new ArrayList<>(elGamalGenerator.genRandomCiphertextVector(2, 2));
 		final MixnetInitialPayload otherPayload = new MixnetInitialPayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, gqGroup, otherEncryptedVotes,

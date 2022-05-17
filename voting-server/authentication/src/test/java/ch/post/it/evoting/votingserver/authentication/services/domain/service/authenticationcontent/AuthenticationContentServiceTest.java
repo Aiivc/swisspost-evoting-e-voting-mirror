@@ -54,7 +54,7 @@ public class AuthenticationContentServiceTest {
 	@Before
 	public void initMocks() {
 
-		MockitoAnnotations.initMocks(this.getClass());
+		MockitoAnnotations.openMocks(this.getClass());
 
 	}
 

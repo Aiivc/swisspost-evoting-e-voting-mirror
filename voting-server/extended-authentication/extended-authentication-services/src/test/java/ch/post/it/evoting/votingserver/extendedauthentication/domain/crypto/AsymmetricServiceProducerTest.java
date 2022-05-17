@@ -6,26 +6,26 @@ package ch.post.it.evoting.votingserver.extendedauthentication.domain.crypto;
 import static org.hamcrest.CoreMatchers.isA;
 import static org.hamcrest.MatcherAssert.assertThat;
 
-import org.junit.ClassRule;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.contrib.java.lang.system.EnvironmentVariables;
-import org.junit.contrib.java.lang.system.RestoreSystemProperties;
-import org.junit.rules.TestRule;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 
-public class AsymmetricServiceProducerTest {
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-	public static final String SOME_NUMBER = "50";
+@ExtendWith(SystemStubsExtension.class)
+class AsymmetricServiceProducerTest {
+
+	private static final String SOME_NUMBER = "50";
 	private static final String MAX_ELEMENTS_CRYPTO_POOL = "ASYMMETRIC_MAX_ELEMENTS_CRYPTO_POOL";
-	@ClassRule
-	public static EnvironmentVariables environmentVariables = new EnvironmentVariables();
-	@Rule
-	public TestRule restoreSystemProperties = new RestoreSystemProperties();
+
+	@SystemStub
+	private static EnvironmentVariables environmentVariables;
 
 	@Test
-	public void testCreation() {
+	void testCreation() {
 
 		environmentVariables.set(MAX_ELEMENTS_CRYPTO_POOL, SOME_NUMBER);
 		final AsymmetricServiceProducer producer = new AsymmetricServiceProducer();

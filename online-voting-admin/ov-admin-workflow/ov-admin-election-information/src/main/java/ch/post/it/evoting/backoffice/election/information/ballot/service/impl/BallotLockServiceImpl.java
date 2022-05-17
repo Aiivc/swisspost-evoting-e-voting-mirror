@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.ballot.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -53,7 +54,7 @@ public class BallotLockServiceImpl implements BallotLockService {
 
 		lockedEntitiesResponse.setResourceType("Ballot");
 
-		final List<Ballot> ballots = ballotRepository.findAll(ballotsToLock);
+		final List<Ballot> ballots = ballotRepository.findAllById(ballotsToLock);
 
 		int numberOfEntitiesLocked = 0;
 		for (final Ballot ballot : ballots) {
@@ -92,11 +93,11 @@ public class BallotLockServiceImpl implements BallotLockService {
 		for (final String ballotId : ballotIds) {
 			if (ballotId != null) {
 
-				final Ballot ballot = ballotRepository.findOne(ballotId);
+				final Optional<Ballot> ballot = ballotRepository.findById(ballotId);
 
-				if (ballot != null) {
+				if (ballot.isPresent()) {
 
-					electionEventIdOther = ballot.getElectionEvent().getId();
+					electionEventIdOther = ballot.get().getElectionEvent().getId();
 
 					if (!electionEventIdOther.equals(electionEventId)) {
 						errors.add(ResponseError

@@ -44,7 +44,7 @@ public class CheckHealthResourceTest extends JerseyTest {
 	protected Application configure() {
 		forceSet(TestProperties.CONTAINER_PORT, "0"); // allow parallel testing
 
-		MockitoAnnotations.initMocks(this);
+		MockitoAnnotations.openMocks(this);
 
 		// injection
 		final AbstractBinder binder = new AbstractBinder() {

@@ -6,29 +6,16 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.14.1.0</version>
+		<version>0.14.2.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.domain</groupId>
 	<artifactId>domain</artifactId>
-	<version>0.14.1.0</version>
+	<version>0.14.2.0</version>
 	<packaging>jar</packaging>
 	<name>Domain</name>
 
-	<properties>
-		<jakarta.validation-api.version>3.0.0</jakarta.validation-api.version>
-	</properties>
-
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>jakarta.validation</groupId>
-				<artifactId>jakarta.validation-api</artifactId>
-				<version>${jakarta.validation-api.version}</version>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 	<dependencies>
 		<!-- Internal dependencies -->
 		<dependency>
@@ -56,10 +43,6 @@
 		<dependency>
 			<groupId>org.glassfish</groupId>
 			<artifactId>javax.json</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>javax.validation</groupId>
-			<artifactId>validation-api</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>commons-io</groupId>

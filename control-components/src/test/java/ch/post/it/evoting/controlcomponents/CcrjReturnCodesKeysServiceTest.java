@@ -10,8 +10,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
 
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
@@ -27,11 +25,9 @@ import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-@SpringBootTest
-@ActiveProfiles("test")
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("CcrjReturnCodesKeysService")
-class CcrjReturnCodesKeysServiceTest {
+class CcrjReturnCodesKeysServiceTest extends WithKeyStoreTest {
 
 	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
 

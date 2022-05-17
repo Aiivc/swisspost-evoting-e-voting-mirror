@@ -15,6 +15,9 @@ import org.springframework.web.client.RestClientException;
 import com.fasterxml.jackson.core.JsonParseException;
 import com.fasterxml.jackson.databind.JsonMappingException;
 
+import ch.post.it.evoting.backoffice.election.information.RestClientConnectionManager;
+import ch.post.it.evoting.backoffice.election.information.RetrofitConsumer;
+import ch.post.it.evoting.backoffice.election.information.RetrofitException;
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.BallotBoxService;
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.bean.BallotBoxData;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.MixDecryptEntitiesResponse;
@@ -33,9 +36,6 @@ import ch.post.it.evoting.configuration.core.commons.bean.EntitiesToMixDecrypt;
 import ch.post.it.evoting.configuration.core.commons.logging.LogUtil;
 import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessValidator;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientConnectionManager;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 
 import retrofit2.Retrofit;
 
@@ -194,8 +194,8 @@ public class BallotBoxMixDecryptProxyImpl implements BallotBoxMixDecryptProxy {
 	/**
 	 * Builds the mix and decrypt start process entities response.
 	 *
-	 * @param ballotBoxProcessStatusResponse the ballot box process status response
-	 * @param mixDecryptEntitiesResponse     the mix and decrypt entities response
+	 * @param ballotBoxesProcessStatuses the ballot box process status response
+	 * @param mixDecryptEntitiesResponse the mix and decrypt entities response
 	 * @throws JsonParseException   the json parse exception
 	 * @throws JsonMappingException the json mapping exception
 	 * @throws IOException          Signals that an I/O exception has occurred.

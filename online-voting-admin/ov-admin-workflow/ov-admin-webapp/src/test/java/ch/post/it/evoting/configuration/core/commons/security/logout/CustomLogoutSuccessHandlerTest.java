@@ -5,8 +5,8 @@ package ch.post.it.evoting.configuration.core.commons.security.logout;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
-import static org.mockito.Matchers.anyString;
-import static org.mockito.Matchers.eq;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -21,17 +21,16 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedConstruction;
+import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.core.Authentication;
 
 /**
  * The Class CustomLogoutSuccessHandlerTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(CustomLogoutSuccessHandler.class)
+@RunWith(MockitoJUnitRunner.class)
 public class CustomLogoutSuccessHandlerTest {
 
 	/**
@@ -59,25 +58,10 @@ public class CustomLogoutSuccessHandlerTest {
 	private HttpSession mockSession;
 
 	/**
-	 * The mock cookie.
-	 */
-	@Mock
-	private Cookie mockCookie;
-
-	/**
 	 * The class under test.
 	 */
 	@InjectMocks
 	private CustomLogoutSuccessHandler classUnderTest;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-		classUnderTest = new CustomLogoutSuccessHandler();
-	}
 
 	/**
 	 * Test on logout success session valid.
@@ -104,22 +88,20 @@ public class CustomLogoutSuccessHandlerTest {
 	 */
 	@Test
 	public void testOnLogoutSuccessWithoutSession() throws Exception {
-
 		when(mockRequest.getSession(false)).thenReturn(null);
 
-		PowerMockito.whenNew(Cookie.class).withArguments(eq("JSESSIONID"), anyString()).thenReturn(mockCookie);
-
-		try {
+		try (final MockedConstruction<Cookie> cookieMockedConstruction = Mockito.mockConstruction(Cookie.class, ((mock, context) -> { }))) {
 			classUnderTest.onLogoutSuccess(mockRequest, mockResponse, mockAuthentication);
+
+			assertEquals(cookieMockedConstruction.constructed().size(), 1);
+			final Cookie mockCookie = cookieMockedConstruction.constructed().get(0);
+			verify(mockCookie).setPath("/ov-configuration/");
+			verify(mockCookie).setHttpOnly(true);
+			verify(mockCookie).setMaxAge(0);
+			verify(mockResponse).addCookie(mockCookie);
+			verify(mockResponse).setStatus(HttpServletResponse.SC_OK);
 		} catch (final ServletException e) {
 			fail("A ServletException should not be thrown");
 		}
-
-		PowerMockito.verifyNew(Cookie.class).withArguments(eq("JSESSIONID"), anyString());
-		verify(mockCookie).setPath("/ov-configuration/");
-		verify(mockCookie).setHttpOnly(true);
-		verify(mockCookie).setMaxAge(0);
-		verify(mockResponse).addCookie(mockCookie);
-		verify(mockResponse).setStatus(HttpServletResponse.SC_OK);
 	}
 }

@@ -8,6 +8,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
 
 import java.io.IOException;
+import java.security.SignatureException;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -21,9 +22,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ContextConfiguration;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetComputationService;
@@ -69,18 +68,13 @@ class VotingCardSetControllerTest {
 	VotingCardSetController votingCardSetController;
 
 	static Stream<Arguments> correctStatusProvider() {
-		return Stream.of(
-				Arguments.of(Status.PRECOMPUTED),
-				Arguments.of(Status.COMPUTING),
-				Arguments.of(Status.VCS_DOWNLOADED)
-		);
+		return Stream.of(Arguments.of(Status.PRECOMPUTED), Arguments.of(Status.COMPUTING), Arguments.of(Status.VCS_DOWNLOADED));
 	}
 
 	@ParameterizedTest
 	@MethodSource("correctStatusProvider")
 	void testCorrectStatusTransition(final Status status)
-			throws GeneralCryptoLibException, PayloadVerificationException, IOException, PayloadStorageException, ResourceNotFoundException,
-			PayloadSignatureException {
+			throws IOException, PayloadStorageException, ResourceNotFoundException, PayloadSignatureException, SignatureException {
 
 		final HttpStatus statusCode = votingCardSetController.setVotingCardSetStatus(VALID_ELECTION_EVENT_ID, VALID_VOTING_CARD_SET_ID,
 				new VotingCardSetUpdateInputData(status, null, null)).getStatusCode();
@@ -90,8 +84,8 @@ class VotingCardSetControllerTest {
 
 	@Test
 	void testUnsupportedStatusTransition()
-			throws ResourceNotFoundException, InvalidStatusTransitionException, IOException, GeneralCryptoLibException, PayloadStorageException,
-			PayloadSignatureException, PayloadVerificationException {
+			throws ResourceNotFoundException, InvalidStatusTransitionException, IOException, PayloadStorageException, PayloadSignatureException,
+			SignatureException {
 
 		doThrow(InvalidStatusTransitionException.class).when(votingCardSetDownloadService).download(anyString(), anyString());
 

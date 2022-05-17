@@ -21,10 +21,10 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
+import java.util.SortedMap;
+import java.util.TreeMap;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -74,7 +74,7 @@ class GenCMTableServiceTest {
 	private static ElGamalGenerator otherElGamalGenerator;
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> preChoiceReturnCodesVector;
 	private static GroupVector<GqElement, GqGroup> preVoteCastReturnCodesVector;
-	private static Map<String, String> CMtable;
+	private static SortedMap<String, String> CMtable;
 	private static List<List<String>> shortCC;
 	private static List<String> shortVCC;
 	private static GenCMTableContext genCMTableContext;
@@ -94,7 +94,7 @@ class GenCMTableServiceTest {
 		preVoteCastReturnCodesVector = GroupVector.from(elGamalGenerator.genRandomCiphertextVector(3, 1)
 				.stream().map(ElGamalMultiRecipientCiphertext::getGamma).collect(Collectors.toList()));
 
-		CMtable = new HashMap<>();
+		CMtable = new TreeMap<>();
 		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash1");
 		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash2");
 		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash3");
@@ -323,15 +323,16 @@ class GenCMTableServiceTest {
 		private Stream<Arguments> provideNullInputsForGenCMTableOutput() {
 			return Stream.of(
 					Arguments.of(null, Collections.emptyList(), Collections.emptyList()),
-					Arguments.of(new HashMap<>(), null, Collections.emptyList()),
-					Arguments.of(new HashMap<>(), Collections.emptyList(), null)
+					Arguments.of(new TreeMap<>(), null, Collections.emptyList()),
+					Arguments.of(new TreeMap<>(), Collections.emptyList(), null)
 			);
 		}
 
 		@ParameterizedTest
 		@MethodSource("provideNullInputsForGenCMTableOutput")
 		@DisplayName("calling GenCMTableOutput constructor with null values throws NullPointerException")
-		void genCMTableOutputWithNullValuesThrows(final Map<String, String> returnCodesMappingTable, final List<List<String>> shortChoiceReturnCodes,
+		void genCMTableOutputWithNullValuesThrows(final SortedMap<String, String> returnCodesMappingTable,
+				final List<List<String>> shortChoiceReturnCodes,
 				final List<String> shortVoteCastReturnCodes) {
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(returnCodesMappingTable)
 					.setShortChoiceReturnCodes(shortChoiceReturnCodes).setShortVoteCastReturnCodes(shortVoteCastReturnCodes);
@@ -343,7 +344,7 @@ class GenCMTableServiceTest {
 		void genCMTableOutputWithEmptyValuesThrows() {
 			assertAll(
 					() -> {
-						final HashMap<String, String> returnCodesMappingTable = new HashMap<>();
+						final SortedMap<String, String> returnCodesMappingTable = new TreeMap<>();
 						final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(returnCodesMappingTable)
 								.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVCC);
 						final IllegalArgumentException returnCodesMappingTableException = assertThrows(IllegalArgumentException.class,
@@ -379,7 +380,7 @@ class GenCMTableServiceTest {
 		@Test
 		@DisplayName("calling GenCMTableOutput constructor with invalid key length throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidKeyLengthThrows() {
-			final HashMap<String, String> invalidCMtable = new HashMap<>();
+			final SortedMap<String, String> invalidCMtable = new TreeMap<>();
 			invalidCMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash");
 			invalidCMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH + 1), "hash");
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(invalidCMtable)
@@ -428,7 +429,7 @@ class GenCMTableServiceTest {
 		@Test
 		@DisplayName("calling GenCMTableOutput constructor with invalid code mapping table size throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidCodeMappingTableSizeThrows() {
-			final HashMap<String, String> invalidCMtable = new HashMap<>(CMtable);
+			final SortedMap<String, String> invalidCMtable = new TreeMap<>(CMtable);
 			invalidCMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash7");
 			final int expectedReturnCodesMappingTableSize = shortCC.size() * (shortCC.get(0).size() + 1);
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(invalidCMtable)

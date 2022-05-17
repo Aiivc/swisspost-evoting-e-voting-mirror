@@ -21,6 +21,8 @@ import org.springframework.retry.annotation.Retryable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.common.collect.ImmutableList;
+
 import ch.post.it.evoting.controlcomponents.keymanagement.LockKey;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 
@@ -65,7 +67,7 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
-	@Retryable(value = TimeoutException.class, maxAttempts = 5, backoff = @Backoff(delay = 1000, multiplier = 2, random = true))
+	@Retryable(value = TimeoutException.class, maxAttempts = 500, backoff = @Backoff(delay = 1000, multiplier = 2, maxDelay = 10000, random = true))
 	public VerificationCardSetEntity updateAllowList(final String electionEventId, final String verificationCardSetId,
 			final List<String> payloadAllowList, final CombinedCorrectnessInformation combinedCorrectnessInformation) throws TimeoutException {
 
@@ -96,10 +98,10 @@ public class VerificationCardSetService {
 				final VerificationCardSetEntity verificationCardSetEntity = getVerificationCardSet(verificationCardSetId);
 
 				// Update allow list.
-				final List<String> existingAllowList = verificationCardSetEntity.getAllowList();
+				final List<String> existingAllowList = verificationCardSetEntity.getPartialChoiceReturnCodesAllowList();
 				final List<String> mergedAllowList = new ArrayList<>(existingAllowList);
 				mergedAllowList.addAll(payloadAllowList);
-				verificationCardSetEntity.setAllowList(mergedAllowList);
+				verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(mergedAllowList);
 
 				final VerificationCardSetEntity savedVerificationCardSetEntity = save(verificationCardSetEntity);
 				LOGGER.info("Allow list updated. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
@@ -115,7 +117,7 @@ public class VerificationCardSetService {
 				newVerificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 
 				// Set allow list.
-				newVerificationCardSetEntity.setAllowList(payloadAllowList);
+				newVerificationCardSetEntity.setPartialChoiceReturnCodesAllowList(payloadAllowList);
 
 				final VerificationCardSetEntity savedVerificationCardSetEntity = save(newVerificationCardSetEntity);
 				LOGGER.info("New verification card set saved. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
@@ -128,4 +130,30 @@ public class VerificationCardSetService {
 		}
 	}
 
+	/**
+	 * Sets the given long vote cast return codes allow list into the verification card set corresponding to the given verification card set id.
+	 *
+	 * @param verificationCardSetId            the verification card set id. Must be non-null and a valid UUID.
+	 * @param longVoteCastReturnCodesAllowList the long vote cast return codes allow list. Must be non-null.
+	 */
+	@Transactional
+	public void setLongVoteCastReturnCodesAllowList(final String verificationCardSetId, final List<String> longVoteCastReturnCodesAllowList) {
+		LOGGER.info("Updating verification card set with long vote cast return codes allow list... [verificationCardSetId: {}]",
+				verificationCardSetId);
+
+		validateUUID(verificationCardSetId);
+		final ImmutableList<String> longVoteCastReturnCodesAllowListImmutableCopy =
+				ImmutableList.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
+
+		final VerificationCardSetEntity verificationCardSetEntity =
+				verificationCardSetRepository.findByVerificationCardSetId(verificationCardSetId)
+						.orElseThrow(() -> new IllegalStateException(
+								String.format("Could not find any matching verification card set [verificationCardSetId: %s]",
+										verificationCardSetId)));
+
+		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowListImmutableCopy);
+
+		LOGGER.info("Successfully updated verification card set with long vote cast return codes allow list. [verificationCardSetId: {}]",
+				verificationCardSetId);
+	}
 }

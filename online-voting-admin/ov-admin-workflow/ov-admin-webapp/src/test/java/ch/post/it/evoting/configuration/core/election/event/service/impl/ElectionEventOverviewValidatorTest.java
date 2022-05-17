@@ -15,8 +15,7 @@ import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 import org.springframework.validation.FieldError;
 
@@ -28,8 +27,7 @@ import ch.post.it.evoting.configuration.core.commons.error.CustomAbstractBinding
 /**
  * The Class CreateElectionEventRequestValidatorTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(Locale.class)
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventOverviewValidatorTest {
 
 	private static final String ELECTION_EVENT_NOT_FOUND = "system.election.event.not.found";
@@ -64,8 +62,6 @@ public class ElectionEventOverviewValidatorTest {
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
-
 		final String title = "Paris Elections 2015";
 
 		electionEventOverview = new ElectionEventOverview();
@@ -84,8 +80,6 @@ public class ElectionEventOverviewValidatorTest {
 		electionEventOverview.setCounters(businessObjectCounters);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-
-		classUnderTest = new ElectionEventOverviewValidator();
 	}
 
 	/**
@@ -107,7 +101,6 @@ public class ElectionEventOverviewValidatorTest {
 	public void testValidateElectionEventNotFound() {
 		// Expectations
 		when(mockElectionEventOverview.getErrors()).thenReturn(mockListResponseErrors);
-		when(mockListResponseErrors.size()).thenReturn(1);
 		when(mockListResponseErrors.get(0)).thenReturn(mockResponseError);
 		when(mockResponseError.getCode()).thenReturn(ELECTION_EVENT_NOT_FOUND);
 

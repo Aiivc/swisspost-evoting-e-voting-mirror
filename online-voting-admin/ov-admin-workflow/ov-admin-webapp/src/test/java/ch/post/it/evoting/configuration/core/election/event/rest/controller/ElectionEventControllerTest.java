@@ -5,6 +5,8 @@ package ch.post.it.evoting.configuration.core.election.event.rest.controller;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -17,11 +19,12 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.contrib.java.lang.system.EnvironmentVariables;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.core.classloader.annotations.PrepareForTest;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
@@ -56,7 +59,7 @@ import ch.post.it.evoting.configuration.core.election.event.service.impl.Electio
 /**
  * The Class ElectionEventControllerTest.
  */
-@PrepareForTest(ElectionEventController.class)
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventControllerTest {
 
 	@ClassRule
@@ -125,8 +128,6 @@ public class ElectionEventControllerTest {
 	 */
 	@Before
 	public void setup() throws JsonParseException, JsonMappingException, IOException {
-		MockitoAnnotations.initMocks(this);
-
 		encryptionParametersFile = new MockMultipartFile("encryptionParameters20191104192303176000000.json.sign",
 				"encryptionParameters20191104192303176000000.json.sign", "text/plain",
 				getClass().getClassLoader().getResourceAsStream("encryptionParameters20191104192303176000000.json.sign"));
@@ -713,8 +714,10 @@ public class ElectionEventControllerTest {
 
 		// Expectations
 		when(mockAdministrationAuthorityAndElectionEventsBindingProxyService
-				.getNotBoundElectionEventsWithPaginationForAdministrationAuthority(administrationAuthorityId,
-						excludedElectionEvents.getExcludedElectionEventIds(), paginationInfo))
+				.getNotBoundElectionEventsWithPaginationForAdministrationAuthority(eq(administrationAuthorityId),
+						eq(excludedElectionEvents.getExcludedElectionEventIds()), argThat(
+								argument -> argument.getOffset().equals(offset) && argument.getOrderDirections().equals(orderDirection) &&
+										argument.getOrderFieldNames().equals(orderFieldName) && argument.getLimit().equals(size))))
 				.thenReturn(mockElectionEventListResourceWithPagination);
 
 		// Execution

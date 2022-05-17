@@ -4,6 +4,7 @@
 package ch.post.it.evoting.backoffice.election.information.ballot.service.impl;
 
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -99,17 +100,17 @@ public class BallotServiceImpl implements BallotService {
 
 		BallotPage ballotPage = null;
 		try {
-			final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+			final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
-			if (electionEvent == null) {
-				ballotPage = new BallotPage(0, 0L, 0, 0, 0, new ArrayList<Ballot>(), "N/A", "N/A");
+			if (!electionEvent.isPresent()) {
+				ballotPage = new BallotPage(0, 0L, 0, 0, 0, new ArrayList<>(), "N/A", "N/A");
 				ballotPage.getErrors().add(ResponseError.createError("ElectionEvent", "id", "system.electionEvent.not.found"));
 			} else {
-				ballotPage = buildBallotPageRequestAndSendIt(electionEvent, pageNumber, pageSize, orderFieldNames, orderDirections);
+				ballotPage = buildBallotPageRequestAndSendIt(electionEvent.get(), pageNumber, pageSize, orderFieldNames, orderDirections);
 			}
 		} catch (final PropertyReferenceException pre) {
 			LogUtil.error(pre, "Error trying to get the ballots.");
-			ballotPage = new BallotPage(0, 0L, 0, 0, 0, new ArrayList<Ballot>(), "N/A", "N/A");
+			ballotPage = new BallotPage(0, 0L, 0, 0, 0, new ArrayList<>(), "N/A", "N/A");
 			ballotPage.getErrors().add(ResponseError.createError("Ballot", "N/A", "property.reference.exception"));
 		}
 		LogUtil.debug("Number of ballots retrieved: " + ballotPage.getTotalElements());
@@ -131,12 +132,12 @@ public class BallotServiceImpl implements BallotService {
 
 		final String electionEventId = requestData.getElectionEventId();
 
-		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
 		final CreateBallotResponse createBallotResponse = new CreateBallotResponse();
 
 		try {
-			final BallotBuilder ballotBuilder = new BallotBuilderImpl(requestData, electionEvent);
+			final BallotBuilder ballotBuilder = new BallotBuilderImpl(requestData, electionEvent.orElse(null));
 
 			final Ballot newBallot = ballotBuilder.build();
 
@@ -165,12 +166,13 @@ public class BallotServiceImpl implements BallotService {
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + ballotId + " Getting ballot.");
 
 		final BallotData ballotData = new BallotData();
-		final Ballot ballot = ballotRepository.findOne(ballotId);
+		final Optional<Ballot> ballotOpt = ballotRepository.findById(ballotId);
 
-		if (ballot == null) {
+		if (!ballotOpt.isPresent()) {
 			LogUtil.info("OBJECT_ID=" + ballotId + " Ballot not found");
 			ballotData.getErrors().add(ResponseError.createError("Ballot", "id", "system.ballot.not.found"));
 		} else {
+			final Ballot ballot = ballotOpt.get();
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + ballotId + " Got ballot.");
 			ballotData.setElectionEventTitle(ballot.getElectionEvent().getTitle());
 			ballotData.getBallots().add(ballot);
@@ -195,15 +197,15 @@ public class BallotServiceImpl implements BallotService {
 		final BallotData ballotData = new BallotData();
 
 		try {
-			final Ballot ballot = ballotRepository.findOne(id);
+			final Optional<Ballot> ballot = ballotRepository.findById(id);
 
-			if (ballot == null || requestData == null) {
+			if (!ballot.isPresent() || requestData == null) {
 				ballotData.getErrors().add(ResponseError.createError("Ballot", "N/A", "entity.not.found"));
-			} else if (ballot.getStatus().equals(Status.LOCKED)) {
+			} else if (ballot.get().getStatus().equals(Status.LOCKED)) {
 				ballotData.getErrors().add(ResponseError.createError("Ballot", "N/A", "ballot.could.not.update"));
-			} else if (areElectionEventIdsEqual(ballot.getElectionEvent().getId(), requestData.getElectionEventId())) {
-				buildAndSaveBallot(requestData, ballot);
-				buildBallotData(ballot, ballotData);
+			} else if (areElectionEventIdsEqual(ballot.get().getElectionEvent().getId(), requestData.getElectionEventId())) {
+				buildAndSaveBallot(requestData, ballot.get());
+				buildBallotData(ballot.get(), ballotData);
 			} else {
 				ballotData.getErrors().add(ResponseError.createError("Ballot", "electionEventId", "ballot.election.event.id.error"));
 			}
@@ -306,13 +308,13 @@ public class BallotServiceImpl implements BallotService {
 	private BallotPage buildBallotPageRequestAndSendIt(final ElectionEvent electionEvent, final Integer pageNumber, final Integer pageSize,
 			final String[] orderFieldNames, final String[] orderDirections) {
 
-		BallotPage ballotPage = null;
+		BallotPage ballotPage;
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		Page<Ballot> page = null;
+		Page<Ballot> page;
 
 		try {
 			page = ballotRepository.findByElectionEvent(electionEvent, pageRequest);

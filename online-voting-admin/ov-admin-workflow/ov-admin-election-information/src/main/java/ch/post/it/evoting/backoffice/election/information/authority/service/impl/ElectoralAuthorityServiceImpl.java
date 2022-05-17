@@ -4,6 +4,7 @@
 package ch.post.it.evoting.backoffice.election.information.authority.service.impl;
 
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -94,13 +95,13 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 
 		ElectoralAuthorityPage electoralAuthorityPage = null;
 		try {
-			final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+			final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
-			if (electionEvent == null) {
+			if (!electionEvent.isPresent()) {
 				electoralAuthorityPage = new ElectoralAuthorityPage(0, 0L, 0, 0, 0, new ArrayList<ElectoralAuthority>(), "N/A", "N/A");
 				electoralAuthorityPage.getErrors().add(ResponseError.createError("ElectionEvent", "id", "system.electionEvent.not.found"));
 			} else {
-				electoralAuthorityPage = buildElectoralAuthorityPageRequestAndSendIt(electionEvent, pageNumber, pageSize, orderFieldNames,
+				electoralAuthorityPage = buildElectoralAuthorityPageRequestAndSendIt(electionEvent.get(), pageNumber, pageSize, orderFieldNames,
 						orderDirections);
 			}
 		} catch (final PropertyReferenceException pre) {
@@ -127,12 +128,12 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 
 		final String electionEventId = requestData.getElectionEventId();
 
-		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
 		final CreateElectoralAuthorityResponse createElectoralAuthorityResponse = new CreateElectoralAuthorityResponse();
 
 		try {
-			final AuthorityBuilder electoralAuthorityBuilder = new ElectoralAuthorityBuilderImpl(requestData, electionEvent);
+			final AuthorityBuilder electoralAuthorityBuilder = new ElectoralAuthorityBuilderImpl(requestData, electionEvent.orElse(null));
 
 			final ElectoralAuthority newElectoralAuthority = (ElectoralAuthority) electoralAuthorityBuilder.build();
 
@@ -166,15 +167,15 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
 
 		try {
-			final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(id);
+			final Optional<ElectoralAuthority> electoralAuthority = electoralAuthorityRepository.findById(id);
 
-			if (electoralAuthority == null || requestData == null) {
+			if (!electoralAuthority.isPresent() || requestData == null) {
 				electoralAuthorityData.getErrors().add(ResponseError.createError("ElectoralAuthority", "N/A", "entity.not.found"));
-			} else if (electoralAuthority.getStatus().equals(Status.LOCKED)) {
+			} else if (electoralAuthority.get().getStatus().equals(Status.LOCKED)) {
 				electoralAuthorityData.getErrors().add(ResponseError.createError("ElectoralAuthority", "N/A", "electoralAuthority.could.not.update"));
-			} else if (areElectionEventIdsEqual(electoralAuthority.getElectionEvent().getId(), requestData.getElectionEventId())) {
-				buildAndSaveElectoralAuthority(requestData, electoralAuthority);
-				buildElectoralAuthorityData(electoralAuthority, electoralAuthorityData);
+			} else if (areElectionEventIdsEqual(electoralAuthority.get().getElectionEvent().getId(), requestData.getElectionEventId())) {
+				buildAndSaveElectoralAuthority(requestData, electoralAuthority.get());
+				buildElectoralAuthorityData(electoralAuthority.get(), electoralAuthorityData);
 			} else {
 				electoralAuthorityData.getErrors()
 						.add(ResponseError.createError("ElectoralAuthority", "electionEventId", "electoralAuthority.election.event.id.error"));
@@ -200,15 +201,15 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 		LogUtil.debug(ActionOnResource.READ, "OBJECT_ID=" + electoralAuthorityId + " Getting electoral authority.");
 
 		final ElectoralAuthorityData electoralAuthorityData = new ElectoralAuthorityData();
-		final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
+		final Optional<ElectoralAuthority> electoralAuthority = electoralAuthorityRepository.findById(electoralAuthorityId);
 
-		if (electoralAuthority == null) {
+		if (!electoralAuthority.isPresent()) {
 			LogUtil.info("OBJECT_ID=" + electoralAuthorityId + " Electoral authority not found");
 			electoralAuthorityData.getErrors().add(ResponseError.createError("ElectoralAuthority", "id", "system.electoralAuthority.not.found"));
 		} else {
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + electoralAuthorityId + " Got electoral authority.");
-			electoralAuthorityData.setElectionEventTitle(electoralAuthority.getElectionEvent().getTitle());
-			electoralAuthorityData.getElectoralAuthorities().add(electoralAuthority);
+			electoralAuthorityData.setElectionEventTitle(electoralAuthority.get().getElectionEvent().getTitle());
+			electoralAuthorityData.getElectoralAuthorities().add(electoralAuthority.get());
 		}
 		return electoralAuthorityData;
 	}
@@ -234,7 +235,7 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 
 		electoralAuthorityAndBallotBoxesBindingService.unbindBallotBoxesFromElectoralAuthority(electoralAuthority.getId());
 
-		electoralBoardMemberRepository.delete(electoralAuthority.getElectoralBoardMembers());
+		electoralBoardMemberRepository.deleteAll(electoralAuthority.getElectoralBoardMembers());
 
 		final AuthorityBuilder electoralAuthorityBuilder = new ElectoralAuthorityBuilderImpl(electoralAuthority, requestData,
 				electoralAuthority.getElectionEvent());
@@ -278,13 +279,13 @@ public class ElectoralAuthorityServiceImpl implements ElectoralAuthorityService 
 	private ElectoralAuthorityPage buildElectoralAuthorityPageRequestAndSendIt(final ElectionEvent electionEvent, final Integer pageNumber,
 			final Integer pageSize, final String[] orderFieldNames, final String[] orderDirections) {
 
-		ElectoralAuthorityPage electoralAuthorityPage = null;
+		ElectoralAuthorityPage electoralAuthorityPage;
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		Page<ElectoralAuthority> page = null;
+		Page<ElectoralAuthority> page;
 
 		try {
 			page = electoralAuthorityRepository.findByElectionEvent(electionEvent, pageRequest);

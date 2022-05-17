@@ -13,14 +13,17 @@ import javax.servlet.http.HttpSession;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 /**
  * The Class VersionFilterTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VersionFilterTest {
 
 	/**
@@ -52,14 +55,6 @@ public class VersionFilterTest {
 	 */
 	@Mock
 	private HttpSession mockHttpSession;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test do filter internal happy path.

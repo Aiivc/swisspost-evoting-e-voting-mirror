@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.election.event.servic
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -105,16 +106,16 @@ public class ElectionEventRemoveServiceImpl implements ElectionEventRemoveServic
 
 			} else {
 
-				final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+				final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
-				if (electionEvent == null) {
+				if (!electionEvent.isPresent()) {
 					LogUtil.warn("OBJECT_ID=" + electionEventId + " Election event not found");
 				} else {
 
-					if (electionEvent.getStatus().equals(Status.LOCKED)) {
+					if (electionEvent.get().getStatus().equals(Status.LOCKED)) {
 						notDeleted.add(electionEventId);
 					} else {
-						electionEventRepository.delete(electionEventId);
+						electionEventRepository.deleteById(electionEventId);
 						LogUtil.info(ActionOnResource.DELETE, "OBJECT_ID=" + electionEventId + " Election event deleted.");
 					}
 				}

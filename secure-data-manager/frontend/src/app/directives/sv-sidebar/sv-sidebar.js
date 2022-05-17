@@ -1,6 +1,9 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
+import svSidebarTemplate from './sv-sidebar.html';
+
 angular
     .module('svSidebar', [])
 
@@ -16,7 +19,7 @@ angular
         return {
             restrict: 'E',
             transclude: true,
-            templateUrl: 'app/directives/sv-sidebar/sv-sidebar.html',
+            template: svSidebarTemplate,
             scope: {
                 titleLong: '=',
                 titleShort: '=',

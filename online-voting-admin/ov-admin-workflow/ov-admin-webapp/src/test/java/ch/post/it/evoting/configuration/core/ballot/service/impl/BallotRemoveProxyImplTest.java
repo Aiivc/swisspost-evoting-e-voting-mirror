@@ -11,10 +11,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotRemoveService;
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotService;
@@ -35,6 +37,7 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 /**
  * The Class BallotRemoveProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotRemoveProxyImplTest {
 
 	/**
@@ -72,14 +75,6 @@ public class BallotRemoveProxyImplTest {
 	 */
 	@Mock
 	private BallotRepository mockBallotRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test remove ballots happy path.

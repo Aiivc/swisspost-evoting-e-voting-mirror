@@ -1,21 +1,23 @@
 // layout
 // ----------------------------------------
 
+@use 'variables';
+
 .viewport-wrapper {
-  @include display-flex();
-  @include flex-direction(column);
+  display: flex;
+  flex-direction: column;
   height: 100%;
 
   > ov-toolbar {
-    @include display-flex();
-    @include flex-direction(row);
-    @include align-items(flex-start);
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
     max-width: 100%;
-    padding: ($layout-gutter-width / 2) $layout-gutter-width 0;
+    padding: (variables.$layout-gutter-width * .5) variables.$layout-gutter-width 0;
 
     > .ov-toolbar-title {
-      @include display-flex();
-      @include align-items(center);
+      display: flex;
+      align-items: center;
       width: 50%;
       min-height: 36px;
       margin: 0;
@@ -34,15 +36,15 @@
       }
 
       .ov-toolbar-title-last {
-        @include flex(1);
+        flex: 1;
       }
     }
 
     > .ov-toolbar-actions {
-      @include display-flex();
-      @include flex-direction(row);
-      @include align-items(center);
-      @include justify-content(flex-end);
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      justify-content: flex-end;
       width: 50%;
 
       .ov-toolbar-action {
@@ -64,18 +66,18 @@
   }
 
   > main {
-    @include flex(1);
-    @include display-flex();
-    @include flex-direction(column);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 
     > md-tabs {
-      @include flex(1);
-      @include display-flex();
-      @include flex-direction(column);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
       height: 100%;
 
       > md-tabs-content-wrapper {
-        @include flex(1);
+        flex: 1;
 
         md-tab-content,
         [md-tabs-template] {
@@ -83,8 +85,8 @@
         }
 
         .tab-content-wrapper {
-          @include display-flex();
-          @include flex-direction(column);
+          display: flex;
+          flex-direction: column;
           height: 100%;
         }
       }
@@ -94,31 +96,31 @@
 
 // splash
 .splash-view {
-  @include flex(1);
-  @include display-flex();
-  @include flex-direction(column);
-  @include justify-content(center);
-  @include align-items(center);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   height: 100%;
 
   md-icon {
     width: 4em;
     height: 4em;
-    color: $color-body-text;
+    color: variables.$color-body-text;
   }
 }
 
 
 // datatable layout
 .datatable-controls {
-  margin: ($layout-gutter-width * 2) $layout-gutter-width 0;
+  margin: (variables.$layout-gutter-width * 2) variables.$layout-gutter-width 0;
 }
 
 .datatable-title {
-  @include display-flex();
-  @include align-items(flex-end);
-  @include justify-content(space-between);
-  margin-bottom: $layout-gutter-width;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: variables.$layout-gutter-width;
 
   h1,
   h2,
@@ -129,53 +131,50 @@
 }
 
 .datatable-actions {
-  @include display-flex();
+  display: flex;
 
   .datatable-actions-main {
-    @include flex(1);
+    flex: 1;
 
     .md-button {
-      margin: 0 ($layout-gutter-width / 2) ($layout-gutter-width / 2) 0;
+      margin: 0 (variables.$layout-gutter-width * .5) (variables.$layout-gutter-width * .5) 0;
 
       [dir="rtl"] {
-        margin: 0 0 ($layout-gutter-width / 2) ($layout-gutter-width / 2);
+        margin: 0 0 (variables.$layout-gutter-width * .5) (variables.$layout-gutter-width * .5);
       }
     }
   }
 
   .datatable-actions-auxiliary {
     .md-button {
-      margin: 0 0 ($layout-gutter-width / 2) ($layout-gutter-width / 2);
+      margin: 0 0 (variables.$layout-gutter-width * .5) (variables.$layout-gutter-width * .5);
 
       [dir="rtl"] {
-        margin: 0 ($layout-gutter-width / 2) ($layout-gutter-width / 2) 0;
+        margin: 0 (variables.$layout-gutter-width * .5) (variables.$layout-gutter-width * .5) 0;
       }
     }
   }
 }
 
 .datatable-data {
-  @include flex(1);
+  flex: 1;
   overflow-y: auto;
-  margin: 0 $layout-gutter-width $layout-gutter-width;
+  margin: 0 variables.$layout-gutter-width variables.$layout-gutter-width;
   background: #fff;
   border-radius: 3px;
-  box-shadow: 0px 1px 3px 0px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 2px 1px -1px rgba(0, 0, 0, 0.12);
+  box-shadow:0 1px 3px 0 rgba(0, 0, 0, 0.2),0 1px 1px 0 rgba(0, 0, 0, 0.14),0 2px 1px -1px rgba(0, 0, 0, 0.12);
 }
 
 .manage-view {
   .animate-fade,
   md-tab-item {
     opacity: 1;
-    -webkit-transition: opacity .5s; /* Safari */
     transition: opacity .5s;
   }
 }
 
 [ng\:cloak], [ng-cloak], [data-ng-cloak], [x-ng-cloak], .ng-cloak, .x-ng-cloak {
   &.manage-view {
-    display: -webkit-flex !important;
-    display: -ms-flexbox !important;
     display: flex !important;
 
     .animate-fade,

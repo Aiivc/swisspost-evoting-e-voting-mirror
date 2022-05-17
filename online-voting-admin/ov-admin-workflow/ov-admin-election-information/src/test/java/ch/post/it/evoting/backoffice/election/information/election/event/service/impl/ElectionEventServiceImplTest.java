@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.junit.Before;
@@ -24,9 +25,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -63,8 +62,7 @@ import ch.post.it.evoting.backoffice.election.information.tenant.TenantService;
 /**
  * The Class ElectionEventServiceImplTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(ElectionEventServiceImpl.class)
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventServiceImplTest {
 
 	private static final String DEFAULT_WRITE_IN_ALPHABET = "I8Ohw6LDpsOgw6XDo8Okw6fDqcOqw6jDq8Otw67DrMOvw7HDs8O0w7LDuMO1w7bFk8O6w7vDucO8w7/DgcOCw4bDgMOFw4PDhMOHw4nDisOIw4vDjcONw4zDj8ORw5PDlMOYw5XDlsWSw5/DmsObw5nDnMW4QUJDREVGR0hJSktMTU7DkU9QUVJTw59UVVZXWFlaLWFiY2RlZmdoaWprbG1uw7FvcHFyc8OfdHV2d3h5eg==";
@@ -139,7 +137,6 @@ public class ElectionEventServiceImplTest {
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
 		prepareElectionEvents();
 
 		// Creating an integer array
@@ -168,8 +165,8 @@ public class ElectionEventServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		Sort sort = Sort.by(orders);
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 		Page<ElectionEvent> pageResults = new PageImpl<ElectionEvent>(events, pageRequest, 2);
 
 		/* Expectations */
@@ -209,8 +206,8 @@ public class ElectionEventServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		Sort sort = Sort.by(orders);
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 
 		/* Expectations */
 		Mockito.when(mockedElectionEventRepository.findAll(pageRequest)).thenReturn(null);
@@ -249,8 +246,8 @@ public class ElectionEventServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		Sort sort = Sort.by(orders);
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 
 		/* Expectations */
 		Mockito.when(mockedElectionEventRepository.findAll(pageRequest)).thenThrow(PropertyReferenceException.class);
@@ -301,8 +298,6 @@ public class ElectionEventServiceImplTest {
 
 		Mockito.when(mockedElectionEventRepository.save(Mockito.any(ElectionEvent.class))).thenReturn(mockedElectionEvent);
 
-		Mockito.when(mockTenantService.getTenantById("100")).thenReturn(tenant);
-
 		Mockito.when(mockedElectionEvent.getId()).thenReturn("1");
 
 		/* Execution */
@@ -337,9 +332,6 @@ public class ElectionEventServiceImplTest {
 
 		Mockito.when(mockElectionEventSettingsService.createFromGeneralSettings(generalSettingsData.getGeneralSettings()))
 				.thenReturn(electionEventSettings);
-		Mockito.when(mockedElectionEventRepository.saveAndFlush(Mockito.any(ElectionEvent.class))).thenReturn(mockedElectionEvent);
-
-		Mockito.when(mockedElectionEvent.getId()).thenReturn("1");
 
 		/* Execution */
 		CreateElectionEventResponse result = classUnderTest.createElectionEvent(request, "en-GB");
@@ -380,9 +372,6 @@ public class ElectionEventServiceImplTest {
 
 		Mockito.when(mockElectionEventSettingsService.createFromGeneralSettings(generalSettingsData.getGeneralSettings()))
 				.thenReturn(electionEventSettings);
-		Mockito.when(mockedElectionEventRepository.saveAndFlush(Mockito.any(ElectionEvent.class))).thenReturn(mockedElectionEvent);
-
-		Mockito.when(mockedElectionEvent.getId()).thenReturn("1");
 
 		/* Execution */
 		CreateElectionEventResponse result = classUnderTest.createElectionEvent(request, "en-GB");
@@ -417,9 +406,6 @@ public class ElectionEventServiceImplTest {
 
 		Mockito.when(mockElectionEventSettingsService.createFromGeneralSettings(generalSettingsData.getGeneralSettings()))
 				.thenReturn(electionEventSettings);
-		Mockito.when(mockedElectionEventRepository.saveAndFlush(Mockito.any(ElectionEvent.class))).thenReturn(mockedElectionEvent);
-
-		Mockito.when(mockedElectionEvent.getId()).thenReturn("1");
 
 		/* Execution */
 		CreateElectionEventResponse result = classUnderTest.createElectionEvent(request, "en-GB");
@@ -453,9 +439,6 @@ public class ElectionEventServiceImplTest {
 
 		Mockito.when(mockElectionEventSettingsService.createFromGeneralSettings(generalSettingsData.getGeneralSettings()))
 				.thenReturn(electionEventSettings);
-		Mockito.when(mockedElectionEventRepository.saveAndFlush(Mockito.any(ElectionEvent.class))).thenReturn(mockedElectionEvent);
-
-		Mockito.when(mockedElectionEvent.getId()).thenReturn("1");
 
 		Mockito.when(mockTenantService.getTenantById("100")).thenReturn(tenant);
 
@@ -495,9 +478,6 @@ public class ElectionEventServiceImplTest {
 
 		Mockito.when(mockElectionEventSettingsService.createFromGeneralSettings(generalSettingsData.getGeneralSettings()))
 				.thenReturn(electionEventSettings);
-		Mockito.when(mockedElectionEventRepository.saveAndFlush(Mockito.any(ElectionEvent.class))).thenReturn(mockedElectionEvent);
-
-		Mockito.when(mockedElectionEvent.getId()).thenReturn("1");
 
 		Mockito.when(mockTenantService.getTenantById("100")).thenReturn(tenant);
 
@@ -526,7 +506,7 @@ public class ElectionEventServiceImplTest {
 		ElectionEvent electionEvent = prepareElectionEvent();
 
 		/* Expectations */
-		Mockito.when(mockedElectionEventRepository.findOne("1")).thenReturn(electionEvent);
+		Mockito.when(mockedElectionEventRepository.findById("1")).thenReturn(Optional.of(electionEvent));
 
 		Mockito.when(mockedElectionEventRepository.save(electionEvent)).thenReturn(electionEvent);
 
@@ -553,9 +533,7 @@ public class ElectionEventServiceImplTest {
 		ElectionEvent electionEvent = prepareElectionEvent();
 
 		/* Expectations */
-		Mockito.when(mockedElectionEventRepository.findOne("1")).thenReturn(electionEvent);
-
-		Mockito.when(mockedElectionEventRepository.save(electionEvent)).thenReturn(electionEvent);
+		Mockito.when(mockedElectionEventRepository.findById("1")).thenReturn(Optional.of(electionEvent));
 
 		/* Execution */
 		ElectionEventData result = classUnderTest.updateElectionEventById(request, "1", "en-GB");
@@ -582,9 +560,7 @@ public class ElectionEventServiceImplTest {
 		ElectionEvent electionEvent = prepareElectionEvent();
 
 		/* Expectations */
-		Mockito.when(mockedElectionEventRepository.findOne("1")).thenReturn(electionEvent);
-
-		Mockito.when(mockedElectionEventRepository.save(electionEvent)).thenReturn(electionEvent);
+		Mockito.when(mockedElectionEventRepository.findById("1")).thenReturn(Optional.of(electionEvent));
 
 		/* Execution */
 		ElectionEventData result = classUnderTest.updateElectionEventById(null, "1", "en-GB");
@@ -609,7 +585,7 @@ public class ElectionEventServiceImplTest {
 		request.setDescription("Description");
 
 		/* Expectations */
-		Mockito.when(mockedElectionEventRepository.findOne("1")).thenReturn(null);
+		Mockito.when(mockedElectionEventRepository.findById("1")).thenReturn(Optional.empty());
 
 		/* Execution */
 		ElectionEventData result = classUnderTest.updateElectionEventById(null, "1", "en-GB");
@@ -632,7 +608,7 @@ public class ElectionEventServiceImplTest {
 		date.set(2015, 0, 1);
 
 		/* Expectations */
-		Mockito.when(mockedElectionEventRepository.findOne("1")).thenReturn(prepareElectionEvent());
+		Mockito.when(mockedElectionEventRepository.findById("1")).thenReturn(Optional.of(prepareElectionEvent()));
 
 		/* Execution */
 		ElectionEventData result = classUnderTest.getElectionEventById("1");
@@ -656,7 +632,7 @@ public class ElectionEventServiceImplTest {
 	public void testGetElectionEventByIdNotFound() throws Exception {
 
 		/* Expectations */
-		Mockito.when(mockedElectionEventRepository.findOne("1")).thenReturn(null);
+		Mockito.when(mockedElectionEventRepository.findById("1")).thenReturn(Optional.empty());
 
 		/* Execution */
 		ElectionEventData result = classUnderTest.getElectionEventById("1");
@@ -667,56 +643,6 @@ public class ElectionEventServiceImplTest {
 		assertEquals("id", result.getErrors().get(0).getField());
 		assertEquals("system.election.event.not.found", result.getErrors().get(0).getCode());
 
-	}
-
-	/**
-	 * Test get election event overview happy path1.
-	 *
-	 * @throws Exception the exception
-	 */
-	@Test
-	public void testGetElectionEventOverviewHappyPath1() throws Exception {
-
-		// Preparation
-		String electionEventId = "1";
-		String title = "Athens Elections 2015";
-
-		BusinessObjectCounters businessObjectCounters = new BusinessObjectCounters();
-
-		ElectionEvent electionEvent = new ElectionEvent();
-		electionEvent.setTitle(title);
-
-		// Stubbing
-		when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(mockElectionEventCounters);
-
-		PowerMockito.whenNew(BusinessObjectCounters.class).withNoArguments().thenReturn(businessObjectCounters);
-
-		when(mockElectionEventCounters.getBallotsCount()).thenReturn(11);
-		when(mockElectionEventCounters.getBallotBoxesCount()).thenReturn(22);
-		when(mockElectionEventCounters.getContestsCount()).thenReturn(33);
-		when(mockElectionEventCounters.getVotingCardSetsCount()).thenReturn(44);
-		when(mockElectionEventCounters.getVotingCardsCount()).thenReturn(55);
-		when(mockElectionEventCounters.getElectionAuthoritiesCount()).thenReturn(66);
-		when(mockElectionEventCounters.getReportsCount()).thenReturn(77);
-
-		when(mockElectionEventCounters.getElectionEvent()).thenReturn(electionEvent);
-
-		// Execution
-		ElectionEventOverview electionEventOverview = classUnderTest.getElectionEventOverview(electionEventId);
-
-		// Verification
-		assertEquals(title, electionEventOverview.getTitle());
-
-		BusinessObjectCounters busObjCounters = electionEventOverview.getCounters();
-		assertEquals(11, busObjCounters.getBallotsCount());
-		assertEquals(22, busObjCounters.getBallotBoxesCount());
-		assertEquals(33, busObjCounters.getVotationsCount());
-		assertEquals(44, busObjCounters.getVotingCardSetsCount());
-		assertEquals(55, busObjCounters.getVotingCardsCount());
-		assertEquals(66, busObjCounters.getElectionAuthoritiesCount());
-		assertEquals(77, busObjCounters.getReportsCount());
-
-		PowerMockito.verifyNew(BusinessObjectCounters.class).withNoArguments();
 	}
 
 	/**

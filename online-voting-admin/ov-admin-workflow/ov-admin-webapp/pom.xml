@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.admin</groupId>
 		<artifactId>ov-admin-workflow</artifactId>
-		<version>0.14.1.0</version>
+		<version>0.14.2.0</version>
 	</parent>
 
 	<artifactId>ov-admin-webapp</artifactId>
@@ -249,15 +249,8 @@
 		<!-- Mocking frameworks used in the unit tests -->
 		<dependency>
 			<groupId>org.mockito</groupId>
-			<artifactId>mockito-all</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.powermock</groupId>
-			<artifactId>powermock-api-mockito</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>org.powermock</groupId>
-			<artifactId>powermock-module-junit4</artifactId>
+			<artifactId>mockito-core</artifactId>
+			<scope>test</scope>
 		</dependency>
 
 		<!-- Hamcrest -->
@@ -288,13 +281,6 @@
 			<artifactId>jersey-test-framework-provider-grizzly2</artifactId>
 			<scope>test</scope>
 		</dependency>
-
-		<!-- voting server commons -->
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>commons-infrastructure</artifactId>
-		</dependency>
-
 	</dependencies>
 
 	<build>

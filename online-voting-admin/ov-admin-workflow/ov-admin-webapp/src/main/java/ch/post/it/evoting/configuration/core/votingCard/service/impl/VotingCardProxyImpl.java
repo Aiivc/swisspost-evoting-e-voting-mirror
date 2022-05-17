@@ -26,6 +26,9 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.backoffice.election.information.RestClientConnectionManager;
+import ch.post.it.evoting.backoffice.election.information.RetrofitConsumer;
+import ch.post.it.evoting.backoffice.election.information.RetrofitException;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
 import ch.post.it.evoting.backoffice.election.information.commons.security.sign.KeyStoreService;
 import ch.post.it.evoting.backoffice.election.information.election.event.service.ElectionEventService;
@@ -45,9 +48,6 @@ import ch.post.it.evoting.configuration.core.votingCard.service.VotingCardProxy;
 import ch.post.it.evoting.configuration.core.votingCard.service.rest.client.VoterMaterialVotingClient;
 import ch.post.it.evoting.configuration.core.votingCard.service.rest.client.VotingWorkflowVotingClient;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientConnectionManager;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 
 import okhttp3.ResponseBody;
 import retrofit2.Retrofit;
@@ -292,7 +292,8 @@ public class VotingCardProxyImpl implements VotingCardProxy {
 
 		LogUtil.debug("URL (pathVotes) to be called: " + pathVotes);
 
-		final Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithInterceptor(pathVotes, privateKey, NodeIdentifier.ADMIN_PORTAL);
+		final Retrofit client = RestClientConnectionManager.getInstance()
+				.getRestClientWithInterceptor(pathVotes, privateKey, NodeIdentifier.ADMIN_PORTAL);
 
 		final VotingWorkflowVotingClient votingWorkflowVotingClient = client.create(VotingWorkflowVotingClient.class);
 

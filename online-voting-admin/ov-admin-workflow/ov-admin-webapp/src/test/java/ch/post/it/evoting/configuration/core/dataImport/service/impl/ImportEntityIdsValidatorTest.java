@@ -10,10 +10,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 
 import ch.post.it.evoting.configuration.core.commons.error.ErrorResults;
@@ -29,6 +31,7 @@ import ch.post.it.evoting.configuration.core.dataImport.rest.resource.VotingCard
 /**
  * The Class ImportEntityIdsValidatorTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ImportEntityIdsValidatorTest {
 
 	/**
@@ -42,14 +45,6 @@ public class ImportEntityIdsValidatorTest {
 	 */
 	@Mock
 	private FieldStrictnessValidator mockFieldStrictnessValidator;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test validate happy path.

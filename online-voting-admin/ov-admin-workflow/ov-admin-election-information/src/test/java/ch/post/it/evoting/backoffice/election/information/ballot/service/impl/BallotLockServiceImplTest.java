@@ -8,13 +8,16 @@ import static org.junit.Assert.assertNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotLockService;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
@@ -26,6 +29,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Ballo
 /**
  * The Class BallotLockServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotLockServiceImplTest {
 
 	/**
@@ -39,14 +43,6 @@ public class BallotLockServiceImplTest {
 	 */
 	@Mock
 	private BallotRepository mockBallotRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock ballot boxes happy path.
@@ -70,16 +66,16 @@ public class BallotLockServiceImplTest {
 		ballots.add(ballot);
 
 		/* Expectations */
-		Mockito.when(mockBallotRepository.findOne("a")).thenReturn(ballot);
+		Mockito.when(mockBallotRepository.findById("a")).thenReturn(Optional.of(ballot));
 
-		Mockito.when(mockBallotRepository.findAll(ballotsToLock)).thenReturn(ballots);
+		Mockito.when(mockBallotRepository.findAllById(ballotsToLock)).thenReturn(ballots);
 
 		/* Execution */
 		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallots(electionEventId, ballotsToLock);
 
 		/* Verification */
-		Mockito.verify(mockBallotRepository).findOne("a");
-		Mockito.verify(mockBallotRepository).findAll(ballotsToLock);
+		Mockito.verify(mockBallotRepository).findById("a");
+		Mockito.verify(mockBallotRepository).findAllById(ballotsToLock);
 		Mockito.verify(mockBallotRepository).save(ballot);
 
 		assertNotNull(lockEntitiesResponse);
@@ -111,16 +107,16 @@ public class BallotLockServiceImplTest {
 		List<Ballot> ballots = new ArrayList<Ballot>();
 		ballots.add(ballot);
 
-		Mockito.when(mockBallotRepository.findOne("a")).thenReturn(ballot);
+		Mockito.when(mockBallotRepository.findById("a")).thenReturn(Optional.of(ballot));
 
-		Mockito.when(mockBallotRepository.findAll(ballotsToLock)).thenReturn(ballots);
+		Mockito.when(mockBallotRepository.findAllById(ballotsToLock)).thenReturn(ballots);
 
 		/* Execution */
 		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallots(electionEventId, ballotsToLock);
 
 		/* Verification */
-		Mockito.verify(mockBallotRepository).findOne("a");
-		Mockito.verify(mockBallotRepository).findAll(ballotsToLock);
+		Mockito.verify(mockBallotRepository).findById("a");
+		Mockito.verify(mockBallotRepository).findAllById(ballotsToLock);
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesNotFound());
@@ -151,16 +147,16 @@ public class BallotLockServiceImplTest {
 		ballots.add(ballot);
 
 		/* Expectations */
-		Mockito.when(mockBallotRepository.findOne("a")).thenReturn(null);
+		Mockito.when(mockBallotRepository.findById("a")).thenReturn(Optional.empty());
 
-		Mockito.when(mockBallotRepository.findAll(ballotsToLock)).thenReturn(ballots);
+		Mockito.when(mockBallotRepository.findAllById(ballotsToLock)).thenReturn(ballots);
 
 		/* Execution */
 		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallots(electionEventId, ballotsToLock);
 
 		/* Verification */
-		Mockito.verify(mockBallotRepository).findOne("a");
-		Mockito.verify(mockBallotRepository).findAll(ballotsToLock);
+		Mockito.verify(mockBallotRepository).findById("a");
+		Mockito.verify(mockBallotRepository).findAllById(ballotsToLock);
 		Mockito.verify(mockBallotRepository).save(ballot);
 
 		assertNotNull(lockEntitiesResponse);
@@ -191,13 +187,13 @@ public class BallotLockServiceImplTest {
 		ballots.add(ballot);
 
 		/* Expectations */
-		Mockito.when(mockBallotRepository.findOne("a")).thenReturn(ballot);
+		Mockito.when(mockBallotRepository.findById("a")).thenReturn(Optional.of(ballot));
 
 		/* Execution */
 		LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockBallots(electionEventId, ballotsToLock);
 
 		/* Verification */
-		Mockito.verify(mockBallotRepository).findOne("a");
+		Mockito.verify(mockBallotRepository).findById("a");
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesNotFound());

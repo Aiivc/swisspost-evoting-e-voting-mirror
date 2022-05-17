@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information.VoterInformation;

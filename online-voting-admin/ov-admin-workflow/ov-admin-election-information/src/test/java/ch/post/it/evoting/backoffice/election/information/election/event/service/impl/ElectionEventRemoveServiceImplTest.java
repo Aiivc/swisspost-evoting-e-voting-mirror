@@ -8,13 +8,16 @@ import static org.junit.Assert.assertNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.binding.service.BindingsResolverService;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.HasBindingsData;
@@ -26,6 +29,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Elect
 /**
  * The Class ElectionEventRemoveServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventRemoveServiceImplTest {
 
 	/**
@@ -45,14 +49,6 @@ public class ElectionEventRemoveServiceImplTest {
 	 */
 	@Mock
 	private ElectionEventRepository mockElectionEventRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test has bindings happy path with binding.
@@ -118,7 +114,7 @@ public class ElectionEventRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockBindingsResolverService.hasTheElectionEventBindings("x")).thenReturn(false);
 
-		Mockito.when(mockElectionEventRepository.findOne("x")).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById("x")).thenReturn(Optional.of(electionEvent));
 
 		/* Execution */
 		List<String> notDeleted = classUnderTest.deleteElectionEvents(electionEventsToDelete);
@@ -126,9 +122,9 @@ public class ElectionEventRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockBindingsResolverService).hasTheElectionEventBindings("x");
 
-		Mockito.verify(mockElectionEventRepository).findOne("x");
+		Mockito.verify(mockElectionEventRepository).findById("x");
 
-		Mockito.verify(mockElectionEventRepository).delete("x");
+		Mockito.verify(mockElectionEventRepository).deleteById("x");
 
 		assertNotNull(notDeleted);
 	}
@@ -150,7 +146,7 @@ public class ElectionEventRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockBindingsResolverService.hasTheElectionEventBindings("x")).thenReturn(false);
 
-		Mockito.when(mockElectionEventRepository.findOne("x")).thenReturn(electionEvent);
+		Mockito.when(mockElectionEventRepository.findById("x")).thenReturn(Optional.of(electionEvent));
 
 		/* Execution */
 		List<String> notDeleted = classUnderTest.deleteElectionEvents(electionEventsToDelete);
@@ -158,7 +154,7 @@ public class ElectionEventRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockBindingsResolverService).hasTheElectionEventBindings("x");
 
-		Mockito.verify(mockElectionEventRepository).findOne("x");
+		Mockito.verify(mockElectionEventRepository).findById("x");
 
 		assertNotNull(notDeleted);
 		assertEquals(1, notDeleted.size());
@@ -179,8 +175,6 @@ public class ElectionEventRemoveServiceImplTest {
 
 		/* Expectations */
 		Mockito.when(mockBindingsResolverService.hasTheElectionEventBindings("x")).thenReturn(true);
-
-		Mockito.when(mockElectionEventRepository.findOne("x")).thenReturn(electionEvent);
 
 		/* Execution */
 		List<String> notDeleted = classUnderTest.deleteElectionEvents(electionEventsToDelete);

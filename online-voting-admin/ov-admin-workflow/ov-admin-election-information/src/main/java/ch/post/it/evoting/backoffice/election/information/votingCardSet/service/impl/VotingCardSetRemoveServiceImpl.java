@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.votingCardSet.service
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -96,13 +97,13 @@ public class VotingCardSetRemoveServiceImpl implements VotingCardSetRemoveServic
 				continue;
 			}
 
-			final VotingCardSet votingCardSetToDelete = votingCardSetRepository.findOne(votingCardSetId);
+			final Optional<VotingCardSet> votingCardSetToDelete = votingCardSetRepository.findById(votingCardSetId);
 
-			if (votingCardSetToDelete == null) {
+			if (!votingCardSetToDelete.isPresent()) {
 				continue;
 			}
 
-			electionEventIdOther = votingCardSetToDelete.getElectionEvent().getId();
+			electionEventIdOther = votingCardSetToDelete.get().getElectionEvent().getId();
 
 			if (!electionEventIdOther.equals(electionEventId)) {
 				errors.add(ResponseError.createError("VotingCardSet", "id", votingCardSetId, "system.invalid.election.event.id.for.votingCardSet",
@@ -130,23 +131,23 @@ public class VotingCardSetRemoveServiceImpl implements VotingCardSetRemoveServic
 				continue;
 			}
 
-			final VotingCardSet votingCardSetToDelete = votingCardSetRepository.findOne(vcsId);
+			final Optional<VotingCardSet> votingCardSetToDelete = votingCardSetRepository.findById(vcsId);
 
-			if (votingCardSetToDelete == null) {
+			if (!votingCardSetToDelete.isPresent()) {
 				LogUtil.error("OBJECT_ID=" + vcsId + " Voting card set for election event " + electionEventId + " not found");
 			} else {
 
-				if (votingCardSetToDelete.getStatus().equals(Status.LOCKED)) {
+				if (votingCardSetToDelete.get().getStatus().equals(Status.LOCKED)) {
 					continue;
 				}
 
 				LogUtil.debug(ActionOnResource.DELETE, "OBJECT_ID=" + vcsId + " Deleting voting card set.");
 
-				votingCardSetRepository.delete(vcsId);
+				votingCardSetRepository.deleteById(vcsId);
 
 				LogUtil.info(ActionOnResource.DELETE, "OBJECT_ID=" + vcsId + " Voting card set deleted.");
 
-				electionEventCountersService.updateCount(electionEventCounters, votingCardSetToDelete);
+				electionEventCountersService.updateCount(electionEventCounters, votingCardSetToDelete.get());
 			}
 		}
 	}

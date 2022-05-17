@@ -5,16 +5,20 @@ package ch.post.it.evoting.backoffice.election.information.contest.service.impl;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.contest.service.ContestLockService;
@@ -26,6 +30,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Conte
 /**
  * The Class ContestLockServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ContestLockServiceImplTest {
 
 	/**
@@ -39,14 +44,6 @@ public class ContestLockServiceImplTest {
 	 */
 	@Mock
 	private ContestRepository mockContestRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock electoral authorities happy path.
@@ -70,16 +67,16 @@ public class ContestLockServiceImplTest {
 		contests.add(contest);
 
 		/* Expectations */
-		Mockito.when(mockContestRepository.findOne("a")).thenReturn(contest);
+		Mockito.when(mockContestRepository.findById("a")).thenReturn(Optional.of(contest));
 
-		Mockito.when(mockContestRepository.findAll(contestsToLock)).thenReturn(contests);
+		Mockito.when(mockContestRepository.findAllById(contestsToLock)).thenReturn(contests);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
 
 		/* Verification */
-		Mockito.verify(mockContestRepository).findOne("a");
-		Mockito.verify(mockContestRepository).findAll(contestsToLock);
+		Mockito.verify(mockContestRepository).findById("a");
+		Mockito.verify(mockContestRepository).findAllById(contestsToLock);
 		Mockito.verify(mockContestRepository).save(contest);
 
 		assertNotNull(lockEntitiesResponse);
@@ -109,16 +106,16 @@ public class ContestLockServiceImplTest {
 		contests.add(contest);
 
 		/* Expectations */
-		Mockito.when(mockContestRepository.findOne("a")).thenReturn(contest);
+		Mockito.when(mockContestRepository.findById("a")).thenReturn(Optional.of(contest));
 
-		Mockito.when(mockContestRepository.findAll(contestsToLock)).thenReturn(contests);
+		Mockito.when(mockContestRepository.findAllById(contestsToLock)).thenReturn(contests);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
 
 		/* Verification */
-		Mockito.verify(mockContestRepository).findOne("a");
-		Mockito.verify(mockContestRepository).findAll(contestsToLock);
+		Mockito.verify(mockContestRepository).findById("a");
+		Mockito.verify(mockContestRepository).findAllById(contestsToLock);
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesNotFound());
@@ -149,16 +146,16 @@ public class ContestLockServiceImplTest {
 		contests.add(contest);
 
 		/* Expectations */
-		Mockito.when(mockContestRepository.findOne("a")).thenReturn(null);
+		Mockito.when(mockContestRepository.findById("a")).thenReturn(Optional.empty());
 
-		Mockito.when(mockContestRepository.findAll(contestsToLock)).thenReturn(contests);
+		Mockito.when(mockContestRepository.findAllById(contestsToLock)).thenReturn(contests);
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
 
 		/* Verification */
-		Mockito.verify(mockContestRepository).findOne("a");
-		Mockito.verify(mockContestRepository).findAll(contestsToLock);
+		Mockito.verify(mockContestRepository).findById("a");
+		Mockito.verify(mockContestRepository).findAllById(contestsToLock);
 		Mockito.verify(mockContestRepository).save(contest);
 
 		assertNotNull(lockEntitiesResponse);
@@ -185,17 +182,14 @@ public class ContestLockServiceImplTest {
 		contest.setId("1");
 		contest.setElectionEvent(electionEvent);
 
-		final List<Contest> contests = new ArrayList<Contest>();
-		contests.add(contest);
-
 		/* Expectations */
-		Mockito.when(mockContestRepository.findOne("a")).thenReturn(contest);
+		Mockito.when(mockContestRepository.findById("a")).thenReturn(Optional.of(contest));
 
 		/* Execution */
 		final LockEntitiesResponse lockEntitiesResponse = classUnderTest.lockContests(electionEventId, contestsToLock);
 
 		/* Verification */
-		Mockito.verify(mockContestRepository).findOne("a");
+		Mockito.verify(mockContestRepository).findById("a");
 
 		assertNotNull(lockEntitiesResponse);
 		assertEquals(0, lockEntitiesResponse.getNumberOfEntitiesNotFound());
@@ -204,7 +198,7 @@ public class ContestLockServiceImplTest {
 		assertEquals("id", lockEntitiesResponse.getErrors().get(0).getField());
 		assertEquals("a", lockEntitiesResponse.getErrors().get(0).getValue());
 		assertEquals("system.invalid.election.event.id.for.contest", lockEntitiesResponse.getErrors().get(0).getCode());
-		assertEquals(null, lockEntitiesResponse.getResourceType());
+		assertNull(lockEntitiesResponse.getResourceType());
 	}
 
 }

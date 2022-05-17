@@ -5,7 +5,7 @@ package ch.post.it.evoting.configuration.core.election.event.service.impl;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.anyString;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
@@ -24,9 +24,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
-import org.powermock.reflect.Whitebox;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 import org.springframework.validation.FieldError;
 
@@ -43,8 +42,7 @@ import ch.post.it.evoting.configuration.core.commons.validation.TimeZoneOffset;
 /**
  * The Class CreateElectionEventRequestValidatorTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(Locale.class)
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventDataValidatorTest {
 
 	/**
@@ -61,10 +59,6 @@ public class ElectionEventDataValidatorTest {
 	 * The Constant DESCRIPTION_MAX_LENGTH.
 	 */
 	private static final int DESCRIPTION_MAX_LENGTH = 200;
-	/**
-	 * The field strictness validator.
-	 */
-	private final FieldStrictnessValidator fieldStrictnessValidator = new FieldStrictnessValidator();
 	/**
 	 * The create election event request.
 	 */
@@ -88,6 +82,11 @@ public class ElectionEventDataValidatorTest {
 	 */
 	@Mock
 	private ElectionEventService mockElectionEventService;
+	/**
+	 * The field strictness validator.
+	 */
+	@Spy
+	private final FieldStrictnessValidator fieldStrictnessValidator = new FieldStrictnessValidator();
 
 	/**
 	 * Setup.
@@ -116,14 +115,6 @@ public class ElectionEventDataValidatorTest {
 		createElectionEventRequest.setRepresentations(representations);
 
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-
-		classUnderTest = new ElectionEventDataValidator(mockLocaleService);
-
-		MockitoAnnotations.initMocks(this);
-
-		Whitebox.setInternalState(classUnderTest, "localeService", mockLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "fieldStrictnessValidator", fieldStrictnessValidator);
 	}
 
 	/**
@@ -151,12 +142,12 @@ public class ElectionEventDataValidatorTest {
 		// Expectations
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 		Mockito.when(mockLocaleService.isValidDateString(anyString(), anyString())).thenReturn(true);
-		Mockito.when(mockElectionEventService.getElectionEventById("1")).thenReturn(electionEventData);
 
 		// executing
 		classUnderTest.validate(createElectionEventRequest, customAbstractBindingResult);
 
 		// verifying
+		Mockito.verify(fieldStrictnessValidator, Mockito.times(5)).fieldContainsIllegalCharacter(anyString());
 		assertEquals(0, customAbstractBindingResult.getFieldErrors().size());
 	}
 

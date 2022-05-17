@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.contest.service.impl;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -107,15 +108,15 @@ public class ContestServiceImpl implements ContestService {
 
 		LogUtil.debug(ActionOnResource.READ, "Getting contests");
 
-		ContestPage contestPage = null;
+		ContestPage contestPage;
 		try {
-			final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+			final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
-			if (electionEvent == null) {
+			if (!electionEvent.isPresent()) {
 				contestPage = new ContestPage(0, 0, 0L, 0, 0, new ArrayList<Contest>(), "N/A", "N/A");
 				contestPage.getErrors().add(ResponseError.createError("ElectionEvent", "id", "system.electionEvent.not.found"));
 			} else {
-				contestPage = buildPageRequestAndSendIt(electionEvent, pageNumber, pageSize, orderFieldNames, orderDirections);
+				contestPage = buildPageRequestAndSendIt(electionEvent.get(), pageNumber, pageSize, orderFieldNames, orderDirections);
 			}
 		} catch (final PropertyReferenceException pre) {
 			LogUtil.warn(pre, "Error trying to get contests for election event.");
@@ -140,14 +141,14 @@ public class ContestServiceImpl implements ContestService {
 
 		final ContestData contestData = new ContestData();
 
-		final Contest contest = contestRepository.findOne(contestId);
-		if (contest == null) {
+		final Optional<Contest> contest = contestRepository.findById(contestId);
+		if (!contest.isPresent()) {
 			LogUtil.error("OBJECT_ID=" + contestId + " Contest not found.");
 			contestData.getErrors().add(ResponseError.createError("Contest", "id", "system.contest.not.found"));
 		} else {
 			LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + contestId + " Got contest.");
-			contestData.setElectionEventTitle(contest.getElectionEvent().getTitle());
-			contestData.getContests().add(contest);
+			contestData.setElectionEventTitle(contest.get().getElectionEvent().getTitle());
+			contestData.getContests().add(contest.get());
 		}
 		return contestData;
 	}
@@ -166,9 +167,9 @@ public class ContestServiceImpl implements ContestService {
 			final String[] orderFieldNames, final String[] orderDirections) {
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest paginationRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest paginationRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		Page<Contest> pageResults = null;
+		Page<Contest> pageResults;
 		ContestPage pageRequest;
 		try {
 			pageResults = contestRepository.findByElectionEvent(electionEvent, paginationRequest);
@@ -210,12 +211,12 @@ public class ContestServiceImpl implements ContestService {
 
 		final String electionEventId = requestData.getElectionEventId();
 
-		final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+		final Optional<ElectionEvent> electionEvent = electionEventRepository.findById(electionEventId);
 
 		final CreateContestResponse createContestResponse = new CreateContestResponse();
 
 		try {
-			final ContestBuilder contestBuilder = new ContestBuilderImpl(electionEvent, requestData);
+			final ContestBuilder contestBuilder = new ContestBuilderImpl(electionEvent.orElse(null), requestData);
 
 			final Contest newContest = contestBuilder.build();
 
@@ -241,14 +242,14 @@ public class ContestServiceImpl implements ContestService {
 
 		try {
 
-			final Contest contest = contestRepository.findOne(id);
+			final Optional<Contest> contest = contestRepository.findById(id);
 
-			if (contest == null) {
+			if (!contest.isPresent()) {
 				contestData.getErrors().add(ResponseError.createError("Contest", "N/A", "entity.not.found"));
-			} else if (contest.getStatus().equals(Status.LOCKED)) {
+			} else if (contest.get().getStatus().equals(Status.LOCKED)) {
 				contestData.getErrors().add(ResponseError.createError("Contest", "N/A", "contest.could.not.update"));
-			} else if (areElectionEventIdsEqual(contest.getElectionEvent().getId(), electionEventId)) {
-				buildContestData(contest, contestData);
+			} else if (areElectionEventIdsEqual(contest.get().getElectionEvent().getId(), electionEventId)) {
+				buildContestData(contest.get(), contestData);
 			} else {
 				contestData.getErrors().add(ResponseError.createError("Contest", "electionEventId", "contest.election.event.id.error"));
 			}
@@ -263,15 +264,14 @@ public class ContestServiceImpl implements ContestService {
 	@Transactional
 	@Override
 	public void deleteOrphanAttributes(final Set<Attribute> attributesToRemove) {
-
-		attributeRepository.deleteInBatch(attributesToRemove);
+		attributeRepository.deleteAllInBatch(attributesToRemove);
 	}
 
 	@Transactional
 	@Override
 	public void deleteOrphanExtraDataTypes(final Set<ExtraDataTypeValue> extraDataTypesToRemove) {
 
-		extraDataTypeValueRepository.deleteInBatch(extraDataTypesToRemove);
+		extraDataTypeValueRepository.deleteAllInBatch(extraDataTypesToRemove);
 	}
 
 	@Transactional
@@ -309,14 +309,14 @@ public class ContestServiceImpl implements ContestService {
 		final ContestData contestData = new ContestData();
 
 		try {
-			final Contest contest = contestRepository.findOne(id);
+			final Optional<Contest> contest = contestRepository.findById(id);
 
-			if (contest == null || requestData == null) {
+			if (!contest.isPresent() || requestData == null) {
 				contestData.getErrors().add(ResponseError.createError("Contest", "N/A", "entity.not.found"));
-			} else if (contest.getStatus().equals(Status.LOCKED)) {
+			} else if (contest.get().getStatus().equals(Status.LOCKED)) {
 				contestData.getErrors().add(ResponseError.createError("Contest", "N/A", "contest.could.not.update"));
-			} else if (areElectionEventIdsEqual(contest.getElectionEvent().getId(), requestData.getElectionEventId())) {
-				final Contest updatedContest = buildAndSaveContestTranslations(requestData, contest);
+			} else if (areElectionEventIdsEqual(contest.get().getElectionEvent().getId(), requestData.getElectionEventId())) {
+				final Contest updatedContest = buildAndSaveContestTranslations(requestData, contest.get());
 				buildContestData(updatedContest, contestData);
 			} else {
 				contestData.getErrors().add(ResponseError.createError("Contest", "electionEventId", "contest.election.event.id.error"));

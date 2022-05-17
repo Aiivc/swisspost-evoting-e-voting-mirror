@@ -12,10 +12,12 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.bean.CreateBallotBoxResponse;
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.bean.CreateUpdateBallotBoxRequest;
@@ -28,6 +30,7 @@ import ch.post.it.evoting.configuration.core.dataImport.rest.resource.ElectionEv
 /**
  * The Class BallotBoxFullDataImportHandlerTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxFullDataImportHandlerTest {
 
 	/**
@@ -47,14 +50,6 @@ public class BallotBoxFullDataImportHandlerTest {
 	 */
 	@Mock
 	private BallotBoxProxy mockBallotBoxProxy;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test do ballot box create no ballox boxes.

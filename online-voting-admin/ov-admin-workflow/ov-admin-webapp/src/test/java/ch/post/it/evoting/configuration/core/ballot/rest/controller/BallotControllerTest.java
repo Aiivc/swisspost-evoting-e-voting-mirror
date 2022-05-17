@@ -5,6 +5,10 @@ package ch.post.it.evoting.configuration.core.ballot.rest.controller;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.matches;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -18,9 +22,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -45,8 +47,7 @@ import ch.post.it.evoting.configuration.core.commons.pagination.PaginationInfo;
 /**
  * The Class BallotControllerTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(BallotController.class)
+@RunWith(MockitoJUnitRunner.class)
 public class BallotControllerTest {
 
 	/**
@@ -92,14 +93,6 @@ public class BallotControllerTest {
 	private BallotLockProxy mockBallotLockProxy;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test get ballots list happy path.
 	 *
 	 * @throws Exception the exception
@@ -117,18 +110,16 @@ public class BallotControllerTest {
 		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
 
 		// Expectations
-		PowerMockito.whenNew(PaginationInfo.class).withArguments(offset, size, orderFieldNames, orderDirections).thenReturn(paginationInfo);
-
-		when(mockBallotProxy.getBallotsWithPagination(electionEventId, paginationInfo)).thenReturn(mockBallotListResourceWithPagination);
+		when(mockBallotProxy.getBallotsWithPagination(matches(electionEventId), any(PaginationInfo.class))).thenReturn(mockBallotListResourceWithPagination);
 
 		// Execution
 		final ResponseEntity<BallotListResourceWithPagination> result = classUnderTest
 				.getBallotList(electionEventId, offset, orderDirections, orderFieldNames, size);
 
 		// Verifications
-		PowerMockito.verifyNew(PaginationInfo.class).withArguments(offset, size, orderFieldNames, orderDirections);
-
-		verify(mockBallotProxy).getBallotsWithPagination(electionEventId, paginationInfo);
+		verify(mockBallotProxy, times(1)).getBallotsWithPagination(matches(electionEventId), argThat(
+				argument -> argument.getOffset().equals(offset) && argument.getOrderDirections().equals(orderDirections) &&
+						argument.getOrderFieldNames().equals(orderFieldNames) && argument.getLimit().equals(size)));
 
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 	}
@@ -460,7 +451,7 @@ public class BallotControllerTest {
 
 		// Expectations
 		when(mockedBallotsContestsBindingProxyService
-				.getNotBoundBallotsWithPaginationForContest(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.any(PaginationInfo.class)))
+				.getNotBoundBallotsWithPaginationForContest(Mockito.anyString(), Mockito.anyList(), Mockito.any(PaginationInfo.class)))
 				.thenReturn(mockBallotListResourceWithPagination);
 
 		// Execution
@@ -468,7 +459,7 @@ public class BallotControllerTest {
 
 		// Verifications
 		verify(mockedBallotsContestsBindingProxyService)
-				.getNotBoundBallotsWithPaginationForContest(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.any(PaginationInfo.class));
+				.getNotBoundBallotsWithPaginationForContest(Mockito.anyString(), Mockito.anyList(), Mockito.any(PaginationInfo.class));
 
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 	}

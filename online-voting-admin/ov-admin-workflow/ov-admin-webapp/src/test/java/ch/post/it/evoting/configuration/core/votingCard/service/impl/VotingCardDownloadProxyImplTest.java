@@ -16,11 +16,13 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
-import org.mockito.Matchers;
+import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -37,6 +39,7 @@ import ch.post.it.evoting.backoffice.election.information.model.entity.Tenant;
 import ch.post.it.evoting.configuration.core.votingCard.service.VotingCardDownloadProxy;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardDownloadProxyImplTest {
 
 	private static final String ELECTION_ID = "1";
@@ -62,9 +65,6 @@ public class VotingCardDownloadProxyImplTest {
 
 	@Before
 	public void setup() {
-
-		MockitoAnnotations.initMocks(this);
-
 		Mockito.when(keyStoreService.getPrivateKey()).thenReturn(getPrivateKey());
 		final ElectionEventData value = new ElectionEventData();
 		final ElectionEvent electionEvent = new ElectionEvent();
@@ -72,7 +72,7 @@ public class VotingCardDownloadProxyImplTest {
 		tenant.setId(TENANT_ID);
 		electionEvent.setTenant(tenant);
 		value.getElectionEvents().add(electionEvent);
-		Mockito.when(electionEventService.getElectionEventById(Matchers.any())).thenReturn(value);
+		Mockito.when(electionEventService.getElectionEventById(ArgumentMatchers.any())).thenReturn(value);
 
 		setupHttpServer();
 	}

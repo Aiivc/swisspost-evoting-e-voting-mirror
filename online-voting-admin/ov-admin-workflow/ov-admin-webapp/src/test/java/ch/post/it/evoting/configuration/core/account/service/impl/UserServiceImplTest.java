@@ -12,7 +12,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.configuration.core.account.service.UserService;
 import ch.post.it.evoting.configuration.model.entity.User;
@@ -47,7 +47,6 @@ public class UserServiceImplTest {
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
 		_mockedUser.setFirstName("admin");
 	}
 

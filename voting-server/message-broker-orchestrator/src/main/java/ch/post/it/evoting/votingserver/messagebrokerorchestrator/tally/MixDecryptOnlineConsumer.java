@@ -58,19 +58,20 @@ public class MixDecryptOnlineConsumer {
 
 			final MixDecryptOnlineResponsePayload payload = objectMapper.readValue(byteContent, MixDecryptOnlineResponsePayload.class);
 
-			final String electionEventId = payload.getShufflePayload().getElectionEventId();
-			final String ballotBoxId = payload.getShufflePayload().getBallotBoxId();
-			final int nodeId = payload.getShufflePayload().getNodeId();
+			final String electionEventId = payload.getMixnetShufflePayload().getElectionEventId();
+			final String ballotBoxId = payload.getMixnetShufflePayload().getBallotBoxId();
+			final int nodeId = payload.getMixnetShufflePayload().getNodeId();
 
 			if (nodeId == 1) {
-				checkState(payload.getInitialPayload() != null, "InitialPayload is missing from node 1");
+				checkState(payload.getMixnetInitialPayload() != null, "InitialPayload is missing from node 1");
 			}
-			checkState(payload.getShufflePayload() != null, "ShufflePayload is expected");
+			checkState(payload.getMixnetShufflePayload() != null, "ShufflePayload is expected");
 
 			final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
 			final Context context = Context.MIXING_TALLY_MIX_DEC_ONLINE;
 
-			LOGGER.info("Received mix online response [nodeId:{}, electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nodeId, electionEventId, ballotBoxId,
+			LOGGER.info("Received mix online response [nodeId:{}, electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nodeId, electionEventId,
+					ballotBoxId,
 					correlationId);
 
 			new TransactionalCommandRepositorySave().save(correlationId, contextId, context, nodeId, payload, byteContent);
@@ -100,11 +101,11 @@ public class MixDecryptOnlineConsumer {
 			commandFacade.saveResponse(byteContent, correlationId, contextId, context, nodeId);
 
 			if (nodeId == 1) {
-				final MixnetInitialPayload initialPayload = payload.getInitialPayload();
+				final MixnetInitialPayload initialPayload = payload.getMixnetInitialPayload();
 				mixnetPayloadService.saveInitialPayload(initialPayload);
 			}
 
-			final MixnetShufflePayload mixnetShufflePayload = payload.getShufflePayload();
+			final MixnetShufflePayload mixnetShufflePayload = payload.getMixnetShufflePayload();
 
 			mixnetPayloadService.saveShufflePayload(mixnetShufflePayload);
 		}

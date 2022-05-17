@@ -27,6 +27,7 @@ module.exports = (function () {
 	 * @param {string} verificationCardId, vc_id the verification card id
 	 * @param {number[]} votersSelections, s_id the voter's selections
 	 * @param {ElGamalMultiRecipientPublicKey} electionPublicKey, EL_pk the election public key
+	 * @param {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey, pk_CCR the choice return codes encryption public key
 	 * @param {ZqElement} verificationCardSecretKey, k_id the verification card secret key
 	 * @param {string} electionEventId, ee the election event id
 	 * @returns {Vote}, the vote object.
@@ -35,12 +36,14 @@ module.exports = (function () {
 		verificationCardId,
 		votersSelections,
 		electionPublicKey,
+		choiceReturnCodesEncryptionPublicKey,
 		verificationCardSecretKey,
 		electionEventId
 	) {
 		const vc_id = checkNotNull(verificationCardId);
 		const s_id = checkNotNull(votersSelections);
 		const EL_pk = checkNotNull(electionPublicKey);
+		const pk_CCR = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 		const k_id = checkNotNull(verificationCardSecretKey);
 		const ee = checkNotNull(electionEventId);
 
@@ -50,18 +53,16 @@ module.exports = (function () {
 		const q = gqGroup.q;
 		const psi = s_id.length;
 
-		const identityElement = GqElement.fromValue(ImmutableBigInteger.ONE, gqGroup)
-		const pk_CCR = new ElGamalMultiRecipientPublicKey(s_id.map(() => identityElement));
-
-		// Input cross validations
-		checkArgument(EL_pk.group.equals(pk_CCR.group), "The election public key and the choice return codes encryption public key" +
-			" must have the same group");
-		checkArgument(EL_pk.group.hasSameOrderAs(k_id.group), "The election public key and the verification card secret key must have same group order.");
-
 		// Ensures
 		checkArgument(new Set(s_id).size === s_id.length, "The voter cannot select the same option twice.");
-		checkArgument(0 < psi && psi <= phi, "The number of selectable voting options must be greater than zero" +
-			" and less than or equal to the maximum value of voting options");
+		checkArgument(0 < psi && psi <= phi, "The number of selectable voting options must be greater than" +
+			" zero and less than or equal to the maximum value of voting options");
+
+		// Input cross validations
+		checkArgument(EL_pk.group.equals(pk_CCR.group), "The election public key and the choice return codes" +
+			" encryption public key must have the same group.");
+		checkArgument(EL_pk.group.hasSameOrderAs(k_id.group), "The election public key and the verification" +
+			" card secret key must have same group order.");
 
 		// Operations
 		const encodedVotingOptions = s_id.map(prime => {
@@ -101,7 +102,7 @@ module.exports = (function () {
 		const i_aux = [ee, vc_id, ...EL_pk_toString, "CreateVote"];
 
 		const bases = GroupVector.of(gqGroup.generator, E1.gamma, E1.get(0));
-		const exponentiations = GroupVector.of(K_id, E1_tilde.gamma, E1_tilde.get(0))
+		const exponentiations = GroupVector.of(K_id, E1_tilde.gamma, E1_tilde.get(0));
 		const pi_exp = zeroKnowledgeProofService.genExponentiationProof(bases, k_id, exponentiations, i_aux);
 
 		const pk_CCR_tilde = pk_CCR.stream().slice(0, psi).reduce(reducer, identity);

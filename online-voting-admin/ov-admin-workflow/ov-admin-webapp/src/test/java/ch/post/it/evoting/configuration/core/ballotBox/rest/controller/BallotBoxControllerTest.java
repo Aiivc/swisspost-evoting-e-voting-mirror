@@ -5,6 +5,9 @@ package ch.post.it.evoting.configuration.core.ballotBox.rest.controller;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -13,10 +16,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -47,6 +52,7 @@ import ch.post.it.evoting.configuration.core.commons.pagination.PaginationInfo;
 /**
  * The Class BallotBoxControllerTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxControllerTest {
 
 	/**
@@ -98,14 +104,6 @@ public class BallotBoxControllerTest {
 	private BallotBoxMixDecryptProxy mockBallotBoxMixDecryptProxy;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test get ballotBoxes list happy path.
 	 */
 	@Test
@@ -121,16 +119,16 @@ public class BallotBoxControllerTest {
 		String type = "Regular";
 
 		// Expectations
-		when(mockBallotBoxProxy.getBallotBoxesWithPagination(Mockito.anyString(), Mockito.any(Status.class), Mockito.any(BallotBoxType.class),
-				Mockito.any(PaginationInfo.class))).thenReturn(mockBallotBoxListResourceWithPagination);
+		when(mockBallotBoxProxy.getBallotBoxesWithPagination(Mockito.anyString(), any(Status.class), any(BallotBoxType.class),
+				any(PaginationInfo.class))).thenReturn(mockBallotBoxListResourceWithPagination);
 
 		// Execution
 		ResponseEntity<BallotBoxListResourceWithPagination> result = classUnderTest
 				.getBallotBoxList(electionEventId, offset, orderDirections, orderFieldNames, size, status, type);
 
 		// Verifications
-		verify(mockBallotBoxProxy).getBallotBoxesWithPagination(Mockito.anyString(), Mockito.any(Status.class), Mockito.any(BallotBoxType.class),
-				Mockito.any(PaginationInfo.class));
+		verify(mockBallotBoxProxy).getBallotBoxesWithPagination(Mockito.anyString(), any(Status.class), any(BallotBoxType.class),
+				any(PaginationInfo.class));
 
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 	}
@@ -156,12 +154,11 @@ public class BallotBoxControllerTest {
 		excludedBallotBoxes.setOrderFieldName(orderFieldName);
 		excludedBallotBoxes.setSize(size);
 
-		PaginationInfo paginationInfo = new PaginationInfo(excludedBallotBoxes.getOffset(), excludedBallotBoxes.getSize(),
-				excludedBallotBoxes.getOrderFieldName(), excludedBallotBoxes.getOrderDirection());
-
 		// Expectations
 		when(mockBallotToBallotBoxesBindingProxyService
-				.getNotBoundBallotBoxesWithPaginationForBallot(ballotId, excludedBallotBoxes.getExcludedBallotBoxIds(), paginationInfo))
+				.getNotBoundBallotBoxesWithPaginationForBallot(eq(ballotId), eq(excludedBallotBoxes.getExcludedBallotBoxIds()), argThat(
+						argument -> argument.getOffset().equals(offset) && argument.getOrderDirections().equals(orderDirection) &&
+								argument.getOrderFieldNames().equals(orderFieldName) && argument.getLimit().equals(size))))
 				.thenReturn(mockBallotBoxListResourceWithPagination);
 
 		// Execution
@@ -197,8 +194,8 @@ public class BallotBoxControllerTest {
 
 		// Expectations
 		when(mockElectoralAuthorityAndBallotBoxesBindingProxyService
-				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority(electoralAuthorityId, excludedBallotBoxes.getExcludedBallotBoxIds(),
-						paginationInfo)).thenReturn(mockBallotBoxListResourceWithPagination);
+				.getNotBoundBallotBoxesWithPaginationForElectoralAuthority(eq(electoralAuthorityId), eq(excludedBallotBoxes.getExcludedBallotBoxIds()),
+						any(PaginationInfo.class))).thenReturn(mockBallotBoxListResourceWithPagination);
 
 		// Execution
 		ResponseEntity<BallotBoxListResourceWithPagination> result = classUnderTest
@@ -206,6 +203,7 @@ public class BallotBoxControllerTest {
 
 		// Verifications
 		assertEquals(HttpStatus.OK, result.getStatusCode());
+		assertEquals(mockBallotBoxListResourceWithPagination, result.getBody());
 	}
 
 	/**

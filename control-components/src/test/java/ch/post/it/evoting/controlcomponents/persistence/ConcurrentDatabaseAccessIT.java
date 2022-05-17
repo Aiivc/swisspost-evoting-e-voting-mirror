@@ -20,12 +20,10 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.annotation.DirtiesContext;
-import org.springframework.test.context.ActiveProfiles;
 
 import com.google.common.base.Strings;
 
@@ -37,6 +35,7 @@ import ch.post.it.evoting.controlcomponents.VerificationCard;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.WithKeyStoreTest;
 import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateRepository;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -52,10 +51,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
  * this bug in testing. The second test is to make sure that two simultaneous updates to the same record are atomic, ie doesn't lead to an
  * inconsistent state. Optimistic locking put in place guarantees that.
  */
-@SpringBootTest
-@ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class ConcurrentDatabaseAccessIT {
+class ConcurrentDatabaseAccessIT extends WithKeyStoreTest {
 
 	private static final String electionEventId = Strings.padEnd("", 32, '0');
 	private static final String verificationCardSetId = Strings.padEnd("", 32, '0');
@@ -219,7 +216,7 @@ class ConcurrentDatabaseAccessIT {
 		// Save verification card set.
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
 				savedElectionEventEntity);
-		verificationCardSetEntity.setAllowList(Collections.emptyList());
+		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
 		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 

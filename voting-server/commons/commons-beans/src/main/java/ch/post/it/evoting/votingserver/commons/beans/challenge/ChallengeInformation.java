@@ -3,10 +3,10 @@
  */
 package ch.post.it.evoting.votingserver.commons.beans.challenge;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
-
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Class representing the challenge information including server challenge message and client challenge message.

@@ -3,19 +3,24 @@
  */
 package ch.post.it.evoting.configuration.core.commons.security;
 
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import org.junit.Before;
+import org.hamcrest.MatcherAssert;
+import org.junit.Assert;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
-import org.powermock.reflect.Whitebox;
+import org.mockito.MockedConstruction;
+import org.mockito.Mockito;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.web.authentication.session.SessionFixationProtectionStrategy;
 
 import ch.post.it.evoting.configuration.core.commons.security.account.UserDetailsServiceImpl;
@@ -27,8 +32,7 @@ import ch.post.it.evoting.configuration.core.commons.security.logout.CustomReque
 /**
  * The Class SecurityConfigTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(SecurityConfig.class)
+@RunWith(MockitoJUnitRunner.class)
 public class SecurityConfigTest {
 
 	/**
@@ -42,6 +46,9 @@ public class SecurityConfigTest {
 	 */
 	@Mock
 	private CustomUsernamePasswordAuthenticationFilter mockUsernamePasswordAuthenticationFilter;
+
+	@Mock
+	private AuthenticationConfiguration mockAuthenticationConfiguration;
 
 	/**
 	 * The mock authentication manager.
@@ -73,24 +80,15 @@ public class SecurityConfigTest {
 	@Mock
 	private SessionFixationProtectionStrategy mockSessionFixationProtectionStrategy;
 
+	@Mock
+	private UserDetailsServiceImpl userDetailsService;
+
 	/**
 	 * The spy class under test.
 	 */
-	private SecurityConfig spyClassUnderTest;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-
-		spyClassUnderTest = PowerMockito.spy(new SecurityConfig());
-
-		Whitebox.setInternalState(spyClassUnderTest, "authFailure", mockAuthFailure);
-		Whitebox.setInternalState(spyClassUnderTest, "authSuccess", mockAuthSuccess);
-		Whitebox.setInternalState(spyClassUnderTest, "requestMatcher", mockRequestMatcher);
-		Whitebox.setInternalState(spyClassUnderTest, "sessionFixationProtectionStrategy", mockSessionFixationProtectionStrategy);
-	}
+	@InjectMocks
+	@Spy
+	private SecurityConfig spyClassUnderTest = new SecurityConfig();
 
 	/**
 	 * Test config auth builder.
@@ -99,10 +97,9 @@ public class SecurityConfigTest {
 	 */
 	@Test
 	public void testConfigAuthBuilder() throws Exception {
-
 		spyClassUnderTest.configAuthBuilder(mockBuilder);
 
-		verify(mockBuilder).userDetailsService(any(UserDetailsServiceImpl.class));
+		verify(mockBuilder).userDetailsService(userDetailsService);
 	}
 
 	/**
@@ -114,23 +111,26 @@ public class SecurityConfigTest {
 	public void testBuildUsernamePasswordAuthenticationFilter() throws Exception {
 
 		// Stubbing
-		PowerMockito.whenNew(CustomUsernamePasswordAuthenticationFilter.class).withNoArguments().thenReturn(mockUsernamePasswordAuthenticationFilter);
+		Mockito.when(mockAuthenticationConfiguration.getAuthenticationManager()).thenReturn(mockAuthenticationManager);
 
-		PowerMockito.doReturn(mockAuthenticationManager).when(spyClassUnderTest, "authenticationManager");
+		try (final MockedConstruction<CustomUsernamePasswordAuthenticationFilter> mockedConstruction = Mockito.mockConstruction(CustomUsernamePasswordAuthenticationFilter.class)) {
+			// Executing
+			spyClassUnderTest.buildUsernamePasswordAuthenticationFilter();
 
-		// Executing
-		spyClassUnderTest.buildUsernamePasswordAuthenticationFilter();
+			// Verifying
+			verify(mockAuthenticationConfiguration, times(1)).getAuthenticationManager();
+			Assert.assertEquals(mockedConstruction.constructed().size(), 1);
+			final CustomUsernamePasswordAuthenticationFilter filter = mockedConstruction.constructed().get(0);
 
-		// Verifying
-		PowerMockito.verifyNew(CustomUsernamePasswordAuthenticationFilter.class).withNoArguments();
+			verify(filter).setAuthenticationSuccessHandler(mockAuthSuccess);
+			verify(filter).setAuthenticationFailureHandler(mockAuthFailure);
+			verify(filter).setUsernameParameter("username");
+			verify(filter).setPasswordParameter("password");
+			verify(filter).setSessionAuthenticationStrategy(mockSessionFixationProtectionStrategy);
+			verify(filter).setRequiresAuthenticationRequestMatcher(mockRequestMatcher);
+		}
 
-		PowerMockito.verifyPrivate(spyClassUnderTest).invoke("authenticationManager");
 
-		verify(mockUsernamePasswordAuthenticationFilter).setAuthenticationSuccessHandler(mockAuthSuccess);
-		verify(mockUsernamePasswordAuthenticationFilter).setAuthenticationFailureHandler(mockAuthFailure);
-		verify(mockUsernamePasswordAuthenticationFilter).setUsernameParameter("username");
-		verify(mockUsernamePasswordAuthenticationFilter).setPasswordParameter("password");
-		verify(mockUsernamePasswordAuthenticationFilter).setSessionAuthenticationStrategy(mockSessionFixationProtectionStrategy);
-		verify(mockUsernamePasswordAuthenticationFilter).setRequiresAuthenticationRequestMatcher(mockRequestMatcher);
 	}
+
 }

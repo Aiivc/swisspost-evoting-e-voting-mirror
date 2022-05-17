@@ -8,13 +8,16 @@ import static org.junit.Assert.assertNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.BallotBoxRemoveService;
 import ch.post.it.evoting.backoffice.election.information.binding.service.BindingsResolverService;
@@ -32,6 +35,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Elect
 /**
  * The Class BallotBoxRemoveServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxRemoveServiceImplTest {
 
 	/**
@@ -71,14 +75,6 @@ public class BallotBoxRemoveServiceImplTest {
 	private BindingsResolverService mockBindingsResolverService;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test delete ballot boxes happy path.
 	 */
 	@Test
@@ -101,7 +97,7 @@ public class BallotBoxRemoveServiceImplTest {
 
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
@@ -109,9 +105,9 @@ public class BallotBoxRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockBallotBoxRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockBallotBoxRepository, Mockito.times(2)).findById("a");
 
-		Mockito.verify(mockBallotBoxRepository).delete("a");
+		Mockito.verify(mockBallotBoxRepository).deleteById("a");
 
 		Mockito.verify(mockElectionEventCountersService).updateCount(electionEventCounters, ballotBox);
 
@@ -143,7 +139,7 @@ public class BallotBoxRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
@@ -151,9 +147,9 @@ public class BallotBoxRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockBallotBoxRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockBallotBoxRepository, Mockito.never()).deleteById("a");
 
-		Mockito.verify(mockBallotBoxRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockBallotBoxRepository, Mockito.times(2)).findById("a");
 
 		assertNotNull(removeBallotBoxesResponse.getErrors());
 		assertEquals(0, removeBallotBoxesResponse.getErrors().size());
@@ -183,16 +179,16 @@ public class BallotBoxRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(null);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.empty());
 
 		/* Execution */
 		final RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
 
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
-		Mockito.verify(mockBallotBoxRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockBallotBoxRepository, Mockito.never()).deleteById("a");
 
-		Mockito.verify(mockBallotBoxRepository, Mockito.times(2)).findOne("a");
+		Mockito.verify(mockBallotBoxRepository, Mockito.times(2)).findById("a");
 
 		assertNotNull(removeBallotBoxesResponse.getErrors());
 		assertEquals(0, removeBallotBoxesResponse.getErrors().size());
@@ -222,7 +218,7 @@ public class BallotBoxRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventCountersRepository.findByElectionEventId(electionEventId)).thenReturn(electionEventCounters);
 
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final RemoveEntitiesResponse removeBallotBoxesResponse = classUnderTest.deleteBallotBoxes(electionEventId, ballotBoxesToDelete);
@@ -230,8 +226,8 @@ public class BallotBoxRemoveServiceImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventCountersRepository).findByElectionEventId(electionEventId);
 
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
-		Mockito.verify(mockBallotBoxRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockBallotBoxRepository).findById("a");
+		Mockito.verify(mockBallotBoxRepository, Mockito.never()).deleteById("a");
 
 		assertNotNull(removeBallotBoxesResponse.getErrors());
 		assertEquals(1, removeBallotBoxesResponse.getErrors().size());
@@ -264,13 +260,13 @@ public class BallotBoxRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockBindingsResolverService.hasTheBallotBoxBindings("a")).thenReturn(true);
 
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, ballotBoxIds);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
+		Mockito.verify(mockBallotBoxRepository).findById("a");
 
 		assertNotNull(hasBindingsData);
 		assertEquals(0, hasBindingsData.getErrors().size());
@@ -298,13 +294,13 @@ public class BallotBoxRemoveServiceImplTest {
 		/* Expectations */
 		Mockito.when(mockBindingsResolverService.hasTheBallotBoxBindings("a")).thenReturn(false);
 
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, ballotBoxIds);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
+		Mockito.verify(mockBallotBoxRepository).findById("a");
 
 		assertNotNull(hasBindingsData);
 		assertEquals(0, hasBindingsData.getErrors().size());
@@ -332,15 +328,13 @@ public class BallotBoxRemoveServiceImplTest {
 		ballotBox.setElectionEvent(electionEventOther);
 
 		/* Expectations */
-		Mockito.when(mockBindingsResolverService.hasTheBallotBoxBindings("a")).thenReturn(true);
-
-		Mockito.when(mockBallotBoxRepository.findOne("a")).thenReturn(ballotBox);
+		Mockito.when(mockBallotBoxRepository.findById("a")).thenReturn(Optional.of(ballotBox));
 
 		/* Execution */
 		final HasBindingsData hasBindingsData = classUnderTest.hasBindings(electionEventId, ballotBoxIds);
 
 		/* Verification */
-		Mockito.verify(mockBallotBoxRepository).findOne("a");
+		Mockito.verify(mockBallotBoxRepository).findById("a");
 
 		assertNotNull(hasBindingsData);
 		assertEquals(1, hasBindingsData.getErrors().size());

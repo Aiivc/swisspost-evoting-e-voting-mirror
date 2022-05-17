@@ -1,6 +1,8 @@
 // input
 // ----------------------------------------
 
+@use 'variables';
+
 md-input-container {
 
   label,
@@ -15,12 +17,12 @@ md-input-container {
 
   &:not(.md-input-invalid).md-input-focused label,
   &:not(.md-input-invalid).md-input-focused md-icon {
-    color: $button-primary;
+    color: variables.$button-primary;
   }
 
   &:not(.md-input-invalid).md-input-focused .md-input,
   &:not(.md-input-invalid).md-input-resized .md-input {
-    border-color: $button-primary;
+    border-color: variables.$button-primary;
   }
 
 }

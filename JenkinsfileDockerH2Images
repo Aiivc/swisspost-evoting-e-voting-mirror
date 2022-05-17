@@ -18,6 +18,7 @@ def MAVEN_PARAMS = '-U --settings .mvn/settings.xml --no-transfer-progress -pl d
 // Tools
 def NODEJS = 'node-8.16.2'
 def MAVEN = 'maven-3'
+def JDK = 'jdk-17'
 
 pipeline {
 
@@ -35,6 +36,7 @@ pipeline {
 	tools {
 		nodejs "${NODEJS}"
 		maven "${MAVEN}"
+		jdk "${JDK}"
 	}
 
 	options {

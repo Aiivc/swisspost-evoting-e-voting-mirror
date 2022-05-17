@@ -27,7 +27,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastProducerService;
+import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommand;
+import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommandProducer;
 
 @RestController
 @RequestMapping("/api/v1/configuration/setupvoting")
@@ -36,10 +37,10 @@ public class KeyGenerationController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeyGenerationController.class);
 
 	private final ObjectMapper objectMapper;
-	private final BroadcastProducerService broadcastProducerService;
+	private final BroadcastCommandProducer broadcastCommandProducer;
 
-	public KeyGenerationController(final ObjectMapper objectMapper, BroadcastProducerService broadcastProducerService) {
-		this.broadcastProducerService = broadcastProducerService;
+	public KeyGenerationController(final ObjectMapper objectMapper, BroadcastCommandProducer broadcastCommandProducer) {
+		this.broadcastCommandProducer = broadcastCommandProducer;
 		this.objectMapper = objectMapper;
 	}
 
@@ -57,8 +58,15 @@ public class KeyGenerationController {
 
 		LOGGER.info("Processing Key Generation calculation. [contextId: {}, correlationId: {}]", electionEventId, correlationId);
 
-		return broadcastProducerService.sendMessagesAwaitingNotification(electionEventId, Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR,
-				controlComponentKeyGenerationRequestPayload, GEN_KEYS_CCR_REQUEST_PATTERN, this::deserializePayload);
+		final BroadcastCommand<ControlComponentPublicKeysPayload> broadcastCommand = new BroadcastCommand.Builder<ControlComponentPublicKeysPayload>()
+				.contextId(electionEventId)
+				.context(Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR)
+				.payload(controlComponentKeyGenerationRequestPayload)
+				.pattern(GEN_KEYS_CCR_REQUEST_PATTERN)
+				.deserialization(this::deserializePayload)
+				.build();
+
+		return broadcastCommandProducer.sendMessagesAwaitingNotification(broadcastCommand);
 	}
 
 	private ControlComponentPublicKeysPayload deserializePayload(final byte[] payload) {

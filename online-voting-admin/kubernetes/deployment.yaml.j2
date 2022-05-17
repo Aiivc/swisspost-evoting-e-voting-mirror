@@ -1,0 +1,80 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ env_vars.name }}
+spec:
+  replicas: {{ env_vars.deployment.replicaCount}}
+  selector:
+    matchLabels:
+      app: {{ env_vars.name }}
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: {{ env_vars.name }}
+    spec:
+      initContainers:
+        - name: init-keystore
+          image: busybox:1.28
+          command: [ 'sh', '-c', "cp /keystore-ro/* /home/evote/keystore && chmod u+rw /home/evote/keystore/*" ]
+          volumeMounts:
+            - name: keystore-ro
+              mountPath: "/keystore-ro"
+            - name: keystore-rw
+              mountPath: "/home/evote/keystore"
+      containers:
+      - env:
+        - name: CHOICE_CODES_PROCESS_PATH
+          value: /or/choicecodes
+        - name: DB_MODE
+          value: oracle
+        - name: DB_ORACLE_DRIVERCLASSNAME
+          value: org.h2.Driver
+        - name: DB_ORACLE_PASSWORD
+          value: {{ env_secrets.admin_portal_db_oracle_password }}
+        - name: DB_ORACLE_URL
+          value: jdbc:h2:tcp://h2:9093/~/h2db1;MODE=Oracle;DATABASE_TO_UPPER=true;SCHEMA=ADMIN_PORTAL
+        - name: DB_ORACLE_USERNAME
+          value: admin_portal
+        - name: EXTENDED_AUTHENTICATION_CONTEXT_URL
+          value: http://api-gateway:8011/ag-ws-rest/extendedauthentication
+        - name: IMPORT_STRATEGY
+          value: DEFAULT
+        - name: LOCKED_IGNORE_STRATEGY
+          value: "false"
+        - name: MIXING_DECRYPTION_PROCESS_PATH
+          value: /or/mixdec
+        - name: OR_CONTEXT_URL
+          value: http://api-gateway:8011/ag-ws-rest
+        - name: TENANT_ID
+          value: "100"
+        - name: TZ
+          value: Europe/Zurich
+        - name: VOTER_MATERIAL_CONTEXT_URL
+          value: http://api-gateway:8011/ag-ws-rest
+        - name: VOTER_MATERIAL_CREDENTIALS_PATH
+          value: /vm/informations
+        - name: VOTING_WORKFLOW_CONTEXT_URL
+          value: http://api-gateway:8011/ag-ws-rest
+        - name: VOTING_WORKFLOW_INFORMATIONS_PATH
+          value: /api/ov/monitoring/v1
+        - name: keystore_location
+          value: /home/evote/keystore
+        image: {{ env_vars.repository }}/ev/admin-portal:{{ env_vars.version_tag }}
+        name: {{ env_vars.name }}
+        ports:
+        - containerPort: {{ env_vars.deployment.port }}
+        volumeMounts:
+          - name: keystore-rw
+            mountPath: "/home/evote/keystore"
+      hostname: {{ env_vars.name }}
+      restartPolicy: Always
+      serviceAccountName: ""
+
+      volumes:
+        - name: keystore-rw
+          emptyDir : {}
+        - name: keystore-ro
+          configMap:
+            name: {{ env_vars.name }}-configmap

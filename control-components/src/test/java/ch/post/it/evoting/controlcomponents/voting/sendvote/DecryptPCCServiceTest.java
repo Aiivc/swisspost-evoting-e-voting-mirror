@@ -20,7 +20,6 @@ import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -362,7 +361,6 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@Disabled("proofs verification are currently disabled until the current control-component has the other ccr encryption keys.")
 		@DisplayName("with failing zero knowledge proof validation throws an IllegalStateException")
 		void decryptPCCWithFailingZeroKnowledgeProofVerification() {
 			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(

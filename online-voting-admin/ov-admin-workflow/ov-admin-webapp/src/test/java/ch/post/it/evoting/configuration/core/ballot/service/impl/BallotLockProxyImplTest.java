@@ -11,10 +11,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotLockService;
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotService;
@@ -36,13 +38,14 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 /**
  * The Class BallotLockProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotLockProxyImplTest {
 
 	/**
 	 * The class under test.
 	 */
 	@InjectMocks
-	private BallotLockProxy classUnderTest;
+	private BallotLockProxyImpl classUnderTest;
 
 	/**
 	 * The mock election event service.
@@ -79,15 +82,6 @@ public class BallotLockProxyImplTest {
 	 */
 	@Mock
 	private BallotRepository mockBallotRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		classUnderTest = new BallotLockProxyImpl();
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock ballots happy path.
@@ -339,7 +333,6 @@ public class BallotLockProxyImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 		Mockito.when(mockBallotService.getBallotById("bId1")).thenReturn(ballotData);
-		Mockito.when(mockBallotLockService.lockBallots(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 		Mockito.when(mockContestRepository.findBoundToSpecificBallotContests("bId1")).thenReturn(null);
 
 		/* Execution */
@@ -400,7 +393,6 @@ public class BallotLockProxyImplTest {
 		/* Expectations */
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 		Mockito.when(mockBallotService.getBallotById("bId1")).thenReturn(ballotData);
-		Mockito.when(mockBallotLockService.lockBallots(electionEventId, entitiesToLock.getIdsToLock())).thenReturn(lockEntitiesResponse);
 		Mockito.when(mockContestRepository.findBoundToSpecificBallotContests("bId1")).thenReturn(boundContests);
 
 		/* Execution */
@@ -465,7 +457,7 @@ public class BallotLockProxyImplTest {
 		Mockito.when(mockBallotRepository.findBallotIdsForElectionEvent(electionEventId)).thenReturn(idsToLock);
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 		Mockito.when(mockBallotService.getBallotById("bId1")).thenReturn(ballotData);
-		Mockito.when(mockBallotLockService.lockBallots(Mockito.anyString(), Mockito.anyListOf(String.class))).thenReturn(lockEntitiesResponse);
+		Mockito.when(mockBallotLockService.lockBallots(Mockito.anyString(), Mockito.anyList())).thenReturn(lockEntitiesResponse);
 		Mockito.when(mockContestRepository.findBoundToSpecificBallotContests("bId1")).thenReturn(boundContests);
 
 		/* Execution */
@@ -474,7 +466,7 @@ public class BallotLockProxyImplTest {
 		/* Verification */
 		Mockito.verify(mockElectionEventService).getElectionEventById(electionEventId);
 		Mockito.verify(mockBallotService, Mockito.atLeastOnce()).getBallotById("bId1");
-		Mockito.verify(mockBallotLockService).lockBallots(Mockito.anyString(), Mockito.anyListOf(String.class));
+		Mockito.verify(mockBallotLockService).lockBallots(Mockito.anyString(), Mockito.anyList());
 		Mockito.verify(mockContestRepository).findBoundToSpecificBallotContests("bId1");
 
 		assertNotNull(result);

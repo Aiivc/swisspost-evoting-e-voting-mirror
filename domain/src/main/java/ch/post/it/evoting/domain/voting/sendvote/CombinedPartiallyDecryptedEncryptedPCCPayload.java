@@ -14,41 +14,18 @@ import java.util.stream.Collectors;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
-
-@JsonPropertyOrder({ "partiallyDecryptedEncryptedPCCPayloads", "signature" })
-public class CombinedPartiallyDecryptedEncryptedPCCPayload implements SignedPayload {
+@JsonPropertyOrder({ "partiallyDecryptedEncryptedPCCPayloads" })
+public class CombinedPartiallyDecryptedEncryptedPCCPayload {
 
 	@JsonProperty
 	private List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads;
 
-	@JsonProperty
-	private CryptoPrimitivesPayloadSignature signature;
-
 	@JsonCreator
 	public CombinedPartiallyDecryptedEncryptedPCCPayload(
 			@JsonProperty("partiallyDecryptedEncryptedPCCPayloads")
-			final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads,
-			@JsonProperty("signature")
-			final CryptoPrimitivesPayloadSignature signature) {
+			final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads) {
 
-		checkNotNull(partiallyDecryptedEncryptedPCCPayloads);
-		checkNotNull(signature);
-		checkConsistency(partiallyDecryptedEncryptedPCCPayloads);
-
-		this.partiallyDecryptedEncryptedPCCPayloads = partiallyDecryptedEncryptedPCCPayloads;
-		this.signature = signature;
-	}
-
-	/**
-	 * Creates an unsigned payload.
-	 */
-	public CombinedPartiallyDecryptedEncryptedPCCPayload(final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads) {
 		checkNotNull(partiallyDecryptedEncryptedPCCPayloads);
 		checkConsistency(partiallyDecryptedEncryptedPCCPayloads);
 
@@ -57,21 +34,6 @@ public class CombinedPartiallyDecryptedEncryptedPCCPayload implements SignedPayl
 
 	public List<PartiallyDecryptedEncryptedPCCPayload> getPartiallyDecryptedEncryptedPCCPayloads() {
 		return partiallyDecryptedEncryptedPCCPayloads;
-	}
-
-	public CryptoPrimitivesPayloadSignature getSignature() {
-		return signature;
-	}
-
-	public void setSignature(final CryptoPrimitivesPayloadSignature signature) {
-		this.signature = checkNotNull(signature);
-	}
-
-	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return partiallyDecryptedEncryptedPCCPayloads.stream()
-				.map(payload -> HashableList.from(payload.toHashableForm()))
-				.collect(ImmutableList.toImmutableList());
 	}
 
 	@Override
@@ -83,13 +45,12 @@ public class CombinedPartiallyDecryptedEncryptedPCCPayload implements SignedPayl
 			return false;
 		}
 		final CombinedPartiallyDecryptedEncryptedPCCPayload that = (CombinedPartiallyDecryptedEncryptedPCCPayload) o;
-		return partiallyDecryptedEncryptedPCCPayloads.equals(that.partiallyDecryptedEncryptedPCCPayloads) && Objects.equals(signature,
-				that.signature);
+		return partiallyDecryptedEncryptedPCCPayloads.equals(that.partiallyDecryptedEncryptedPCCPayloads);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(partiallyDecryptedEncryptedPCCPayloads, signature);
+		return Objects.hash(partiallyDecryptedEncryptedPCCPayloads);
 	}
 
 	private void checkConsistency(final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads) {

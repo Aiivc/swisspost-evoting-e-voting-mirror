@@ -3,13 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.verificationcardset;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 
-import javax.json.JsonObject;
 import javax.ws.rs.core.MediaType;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -64,7 +61,8 @@ public class VerificationCardSetUploadRepository {
 	 * @param stream                the stream
 	 * @throws IOException failed to upload the mapping.
 	 */
-	public void uploadCodesMapping(final String electionEventId, final String verificationCardSetId, final String adminBoardId, final InputStream stream) throws IOException {
+	public void uploadCodesMapping(final String electionEventId, final String verificationCardSetId, final String adminBoardId,
+			final InputStream stream) throws IOException {
 		final InputStreamTypedOutput body = new InputStreamTypedOutput(TEXT_CSV_TYPE.toString(), stream);
 
 		final Response<ResponseBody> response = voteVerificationClient
@@ -92,26 +90,6 @@ public class VerificationCardSetUploadRepository {
 				.saveVerificationCardData(tenantId, electionEventId, verificationCardSetId, adminBoardId, body).execute();
 
 		handleErrorResponse(response, "Failed to upload verification card data: ");
-	}
-
-	/**
-	 * Uploads the verification card set data given a voter information JSON object The client is responsible for closing the stream.
-	 *
-	 * @param electionEventId        the election event identifier
-	 * @param verificationCardSetId  the verification card set identifier
-	 * @param adminBoardId           the administrative board identifier
-	 * @throws IOException failed to upload the data.
-	 */
-	public void uploadVerificationCardSetData(final String electionEventId, final String verificationCardSetId, final String adminBoardId,
-			final JsonObject verificationCardSetData) throws IOException {
-
-		final InputStreamTypedOutput body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON,
-				new ByteArrayInputStream(verificationCardSetData.toString().getBytes(StandardCharsets.UTF_8)));
-
-		final Response<ResponseBody> response = voteVerificationClient
-				.saveVerificationCardSetData(tenantId, electionEventId, verificationCardSetId, adminBoardId, body).execute();
-
-		handleErrorResponse(response, "Failed to upload verification card set data: ");
 	}
 
 	private VoteVerificationClient getVoteVerificationClient(final String voteVerificationURL) {

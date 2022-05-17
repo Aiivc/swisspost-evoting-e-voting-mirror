@@ -66,7 +66,7 @@ public class BallotBoxRepositoryTest {
 		electionEvent.setId("51");
 		electionEvent.setGracePeriod(5555);
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "ASC"));
 
 		final Page<BallotBox> ballotBoxes = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
 		assertNotNull(ballotBoxes);
@@ -96,7 +96,7 @@ public class BallotBoxRepositoryTest {
 		electionEvent.setId("51");
 		electionEvent.setGracePeriod(5555);
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "ASC"));
 
 		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findByElectionEventByStatusByType(electionEvent.getId(), Status.NEW, BallotBoxType.REGULAR, pageRequest);
@@ -127,7 +127,7 @@ public class BallotBoxRepositoryTest {
 		electionEvent.setId("51");
 		electionEvent.setGracePeriod(5555);
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "ASC"));
 
 		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findByElectionEventByStatusByType(electionEvent.getId(), Status.NEW, BallotBoxType.TEST, pageRequest);
@@ -158,7 +158,7 @@ public class BallotBoxRepositoryTest {
 		electionEvent.setId("51");
 		electionEvent.setGracePeriod(5555);
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "ASC"));
 
 		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findByElectionEventByStatusByType(electionEvent.getId(), Status.LOCKED, BallotBoxType.REGULAR, pageRequest);
@@ -191,9 +191,10 @@ public class BallotBoxRepositoryTest {
 		excludedBallotBoxIds.add("2");
 		excludedBallotBoxIds.add("3");
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "asc"));
 
-		final Page<BallotBox> ballotBoxes = classUnderTest.findNotBoundToBallotBallotBoxes(electionEventId, ballotId, excludedBallotBoxIds, pageRequest);
+		final Page<BallotBox> ballotBoxes = classUnderTest.findNotBoundToBallotBallotBoxes(electionEventId, ballotId, excludedBallotBoxIds,
+				pageRequest);
 
 		assertNotNull(ballotBoxes);
 		assertEquals(3, ballotBoxes.getContent().size());
@@ -225,9 +226,10 @@ public class BallotBoxRepositoryTest {
 		 */
 		excludedBallotBoxIds.add("4");
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "asc"));
 
-		final Page<BallotBox> ballotBoxes = classUnderTest.findNotBoundToBallotBallotBoxes(electionEventId, ballotId, excludedBallotBoxIds, pageRequest);
+		final Page<BallotBox> ballotBoxes = classUnderTest.findNotBoundToBallotBallotBoxes(electionEventId, ballotId, excludedBallotBoxIds,
+				pageRequest);
 
 		assertNotNull(ballotBoxes);
 		assertEquals(2, ballotBoxes.getContent().size());
@@ -254,7 +256,7 @@ public class BallotBoxRepositoryTest {
 		excludedBallotBoxIds.add("4");
 		excludedBallotBoxIds.add("5");
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "asc"));
 
 		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findNotBoundToElectoralAuthorityBallotBoxes(electionEventId, electoralAuthorityId, excludedBallotBoxIds, pageRequest);
@@ -290,7 +292,7 @@ public class BallotBoxRepositoryTest {
 		 */
 		excludedBallotBoxIds.add("2");
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "asc"));
 
 		final Page<BallotBox> ballotBoxes = classUnderTest
 				.findNotBoundToElectoralAuthorityBallotBoxes(electionEventId, electoralAuthorityId, excludedBallotBoxIds, pageRequest);
@@ -387,7 +389,6 @@ public class BallotBoxRepositoryTest {
 	 */
 	private Sort buildSortBy(final String field, final String direction) {
 		final Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
-		final Sort sortingDirections = new Sort(order);
-		return sortingDirections;
+		return Sort.by(order);
 	}
 }

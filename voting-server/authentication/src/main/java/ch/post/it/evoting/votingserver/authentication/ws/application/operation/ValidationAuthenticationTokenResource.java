@@ -11,7 +11,6 @@ import java.security.cert.CertificateException;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -42,6 +41,8 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.SyntaxErrorExcep
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.commons.util.ValidationUtils;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * The end point for validating authentication token resources.

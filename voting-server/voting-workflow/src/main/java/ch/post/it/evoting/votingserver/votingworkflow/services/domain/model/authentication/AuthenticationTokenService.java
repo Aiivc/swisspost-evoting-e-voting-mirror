@@ -15,6 +15,7 @@ import javax.json.JsonValue;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.domain.election.VotingClientPublicKeysData;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
@@ -29,6 +30,7 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.stat
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStates;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.verification.Verification;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.verification.VerificationRepository;
+import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.votingclientpublickeys.VotingClientPublicKeysRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VotingCardStateService;
 
 /**
@@ -46,6 +48,8 @@ public class AuthenticationTokenService {
 	private static final String BALLOT_TEXTS_SIGNATURE = "ballotTextsSignature";
 
 	private static final String BALLOT = "ballot";
+
+	private static final String VOTING_CLIENT_PUBLIC_KEYS = "votingClientPublicKeys";
 
 	private static final String AUTHENTICATION_TOKEN = "authenticationToken";
 
@@ -78,6 +82,10 @@ public class AuthenticationTokenService {
 	// The voting card state service
 	@EJB
 	private VotingCardStateService votingCardStateService;
+
+	// The voting client public keys service
+	@EJB
+	private VotingClientPublicKeysRepository votingClientPublicKeysRepository;
 
 	/**
 	 * Gets the authentication token which matches with the given parameters.
@@ -143,7 +151,7 @@ public class AuthenticationTokenService {
 
 	// Gets the verification card data json.
 	private JsonObject getVerificationCardDataJson(String tenantId, String electionEventId, String verificationCardId)
-			throws IOException, ResourceNotFoundException {
+			throws ResourceNotFoundException, IOException {
 		Verification verificationCard = verificationRepository.findByTenantElectionEventVotingCard(tenantId, electionEventId, verificationCardId);
 		return JsonUtils.getJsonObject(objectMapper.writeValueAsString(verificationCard));
 	}
@@ -164,6 +172,14 @@ public class AuthenticationTokenService {
 	// Gets the ballot text json.
 	private String getBallotText(String tenantId, String electionEventId, String ballotId) throws ResourceNotFoundException {
 		return ballotTextRepository.findByTenantIdElectionEventIdBallotId(tenantId, electionEventId, ballotId);
+	}
+
+	// Gets the voting client public keys json.
+	private JsonObject getVotingClientPublicKeys(String tenantId, String electionEventId, String verificationCardSetId)
+			throws ResourceNotFoundException, IOException {
+		VotingClientPublicKeysData votingClientPublicKeys = votingClientPublicKeysRepository.findByTenantElectionEventVerificationCardSetId(tenantId,
+				electionEventId, verificationCardSetId);
+		return JsonUtils.getJsonObject(objectMapper.writeValueAsString(votingClientPublicKeys));
 	}
 
 	/**
@@ -189,8 +205,7 @@ public class AuthenticationTokenService {
 		JsonValue ballotTextJson = ballotAndSignatureJsonObject.getJsonArray(BALLOT_TEXTS);
 		JsonValue ballotTextSignatureJson = ballotAndSignatureJsonObject.getJsonArray(BALLOT_TEXTS_SIGNATURE);
 
-		// search ballot box representation extracting the info from the
-		// token
+		// search ballot box representation extracting the info from the token
 		String ballotBoxId = authToken.getVoterInformation().getBallotBoxId();
 		JsonValue ballotBoxJson = getBallotBoxJson(tenantId, electionEventId, ballotBoxId);
 
@@ -198,8 +213,12 @@ public class AuthenticationTokenService {
 		String verificationCardId = authToken.getVoterInformation().getVerificationCardId();
 		JsonValue verificationCardJson = getVerificationCardDataJson(tenantId, electionEventId, verificationCardId);
 
+		// search voting client public keys
+		String verificationCardSetId = authToken.getVoterInformation().getVerificationCardSetId();
+		JsonValue votingClientPublicKeys = getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId);
+
 		authTokenObjectBuilder.add(BALLOT, ballotJson).add(BALLOT_TEXTS, ballotTextJson).add(BALLOT_TEXTS_SIGNATURE, ballotTextSignatureJson)
-				.add(BALLOT_BOX, ballotBoxJson).add(VERIFICATION_CARD, verificationCardJson);
+				.add(BALLOT_BOX, ballotBoxJson).add(VERIFICATION_CARD, verificationCardJson).add(VOTING_CLIENT_PUBLIC_KEYS, votingClientPublicKeys);
 	}
 
 }

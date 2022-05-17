@@ -14,12 +14,10 @@ import static ch.post.it.evoting.config.CommandParameter.PASSWORD_LENGTH;
 import static ch.post.it.evoting.config.CommandParameter.VALID_FROM;
 import static ch.post.it.evoting.config.CommandParameter.VALID_UNTIL;
 import static java.lang.Integer.parseInt;
-import static java.lang.String.format;
 
 import java.nio.file.Paths;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 import org.springframework.stereotype.Service;
 
@@ -57,12 +55,8 @@ public final class KeyStoreParametersAdapter {
 				.build();
 	}
 
-	private Date stringToDate(final String date) {
+	private LocalDate stringToDate(final String date) {
 		final String pattern = "dd/MM/yyyy";
-		try {
-			return new SimpleDateFormat(pattern).parse(date);
-		} catch (ParseException e) {
-			throw new IllegalArgumentException(format("The date %s do not match the patter %s", date, pattern));
-		}
+		return LocalDate.parse(date, DateTimeFormatter.ofPattern(pattern));
 	}
 }

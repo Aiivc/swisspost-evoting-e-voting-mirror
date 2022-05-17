@@ -1,26 +1,28 @@
 // helpers
 // ----------------------------------------
 
+@use 'variables';
+
 .mbn {
   margin-bottom: 0;
 }
 
 .mbs {
-  margin-bottom: ($layout-gutter-width / 2);
+  margin-bottom: (variables.$layout-gutter-width * .5);
 }
 
 .mvs {
-  margin-top: ($layout-gutter-width / 2);
-  margin-bottom: ($layout-gutter-width / 2);
+  margin-top: (variables.$layout-gutter-width * .5);
+  margin-bottom: (variables.$layout-gutter-width * .5);
 }
 
 .mhm {
-  margin-right: $layout-gutter-width;
-  margin-left: $layout-gutter-width;
+  margin-right: variables.$layout-gutter-width;
+  margin-left: variables.$layout-gutter-width;
 }
 
 .pbm {
-  padding-bottom: $layout-gutter-width;
+  padding-bottom: variables.$layout-gutter-width;
 }
 
 .text-center {

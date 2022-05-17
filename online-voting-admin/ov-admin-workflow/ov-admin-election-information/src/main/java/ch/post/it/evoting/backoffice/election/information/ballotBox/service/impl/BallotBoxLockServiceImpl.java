@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.ballotBox.service.imp
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -54,7 +55,7 @@ public class BallotBoxLockServiceImpl implements BallotBoxLockService {
 
 		lockedEntitiesResponse.setResourceType("BallotBox");
 
-		final List<BallotBox> ballotBoxes = ballotBoxRepository.findAll(ballotBoxesToLock);
+		final List<BallotBox> ballotBoxes = ballotBoxRepository.findAllById(ballotBoxesToLock);
 
 		int numberOfEntitiesLocked = 0;
 		for (final BallotBox ballotBox : ballotBoxes) {
@@ -97,7 +98,7 @@ public class BallotBoxLockServiceImpl implements BallotBoxLockService {
 			return unlockedEntitiesResponse;
 		}
 
-		final List<BallotBox> ballotBoxes = ballotBoxRepository.findAll(ballotBoxesToUnlock);
+		final List<BallotBox> ballotBoxes = ballotBoxRepository.findAllById(ballotBoxesToUnlock);
 
 		for (final BallotBox ballotBox : ballotBoxes) {
 			ballotBox.setStatus(Status.NEW);
@@ -124,11 +125,11 @@ public class BallotBoxLockServiceImpl implements BallotBoxLockService {
 		for (final String ballotBoxId : ballotBoxIds) {
 			if (ballotBoxId != null) {
 
-				final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
+				final Optional<BallotBox> ballotBox = ballotBoxRepository.findById(ballotBoxId);
 
-				if (ballotBox != null) {
+				if (ballotBox.isPresent()) {
 
-					electionEventIdOther = ballotBox.getElectionEvent().getId();
+					electionEventIdOther = ballotBox.get().getElectionEvent().getId();
 
 					if (!electionEventIdOther.equals(electionEventId)) {
 						errors.add(ResponseError.createError("BallotBox", "id", ballotBoxId, "system.invalid.election.event.id.for.ballotBox",

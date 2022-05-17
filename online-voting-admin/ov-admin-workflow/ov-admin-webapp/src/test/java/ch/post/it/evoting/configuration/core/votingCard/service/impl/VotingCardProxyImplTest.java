@@ -20,10 +20,12 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -42,6 +44,7 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 /**
  * The Class VotingCardProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardProxyImplTest {
 
 	private static String url;
@@ -66,9 +69,6 @@ public class VotingCardProxyImplTest {
 
 	@Before
 	public void setup() {
-
-		MockitoAnnotations.initMocks(this);
-
 		Mockito.when(keyStoreService.getPrivateKey()).thenReturn(getPrivateKey());
 		final Map<String, HttpHandler> httpHandlers = new HashMap<>();
 		final String ELECTION_EVENT_ID = "1";

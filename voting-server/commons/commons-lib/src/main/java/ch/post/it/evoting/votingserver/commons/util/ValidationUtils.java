@@ -5,15 +5,15 @@ package ch.post.it.evoting.votingserver.commons.util;
 
 import java.util.Set;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
-
 import ch.post.it.evoting.domain.election.errors.SemanticErrorGroup;
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SemanticErrorException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SyntaxErrorException;
+
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 
 /**
  * Class used to provide validation utilities.

@@ -3,16 +3,16 @@
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.model.information;
 
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Pattern;
-import javax.validation.constraints.Size;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import ch.post.it.evoting.domain.election.errors.SemanticErrorGroup;
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
 import ch.post.it.evoting.votingserver.commons.domain.model.Constants;
 import ch.post.it.evoting.votingserver.commons.domain.model.Patterns;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 /**
  * Class representing a voter information.

@@ -26,7 +26,6 @@ import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -62,6 +61,8 @@ import ch.post.it.evoting.votingserver.commons.verify.CSVVerifier;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.information.VoterInformationRepository;
 import ch.post.it.evoting.votingserver.votermaterial.infrastructure.remote.VmRemoteCertificateService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web service for handling voter information data resource.

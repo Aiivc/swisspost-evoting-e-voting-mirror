@@ -14,10 +14,12 @@ import java.util.Set;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
@@ -40,13 +42,14 @@ import ch.post.it.evoting.configuration.core.contest.service.ContestLockProxy;
 /**
  * The Class ContestLockProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ContestLockProxyImplTest {
 
 	/**
 	 * The class under test.
 	 */
 	@InjectMocks
-	private ContestLockProxy classUnderTest;
+	private ContestLockProxyImpl classUnderTest;
 
 	/**
 	 * The mock election event service.
@@ -71,15 +74,6 @@ public class ContestLockProxyImplTest {
 	 */
 	@Mock
 	private ContestRepository mockContestRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		classUnderTest = new ContestLockProxyImpl();
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock contests happy path.
@@ -432,7 +426,7 @@ public class ContestLockProxyImplTest {
 
 		Mockito.when(mockContestService.getContestById("a")).thenReturn(contestData);
 
-		Mockito.when(mockContestLockService.lockContests(Mockito.anyString(), Mockito.anyListOf(String.class))).thenReturn(lockEntitiesResponse);
+		Mockito.when(mockContestLockService.lockContests(Mockito.anyString(), Mockito.anyList())).thenReturn(lockEntitiesResponse);
 
 		/* Execution */
 		final LockEntitiesResponse result = classUnderTest.lockAllContests(electionEventId);
@@ -442,7 +436,7 @@ public class ContestLockProxyImplTest {
 
 		Mockito.verify(mockContestService, Mockito.atLeastOnce()).getContestById("a");
 
-		Mockito.verify(mockContestLockService).lockContests(Mockito.anyString(), Mockito.anyListOf(String.class));
+		Mockito.verify(mockContestLockService).lockContests(Mockito.anyString(), Mockito.anyList());
 
 		assertNotNull(result);
 		assertEquals(0, result.getNumberOfEntitiesNotFound());

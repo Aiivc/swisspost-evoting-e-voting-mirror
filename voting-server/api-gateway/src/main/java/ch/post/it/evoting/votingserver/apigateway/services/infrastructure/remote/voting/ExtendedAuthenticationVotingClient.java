@@ -3,13 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting;
 
-import javax.validation.constraints.NotNull;
-
 import ch.post.it.evoting.domain.election.model.authentication.ExtendedAuthenticationUpdateRequest;
 import ch.post.it.evoting.votingserver.apigateway.model.ExtendedAuthResponse;
 import ch.post.it.evoting.votingserver.apigateway.model.ExtendedAuthentication;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
+import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;

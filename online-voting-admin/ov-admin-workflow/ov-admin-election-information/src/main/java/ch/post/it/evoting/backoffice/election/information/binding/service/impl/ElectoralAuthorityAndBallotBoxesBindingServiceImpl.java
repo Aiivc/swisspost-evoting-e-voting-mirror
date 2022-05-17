@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,6 +24,7 @@ import ch.post.it.evoting.backoffice.election.information.commons.logging.LogUti
 import ch.post.it.evoting.backoffice.election.information.commons.util.SortingUtils;
 import ch.post.it.evoting.backoffice.election.information.model.entity.BallotBox;
 import ch.post.it.evoting.backoffice.election.information.model.entity.ElectoralAuthority;
+import ch.post.it.evoting.backoffice.election.information.model.entity.Option;
 import ch.post.it.evoting.backoffice.election.information.model.repository.BallotBoxRepository;
 import ch.post.it.evoting.backoffice.election.information.model.repository.ElectoralAuthorityRepository;
 
@@ -63,11 +65,12 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImpl implements Elect
 
 		final BallotBoxPage emptyBallotBoxPage = new BallotBoxPage(0, 0L, 0, 0, 0, new ArrayList<BallotBox>(), "N/A", "N/A");
 
-		final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
+		final Optional<ElectoralAuthority> electoralAuthorityOpt = electoralAuthorityRepository.findById(electoralAuthorityId);
 
-		if (electoralAuthority == null) {
+		if (!electoralAuthorityOpt.isPresent()) {
 			return emptyBallotBoxPage;
 		}
+		final ElectoralAuthority electoralAuthority = electoralAuthorityOpt.get();
 
 		if (electoralAuthority.getElectionEvent() == null) {
 			return emptyBallotBoxPage;
@@ -78,10 +81,10 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImpl implements Elect
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		Page<BallotBox> page = null;
-		BallotBoxPage ballotBoxPage = null;
+		Page<BallotBox> page;
+		BallotBoxPage ballotBoxPage;
 
 		try {
 			if (excludedBallotBoxIds == null || excludedBallotBoxIds.isEmpty()) {
@@ -115,35 +118,37 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImpl implements Elect
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + electoralAuthorityId + " Binding ballot boxes to the electoral authority.");
 
-		final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
-		if (electoralAuthority == null) {
+		final Optional<ElectoralAuthority> electoralAuthority = electoralAuthorityRepository.findById(electoralAuthorityId);
+		if (!electoralAuthority.isPresent()) {
 			throw new BallotBoxesElectoralAuthoritiesBindingException("Electoral authority id not found");
 		}
 
 		for (final String ballotBoxId : ballotBoxIds) {
 
-			final BallotBox balloBox = ballotBoxRepository.findOne(ballotBoxId);
-			if (balloBox == null) {
+			final Optional<BallotBox> ballotBoxOpt = ballotBoxRepository.findById(ballotBoxId);
+			if (!ballotBoxOpt.isPresent()) {
 				throw new BallotBoxesElectoralAuthoritiesBindingException("Ballot Box id not found");
 			}
 
+			final BallotBox ballotBox = ballotBoxOpt.get();
+
 			// In case a ballotBox belongs to an electoralAuthority, unbind it!
-			final ElectoralAuthority electAuth = balloBox.getElectoralAuthority();
+			final ElectoralAuthority electAuth = ballotBox.getElectoralAuthority();
 
 			if (electAuth != null) {
-				electAuth.getBallotBoxes().remove(balloBox);
-				balloBox.setElectoralAuthority(null);
+				electAuth.getBallotBoxes().remove(ballotBox);
+				ballotBox.setElectoralAuthority(null);
 			}
 
 			// Make the bind
-			balloBox.setElectoralAuthority(electoralAuthority);
-			electoralAuthority.getBallotBoxes().add(balloBox);
+			ballotBox.setElectoralAuthority(electoralAuthority.get());
+			electoralAuthority.get().getBallotBoxes().add(ballotBox);
 
 			LogUtil.debug(ActionOnResource.BIND,
 					"OBJECT_ID=" + electoralAuthorityId + " Bound ballot box with id " + ballotBoxId + " to the electoral authority.");
 		}
 
-		return electoralAuthority.getBallotBoxes();
+		return electoralAuthority.get().getBallotBoxes();
 	}
 
 	/**
@@ -157,10 +162,11 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImpl implements Elect
 
 		LogUtil.debug(ActionOnResource.UNBIND, "OBJECT_ID=" + electoralAuthorityId + " Unbinding ballot boxes from the electoral authority.");
 
-		final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
-		if (electoralAuthority == null) {
+		final Optional<ElectoralAuthority> electoralAuthorityOpt = electoralAuthorityRepository.findById(electoralAuthorityId);
+		if (!electoralAuthorityOpt.isPresent()) {
 			throw new BallotBoxesElectoralAuthoritiesBindingException("ElectoralAuthority id not found");
 		}
+		final ElectoralAuthority electoralAuthority = electoralAuthorityOpt.get();
 
 		if (electoralAuthority.getBallotBoxes().isEmpty()) {
 			return;
@@ -194,11 +200,8 @@ public class ElectoralAuthorityAndBallotBoxesBindingServiceImpl implements Elect
 		ElectoralAuthority electoralAuthority = null;
 
 		if (boundElectoralAuthorityId != null) {
-			electoralAuthority = electoralAuthorityRepository.findOne(boundElectoralAuthorityId);
-
-			if (electoralAuthority == null) {
-				throw new BallotBoxesElectoralAuthoritiesBindingException("Electoral authority id not found");
-			}
+			electoralAuthority = electoralAuthorityRepository.findById(boundElectoralAuthorityId)
+					.orElseThrow(() -> new BallotBoxesElectoralAuthoritiesBindingException("Electoral authority id not found"));
 		}
 
 		ballotBox.setElectoralAuthority(electoralAuthority);

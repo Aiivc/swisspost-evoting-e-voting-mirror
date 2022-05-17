@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
+import java.util.Optional;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -230,7 +232,7 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 
 		final Long numOfElectoralAuthorities = electoralAuthorityRepository.countByElectionEvent(buildTempElectionEvent(id));
 
-		if (numOfElectoralAuthorities != null && numOfElectoralAuthorities.longValue() > 0L) {
+		if (numOfElectoralAuthorities != null && numOfElectoralAuthorities > 0L) {
 			isRelated = true;
 		}
 
@@ -256,15 +258,9 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	 * @return true, if is ballot related to ballot boxes
 	 */
 	private boolean isBallotRelatedToBallotBoxes(final String id) {
+		final Optional<Ballot> ballot = ballotRepository.findById(id);
 
-		boolean isRelated = false;
-		final Ballot ballot = ballotRepository.findOne(id);
-
-		if (ballot != null && !ballot.getBallotBoxes().isEmpty()) {
-			isRelated = true;
-		}
-
-		return isRelated;
+		return ballot.isPresent() && !ballot.get().getBallotBoxes().isEmpty();
 	}
 
 	/**
@@ -274,15 +270,9 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	 * @return true, if is ballot related to contests
 	 */
 	private boolean isBallotRelatedToContests(final String id) {
+		final Optional<Ballot> ballot = ballotRepository.findById(id);
 
-		boolean isRelated = false;
-		final Ballot ballot = ballotRepository.findOne(id);
-
-		if (contestsBallotsRepository.countByPrimaryKeyBallot(ballot) > 0) {
-			isRelated = true;
-		}
-
-		return isRelated;
+		return ballot.isPresent() && contestsBallotsRepository.countByPrimaryKeyBallot(ballot.get()) > 0;
 	}
 
 	/**
@@ -292,15 +282,9 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	 * @return true, if is ballot box related to voting card sets
 	 */
 	private boolean isBallotBoxRelatedToVotingCardSets(final String id) {
+		final Optional<BallotBox> ballotBox = ballotBoxRepository.findById(id);
 
-		boolean isRelated = false;
-		final BallotBox ballotBox = ballotBoxRepository.findOne(id);
-
-		if (ballotBox != null && !ballotBox.getVotingCardSets().isEmpty()) {
-			isRelated = true;
-		}
-
-		return isRelated;
+		return ballotBox.isPresent() && !ballotBox.get().getVotingCardSets().isEmpty();
 	}
 
 	/**
@@ -310,15 +294,9 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	 * @return true, if is contest related to ballots
 	 */
 	private boolean isContestRelatedToBallots(final String id) {
+		final Optional<Contest> contest = contestRepository.findById(id);
 
-		boolean isRelated = false;
-		final Contest contest = contestRepository.findOne(id);
-
-		if (contestsBallotsRepository.countByPrimaryKeyContest(contest) > 0) {
-			isRelated = true;
-		}
-
-		return isRelated;
+		return contest.isPresent() && contestsBallotsRepository.countByPrimaryKeyContest(contest.get()) > 0;
 	}
 
 	/**
@@ -328,15 +306,9 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	 * @return true, if is electoral authority related to ballot boxes
 	 */
 	private boolean isElectoralAuthorityRelatedToBallotBoxes(final String id) {
+		final Optional<ElectoralAuthority> electoralAuthority = electoralAuthorityRepository.findById(id);
 
-		boolean isRelated = false;
-		final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(id);
-
-		if (electoralAuthority != null && !electoralAuthority.getBallotBoxes().isEmpty()) {
-			isRelated = true;
-		}
-
-		return isRelated;
+		return electoralAuthority.isPresent() && !electoralAuthority.get().getBallotBoxes().isEmpty();
 	}
 
 	/**
@@ -346,15 +318,9 @@ public class BindingsResolverServiceImpl implements BindingsResolverService {
 	 * @return true, if is administration authority related to election events
 	 */
 	private boolean isAdministrationAuthorityRelatedToElectionEvents(final String id) {
+		final Optional<AdministrationAuthority> administrationAuthority = administrationAuthorityRepository.findById(id);
 
-		boolean isRelated = false;
-		final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(id);
-
-		if (administrationAuthority != null && !administrationAuthority.getElectionEvents().isEmpty()) {
-			isRelated = true;
-		}
-
-		return isRelated;
+		return administrationAuthority.isPresent() && !administrationAuthority.get().getElectionEvents().isEmpty();
 	}
 
 }

@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,19 +59,22 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + administrationAuthorityId + " Binding election events to the administration authority.");
 
-		final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
+		final Optional<AdministrationAuthority> administrationAuthorityOpt = administrationAuthorityRepository.findById(administrationAuthorityId);
 
-		if (administrationAuthority == null) {
+		if (!administrationAuthorityOpt.isPresent()) {
 			throw new ElectionEventsAdministrationAuthoritiesBindingException("Administration authority id not found");
 		}
+		final AdministrationAuthority administrationAuthority = administrationAuthorityOpt.get();
 
 		for (final String electionEventId : electionEventIds) {
 
-			final ElectionEvent electionEvent = electionEventRepository.findOne(electionEventId);
+			final Optional<ElectionEvent> electionEventOpt = electionEventRepository.findById(electionEventId);
 
-			if (electionEvent == null) {
+			if (!electionEventOpt.isPresent()) {
 				throw new ElectionEventsAdministrationAuthoritiesBindingException("Election Event id not found");
 			}
+
+			final ElectionEvent electionEvent = electionEventOpt.get();
 
 			// In case an election event belongs to an administration
 			// authority, unbind it!
@@ -104,11 +108,13 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 		LogUtil.debug(ActionOnResource.UNBIND,
 				"OBJECT_ID=" + administrationAuthorityId + " Unbinding election events from the administration authority.");
 
-		final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
+		final Optional<AdministrationAuthority> administrationAuthorityOpt = administrationAuthorityRepository.findById(administrationAuthorityId);
 
-		if (administrationAuthority == null) {
+		if (!administrationAuthorityOpt.isPresent()) {
 			throw new ElectionEventsAdministrationAuthoritiesBindingException("AdministrationAuthority id not found");
 		}
+
+		final AdministrationAuthority administrationAuthority = administrationAuthorityOpt.get();
 
 		if (administrationAuthority.getElectionEvents().isEmpty()) {
 			return;
@@ -139,17 +145,17 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + electionEvent.getId() + " Binding administration authority to election event.");
 
-		AdministrationAuthority administrationAuthority = null;
+		Optional<AdministrationAuthority> administrationAuthority = Optional.empty();
 
 		if (boundAdministrationAuthorityId != null) {
-			administrationAuthority = administrationAuthorityRepository.findOne(boundAdministrationAuthorityId);
+			administrationAuthority = administrationAuthorityRepository.findById(boundAdministrationAuthorityId);
 
-			if (administrationAuthority == null) {
+			if (!administrationAuthority.isPresent()) {
 				throw new ElectionEventsAdministrationAuthoritiesBindingException("Administration authority id not found");
 			}
 		}
 
-		electionEvent.setAdministrationAuthority(administrationAuthority);
+		electionEvent.setAdministrationAuthority(administrationAuthority.orElse(null));
 		electionEventRepository.save(electionEvent);
 
 		LogUtil.debug(ActionOnResource.BIND,
@@ -176,20 +182,20 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImpl implemen
 		LogUtil.debug(ActionOnResource.READ,
 				"OBJECT_ID=" + administrationAuthorityId + " Getting not bound election events to administration authority.");
 
-		final ElectionEventPage emptyElectionEventPage = new ElectionEventPage(0, 0, 0L, 0, 0, new ArrayList<ElectionEvent>());
+		final ElectionEventPage emptyElectionEventPage = new ElectionEventPage(0, 0, 0L, 0, 0, new ArrayList<>());
 
-		final AdministrationAuthority administrationAuthority = administrationAuthorityRepository.findOne(administrationAuthorityId);
+		final Optional<AdministrationAuthority> administrationAuthority = administrationAuthorityRepository.findById(administrationAuthorityId);
 
-		if (administrationAuthority == null) {
+		if (!administrationAuthority.isPresent()) {
 			return emptyElectionEventPage;
 		}
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		Page<ElectionEvent> page = null;
-		ElectionEventPage electionEventPage = null;
+		Page<ElectionEvent> page;
+		ElectionEventPage electionEventPage;
 
 		try {
 			if (excludedElectionEventIds == null || excludedElectionEventIds.isEmpty()) {

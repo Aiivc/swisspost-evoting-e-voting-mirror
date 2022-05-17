@@ -11,17 +11,15 @@ import static org.mockito.Mockito.when;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -36,8 +34,7 @@ import ch.post.it.evoting.configuration.model.entity.User;
 /**
  * The Class AuthorizationServiceImplTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({ SecurityContextHolder.class })
+@RunWith(MockitoJUnitRunner.class)
 public class AuthorizationServiceImplTest {
 
 	/**
@@ -99,18 +96,23 @@ public class AuthorizationServiceImplTest {
 	 * The class under test.
 	 */
 	@InjectMocks
-	private AuthorizationServiceImpl classUnderTest;
+	private AuthorizationServiceImpl classUnderTest = new AuthorizationServiceImpl();
+
+	private MockedStatic<SecurityContextHolder> securityContextHolderMockedStatic;
 
 	/**
 	 * Setup.
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
-
-		classUnderTest = new AuthorizationServiceImpl();
-		PowerMockito.mockStatic(SecurityContextHolder.class);
+		securityContextHolderMockedStatic = Mockito.mockStatic(SecurityContextHolder.class);
 	}
+
+	@After
+	public void cleanup() {
+		securityContextHolderMockedStatic.close();
+	}
+
 
 	/**
 	 * Test get authorization profile authenticated.
@@ -223,21 +225,18 @@ public class AuthorizationServiceImplTest {
 		final String mail = "email@scytl.com";
 
 		// Expectations
-		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(errors);
+		//PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(errors);
 
 		// stubbing
 		Mockito.when(mockSecurityContext.getAuthentication()).thenReturn(mockAuthentication);
 		Mockito.when(mockAuthentication.isAuthenticated()).thenReturn(true);
 		Mockito.when(SecurityContextHolder.getContext()).thenReturn(mockSecurityContext);
-		Mockito.when(errors.hasFieldErrors()).thenReturn(false);
 
 		Mockito.when(mockAuthentication.getName()).thenReturn(userId);
 		Mockito.when(userServiceMock.updateUser(updateProfileRequestMock, userId)).thenReturn(userMock);
 		Mockito.when(mockRequest.getSession(false)).thenReturn(mockSession);
 		Mockito.when(mockSession.getAttribute("authorizationProfile")).thenReturn(mockAuthorizationProfile);
 		Mockito.when(mockAuthorizationProfile.getEmail()).thenReturn(mail);
-		Whitebox.setInternalState(classUnderTest, "userService", userServiceMock);
-		Whitebox.setInternalState(classUnderTest, "profileValidator", profileValidatorMock);
 
 		final AuthorizationProfile authorizationProfile = classUnderTest.updateAuthorizationProfile(updateProfileRequestMock, mockRequest);
 

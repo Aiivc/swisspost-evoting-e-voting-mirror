@@ -103,13 +103,11 @@ public class BallotBoxDataValidator {
 	/**
 	 * The ballot box bindings validator.
 	 */
-	@Autowired
-	private BallotBoxBindingsValidator ballotBoxBindingsValidator;
+	private final BallotBoxBindingsValidator ballotBoxBindingsValidator;
 	/**
 	 * The ballot box date ranges validator.
 	 */
-	@Autowired
-	private BallotBoxDateRangesValidator ballotBoxDateRangesValidator;
+	private final BallotBoxDateRangesValidator ballotBoxDateRangesValidator;
 
 	/**
 	 * Instantiates a new ballot box data validator.
@@ -123,7 +121,8 @@ public class BallotBoxDataValidator {
 	@Autowired
 	public BallotBoxDataValidator(final BallotService ballotService, final ElectoralAuthorityService electoralAuthorityService,
 			final BallotBoxService ballotBoxService, final ElectionEventService electionEventService, final VotingCardSetService votingCardSetService,
-			final FieldStrictnessValidator fieldStrictnessValidator) {
+			final FieldStrictnessValidator fieldStrictnessValidator, final BallotBoxBindingsValidator ballotBoxBindingsValidator,
+			final BallotBoxDateRangesValidator ballotBoxDateRangesValidator) {
 
 		this.ballotService = ballotService;
 		this.electoralAuthorityService = electoralAuthorityService;
@@ -131,6 +130,8 @@ public class BallotBoxDataValidator {
 		this.electionEventService = electionEventService;
 		this.votingCardSetService = votingCardSetService;
 		this.fieldStrictnessValidator = fieldStrictnessValidator;
+		this.ballotBoxBindingsValidator = ballotBoxBindingsValidator;
+		this.ballotBoxDateRangesValidator = ballotBoxDateRangesValidator;
 	}
 
 	/**

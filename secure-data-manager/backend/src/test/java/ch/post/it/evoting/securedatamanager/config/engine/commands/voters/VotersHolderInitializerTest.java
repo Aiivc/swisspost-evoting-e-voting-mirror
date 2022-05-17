@@ -12,7 +12,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.security.NoSuchProviderException;
-import java.security.PrivateKey;
 import java.security.cert.CertificateException;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -25,7 +24,6 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersFileRepository;
@@ -35,7 +33,6 @@ import ch.post.it.evoting.securedatamanager.config.commons.readers.Configuration
 import ch.post.it.evoting.securedatamanager.config.commons.utils.ConfigObjectMapper;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.X509CertificateLoader;
-import ch.post.it.evoting.securedatamanager.config.engine.it.utils.KeyPairValidator;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 class VotersHolderInitializerTest {
@@ -59,7 +56,6 @@ class VotersHolderInitializerTest {
 	private static ConfigurationInputReader configurationInputReader;
 	private static ExtendedKeyStoreService extendedKeyStoreService;
 	private static X509CertificateLoader x509CertificateLoader;
-	private static KeyPairValidator keyPairValidator;
 
 	@BeforeAll
 	public static void setUp() throws CertificateException, NoSuchProviderException {
@@ -73,7 +69,6 @@ class VotersHolderInitializerTest {
 		encryptionParametersService = new EncryptionParametersService(encryptionParametersFileRepository);
 		extendedKeyStoreService = new ExtendedKeyStoreService();
 		x509CertificateLoader = new X509CertificateLoader();
-		keyPairValidator = new KeyPairValidator();
 	}
 
 	@Test
@@ -99,11 +94,6 @@ class VotersHolderInitializerTest {
 				ELECTION_EVENT_ID, startValidityPeriod, endValidityPeriod, VOTING_CARD_SET_ALIAS, PLATFORM_ROOT_CA_PEM, null);
 
 		holder = votersHolderInitializer.init(holder, getConfigurationFile());
-
-		final CryptoAPIX509Certificate credentialCACert = holder.getCredentialCACert();
-		final PrivateKey credentialCAPrivKey = holder.getCredentialCAPrivKey();
-
-		keyPairValidator.validateKeyPair(credentialCACert.getPublicKey(), credentialCAPrivKey);
 
 		assertNotNull(holder.getVotingCardCredentialInputDataPack());
 		assertEquals("auth_sign", holder.getVotingCardCredentialInputDataPack().getCredentialAuthProperties().getAlias().get("privateKey"));

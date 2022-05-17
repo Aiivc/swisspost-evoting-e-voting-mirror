@@ -5,6 +5,7 @@ package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.ArrayList;
 import java.util.Base64;
@@ -16,6 +17,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.ImmutableList;
 
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
@@ -56,7 +58,7 @@ public class VerifyLVCCHashService {
 		final String vc_id = verificationCardId;
 		checkArgument(otherCCRsHashedLongVoteCastReturnCodes.size() == 3, "There must be exactly 3 other CCRs hashed long vote cast return codes.");
 		final List<String> hlVCC = createHashedLongVoteCastReturnCodesList(hashedLongVoteCastReturnCode, otherCCRsHashedLongVoteCastReturnCodes);
-		final List<String> L_lVCC = verificationCardSetService.getVerificationCardSet(vcs).getAllowList();
+		final List<String> L_lVCC = getlVCCAllowList(vcs);
 
 		checkArgument(verificationCardStateService.isLCCShareCreated(vc_id),
 				String.format("The CCR_j did not compute the long Choice Return Code shares for verification card %s.", verificationCardId));
@@ -101,6 +103,17 @@ public class VerifyLVCCHashService {
 			}
 		}
 		return hlvccList;
+	}
+
+	private List<String> getlVCCAllowList(final String verificationCardSetId) {
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		final List<String> allowList = verificationCardSetEntity.getLongVoteCastReturnCodesAllowList();
+
+		checkState(!allowList.isEmpty(),
+				"The long vote cast return codes allow list must exist for verification card set. [verificationCardSetId: %s]",
+				verificationCardSetId);
+
+		return allowList;
 	}
 
 }

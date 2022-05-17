@@ -9,12 +9,13 @@ import javax.persistence.Id;
 import javax.persistence.IdClass;
 import javax.persistence.Table;
 import javax.persistence.UniqueConstraint;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
 
 import ch.post.it.evoting.domain.election.errors.SemanticErrorGroup;
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
 import ch.post.it.evoting.votingserver.commons.domain.model.Constants;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "EXTENDED_AUTHENTICATION", uniqueConstraints = @UniqueConstraint(name = "EXTENDED_AUTHENTICATION_PK", columnNames = { "ELECTION_EVENT",

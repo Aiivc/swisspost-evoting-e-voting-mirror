@@ -23,12 +23,13 @@ import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.contrib.java.lang.system.EnvironmentVariables;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
-import org.powermock.core.classloader.annotations.PrepareForTest;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.ElectoralAuthorityService;
 import ch.post.it.evoting.backoffice.election.information.authority.service.bean.BoardMember;
@@ -58,7 +59,7 @@ import ch.post.it.evoting.configuration.core.commons.validation.PaginationInfoVa
 /**
  * The Class ElectoralAuthorityProxyImplTest.
  */
-@PrepareForTest({ ElectoralAuthorityProxyImpl.class })
+@RunWith(MockitoJUnitRunner.class)
 public class ElectoralAuthorityProxyImplTest {
 
 	@ClassRule
@@ -72,6 +73,8 @@ public class ElectoralAuthorityProxyImplTest {
 	 * The real locale service.
 	 */
 	private final LocaleService realLocaleService = new LocaleServiceImpl();
+	@Spy
+	private final PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
 	/**
 	 * The electoralAuthorities.
 	 */
@@ -101,10 +104,6 @@ public class ElectoralAuthorityProxyImplTest {
 	 */
 	@Mock
 	private ElectoralAuthorityDataValidator mockElectoralAuthorityDataValidator;
-	/**
-	 * The pagination info validator.
-	 */
-	private PaginationInfoValidator paginationInfoValidator;
 	/**
 	 * The electoralAuthority page.
 	 */
@@ -168,12 +167,6 @@ public class ElectoralAuthorityProxyImplTest {
 		electoralAuthorities.add(b2);
 
 		electoralAuthorityPage = new ElectoralAuthorityPage(0, 2L, 1, 2, 2, electoralAuthorities, "1", "title");
-
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -218,7 +211,7 @@ public class ElectoralAuthorityProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockElectoralAuthorityService
-						.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+						.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(null);
 
 		/* Execution */
@@ -228,7 +221,7 @@ public class ElectoralAuthorityProxyImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockElectoralAuthorityService)
-				.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -1139,7 +1132,7 @@ public class ElectoralAuthorityProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockElectoralAuthorityService
-						.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+						.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(electoralAuthorityPage);
 	}
 
@@ -1151,7 +1144,7 @@ public class ElectoralAuthorityProxyImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockElectoralAuthorityService)
-				.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getElectoralAuthorities(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 	}
 
 	/**

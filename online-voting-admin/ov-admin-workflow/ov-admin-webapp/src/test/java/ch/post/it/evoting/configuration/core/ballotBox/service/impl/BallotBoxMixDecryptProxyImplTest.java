@@ -25,11 +25,13 @@ import java.util.Map;
 import org.apache.commons.io.FileUtils;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -53,6 +55,7 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 import ch.post.it.evoting.configuration.core.votingCard.service.impl.TestHttpServer;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxMixDecryptProxyImplTest {
 
 	private static final String ELECTION_EVENT_ID = "1";
@@ -92,9 +95,6 @@ public class BallotBoxMixDecryptProxyImplTest {
 
 	@Before
 	public void setup() {
-
-		MockitoAnnotations.initMocks(this);
-
 		Mockito.when(keyStoreService.getPrivateKey()).thenReturn(getPrivateKey());
 
 		final Map<String, HttpHandler> httpHandlers = new HashMap<>();
@@ -240,7 +240,6 @@ public class BallotBoxMixDecryptProxyImplTest {
 
 		/* Mocks */
 		Mockito.when(mockElectionEventService.getElectionEventById(ELECTION_EVENT_ID)).thenReturn(electionEventData);
-		Mockito.when(mockBallotBoxesContextUrlBuilder.getPathMixDecryptBallotBoxes()).thenReturn(url);
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
@@ -348,7 +347,6 @@ public class BallotBoxMixDecryptProxyImplTest {
 
 		/* Mocks */
 		Mockito.when(mockElectionEventService.getElectionEventById(ELECTION_EVENT_ID)).thenReturn(electionEventData);
-		Mockito.when(mockBallotBoxesContextUrlBuilder.getPathMixDecryptBallotBoxes()).thenReturn(url);
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
@@ -473,7 +471,6 @@ public class BallotBoxMixDecryptProxyImplTest {
 
 		/* Mocks */
 		Mockito.when(mockElectionEventService.getElectionEventById(ELECTION_EVENT_ID)).thenReturn(electionEventData);
-		Mockito.when(mockBallotBoxesContextUrlBuilder.getPathMixDecryptBallotBoxes()).thenReturn(url);
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
@@ -522,7 +519,6 @@ public class BallotBoxMixDecryptProxyImplTest {
 
 		/* Mocks */
 		Mockito.when(mockElectionEventService.getElectionEventById(ELECTION_EVENT_ID)).thenReturn(electionEventData);
-		Mockito.when(mockBallotBoxesContextUrlBuilder.getPathMixDecryptBallotBoxes()).thenReturn(url);
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData);
 
 		/* Execution */
@@ -646,7 +642,6 @@ public class BallotBoxMixDecryptProxyImplTest {
 
 		/* Mocks */
 		Mockito.when(mockElectionEventService.getElectionEventById(ELECTION_EVENT_ID)).thenReturn(electionEventData);
-		Mockito.when(mockBallotBoxesContextUrlBuilder.getPathMixDecryptBallotBoxes()).thenReturn(url);
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid1")).thenReturn(ballotBoxData1);
 		Mockito.when(mockBallotBoxService.getBallotBoxById("bbid10")).thenReturn(ballotBoxData10);
 
@@ -655,7 +650,7 @@ public class BallotBoxMixDecryptProxyImplTest {
 
 				ballotBoxMixDecryptProxy.mixDecryptBallotBoxes(ELECTION_EVENT_ID, entitiesToMixDecrypt);
 		/* Verification */
-		Mockito.verifyZeroInteractions(myCustomHttpHandler);
+		Mockito.verifyNoInteractions(myCustomHttpHandler);
 		assertNotNull(mixDecrypEntitiesResponse);
 		assertEquals(0, mixDecrypEntitiesResponse.getIdsNotFound().size());
 		assertEquals(0, mixDecrypEntitiesResponse.getIdsReady().size());

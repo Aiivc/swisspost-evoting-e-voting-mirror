@@ -13,6 +13,7 @@ const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_bi
 const {ImmutableUint8Array} = require("crypto-primitives-ts/lib/cjs/immutable_uint8Array");
 const {ZqElement} = require("crypto-primitives-ts/lib/cjs/math/zq_element");
 const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
+const {deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup} = require("../model/primitives-deserializer");
 
 module.exports = (function () {
 	'use strict';
@@ -26,16 +27,15 @@ module.exports = (function () {
 	 */
 	function parsePrimitivesParams(tokenResponse, keystoreSymmetricEncryptionKey) {
 		// Encryption group, we assume the signature has been checked and verified
-		const ballotBox = tokenResponse.ballotBox;
-
-		const p = ImmutableBigInteger.fromString(ballotBox.encryptionParameters.p);
-		const q = ImmutableBigInteger.fromString(ballotBox.encryptionParameters.q);
-		const g = ImmutableBigInteger.fromString(ballotBox.encryptionParameters.g);
-		const encryptionParameters = new GqGroup(p, q, g);
+		const votingClientPublicKeys = tokenResponse.votingClientPublicKeys;
+		const encryptionParameters = deserializeGqGroup(votingClientPublicKeys.encryptionParameters)
 
 		// Election public key
 		const identityElementArr = [GqElement.fromValue(ImmutableBigInteger.ONE, encryptionParameters)]
 		const electionPublicKey = new ElGamalMultiRecipientPublicKey(identityElementArr);
+
+		// Choice return codes encryption public key
+		const choiceReturnCodesEncryptionPublicKey = deserializeElGamalMultiRecipientPublicKey(votingClientPublicKeys.choiceReturnCodesEncryptionPublicKey, encryptionParameters);
 
 		// Verification card secret key
 		const parsedVerificationCard = OV.parseVerificationCard(
@@ -50,11 +50,13 @@ module.exports = (function () {
 		/**
 		 * @typedef {object} PrimitivesParams
 		 * @property {ElGamalMultiRecipientPublicKey} electionPublicKey, the election public key
+		 * @property {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey, the CCR encryption public key
 		 * @property {ZqElement} verificationCardSecretKey, the verification card secret key
 		 * @property {GqGroup} encryptionGroup, the encryption group
 		 */
 		return {
 			electionPublicKey: electionPublicKey,
+			choiceReturnCodesEncryptionPublicKey: choiceReturnCodesEncryptionPublicKey,
 			verificationCardSecretKey: verificationCardSecretKey,
 			encryptionGroup: encryptionParameters
 		};

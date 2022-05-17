@@ -51,7 +51,7 @@ public class ElectionEventRepositoryTest {
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectionEventRepositoryTest/initial_data.xml", type = DatabaseOperation.DELETE)
 	public void testStoreNewElectionEvent() {
 
-		ElectionEvent electionEvent = classUnderTest.findOne("51");
+		ElectionEvent electionEvent = classUnderTest.findById("51").orElseThrow(IllegalStateException::new);
 		assertNotNull(electionEvent);
 		assertEquals(electionEvent.getTitle(), "New Event 51");
 	}
@@ -65,14 +65,14 @@ public class ElectionEventRepositoryTest {
 	@DatabaseTearDown(value = "classpath:db_test_datasets/ElectionEventRepositoryTest/after_update1.xml", type = DatabaseOperation.DELETE)
 	public void testUpdateElectionEvent() {
 
-		ElectionEvent electionEvent = classUnderTest.findOne("51");
+		ElectionEvent electionEvent = classUnderTest.findById("51").orElseThrow(IllegalStateException::new);
 		assertNotNull(electionEvent);
 		assertEquals(electionEvent.getTitle(), "New Event 51");
 
 		electionEvent.setTitle("Updated Event 51");
 		classUnderTest.save(electionEvent);
 
-		electionEvent = classUnderTest.findOne("51");
+		electionEvent = classUnderTest.findById("51").orElseThrow(IllegalStateException::new);
 		assertEquals(electionEvent.getTitle(), "Updated Event 51");
 	}
 

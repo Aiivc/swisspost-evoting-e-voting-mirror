@@ -1,22 +1,24 @@
 // select
 // ----------------------------------------
 
+@use 'variables';
+
 md-select-menu {
   md-content {
-    background: $select-content-bg;
+    background: variables.$select-content-bg;
 
     md-option {
-      color: $select-content-text;
+      color: variables.$select-content-text;
 
       &[selected],
       &:not([disabled]):focus,
       &:not([disabled]):hover {
-        color: $select-content-text-selected;
+        color: variables.$select-content-text-selected;
       }
 
       &:not([disabled]):focus,
       &:not([disabled]):hover {
-        background: $select-content-bg-hover;
+        background: variables.$select-content-bg-hover;
       }
     }
   }

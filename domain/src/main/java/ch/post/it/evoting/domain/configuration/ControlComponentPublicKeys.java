@@ -12,14 +12,19 @@ import java.util.Objects;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.google.common.collect.ImmutableList;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SchnorrProofDeserializer;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
-@JsonPropertyOrder({ "nodeId", "ccrChoiceReturnCodesEncryptionPublicKey", "ccmElectionPublicKey" })
+@JsonPropertyOrder({ "nodeId", "ccrChoiceReturnCodesEncryptionPublicKey", "ccmElectionPublicKey", "schnorrProofs" })
 public class ControlComponentPublicKeys implements HashableList {
 
 	@JsonProperty
@@ -31,6 +36,10 @@ public class ControlComponentPublicKeys implements HashableList {
 	@JsonProperty
 	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey;
 
+	@JsonProperty
+	@JsonDeserialize(using = SchnorrProofDeserializer.class)
+	private final GroupVector<SchnorrProof, ZqGroup> schnorrProofs;
+
 	@JsonCreator
 	public ControlComponentPublicKeys(
 			@JsonProperty("nodeId")
@@ -38,16 +47,23 @@ public class ControlComponentPublicKeys implements HashableList {
 			@JsonProperty("ccrChoiceReturnCodesEncryptionPublicKey")
 			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey,
 			@JsonProperty("ccmElectionPublicKey")
-			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey) {
+			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey,
+			@JsonProperty("schnorrProofs")
+			final GroupVector<SchnorrProof, ZqGroup> schnorrProofs) {
 
 		checkArgument(nodeId >= 1 && nodeId <= 4, "Node Id's should have a value in the range 1 to 4");
 		this.nodeId = nodeId;
 		this.ccrChoiceReturnCodesEncryptionPublicKey = checkNotNull(ccrChoiceReturnCodesEncryptionPublicKey);
 		this.ccmElectionPublicKey = checkNotNull(ccmElectionPublicKey);
+		this.schnorrProofs = checkNotNull(schnorrProofs);
 	}
 
 	public int getNodeId() {
 		return nodeId;
+	}
+
+	public GroupVector<SchnorrProof, ZqGroup> getSchnorrProofs() {
+		return schnorrProofs;
 	}
 
 	public ElGamalMultiRecipientPublicKey getCcrChoiceReturnCodesEncryptionPublicKey() {

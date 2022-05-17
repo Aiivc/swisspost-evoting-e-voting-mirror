@@ -12,10 +12,12 @@ import java.util.Date;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 
 import ch.post.it.evoting.backoffice.election.information.ballotBox.service.BallotBoxService;
@@ -35,6 +37,7 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 /**
  * The Class VotingCardSetDataValidatorTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardSetDataValidatorTest {
 
 	/**
@@ -70,15 +73,6 @@ public class VotingCardSetDataValidatorTest {
 	 */
 	@Mock
 	private FieldStrictnessValidator mockFieldStrictnessValidator;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		classUnderTest = new VotingCardSetDataValidator();
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test validate without errors.

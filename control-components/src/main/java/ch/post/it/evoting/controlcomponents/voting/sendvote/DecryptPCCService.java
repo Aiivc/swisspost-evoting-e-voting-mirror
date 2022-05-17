@@ -3,19 +3,25 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
+import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryptPCCService.PARTIAL_DECRYPT_PCC;
+import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
@@ -34,7 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
  * Implements the DecryptPCC_j algorithm.
  */
 @Service
-@SuppressWarnings("java:S1068")
 public class DecryptPCCService {
 
 	private final int nodeID;
@@ -56,12 +61,13 @@ public class DecryptPCCService {
 	 *
 	 * @param context the {@link ReturnCodesNodeContext} containing necessary ids and group. Non-null.
 	 * @param input   the {@link DecryptPPCInput} containing all needed inputs. Non-null.
-	 * @return the decrypted partial choice return codes
-	 * @throws NullPointerException     if any of the parameters is null
+	 * @return the decrypted partial choice return codes.
+	 * @throws NullPointerException     if any of the parameters is null.
+	 * @throws IllegalStateException    if the verification of the other control component's exponentiation proof failed.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
-	 *                                      <li>the context's encryption group is different from the input's group</li>
-	 *                                      <li>the size of the input's encrypted partial choice return codes is different from psi</li>
+	 *                                      <li>the context's encryption group is different from the input's group.</li>
+	 *                                      <li>the size of the input's encrypted partial choice return codes is different from psi.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -74,16 +80,54 @@ public class DecryptPCCService {
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
 				String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi));
 
+		// Context.
+		final GqElement g = context.getEncryptionGroup().getGenerator();
+		final int j = nodeID;
+		final List<Integer> j_hat = getOtherCcrIndexes(j);
+		final String ee = context.getElectionEventId();
+
 		// Input variables.
+		final String vc_id = input.getVerificationCardId();
 		final GroupVector<GqElement, GqGroup> d_j = input.getExponentiatedGammaElements();
 		final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> d_j_hat = input.getOtherCcrExponentiatedGammaElements();
+		final GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> pi_decPCC_j_hat = input.getOtherCcrExponentiationProofs();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CCR_j_hat = input.getOtherCcrChoiceReturnCodesEncryptionKeys();
+		final ElGamalMultiRecipientCiphertext E1 = input.getEncryptedVote();
+		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E2 = input.getEncryptedPartialChoiceReturnCodes();
-
+		final GqElement gamma_1 = E1.getGamma();
+		final GqElement phi_1_0 = E1.get(0);
+		final GqElement gamma_1_k_id = E1_tilde.getGamma();
+		final GqElement phi_1_0_k_id = E1_tilde.get(0);
+		final GqElement gamma_2 = E2.getGamma();
 		final GroupVector<GqElement, GqGroup> phi_2 = E2.getPhi();
 
 		// Operations.
+		for (int index = 0; index < j_hat.size(); index++) {
+			// The For-loop is equivalent to the system specification's k ∈ j_hat. However, since we have 0-indexing in Java, the above implementation
+			// is more convenient to work with. The For-loop works in the following way: if the control component's nodeID is 3, we loop over the
+			// elements 1, 2, and 4.
+			final int k = j_hat.get(index);
 
-		// Currently, the control-component does not have the other ccr encryption keys so the proof verification can not be done yet.
+			final List<String> i_aux = Streams.concat(
+					Stream.of(ee, vc_id),
+					phi_2.stream().map(phi_2_k -> integerToString(phi_2_k.getValue())),
+					Stream.of(integerToString(gamma_1.getValue())),
+					Stream.of(integerToString(gamma_1_k_id.getValue()), integerToString(phi_1_0_k_id.getValue())),
+					Stream.of(integerToString(phi_1_0.getValue()), PARTIAL_DECRYPT_PCC, integerToString(BigInteger.valueOf(k)))
+			).collect(Collectors.toList());
+
+			final ElGamalMultiRecipientPublicKey pk_CCR_k = pk_CCR_j_hat.get(index);
+			final GroupVector<GqElement, GqGroup> d_k = d_j_hat.get(index);
+			final GroupVector<ExponentiationProof, ZqGroup> pi_decPCC_k = pi_decPCC_j_hat.get(index);
+
+			final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, gamma_2);
+			if (IntStream.range(0, psi).parallel().anyMatch(i ->
+					!zeroKnowledgeProof.verifyExponentiation(bases, GroupVector.of(pk_CCR_k.get(i), d_k.get(i)), pi_decPCC_k.get(i), i_aux))) {
+				throw new IllegalStateException(
+						String.format("The verification of the other control component's exponentiation proof failed [control component: %d]", k));
+			}
+		}
 
 		final GroupVector<GqElement, GqGroup> d = IntStream.range(0, psi)
 				.mapToObj(i -> d_j.get(i).multiply(d_j_hat.get(0).get(i)).multiply(d_j_hat.get(1).get(i)).multiply(d_j_hat.get(2).get(i)))
@@ -92,6 +136,19 @@ public class DecryptPCCService {
 		return IntStream.range(0, psi)
 				.mapToObj(i -> phi_2.get(i).multiply(d.get(i).invert()))
 				.collect(GroupVector.toGroupVector());
+	}
+
+	/**
+	 * Returns a list containing the indexes of the other control components.
+	 *
+	 * @param j the index of this control component.
+	 * @return a list with indexes 1 to 4 not containing j.
+	 */
+	private List<Integer> getOtherCcrIndexes(final int j) {
+		return IntStream.rangeClosed(1, 4)
+				.boxed()
+				.filter(i -> !i.equals(j))
+				.collect(Collectors.toList());
 	}
 
 	private int getPsi(final String verificationCardSetId) {

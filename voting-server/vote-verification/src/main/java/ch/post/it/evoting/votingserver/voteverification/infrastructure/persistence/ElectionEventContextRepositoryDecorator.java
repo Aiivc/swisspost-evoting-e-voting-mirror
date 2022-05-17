@@ -12,6 +12,7 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistence
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextRepository;
+import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 
 /**
  * Implementation of the repository with JPA
@@ -39,7 +40,7 @@ public class ElectionEventContextRepositoryDecorator implements ElectionEventCon
 	}
 
 	@Override
-	public ElectionEventContextEntity findByElectionEventId(String electionEventId) throws ResourceNotFoundException {
-		return electionEventContextRepository.findByElectionEventId(electionEventId);
+	public ElectionEventContextEntity findByElectionEventId(ElectionEventEntity electionEventEntity) throws ResourceNotFoundException {
+		return electionEventContextRepository.findByElectionEventId(electionEventEntity);
 	}
 }

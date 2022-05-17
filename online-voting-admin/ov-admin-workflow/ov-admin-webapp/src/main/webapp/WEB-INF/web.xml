@@ -86,7 +86,7 @@
 
 	<filter>
 		<filter-name>SignedRequestFilter</filter-name>
-		<filter-class>ch.post.it.evoting.votingserver.commons.infrastructure.remote.filter.SignedRequestFilter</filter-class>
+		<filter-class>ch.post.it.evoting.backoffice.election.information.SignedRequestFilter</filter-class>
 		<init-param>
 			<param-name>urlRegularExpression</param-name>
 			<param-value>.*</param-value>

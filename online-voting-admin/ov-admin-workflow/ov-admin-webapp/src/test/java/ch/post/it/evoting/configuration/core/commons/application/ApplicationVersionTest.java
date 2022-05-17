@@ -5,7 +5,10 @@ package ch.post.it.evoting.configuration.core.commons.application;
 
 import static org.junit.Assert.assertEquals;
 
+import java.io.IOException;
 import java.io.InputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.util.Properties;
 
 import javax.servlet.ServletContext;
@@ -14,17 +17,14 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.Mock;
+import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
-import org.powermock.reflect.Whitebox;
+import org.mockito.junit.MockitoJUnitRunner;
 
 /**
  * The Class ApplicationVersionTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({ Properties.class, ApplicationVersion.class })
+@RunWith(MockitoJUnitRunner.class)
 public class ApplicationVersionTest {
 
 	/**
@@ -40,46 +40,40 @@ public class ApplicationVersionTest {
 	private InputStream mockInStream;
 
 	/**
-	 * The mock properties.
-	 */
-	@Mock
-	private Properties mockProperties;
-
-	/**
 	 * Setup.
 	 */
 	@Before
-	public void setup() {
-		Whitebox.setInternalState(ApplicationVersion.class, "servletContext", mockServletContext);
+	public void setup() throws NoSuchFieldException, IllegalAccessException {
+		final Field declaredField = ApplicationVersion.class.getDeclaredField("servletContext");
+		declaredField.setAccessible(true);
+		declaredField.set(null, mockServletContext);
 	}
 
 	/**
 	 * Test get version happy path.
 	 *
-	 * @throws Exception the exception
 	 */
 	@Test
-	public void testGetVersionHappyPath() throws Exception {
+	public void testGetVersionHappyPath() {
 
 		/* Expectation */
 		Mockito.when(mockServletContext.getResourceAsStream("/META-INF/MANIFEST.MF")).thenReturn(mockInStream);
 
-		PowerMockito.whenNew(Properties.class).withNoArguments().thenReturn(mockProperties);
 
-		Mockito.when(mockProperties.get("Specification-Version")).thenReturn("version");
+		try (final MockedConstruction<Properties> ignored = Mockito.mockConstruction(Properties.class, this::prepareProperties)) {
+			/* Execution */
+			final String version = ApplicationVersion.getVersion();
 
-		/* Execution */
-		final String version = ApplicationVersion.getVersion();
+			/* Verification */
+			Mockito.verify(mockServletContext).getResourceAsStream("/META-INF/MANIFEST.MF");
 
-		/* Verification */
-		Mockito.verify(mockServletContext).getResourceAsStream("/META-INF/MANIFEST.MF");
+			assertEquals("version", version);
+		}
 
-		PowerMockito.verifyNew(Properties.class).withNoArguments();
+	}
 
-		Mockito.verify(mockProperties).load(mockInStream);
-
-		Mockito.verify(mockProperties).get("Specification-Version");
-
-		assertEquals("version", version);
+	private void prepareProperties(Properties props, MockedConstruction.Context context) throws IOException {
+		Mockito.when(props.get("Specification-Version")).thenReturn("version");
+		Mockito.doCallRealMethod().when(props).load(Mockito.any(InputStream.class));
 	}
 }

@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTableFileCreationService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGenerationService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
@@ -27,16 +27,16 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 	private final IdleStatusService idleStatusService;
 	private final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService;
 	private final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
-	private final ReturnCodesMappingTableFileCreationService returnCodesMappingTableFileCreationService;
+	private final ReturnCodesPayloadsGenerationService returnCodesPayloadsGenerationService;
 
 	public VotingCardSetGenerateService(final IdleStatusService idleStatusService,
 			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService,
-			final ReturnCodesMappingTableFileCreationService returnCodesMappingTableFileCreationService) {
+			final ReturnCodesPayloadsGenerationService returnCodesPayloadsGenerationService) {
 		this.idleStatusService = idleStatusService;
 		this.votingCardSetDataGeneratorService = votingCardSetDataGeneratorService;
 		this.votingCardSetGenerateBallotService = votingCardSetGenerateBallotService;
-		this.returnCodesMappingTableFileCreationService = returnCodesMappingTableFileCreationService;
+		this.returnCodesPayloadsGenerationService = returnCodesPayloadsGenerationService;
 	}
 
 	/**
@@ -67,13 +67,12 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 
 			// Generate the needed data: ballot and ballot box
 			final DataGeneratorResponse result = votingCardSetGenerateBallotService.generate(electionEventId, votingCardSetId);
-			// rename -> VotingServerDatageneratorservice
 			if (!result.isSuccessful()) {
 				return result;
 			}
 
-			// Generate the Return Codes Mapping Table
-			returnCodesMappingTableFileCreationService.generate(electionEventId, votingCardSetId);
+			// Generate the Return Codes payloads
+			returnCodesPayloadsGenerationService.generate(electionEventId, votingCardSetId);
 
 			// Generate voting card set data (via spring batch)
 			return votingCardSetDataGeneratorService.generate(votingCardSetId, electionEventId);

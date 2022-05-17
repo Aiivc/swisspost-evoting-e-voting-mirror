@@ -1,27 +1,29 @@
 // alert
 // ----------------------------------------
 
+@use 'variables';
+
 .alert {
   display: inline-block;
-  margin-bottom: $layout-gutter-width;
-  padding: ($layout-gutter-width / 2) $layout-gutter-width;
+  margin-bottom: variables.$layout-gutter-width;
+  padding: (variables.$layout-gutter-width * .5) variables.$layout-gutter-width;
   border-radius: 3px;
 
   &.alert-error {
-    background-color: $alert-error-bg;
-    color: $alert-error-text;
+    background-color: variables.$alert-error-bg;
+    color: variables.$alert-error-text;
 
     md-icon {
-      color: $alert-error-text;
+      color: variables.$alert-error-text;
     }
   }
 
   &.alert-success {
-    background-color: $alert-success-bg;
-    color: $alert-success-text;
+    background-color: variables.$alert-success-bg;
+    color: variables.$alert-success-text;
 
     md-icon {
-      color: $alert-success-text;
+      color: variables.$alert-success-text;
     }
   }
 }

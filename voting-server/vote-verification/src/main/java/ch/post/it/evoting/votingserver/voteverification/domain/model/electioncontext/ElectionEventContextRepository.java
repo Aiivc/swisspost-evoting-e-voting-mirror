@@ -21,6 +21,6 @@ public interface ElectionEventContextRepository extends BaseRepository<ElectionE
 	 * @return an entity representing the election event context
 	 * @throws ResourceNotFoundException if the election event context with the given election event id is not found.
 	 */
-	ElectionEventContextEntity findByElectionEventId(String electionEventId) throws ResourceNotFoundException;
+	ElectionEventContextEntity findByElectionEventId(final ElectionEventEntity electionEventEntity) throws ResourceNotFoundException;
 
 }

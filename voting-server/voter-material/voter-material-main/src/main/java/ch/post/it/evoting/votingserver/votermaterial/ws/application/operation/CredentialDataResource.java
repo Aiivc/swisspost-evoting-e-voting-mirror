@@ -26,7 +26,6 @@ import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -60,6 +59,8 @@ import ch.post.it.evoting.votingserver.commons.verify.CSVVerifier;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.credential.Credential;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.credential.CredentialRepository;
 import ch.post.it.evoting.votingserver.votermaterial.infrastructure.remote.VmRemoteCertificateService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web service for handling credential data resource.

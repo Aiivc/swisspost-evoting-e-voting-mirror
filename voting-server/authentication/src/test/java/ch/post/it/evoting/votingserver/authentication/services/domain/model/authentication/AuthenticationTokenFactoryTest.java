@@ -54,7 +54,7 @@ public class AuthenticationTokenFactoryTest {
 
 	@Before
 	public void init() {
-		MockitoAnnotations.initMocks(this.getClass());
+		MockitoAnnotations.openMocks(this.getClass());
 
 	}
 

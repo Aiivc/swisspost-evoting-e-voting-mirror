@@ -7,43 +7,42 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidat
 import static ch.post.it.evoting.securedatamanager.commons.Constants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.security.cert.X509Certificate;
+import java.security.SignatureException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.CryptolibPayloadSignatureService;
 
 /**
- * Allows saving, retrieving and finding existing control component public keys. The control components list is defined by {@link
- * Constants#NODE_IDS}.
+ * Allows saving, retrieving and finding existing control component public keys. The control components list is defined by
+ * {@link Constants#NODE_IDS}.
  */
 @Service
 public class ControlComponentPublicKeysService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentPublicKeysService.class);
-
-	private final PlatformRootCertificateService platformRootCertificateService;
-	private final CryptolibPayloadSignatureService cryptolibPayloadSignatureService;
 	private final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
-	public ControlComponentPublicKeysService(
-			final PlatformRootCertificateService platformRootCertificateService,
-			final CryptolibPayloadSignatureService cryptolibPayloadSignatureService,
-			final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository) {
-		this.platformRootCertificateService = platformRootCertificateService;
-		this.cryptolibPayloadSignatureService = cryptolibPayloadSignatureService;
+	public ControlComponentPublicKeysService(final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository,
+			@Qualifier("keystoreServiceSdmConfig")
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.controlComponentPublicKeysPayloadFileRepository = controlComponentPublicKeysPayloadFileRepository;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	/**
@@ -72,8 +71,7 @@ public class ControlComponentPublicKeysService {
 	public boolean exist(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return NODE_IDS.stream()
-				.allMatch(nodeId -> controlComponentPublicKeysPayloadFileRepository.existsById(electionEventId, nodeId));
+		return NODE_IDS.stream().allMatch(nodeId -> controlComponentPublicKeysPayloadFileRepository.existsById(electionEventId, nodeId));
 	}
 
 	/**
@@ -94,46 +92,43 @@ public class ControlComponentPublicKeysService {
 	public List<ControlComponentPublicKeys> load(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads =
-				controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(electionEventId);
+		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(
+				electionEventId);
 
 		// Ensure we received all payloads corresponds to the node ids.
 		final List<Integer> payloadsNodeIds = controlComponentPublicKeysPayloads.stream()
-				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
-				.map(ControlComponentPublicKeys::getNodeId)
+				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys).map(ControlComponentPublicKeys::getNodeId)
 				.collect(Collectors.toList());
 		if (NODE_IDS.size() != payloadsNodeIds.size() || !payloadsNodeIds.containsAll(NODE_IDS)) {
 			throw new IllegalStateException(
 					String.format("Wrong number of control component public keys payloads. [required node ids: %s, found: %s]", NODE_IDS,
 							payloadsNodeIds));
 		}
-
 		// Check signatures of payloads.
-		final X509Certificate platformRootCA = platformRootCertificateService.load();
+		controlComponentPublicKeysPayloads.forEach(
+				controlComponentPublicKeysPayload -> validateSignature(controlComponentPublicKeysPayload, electionEventId));
 
-		controlComponentPublicKeysPayloads.forEach(payload -> {
-			final int nodeId = payload.getControlComponentPublicKeys().getNodeId();
-			final boolean isValid;
-			try {
-				isValid = cryptolibPayloadSignatureService.verify(payload, platformRootCA);
-			} catch (final PayloadVerificationException e) {
-				throw new IllegalStateException(
-						String.format("Failed to verify control component public keys payload signature. [electionEventId: %s, nodeId: %s]",
-								electionEventId, nodeId), e);
-			}
-
-			if (!isValid) {
-				throw new IllegalStateException(
-						String.format("The signature of the control component public keys payload is invalid. [electionEventId: %s, nodeId: %s]",
-								electionEventId, nodeId));
-			}
-		});
 		LOGGER.info("Signature of all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
 
-		return controlComponentPublicKeysPayloads.stream()
-				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
-				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::getNodeId))
-				.collect(Collectors.toList());
+		return controlComponentPublicKeysPayloads.stream().map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
+				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::getNodeId)).collect(Collectors.toList());
 	}
 
+	private void validateSignature(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, final String electionEventId) {
+
+		int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().getNodeId();
+
+		try {
+			final boolean signaturesValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId),
+					controlComponentPublicKeysPayload, ChannelSecurityContextData.onlineCCKeys(nodeId, electionEventId),
+					controlComponentPublicKeysPayload.getSignature().getSignatureContents());
+
+			if (!signaturesValid) {
+				throw new InvalidPayloadSignatureException(ControlComponentPublicKeysPayload.class,
+						String.format("[electionEventId: %s, nodeId: %s]", electionEventId, nodeId));
+			}
+		} catch (final SignatureException e) {
+			throw new IllegalStateException("Cannot verify the signature.", e);
+		}
+	}
 }

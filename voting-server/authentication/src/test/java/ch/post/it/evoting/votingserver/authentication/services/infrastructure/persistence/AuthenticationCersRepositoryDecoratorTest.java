@@ -66,7 +66,7 @@ public class AuthenticationCersRepositoryDecoratorTest {
 	@Before
 	public void init() {
 
-		MockitoAnnotations.initMocks(AuthenticationCersRepositoryDecoratorTest.class);
+		MockitoAnnotations.openMocks(AuthenticationCersRepositoryDecoratorTest.class);
 	}
 
 	@Test

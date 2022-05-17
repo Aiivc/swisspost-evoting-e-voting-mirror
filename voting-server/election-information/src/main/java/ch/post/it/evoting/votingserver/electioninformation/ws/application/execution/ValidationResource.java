@@ -9,7 +9,6 @@ import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -40,6 +39,8 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.validation.ElectionValidationRequest;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.service.election.ElectionService;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.service.vote.VoteValidationService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web service to validate votes according to a predefined configuration.

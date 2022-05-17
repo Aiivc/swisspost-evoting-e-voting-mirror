@@ -7,9 +7,11 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -18,6 +20,7 @@ import ch.post.it.evoting.configuration.core.healthCheck.service.HealthCheckServ
 /**
  * The Class HealthCheckControllerTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class HealthCheckControllerTest {
 
 	/**
@@ -31,14 +34,6 @@ public class HealthCheckControllerTest {
 	 */
 	@Mock
 	private HealthCheckService mockHealthCheckService;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test health check good.

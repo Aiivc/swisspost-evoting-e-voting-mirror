@@ -7,7 +7,7 @@
 describe('Validators api', function () {
 	'use strict';
 
-	const TD = require('./mocks/testdata.json');
+	const TD = require('./tools/data/testdata.json');
 
 	const errorMessage = 'Bad server challenge';
 

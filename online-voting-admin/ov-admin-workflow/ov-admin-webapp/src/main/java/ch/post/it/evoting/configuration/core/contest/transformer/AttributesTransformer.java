@@ -13,6 +13,7 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Queue;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -288,38 +289,33 @@ public class AttributesTransformer {
 
 	private Attribute createOrGetExistingAttribute(final String attributeId, final Date creationTime) {
 
-		Attribute attribute = null;
+		Optional<Attribute> attributeOpt = Optional.empty();
 
 		if (isNotEmpty(attributeId)) {
-			attribute = attributeRepository.findOne(attributeId);
-			if (attribute != null) {
-				attribute.getStructureRelations().clear();
-			}
+			attributeOpt = attributeRepository.findById(attributeId);
+			attributeOpt.ifPresent(value -> value.getStructureRelations().clear());
 		}
 
-		if (attribute == null) {
-			attribute = new Attribute();
+		return attributeOpt.orElseGet(() -> {
+			Attribute attribute = new Attribute();
 			attribute.setId(PrimaryKeyGenerator.generate());
 			attribute.setCreated(creationTime);
-		}
-
-		return attribute;
+			return attribute;
+		});
 	}
 
 	private AttributeData createOrGetExistingAttributeData(final AttributeExtraDataValueRESTData attributeExtraDataValueRESTData) {
-
-		AttributeData attributeData = null;
+		Optional<AttributeData> attributeDataOpt = Optional.empty();
 
 		if (isNotEmpty(attributeExtraDataValueRESTData.getId())) {
-			attributeData = attributeDataRepository.findOne(attributeExtraDataValueRESTData.getId());
+			attributeDataOpt = attributeDataRepository.findById(attributeExtraDataValueRESTData.getId());
 		}
 
-		if (attributeData == null) {
-			attributeData = new AttributeData();
+		return attributeDataOpt.orElseGet(() -> {
+			AttributeData attributeData = new AttributeData();
 			attributeData.setId(PrimaryKeyGenerator.generate());
-		}
-
-		return attributeData;
+			return attributeData;
+		});
 
 	}
 }

@@ -6,18 +6,20 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
 
 import java.io.IOException;
-import java.security.cert.X509Certificate;
+import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
-import ch.post.it.evoting.securedatamanager.commons.CryptolibPayloadSignatureService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -46,10 +48,8 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	private ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
 
 	@Autowired
-	private PlatformRootCAService platformRootCAService;
-
-	@Autowired
-	private CryptolibPayloadSignatureService payloadSignatureService;
+	@Qualifier("keystoreServiceSdmConfig")
+	private SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	/**
 	 * Compute a voting card set.
@@ -60,10 +60,10 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	 * @throws InvalidStatusTransitionException if the original status does not allow computing
 	 * @throws JsonProcessingException
 	 * @throws PayloadStorageException          if the payload could not be store
-	 * @throws PayloadVerificationException     if the payload signature could not be verified
+	 * @throws SignatureException               if the payload signature could not be verified
 	 */
 	public void compute(final String votingCardSetId, final String electionEventId)
-			throws ResourceNotFoundException, InvalidStatusTransitionException, IOException, PayloadStorageException, PayloadVerificationException {
+			throws ResourceNotFoundException, InvalidStatusTransitionException, IOException, PayloadStorageException, SignatureException {
 
 		if (!idleStatusService.getIdLock(votingCardSetId)) {
 			return;
@@ -82,22 +82,17 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
-			final X509Certificate platformRootCACertificate;
-			try {
-				platformRootCACertificate = platformRootCAService.load();
-			} catch (final CertificateManagementException e) {
-				// The payload cannot be verified because the certificate could not be loaded.
-				throw new PayloadVerificationException(e);
-			}
-
 			final int chunkCount = returnCodeGenerationRequestPayloadRepository.getCount(electionEventId, verificationCardSetId);
 			for (int i = 0; i < chunkCount; i++) {
 				// Retrieve the payload.
-				final ReturnCodeGenerationRequestPayload payload = returnCodeGenerationRequestPayloadRepository
-						.retrieve(electionEventId, verificationCardSetId, i);
+				final ReturnCodeGenerationRequestPayload payload = returnCodeGenerationRequestPayloadRepository.retrieve(electionEventId,
+						verificationCardSetId, i);
 
 				// Validate the signature.
-				final boolean isSignatureValid = payloadSignatureService.verify(payload, platformRootCACertificate);
+
+				final boolean isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload,
+						ChannelSecurityContextData.verificationData(electionEventId, verificationCardSetId),
+						payload.getSignature().getSignatureContents());
 
 				if (isSignatureValid) {
 					// The signature is valid, send chunk for processing.
@@ -105,9 +100,9 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 					LOGGER.info("Chunk {}/{} from voting card set {} was sent", i + 1, chunkCount, votingCardSetId);
 				} else {
 					// The signature is not valid: do not send.
-					final String cause = String
-							.format("Chunk %s/%s from voting card set %s was NOT sent: signature is not valid", i + 1, chunkCount, votingCardSetId);
-					throw new PayloadVerificationException(cause);
+					final String cause = String.format("Chunk %s/%s from voting card set %s was NOT sent: signature is not valid", i + 1, chunkCount,
+							votingCardSetId);
+					throw new SignatureException(cause);
 				}
 			}
 

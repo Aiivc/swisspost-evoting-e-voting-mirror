@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager;
 
+import java.io.IOException;
+import java.security.PrivateKey;
 import java.util.Base64;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingQueue;
@@ -56,11 +58,13 @@ import ch.post.it.evoting.cryptolib.symmetric.service.SymmetricServiceFactoryHel
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
 import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
 import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
@@ -75,6 +79,10 @@ import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapa
 import ch.post.it.evoting.securedatamanager.services.application.config.SmartCardConfig;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManagerFactory;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
+
+import retrofit2.Retrofit;
 
 @Configuration
 public class SecureDataManagerConfig {
@@ -215,8 +223,7 @@ public class SecureDataManagerConfig {
 		final ExtendedKeyStoreService keyStoreService = new ExtendedKeyStoreService();
 		final CryptoAPIRandomString cryptoRandomString = primitivesService.get32CharAlphabetCryptoRandomString();
 
-		return new VerificationCardCredentialDataPackGenerator(asymmetricService, cryptoRandomString, certificatesGenerator, keyStoreService
-		);
+		return new VerificationCardCredentialDataPackGenerator(asymmetricService, cryptoRandomString, certificatesGenerator, keyStoreService);
 	}
 
 	@Bean
@@ -333,12 +340,31 @@ public class SecureDataManagerConfig {
 	ExecutorService executorService() {
 		final CallerBlocksPolicy policy = new CallerBlocksPolicy(1000000000);
 		final int numberOfThreads = 20;
-		return new ThreadPoolExecutor(
-				numberOfThreads,
-				numberOfThreads,
-				0L,
-				TimeUnit.MILLISECONDS,
-				new LinkedBlockingQueue<>(),
-				policy);
+		return new ThreadPoolExecutor(numberOfThreads, numberOfThreads, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue<>(), policy);
+	}
+
+	@Bean
+	SignatureKeystoreService<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository, HashService hashService) throws IOException {
+		Alias sdmConfig = Alias.SDM_CONFIG;
+		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig, hashService);
+	}
+
+	@Bean
+	SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository, HashService hashService) throws IOException {
+		Alias sdmTally = Alias.SDM_TALLY;
+		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+				keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally, hashService);
+	}
+
+	@Bean
+	MessageBrokerOrchestratorClient getMessageBrokerOrchestratorClient(
+			final ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService sdmKeyStoreService,
+			@Value("${MO_URL}")
+			String orchestratorUrl) {
+		final PrivateKey privateKey = sdmKeyStoreService.getPrivateKey();
+		final Retrofit restAdapter = RestClientService.getInstance()
+				.getRestClientWithInterceptorAndJacksonConverter(orchestratorUrl, privateKey, "SECURE_DATA_MANAGER");
+		return restAdapter.create(MessageBrokerOrchestratorClient.class);
 	}
 }

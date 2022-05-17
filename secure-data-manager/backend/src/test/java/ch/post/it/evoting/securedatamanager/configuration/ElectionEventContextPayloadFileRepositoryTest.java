@@ -40,6 +40,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
@@ -107,15 +109,16 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	private VerificationCardSetContext generatedVerificationCardSetContext() {
 		final String verificationCardSetId = CRYPTO_PRIMITIVES.genRandomBase16String(32);
 		final String ballotBoxId = CRYPTO_PRIMITIVES.genRandomBase16String(32);
-		boolean testBallotBox = Math.random() < 0.5;
-		int numberOfWriteInFields = 1;
+		final boolean testBallotBox = Math.random() < 0.5;
+		final int numberOfWriteInFields = 1;
 		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);
 	}
 
-	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(int nodeId) {
+	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {
 		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = SerializationUtils.getPublicKey();
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = SerializationUtils.getPublicKey();
-		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey);
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(5);
+		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey, schnorrProofs);
 	}
 
 	@Nested
@@ -172,7 +175,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 					"Failed to serialize election event context payload. [electionEventId: %s, path: %s]", EXISTING_ELECTION_EVENT_ID,
 					electionEventContextPath);
 
-			assertEquals(exception.getMessage(), errorMessage);
+			assertEquals(errorMessage, exception.getMessage());
 		}
 
 	}

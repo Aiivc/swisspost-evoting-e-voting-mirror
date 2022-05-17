@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
@@ -39,7 +38,7 @@ class CommandServiceTest {
 	private static final int NODE_ID_ONE = 1;
 	private static final int NODE_ID_2 = 2;
 	private static SecureRandom secureRandom;
-	private Logger LOGGER = LoggerFactory.getLogger(CommandServiceTest.class);
+	private final Logger LOGGER = LoggerFactory.getLogger(CommandServiceTest.class);
 
 	@Autowired
 	CommandService commandService;
@@ -53,13 +52,13 @@ class CommandServiceTest {
 			final
 			CommandService commandService) {
 
-		final CommandId commandIdOneNodeOne = new CommandId.Builder()
+		final CommandId commandIdOneNodeOne = CommandId.builder()
 				.contextId(CONTEXT_ID_ONE)
 				.context(CONTEXT_KEY_GENERATION)
 				.correlationId(CORRELATION_ID_ONE)
 				.nodeId(NODE_ID_ONE)
 				.build();
-		final CommandId commandIdOneNodeTwo = new CommandId.Builder()
+		final CommandId commandIdOneNodeTwo = CommandId.builder()
 				.contextId(CONTEXT_ID_ONE)
 				.context(CONTEXT_KEY_GENERATION)
 				.correlationId(CORRELATION_ID_ONE)
@@ -76,7 +75,7 @@ class CommandServiceTest {
 
 	@Test
 	void findIdenticalCommand() {
-		final CommandId commandIdOneNodeOne = new CommandId.Builder().contextId(CONTEXT_ID_ONE).context(CONTEXT_KEY_GENERATION).correlationId(
+		final CommandId commandIdOneNodeOne = CommandId.builder().contextId(CONTEXT_ID_ONE).context(CONTEXT_KEY_GENERATION).correlationId(
 						CORRELATION_ID_ONE).nodeId(NODE_ID_ONE)
 				.build();
 
@@ -86,33 +85,33 @@ class CommandServiceTest {
 
 	@Test
 	void findSemanticallyIdenticalCommand() {
-		final CommandId commandIdOneNodeTwo = new CommandId.Builder().contextId(CONTEXT_ID_ONE).context(CONTEXT_KEY_GENERATION).correlationId("2").nodeId(
+		final CommandId commandIdOneNodeTwo = CommandId.builder().contextId(CONTEXT_ID_ONE).context(CONTEXT_KEY_GENERATION).correlationId("2").nodeId(
 						NODE_ID_ONE)
 				.build();
 
 		final Optional<Command> identicalCommand = commandService.findIdenticalCommand(commandIdOneNodeTwo);
 		assertFalse(identicalCommand.isPresent());
 
-		final Optional<Command> semanticallyIdenticalCommand = commandService.findSemanticallyIdenticalCommand(commandIdOneNodeTwo);
-		assertTrue(semanticallyIdenticalCommand.isPresent());
+		final List<Command> semanticallyIdenticalCommand = commandService.findSemanticallyIdenticalCommand(commandIdOneNodeTwo);
+		assertEquals(1, semanticallyIdenticalCommand.size());
 	}
 
 	@Test
 	void failToFindCommand() {
-		final CommandId commandIdTwoNodeTwo = new CommandId.Builder().contextId("unique-id-2").context(CONTEXT_KEY_GENERATION).correlationId(
+		final CommandId commandIdTwoNodeTwo = CommandId.builder().contextId("unique-id-2").context(CONTEXT_KEY_GENERATION).correlationId(
 						CORRELATION_ID_ONE).nodeId(NODE_ID_ONE)
 				.build();
 
 		final Optional<Command> identicalCommand = commandService.findIdenticalCommand(commandIdTwoNodeTwo);
 		assertFalse(identicalCommand.isPresent());
 
-		final Optional<Command> semanticallyIdenticalCommand = commandService.findSemanticallyIdenticalCommand(commandIdTwoNodeTwo);
-		assertFalse(semanticallyIdenticalCommand.isPresent());
+		final List<Command> semanticallyIdenticalCommand = commandService.findSemanticallyIdenticalCommand(commandIdTwoNodeTwo);
+		assertEquals(0, semanticallyIdenticalCommand.size());
 	}
 
 	@Test
-	void saveResponseSuccessfullyFindRequest() throws NoSuchAlgorithmException {
-		final CommandId commandIdOneNodeOne = new CommandId.Builder()
+	void saveResponseSuccessfullyFindRequest() {
+		final CommandId commandIdOneNodeOne = CommandId.builder()
 				.contextId(CONTEXT_ID_ONE)
 				.context(CONTEXT_KEY_GENERATION)
 				.correlationId(CORRELATION_ID_ONE)
@@ -132,8 +131,8 @@ class CommandServiceTest {
 	}
 
 	@Test
-	void saveResponseFailingToFindRequest() throws NoSuchAlgorithmException {
-		final CommandId commandIdOneNodeOne = new CommandId.Builder()
+	void saveResponseFailingToFindRequest() {
+		final CommandId commandIdOneNodeOne = CommandId.builder()
 				.contextId(CONTEXT_ID_ONE)
 				.context(CONTEXT_KEY_GENERATION)
 				.correlationId(CORRELATION_ID_THREE)
@@ -156,7 +155,7 @@ class CommandServiceTest {
 	void testLocking() throws InterruptedException {
 
 		//Command all ready exists in database, populated by @BeforeAll
-		final CommandId commandID = new CommandId.Builder()
+		final CommandId commandID = CommandId.builder()
 				.correlationId(CORRELATION_ID_ONE)
 				.contextId(CONTEXT_ID_ONE)
 				.context(CONTEXT_KEY_GENERATION)
@@ -187,7 +186,13 @@ class CommandServiceTest {
 			secureRandom.nextBytes(responsePayload);
 
 			final Optional<Command> command = commandService.findIdenticalCommand(commandID);
-			commandService.saveResponse(command.get().getCommandId(), responsePayload);
+			assertTrue(command.isPresent());
+			final CommandId matchingCommandId = CommandId.builder()
+					.nodeId(command.get().getNodeId())
+					.context(command.get().getContext())
+					.contextId(command.get().getContextId())
+					.build();
+			commandService.saveResponse(matchingCommandId, responsePayload);
 			LOGGER.info("TWO");
 			countDownLatch.countDown();
 			//TestTransaction.end();

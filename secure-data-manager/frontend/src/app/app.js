@@ -10,12 +10,10 @@ angular
 		'ngMaterial',
 		'ngPromiseExtras',
 		'settler',
-		'partials',
 		'gettext',
 		'ngFileUpload',
+		'oc.lazyLoad',
 		'pathConverter',
-
-		//  'menu',
 
 		// filters
 		'filters',
@@ -29,7 +27,7 @@ angular
 		'ui.bootstrap.collapse',
 		'tabBar',
 
-		//services
+		// services
 		'app.sessionService',
 		'endpoints',
 		'databaseService',
@@ -48,16 +46,8 @@ angular
 		'configElectionConstants',
 		'activeFilters',
 
-		// controllers
+		// controllers (not lazy loaded)
 		'splash',
-		'home-manage',
-		'election-event-list',
-		'administration-board-list',
-		'election-event-manage',
-		'ballots',
-		'ballot-boxes',
-		'voting-cards',
-		'electoral-authorities',
 		'members',
 		'reconstructMembers',
 	])
@@ -216,123 +206,6 @@ angular
 
 		// ----------------------------------------------------------------------------------
 		// startup
-
-		if (typeof require !== 'undefined') {
-
-			const gui = require('nw.gui');
-			const win = gui.Window.get();
-			const fs = require('fs');
-			const argv = gui.App.argv;
-			let i, frontendOnly = false;
-
-			// Check cmd line arguments
-			if (argv && argv.length) {
-				for (i = 0; i < argv.length; i++) {
-					switch (argv[i]) {
-						case '--expireAB':
-							sessionService.setKeyExpiration('ab', argv[i + 1]);
-							break;
-						case '--expireEA':
-							sessionService.setKeyExpiration('eb', argv[i + 1]);
-							break;
-						case '--frontend-only':
-							frontendOnly = true;
-							break;
-					}
-				}
-			}
-
-			// Simple close application method without backend servers and database handling
-			const simpleApplicationClose = function () {
-				win.on('close', function () {
-					const obj = this;
-					obj.hide();
-					obj.close(true);
-				});
-			}
-
-			// Get the SDM home directory
-			const getSdmHomePath = function () {
-				// Default sdm home path (nw js execution path)
-				const nwPath = process.execPath;
-				const path = require('path');
-				let nwDir = path.dirname(nwPath);
-				nwDir = nwDir.replace(/\\/g, '/');
-				if (fs.existsSync(`${nwDir}/sdm`)) {
-					return nwDir;
-				} else {
-					simpleApplicationClose();
-					throw new Error(`The sdm home path is not valid: ${nwDir}`);
-				}
-			};
-
-			const sdmHomePath = getSdmHomePath();
-			console.info(`SDM home path : ${sdmHomePath}`);
-
-			if (!frontendOnly) {
-				const execFile = require('child_process').execFile;
-				const process = require('process');
-
-				const isWindows = function () {
-					return process.platform === "win32";
-				}
-
-				// Backend server startup
-				const backendServer = `${sdmHomePath}/backend-server.${isWindows() ? 'bat' : 'sh'}`;
-				execFile(backendServer, ['startup'], {cwd: sdmHomePath}, (error, stdout, stderr) => {
-					if (error) {
-						simpleApplicationClose();
-						throw error;
-					}
-					console.debug(stdout);
-				});
-
-				// Backend server shutdown
-				const backendServersShutdown = function (callback) {
-					console.log('Shutting down backend server...');
-					execFile(backendServer, ['shutdown'], {cwd: sdmHomePath}, (error, stdout, stderr) => {
-						if (error) {
-							throw error;
-						}
-						console.debug(stdout);
-						callback();
-					});
-				};
-
-				// Close database service
-				const databaseClose = function (callback) {
-					console.info('Closing database...');
-					databaseService.close(function () {
-						callback();
-					});
-				};
-
-				// Application shutdown
-				const applicationShutdown = function (callback) {
-					databaseClose(function () {
-						backendServersShutdown(function () {
-							callback();
-						});
-					});
-				};
-
-				// Catch window close
-				win.on('close', function () {
-					const obj = this;
-					obj.hide();
-					applicationShutdown(function () {
-						console.info('Closing application...');
-						obj.close(true);
-					});
-				});
-			} else {
-				// When in frontend only mode (development), use the local langs folder.
-				$rootScope.getLanguageUrl = function (code) {
-					const supportedLanguages = ['fr_CH', 'de_CH', 'it_CH'];
-					return `${sdmHomePath}/sdm/langs/${supportedLanguages.includes(code) ? code : 'default'}.json`;
-				}
-			}
-		}
 
 		function formatDate(date) {
 			function pad(num, size) {

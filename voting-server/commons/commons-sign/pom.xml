@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 		<artifactId>commons</artifactId>
-		<version>0.14.1.0</version>
+		<version>0.14.2.0</version>
 	</parent>
 
 	<artifactId>commons-sign</artifactId>
@@ -40,6 +40,7 @@
 			<groupId>org.bouncycastle</groupId>
 			<artifactId>bcprov-jdk15on</artifactId>
 		</dependency>
+
 	</dependencies>
 
 	<build>

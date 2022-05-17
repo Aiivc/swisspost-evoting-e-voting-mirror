@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -71,18 +72,14 @@ public class QuestionsTransformer {
 	private Question createUpdateQuestion(final QuestionRESTData questionRESTData, final Set<Attribute> attributes, final String fullBlank) {
 
 		final String questionRequestId = questionRESTData.getId();
-		Question question = null;
+		Optional<Question> questionOpt = Optional.empty();
 
 		if (isNotEmpty(questionRequestId)) {
-			question = questionRepository.findOne(questionRequestId);
+			questionOpt = questionRepository.findById(questionRequestId);
 		}
-
-		if (question == null) {
-			return createQuestion(questionRESTData, attributes, fullBlank);
-		}
-
-		return updateQuestion(question, questionRESTData, attributes, fullBlank);
-
+		return questionOpt
+				.map(question -> updateQuestion(question, questionRESTData, attributes, fullBlank))
+				.orElseGet(() -> createQuestion(questionRESTData, attributes, fullBlank));
 	}
 
 	private Question createQuestion(final QuestionRESTData questionRESTData, final Set<Attribute> attributes, final String fullBlank) {

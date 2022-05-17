@@ -2,7 +2,10 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 /*jshint maxparams: 12 */
-angular
+
+import confirmMixingTemplate from './confirm-mixing.html';
+
+export default angular
 	.module('ballot-boxes', ['app.dialogs'])
 	.controller('ballot-boxes', function (
 		$scope,
@@ -11,7 +14,6 @@ angular
 		toastCustom,
 		sessionService,
 		endpoints,
-		$templateCache,
 		$http,
 		$q,
 		settler,
@@ -416,7 +418,7 @@ angular
 
 			$mdDialog.show({
 				controller: DialogController,
-				template: $templateCache.get('app/views/ballot-boxes/confirm-mixing.html'),
+				template: confirmMixingTemplate,
 				parent: angular.element(document.body),
 				targetEvent: ev,
 				clickOutsideToClose: false,

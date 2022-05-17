@@ -10,10 +10,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.export.service.bean.ExportData;
 import ch.post.it.evoting.backoffice.election.information.model.entity.ElectionEvent;
@@ -27,6 +29,7 @@ import ch.post.it.evoting.configuration.core.export.rest.resource.SettingsExport
 /**
  * The Class SettingsExportResourceListBuilderTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class SettingsExportResourceListBuilderTest {
 
 	private static final String DEFAULT_WRITE_IN_ALPHABET = "I8Ohw6LDpsOgw6XDo8Okw6fDqcOqw6jDq8Otw67DrMOvw7HDs8O0w7LDuMO1w7bFk8O6w7vDucO8w7/DgcOCw4bDgMOFw4PDhMOHw4nDisOIw4vDjcONw4zDj8ORw5PDlMOYw5XDlsWSw5/DmsObw5nDnMW4QUJDREVGR0hJSktMTU7DkU9QUVJTw59UVVZXWFlaLWFiY2RlZmdoaWprbG1uw7FvcHFyc8OfdHV2d3h5eg==";
@@ -45,14 +48,6 @@ public class SettingsExportResourceListBuilderTest {
 	 */
 	@Mock
 	private EncryptionParametersExportResourceBuilder encryptionParametersExportResourceBuilder;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test build.

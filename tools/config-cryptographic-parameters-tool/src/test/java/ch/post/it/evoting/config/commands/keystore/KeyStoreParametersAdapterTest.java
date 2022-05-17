@@ -22,7 +22,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.nio.file.Paths;
-import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.stream.Stream;
 
@@ -37,7 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
 class KeyStoreParametersAdapterTest {
 
 	final KeyStoreParametersAdapter adapter = new KeyStoreParametersAdapter();
-	final SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+	final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy");
 
 	@Test
 	void provideAllValidParameters_holderCreatedWithoutIssue() {
@@ -52,8 +52,8 @@ class KeyStoreParametersAdapterTest {
 		assertThat(holder.getAlias()).isEqualTo(ALIAS_VALUE);
 		assertThat(holder.getOutputPath()).isEqualTo(Paths.get(OUT_VALUE));
 		assertThat(holder.getPasswordLength()).isEqualTo(parseInt(PASSWORD_LENGTH_VALUE));
-		assertThat(formatter.format(holder.getValidFrom())).isEqualTo(VALID_FROM_VALUE);
-		assertThat(formatter.format(holder.getValidUntil())).isEqualTo(VALID_UNTIL_VALUE);
+		assertThat(holder.getValidFrom().format(formatter)).isEqualTo(VALID_FROM_VALUE);
+		assertThat(holder.getValidUntil().format(formatter)).isEqualTo(VALID_UNTIL_VALUE);
 
 		assertThat(info.getCommonName()).isEqualTo(CERTIFICATE_COMMON_NAME_VALUE);
 		assertThat(info.getState()).isEqualTo(CERTIFICATE_STATE_VALUE);

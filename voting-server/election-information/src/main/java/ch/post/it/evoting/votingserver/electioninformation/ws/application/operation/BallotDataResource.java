@@ -14,7 +14,6 @@ import javax.inject.Inject;
 import javax.json.JsonArray;
 import javax.json.JsonObject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -46,6 +45,8 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballot.BallotText;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballot.BallotTextRepository;
 import ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.remote.EiRemoteCertificateService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web service for handling ballot data resource.

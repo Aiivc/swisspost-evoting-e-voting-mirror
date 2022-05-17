@@ -5,12 +5,17 @@ package ch.post.it.evoting.backoffice.election.information.votingCardSet.service
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
+import ch.post.it.evoting.backoffice.election.information.JsonUtils;
 import ch.post.it.evoting.backoffice.election.information.commons.application.ActionOnResource;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
@@ -55,9 +60,9 @@ public class VotingCardSetLockServiceImpl implements VotingCardSetLockService {
 
 		lockedEntitiesResponse.setResourceType("VotingCardSet");
 
-		final List<VotingCardSet> votingCardSets = votingCardSetRepository.findAll(votingCardSetsToLock);
+		final List<VotingCardSet> votingCardSets = votingCardSetRepository.findAllById(votingCardSetsToLock);
 
-		if (votingCardSets == null || votingCardSets.isEmpty()) {
+		if (votingCardSets.isEmpty()) {
 			lockedEntitiesResponse.setNumberOfEntitiesNotFound(votingCardSetsToLock.size());
 			return lockedEntitiesResponse;
 		}
@@ -107,7 +112,7 @@ public class VotingCardSetLockServiceImpl implements VotingCardSetLockService {
 			return unlockedEntitiesResponse;
 		}
 
-		final List<VotingCardSet> votingCardSets = votingCardSetRepository.findAll(votingCardSetsToUnlock);
+		final List<VotingCardSet> votingCardSets = votingCardSetRepository.findAllById(votingCardSetsToUnlock);
 
 		for (final VotingCardSet votingCardSet : votingCardSets) {
 			votingCardSet.setStatus(Status.NEW);
@@ -136,13 +141,13 @@ public class VotingCardSetLockServiceImpl implements VotingCardSetLockService {
 				continue;
 			}
 
-			final VotingCardSet votingCardSet = votingCardSetRepository.findOne(votingCardSetId);
+			final Optional<VotingCardSet> votingCardSet = votingCardSetRepository.findById(votingCardSetId);
 
-			if (votingCardSet == null) {
+			if (!votingCardSet.isPresent()) {
 				continue;
 			}
 
-			electionEventIdOther = votingCardSet.getElectionEvent().getId();
+			electionEventIdOther = votingCardSet.get().getElectionEvent().getId();
 
 			if (!electionEventIdOther.equals(electionEventId)) {
 				errors.add(ResponseError.createError("VotingCardSet", "id", votingCardSetId, "system.invalid.election.event.id.for.votingCardSet",

@@ -36,21 +36,21 @@ public class CommandFacade {
 	public void saveRequest(final byte[] payload, final String correlationId, final String contextId, final Context context,
 			final int nodeId) {
 
-		final CommandId commandId = new CommandId.Builder()
+		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
 				.context(context.toString())
 				.correlationId(correlationId)
 				.nodeId(nodeId)
 				.build();
 		commandService.saveRequest(commandId, payload);
-		LOGGER.info("Saved request [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
+		LOGGER.info("Saved request [context: {}, contextId: {}, correlationId: {}, nodeId: {}]", context, contextId, correlationId, nodeId);
 	}
 
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public void saveResponse(final byte[] encodedResponse, final String correlationId, final String contextId, final Context context,
 			final int nodeId) {
 
-		final CommandId commandId = new CommandId.Builder()
+		final CommandId commandId = CommandId.builder()
 				.contextId(contextId)
 				.context(context.toString())
 				.correlationId(correlationId)
@@ -63,6 +63,7 @@ public class CommandFacade {
 
 	/**
 	 * Get all node responses.
+	 *
 	 * @param correlationId the id for which to search for the responses.
 	 * @return the list of commands-
 	 * @throws IllegalStateException if the number of commands found is not the expected.

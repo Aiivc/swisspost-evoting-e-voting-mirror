@@ -31,7 +31,7 @@ public class TenantServiceImpl implements TenantService {
 		final String validTenantId = Optional.ofNullable(tenantId).filter(s -> !s.isEmpty())
 				.orElseThrow(() -> new InvalidParameterException("Tenant ID could NOT be null."));
 
-		final Tenant tenant = Optional.ofNullable(tenantRepository.findOne(validTenantId))
+		final Tenant tenant = tenantRepository.findById(validTenantId)
 				.orElseThrow(() -> new TenantNotFoundException(String.format("No Tenant found in repository for this ID: %s", tenantId)));
 
 		LogUtil.info(ActionOnResource.READ, "Tenant retrieved successfully: " + tenant.getId());

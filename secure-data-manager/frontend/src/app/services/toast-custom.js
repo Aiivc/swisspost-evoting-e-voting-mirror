@@ -27,7 +27,7 @@ angular
 			}
 			return $mdToast
 				.simple()
-				.content(text)
+				.textContent(text)
 				.toastClass(toastClass)
 				.action(gettextCatalog.getString('Close'))
 				.highlightAction(true)

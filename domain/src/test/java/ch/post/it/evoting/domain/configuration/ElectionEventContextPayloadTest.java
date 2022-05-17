@@ -35,6 +35,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.SerializationUtils;
 
 class ElectionEventContextPayloadTest {
@@ -97,8 +99,8 @@ class ElectionEventContextPayloadTest {
 		electionEventContextNode.put("electionEventId", electionEventId);
 
 		final ArrayNode verificationCardSetContextsNodes = mapper.createArrayNode();
-		for (VerificationCardSetContext verificationCardSetContext : verificationCardSetContexts) {
-			ObjectNode verificationCardSetContextNode = mapper.createObjectNode();
+		for (final VerificationCardSetContext verificationCardSetContext : verificationCardSetContexts) {
+			final ObjectNode verificationCardSetContextNode = mapper.createObjectNode();
 			verificationCardSetContextNode.put("verificationCardSetId", verificationCardSetContext.getVerificationCardSetId());
 			verificationCardSetContextNode.put("ballotBoxId", verificationCardSetContext.getBallotBoxId());
 			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.getTestBallotBox());
@@ -125,8 +127,19 @@ class ElectionEventContextPayloadTest {
 				ccmElectionPublicKeyElements.add("0x" + element.toHashableForm());
 			}
 
+			// schnorrProof
+			final ArrayNode schnorrProofsNodes = mapper.createArrayNode();
+			final ObjectNode schnorrProofNode = mapper.createObjectNode();
+			final ObjectNode groupNode = mapper.createObjectNode();
+			for (final SchnorrProof schnorrProof : SerializationUtils.getSchnorrProofs(5)) {
+				schnorrProofNode.put("_e", "0x" + schnorrProof.get_e().getValue());
+				schnorrProofNode.put("_z", "0x" + schnorrProof.get_z().getValue());
+				schnorrProofsNodes.add(schnorrProofNode);
+			}
+
 			combinedControlComponentPublicKeyNode.set("ccrChoiceReturnCodesEncryptionPublicKey", ccrChoiceReturnCodesEncryptionPublicKeyElements);
 			combinedControlComponentPublicKeyNode.set("ccmElectionPublicKey", ccmElectionPublicKeyElements);
+			combinedControlComponentPublicKeyNode.set("schnorrProofs", schnorrProofsNodes);
 			combinedControlComponentPublicKeysNodes.add(combinedControlComponentPublicKeyNode);
 		}
 
@@ -200,15 +213,16 @@ class ElectionEventContextPayloadTest {
 		assertEquals(electionEventContextPayload, deserializedPayload);
 	}
 
-	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(int nodeId) {
+	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {
 		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = SerializationUtils.getPublicKey();
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = SerializationUtils.getPublicKey();
-		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey);
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(5);
+		return new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey, schnorrProofs);
 	}
 
 	private static VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32);
-		final String ballotBoxId = cryptoPrimitives.genRandomBase16String(32);
+		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
 		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);

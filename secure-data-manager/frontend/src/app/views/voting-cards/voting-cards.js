@@ -3,7 +3,7 @@
  */
 /*jshint maxparams: 13 */
 /*jshint maxlen: 1800 */
-angular
+export default angular
     .module('voting-cards', [])
     .controller('voting-cards', function (
         $scope,

@@ -34,13 +34,13 @@ public class ElectionEventContextPayload implements SignedPayload {
 	@JsonCreator
 	public ElectionEventContextPayload(
 			@JsonProperty("encryptionGroup")
-					GqGroup encryptionGroup,
+			final GqGroup encryptionGroup,
 
 			@JsonProperty("electionEventContext")
-					ElectionEventContext electionEventContext,
+			final ElectionEventContext electionEventContext,
 
 			@JsonProperty("signature")
-					CryptoPrimitivesPayloadSignature signature
+			final CryptoPrimitivesPayloadSignature signature
 	) {
 
 		this.encryptionGroup = checkNotNull(encryptionGroup);
@@ -48,7 +48,7 @@ public class ElectionEventContextPayload implements SignedPayload {
 		this.signature = checkNotNull(signature);
 	}
 
-	public ElectionEventContextPayload(GqGroup encryptionGroup, ElectionEventContext electionEventContext) {
+	public ElectionEventContextPayload(final GqGroup encryptionGroup, final ElectionEventContext electionEventContext) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventContext = checkNotNull(electionEventContext);
 	}
@@ -65,7 +65,7 @@ public class ElectionEventContextPayload implements SignedPayload {
 		return signature;
 	}
 
-	public void setSignature(CryptoPrimitivesPayloadSignature signature) {
+	public void setSignature(final CryptoPrimitivesPayloadSignature signature) {
 		this.signature = checkNotNull(signature);
 	}
 
@@ -82,8 +82,9 @@ public class ElectionEventContextPayload implements SignedPayload {
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		ElectionEventContextPayload that = (ElectionEventContextPayload) o;
-		return encryptionGroup.equals(that.encryptionGroup) && electionEventContext.equals(that.electionEventContext)
+		final ElectionEventContextPayload that = (ElectionEventContextPayload) o;
+		return encryptionGroup.equals(that.encryptionGroup) &&
+				electionEventContext.equals(that.electionEventContext)
 				&& Objects.equals(signature, that.signature);
 	}
 

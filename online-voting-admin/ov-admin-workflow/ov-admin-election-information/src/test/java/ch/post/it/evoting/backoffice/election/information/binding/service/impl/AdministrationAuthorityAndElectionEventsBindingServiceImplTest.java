@@ -17,16 +17,19 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.hamcrest.Matcher;
 import org.hamcrest.beans.SamePropertyValuesAs;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -44,6 +47,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Elect
 /**
  * The Class AdministrationAuthorityAndElectionEventsBindingServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 
 	/**
@@ -75,7 +79,6 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
 		prepareAdministrationAuthority();
 		prepareElectionEvents();
 	}
@@ -94,13 +97,13 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		electionEventIds.add("2");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne(administrationAuthorityId)).thenReturn(null);
+		Mockito.when(mockAdministrationAuthorityRepository.findById(administrationAuthorityId)).thenReturn(Optional.empty());
 
 		/* Execution */
 		classUnderTest.bindElectionEventsToAdministrationAuthority(administrationAuthorityId, electionEventIds);
 
 		/* Verification */
-		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findOne(null);
+		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findById(administrationAuthorityId);
 	}
 
 	/**
@@ -142,25 +145,26 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		electionEventIds.add("2");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne(administrationAuthorityId)).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById(administrationAuthorityId)).thenReturn(Optional.of(administrationAuthority));
 
-		Mockito.when(mockElectionEventRepository.findOne(Mockito.anyString())).thenReturn(electionEvent1).thenReturn(electionEvent2);
+		Mockito.when(mockElectionEventRepository.findById(Mockito.anyString())).thenReturn(Optional.of(electionEvent1)).thenReturn(
+				Optional.of(electionEvent2));
 
 		/* Execution */
 		Set<ElectionEvent> results = classUnderTest.bindElectionEventsToAdministrationAuthority(administrationAuthorityId, electionEventIds);
 
 		/* Verification */
 
-		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findOne(administrationAuthorityId);
+		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findById(administrationAuthorityId);
 
-		Mockito.verify(mockElectionEventRepository, Mockito.times(2)).findOne(Mockito.anyString());
+		Mockito.verify(mockElectionEventRepository, Mockito.times(2)).findById(Mockito.anyString());
 
 		assertNotNull(results);
 		assertEquals(2, results.size());
 
-		Collection<Matcher<ElectionEvent>> bBeanMatchers = new LinkedList<Matcher<ElectionEvent>>();
-		bBeanMatchers.add(new SamePropertyValuesAs<ElectionEvent>(electionEvent1));
-		bBeanMatchers.add(new SamePropertyValuesAs<ElectionEvent>(electionEvent2));
+		Collection<Matcher<ElectionEvent>> bBeanMatchers = new LinkedList<>();
+		bBeanMatchers.add(new SamePropertyValuesAs<>(electionEvent1));
+		bBeanMatchers.add(new SamePropertyValuesAs<>(electionEvent2));
 
 		for (Matcher<ElectionEvent> mee : bBeanMatchers) {
 			assertThat(results, hasItem(mee));
@@ -208,25 +212,26 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		electionEventIds.add("2");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne(administrationAuthorityId)).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById(administrationAuthorityId)).thenReturn(Optional.of(administrationAuthority));
 
-		Mockito.when(mockElectionEventRepository.findOne(Mockito.anyString())).thenReturn(electionEvent1).thenReturn(electionEvent2);
+		Mockito.when(mockElectionEventRepository.findById(Mockito.anyString())).thenReturn(Optional.of(electionEvent1)).thenReturn(
+				Optional.of(electionEvent2));
 
 		/* Execution */
 		Set<ElectionEvent> results = classUnderTest.bindElectionEventsToAdministrationAuthority(administrationAuthorityId, electionEventIds);
 
 		/* Verification */
 
-		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findOne(administrationAuthorityId);
+		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findById(administrationAuthorityId);
 
-		Mockito.verify(mockElectionEventRepository, Mockito.times(2)).findOne(Mockito.anyString());
+		Mockito.verify(mockElectionEventRepository, Mockito.times(2)).findById(Mockito.anyString());
 
 		assertNotNull(results);
 		assertEquals(2, results.size());
 
-		Collection<Matcher<ElectionEvent>> bBeanMatchers = new LinkedList<Matcher<ElectionEvent>>();
-		bBeanMatchers.add(new SamePropertyValuesAs<ElectionEvent>(electionEvent1));
-		bBeanMatchers.add(new SamePropertyValuesAs<ElectionEvent>(electionEvent2));
+		Collection<Matcher<ElectionEvent>> bBeanMatchers = new LinkedList<>();
+		bBeanMatchers.add(new SamePropertyValuesAs<>(electionEvent1));
+		bBeanMatchers.add(new SamePropertyValuesAs<>(electionEvent2));
 
 		for (Matcher<ElectionEvent> mee : bBeanMatchers) {
 			assertThat(results, hasItem(mee));
@@ -267,25 +272,26 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		electionEventIds.add("2");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne(administrationAuthorityId)).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById(administrationAuthorityId)).thenReturn(Optional.of(administrationAuthority));
 
-		Mockito.when(mockElectionEventRepository.findOne(Mockito.anyString())).thenReturn(electionEvent1).thenReturn(electionEvent2);
+		Mockito.when(mockElectionEventRepository.findById(Mockito.anyString())).thenReturn(Optional.of(electionEvent1)).thenReturn(
+				Optional.of(electionEvent2));
 
 		/* Execution */
 		Set<ElectionEvent> results = classUnderTest.bindElectionEventsToAdministrationAuthority(administrationAuthorityId, electionEventIds);
 
 		/* Verification */
 
-		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findOne(administrationAuthorityId);
+		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findById(administrationAuthorityId);
 
-		Mockito.verify(mockElectionEventRepository, Mockito.times(2)).findOne(Mockito.anyString());
+		Mockito.verify(mockElectionEventRepository, Mockito.times(2)).findById(Mockito.anyString());
 
 		assertNotNull(results);
 		assertEquals(2, results.size());
 
-		Collection<Matcher<ElectionEvent>> bBeanMatchers = new LinkedList<Matcher<ElectionEvent>>();
-		bBeanMatchers.add(new SamePropertyValuesAs<ElectionEvent>(electionEvent1));
-		bBeanMatchers.add(new SamePropertyValuesAs<ElectionEvent>(electionEvent2));
+		Collection<Matcher<ElectionEvent>> bBeanMatchers = new LinkedList<>();
+		bBeanMatchers.add(new SamePropertyValuesAs<>(electionEvent1));
+		bBeanMatchers.add(new SamePropertyValuesAs<>(electionEvent2));
 
 		for (Matcher<ElectionEvent> mee : bBeanMatchers) {
 			assertThat(results, hasItem(mee));
@@ -308,17 +314,17 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		electionEventIds.add("2");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne(administrationAuthorityId)).thenReturn(ballot);
+		Mockito.when(mockAdministrationAuthorityRepository.findById(administrationAuthorityId)).thenReturn(Optional.of(ballot));
 
-		Mockito.when(mockElectionEventRepository.findOne(Mockito.anyString())).thenReturn(null);
+		Mockito.when(mockElectionEventRepository.findById(Mockito.anyString())).thenReturn(Optional.empty());
 
 		/* Execution */
 		classUnderTest.bindElectionEventsToAdministrationAuthority(administrationAuthorityId, electionEventIds);
 
 		/* Verification */
-		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findOne(administrationAuthorityId);
+		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.times(1)).findById(administrationAuthorityId);
 
-		Mockito.verify(mockElectionEventRepository, Mockito.times(2)).findOne(Mockito.anyString());
+		Mockito.verify(mockElectionEventRepository, Mockito.times(2)).findById(Mockito.anyString());
 	}
 
 	/**
@@ -333,13 +339,13 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		ballot.setId("1");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne(administrationAuthorityId)).thenReturn(ballot);
+		Mockito.when(mockAdministrationAuthorityRepository.findById(administrationAuthorityId)).thenReturn(Optional.of(ballot));
 
 		/* Execution */
 		classUnderTest.unbindElectionEventsFromAdministrationAuthority(administrationAuthorityId);
 
 		/* Verification */
-		Mockito.verify(mockAdministrationAuthorityRepository).findOne(administrationAuthorityId);
+		Mockito.verify(mockAdministrationAuthorityRepository).findById(administrationAuthorityId);
 	}
 
 	/**
@@ -358,13 +364,13 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		electionEvent.setId(electionEventId);
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne(administrationAuthorityId)).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById(administrationAuthorityId)).thenReturn(Optional.of(administrationAuthority));
 
 		/* Execution */
 		classUnderTest.bindAdministrationAuthorityToElectionEvent(electionEvent, administrationAuthorityId);
 
 		/* Verification */
-		Mockito.verify(mockAdministrationAuthorityRepository).findOne(administrationAuthorityId);
+		Mockito.verify(mockAdministrationAuthorityRepository).findById(administrationAuthorityId);
 	}
 
 	/**
@@ -388,15 +394,15 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<ElectionEvent> page = new PageImpl<ElectionEvent>(electionEvents, pageRequest, 2);
+		Sort sort = Sort.by(orders);
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
+		Page<ElectionEvent> page = new PageImpl<>(electionEvents, pageRequest, 2);
 
 		String administrationAuthorityId = administrationAuthority.getId();
 		List<String> excludedElectionEventIds = new ArrayList<String>();
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.of(administrationAuthority));
 
 		Mockito.when(mockElectionEventRepository.findNotBoundToAdministrationAuthorityElectionEvents(administrationAuthorityId, pageRequest))
 				.thenReturn(page);
@@ -434,13 +440,13 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		orderDirections[0] = "ASC";
 
 		String administrationAuthorityId = administrationAuthority.getId();
-		List<String> excludedElectionEventIds = new ArrayList<String>();
+		List<String> excludedElectionEventIds = new ArrayList<>();
 
 		AdministrationAuthority administrationAuthorityWithNoElectionEvent = new AdministrationAuthority();
 		administrationAuthorityWithNoElectionEvent.setId("1");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(administrationAuthorityWithNoElectionEvent);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.of(administrationAuthorityWithNoElectionEvent));
 
 		/* Execution */
 		ElectionEventPage result = classUnderTest
@@ -471,19 +477,15 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<ElectionEvent> page = new PageImpl<ElectionEvent>(electionEvents, pageRequest, 2);
+		Sort sort = Sort.by(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
+		Page<ElectionEvent> page = new PageImpl<>(electionEvents, pageRequest, 2);
 
 		String administrationAuthorityId = administrationAuthority.getId();
-		List<String> excludedElectionEventIds = new ArrayList<String>();
+		List<String> excludedElectionEventIds = new ArrayList<>();
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(null);
-
-		Mockito.when(mockElectionEventRepository
-				.findNotBoundToAdministrationAuthorityElectionEvents(administrationAuthorityId, excludedElectionEventIds, pageRequest))
-				.thenReturn(page);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.empty());
 
 		/* Execution */
 		ElectionEventPage result = classUnderTest
@@ -514,18 +516,14 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		final String[] orderDirections = new String[1];
 		orderDirections[0] = "ASC";
 
-		Sort sort = new Sort(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		Sort sort = Sort.by(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 
 		String administrationAuthorityId = administrationAuthority.getId();
 		List<String> excludedElectionEventIds = new ArrayList<String>();
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(administrationAuthority);
-
-		Mockito.when(mockElectionEventRepository
-				.findNotBoundToAdministrationAuthorityElectionEvents(administrationAuthorityId, excludedElectionEventIds, pageRequest))
-				.thenReturn(null);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.of(administrationAuthority));
 
 		/* Execution */
 		ElectionEventPage result = classUnderTest
@@ -561,8 +559,8 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		Sort sort = Sort.by(orders);
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 		Page<ElectionEvent> page = new PageImpl<ElectionEvent>(electionEvents, pageRequest, 2);
 
 		String administrationAuthorityId = administrationAuthority.getId();
@@ -570,7 +568,7 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 		excludedElectionEventIds.add("1");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.of(administrationAuthority));
 
 		Mockito.when(mockElectionEventRepository
 				.findNotBoundToAdministrationAuthorityElectionEvents(administrationAuthorityId, excludedElectionEventIds, pageRequest))
@@ -610,7 +608,7 @@ public class AdministrationAuthorityAndElectionEventsBindingServiceImplTest {
 	 */
 	private void prepareElectionEvents() {
 		Calendar date = Calendar.getInstance();
-		date.set(2015, 0, 1);
+		date.set(2015, Calendar.JANUARY, 1);
 
 		ElectionEvent ee1 = new ElectionEvent();
 		ee1.setId("1");

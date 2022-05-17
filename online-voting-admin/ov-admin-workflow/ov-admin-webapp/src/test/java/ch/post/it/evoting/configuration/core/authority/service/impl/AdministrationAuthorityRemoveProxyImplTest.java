@@ -11,10 +11,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.AdministrationAuthorityRemoveService;
 import ch.post.it.evoting.backoffice.election.information.authority.service.AdministrationAuthorityService;
@@ -35,6 +37,7 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 /**
  * The Class AdministrationAuthorityRemoveProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityRemoveProxyImplTest {
 
 	/**
@@ -72,14 +75,6 @@ public class AdministrationAuthorityRemoveProxyImplTest {
 	 */
 	@Mock
 	private AdministrationAuthorityRepository mockAdministrationAuthorityRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test remove election events happy path.

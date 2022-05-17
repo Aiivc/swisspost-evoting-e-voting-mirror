@@ -11,10 +11,12 @@ import java.util.Locale;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.translation.Translatable;
 import ch.post.it.evoting.backoffice.election.information.commons.translation.TranslationService;
@@ -37,6 +39,7 @@ import ch.post.it.evoting.configuration.core.export.service.ExportProxy;
 /**
  * The Class ExportProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ExportProxyImplTest {
 
 	/**
@@ -68,14 +71,6 @@ public class ExportProxyImplTest {
 	 */
 	@Mock
 	private ElectionEventTranslationService mockElectionEventTranslationService;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test get export of election events happy path for votation.

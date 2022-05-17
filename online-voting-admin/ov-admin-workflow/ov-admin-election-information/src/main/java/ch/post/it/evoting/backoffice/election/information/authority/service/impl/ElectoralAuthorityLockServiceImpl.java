@@ -5,12 +5,18 @@ package ch.post.it.evoting.backoffice.election.information.authority.service.imp
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+
+import ch.post.it.evoting.backoffice.election.information.JsonUtils;
 import ch.post.it.evoting.backoffice.election.information.authority.service.ElectoralAuthorityLockService;
 import ch.post.it.evoting.backoffice.election.information.commons.application.ActionOnResource;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
@@ -54,9 +60,9 @@ public class ElectoralAuthorityLockServiceImpl implements ElectoralAuthorityLock
 
 		lockedEntitiesResponse.setResourceType("ElectoralAuthority");
 
-		final List<ElectoralAuthority> electoralAuthorities = electoralAuthorityRepository.findAll(electoralAuthorityIds);
+		final List<ElectoralAuthority> electoralAuthorities = electoralAuthorityRepository.findAllById(electoralAuthorityIds);
 
-		if (electoralAuthorities == null || electoralAuthorities.isEmpty()) {
+		if (electoralAuthorities.isEmpty()) {
 			lockedEntitiesResponse.setNumberOfEntitiesNotFound(electoralAuthorityIds.size());
 			return lockedEntitiesResponse;
 		}
@@ -103,11 +109,11 @@ public class ElectoralAuthorityLockServiceImpl implements ElectoralAuthorityLock
 		for (final String electoralAuthorityId : electoralAuthorityIds) {
 			if (electoralAuthorityId != null) {
 
-				final ElectoralAuthority electoralAuthority = electoralAuthorityRepository.findOne(electoralAuthorityId);
+				final Optional<ElectoralAuthority> electoralAuthority = electoralAuthorityRepository.findById(electoralAuthorityId);
 
-				if (electoralAuthority != null) {
+				if (electoralAuthority.isPresent()) {
 
-					electionEventIdOther = electoralAuthority.getElectionEvent().getId();
+					electionEventIdOther = electoralAuthority.get().getElectionEvent().getId();
 
 					if (!electionEventIdOther.equals(electionEventId)) {
 						errors.add(ResponseError.createError("ElectoralAuthority", "id", electoralAuthorityId,

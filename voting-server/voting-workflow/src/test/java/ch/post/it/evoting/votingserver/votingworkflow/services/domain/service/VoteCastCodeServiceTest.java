@@ -45,7 +45,7 @@ public class VoteCastCodeServiceTest {
 
 	@BeforeClass
 	public static void setup() {
-		MockitoAnnotations.initMocks(VoteCastCodeServiceTest.class);
+		MockitoAnnotations.openMocks(VoteCastCodeServiceTest.class);
 	}
 
 	@Test

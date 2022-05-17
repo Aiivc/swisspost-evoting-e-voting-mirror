@@ -38,7 +38,6 @@ import ch.post.it.evoting.securedatamanager.batch.batch.GeneratedVotingCardOutpu
 import ch.post.it.evoting.securedatamanager.batch.batch.NodeContributions;
 import ch.post.it.evoting.securedatamanager.batch.batch.VotingCardGenerationJobExecutionContext;
 import ch.post.it.evoting.securedatamanager.batch.batch.VotingCardGenerator;
-import ch.post.it.evoting.securedatamanager.batch.batch.WriteVerificationDataTasklet;
 import ch.post.it.evoting.securedatamanager.batch.batch.listeners.VotingCardGeneratedOutputWriterListener;
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.ComputedValuesReader;
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.NodeContributionsReader;
@@ -56,9 +55,7 @@ import ch.post.it.evoting.securedatamanager.config.commons.config.model.authenti
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.AuthenticationKeyGeneratorStrategyType;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ChallengeGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.NodeContributionsPath;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersSerializationDestProvider;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.ChallengeGeneratorStrategyType;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.AuthenticationGeneratorFactory;
@@ -181,27 +178,6 @@ public class ConfigJobConfig {
 				.reader(generationOutputQueueReader)
 				.writer(compositeOutputWriter)
 				.listener(votingCardGeneratedOutputWriterListener).build();
-	}
-
-	@Bean
-	public Step writeVerificationDataStep(final CommonBatchInfrastructure commonBatchInfrastructure, final Tasklet writeVerificationDataTasklet) {
-		return commonBatchInfrastructure.getStepBuilder("writeVerificationData")
-				.tasklet(writeVerificationDataTasklet).build();
-	}
-
-	@Bean
-	@JobScope
-	Tasklet writeVerificationDataTasklet(final CommonBatchInfrastructure commonBatchInfrastructure, final JobExecutionObjectContext objectContext,
-			@Value("#{jobExecutionContext['" + Constants.BASE_PATH + "']}")
-			final String outputPath,
-			@Value("#{jobExecutionContext['" + Constants.VOTING_CARD_SET_ID + "']}")
-			final String votingCardSetId,
-			@Value("#{jobExecutionContext['" + Constants.VERIFICATION_CARD_SET_ID + "']}")
-			final String verificationCardSetId) {
-
-		final VotersSerializationDestProvider destProvider = commonBatchInfrastructure
-				.getDataSerializationProvider(outputPath, votingCardSetId, verificationCardSetId);
-		return new WriteVerificationDataTasklet(destProvider, objectContext);
 	}
 
 	@Bean

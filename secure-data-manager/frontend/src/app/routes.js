@@ -1,6 +1,17 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
+import splashTemplate from './views/splash/splash.html';
+import homeManageTemplate from './views/home-manage/home-manage.html';
+import electionEventListTemplate from './views/election-event-list/election-event-list.html';
+import administrationBoardListTemplate from './views/administration-board-list/administration-board-list.html';
+import electionEventManageTemplate from './views/election-event-manage/election-event-manage.html';
+import ballotsTemplate from './views/ballots/ballots.html';
+import votingCardsTemplate from './views/voting-cards/voting-cards.html';
+import electoralAuthoritiesTemplate from './views/electoral-authorities/electoral-authorities.html';
+import ballotBoxesTemplate from './views/ballot-boxes/ballot-boxes.html';
+
 angular
     .module('routes', ['ui.router'])
     .config(function ($urlRouterProvider, $stateProvider, $locationProvider) {
@@ -22,9 +33,15 @@ angular
                 url: '/splash',
                 views: {
                     'view@body': {
-                        templateUrl: 'app/views/splash/splash.html',
+                        template: splashTemplate,
                         controller: 'splash',
                     },
+                },
+                resolve: {
+                    lazyLoad: function($ocLazyLoad) {
+                        return import('./views/splash/splash')
+                            .then(module => $ocLazyLoad.load({name: module.default.name}));
+                    }
                 },
             })
 
@@ -32,9 +49,15 @@ angular
                 parent: 'body',
                 views: {
                     'view@body': {
-                        templateUrl: 'app/views/home-manage/home-manage.html',
+                        template: homeManageTemplate,
                         controller: 'home-manage', // NOSONAR Rule javascript:S1192 - False positive
                     },
+                },
+                resolve: {
+                    lazyLoad: function($ocLazyLoad) {
+                        return import('./views/home-manage/home-manage')
+                            .then(module => $ocLazyLoad.load({name: module.default.name}));
+                    }
                 },
             })
 
@@ -44,10 +67,15 @@ angular
                 url: '/election-event-list',
                 views: {
                     'election-event-list': {
-                        templateUrl:
-                            'app/views/election-event-list/election-event-list.html',
+                        template: electionEventListTemplate,
                         controller: 'election-event-list',
                     },
+                },
+                resolve: {
+                    lazyLoad: function($ocLazyLoad) {
+                        return import('./views/election-event-list/election-event-list')
+                            .then(module => $ocLazyLoad.load({name: module.default.name}));
+                    }
                 },
             })
 
@@ -57,10 +85,15 @@ angular
                 url: '/administration-board-list',
                 views: {
                     'administration-board-list': {
-                        templateUrl:
-                            'app/views/administration-board-list/administration-board-list.html',
+                        template: administrationBoardListTemplate,
                         controller: 'administration-board-list',
                     },
+                },
+                resolve: {
+                    lazyLoad: function($ocLazyLoad) {
+                        return import('./views/administration-board-list/administration-board-list')
+                            .then(module => $ocLazyLoad.load({name: module.default.name}));
+                    }
                 },
             })
 
@@ -71,10 +104,15 @@ angular
                 url: '/election-event-manage',
                 views: {
                     'view@body': {
-                        templateUrl:
-                            'app/views/election-event-manage/election-event-manage.html',
+                        template: electionEventManageTemplate,
                         controller: 'election-event-manage', // NOSONAR Rule javascript:S1192 - False positive
                     },
+                },
+                resolve: {
+                    lazyLoad: function($ocLazyLoad) {
+                        return import('./views/election-event-manage/election-event-manage')
+                            .then(module => $ocLazyLoad.load({name: module.default.name}));
+                    }
                 },
             })
 
@@ -84,9 +122,15 @@ angular
                 url: '/ballots',
                 views: {
                     ballots: {
-                        templateUrl: 'app/views/ballots/ballots.html',
+                        template: ballotsTemplate,
                         controller: 'ballots',
                     },
+                },
+                resolve: {
+                    lazyLoad: function($ocLazyLoad) {
+                        return import('./views/ballots/ballots')
+                            .then(module => $ocLazyLoad.load({name: module.default.name}));
+                    }
                 },
             })
 
@@ -96,9 +140,15 @@ angular
                 url: '/voting-cards',
                 views: {
                     'voting-cards': {
-                        templateUrl: 'app/views/voting-cards/voting-cards.html',
+                        template: votingCardsTemplate,
                         controller: 'voting-cards',
                     },
+                },
+                resolve: {
+                    lazyLoad: function($ocLazyLoad) {
+                        return import('./views/voting-cards/voting-cards')
+                            .then(module => $ocLazyLoad.load({name: module.default.name}));
+                    }
                 },
             })
 
@@ -108,10 +158,15 @@ angular
                 url: '/electoral-authorities',
                 views: {
                     'electoral-authorities': {
-                        templateUrl:
-                            'app/views/electoral-authorities/electoral-authorities.html',
+                        template: electoralAuthoritiesTemplate,
                         controller: 'electoral-authorities',
                     },
+                },
+                resolve: {
+                    lazyLoad: function($ocLazyLoad) {
+                        return import('./views/electoral-authorities/electoral-authorities')
+                            .then(module => $ocLazyLoad.load({name: module.default.name}));
+                    }
                 },
             })
 
@@ -121,9 +176,15 @@ angular
                 url: '/ballot-boxes',
                 views: {
                     'ballot-boxes': {
-                        templateUrl: 'app/views/ballot-boxes/ballot-boxes.html',
+                        template: ballotBoxesTemplate,
                         controller: 'ballot-boxes',
                     },
+                },
+                resolve: {
+                    lazyLoad: function($ocLazyLoad) {
+                        return import('./views/ballot-boxes/ballot-boxes')
+                            .then(module => $ocLazyLoad.load({name: module.default.name}));
+                    }
                 },
             });
     });

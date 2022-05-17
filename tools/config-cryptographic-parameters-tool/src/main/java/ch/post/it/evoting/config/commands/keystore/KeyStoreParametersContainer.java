@@ -7,7 +7,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.nio.file.Path;
-import java.util.Date;
+import java.time.LocalDate;
 import java.util.Locale;
 
 import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
@@ -19,12 +19,12 @@ public final class KeyStoreParametersContainer {
 
 	private final String alias;
 	private final Path outputPath;
-	private final Date validFrom;
-	private final Date validUntil;
+	private final LocalDate validFrom;
+	private final LocalDate validUntil;
 	private final AuthorityInformation authorityInformation;
 	private final int passwordLength;
 
-	private KeyStoreParametersContainer(final String alias, final Path outputPath, final Date validFrom, final Date validUntil,
+	private KeyStoreParametersContainer(final String alias, final Path outputPath, final LocalDate validFrom, final LocalDate validUntil,
 			final AuthorityInformation authorityInformation, final int passwordLength) {
 		checkNotNull(alias);
 		checkNotNull(outputPath);
@@ -33,7 +33,7 @@ public final class KeyStoreParametersContainer {
 		checkNotNull(authorityInformation);
 
 		checkArgument(!alias.isEmpty(), "alias must not be empty.");
-		checkArgument(validFrom.before(validUntil), "validFrom must be set before validuntil.");
+		checkArgument(validFrom.isBefore(validUntil), "validFrom must be set before validuntil.");
 		checkArgument(passwordLength > 0, "passwordLength must be greater than 0.");
 
 		this.alias = alias.toLowerCase(Locale.ROOT);
@@ -52,11 +52,11 @@ public final class KeyStoreParametersContainer {
 		return outputPath;
 	}
 
-	public Date getValidFrom() {
+	public LocalDate getValidFrom() {
 		return validFrom;
 	}
 
-	public Date getValidUntil() {
+	public LocalDate getValidUntil() {
 		return validUntil;
 	}
 
@@ -75,8 +75,8 @@ public final class KeyStoreParametersContainer {
 	public static class Builder {
 		private String alias;
 		private Path outputPath;
-		private Date validFrom;
-		private Date validUntil;
+		private LocalDate validFrom;
+		private LocalDate validUntil;
 		private AuthorityInformation authorityInformation;
 		private int passwordLength;
 
@@ -90,12 +90,12 @@ public final class KeyStoreParametersContainer {
 			return this;
 		}
 
-		public Builder setValidFrom(Date validFrom) {
+		public Builder setValidFrom(LocalDate validFrom) {
 			this.validFrom = validFrom;
 			return this;
 		}
 
-		public Builder setValidUntil(Date validUntil) {
+		public Builder setValidUntil(LocalDate validUntil) {
 			this.validUntil = validUntil;
 			return this;
 		}

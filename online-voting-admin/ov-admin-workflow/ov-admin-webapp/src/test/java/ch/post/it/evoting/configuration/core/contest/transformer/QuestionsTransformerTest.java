@@ -9,11 +9,11 @@ import static java.util.Collections.singleton;
 import static java.util.Collections.singletonList;
 import static org.hamcrest.CoreMatchers.hasItem;
 import static org.hamcrest.CoreMatchers.is;
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertThat;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Matchers.anyObject;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
@@ -24,11 +24,12 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 
-import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockitoAnnotations;
+import org.mockito.Mockito;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.model.entity.Attribute;
 import ch.post.it.evoting.backoffice.election.information.model.entity.Option;
@@ -36,6 +37,7 @@ import ch.post.it.evoting.backoffice.election.information.model.entity.Question;
 import ch.post.it.evoting.backoffice.election.information.model.repository.QuestionRepository;
 import ch.post.it.evoting.configuration.core.contest.rest.resource.QuestionRESTData;
 
+@RunWith(MockitoJUnitRunner.class)
 public class QuestionsTransformerTest {
 
 	@Mock
@@ -48,16 +50,7 @@ public class QuestionsTransformerTest {
 	private QuestionRepository questionRepository;
 
 	@InjectMocks
-	private QuestionsTransformer classUnderTest = new QuestionsTransformer();
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		classUnderTest = new QuestionsTransformer();
-		MockitoAnnotations.initMocks(this);
-	}
+	private QuestionsTransformer classUnderTest;
 
 	/*
 	 * Test that question attributes are generated for a votation model on create:
@@ -88,11 +81,13 @@ public class QuestionsTransformerTest {
 		// Create votation question attributes
 
 		Attribute votationQuestionAttribute1 = new Attribute();
-		votationQuestionAttribute1.setAlias("QUESTION1");
+		final String q1Alias = "QUESTION1";
+		votationQuestionAttribute1.setAlias(q1Alias);
 		votationQuestionAttribute1.setExtraDataType("NONE");
 
 		Attribute votationQuestionAttribute2 = new Attribute();
-		votationQuestionAttribute2.setAlias("QUESTION2");
+		final String q2Alias = "QUESTION2";
+		votationQuestionAttribute2.setAlias(q2Alias);
 		votationQuestionAttribute2.setExtraDataType("NONE");
 
 		// Build attributes structure (LINKING CHOICES TO QUESTIONS)
@@ -114,7 +109,7 @@ public class QuestionsTransformerTest {
 
 		// Voting for CHOICE 3
 		QuestionRESTData questionRequestData = new QuestionRESTData();
-		questionRequestData.setAlias("QUESTION1");
+		questionRequestData.setAlias(q1Alias);
 		questionRequestData.setMax("1");
 		questionRequestData.setMin("1");
 		questionRequestData.setWriteIn("false");
@@ -125,7 +120,7 @@ public class QuestionsTransformerTest {
 
 		// Voting for CHOICE 3
 		QuestionRESTData questionRequestData2 = new QuestionRESTData();
-		questionRequestData2.setAlias("QUESTION2");
+		questionRequestData2.setAlias(q2Alias);
 		questionRequestData2.setMax("1");
 		questionRequestData2.setMin("1");
 		questionRequestData2.setWriteIn("false");
@@ -144,17 +139,17 @@ public class QuestionsTransformerTest {
 		writeInAttributeForQuestion.setAlias("WRITEINALIAS");
 		writeInAttributeForQuestion.setExtraDataType("NONE");
 		// Creating mock options
-		List<Option> q1Options = asList(new Option(), new Option());
-		List<Option> q2Options = singletonList(new Option());
+		List<Option> q1Options = asList(Mockito.mock(Option.class), Mockito.mock(Option.class));
+		List<Option> q2Options = singletonList(Mockito.mock(Option.class));
 		List<Option> blankOptions = emptyList();
-		List<Option> writeInOptions = asList();
+		List<Option> writeInOptions = emptyList();
 		// Expectation
-		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(anyObject(), anyObject())).thenReturn(blankAttributeForQuestion);
-		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(anyObject())).thenReturn(writeInAttributeForQuestion);
-		when(attributesTransformer.createQuestionAttribute(anyObject())).thenReturn(votationQuestionAttribute1);
-		when(optionsGenerator.generate(anyObject(), anyObject(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
-		when(optionsGenerator.generateBlanks(anyObject(), anyObject(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
-		when(optionsGenerator.generateWriteIns(anyObject(), anyObject(), anyString(), anyString())).thenReturn(writeInOptions);
+		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(any(), any())).thenReturn(blankAttributeForQuestion);
+		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(any())).thenReturn(writeInAttributeForQuestion);
+		when(attributesTransformer.createQuestionAttribute(any())).thenReturn(votationQuestionAttribute1);
+		when(optionsGenerator.generate(any(), any(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
+		when(optionsGenerator.generateBlanks(any(), any(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
+		when(optionsGenerator.generateWriteIns(any(), any(), anyString(), anyString())).thenReturn(writeInOptions);
 
 		String fullBlank = "false";
 		/*
@@ -270,13 +265,10 @@ public class QuestionsTransformerTest {
 		existingQuestion.addOptions(new HashSet<>(q1Options));
 
 		// Expectation
-		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(anyObject(), anyObject())).thenReturn(blankAttributeForQuestion);
-		when(questionRepository.findOne(anyString())).thenReturn(existingQuestion);
-		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(anyObject())).thenReturn(writeInAttributeForQuestion);
-		when(attributesTransformer.createQuestionAttribute(anyObject())).thenReturn(votationQuestionAttribute1);
-		when(optionsGenerator.generate(anyObject(), anyObject(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
-		when(optionsGenerator.generateBlanks(anyObject(), anyObject(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
-		when(optionsGenerator.generateWriteIns(anyObject(), anyObject(), anyString(), anyString())).thenReturn(writeInOptions);
+		when(questionRepository.findById(anyString())).thenReturn(Optional.of(existingQuestion));
+		when(optionsGenerator.generate(any(), any(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
+		when(optionsGenerator.generateBlanks(any(), any(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
+		when(optionsGenerator.generateWriteIns(any(), any(), anyString(), anyString())).thenReturn(writeInOptions);
 
 		String fullBlank = "false";
 		/*
@@ -289,10 +281,9 @@ public class QuestionsTransformerTest {
 		Optional<Question> createdQuestion1Optional = questions.stream()
 				.filter(createdQuestion -> createdQuestion.getAttribute().getAlias().equals(existingQuestionRequestData.getAlias())).findAny();
 
-		Question createdQuestion1 = createdQuestion1Optional.get();
-
 		assertThat(questions.size(), is(1));
 		assertTrue(createdQuestion1Optional.isPresent());
+		Question createdQuestion1 = createdQuestion1Optional.get();
 		assertThat(createdQuestion1.getAttribute().getAlias(), is(existingQuestionRequestData.getAlias()));
 
 		// check that the attribute is not created but taken from the structure.
@@ -388,14 +379,14 @@ public class QuestionsTransformerTest {
 		List<Option> writeInOptions = emptyList();
 
 		// Expectation
-		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(anyObject(), anyObject())).thenReturn(blankAttributeForQuestion);
-		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(anyObject())).thenReturn(writeInAttributeForQuestion);
+		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(any(), any())).thenReturn(blankAttributeForQuestion);
+		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(any())).thenReturn(writeInAttributeForQuestion);
 		when(attributesTransformer.createQuestionAttribute(candidatesQuestionRequestData.getAlias())).thenReturn(candidatesQuestionAttribute);
 		when(attributesTransformer.createQuestionAttribute(listQuestionRequestData.getAlias())).thenReturn(listQuestionAttribute);
 		when(attributesTransformer.createQuestionAttribute(candidatesQuestionRequestData.getAlias())).thenReturn(candidatesQuestionAttribute);
-		when(optionsGenerator.generate(anyObject(), anyObject(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
-		when(optionsGenerator.generateBlanks(anyObject(), anyObject(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
-		when(optionsGenerator.generateWriteIns(anyObject(), anyObject(), anyString(), anyString())).thenReturn(writeInOptions);
+		when(optionsGenerator.generate(any(), any(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
+		when(optionsGenerator.generateBlanks(any(), any(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
+		when(optionsGenerator.generateWriteIns(any(), any(), anyString(), anyString())).thenReturn(writeInOptions);
 
 		String fullBlank = "false";
 		/*
@@ -410,13 +401,13 @@ public class QuestionsTransformerTest {
 
 		Optional<Question> createdCandidatesQuestionOptional = questions.stream()
 				.filter(createdQuestion -> createdQuestion.getAttribute().getAlias().equals(candidatesQuestionRequestData.getAlias())).findAny();
+		assertTrue(createdCandidatesQuestionOptional.isPresent());
 		Question createdCandidatesQuestion = createdCandidatesQuestionOptional.get();
 		Optional<Question> createdListQuestionOptional = questions.stream()
 				.filter(createdQuestion -> createdQuestion.getAttribute().getAlias().equals(listQuestionRequestData.getAlias())).findAny();
+		assertTrue(createdListQuestionOptional.isPresent());
 		Question createdListQuestion = createdListQuestionOptional.get();
 
-		assertTrue(createdCandidatesQuestionOptional.isPresent());
-		assertTrue(createdListQuestionOptional.isPresent());
 		assertThat(createdCandidatesQuestion.getAttribute().getAlias(), is(candidatesQuestionRequestData.getAlias()));
 		assertThat(createdListQuestion.getAttribute().getAlias(), is(listQuestionRequestData.getAlias()));
 
@@ -539,16 +530,12 @@ public class QuestionsTransformerTest {
 		List<Option> writeInOptions = emptyList();
 
 		// Expectation
-		when(questionRepository.findOne("candidatesExistingQuestion")).thenReturn(candidatesExistingQuestion);
-		when(questionRepository.findOne("listExistingQuestion")).thenReturn(listExistingQuestion);
+		when(questionRepository.findById("candidatesExistingQuestion")).thenReturn(Optional.of(candidatesExistingQuestion));
+		when(questionRepository.findById("listExistingQuestion")).thenReturn(Optional.of(listExistingQuestion));
 
-		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(anyObject(), anyObject())).thenReturn(blankAttributeForQuestion);
-		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(anyObject())).thenReturn(writeInAttributeForQuestion);
-		when(attributesTransformer.createQuestionAttribute(candidatesQuestionRequestData.getAlias())).thenReturn(candidatesQuestionAttribute);
-		when(attributesTransformer.createQuestionAttribute(listQuestionRequestData.getAlias())).thenReturn(listQuestionAttribute);
-		when(optionsGenerator.generate(anyObject(), anyObject(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
-		when(optionsGenerator.generateBlanks(anyObject(), anyObject(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
-		when(optionsGenerator.generateWriteIns(anyObject(), anyObject(), anyString(), anyString())).thenReturn(writeInOptions);
+		when(optionsGenerator.generate(any(), any(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
+		when(optionsGenerator.generateBlanks(any(), any(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
+		when(optionsGenerator.generateWriteIns(any(), any(), anyString(), anyString())).thenReturn(writeInOptions);
 
 		String fullBlank = "false";
 
@@ -563,11 +550,13 @@ public class QuestionsTransformerTest {
 		Optional<Question> createdCandidatesQuestionOptional = questions.stream()
 				.filter(createdQuestion -> createdQuestion.getAttribute().getAlias().equals(candidatesQuestionRequestData.getAlias())).findAny();
 
+		assertTrue(createdCandidatesQuestionOptional.isPresent());
 		Question createdCandidatesQuestion = createdCandidatesQuestionOptional.get();
 
 		Optional<Question> createdListQuestionOptional = questions.stream()
 				.filter(createdQuestion -> createdQuestion.getAttribute().getAlias().equals(listQuestionRequestData.getAlias())).findAny();
 
+		assertTrue(createdListQuestionOptional.isPresent());
 		Question createdListQuestion = createdListQuestionOptional.get();
 
 		assertThat(questions.size(), is(2));
@@ -680,12 +669,12 @@ public class QuestionsTransformerTest {
 		List<Option> q2WriteInOptions = singletonList(new Option());
 
 		// Expectation
-		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(anyObject(), anyObject())).thenReturn(blankAttributeForQuestion);
-		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(anyObject())).thenReturn(writeInAttributeForQuestion);
-		when(attributesTransformer.createQuestionAttribute(anyObject())).thenReturn(votationQuestionAttribute1);
-		when(optionsGenerator.generate(anyObject(), anyObject(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
-		when(optionsGenerator.generateBlanks(anyObject(), anyObject(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
-		when(optionsGenerator.generateWriteIns(anyObject(), anyObject(), anyString(), anyString())).thenReturn(q1WriteInOptions)
+		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(any(), any())).thenReturn(blankAttributeForQuestion);
+		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(any())).thenReturn(writeInAttributeForQuestion);
+		when(attributesTransformer.createQuestionAttribute(any())).thenReturn(votationQuestionAttribute1);
+		when(optionsGenerator.generate(any(), any(), anyString())).thenReturn(q1Options).thenReturn(q2Options);
+		when(optionsGenerator.generateBlanks(any(), any(), anyString(), anyString(), anyString())).thenReturn(blankOptions);
+		when(optionsGenerator.generateWriteIns(any(), any(), anyString(), anyString())).thenReturn(q1WriteInOptions)
 				.thenReturn(q2WriteInOptions);
 
 		String fullBlank = "false";
@@ -794,12 +783,12 @@ public class QuestionsTransformerTest {
 		List<QuestionRESTData> questionsRequestData = asList(questionRequestData, questionRequestData2);
 
 		// Expectation
-		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(anyObject(), anyObject())).thenCallRealMethod();
-		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(anyObject())).thenCallRealMethod();
-		when(attributesTransformer.createQuestionAttribute(anyObject())).thenCallRealMethod();
-		when(optionsGenerator.generate(anyObject(), anyObject(), anyString())).thenCallRealMethod();
-		when(optionsGenerator.generateBlanks(anyObject(), anyObject(), anyString(), anyString(), anyString())).thenCallRealMethod();
-		when(optionsGenerator.generateWriteIns(anyObject(), anyObject(), anyString(), anyString())).thenCallRealMethod();
+		when(attributesTransformer.fromQuestionRequestDataToBlankAttribute(any(), any())).thenCallRealMethod();
+		when(attributesTransformer.fromQuestionRequestDataToWriteInAttribute(any())).thenCallRealMethod();
+		when(attributesTransformer.createQuestionAttribute(any())).thenCallRealMethod();
+		when(optionsGenerator.generate(any(), any(), anyString())).thenCallRealMethod();
+		when(optionsGenerator.generateBlanks(any(), any(), anyString(), anyString(), anyString())).thenCallRealMethod();
+		when(optionsGenerator.generateWriteIns(any(), any(), anyString(), anyString())).thenCallRealMethod();
 
 		String fullBlank = "false";
 		/*

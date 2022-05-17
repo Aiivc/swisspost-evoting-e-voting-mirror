@@ -7,12 +7,11 @@ import java.util.List;
 
 import javax.ws.rs.core.MediaType;
 
-import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
+import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
-import ch.post.it.evoting.domain.voting.sendvote.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
@@ -97,7 +96,7 @@ public interface MessageBrokerOrchestratorClient {
 	 */
 	@POST("api/v1/configuration/electioncontext/electionevent/{electionEventId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	Call<List<ElectionContextResponsePayload>> saveElectionEventContext(
+	Call<Void> uploadElectionEventContext(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Body

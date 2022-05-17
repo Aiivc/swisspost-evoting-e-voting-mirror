@@ -10,10 +10,12 @@ import java.io.IOException;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.core.io.InputStreamResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +34,7 @@ import ch.post.it.evoting.configuration.core.votingCard.service.VotingCardProxy;
 /**
  * The Class VotingCardControllerTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardControllerTest {
 
 	/**
@@ -57,14 +60,6 @@ public class VotingCardControllerTest {
 	 */
 	@Mock
 	private VotingCardDownloadProxy mockVotingCardDownloadProxy;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test get voting card set list happy path.

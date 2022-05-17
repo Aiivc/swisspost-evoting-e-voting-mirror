@@ -1,42 +1,44 @@
 // sv-layout
 // ----------------------------------------
 
+@use 'variables';
+
 .sv-viewport-wrapper {
-  @include display-flex();
-  @include flex-direction(row);
+  display: flex;
+  flex-direction: row;
   height: 100%;
 }
 
 sv-sidebar {
-  @include display-flex();
-  @include flex-direction(column);
+  display: flex;
+  flex-direction: column;
   max-width: 17.5em;
 
   .sv-nav {
-    padding: ($layout-gutter-width / 2);
+    padding: (variables.$layout-gutter-width * .5);
     overflow: auto;
 
     .md-button {
-      @include display-flex();
-      @include align-items(center);
+      display: flex;
+      align-items: center;
       width: 100%;
       margin: .5em 0;
 
       md-icon {
-        margin: 0 ($layout-gutter-width / 2) 0 0;
+        margin: 0 (variables.$layout-gutter-width * .5) 0 0;
 
         [dir="rtl"] & {
-          margin: 0 0 0 ($layout-gutter-width / 2);
+          margin: 0 0 0 (variables.$layout-gutter-width * .5);
         }
       }
 
       .sv-button-label {
         text-align: left;
-        margin: 0 ($layout-gutter-width / 2) 0 0;
+        margin: 0 (variables.$layout-gutter-width * .5) 0 0;
 
         [dir="rtl"] & {
           text-align: right;
-          margin: 0 0 0 ($layout-gutter-width / 2);
+          margin: 0 0 0 (variables.$layout-gutter-width * .5);
         }
 
         overflow: hidden;
@@ -46,7 +48,7 @@ sv-sidebar {
   }
 
   .lang-selector {
-    @include display-flex();
+    display: flex;
     height: 36px;
     margin: .5em 0;
     padding: 0 1em;
@@ -101,19 +103,19 @@ sv-sidebar {
 }
 
 .sv-main {
-  @include flex(1);
-  @include display-flex();
-  @include flex-direction(column);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 
   .sv-content {
-    @include flex(1);
-    @include display-flex();
-    @include flex-direction(column);
+    flex: 1;
+    display: flex;
+    flex-direction: column;
 
     > .sv-content-view {
-      @include flex(1);
-      @include display-flex();
-      @include flex-direction(column);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
     }
   }
 }
@@ -121,12 +123,9 @@ sv-sidebar {
 // animation
 .sv-content > * {
   opacity: 1;
-  -webkit-transition: opacity .5s; /* Safari */
   transition: opacity .5s;
 
   &[ng\:cloak], &[ng-cloak], &[data-ng-cloak], &[x-ng-cloak], &.ng-cloak, &.x-ng-cloak {
-    display: -webkit-flex !important;
-    display: -ms-flexbox !important;
     display: flex !important;
     opacity: 0;
   }
@@ -137,9 +136,9 @@ sv-sidebar {
 }
 
 .sv-toolbar {
-  @include display-flex();
-  @include flex-direction(row);
-  @include align-items(center);
+  display: flex;
+  flex-direction: row;
+  align-items: center;
   min-height: 3.313em;
   line-height: 2.25em;
 
@@ -163,19 +162,19 @@ sv-sidebar {
   }
 
   .sv-toolbar-path {
-    @include flex(1);
-    padding: ($layout-gutter-width / 2);
+    flex: 1;
+    padding: (variables.$layout-gutter-width * .5);
   }
 
   .sv-toolbar-action {
-    @include display-flex();
-    padding: ($layout-gutter-width / 2);
+    display: flex;
+    padding: (variables.$layout-gutter-width * .5);
 
     > * {
-      margin-left: ($layout-gutter-width / 2);
+      margin-left: (variables.$layout-gutter-width * .5);
 
       [dir="rtl"] & {
-        margin-right: ($layout-gutter-width / 2);
+        margin-right: (variables.$layout-gutter-width * .5);
         margin-left: 0;
       }
     }

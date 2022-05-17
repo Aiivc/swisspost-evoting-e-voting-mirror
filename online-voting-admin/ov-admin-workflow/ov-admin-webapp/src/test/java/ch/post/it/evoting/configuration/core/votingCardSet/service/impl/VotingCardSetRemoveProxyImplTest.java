@@ -11,10 +11,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.RemoveEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
@@ -33,6 +35,7 @@ import ch.post.it.evoting.configuration.core.votingCardSet.service.VotingCardSet
 /**
  * The Class VotingCardSetRemoveProxyServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardSetRemoveProxyImplTest {
 
 	/**
@@ -70,14 +73,6 @@ public class VotingCardSetRemoveProxyImplTest {
 	 */
 	@Mock
 	private VotingCardSetRepository mockVotingCardSetRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test remove voting card sets happy path.

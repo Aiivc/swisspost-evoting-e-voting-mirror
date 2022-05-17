@@ -9,10 +9,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
+import java.util.SortedMap;
 
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSortedMap;
 
 /**
  * Regroups the outputs produced by the GenCMTable algorithm.
@@ -21,7 +21,7 @@ import com.google.common.collect.ImmutableMap;
 public class GenCMTableOutput {
 	private static final int l_HB64 = GenCMTableService.BASE64_ENCODE_HASH_OUTPUT_LENGTH;
 
-	private final ImmutableMap<String, String> returnCodesMappingTable;
+	private final ImmutableSortedMap<String, String> returnCodesMappingTable;
 	private final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
 	private final ImmutableList<String> shortVoteCastReturnCodes;
 
@@ -40,14 +40,14 @@ public class GenCMTableOutput {
 	 *                                      <li>The {@code returnCodesMappingTable} size is not equal to N_E * (n + 1).</li>
 	 *                                  </ul>
 	 */
-	private GenCMTableOutput(final Map<String, String> returnCodesMappingTable, final List<List<String>> shortChoiceReturnCodes,
+	private GenCMTableOutput(final SortedMap<String, String> returnCodesMappingTable, final List<List<String>> shortChoiceReturnCodes,
 			final List<String> shortVoteCastReturnCodes) {
 
 		checkNotNull(returnCodesMappingTable);
 		checkNotNull(shortChoiceReturnCodes);
 		checkNotNull(shortVoteCastReturnCodes);
 
-		final ImmutableMap<String, String> returnCodesMappingTableCopy = ImmutableMap.copyOf(returnCodesMappingTable);
+		final ImmutableSortedMap<String, String> returnCodesMappingTableCopy = ImmutableSortedMap.copyOf(returnCodesMappingTable);
 		final ImmutableList<ImmutableList<String>> shortChoiceReturnCodesCopy = shortChoiceReturnCodes.stream()
 				.map(ImmutableList::copyOf)
 				.collect(ImmutableList.toImmutableList());
@@ -84,7 +84,7 @@ public class GenCMTableOutput {
 		this.shortVoteCastReturnCodes = shortVoteCastReturnCodesCopy;
 	}
 
-	public Map<String, String> getReturnCodesMappingTable() {
+	public SortedMap<String, String> getReturnCodesMappingTable() {
 		return returnCodesMappingTable;
 	}
 
@@ -97,11 +97,11 @@ public class GenCMTableOutput {
 	}
 
 	public static class Builder {
-		private Map<String, String> returnCodesMappingTable;
+		private SortedMap<String, String> returnCodesMappingTable;
 		private List<List<String>> shortChoiceReturnCodes;
 		private List<String> shortVoteCastReturnCodes;
 
-		public Builder setReturnCodesMappingTable(final Map<String, String> returnCodesMappingTable) {
+		public Builder setReturnCodesMappingTable(final SortedMap<String, String> returnCodesMappingTable) {
 			this.returnCodesMappingTable = returnCodesMappingTable;
 			return this;
 		}

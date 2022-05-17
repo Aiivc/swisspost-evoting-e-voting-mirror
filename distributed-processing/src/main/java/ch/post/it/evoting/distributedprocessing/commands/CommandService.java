@@ -26,7 +26,7 @@ public class CommandService {
 		checkNotNull(commandId);
 		checkNotNull(payload);
 
-		final Command command = new Command.Builder()
+		final Command command = Command.builder()
 				.commandId(commandId)
 				.requestPayload(payload)
 				.requestDateTime(LocalDateTime.now())
@@ -90,13 +90,13 @@ public class CommandService {
 		return commandRepository.findById(commandId);
 	}
 
-	public Optional<Command> findSemanticallyIdenticalCommand(final CommandId commandId) {
+	public List<Command> findSemanticallyIdenticalCommand(final CommandId commandId) {
 		checkNotNull(commandId);
 
 		final String contextId = commandId.getContextId();
 		final String context = commandId.getContext();
 		final Integer nodeId = commandId.getNodeId();
 
-		return commandRepository.findByContextIdAndContextAndNodeId(contextId, context, nodeId);
+		return commandRepository.findAllByContextIdAndContextAndNodeId(contextId, context, nodeId);
 	}
 }

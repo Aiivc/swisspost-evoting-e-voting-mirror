@@ -44,7 +44,7 @@ public class VoteServiceTest {
 
 	@Before
 	public void init() {
-		MockitoAnnotations.initMocks(VoteServiceTest.class);
+		MockitoAnnotations.openMocks(VoteServiceTest.class);
 	}
 
 	@Test

@@ -5,7 +5,7 @@ package ch.post.it.evoting.configuration.core.export.rest.assembly;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -15,10 +15,12 @@ import java.util.Set;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.model.entity.Attribute;
 import ch.post.it.evoting.backoffice.election.information.model.entity.ElectionRepresentation;
@@ -31,6 +33,7 @@ import ch.post.it.evoting.configuration.core.export.rest.resource.OptionExportRe
 /**
  * The class for testing exporting Option list.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class OptionExportResourceListBuilderTest {
 
 	@InjectMocks
@@ -40,11 +43,6 @@ public class OptionExportResourceListBuilderTest {
 	 */
 	@Mock
 	private ElectionRepresentationRepository mockElectionRepresentationRepository;
-
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	@Test
 	public void testBuildHappyPathDDNB() {

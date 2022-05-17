@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +23,7 @@ import ch.post.it.evoting.backoffice.election.information.commons.application.Ac
 import ch.post.it.evoting.backoffice.election.information.commons.logging.LogUtil;
 import ch.post.it.evoting.backoffice.election.information.commons.util.SortingUtils;
 import ch.post.it.evoting.backoffice.election.information.model.entity.BallotBox;
+import ch.post.it.evoting.backoffice.election.information.model.entity.Option;
 import ch.post.it.evoting.backoffice.election.information.model.entity.VotingCardSet;
 import ch.post.it.evoting.backoffice.election.information.model.repository.BallotBoxRepository;
 import ch.post.it.evoting.backoffice.election.information.model.repository.VotingCardSetRepository;
@@ -64,11 +66,12 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 
 		final VotingCardSetPage emptyVotingCardSetPage = new VotingCardSetPage(0, 0L, 0, 0, 0, new ArrayList<VotingCardSet>(), "N/A", "N/A");
 
-		final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
+		final Optional<BallotBox> ballotBoxOpt = ballotBoxRepository.findById(ballotBoxId);
 
-		if (ballotBox == null) {
+		if (!ballotBoxOpt.isPresent()) {
 			return emptyVotingCardSetPage;
 		}
+		final BallotBox ballotBox = ballotBoxOpt.get();
 
 		if (ballotBox.getElectionEvent() == null || ballotBox.getElectionEvent().getId().length() == 0) {
 			return emptyVotingCardSetPage;
@@ -79,7 +82,7 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
 		Page<VotingCardSet> page = null;
 		VotingCardSetPage votingCardSetPage = null;
@@ -112,17 +115,13 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + ballotBoxId + " Binding voting card sets to ballot box.");
 
-		final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
-		if (ballotBox == null) {
-			throw new VotingCardSetsBallotBoxesBindingException("Ballot box id not found");
-		}
+		final BallotBox ballotBox = ballotBoxRepository.findById(ballotBoxId)
+				.orElseThrow(() -> new VotingCardSetsBallotBoxesBindingException("Ballot box id not found"));
 
 		for (final String votingCardSetId : votingCardSetIds) {
 
-			final VotingCardSet votingCardSet = votingCardSetRepository.findOne(votingCardSetId);
-			if (votingCardSet == null) {
-				throw new VotingCardSetsBallotBoxesBindingException("Voting card set id not found");
-			}
+			final VotingCardSet votingCardSet = votingCardSetRepository.findById(votingCardSetId)
+					.orElseThrow(() -> new VotingCardSetsBallotBoxesBindingException("Voting card set id not found"));
 
 			// In case a voting card set belongs to a ballot box unbind it
 			final BallotBox balBox = votingCardSet.getBallotBox();
@@ -154,11 +153,8 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 
 		LogUtil.debug(ActionOnResource.UNBIND, "OBJECT_ID=" + ballotBoxId + " Unbinding voting card sets from ballot box.");
 
-		final BallotBox ballotBox = ballotBoxRepository.findOne(ballotBoxId);
-
-		if (ballotBox == null) {
-			throw new VotingCardSetsBallotBoxesBindingException("Ballot box id not found");
-		}
+		final BallotBox ballotBox = ballotBoxRepository.findById(ballotBoxId)
+				.orElseThrow(() -> new VotingCardSetsBallotBoxesBindingException("Ballot box id not found"));
 
 		if (ballotBox.getVotingCardSets().isEmpty()) {
 			return;
@@ -191,11 +187,8 @@ public class VotingCardSetsAndBallotBoxesBindingServiceImpl implements VotingCar
 		BallotBox ballotBox = null;
 
 		if (boundBallotBoxId != null) {
-			ballotBox = ballotBoxRepository.findOne(boundBallotBoxId);
-
-			if (ballotBox == null) {
-				throw new BallotBoxesBallotsBindingException("Ballot box id not found");
-			}
+			ballotBox = ballotBoxRepository.findById(boundBallotBoxId)
+					.orElseThrow(() -> new BallotBoxesBallotsBindingException("Ballot box id not found"));
 		}
 
 		votingCardSet.setBallotBox(ballotBox);

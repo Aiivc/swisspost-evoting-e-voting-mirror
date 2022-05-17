@@ -7,15 +7,12 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidat
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
-import ch.post.it.evoting.controlcomponents.voting.EncryptedVerifiableVoteEntity;
 import ch.post.it.evoting.controlcomponents.voting.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -24,8 +21,6 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
 
 /**
  * Provides functionalities to retrieve the MixnetInitialPayload of a ballot box.
@@ -51,7 +46,7 @@ public class MixnetInitialPayloadService {
 	 */
 	@SuppressWarnings("java:S117")
 	public MixnetInitialPayload getMixnetInitialPayload(final String electionEventId, final String ballotBoxId,
-			final int numberOfAllowedWriteInsPlusOne, final List<EncryptedVerifiableVoteEntity> controlComponentsListOfConfirmedVotes,
+			final int numberOfAllowedWriteInsPlusOne, final List<String> controlComponentsListOfConfirmedVotes,
 			final ElGamalMultiRecipientPublicKey electionPublicKey) {
 
 		final String ee = validateUUID(electionEventId);
@@ -61,20 +56,15 @@ public class MixnetInitialPayloadService {
 		final int delta = electionPublicKey.size();
 		checkArgument(delta_hat <= delta, "The election public key must have at least as many elements as the number of allowed write-ins + 1.");
 
-		final List<EncryptedVerifiableVoteEntity> L_confirmedVotes_j = checkNotNull(controlComponentsListOfConfirmedVotes);
+		final List<String> L_confirmedVotes_j = checkNotNull(controlComponentsListOfConfirmedVotes);
 		final int N_C = L_confirmedVotes_j.size();
 		final ElGamalMultiRecipientPublicKey EL_pk = checkNotNull(electionPublicKey);
 		final GqGroup gqGroup = EL_pk.getGroup();
-		final VerificationCardEntity verificationCardEntity = controlComponentsListOfConfirmedVotes.get(0).getVerificationCardEntity();
-		final String verificationCardId = verificationCardEntity.getVerificationCardId();
-		final String verificationCardSetId = verificationCardEntity.getVerificationCardSetEntity().getVerificationCardSetId();
 
 		// Operation
-		final Stream<EncryptedVerifiableVoteEntity> L_orderedVotes_j = order(L_confirmedVotes_j);
+		final Stream<String> L_orderedVotes_j = order(L_confirmedVotes_j);
 		final List<ElGamalMultiRecipientCiphertext> c_init_j = L_orderedVotes_j
-				.map(entity -> new ContextIds(ee, verificationCardSetId, verificationCardId))
-				.map(contextIds -> encryptedVerifiableVoteService.getEncryptedVerifiableVote(verificationCardId))
-				.map(EncryptedVerifiableVote::getEncryptedVote)
+				.map(encryptedVerifiableVoteService::getEncryptedVote)
 				.collect(Collectors.toList());
 
 		if (N_C < 2) {
@@ -88,9 +78,8 @@ public class MixnetInitialPayloadService {
 		return new MixnetInitialPayload(ee, bb, gqGroup, c_init_j, EL_pk);
 	}
 
-	private Stream<EncryptedVerifiableVoteEntity> order(final List<EncryptedVerifiableVoteEntity> listOfConfirmedVotes) {
-		return listOfConfirmedVotes.stream()
-				.sorted(Comparator.comparing(
-						encryptedVerifiableVoteEntity -> encryptedVerifiableVoteEntity.getVerificationCardEntity().getVerificationCardId()));
+	private Stream<String> order(final List<String> listOfConfirmedVotes) {
+		return listOfConfirmedVotes.stream().sorted();
 	}
+
 }

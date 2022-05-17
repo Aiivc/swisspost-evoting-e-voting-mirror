@@ -16,7 +16,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.runners.MockitoJUnitRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
 import ch.post.it.evoting.backoffice.election.information.model.entity.GeneralSettings;
@@ -46,14 +46,6 @@ public class LocaleServiceImplTest {
 	 */
 	@Mock
 	private GeneralSettingsService mockGeneralSettingsService;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test get current locale happy path1.
@@ -181,7 +173,6 @@ public class LocaleServiceImplTest {
 	public void testGetDefaultLocaleHappyPath1() {
 
 		/* Expectations */
-		Mockito.when(mockedHttpSession.getAttribute("translationLocaleTag")).thenReturn("en-GB");
 
 		/* Execution */
 		final Locale result = classUnderTest.getCurrentUserLocale();

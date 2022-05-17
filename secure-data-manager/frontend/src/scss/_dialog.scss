@@ -1,15 +1,17 @@
 // dialog
 // ----------------------------------------
 
+@use 'variables';
+
 md-backdrop {
   &.md-opaque {
-    background-color: $dialog-backdrop;
+    background-color: variables.$dialog-backdrop;
   }
 }
 
 md-dialog {
   border-radius: 4px;
-  background-color: $dialog-bg;
+  background-color: variables.$dialog-bg;
 
   md-toolbar {
     margin: .4em 0 0;
@@ -17,56 +19,56 @@ md-dialog {
 
   .md-button {
     &.md-primary:not([disabled]) {
-      color: $button-primary;
+      color: variables.$button-primary;
 
       &:hover,
       &:focus {
-        color: $button-primary-hover;
+        color: variables.$button-primary-hover;
 
         md-icon {
-          color: $button-primary;
+          color: variables.$button-primary;
         }
       }
 
       md-icon {
-        color: $button-primary;
+        color: variables.$button-primary;
       }
 
       &.md-raised,
       &.md-fab {
-        color: $button-primary-contrast;
-        background-color: $button-primary;
+        color: variables.$button-primary-contrast;
+        background-color: variables.$button-primary;
 
         &:hover,
         &:focus {
-          background-color: $button-primary-hover;
+          background-color: variables.$button-primary-hover;
 
           md-icon {
-            color: $button-primary-contrast;
+            color: variables.$button-primary-contrast;
           }
         }
 
         md-icon {
-          color: $button-primary-contrast;
+          color: variables.$button-primary-contrast;
         }
       }
     }
   }
 
   .md-title-wrapper {
-    @include display-flex();
-    @include align-items(center);
+    display: flex;
+    align-items: center;
     margin-bottom: 2em;
 
     .md-title {
-      @include flex(1);
+      flex: 1;
       margin: 0;
     }
   }
 
   .md-actions,
   md-dialog-actions {
-    border-top-color: $dialog-actions-border;
+    border-top-color: variables.$dialog-actions-border;
 
     .md-confirm-button {
       @extend .md-raised;
@@ -81,13 +83,13 @@ md-dialog {
     max-height: 98%;
 
     md-dialog-content {
-      @include display-flex();
-      @include flex-direction(column);
+      display: flex;
+      flex-direction: column;
       height: 100%;
 
       .md-dialog-content-body {
-        @include flex(1);
-        @include display-flex();
+        flex: 1;
+        display: flex;
         overflow: hidden;
       }
     }

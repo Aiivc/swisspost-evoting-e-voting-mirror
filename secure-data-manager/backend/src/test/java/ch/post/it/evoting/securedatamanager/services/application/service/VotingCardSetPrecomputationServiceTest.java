@@ -29,7 +29,7 @@ import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.security.NoSuchProviderException;
 import java.security.Security;
-import java.security.cert.X509Certificate;
+import java.security.SignatureException;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.HashMap;
@@ -57,18 +57,17 @@ import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
@@ -119,7 +118,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@Mock
 	private EncryptionParametersService encryptionParametersService;
 	@Mock
-	private CryptolibPayloadSignatureService payloadSignatureService;
+	private SignatureKeystoreService<Alias> signatureKeystoreService;
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
@@ -159,7 +158,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	}
 
 	@Test
-	void precompute() throws ResourceNotFoundException, IOException, URISyntaxException, PayloadSignatureException {
+	void precompute() throws ResourceNotFoundException, IOException, URISyntaxException, SignatureException {
 
 		setUpService();
 
@@ -168,21 +167,19 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		final byte[] decodedPcc = Base64.getDecoder().decode("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=");
 		//		when(hashService.recursiveHash(any())).thenReturn(decodedPcc);
 		//		when(hashService.hashAndSquare(any(), any())).thenReturn(GqElement.GqElementFactory.fromSquareRoot(new BigInteger(1, decodedPcc), gqGroup));
-		when(payloadSignatureService.sign(any(), any(), any())).thenReturn(
-				new CryptoPrimitivesPayloadSignature(new byte[] {}, new X509Certificate[] {}));
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(new byte[] {});
 
 		when(encryptionParametersService.load(any())).thenReturn(gqGroup);
 
 		final Path setupKeyPath = getPathOfFileInResources(
 				Paths.get(RESOURCES_FOLDER_NAME, ELECTION_EVENT_ID, Constants.CONFIG_DIR_NAME_OFFLINE, Constants.SETUP_SECRET_KEY_FILE_NAME));
-		when(pathResolver
-				.resolve(Constants.CONFIG_FILES_BASE_DIR, ELECTION_EVENT_ID, Constants.CONFIG_DIR_NAME_OFFLINE, Constants.SETUP_SECRET_KEY_FILE_NAME))
-				.thenReturn(setupKeyPath);
+		when(pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, ELECTION_EVENT_ID, Constants.CONFIG_DIR_NAME_OFFLINE,
+				Constants.SETUP_SECRET_KEY_FILE_NAME)).thenReturn(setupKeyPath);
 
 		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput();
 		when(genVerDatService.genVerDat(anyInt(), anyList(), any(), any())).thenReturn(genVerDatOutput);
 		assertDoesNotThrow(
-				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID, administrationBoardPrivateKeyPEM,
+				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID,
 						ADMIN_BOARD_ID));
 
 		final Path path = ReturnCodeGenerationRequestPayloadFileSystemRepository.getStoragePath(pathResolver, ELECTION_EVENT_ID,
@@ -197,7 +194,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 	@Test
 	void precomputeInvalidParams() {
-		assertThrows(IllegalArgumentException.class, () -> votingCardSetPrecomputationService.precompute("", "", "", ""));
+		assertThrows(IllegalArgumentException.class, () -> votingCardSetPrecomputationService.precompute("", "", ""));
 	}
 
 	@Test
@@ -207,34 +204,8 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
 
 		assertThrows(InvalidStatusTransitionException.class,
-				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID, administrationBoardPrivateKeyPEM,
+				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID,
 						ADMIN_BOARD_ID));
-	}
-
-	@Test
-	void precomputeInvalidSigningParameters()
-			throws ResourceNotFoundException, URISyntaxException, IOException {
-		setUpService();
-
-		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
-		// Put strings of size 44 in the allowList to make the GenVerDatOutput checks pass.
-		final byte[] decodedPcc = Base64.getDecoder().decode("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=");
-		//		when(hashService.recursiveHash(any())).thenReturn(decodedPcc);
-		//		when(hashService.hashAndSquare(any(), any())).thenReturn(GqElement.GqElementFactory.fromSquareRoot(new BigInteger(1, decodedPcc), gqGroup));
-
-		when(encryptionParametersService.load(any())).thenReturn(gqGroup);
-
-		final Path setupKeyPath = getPathOfFileInResources(
-				Paths.get(RESOURCES_FOLDER_NAME, ELECTION_EVENT_ID, Constants.CONFIG_DIR_NAME_OFFLINE, Constants.SETUP_SECRET_KEY_FILE_NAME));
-		when(pathResolver
-				.resolve(Constants.CONFIG_FILES_BASE_DIR, ELECTION_EVENT_ID, Constants.CONFIG_DIR_NAME_OFFLINE, Constants.SETUP_SECRET_KEY_FILE_NAME))
-				.thenReturn(setupKeyPath);
-
-		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput();
-		when(genVerDatService.genVerDat(anyInt(), any(), any(), any())).thenReturn(genVerDatOutput);
-
-		assertThrows(PayloadSignatureException.class,
-				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID, "", ""));
 	}
 
 	@Test
@@ -256,8 +227,9 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				ADMIN_BOARD_ID);
 		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistBallotCastingKeys(precomputeContext, genVerDatOutput));
 
-		final Stream<Path> streamedFiles = Files.list(tempDir.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_OFFLINE)
-				.resolve(Constants.CONFIG_BALLOT_CASTING_KEYS_DIRECTORY).resolve("verificationCardSetId"));
+		final Stream<Path> streamedFiles = Files.list(
+				tempDir.resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_OFFLINE).resolve(Constants.CONFIG_BALLOT_CASTING_KEYS_DIRECTORY)
+						.resolve("verificationCardSetId"));
 		final List<Path> filesList = streamedFiles.collect(Collectors.toList());
 		streamedFiles.close();
 
@@ -289,29 +261,19 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		final List<String> ballotCastingKeys = asList("ballotCastingKey1", "ballotCastingKey2", "ballotCastingKey3");
 		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 3, new RandomService());
 		final List<ElGamalMultiRecipientKeyPair> keyPairs = Collections.nCopies(3, keyPair);
-		final List<String> allowList = asList(
-				"+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=",
-				"+oICJQGqd+n1qyxRmfgfZZkw4+HpR7wxMXlzeXu5yXY=",
-				"/G9WM/QYtDypeTX145qZBSvu3d6n9xE6nqFzh1hCq80=",
-				"/HJU7k/zhGihPP6izDvl3Xtax0Uhh9vNwH8JbCg9gWU=",
-				"/TJeRo+zUgxTYDkRuTAzUQ43OYS92ze/aCHfst8vmiA=",
-				"/dzRBCJL3nmsjMtRmjlVRm0IS+bUSJEV3gJGOziZvtw=",
-				"/gjPZIPxnPFpZh/UrfK3mLs6RyMNq5WL9jVYCaRnW/M=",
-				"/jLd+Zs5hJw7HXe3r8qCSVW/UTA1cSYr2krm+Bua1dU=",
+		final List<String> allowList = asList("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=", "+oICJQGqd+n1qyxRmfgfZZkw4+HpR7wxMXlzeXu5yXY=",
+				"/G9WM/QYtDypeTX145qZBSvu3d6n9xE6nqFzh1hCq80=", "/HJU7k/zhGihPP6izDvl3Xtax0Uhh9vNwH8JbCg9gWU=",
+				"/TJeRo+zUgxTYDkRuTAzUQ43OYS92ze/aCHfst8vmiA=", "/dzRBCJL3nmsjMtRmjlVRm0IS+bUSJEV3gJGOziZvtw=",
+				"/gjPZIPxnPFpZh/UrfK3mLs6RyMNq5WL9jVYCaRnW/M=", "/jLd+Zs5hJw7HXe3r8qCSVW/UTA1cSYr2krm+Bua1dU=",
 				"/mFIunEisguqvYDgzFkVsbFhX2/jooRmWv/C/4d+vDw=");
 
 		final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.neutralElement(3, gqGroup);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> returnCodes = GroupVector.of(ciphertext, ciphertext, ciphertext);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKey = GroupVector.of(ciphertext, ciphertext, ciphertext);
 
-		return new GenVerDatOutput.Builder()
-				.setVerificationCardIds(verificationCardIds)
-				.setVerificationCardKeyPairs(keyPairs)
-				.setPartialChoiceReturnCodesAllowList(allowList)
-				.setBallotCastingKeys(ballotCastingKeys)
-				.setEncryptedHashedPartialChoiceReturnCodes(returnCodes)
-				.setEncryptedHashedConfirmationKeys(confirmationKey)
-				.build();
+		return new GenVerDatOutput.Builder().setVerificationCardIds(verificationCardIds).setVerificationCardKeyPairs(keyPairs)
+				.setPartialChoiceReturnCodesAllowList(allowList).setBallotCastingKeys(ballotCastingKeys)
+				.setEncryptedHashedPartialChoiceReturnCodes(returnCodes).setEncryptedHashedConfirmationKeys(confirmationKey).build();
 	}
 
 }

@@ -6,7 +6,7 @@ package ch.post.it.evoting.domain.configuration;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Map;
+import java.util.SortedMap;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -19,10 +19,10 @@ public class ReturnCodesMappingTablePayload {
 
 	private final String electionEventId;
 	private final String verificationCardSetId;
-	private final Map<String, String> returnCodesMappingTable;
+	private final SortedMap<String, String> returnCodesMappingTable;
 
 	private ReturnCodesMappingTablePayload(final String electionEventId, final String verificationCardSetId,
-			final Map<String, String> returnCodesMappingTable) {
+			final SortedMap<String, String> returnCodesMappingTable) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.returnCodesMappingTable = checkNotNull(returnCodesMappingTable);
@@ -36,7 +36,7 @@ public class ReturnCodesMappingTablePayload {
 		return verificationCardSetId;
 	}
 
-	public Map<String, String> getReturnCodesMappingTable() {
+	public SortedMap<String, String> getReturnCodesMappingTable() {
 		return returnCodesMappingTable;
 	}
 
@@ -45,7 +45,7 @@ public class ReturnCodesMappingTablePayload {
 
 		private String electionEventId;
 		private String verificationCardSetId;
-		private Map<String, String> returnCodesMappingTable;
+		private SortedMap<String, String> returnCodesMappingTable;
 
 		@JsonProperty("electionEventId")
 		public Builder setElectionEventId(final String electionEventId) {
@@ -60,7 +60,7 @@ public class ReturnCodesMappingTablePayload {
 		}
 
 		@JsonProperty("returnCodesMappingTable")
-		public Builder setReturnCodesMappingTable(final Map<String, String> returnCodesMappingTable) {
+		public Builder setReturnCodesMappingTable(final SortedMap<String, String> returnCodesMappingTable) {
 			this.returnCodesMappingTable = returnCodesMappingTable;
 			return this;
 		}

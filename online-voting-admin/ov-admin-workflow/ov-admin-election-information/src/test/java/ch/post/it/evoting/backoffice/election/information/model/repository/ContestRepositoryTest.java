@@ -138,7 +138,7 @@ public class ContestRepositoryTest {
 		/* Prepare data */
 		final Calendar lastModifiedCal = Calendar.getInstance(Locale.UK);
 
-		final Contest newContest = classUnderTest.findOne("1");
+		final Contest newContest = classUnderTest.findById("1").orElseThrow(IllegalStateException::new);
 
 		assertNotNull(newContest);
 		assertEquals("1", newContest.getId());
@@ -206,7 +206,7 @@ public class ContestRepositoryTest {
 		excludedContestIds.add("3");
 		excludedContestIds.add("5");
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "asc"));
 
 		final Page<Contest> contests = classUnderTest.findNotBoundToBallotContests(electionEventId, excludedContestIds, pageRequest);
 
@@ -277,8 +277,7 @@ public class ContestRepositoryTest {
 	 */
 	private Sort buildSortBy(final String field, final String direction) {
 		final Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
-		final Sort sortingDirections = new Sort(order);
-		return sortingDirections;
+		return Sort.by(order);
 	}
 
 	/**

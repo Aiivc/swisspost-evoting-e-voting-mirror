@@ -12,10 +12,12 @@ import java.util.stream.Stream;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
@@ -37,6 +39,7 @@ import ch.post.it.evoting.configuration.core.dataImport.service.FullElectionEven
 /**
  * The Class DataImportControllerTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class DataImportControllerTest {
 
 	/**
@@ -73,8 +76,6 @@ public class DataImportControllerTest {
 	 */
 	@Before
 	public void setup() throws IOException {
-		MockitoAnnotations.initMocks(this);
-
 		/* Files Preparation */
 
 		correctAPElectionImportJsonFile = new MockMultipartFile("AP_election_import_Test_alliance_EA1.json",

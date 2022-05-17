@@ -18,11 +18,13 @@ import java.util.Locale;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotService;
 import ch.post.it.evoting.backoffice.election.information.ballot.service.bean.BallotData;
@@ -53,6 +55,7 @@ import ch.post.it.evoting.configuration.core.commons.validation.PaginationInfoVa
 /**
  * The Class BallotProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotProxyImplTest {
 
 	/**
@@ -64,6 +67,11 @@ public class BallotProxyImplTest {
 	 * The real locale service.
 	 */
 	private final LocaleService realLocaleService = new LocaleServiceImpl();
+	/**
+	 * Pagination info validator
+	 */
+	@Spy
+	private final PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
 	/**
 	 * The ballots.
 	 */
@@ -98,10 +106,6 @@ public class BallotProxyImplTest {
 	 */
 	@Mock
 	private BallotDataValidator mockBallotDataValidator;
-	/**
-	 * The pagination info validator.
-	 */
-	private PaginationInfoValidator paginationInfoValidator;
 	/**
 	 * The ballot page.
 	 */
@@ -148,12 +152,6 @@ public class BallotProxyImplTest {
 		ballots.add(b2);
 
 		ballotPage = new BallotPage(0, 2L, 1, 2, 2, ballots, "1", "title");
-
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -197,7 +195,7 @@ public class BallotProxyImplTest {
 		/* Expectations */
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
-		Mockito.when(mockBallotService.getBallots(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+		Mockito.when(mockBallotService.getBallots(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(null);
 
 		/* Execution */
@@ -207,7 +205,7 @@ public class BallotProxyImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockBallotService)
-				.getBallots(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getBallots(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -1392,7 +1390,7 @@ public class BallotProxyImplTest {
 
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
-		Mockito.when(mockBallotService.getBallots(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+		Mockito.when(mockBallotService.getBallots(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(ballotPage);
 	}
 
@@ -1400,11 +1398,12 @@ public class BallotProxyImplTest {
 	 * Verify common mocks.
 	 */
 	private void verifyCommonMocks() {
+		Mockito.verify(paginationInfoValidator, Mockito.atLeastOnce()).validateOffsetLimitAndSortings(Mockito.any(), Mockito.any());
 
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockBallotService)
-				.getBallots(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getBallots(Mockito.anyString(), Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 	}
 
 	/**

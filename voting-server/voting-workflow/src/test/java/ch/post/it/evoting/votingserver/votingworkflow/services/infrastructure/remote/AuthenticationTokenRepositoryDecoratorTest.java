@@ -51,7 +51,7 @@ public class AuthenticationTokenRepositoryDecoratorTest {
 
 	@BeforeClass
 	public static void setup() {
-		MockitoAnnotations.initMocks(AuthenticationTokenRepositoryDecoratorTest.class);
+		MockitoAnnotations.openMocks(AuthenticationTokenRepositoryDecoratorTest.class);
 	}
 
 	@Test

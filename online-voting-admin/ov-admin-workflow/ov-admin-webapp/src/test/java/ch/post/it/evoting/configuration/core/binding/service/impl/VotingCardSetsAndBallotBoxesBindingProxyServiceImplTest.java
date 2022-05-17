@@ -16,11 +16,12 @@ import java.util.Locale;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.binding.service.VotingCardSetsAndBallotBoxesBindingService;
 import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
@@ -42,6 +43,7 @@ import ch.post.it.evoting.configuration.core.votingCardSet.rest.resource.VotingC
 /**
  * The Class VotingCardSetsAndBallotBoxesBindingProxyServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardSetsAndBallotBoxesBindingProxyServiceImplTest {
 	/**
 	 * The class under test.
@@ -52,6 +54,8 @@ public class VotingCardSetsAndBallotBoxesBindingProxyServiceImplTest {
 	 * The real locale service.
 	 */
 	private final LocaleService realLocaleService = new LocaleServiceImpl();
+	@Spy
+	private final PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
 	/**
 	 * The ballot boxes.
 	 */
@@ -79,7 +83,6 @@ public class VotingCardSetsAndBallotBoxesBindingProxyServiceImplTest {
 	/**
 	 * The pagination info validator.
 	 */
-	private PaginationInfoValidator paginationInfoValidator;
 	private VotingCardSetPage votingCardSetPage;
 
 	/**
@@ -125,11 +128,6 @@ public class VotingCardSetsAndBallotBoxesBindingProxyServiceImplTest {
 
 		votingCardSetPage = new VotingCardSetPage(0, 1L, 2, 2, 2, votingCardSet, "1", "title");
 
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -185,8 +183,8 @@ public class VotingCardSetsAndBallotBoxesBindingProxyServiceImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockVotingCardSetsBallotBoxesBindingService
-				.getNotBoundVotingCardsForBallotBox(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject())).thenReturn(null);
+				.getNotBoundVotingCardsForBallotBox(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any())).thenReturn(null);
 
 		/* Execution */
 		final VotingCardSetListResourceWithPagination result = classUnderTest
@@ -196,8 +194,8 @@ public class VotingCardSetsAndBallotBoxesBindingProxyServiceImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockVotingCardSetsBallotBoxesBindingService)
-				.getNotBoundVotingCardsForBallotBox(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject());
+				.getNotBoundVotingCardsForBallotBox(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -988,8 +986,8 @@ public class VotingCardSetsAndBallotBoxesBindingProxyServiceImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockVotingCardSetsBallotBoxesBindingService
-				.getNotBoundVotingCardsForBallotBox(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject())).thenReturn(votingCardSetPage);
+				.getNotBoundVotingCardsForBallotBox(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any())).thenReturn(votingCardSetPage);
 	}
 
 	/**
@@ -1000,8 +998,8 @@ public class VotingCardSetsAndBallotBoxesBindingProxyServiceImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockVotingCardSetsBallotBoxesBindingService)
-				.getNotBoundVotingCardsForBallotBox(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject());
+				.getNotBoundVotingCardsForBallotBox(Mockito.anyString(), Mockito.anyList(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any());
 	}
 
 	/**

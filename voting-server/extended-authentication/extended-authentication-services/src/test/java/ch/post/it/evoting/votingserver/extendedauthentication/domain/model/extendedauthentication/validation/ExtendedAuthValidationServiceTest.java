@@ -117,7 +117,7 @@ public class ExtendedAuthValidationServiceTest {
 
 	@BeforeClass
 	public static void setup() {
-		MockitoAnnotations.initMocks(ExtendedAuthValidationServiceTest.class);
+		MockitoAnnotations.openMocks(ExtendedAuthValidationServiceTest.class);
 	}
 
 	/**

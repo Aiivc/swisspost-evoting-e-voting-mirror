@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -101,12 +102,12 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 				continue;
 			}
 
-			final Contest contestToDelete = contestRepository.findOne(contestId);
+			final Optional<Contest> contestToDelete = contestRepository.findById(contestId);
 
-			if (contestToDelete == null) {
+			if (!contestToDelete.isPresent()) {
 				LogUtil.error("OBJECT_ID=" + contestId + " Contest for election event with id " + electionEventId + " not found");
 			} else {
-				contestsToDelete.add(contestToDelete);
+				contestsToDelete.add(contestToDelete.get());
 			}
 		}
 
@@ -128,7 +129,7 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 
 		deleteQuestions(contestToDelete);
 
-		contestRepository.delete(contestToDelete.getId());
+		contestRepository.deleteById(contestToDelete.getId());
 
 		LogUtil.info(ActionOnResource.DELETE, "OBJECT_ID=" + contestToDelete.getId() + " Contest deleted.");
 
@@ -178,11 +179,11 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 				continue;
 			}
 
-			final Contest contest = contestRepository.findOne(contestId);
+			final Optional<Contest> contest = contestRepository.findById(contestId);
 
-			if (contest == null) {
+			if (!contest.isPresent()) {
 				LogUtil.error("OBJECT_ID=" + contestId + " Contest for election event with id " + electionEventId + " not found");
-			} else if (contest.getElectionEvent().getId().equals(electionEventId)) {
+			} else if (contest.get().getElectionEvent().getId().equals(electionEventId)) {
 
 				if (bindingsResolverService.hasTheContestBindings(contestId)) {
 					LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + contestId + " Contest has bindings.");
@@ -210,7 +211,7 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 
 		final List<ElectionRepresentation> electionRepresentations = electionRepresentationRepository.findByOptionIn(options);
 
-		electionRepresentationRepository.deleteInBatch(electionRepresentations);
+		electionRepresentationRepository.deleteAllInBatch(electionRepresentations);
 	}
 
 	/**
@@ -219,8 +220,7 @@ public class ContestRemoveServiceImpl implements ContestRemoveService {
 	 * @param contestToDelete the contest to delete
 	 */
 	private void deleteQuestions(final Contest contestToDelete) {
-
-		questionRepository.deleteInBatch(contestToDelete.getQuestions());
+		questionRepository.deleteAllInBatch(contestToDelete.getQuestions());
 	}
 
 }

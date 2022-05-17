@@ -10,10 +10,12 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.translation.Translatable;
 import ch.post.it.evoting.backoffice.election.information.export.service.bean.ExportData;
@@ -32,6 +34,7 @@ import ch.post.it.evoting.configuration.core.export.rest.resource.translation.Tr
 /**
  * The Class TranslationExportResourceListBuilderTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class TranslationExportResourceListBuilderTest {
 
 	/**
@@ -46,14 +49,6 @@ public class TranslationExportResourceListBuilderTest {
 	 */
 	@Mock
 	private GeneralSettingsService mockGeneralSettingsService;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test build votation.

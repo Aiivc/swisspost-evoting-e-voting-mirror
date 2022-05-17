@@ -1,6 +1,8 @@
 // toast
 // ----------------------------------------
 
+@use 'variables';
+
 md-toast {
   &.toast-cutom {
     position: absolute;
@@ -8,34 +10,34 @@ md-toast {
     left: 0;
     right: 0;
     z-index: 89;
-    @include display-flex();
-    @include justify-content(center);
+    display: flex;
+    justify-content: center;
     height: 0;
     padding: 0;
     overflow: visible;
 
     .md-toast-content {
       margin: 7.5em .5em .5em;
-      background-color: $toast-bg;
-      color: $toast-text;
+      background-color: variables.$toast-bg;
+      color: variables.$toast-text;
     }
 
     .md-button.md-highlight {
       &.toast-btn-close {
-        color: $toast-btn-info-text;
+        color: variables.$toast-btn-info-text;
       }
     }
   }
 
   &.toast-error {
     .md-button.md-highlight.toast-btn-close {
-      color: $toast-btn-error-text;
+      color: variables.$toast-btn-error-text;
     }
   }
 
   &.toast-success {
     .md-button.md-highlight.toast-btn-close {
-      color: $toast-btn-ok-text;
+      color: variables.$toast-btn-ok-text;
     }
   }
 }

@@ -112,10 +112,7 @@ class ReturnCodesMappingTableServiceTest {
 		returnCodesMappingTableEntity.setVerificationCardSetId(verificationCardSetId);
 		when(returnCodesMappingTableRepository.find(verificationCardSetId)).thenReturn(returnCodesMappingTableEntity);
 
-		final ReturnCodesMappingTableEntity result = assertDoesNotThrow(
-				() -> returnCodesMappingTableService.retrieveReturnCodesMappingTable(verificationCardSetId));
-
+		assertDoesNotThrow(() -> returnCodesMappingTableService.retrieveReturnCodesMappingTable(verificationCardSetId));
 		verify(returnCodesMappingTableRepository, times(1)).find(any());
-		assertEquals(returnCodesMappingTableEntity, result);
 	}
 }

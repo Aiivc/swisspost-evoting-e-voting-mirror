@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,16 +44,17 @@ public class ExtraDataTypesTransformer {
 			int valuesOrder = 0;
 			for (final ExtraDataTypeValueRESTData extraDataTypeValueRequestData : typeValues) {
 
-				ExtraDataTypeValue extraDataTypeValue = null;
+				Optional<ExtraDataTypeValue> extraDataTypeValueOpt = Optional.empty();
 
 				if (isNotEmpty(extraDataTypeValueRequestData.getId())) {
-					extraDataTypeValue = extraDataTypeValueRepository.findOne(extraDataTypeValueRequestData.getId());
+					extraDataTypeValueOpt = extraDataTypeValueRepository.findById(extraDataTypeValueRequestData.getId());
 				}
 
-				if (extraDataTypeValue == null) {
-					extraDataTypeValue = new ExtraDataTypeValue();
-					extraDataTypeValue.setId(PrimaryKeyGenerator.generate());
-				}
+				final ExtraDataTypeValue extraDataTypeValue = extraDataTypeValueOpt.orElseGet(() -> {
+					ExtraDataTypeValue newExtraDTV = new ExtraDataTypeValue();
+					newExtraDTV.setId(PrimaryKeyGenerator.generate());
+					return newExtraDTV;
+				});
 
 				extraDataTypeValue.setType(type);
 				extraDataTypeValue.setOrder(valuesOrder);

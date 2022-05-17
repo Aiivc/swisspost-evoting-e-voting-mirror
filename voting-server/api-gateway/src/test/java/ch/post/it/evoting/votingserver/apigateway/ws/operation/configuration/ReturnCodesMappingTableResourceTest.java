@@ -20,19 +20,13 @@ import org.glassfish.jersey.internal.inject.AbstractBinder;
 import org.glassfish.jersey.server.ResourceConfig;
 import org.glassfish.jersey.test.JerseyTest;
 import org.glassfish.jersey.test.TestProperties;
-import org.junit.ClassRule;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.contrib.java.lang.system.EnvironmentVariables;
-import org.junit.contrib.java.lang.system.RestoreSystemProperties;
-import org.junit.rules.TestRule;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.slf4j.Logger;
-
-import com.google.gson.JsonArray;
 
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
@@ -40,14 +34,16 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
 import retrofit2.Call;
 import retrofit2.Response;
+import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
+@ExtendWith(SystemStubsExtension.class)
 public class ReturnCodesMappingTableResourceTest extends JerseyTest {
 
-	@ClassRule
-	public static EnvironmentVariables environmentVariables = new EnvironmentVariables();
-
-	@Rule
-	public TestRule restoreSystemProperties = new RestoreSystemProperties();
+	@SystemStub
+	private final EnvironmentVariables environmentVariables = new EnvironmentVariables()
+			.set("VERIFICATION_CONTEXT_URL", "localhost");
 
 	@Mock
 	Logger logger;
@@ -70,10 +66,9 @@ public class ReturnCodesMappingTableResourceTest extends JerseyTest {
 		final String verificationCardSetId = "e3e3c2fd8a16489291c5c24e7b74b26e";
 		final String trackId = "trackId";
 		final String X_FORWARDER_VALUE = "localhost,";
-		final JsonArray response = new JsonArray();
-		response.add(electionEventId);
-		final Call<JsonArray> call = (Call<JsonArray>) Mockito.mock(Call.class);
-		when(call.execute()).thenReturn(Response.success(response));
+
+		final Call<Void> callMock = (Call<Void>) Mockito.mock(Call.class);
+		when(callMock.execute()).thenReturn(Response.success(null));
 
 		when(servletRequest.getHeader(XForwardedForFactoryImpl.HEADER)).thenReturn("localhost");
 		when(servletRequest.getRemoteAddr()).thenReturn("");
@@ -81,7 +76,7 @@ public class ReturnCodesMappingTableResourceTest extends JerseyTest {
 		when(trackIdGenerator.generate()).thenReturn(trackId);
 		when(voteVerificationAdminClient
 				.saveReturnCodesMappingTable(eq(electionEventId), eq(verificationCardSetId), any(), any(), any(), eq(X_FORWARDER_VALUE), eq(trackId)))
-				.thenReturn(call);
+				.thenReturn(callMock);
 
 		final int status = target(
 				"/vv/api/v1/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
@@ -96,7 +91,6 @@ public class ReturnCodesMappingTableResourceTest extends JerseyTest {
 
 	@Override
 	protected Application configure() {
-		environmentVariables.set("VERIFICATION_CONTEXT_URL", "localhost");
 		MockitoAnnotations.openMocks(this);
 
 		final AbstractBinder binder = new AbstractBinder() {

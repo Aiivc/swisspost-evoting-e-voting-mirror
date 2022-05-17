@@ -5,7 +5,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>0.14.1.0</version>
+	<version>0.14.2.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -35,19 +35,18 @@
 	<properties>
 		<jacoco.version>0.8.7</jacoco.version>
 
-		<maven.compiler.source>1.8</maven.compiler.source>
-		<maven.compiler.target>1.8</maven.compiler.target>
+		<maven.compiler.release>17</maven.compiler.release>
 
 		<maven-deploy-plugin.version>3.0.0-M2</maven-deploy-plugin.version>
 
 		<maven-enforcer-plugin.version>3.0.0</maven-enforcer-plugin.version>
-		<maven-enforcer-plugin.requiredJavaVersion>[1.8.0-312, 1.9)</maven-enforcer-plugin.requiredJavaVersion>
+		<maven-enforcer-plugin.requiredJavaVersion>[17.0.3]</maven-enforcer-plugin.requiredJavaVersion>
 		<maven-enforcer-plugin.requiredMavenVersion>3.8.5</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-javadoc-plugin.version>3.3.2</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.0-M5</maven-release-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2022-04-20T16:20:14+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2022-05-17T14:34:12+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->
@@ -57,8 +56,8 @@
 		<sonar.junit.reportPaths>${project.basedir}/target/surefire-reports/</sonar.junit.reportPaths>
 		<sonar.javascript.lcov.reportPaths>${project.basedir}/coverage/lcov.info</sonar.javascript.lcov.reportPaths>
 		<sonar.coverage.exclusions>**/test/**/*,**/tests/**/*</sonar.coverage.exclusions>
-		<sonar.java.source>${maven.compiler.source}</sonar.java.source>
-		<sonar.java.target>${maven.compiler.target}</sonar.java.target>
+		<sonar.java.source>${maven.compiler.release}</sonar.java.source>
+		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
 	</properties>
 
 	<build>

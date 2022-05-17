@@ -23,7 +23,7 @@ check_version() {
 
 log 'Checking tools and versions ...'
 
-check_version "$(java -version 2>&1)" 'version "1.8.0_312' 2 'java version'
+check_version "$(java -version 2>&1)" 'version "17.0.3' 2 'java version'
 check_version "$(mvn -v)" 'Apache Maven 3.8.5' 3 'maven version'
 check_version "$(node -v)" 'v14.17.5' 3 'node version'
 check_version "$(npm -v)" '6.14.14' 3 'npm version'

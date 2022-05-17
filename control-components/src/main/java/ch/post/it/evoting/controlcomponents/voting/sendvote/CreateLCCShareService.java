@@ -73,6 +73,7 @@ public class CreateLCCShareService {
 	 * @return the hashed partial Choice Return Codes, the long Choice Return Code share, the Voter Choice Return Code Generation public key and the
 	 * exponentiation proof encapsulated in a {@link CreateLCCShareOutput}.
 	 * @throws NullPointerException     if any input parameter is null.
+	 * @throws IllegalStateException    if the partial Choice Return Codes allow list does not contain the partial Choice Return Code.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The partial choice return codes and the CCR_J Return Codes Generation secret key do not have the same group order.</li>
@@ -117,15 +118,16 @@ public class CreateLCCShareService {
 						verificationCardId));
 
 		// Variables.
-		final String vc_id = verificationCardId;
-		final String vcs = context.getVerificationCardSetId();
-		final ZqElement k_prime_j = ccrjReturnCodesGenerationSecretKey;
 		final GqElement g = partialChoiceReturnCodes.getGroup().getGenerator();
 		final String ee = electionEventId;
+		final String vcs = context.getVerificationCardSetId();
+		final GroupVector<GqElement, GqGroup> pCC_id = partialChoiceReturnCodes;
+		final ZqElement k_prime_j = ccrjReturnCodesGenerationSecretKey;
+		final String vc_id = verificationCardId;
 		final String vcs_id = verificationCardSetId;
 
 		// Retrieve the partial Choice Return Codes allow list for the current verification card set id.
-		final List<String> allowList = getAllowList(vcs_id);
+		final List<String> L_pCC = getpCCAllowList(vcs_id);
 
 		// Operation.
 		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
@@ -137,13 +139,13 @@ public class CreateLCCShareService {
 		final List<GqElement> hpCC_id_elements = new ArrayList<>();
 		final List<GqElement> lCC_j_id_elements = new ArrayList<>();
 		for (int i = 0; i < psi; i++) {
-			final GqElement pCC_id_i = partialChoiceReturnCodes.get(i);
+			final GqElement pCC_id_i = pCC_id.get(i);
 			final GqElement hpCC_id_i = hashService.hashAndSquare(pCC_id_i.getValue(), pCC_id_i.getGroup());
 			final String ci = combinedCorrectnessInformation.getCorrectnessIdForSelectionIndex(i);
-			final byte[] lpCC_id_id = hashService.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee),
+			final byte[] lpCC_id_i = hashService.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee),
 					HashableString.from(ci));
-			if (!allowList.contains(Base64.getEncoder().encodeToString(lpCC_id_id))) {
-				throw new IllegalArgumentException("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.");
+			if (!L_pCC.contains(Base64.getEncoder().encodeToString(lpCC_id_i))) {
+				throw new IllegalStateException("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.");
 			} else {
 				final GqElement lCC_j_id_i = hpCC_id_i.exponentiate(k_j_id);
 				lCC_j_id_elements.add(lCC_j_id_i);
@@ -164,9 +166,9 @@ public class CreateLCCShareService {
 		return new CreateLCCShareOutput(hpCC_id, lCC_j_id, K_j_id, pi_expLCC_j_id);
 	}
 
-	private List<String> getAllowList(final String verificationCardSetId) {
+	private List<String> getpCCAllowList(final String verificationCardSetId) {
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final List<String> allowList = verificationCardSetEntity.getAllowList();
+		final List<String> allowList = verificationCardSetEntity.getPartialChoiceReturnCodesAllowList();
 
 		checkState(!allowList.isEmpty(),
 				"The partial Choice Return Codes allow list must exist for verification card set. [verificationCardSetId: %s]",

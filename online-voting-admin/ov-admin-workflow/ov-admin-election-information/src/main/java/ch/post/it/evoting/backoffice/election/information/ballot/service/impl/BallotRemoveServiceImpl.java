@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.ballot.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -95,9 +96,9 @@ public class BallotRemoveServiceImpl implements BallotRemoveService {
 				continue;
 			}
 
-			final Ballot ballotToDelete = ballotRepository.findOne(ballotId);
+			final Optional<Ballot> ballotToDelete = ballotRepository.findById(ballotId);
 
-			if (ballotToDelete == null) {
+			if (!ballotToDelete.isPresent()) {
 				LogUtil.error("OBJECT_ID=" + ballotId + " Ballot for election event with id " + electionEventId + " not found");
 			} else {
 				LogUtil.debug(ActionOnResource.DELETE, "OBJECT_ID=" + ballotId + " Deleting ballot.");
@@ -106,11 +107,11 @@ public class BallotRemoveServiceImpl implements BallotRemoveService {
 
 				ballotsAndContestsBindingService.unbindAllContestsFromBallot(ballotId);
 
-				ballotRepository.delete(ballotId);
+				ballotRepository.deleteById(ballotId);
 
 				LogUtil.info(ActionOnResource.DELETE, "OBJECT_ID=" + ballotId + " Ballot deleted.");
 
-				electionEventCountersService.updateCount(electionEventCounters, ballotToDelete);
+				electionEventCountersService.updateCount(electionEventCounters, ballotToDelete.get());
 			}
 		}
 
@@ -136,11 +137,11 @@ public class BallotRemoveServiceImpl implements BallotRemoveService {
 				continue;
 			}
 
-			final Ballot ballot = ballotRepository.findOne(ballotId);
+			final Optional<Ballot> ballot = ballotRepository.findById(ballotId);
 
-			if (ballot == null) {
+			if (!ballot.isPresent()) {
 				LogUtil.error("OBJECT_ID=" + ballotId + " Ballot for election event with id " + electionEventId + " not found");
-			} else if (ballot.getElectionEvent().getId().equals(electionEventId)) {
+			} else if (ballot.get().getElectionEvent().getId().equals(electionEventId)) {
 
 				if (bindingsResolverService.hasTheBallotBindings(ballotId)) {
 					LogUtil.info(ActionOnResource.READ, "OBJECT_ID=" + ballotId + " The ballot  has bindings.");
@@ -172,11 +173,11 @@ public class BallotRemoveServiceImpl implements BallotRemoveService {
 		for (final String ballotId : ballotIds) {
 			if (ballotId != null) {
 
-				final Ballot ballotToDelete = ballotRepository.findOne(ballotId);
+				final Optional<Ballot> ballotToDelete = ballotRepository.findById(ballotId);
 
-				if (ballotToDelete != null) {
+				if (ballotToDelete.isPresent()) {
 
-					electionEventIdOther = ballotToDelete.getElectionEvent().getId();
+					electionEventIdOther = ballotToDelete.get().getElectionEvent().getId();
 
 					if (!electionEventIdOther.equals(electionEventId)) {
 						errors.add(ResponseError.createError("Ballot", "id", ballotId, "system.invalid.election.event.id.for.ballot",

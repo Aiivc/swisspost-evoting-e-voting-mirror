@@ -13,6 +13,7 @@ import javax.persistence.OneToOne;
 import javax.persistence.Table;
 import javax.persistence.Version;
 
+import ch.post.it.evoting.controlcomponents.BooleanConverter;
 import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
 
 @Entity

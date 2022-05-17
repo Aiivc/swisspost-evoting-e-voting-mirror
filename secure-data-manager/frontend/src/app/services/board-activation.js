@@ -1,6 +1,9 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
+import membersReconstructTemplate from '../views/members-reconstruct/members-reconstruct.html';
+
 angular
     .module('boardActivation', [
         // 'conf.globals'
@@ -10,7 +13,6 @@ angular
         sessionService,
         $mdDialog,
         gettextCatalog,
-        $templateCache,
         $http,
         endpoints,
     ) {
@@ -86,9 +88,7 @@ angular
         function openBoardAdmin() {
             return $mdDialog.show({
                 controller: 'reconstructMembers',
-                template: $templateCache.get(
-                    'app/views/members-reconstruct/members-reconstruct.html',
-                ),
+                template: membersReconstructTemplate,
                 parent: angular.element(document.body),
                 clickOutsideToClose: false,
                 sessionService: sessionService,

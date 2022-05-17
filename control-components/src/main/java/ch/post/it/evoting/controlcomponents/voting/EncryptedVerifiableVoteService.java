@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -127,6 +128,37 @@ public class EncryptedVerifiableVoteService {
 				encryptedPartialChoiceReturnCodes,
 				exponentiationProof,
 				plaintextEqualityProof);
+	}
+
+	@Transactional
+	public ElGamalMultiRecipientCiphertext getEncryptedVote(final String verificationCardId) {
+		validateUUID(verificationCardId);
+
+		final EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity = encryptedVerifiableVoteRepository.findByVerificationCardId(
+						verificationCardId)
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("Encrypted verifiable vote not found. [verificationCardId: %s]", verificationCardId)));
+
+		final VerificationCardSetEntity verificationCardSetEntity = encryptedVerifiableVoteEntity.getVerificationCardEntity()
+				.getVerificationCardSetEntity();
+		final String electionEventId = verificationCardSetEntity.getElectionEventEntity().getElectionEventId();
+
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		try {
+			return objectMapper.reader()
+					.withAttribute("group", encryptionGroup)
+					.readValue(encryptedVerifiableVoteEntity.getEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to deserialize encrypted vote.", e);
+		}
+	}
+
+	@Transactional
+	public List<String> getConfirmedVotes(final String verificationCardSetId) {
+		validateUUID(verificationCardSetId);
+
+		return encryptedVerifiableVoteRepository.findAllConfirmedByVerificationCardSetId(verificationCardSetId);
 	}
 
 }

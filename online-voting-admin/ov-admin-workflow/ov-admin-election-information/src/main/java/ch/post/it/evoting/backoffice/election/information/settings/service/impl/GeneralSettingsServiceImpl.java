@@ -36,8 +36,7 @@ public class GeneralSettingsServiceImpl implements GeneralSettingsService {
 	@Override
 	@Transactional
 	public GeneralSettingsData getGeneralSettings() {
-		final GeneralSettings generalSettings = generalSettingsRepository.findOne(DEFAULT_SETTINGS_ID);
-
+		final GeneralSettings generalSettings = generalSettingsRepository.findById(DEFAULT_SETTINGS_ID).orElse(null);
 		final GeneralSettingsData generalSettingsData = new GeneralSettingsData();
 		generalSettingsData.setGeneralSettings(generalSettings);
 

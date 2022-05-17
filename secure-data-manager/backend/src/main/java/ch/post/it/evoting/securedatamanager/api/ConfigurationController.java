@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022 Swiss Post Ltd.
+ * (c) Copyright 2022 Swiss Post Ltd
  */
 package ch.post.it.evoting.securedatamanager.api;
 
@@ -9,7 +9,6 @@ import java.io.IOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -41,26 +40,30 @@ public class ConfigurationController {
 
 	private static final String NULL_ELECTION_EVENT_ID = "";
 
-	@Autowired
-	private BallotUploadService ballotUploadService;
-
-	@Autowired
-	private BallotBoxInformationUploadService ballotBoxInformationUploadService;
-
-	@Autowired
-	private VotingCardSetUploadService votingCardSetUploadService;
-
-	@Autowired
-	private ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService;
-
-	@Autowired
-	private AdminBoardUploadService adminBoardUploadService;
+	private final KeyStoreService keystoreService;
+	private final BallotUploadService ballotUploadService;
+	private final AdminBoardUploadService adminBoardUploadService;
+	private final VotingCardSetUploadService votingCardSetUploadService;
+	private final BallotBoxInformationUploadService ballotBoxInformationUploadService;
+	private final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService;
 
 	@Value("${voting.portal.enabled}")
 	private boolean isVoterPortalEnabled;
 
-	@Autowired
-	private KeyStoreService keystoreService;
+	public ConfigurationController(
+			final KeyStoreService keystoreService,
+			final BallotUploadService ballotUploadService,
+			final AdminBoardUploadService adminBoardUploadService,
+			final VotingCardSetUploadService votingCardSetUploadService,
+			final BallotBoxInformationUploadService ballotBoxInformationUploadService,
+			final ElectoralAuthoritiesUploadService electoralAuthoritiesUploadService) {
+		this.keystoreService = keystoreService;
+		this.ballotUploadService = ballotUploadService;
+		this.adminBoardUploadService = adminBoardUploadService;
+		this.votingCardSetUploadService = votingCardSetUploadService;
+		this.ballotBoxInformationUploadService = ballotBoxInformationUploadService;
+		this.electoralAuthoritiesUploadService = electoralAuthoritiesUploadService;
+	}
 
 	/**
 	 * Uploads data to all election events (not yet synchronized)
@@ -115,7 +118,6 @@ public class ConfigurationController {
 		votingCardSetUploadService.uploadSynchronizableVotingCardSets(electionEventId);
 		LOGGER.info("Uploading electoral authorities");
 		electoralAuthoritiesUploadService.uploadSynchronizableElectoralAuthorities(electionEventId);
-
 	}
 
 }

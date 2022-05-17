@@ -3,12 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.remote.client;
 
-import javax.validation.constraints.NotNull;
-
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationData;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
+import jakarta.validation.constraints.NotNull;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;

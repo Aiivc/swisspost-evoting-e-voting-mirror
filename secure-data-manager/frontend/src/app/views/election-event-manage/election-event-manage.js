@@ -2,14 +2,13 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 /*jshint maxparams: 13 */
-angular
+export default angular
     .module('election-event-manage', [])
     .controller('election-event-manage', function (
         $scope,
         $rootScope,
         sessionService,
         endpoints,
-        $templateCache,
         $http,
         $state,
         $mdDialog,

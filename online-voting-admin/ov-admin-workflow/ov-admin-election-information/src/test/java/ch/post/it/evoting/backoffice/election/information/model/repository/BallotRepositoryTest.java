@@ -63,7 +63,7 @@ public class BallotRepositoryTest {
 		final ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("51");
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "ASC"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "ASC"));
 
 		final Page<Ballot> ballots = classUnderTest.findByElectionEvent(electionEvent, pageRequest);
 		assertNotNull(ballots);
@@ -98,7 +98,7 @@ public class BallotRepositoryTest {
 		excludedBallotIds.add("7");
 		excludedBallotIds.add("8");
 
-		final PageRequest pageRequest = new PageRequest(0, 10, buildSortBy("title", "asc"));
+		final PageRequest pageRequest = PageRequest.of(0, 10, buildSortBy("title", "asc"));
 
 		final Page<Ballot> ballots = classUnderTest.findUnlockedNotBoundToContestBallots(electionEventId, excludedBallotIds, pageRequest);
 
@@ -191,7 +191,6 @@ public class BallotRepositoryTest {
 	 */
 	private Sort buildSortBy(final String field, final String direction) {
 		final Order order = new Order(Direction.fromString("ASC"), "title").ignoreCase();
-		final Sort sortingDirections = new Sort(order);
-		return sortingDirections;
+		return Sort.by(order);
 	}
 }

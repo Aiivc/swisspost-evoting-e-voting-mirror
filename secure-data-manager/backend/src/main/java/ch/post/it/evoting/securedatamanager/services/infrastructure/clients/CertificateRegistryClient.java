@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.clients;
 
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.core.MediaType;
 
 import org.apache.http.HttpHeaders;
@@ -11,6 +10,7 @@ import org.apache.http.HttpHeaders;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.domain.model.certificateRegistry.Certificate;
 
+import jakarta.validation.constraints.NotNull;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;

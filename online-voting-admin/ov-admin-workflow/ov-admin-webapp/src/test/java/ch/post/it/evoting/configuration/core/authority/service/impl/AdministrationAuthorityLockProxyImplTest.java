@@ -8,10 +8,12 @@ import static org.junit.Assert.assertNotNull;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.AdministrationAuthorityLockService;
 import ch.post.it.evoting.backoffice.election.information.authority.service.AdministrationAuthorityService;
@@ -29,6 +31,7 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 /**
  * The Class AdministrationAuthorityLockProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityLockProxyImplTest {
 
 	/**
@@ -60,14 +63,6 @@ public class AdministrationAuthorityLockProxyImplTest {
 	 */
 	@Mock
 	private FieldStrictnessValidator mockFieldStrictnessValidator;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test lock administration authorities happy path.

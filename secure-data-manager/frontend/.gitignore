@@ -2,12 +2,11 @@
 node_modules/
 bower_components/
 
-build/
 release/
 dist/
 nexus/
 cache/
-desktop_app/
+electron-tmp/
 
 # sass cache folder
 .sass-cache/

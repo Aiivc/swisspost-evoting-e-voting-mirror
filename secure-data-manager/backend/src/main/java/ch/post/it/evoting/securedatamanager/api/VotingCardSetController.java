@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.api;
 import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
 
 import java.io.IOException;
+import java.security.SignatureException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -25,7 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
@@ -66,12 +66,9 @@ public class VotingCardSetController {
 	private final VotingCardSetComputationService votingCardSetComputationService;
 	private final VotingCardSetPreparationService votingCardSetPreparationService;
 
-	public VotingCardSetController(final IdleStatusService idleStatusService,
-			final VotingCardSetRepository votingCardSetRepository,
-			final VotingCardSetPrecomputationService votingCardSetPrecomputationService,
-			final VotingCardSetSignService votingCardSetSignService,
-			final VotingCardSetDownloadService votingCardSetDownloadService,
-			final VotingCardSetComputationService votingCardSetComputationService,
+	public VotingCardSetController(final IdleStatusService idleStatusService, final VotingCardSetRepository votingCardSetRepository,
+			final VotingCardSetPrecomputationService votingCardSetPrecomputationService, final VotingCardSetSignService votingCardSetSignService,
+			final VotingCardSetDownloadService votingCardSetDownloadService, final VotingCardSetComputationService votingCardSetComputationService,
 			final VotingCardSetPreparationService votingCardSetPreparationService) {
 		this.idleStatusService = idleStatusService;
 		this.votingCardSetRepository = votingCardSetRepository;
@@ -91,7 +88,7 @@ public class VotingCardSetController {
 	 * @return a list of ids of the created voting card sets.
 	 * @throws PayloadStorageException
 	 * @throws PayloadSignatureException
-	 * @throws PayloadVerificationException
+	 * @throws SignatureException        if the payload cannot be sign or verify
 	 */
 	@PutMapping(value = VOTING_CARD_SET_URL_PATH, consumes = "application/json", produces = "application/json")
 	@ApiOperation(value = "Change the status of a voting card set", notes = "Change the status of a voting card set, performing the necessary operations for the transition")
@@ -106,8 +103,7 @@ public class VotingCardSetController {
 			@ApiParam(required = true)
 			@RequestBody
 			final VotingCardSetUpdateInputData requestBody)
-			throws ResourceNotFoundException, IOException, GeneralCryptoLibException, PayloadStorageException, PayloadSignatureException,
-			PayloadVerificationException {
+			throws ResourceNotFoundException, IOException, PayloadStorageException, PayloadSignatureException, SignatureException {
 
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);
@@ -117,8 +113,7 @@ public class VotingCardSetController {
 			switch (requestBody.getStatus()) {
 			case PRECOMPUTED:
 				votingCardSetPreparationService.prepare(electionEventId, votingCardSetId, requestBody.getPrivateKeyPEM());
-				votingCardSetPrecomputationService
-						.precompute(votingCardSetId, electionEventId, requestBody.getPrivateKeyPEM(), requestBody.getAdminBoardId());
+				votingCardSetPrecomputationService.precompute(votingCardSetId, electionEventId, requestBody.getAdminBoardId());
 				response = new ResponseEntity<>(HttpStatus.NO_CONTENT);
 				break;
 			case COMPUTING:

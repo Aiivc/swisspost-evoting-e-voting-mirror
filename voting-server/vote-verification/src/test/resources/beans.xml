@@ -5,7 +5,6 @@
 	<decorators>
 		<class>ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.CodesMappingRepositoryDecorator</class>
 		<class>ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.VerificationRepositoryDecorator</class>
-		<class>ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.VerificationContentRepositoryDecorator</class>
 	</decorators>
 
 </beans>

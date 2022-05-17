@@ -5,6 +5,7 @@ package ch.post.it.evoting.backoffice.election.information.binding.service.impl;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,12 +64,13 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 
 		final BallotBoxPage emptyBallotBoxPage = new BallotBoxPage(0, 0L, 0, 0, 0, new ArrayList<BallotBox>(), "N/A", "N/A");
 
-		final Ballot ballot = ballotRepository.findOne(ballotId);
+		final Optional<Ballot> ballotOpt = ballotRepository.findById(ballotId);
 
-		if (ballot == null) {
+		if (!ballotOpt.isPresent()) {
 			return emptyBallotBoxPage;
 		}
 
+		final Ballot ballot = ballotOpt.get();
 		if (ballot.getElectionEvent() == null) {
 			return emptyBallotBoxPage;
 		}
@@ -78,10 +80,10 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 
 		final Sort sorting = SortingUtils.buildSorting(orderFieldNames, orderDirections);
 
-		final PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sorting);
+		final PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sorting);
 
-		Page<BallotBox> page = null;
-		BallotBoxPage ballotBoxPage = null;
+		Page<BallotBox> page;
+		BallotBoxPage ballotBoxPage;
 
 		try {
 			if (excludedBallotBoxIds == null || excludedBallotBoxIds.isEmpty()) {
@@ -114,31 +116,33 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + ballotId + " Binding ballotBoxes to ballot.");
 
-		final Ballot ballot = ballotRepository.findOne(ballotId);
+		final Optional<Ballot> ballotOpt = ballotRepository.findById(ballotId);
 
-		if (ballot == null) {
+		if (!ballotOpt.isPresent()) {
 			throw new BallotBoxesBallotsBindingException("Ballot id not found");
 		}
+		final Ballot ballot = ballotOpt.get();
 
 		for (final String ballotBoxId : ballotBoxIds) {
 
-			final BallotBox balloBox = ballotBoxRepository.findOne(ballotBoxId);
+			final Optional<BallotBox> ballotBoxOpt = ballotBoxRepository.findById(ballotBoxId);
 
-			if (balloBox == null) {
+			if (!ballotBoxOpt.isPresent()) {
 				throw new BallotBoxesBallotsBindingException("Ballot Box id not found");
 			}
+			final BallotBox ballotBox = ballotBoxOpt.get();
 
 			// In case a ballotBox belongs to a ballot, unbind it!
-			final Ballot bal = balloBox.getBallot();
+			final Ballot bal = ballotBox.getBallot();
 
 			if (bal != null) {
-				bal.getBallotBoxes().remove(balloBox);
-				balloBox.setBallot(null);
+				bal.getBallotBoxes().remove(ballotBox);
+				ballotBox.setBallot(null);
 			}
 
 			// Make the bind
-			balloBox.setBallot(ballot);
-			ballot.getBallotBoxes().add(balloBox);
+			ballotBox.setBallot(ballot);
+			ballot.getBallotBoxes().add(ballotBox);
 
 			LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + ballotId + " Bound ballotBox with id " + ballotBoxId + " to ballot.");
 		}
@@ -157,11 +161,12 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 
 		LogUtil.debug(ActionOnResource.UNBIND, "OBJECT_ID=" + ballotId + " Unbinding ballot boxes from ballot.");
 
-		final Ballot ballot = ballotRepository.findOne(ballotId);
+		final Optional<Ballot> ballotOpt = ballotRepository.findById(ballotId);
 
-		if (ballot == null) {
+		if (!ballotOpt.isPresent()) {
 			throw new BallotBoxesBallotsBindingException("Ballot id not found");
 		}
+		final Ballot ballot = ballotOpt.get();
 
 		if (ballot.getBallotBoxes().isEmpty()) {
 			return;
@@ -191,17 +196,17 @@ public class BallotAndBallotBoxesBindingServiceImpl implements BallotAndBallotBo
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + ballotBox.getId() + " Binding ballot with id " + boundBallotId + " to ballot box.");
 
-		Ballot ballot = null;
+		Optional<Ballot> ballot = Optional.empty();
 
 		if (boundBallotId != null) {
-			ballot = ballotRepository.findOne(boundBallotId);
+			ballot = ballotRepository.findById(boundBallotId);
 
-			if (ballot == null) {
+			if (!ballot.isPresent()) {
 				throw new BallotBoxesBallotsBindingException("Ballot id not found");
 			}
 		}
 
-		ballotBox.setBallot(ballot);
+		ballotBox.setBallot(ballot.orElse(null));
 		ballotBoxRepository.save(ballotBox);
 
 		LogUtil.debug(ActionOnResource.BIND, "OBJECT_ID=" + ballotBox.getId() + " Bound ballot with id " + boundBallotId + " to ballot box.");

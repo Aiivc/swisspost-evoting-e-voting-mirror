@@ -32,14 +32,13 @@ public class ConfigJobConfigStandard extends ConfigJobConfig {
 	@Bean
 	Job job(final CommonBatchInfrastructure commonBatchInfrastructure, final Step verificationAndCombinationStep, final Step generateVotingCardStep,
 			final Step writeOutputStep, final TaskExecutor stepExecutor, final JobExecutionListener jobExecutionListener,
-			final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep, final Step writeVerificationDataStep) {
+			final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep) {
 
 		return commonBatchInfrastructure
 				.getJobBuilder(Constants.VOTING_CARD_SET_GENERATION + "-standard", new RunIdIncrementer(), jobExecutionListener)
 				.start(preProcessingFlow(prepareJobExecutionContextStep, prepareVotingCardGenerationDataStep).build())
 				.next(verificationCombinationAndGenerationFlow(verificationAndCombinationStep, generateVotingCardStep, writeOutputStep,
 						stepExecutor).build())
-				.next(postProcessingFlow(writeVerificationDataStep).build())
 				.end().build();
 	}
 

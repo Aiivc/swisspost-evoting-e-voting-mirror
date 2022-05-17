@@ -5,10 +5,9 @@ package ch.post.it.evoting.securedatamanager.services.infrastructure.clients;
 
 import java.util.List;
 
-import javax.validation.constraints.NotNull;
-
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
+import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Call;

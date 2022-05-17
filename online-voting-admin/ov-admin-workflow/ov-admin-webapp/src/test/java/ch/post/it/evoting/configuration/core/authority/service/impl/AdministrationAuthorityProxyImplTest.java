@@ -9,6 +9,8 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.beans.HasPropertyWithValue.hasProperty;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -22,11 +24,8 @@ import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.AdministrationAuthorityService;
 import ch.post.it.evoting.backoffice.election.information.authority.service.bean.AdministrationAuthorityData;
@@ -52,8 +51,7 @@ import ch.post.it.evoting.configuration.core.commons.validation.PaginationInfoVa
 /**
  * The Class AdministrationAuthorityProxyImplTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({ AdministrationAuthorityProxyImpl.class })
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityProxyImplTest {
 
 	/**
@@ -77,7 +75,8 @@ public class AdministrationAuthorityProxyImplTest {
 	/**
 	 * The pagination info validator.
 	 */
-	private PaginationInfoValidator paginationInfoValidator;
+	@Spy
+	private PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
 	/**
 	 * The administration authority data validator.
 	 */
@@ -150,12 +149,6 @@ public class AdministrationAuthorityProxyImplTest {
 		administrationAuthorities.add(b2);
 
 		administrationAuthorityPage = new AdministrationAuthorityPage(0, 2L, 1, 2, 2, administrationAuthorities);
-
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -197,19 +190,19 @@ public class AdministrationAuthorityProxyImplTest {
 		final PaginationInfo paginationInfo = new PaginationInfo(pageNumber, pageSize, orderFieldNames, orderDirections);
 
 		/* Expectations */
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
+		when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
-		Mockito.when(mockAdministrationAuthorityService
-				.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject())).thenReturn(null);
+		when(mockAdministrationAuthorityService
+				.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any())).thenReturn(null);
 
 		/* Execution */
 		final AdministrationAuthorityListResourceWithPagination result = classUnderTest.getAdministrationAuthoritiesWithPagination(paginationInfo);
 
 		/* Verify */
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
-
 		Mockito.verify(mockAdministrationAuthorityService)
-				.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
+		Mockito.verify(paginationInfoValidator).validateOffsetLimitAndSortings(any(), any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -855,7 +848,7 @@ public class AdministrationAuthorityProxyImplTest {
 		requestData.getAdministrationBoardMembers().add(boardMember);
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityService.updateAdministrationAuthorityById(requestData, "100"))
+		when(mockAdministrationAuthorityService.updateAdministrationAuthorityById(requestData, "100"))
 				.thenReturn(administrationAuthorityData);
 
 		/* Execution */
@@ -917,10 +910,10 @@ public class AdministrationAuthorityProxyImplTest {
 		requestData.getAdministrationBoardMembers().add(boardMember);
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityService.updateAdministrationAuthorityById(requestData, "100"))
+		when(mockAdministrationAuthorityService.updateAdministrationAuthorityById(requestData, "100"))
 				.thenReturn(administrationAuthorityData);
 
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
+		when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
 		final AdministrationAuthorityListResource AdministrationAuthorityListResource = classUnderTest
@@ -931,7 +924,7 @@ public class AdministrationAuthorityProxyImplTest {
 
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
-		PowerMockito.verifyStatic(Mockito.times(1));
+//		PowerMockito.verifyStatic(Mockito.times(1));
 
 		assertNotNull(AdministrationAuthorityListResource);
 
@@ -1004,9 +997,9 @@ public class AdministrationAuthorityProxyImplTest {
 		administrationAuthorityData.getAdministrationAuthorities().add(administrationAuthority);
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityService.getAdministrationAuthorityById("100")).thenReturn(administrationAuthorityData);
+		when(mockAdministrationAuthorityService.getAdministrationAuthorityById("100")).thenReturn(administrationAuthorityData);
 
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
+		when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		/* Execution */
 		final AdministrationAuthorityListResource administrationAuthorityListResource = classUnderTest.getAdministrationAuthorities("id", "100");
@@ -1046,10 +1039,10 @@ public class AdministrationAuthorityProxyImplTest {
 	 */
 	private void executeCommonMocks() {
 
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
+		when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
-		Mockito.when(mockAdministrationAuthorityService
-						.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject()))
+		when(mockAdministrationAuthorityService
+						.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any()))
 				.thenReturn(administrationAuthorityPage);
 	}
 
@@ -1061,7 +1054,7 @@ public class AdministrationAuthorityProxyImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockAdministrationAuthorityService)
-				.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.anyObject(), Mockito.anyObject());
+				.getAdministrationAuthorities(Mockito.anyInt(), Mockito.anyInt(), Mockito.any(), Mockito.any());
 	}
 
 	/**

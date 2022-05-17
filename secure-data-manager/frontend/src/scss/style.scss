@@ -2,10 +2,7 @@
 // ========================================
 // ========================================
 
-// variables & mixins
-@import "variables";
-@import "variables-custom";
-@import "_mixins/flex";
+@import "~node_modules/angular-material/angular-material";
 
 // core
 @import "base";

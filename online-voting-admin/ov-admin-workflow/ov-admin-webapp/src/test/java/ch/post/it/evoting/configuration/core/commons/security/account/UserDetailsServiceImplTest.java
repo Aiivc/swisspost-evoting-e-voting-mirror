@@ -10,9 +10,11 @@ import static org.mockito.Mockito.when;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 
 import ch.post.it.evoting.configuration.core.account.service.UserService;
@@ -21,6 +23,7 @@ import ch.post.it.evoting.configuration.model.entity.User;
 /**
  * The Class UserDetailsServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class UserDetailsServiceImplTest {
 
 	/**
@@ -40,14 +43,6 @@ public class UserDetailsServiceImplTest {
 	 */
 	@InjectMocks
 	private UserDetailsServiceImpl userDetailsServiceImpl;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test method for {@link UserDetailsServiceImpl#loadUserByUsername(java.lang.String)} .

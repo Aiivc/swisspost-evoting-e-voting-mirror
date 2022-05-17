@@ -10,9 +10,11 @@ import java.util.Calendar;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.model.entity.Ballot;
 import ch.post.it.evoting.backoffice.election.information.model.entity.BallotBox;
@@ -32,6 +34,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Votin
 /**
  * The Class ElectionEventCountersServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventCountersServiceImplTest {
 
 	/**
@@ -91,10 +94,8 @@ public class ElectionEventCountersServiceImplTest {
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
-
 		final Calendar date = Calendar.getInstance();
-		date.set(2015, 0, 1);
+		date.set(2015, Calendar.JANUARY, 1);
 
 		electionEvent = new ElectionEvent();
 		electionEvent.setId("1");

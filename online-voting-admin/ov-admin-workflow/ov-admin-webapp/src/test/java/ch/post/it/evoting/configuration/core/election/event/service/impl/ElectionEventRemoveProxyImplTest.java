@@ -11,10 +11,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.HasBindingsData;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.RemoveEntitiesResponse;
@@ -32,6 +34,7 @@ import ch.post.it.evoting.configuration.core.election.event.rest.resource.Electi
 /**
  * The Class ElectionEventRemoveProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventRemoveProxyImplTest {
 
 	/**
@@ -57,14 +60,6 @@ public class ElectionEventRemoveProxyImplTest {
 	 */
 	@Mock
 	private ElectionEventRepository mockElectionEventRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test has bindings happy path.

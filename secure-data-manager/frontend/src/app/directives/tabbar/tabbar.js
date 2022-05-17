@@ -1,6 +1,9 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
+import tabbarTemplate from './tabbar.html';
+
 angular
     .module('tabBar', [])
 
@@ -10,7 +13,7 @@ angular
         return {
             restrict: 'E',
             transclude: true,
-            templateUrl: 'app/directives/tabbar/tabbar.html',
+            template: tabbarTemplate,
             scope: {
                 filterTabs: '=',
                 filterActive: '=',

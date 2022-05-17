@@ -24,10 +24,8 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.mockito.internal.util.reflection.Whitebox;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.FieldError;
 
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotService;
@@ -63,8 +61,7 @@ import ch.post.it.evoting.configuration.core.commons.validation.PaginationInfoVa
 /**
  * The Class BallotBoxProxyImplTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({ BallotBoxProxyImpl.class })
+@RunWith(MockitoJUnitRunner.class)
 public class BallotBoxProxyImplTest {
 
 	/**
@@ -123,7 +120,8 @@ public class BallotBoxProxyImplTest {
 	/**
 	 * The pagination info validator.
 	 */
-	private PaginationInfoValidator paginationInfoValidator;
+	@Spy
+	private PaginationInfoValidator paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
 	/**
 	 * The ballotBox page.
 	 */
@@ -189,12 +187,6 @@ public class BallotBoxProxyImplTest {
 		ballotBoxes.add(bb2);
 
 		ballotBoxPage = new BallotBoxPage(0, 2L, 1, 2, 2, ballotBoxes, "1", "title");
-
-		paginationInfoValidator = new PaginationInfoValidator(realLocaleService);
-
-		Whitebox.setInternalState(classUnderTest, "paginationInfoValidator", paginationInfoValidator);
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -239,8 +231,8 @@ public class BallotBoxProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockBallotBoxService
-				.getBallotBoxes(Mockito.anyString(), Mockito.anyObject(), Mockito.anyObject(), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject())).thenReturn(null);
+				.getBallotBoxes(Mockito.anyString(), Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any())).thenReturn(null);
 
 		/* Execution */
 		final BallotBoxListResourceWithPagination result = classUnderTest
@@ -250,8 +242,8 @@ public class BallotBoxProxyImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockBallotBoxService)
-				.getBallotBoxes(Mockito.anyString(), Mockito.anyObject(), Mockito.anyObject(), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject());
+				.getBallotBoxes(Mockito.anyString(), Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any());
 
 		/* Assertions */
 		assertEquals(0, result.getEntities().size());
@@ -922,11 +914,9 @@ public class BallotBoxProxyImplTest {
 		electionEventData.getElectionEvents().add(electionEvent);
 
 		// Expectations
-		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
+		//PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
 
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-
-		Mockito.when(mockCustomAbstractBindingResult.hasFieldErrors()).thenReturn(false);
 
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
@@ -942,10 +932,9 @@ public class BallotBoxProxyImplTest {
 	/**
 	 * Test create ballot box with errors.
 	 *
-	 * @throws Exception the exception
 	 */
 	@Test
-	public void testCreateBallotBoxWithErrors() throws Exception {
+	public void testCreateBallotBoxWithErrors() {
 		// Preparation
 		final String electionEventId = "1";
 
@@ -964,9 +953,11 @@ public class BallotBoxProxyImplTest {
 		// Expectations
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 
-		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(customAbstractBindingResult);
-
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
+		Mockito.doAnswer(invocation -> {
+			final CustomAbstractBindingResult invocationArgument = invocation.getArgument(1, CustomAbstractBindingResult.class);
+			invocationArgument.addError(fieldError);
+			return null;
+		}).when(mockBallotBoxDataValidator).validate(Mockito.eq(requestData), Mockito.any(CustomAbstractBindingResult.class), Mockito.eq(electionEventData));
 
 		// Execution
 		final CreateBallotBoxResponse response = classUnderTest.createBallotBox(requestData);
@@ -999,8 +990,6 @@ public class BallotBoxProxyImplTest {
 
 		// Expectations
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-
-		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		// Execution
 		final CreateBallotBoxResponse response = classUnderTest.createBallotBox(requestData);
@@ -1239,11 +1228,9 @@ public class BallotBoxProxyImplTest {
 		final String languageTag = locale.toLanguageTag();
 
 		// Expectations
-		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
+		//PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
 
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-
-		Mockito.when(mockCustomAbstractBindingResult.hasFieldErrors()).thenReturn(false);
 
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(locale);
 
@@ -1346,11 +1333,9 @@ public class BallotBoxProxyImplTest {
 		final String languageTag = locale.toLanguageTag();
 
 		/* Expectations */
-		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
+		//PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
 
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-
-		Mockito.when(mockCustomAbstractBindingResult.hasFieldErrors()).thenReturn(false);
 
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(locale);
 
@@ -1430,11 +1415,9 @@ public class BallotBoxProxyImplTest {
 		final String languageTag = locale.toLanguageTag();
 
 		/* Expectations */
-		PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
+		//PowerMockito.whenNew(CustomAbstractBindingResult.class).withArguments("CustomBinding").thenReturn(mockCustomAbstractBindingResult);
 
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
-
-		Mockito.when(mockCustomAbstractBindingResult.hasFieldErrors()).thenReturn(false);
 
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(locale);
 
@@ -1460,8 +1443,8 @@ public class BallotBoxProxyImplTest {
 		Mockito.when(mockLocaleService.getCurrentUserLocale()).thenReturn(Locale.UK);
 
 		Mockito.when(mockBallotBoxService
-				.getBallotBoxes(Mockito.anyString(), Mockito.anyObject(), Mockito.anyObject(), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject())).thenReturn(ballotBoxPage);
+				.getBallotBoxes(Mockito.anyString(), Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any())).thenReturn(ballotBoxPage);
 	}
 
 	/**
@@ -1472,8 +1455,8 @@ public class BallotBoxProxyImplTest {
 		Mockito.verify(mockLocaleService, Mockito.atLeastOnce()).getCurrentUserLocale();
 
 		Mockito.verify(mockBallotBoxService)
-				.getBallotBoxes(Mockito.anyString(), Mockito.anyObject(), Mockito.anyObject(), Mockito.anyInt(), Mockito.anyInt(),
-						Mockito.anyObject(), Mockito.anyObject());
+				.getBallotBoxes(Mockito.anyString(), Mockito.any(), Mockito.any(), Mockito.anyInt(), Mockito.anyInt(),
+						Mockito.any(), Mockito.any());
 	}
 
 	/**

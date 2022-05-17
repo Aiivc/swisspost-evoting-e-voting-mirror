@@ -58,7 +58,7 @@ public class SortingUtils {
 
 		appendHelpingFieldIfOnlyOneFieldIsInList(orderFieldNamesList, orderDirectionsList, orders);
 
-		return new Sort(orders);
+		return Sort.by(orders);
 	}
 
 	/**

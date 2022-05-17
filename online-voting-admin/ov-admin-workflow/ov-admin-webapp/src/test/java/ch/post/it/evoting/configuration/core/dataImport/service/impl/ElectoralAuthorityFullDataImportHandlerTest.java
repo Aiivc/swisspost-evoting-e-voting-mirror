@@ -12,10 +12,12 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.bean.CreateElectoralAuthorityResponse;
 import ch.post.it.evoting.backoffice.election.information.authority.service.bean.CreateUpdateElectoralAuthorityRequest;
@@ -24,6 +26,7 @@ import ch.post.it.evoting.configuration.core.authority.service.ElectoralAuthorit
 import ch.post.it.evoting.configuration.core.dataImport.rest.resource.ElectionEventImport;
 import ch.post.it.evoting.configuration.core.dataImport.rest.resource.ElectoralAuthorityImport;
 
+@RunWith(MockitoJUnitRunner.class)
 public class ElectoralAuthorityFullDataImportHandlerTest {
 
 	@InjectMocks
@@ -34,11 +37,6 @@ public class ElectoralAuthorityFullDataImportHandlerTest {
 
 	@Mock
 	private ElectoralAuthorityProxy mockElectoralAuthorityProxy;
-
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	@Test
 	public void testDoElectoralAuthorityCreateHappyPath() {

@@ -5,7 +5,7 @@ package ch.post.it.evoting.configuration.core.votingCardSet.rest.controller;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.mockito.Matchers.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -14,10 +14,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -41,6 +43,7 @@ import ch.post.it.evoting.configuration.core.votingCardSet.service.impl.Excluded
 /**
  * The Class VotingCardSetControllerTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardSetControllerTest {
 
 	/**
@@ -78,14 +81,6 @@ public class VotingCardSetControllerTest {
 	 */
 	@Mock
 	private VotingCardSetLockProxy mockVotingCardSetLockProxy;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test get votingCardSets list happy path.
@@ -455,7 +450,7 @@ public class VotingCardSetControllerTest {
 
 		/* Expectations */
 		Mockito.when(mockVotingCardSetsAndBallotBoxesBindingProxyService
-				.getNotBoundVotingCardSetsForBallotBox(Mockito.anyString(), Mockito.anyListOf(String.class), Mockito.anyObject()))
+				.getNotBoundVotingCardSetsForBallotBox(Mockito.anyString(), Mockito.anyList(), Mockito.any()))
 				.thenReturn(votingCardSetListResourceWithPagination);
 
 		/* Execute */

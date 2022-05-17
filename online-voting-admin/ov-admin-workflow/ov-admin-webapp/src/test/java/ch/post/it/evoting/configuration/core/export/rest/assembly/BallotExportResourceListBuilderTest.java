@@ -10,10 +10,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.export.service.bean.BallotBundle;
 import ch.post.it.evoting.backoffice.election.information.export.service.bean.ExportData;
@@ -30,6 +32,7 @@ import ch.post.it.evoting.configuration.core.export.rest.resource.ContestExportR
 /**
  * The Class BallotExportResourceListBuilderTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotExportResourceListBuilderTest {
 
 	/**
@@ -47,14 +50,6 @@ public class BallotExportResourceListBuilderTest {
 	 */
 	@Mock
 	private ContestExportResourceListBuilder mockContestExportResourceListBuilder;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test build happy path.

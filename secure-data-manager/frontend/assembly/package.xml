@@ -9,11 +9,18 @@
 	<includeBaseDirectory>false</includeBaseDirectory>
 	<fileSets>
 		<fileSet>
-			<directory>${project.basedir}/desktop_app</directory>
+			<directory>${project.basedir}/electron-tmp/win-unpacked</directory>
 			<includes>
 				<include>**</include>
 			</includes>
-			<outputDirectory/>
+			<outputDirectory>win64</outputDirectory>
+		</fileSet>
+		<fileSet>
+			<directory>${project.basedir}/electron-tmp/langs</directory>
+			<includes>
+				<include>**</include>
+			</includes>
+			<outputDirectory>langs</outputDirectory>
 		</fileSet>
 	</fileSets>
 </assembly>

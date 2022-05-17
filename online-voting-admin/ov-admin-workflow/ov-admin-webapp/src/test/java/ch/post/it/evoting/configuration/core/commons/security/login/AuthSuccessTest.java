@@ -5,10 +5,11 @@ package ch.post.it.evoting.configuration.core.commons.security.login;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.fail;
-import static org.mockito.Matchers.any;
-import static org.mockito.Matchers.anyString;
-import static org.mockito.Matchers.eq;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -27,11 +28,11 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedConstruction;
+import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 
@@ -48,8 +49,7 @@ import ch.post.it.evoting.configuration.model.entity.User;
 /**
  * The Class AuthSuccessTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest({ AuthSuccess.class, ApplicationVersion.class })
+@RunWith(MockitoJUnitRunner.class)
 public class AuthSuccessTest {
 
 	/**
@@ -82,9 +82,6 @@ public class AuthSuccessTest {
 	@Mock
 	private AuthorizationProfile mockAuthorizationProfile;
 
-	@Mock
-	private ObjectMapper mockObjectMapper;
-
 	/**
 	 * The mock printout.
 	 */
@@ -99,16 +96,6 @@ public class AuthSuccessTest {
 	 */
 	@InjectMocks
 	private AuthSuccess classUnderTest;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-
-		classUnderTest = new AuthSuccess();
-	}
 
 	/**
 	 * Test on authentication success.
@@ -145,28 +132,33 @@ public class AuthSuccessTest {
 
 		when(mockRequest.getSession()).thenReturn(mockSession);
 
-		PowerMockito.whenNew(ObjectMapper.class).withNoArguments().thenReturn(mockObjectMapper);
-
 		when(mockResponse.getWriter()).thenReturn(mockPrintout);
 
-		PowerMockito.mockStatic(ApplicationVersion.class);
+		try (final MockedStatic<ApplicationVersion> ignored = Mockito.mockStatic(ApplicationVersion.class);
+				final MockedConstruction<ObjectMapper> mapperMockedConstruction =
+						Mockito.mockConstruction(ObjectMapper.class, prepareObjectMapper())) {
+			Mockito.when(ApplicationVersion.getVersion()).thenReturn("version");
 
-		Mockito.when(ApplicationVersion.getVersion()).thenReturn("version");
+			// executing
+			classUnderTest.onAuthenticationSuccess(mockRequest, mockResponse, mockAuthentication);
 
-		// executing
-		classUnderTest.onAuthenticationSuccess(mockRequest, mockResponse, mockAuthentication);
+			// verifying
+			verify(mockSession).setAttribute(eq("authorizationProfile"), any(AuthorizationProfile.class));
 
-		// verifying
-		verify(mockSession).setAttribute(eq("authorizationProfile"), any(AuthorizationProfile.class));
+			assertEquals(mapperMockedConstruction.constructed().size(), 1);
+			final ObjectMapper mockObjectMapper = mapperMockedConstruction.constructed().get(0);
 
-		PowerMockito.verifyNew(ObjectMapper.class).withNoArguments();
+			verify(mockObjectMapper).writeValueAsString(any(AuthorizationProfile.class));
+			verify(mockResponse).setContentType("application/json; charset=UTF-8");
+			verify(mockResponse).getWriter();
+			verify(mockPrintout).print("mockedValueAsString");
+			verify(mockPrintout).flush();
+			verify(mockResponse).setStatus(HttpServletResponse.SC_OK);
+		}
+	}
 
-		verify(mockObjectMapper).writeValueAsString(any(AuthorizationProfile.class));
-		verify(mockResponse).setContentType("application/json; charset=UTF-8");
-		verify(mockResponse).getWriter();
-		verify(mockPrintout).print(anyString());
-		verify(mockPrintout).flush();
-		verify(mockResponse).setStatus(HttpServletResponse.SC_OK);
+	private MockedConstruction.MockInitializer<ObjectMapper> prepareObjectMapper() {
+		return (mock, context) -> when(mock.writeValueAsString(any(AuthorizationProfile.class))).thenReturn("mockedValueAsString");
 	}
 
 	/**

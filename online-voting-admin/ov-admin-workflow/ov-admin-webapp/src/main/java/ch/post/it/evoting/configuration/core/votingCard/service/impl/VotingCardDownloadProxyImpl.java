@@ -14,6 +14,9 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
+import ch.post.it.evoting.backoffice.election.information.RestClientConnectionManager;
+import ch.post.it.evoting.backoffice.election.information.RetrofitConsumer;
+import ch.post.it.evoting.backoffice.election.information.RetrofitException;
 import ch.post.it.evoting.backoffice.election.information.commons.security.sign.KeyStoreService;
 import ch.post.it.evoting.backoffice.election.information.election.event.service.ElectionEventService;
 import ch.post.it.evoting.backoffice.election.information.election.event.service.bean.ElectionEventData;
@@ -22,9 +25,6 @@ import ch.post.it.evoting.configuration.core.votingCard.service.VotingCardDownlo
 import ch.post.it.evoting.configuration.core.votingCard.service.rest.client.ExtendedAuthenticationClient;
 import ch.post.it.evoting.configuration.core.votingCard.service.rest.client.VotingWorkflowVotingClient;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientConnectionManager;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 
 import okhttp3.ResponseBody;
 import retrofit2.Retrofit;

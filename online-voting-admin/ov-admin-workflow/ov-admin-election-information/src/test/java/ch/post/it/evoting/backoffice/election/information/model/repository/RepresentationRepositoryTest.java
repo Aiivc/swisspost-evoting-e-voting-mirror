@@ -53,18 +53,18 @@ public class RepresentationRepositoryTest {
 				.asList(BigInteger.valueOf(197), BigInteger.valueOf(211), BigInteger.valueOf(223), BigInteger.valueOf(229));
 
 		// election event 1, get just 1 element
-		ElectionEvent electionEvent = electionEventRepository.findOne("51");
+		ElectionEvent electionEvent = electionEventRepository.findById("51").orElseThrow(IllegalStateException::new);
 		List<Representation> list = repository
 				.findLowestAvailableRepresentationByElectionEvent(electionEvent, electionEvent.getEncryptionParameters().getId(),
-						new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG()), new PageRequest(0, 1));
+						new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG()), PageRequest.of(0, 1));
 		assertEquals(1, list.size());
 		List<BigInteger> primes = list.stream().map(r -> r.getPrimaryKey().getId()).collect(Collectors.toList());
 		MatcherAssert.assertThat(primes, Matchers.is(expectedPrimesForElectionEvent1.subList(0, 1)));
 
 		// election event 1, get all elements
-		electionEvent = electionEventRepository.findOne("51");
+		electionEvent = electionEventRepository.findById("51").orElseThrow(IllegalStateException::new);
 		list = repository.findLowestAvailableRepresentationByElectionEvent(electionEvent, electionEvent.getEncryptionParameters().getId(),
-				new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG()), new PageRequest(0, 100));
+				new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG()), PageRequest.of(0, 100));
 		assertEquals(expectedPrimesForElectionEvent1.size(), list.size());
 		primes = list.stream().map(r -> r.getPrimaryKey().getId()).collect(Collectors.toList());
 		MatcherAssert.assertThat(primes, Matchers.is(expectedPrimesForElectionEvent1));
@@ -82,16 +82,16 @@ public class RepresentationRepositoryTest {
 						BigInteger.valueOf(109), BigInteger.valueOf(113), BigInteger.valueOf(127), BigInteger.valueOf(139));
 
 		// election event 2, get all elements
-		final ElectionEvent electionEvent = electionEventRepository.findOne("52");
+		final ElectionEvent electionEvent = electionEventRepository.findById("52").orElseThrow(IllegalStateException::new);
 		List<Representation> list = repository
 				.findLowestAvailableRepresentationByElectionEvent(electionEvent, electionEvent.getEncryptionParameters().getId(),
-						new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG()), new PageRequest(0, 100));
+						new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG()), PageRequest.of(0, 100));
 		List<BigInteger> primes = list.stream().map(r -> r.getPrimaryKey().getId()).collect(Collectors.toList());
 		MatcherAssert.assertThat(primes, Matchers.is(expectedPrimesForElectionEvent2));
 
 		// election event 2, get just 1 element
 		list = repository.findLowestAvailableRepresentationByElectionEvent(electionEvent, electionEvent.getEncryptionParameters().getId(),
-				new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG()), new PageRequest(0, 1));
+				new BigInteger(electionEvent.getEncryptionParameters().getEncryptionParameterG()), PageRequest.of(0, 1));
 		primes = list.stream().map(r -> r.getPrimaryKey().getId()).collect(Collectors.toList());
 		assertEquals(1, list.size());
 		MatcherAssert.assertThat(primes, Matchers.is(expectedPrimesForElectionEvent2.subList(0, 1)));

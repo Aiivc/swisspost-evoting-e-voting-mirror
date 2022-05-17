@@ -12,8 +12,8 @@ import javax.persistence.Version;
 import javax.validation.constraints.NotNull;
 
 @Entity
-@Table(name = "RETURN_CODES_MAPPPING_TABLE", uniqueConstraints = {
-		@UniqueConstraint(name = "RETURN_CODES_MAPPPING_TABLE_UK1", columnNames = { "ELECTION_EVENT_ID", "VERIFICATION_CARD_SET_ID" }) })
+@Table(name = "RETURN_CODES_MAPPING_TABLE", uniqueConstraints = {
+		@UniqueConstraint(name = "RETURN_CODES_MAPPING_TABLE_UK1", columnNames = { "ELECTION_EVENT_ID", "VERIFICATION_CARD_SET_ID" }) })
 public class ReturnCodesMappingTableEntity {
 
 	@Id
@@ -24,9 +24,9 @@ public class ReturnCodesMappingTableEntity {
 	@NotNull
 	private String electionEventId;
 
-	@Column(name = "RETURN_CODES_MAPPING_TABLE")
+	@Column(name = "MAPPING_TABLE")
 	@NotNull
-	private byte[] returnCodesMappingTable;
+	private byte[] mappingTable;
 
 	@Version
 	@Column(name = "CHANGE_CONTROL_ID")
@@ -48,12 +48,12 @@ public class ReturnCodesMappingTableEntity {
 		this.electionEventId = electionEventId;
 	}
 
-	public byte[] getReturnCodesMappingTable() {
-		return returnCodesMappingTable;
+	public byte[] getMappingTable() {
+		return mappingTable;
 	}
 
-	public void setReturnCodesMappingTable(final byte[] returnCodesMappingTable) {
-		this.returnCodesMappingTable = returnCodesMappingTable;
+	public void setMappingTable(final byte[] mappingTable) {
+		this.mappingTable = mappingTable;
 	}
 
 	public Integer getChangeControlId() {

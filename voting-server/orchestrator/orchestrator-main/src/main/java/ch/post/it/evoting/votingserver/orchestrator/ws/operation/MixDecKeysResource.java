@@ -13,7 +13,6 @@ import java.util.Map;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -39,6 +38,8 @@ import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
 import ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.services.MixDecKeyGenerationService;
 import ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.services.MixDecKeysResponse;
+
+import jakarta.validation.constraints.NotNull;
 
 @Path(MixDecKeysResource.RESOURCE_PATH)
 @Stateless(name = "or-MixDecKeysResource")

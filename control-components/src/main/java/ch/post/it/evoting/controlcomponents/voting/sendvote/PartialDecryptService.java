@@ -11,23 +11,21 @@ import static ch.post.it.evoting.controlcomponents.voting.sendvote.VerifyBallotC
 
 import java.math.BigInteger;
 import java.util.Collections;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.ContextIds;
@@ -45,6 +43,8 @@ public class PartialDecryptService {
 	private final VerifyBallotCCRService verifyBallotCCRService;
 	private final VerificationCardService verificationCardService;
 	private final PartialDecryptPCCService partialDecryptPCCService;
+	private final ElectionContextService electionContextService;
+	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -52,10 +52,14 @@ public class PartialDecryptService {
 	public PartialDecryptService(
 			final VerifyBallotCCRService verifyBallotCCRService,
 			final VerificationCardService verificationCardService,
-			final PartialDecryptPCCService partialDecryptPCCService) {
+			final PartialDecryptPCCService partialDecryptPCCService,
+			final ElectionContextService electionContextService,
+			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService) {
 		this.verifyBallotCCRService = verifyBallotCCRService;
 		this.verificationCardService = verificationCardService;
 		this.partialDecryptPCCService = partialDecryptPCCService;
+		this.electionContextService = electionContextService;
+		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 	}
 
 	/**
@@ -81,12 +85,10 @@ public class PartialDecryptService {
 		final GqElement verificationCardPublicKey = verificationCardService.getVerificationCard(verificationCardId).getVerificationCardPublicKey()
 				.get(0);
 
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = electionContextService.getChoiceReturnCodesEncryptionPublicKey(
+				electionEventId);
+
 		final GqElement identityGqElement = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
-
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = Stream.generate(() -> identityGqElement)
-				.limit(VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS)
-				.collect(Collectors.collectingAndThen(Collectors.toList(), ElGamalMultiRecipientPublicKey::new));
-
 		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(Collections.singletonList(identityGqElement));
 
 		final VerifyBallotCCRInput input = new VerifyBallotCCRInputBuilder()
@@ -103,15 +105,13 @@ public class PartialDecryptService {
 
 		if (!verifyBallotCCRService.verifyBallotCCR(context, input)) {
 			LOGGER.error("The client's encrypted vote zero-knowledge proofs are invalid. [contextIds: {}]", contextIds);
-			throw new IllegalArgumentException("The client's encrypted vote zero-knowledge proofs are invalid.");
+			throw new IllegalStateException("The client's encrypted vote zero-knowledge proofs are invalid.");
 		}
 
 		LOGGER.debug("The client's encrypted vote zero-knowledge proofs are valid. [contextIds: {}]", contextIds);
 
-		final ZqElement zeroZqElement = ZqElement.create(BigInteger.ZERO, ZqGroup.sameOrderAs(gqGroup));
-		final ElGamalMultiRecipientPrivateKey ccrjChoiceReturnCodesEncryptionSecretKey = Stream.generate(() -> zeroZqElement)
-				.limit(VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS)
-				.collect(Collectors.collectingAndThen(Collectors.toList(), ElGamalMultiRecipientPrivateKey::new));
+		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjReturnCodesKeysService
+				.getCcrjReturnCodesKeys(electionEventId).getCcrjChoiceReturnCodesEncryptionKeyPair();
 
 		// Perform partial decryption of the encrypted partial Choice Return codes.
 		final PartialDecryptPCCInput partialDecryptPCCInput = new PartialDecryptPCCInputBuilder()
@@ -119,8 +119,8 @@ public class PartialDecryptService {
 				.setEncryptedVote(encryptedVerifiableVote.getEncryptedVote())
 				.setExponentiatedEncryptedVote(encryptedVerifiableVote.getExponentiatedEncryptedVote())
 				.setEncryptedPartialChoiceReturnCodes(encryptedVerifiableVote.getEncryptedPartialChoiceReturnCodes())
-				.setCcrjChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.setCcrjChoiceReturnCodesEncryptionSecretKey(ccrjChoiceReturnCodesEncryptionSecretKey)
+				.setCcrjChoiceReturnCodesEncryptionPublicKey(ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey())
+				.setCcrjChoiceReturnCodesEncryptionSecretKey(ccrjChoiceReturnCodesEncryptionKeyPair.getPrivateKey())
 				.createPartialDecryptPCCInput();
 		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCService.partialDecryptPCC(context, partialDecryptPCCInput);
 

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.distributedprocessing.commands;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import java.time.LocalDateTime;
 import java.util.Objects;
 
@@ -47,7 +49,6 @@ public class Command {
 		this.requestDateTime = Objects.nonNull(builder.requestDateTime) ? builder.requestDateTime : LocalDateTime.now();
 		this.responsePayload = builder.responsePayload;
 		this.responseDateTime = builder.responseDateTime;
-		this.changeControlId = builder.changeControlId;
 	}
 
 	protected Command() {
@@ -97,6 +98,10 @@ public class Command {
 		return changeControlId;
 	}
 
+	public static Builder builder() {
+		return new Builder();
+	}
+
 	public static class Builder {
 		private String contextId;
 		private String context;
@@ -106,9 +111,8 @@ public class Command {
 		private LocalDateTime requestDateTime;
 		private byte[] responsePayload;
 		private LocalDateTime responseDateTime;
-		private Long changeControlId;
 
-		public Builder() {
+		private Builder() {
 			// Do nothing
 		}
 
@@ -140,22 +144,12 @@ public class Command {
 			return this;
 		}
 
-		public Builder changeControlId(final Long changeControlId) {
-			this.changeControlId = changeControlId;
-			return this;
-		}
-
 		public Command build() {
+			checkNotNull(contextId);
+			checkNotNull(context);
+			checkNotNull(correlationId);
+			checkNotNull(nodeId);
 			return new Command(this);
 		}
-	}
-
-	public CommandId getCommandId() {
-		return new CommandId.Builder()
-				.correlationId(this.correlationId)
-				.contextId(this.contextId)
-				.context(this.context)
-				.nodeId(this.nodeId)
-				.build();
 	}
 }

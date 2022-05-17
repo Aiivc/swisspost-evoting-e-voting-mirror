@@ -9,7 +9,6 @@ import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -46,6 +45,8 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.vali
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.vote.ValidationVoteResult;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VoteCastCodeService;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VotingCardStateService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * The end point for getting Cast Codes.

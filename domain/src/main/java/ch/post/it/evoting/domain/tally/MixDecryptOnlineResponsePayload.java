@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.domain.tally;
 
 import static com.google.common.base.Preconditions.checkArgument;
@@ -14,34 +13,35 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 
-@JsonPropertyOrder({"initialPayload", "shufflePayload" })
+@JsonPropertyOrder({ "mixnetInitialPayload", "mixnetShufflePayload" })
 public class MixDecryptOnlineResponsePayload {
+
 	@JsonProperty
-	private final MixnetInitialPayload initialPayload;
+	private final MixnetInitialPayload mixnetInitialPayload;
 	@JsonProperty
-	private final MixnetShufflePayload shufflePayload;
+	private final MixnetShufflePayload mixnetShufflePayload;
 
 	@JsonCreator
 	public MixDecryptOnlineResponsePayload(
-			@JsonProperty(value = "initialPayload")
-			final MixnetInitialPayload initialPayload,
-			@JsonProperty(value = "shufflePayload", required = true)
-			final MixnetShufflePayload shufflePayload) {
+			@JsonProperty(value = "mixnetInitialPayload")
+			final MixnetInitialPayload mixnetInitialPayload,
+			@JsonProperty(value = "mixnetShufflePayload", required = true)
+			final MixnetShufflePayload mixnetShufflePayload) {
 
-		checkNotNull(shufflePayload);
-		if (initialPayload != null) {
-			checkArgument(initialPayload.getElectionEventId().equals(shufflePayload.getElectionEventId()));
-			checkArgument(initialPayload.getBallotBoxId().equals(shufflePayload.getBallotBoxId()));
+		checkNotNull(mixnetShufflePayload);
+		if (mixnetInitialPayload != null) {
+			checkArgument(mixnetInitialPayload.getElectionEventId().equals(mixnetShufflePayload.getElectionEventId()));
+			checkArgument(mixnetInitialPayload.getBallotBoxId().equals(mixnetShufflePayload.getBallotBoxId()));
 		}
-		this.initialPayload = initialPayload;
-		this.shufflePayload = shufflePayload;
+		this.mixnetInitialPayload = mixnetInitialPayload;
+		this.mixnetShufflePayload = mixnetShufflePayload;
 	}
 
-	public MixnetInitialPayload getInitialPayload() {
-		return initialPayload;
+	public MixnetInitialPayload getMixnetInitialPayload() {
+		return mixnetInitialPayload;
 	}
 
-	public MixnetShufflePayload getShufflePayload() {
-		return shufflePayload;
+	public MixnetShufflePayload getMixnetShufflePayload() {
+		return mixnetShufflePayload;
 	}
 }

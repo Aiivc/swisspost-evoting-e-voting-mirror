@@ -1,6 +1,9 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
+import progressBarTemplate from './progress-bar.html';
+
 (function () {
     'use strict';
 
@@ -63,7 +66,7 @@
             return {
                 restrict: 'AE',
                 transclude: true,
-                templateUrl: 'app/services/progress-bar.html',
+                template: progressBarTemplate,
                 scope: {
                     id: '=',
                 },

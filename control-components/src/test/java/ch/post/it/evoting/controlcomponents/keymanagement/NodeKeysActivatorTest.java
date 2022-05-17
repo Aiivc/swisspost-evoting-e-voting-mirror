@@ -17,22 +17,19 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeoutException;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.retry.annotation.EnableRetry;
-import org.springframework.test.context.ActiveProfiles;
 
+import ch.post.it.evoting.controlcomponents.WithKeyStoreTest;
 import ch.post.it.evoting.controlcomponents.keymanagement.NodeKeyTestService.IntermediateCAKeystore;
 import ch.post.it.evoting.controlcomponents.keymanagement.persistence.NodeKeysEntity;
 import ch.post.it.evoting.controlcomponents.keymanagement.persistence.NodeKeysEntityRepository;
 
 @EnableRetry
-@SpringBootTest
-@ActiveProfiles("test")
-class NodeKeysActivatorTest {
+class NodeKeysActivatorTest extends WithKeyStoreTest {
 
+	public static final String NODE_ID = "1";
 
 	@Autowired
 	NodeKeysActivator nodeKeysActivator;
@@ -40,14 +37,8 @@ class NodeKeysActivatorTest {
 	@Autowired
 	private NodeKeysActivator activator;
 
-
 	@Autowired
 	NodeKeysEntityRepository nodeKeysEntityRepository;
-
-	@BeforeEach
-	public void setUp() throws IOException {
-
-	}
 
 	@RepeatedTest(5)
 	void testConcurrentThreadNodeKeyCreation() throws IOException, InterruptedException {
@@ -67,7 +58,7 @@ class NodeKeysActivatorTest {
 					activator.activateNodeKeys(key.getKeyStoreFile(), NodeKeyTestService.NODE_ALIAS, key.getPasswordFile());
 
 					//This find is prone to race conditions but given enough repetitions these race conditions will be exposed.
-					Optional<NodeKeysEntity> nodeKeysEntity = nodeKeysEntityRepository.findById("1");
+					Optional<NodeKeysEntity> nodeKeysEntity = nodeKeysEntityRepository.findById(NODE_ID);
 					assertTrue(nodeKeysEntity.isPresent());
 					byte[] nodeKey = nodeKeysEntity.get().getKeys();
 					nodeKeyHashes.add(Arrays.hashCode(nodeKey));

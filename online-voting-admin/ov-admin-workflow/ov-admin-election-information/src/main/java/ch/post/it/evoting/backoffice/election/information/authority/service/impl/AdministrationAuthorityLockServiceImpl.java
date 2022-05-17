@@ -43,7 +43,7 @@ public class AdministrationAuthorityLockServiceImpl implements AdministrationAut
 
 		lockedEntitiesResponse.setResourceType("AdministrationAuthority");
 
-		final List<AdministrationAuthority> administrationAuthorities = administrationAuthorityRepository.findAll(administrationAuthoritiesToLock);
+		final List<AdministrationAuthority> administrationAuthorities = administrationAuthorityRepository.findAllById(administrationAuthoritiesToLock);
 
 		int numberOfEntitiesLocked = 0;
 		for (final AdministrationAuthority administrationAuthority : administrationAuthorities) {

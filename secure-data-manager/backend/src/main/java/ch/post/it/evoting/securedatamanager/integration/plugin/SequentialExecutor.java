@@ -14,6 +14,7 @@ import java.util.Map;
 
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.text.StringTokenizer;
+import org.apache.commons.text.matcher.StringMatcherFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -33,11 +34,18 @@ public class SequentialExecutor {
 				final String fullCommand = partialCommands[0];
 				mockCommand = partialCommands[1];
 
+				// Tokenize the command while ignoring quoted parameters. Needed for example for the PRIVATE_KEY, which contains spaces and carriage
+				// returns.
+				final StringTokenizer stringTokenizer = new StringTokenizer(fullCommand);
+				stringTokenizer.setDelimiterMatcher(StringMatcherFactory.INSTANCE.charSetMatcher(" \t\n\r\f"));
+				stringTokenizer.setQuoteMatcher(StringMatcherFactory.INSTANCE.doubleQuoteMatcher());
+				final String[] cmdarray = stringTokenizer.getTokenArray();
+
 				// Remove unwanted environment variable that will be inherited by the child process.
 				final String[] envp = buildCommandEnv();
 
 				// Execute the command.
-				final Process proc = Runtime.getRuntime().exec(new StringTokenizer(fullCommand, " \t\n\r\f").getTokenArray(), envp);
+				final Process proc = Runtime.getRuntime().exec(cmdarray, envp);
 
 				final InputStream isIn = proc.getInputStream();
 				consumeProcessStream(isIn, listener);

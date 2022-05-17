@@ -137,6 +137,8 @@ public final class Constants {
 
 	public static final String PARAMETER_CAST_CODE_PATH = "castCodePath";
 
+	public static final String PARAMETER_ELECTION_CONTEXT_PATH = "electionContextPath";
+
 	public static final String PARAMETER_VALIDATION_PATH = "validationPath";
 
 	public static final String EA = "EA";

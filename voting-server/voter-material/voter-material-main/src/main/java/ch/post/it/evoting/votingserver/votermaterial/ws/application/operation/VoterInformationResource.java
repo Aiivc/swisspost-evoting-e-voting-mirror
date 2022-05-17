@@ -11,7 +11,6 @@ import javax.ejb.EJB;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -45,6 +44,8 @@ import ch.post.it.evoting.votingserver.votermaterial.domain.model.information.Vo
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.information.VoterInformationService;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.information.VotingCard;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.information.VotingCardList;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web service for creating and getting voter information.

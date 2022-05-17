@@ -5,22 +5,29 @@ package ch.post.it.evoting.configuration.core.authority.rest.controller;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.ArgumentMatchers.matches;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.Before;
+import org.hamcrest.BaseMatcher;
+import org.hamcrest.Description;
+import org.hamcrest.Matcher;
+import org.hamcrest.TypeSafeMatcher;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.mockito.ArgumentMatcher;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.MockedConstruction;
 import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-import org.powermock.api.mockito.PowerMockito;
-import org.powermock.core.classloader.annotations.PrepareForTest;
-import org.powermock.modules.junit4.PowerMockRunner;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -43,8 +50,7 @@ import ch.post.it.evoting.configuration.core.commons.pagination.PaginationInfo;
 /**
  * The Class ElectoralAuthorityControllerTest.
  */
-@RunWith(PowerMockRunner.class)
-@PrepareForTest(ElectoralAuthorityController.class)
+@RunWith(MockitoJUnitRunner.class)
 public class ElectoralAuthorityControllerTest {
 
 	/**
@@ -78,20 +84,6 @@ public class ElectoralAuthorityControllerTest {
 	private ElectoralAuthorityLockProxy mockElectoralAuthorityLockProxy;
 
 	/**
-	 * The mocked pagination info.
-	 */
-	@Mock
-	private PaginationInfo mockedPaginationInfo;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test get electoralAuthorities list happy path.
 	 *
 	 * @throws Exception the exception
@@ -106,22 +98,18 @@ public class ElectoralAuthorityControllerTest {
 		final String orderFieldNames = "title";
 		final String size = "10";
 
-		final PaginationInfo paginationInfo = new PaginationInfo(offset, size, orderFieldNames, orderDirections);
-
 		// Expectations
-		PowerMockito.whenNew(PaginationInfo.class).withArguments(offset, size, orderFieldNames, orderDirections).thenReturn(paginationInfo);
-
-		when(mockElectoralAuthorityProxy.getElectoralAuthoritiesWithPagination(electionEventId, paginationInfo))
+		when(mockElectoralAuthorityProxy.getElectoralAuthoritiesWithPagination(matches(electionEventId), any(PaginationInfo.class)))
 				.thenReturn(mockElectoralAuthorityListResourceWithPagination);
 
 		// Execution
 		final ResponseEntity<ElectoralAuthorityListResourceWithPagination> result = classUnderTest
 				.getElectoralAuthorityList(electionEventId, offset, orderDirections, orderFieldNames, size);
 
-		// Verifications
-		PowerMockito.verifyNew(PaginationInfo.class).withArguments(offset, size, orderFieldNames, orderDirections);
+		verify(mockElectoralAuthorityProxy, times(1)).getElectoralAuthoritiesWithPagination(matches(electionEventId), argThat(
+				argument -> argument.getOffset().equals(offset) && argument.getOrderDirections().equals(orderDirections) &&
+						argument.getOrderFieldNames().equals(orderFieldNames) && argument.getLimit().equals(size)));
 
-		verify(mockElectoralAuthorityProxy).getElectoralAuthoritiesWithPagination(electionEventId, paginationInfo);
 
 		assertEquals(HttpStatus.OK, result.getStatusCode());
 	}

@@ -8,13 +8,16 @@ import static org.junit.Assert.assertNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.authority.service.AdministrationAuthorityRemoveService;
 import ch.post.it.evoting.backoffice.election.information.binding.service.AdministrationAuthorityAndElectionEventsBindingService;
@@ -29,6 +32,7 @@ import ch.post.it.evoting.backoffice.election.information.model.repository.Admin
 /**
  * The Class AdministrationAuthorityRemoveServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityRemoveServiceImplTest {
 
 	/**
@@ -54,14 +58,6 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 	 */
 	@Mock
 	private AdministrationAuthorityAndElectionEventsBindingService mockAdministrationAuthorityAndElectionEventsBindingService;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test has bindings positive.
@@ -129,15 +125,15 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 		administrationAuthority.setStatus(Status.NEW);
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("a")).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("a")).thenReturn(Optional.of(administrationAuthority));
 
 		/* Execution */
 		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = classUnderTest
 				.deleteAdministrationAuthorities(administrationAuthoritiesToDelete);
 
 		/* Verification */
-		Mockito.verify(mockAdministrationAuthorityRepository).findOne("a");
-		Mockito.verify(mockAdministrationAuthorityRepository).delete("a");
+		Mockito.verify(mockAdministrationAuthorityRepository).findById("a");
+		Mockito.verify(mockAdministrationAuthorityRepository).deleteById("a");
 
 		assertNotNull(removeAdministrationAuthoritiesResponse.getErrors());
 		assertEquals(0, removeAdministrationAuthoritiesResponse.getErrors().size());
@@ -153,22 +149,19 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 		final List<String> administrationAuthoritiesToDelete = new ArrayList<String>();
 		administrationAuthoritiesToDelete.add("a");
 
-		final ElectionEventCounters electionEventCounters = new ElectionEventCounters();
-		electionEventCounters.setId("x");
-
 		final AdministrationAuthority administrationAuthority = new AdministrationAuthority();
 		administrationAuthority.setId("100");
 		administrationAuthority.setStatus(Status.LOCKED);
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("a")).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("a")).thenReturn(Optional.of(administrationAuthority));
 
 		/* Execution */
 		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = classUnderTest
 				.deleteAdministrationAuthorities(administrationAuthoritiesToDelete);
 
 		/* Verification */
-		Mockito.verify(mockAdministrationAuthorityRepository).findOne("a");
+		Mockito.verify(mockAdministrationAuthorityRepository).findById("a");
 
 		assertNotNull(removeAdministrationAuthoritiesResponse.getErrors());
 		assertEquals(0, removeAdministrationAuthoritiesResponse.getErrors().size());
@@ -188,15 +181,15 @@ public class AdministrationAuthorityRemoveServiceImplTest {
 		administrationAuthority.setId("100");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("a")).thenReturn(null);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("a")).thenReturn(Optional.empty());
 
 		/* Execution */
 		final RemoveEntitiesResponse removeAdministrationAuthoritiesResponse = classUnderTest
 				.deleteAdministrationAuthorities(administrationAuthoritiesToDelete);
 
 		/* Verification */
-		Mockito.verify(mockAdministrationAuthorityRepository).findOne("a");
-		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.never()).delete("a");
+		Mockito.verify(mockAdministrationAuthorityRepository).findById("a");
+		Mockito.verify(mockAdministrationAuthorityRepository, Mockito.never()).deleteById("a");
 
 		assertNotNull(removeAdministrationAuthoritiesResponse.getErrors());
 		assertEquals(0, removeAdministrationAuthoritiesResponse.getErrors().size());

@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information;
 
-import javax.validation.constraints.NotNull;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Class representing a voter information.

@@ -10,7 +10,11 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -100,6 +104,45 @@ public class ReturnCodesMappingTablePayloadFileRepository {
 					String.format("Failed to deserialize return codes mapping table payload. [electionEventId: %s, verificationCardSetId: %s]",
 							electionEventId, verificationCardSetId), e);
 		}
+	}
+
+	/**
+	 * Retrieves from the file system all return codes mapping table payloads by election event id.
+	 *
+	 * @param electionEventId the payload's election event id.
+	 * @return the list return codes mapping table payloads for the given election event.
+	 * @throws FailedValidationException if {@code electionEventId} is invalid.
+	 * @throws UncheckedIOException      if the deserialization of the payload fails.
+	 */
+	public List<ReturnCodesMappingTablePayload> findAllByElectionEventId(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final Path voteVerificationPath = payloadResolver.resolveVoteVerificationPath(electionEventId);
+
+		if (!Files.exists(voteVerificationPath)) {
+			LOGGER.debug("Request vote verification path does not exist. [electionEventId: {}, path: {}]", electionEventId, voteVerificationPath);
+			return Collections.emptyList();
+		}
+
+		try (final Stream<Path> paths = Files.walk(voteVerificationPath, 2)) {
+			return paths.filter(p -> Files.isDirectory(p) && !voteVerificationPath.equals(p))
+					.map(verificationCardSetFolderPath -> verificationCardSetFolderPath.resolve(FILE_NAME))
+					.filter(Files::exists)
+					.map(payloadPath -> {
+						try {
+							return objectMapper.readValue(payloadPath.toFile(), ReturnCodesMappingTablePayload.class);
+						} catch (final IOException e) {
+							throw new UncheckedIOException(String.format(
+									"Failed to deserialize return codes mapping table payload. [electionEventId: %s, verificationCardSetId: %s]",
+									electionEventId, payloadPath.getParent().getFileName()), e);
+						}
+					}).collect(Collectors.toList());
+		} catch (final IOException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to walk vote verification directory. [electionEventId: %s, path: %s]", electionEventId,
+							voteVerificationPath), e);
+		}
+
 	}
 
 	private Path payloadPath(final String electionEventId, final String verificationCardSetId) {

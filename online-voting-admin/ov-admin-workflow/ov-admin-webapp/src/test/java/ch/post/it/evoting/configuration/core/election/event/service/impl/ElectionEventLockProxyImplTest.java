@@ -7,13 +7,16 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 
 import org.junit.Before;
+import org.junit.BeforeClass;
 import org.junit.ClassRule;
 import org.junit.Test;
 import org.junit.contrib.java.lang.system.EnvironmentVariables;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.LockEntitiesResponse;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
@@ -30,6 +33,7 @@ import ch.post.it.evoting.configuration.core.election.event.service.ElectionEven
 /**
  * The Class ElectionEventLockProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventLockProxyImplTest {
 
 	@ClassRule
@@ -38,7 +42,7 @@ public class ElectionEventLockProxyImplTest {
 	 * The class under test.
 	 */
 	@InjectMocks
-	private ElectionEventLockProxy classUnderTest;
+	private ElectionEventLockProxyImpl classUnderTest;
 	/**
 	 * The mock election event service.
 	 */
@@ -58,46 +62,9 @@ public class ElectionEventLockProxyImplTest {
 	/**
 	 * Setup.
 	 */
-	@Before
-	public void setup() {
+	@BeforeClass
+	public static void setupOnce() {
 		ENVIRONMENT_VARIABLES.set("LOCKED_IGNORE_STRATEGY", "false");
-		//
-		//		#------------------------------------------------------------------------------#
-		//		db.oracle.driverClassName=oracle.jdbc.driver.OracleDriver
-		//		db.oracle.url=jdbc:oracle:thin:@192.168.10.152:1522:XE
-		//		db.oracle.username=OV_CONFIGURATION_DB
-		//		db.oracle.password=userpass
-		//		db.h2.driverClassName=org.h2.Driver
-		//		db.h2.name=OV_CONFIGURATION_DB
-		//		db.h2.username=user
-		//		db.h2.password=
-		//# h2, h2_test or oracle
-		//		db.mode=h2
-		//#Import entities Strategy
-		//#DEFAULT: no admin board is created per election event and the entities are not locked
-		//#ADMINBOARD_PER_ELECTION_EVENT: Every imported EE generates an AdminBoard and the entities are not locked
-		//import.strategy=DEFAULT
-		//#Ignore locking entities strategy
-		//#If true, entities can be locked without previously locking bound entities
-		//#locked.ignore.strategy=true
-		//#------------------------------------------------------------------------------#
-		//#                          Other System Configuration                          #
-		//#------------------------------------------------------------------------------#
-		//		VOTER_MATERIAL_CONTEXT_URL=http://vportal-server/ag-ws-rest/vm/
-		//		VOTER_MATERIAL_CREDENTIALS_PATH=informations
-		//		VOTING_WORKFLOW_CONTEXT_URL=http://vportal-server/ag-ws-rest
-		//		VOTING_WORKFLOW_INFORMATIONS_PATH=/api/ov/monitoring/v1
-		//		EXTENDED_AUTHENTICATION_CONTEXT_URL=http://vportal-server/ag-ws-rest/extendedauthentication
-		//		OR_CONTEXT_URL=http://vportal-server/ag-ws-rest
-		//		MIXING_DECRYPTION_PROCESS_PATH=/or/mixdec
-		//		CHOICE_CODES_PROCESS_PATH=/or/choicecodes
-		//#------------------------------------------------------------------------------#
-		//#                           Tenant Configuration                               #
-		//#------------------------------------------------------------------------------#
-		//		tenant.id=100
-		//locked.ignore.strategy
-		classUnderTest = new ElectionEventLockProxyImpl();
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**

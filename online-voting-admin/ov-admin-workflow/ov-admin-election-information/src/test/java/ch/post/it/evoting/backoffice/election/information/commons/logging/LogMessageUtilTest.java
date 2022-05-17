@@ -13,15 +13,18 @@ import javax.servlet.http.HttpSession;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.model.repository.ElectionEventRepository;
 
 /**
  * The Class LogMessageUtilTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class LogMessageUtilTest {
 
 	/**
@@ -41,14 +44,6 @@ public class LogMessageUtilTest {
 	 */
 	@Mock
 	ElectionEventRepository mockElectionEventRepository;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test handle log messages.

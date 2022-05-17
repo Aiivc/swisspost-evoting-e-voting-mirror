@@ -205,7 +205,7 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 
 	//Update package.json version
 	commonBuildPipeline.LOGGER('service version', "set new service version ${newSnapshotVersion} in package.json!")
-	def npmNewSnapshotVersion = substring("\\d+\\.\\d+\\.\\d+", newSnapshotVersion) + "-" + newSnapshotVersion.substring(newSnapshotVersion.lastIndexOf(".") + 1, newSnapshotVersion.length()) + "-SNAPSHOT"
+	def npmNewSnapshotVersion = substring("\\d+\\.\\d+\\.\\d+", newSnapshotVersion) + "-" + newSnapshotVersion.substring(newSnapshotVersion.lastIndexOf(".") + 1, newSnapshotVersion.length())
 	sh "cd ${EVOTING_HOME}/cryptolib-js/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/voter-portal/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/voting-client-js/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"

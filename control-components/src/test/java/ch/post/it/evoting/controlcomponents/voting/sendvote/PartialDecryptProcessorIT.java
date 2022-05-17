@@ -6,44 +6,30 @@ package ch.post.it.evoting.controlcomponents.voting.sendvote;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.math.BigInteger;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyManagementException;
-import java.security.KeyPair;
-import java.security.KeyPairGenerator;
-import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
-import java.security.cert.CertificateFactory;
-import java.security.cert.X509Certificate;
-import java.time.LocalDate;
-import java.time.ZoneOffset;
-import java.time.temporal.ChronoUnit;
+import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Date;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.bouncycastle.asn1.x500.X500Name;
-import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
-import org.bouncycastle.cert.X509v3CertificateBuilder;
-import org.bouncycastle.operator.ContentSigner;
-import org.bouncycastle.operator.jcajce.JcaContentSignerBuilder;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -70,12 +56,12 @@ import ch.post.it.evoting.controlcomponents.VerificationCard;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
-import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeysService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.distributedprocessing.commands.Command;
 import ch.post.it.evoting.distributedprocessing.commands.CommandId;
@@ -108,10 +94,10 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	private CommandService commandService;
 
 	@MockBean
-	private ElectionSigningKeysService electionSigningKeysService;
+	private PartialDecryptService partialDecryptService;
 
 	@MockBean
-	private PartialDecryptService partialDecryptService;
+	private SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	@BeforeAll
 	static void setUpAll(
@@ -132,7 +118,7 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
 		// Save verification card set.
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-		verificationCardSetEntity.setAllowList(Collections.emptyList());
+		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
 		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 
@@ -169,14 +155,11 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	@Test
 	@Order(0)
 	@DisplayName("a request for the first time perform calculation")
-	void firstTimeCommand() throws KeyManagementException, NoSuchAlgorithmException {
+	void firstTimeCommand() throws SignatureException {
 		when(partialDecryptService.performPartialDecrypt(any())).thenReturn(
 				partiallyDecryptedEncryptedPCCPayload.getPartiallyDecryptedEncryptedPCC());
-
-		final KeyPair keyPair = KeyPairGenerator.getInstance("RSA").generateKeyPair();
-		final X509Certificate[] x509CertificateChain = new X509Certificate[] { generateTestCertificate() };
-		final ElectionSigningKeys electionSigningKeys = new ElectionSigningKeys(keyPair.getPrivate(), x509CertificateChain);
-		doReturn(electionSigningKeys).when(electionSigningKeysService).getElectionSigningKeys(electionEventId);
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		// Send to request queue the EncryptedVerifiableVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
@@ -194,10 +177,11 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		verify(commandService, times(1)).saveRequest(any(), any());
 		verify(commandService, times(1)).saveResponse(any(), any());
 		verify(partialDecryptService, times(1)).performPartialDecrypt(any());
+		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.VOTING_SERVER), any(), any(), any());
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 		final CommandId commandId =
-				new CommandId.Builder()
+				CommandId.builder()
 						.contextId(contextId)
 						.context(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC.toString())
 						.correlationId(correlationId)
@@ -211,7 +195,10 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	@Test
 	@Order(1)
 	@DisplayName("an identical command does not save request/response and sends previous response")
-	void sendPreviousResponseWithIdenticalCommand() {
+	void sendPreviousResponseWithIdenticalCommand() throws SignatureException {
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
+
 		// Send to request queue the EncryptedVerifiableVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
 		messageProperties.setCorrelationId(firstRequestUUID);
@@ -231,8 +218,9 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	@Test
 	@Order(2)
 	@DisplayName("an identical command but different payload is rejected")
-	void rejectIdenticalCommandDifferentPayload() throws IOException, URISyntaxException {
-		//		doReturn(encryptionParameters).when(electionEventService).getEncryptionGroup(electionEventId);
+	void rejectIdenticalCommandDifferentPayload() throws IOException, URISyntaxException, SignatureException {
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		// Payload with same ids but a different encrypted vote.
 		final Path encryptedVotePayloadPath = Paths.get(
@@ -254,33 +242,52 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		verify(partialDecryptProcessor, after(5000).times(1)).onMessage(any());
 	}
 
-	private boolean queueIsEmpty(String queue) {
-		return Objects.requireNonNull(rabbitAdmin.getQueueInfo(queue)).getMessageCount() == 0;
+	@Test
+	@Order(3)
+	@DisplayName("problem verifying EncryptedVerifiableVotePayload signature sends null message")
+	void problemVerifyingPayloadSignatureSendsNullMessage() throws IOException, SignatureException {
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenThrow(SignatureException.class);
+
+		// Send to request queue the EncryptedVerifiableVotePayload.
+		final MessageProperties messageProperties = new MessageProperties();
+		messageProperties.setCorrelationId(UUID.randomUUID().toString());
+
+		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE, message);
+
+		// There should not be any response.
+		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE, 5000));
+
+		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.VOTING_SERVER), any(), any(), any());
+		verify(commandService, times(0)).saveRequest(any(), any());
+		verify(commandService, times(0)).saveResponse(any(), any());
+		verify(partialDecryptProcessor, after(5000).times(1)).onMessage(any());
 	}
 
-	private static X509Certificate generateTestCertificate() {
-		try {
-			final KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-			final KeyPair keyPair = keyPairGenerator.generateKeyPair();
+	@Test
+	@Order(4)
+	@DisplayName("invalid EncryptedVerifiableVotePayload signature sends null message")
+	void invalidPayloadSignatureSendsNullMessage() throws IOException, SignatureException {
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(false);
 
-			final X500Name x500Name = new X500Name("CN=test.com, OU=test, O=test., L=test, ST=test, C=CA");
-			final Date start = new Date();
-			final Date until = Date.from(LocalDate.now().plus(365, ChronoUnit.DAYS).atStartOfDay().toInstant(ZoneOffset.UTC));
-			final SubjectPublicKeyInfo subjectPublicKeyInfo = SubjectPublicKeyInfo.getInstance(keyPair.getPublic().getEncoded());
+		// Send to request queue the EncryptedVerifiableVotePayload.
+		final MessageProperties messageProperties = new MessageProperties();
+		messageProperties.setCorrelationId(UUID.randomUUID().toString());
 
-			final X509v3CertificateBuilder certificateBuilder = new X509v3CertificateBuilder(x500Name, new BigInteger(10, new SecureRandom()), start,
-					until, x500Name, subjectPublicKeyInfo);
+		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE, message);
 
-			final JcaContentSignerBuilder contentSignerBuilder = new JcaContentSignerBuilder("SHA256withRSA");
-			final ContentSigner signer = contentSignerBuilder.build(keyPair.getPrivate());
-			final byte[] certificateBytes = certificateBuilder.build(signer).getEncoded();
+		// There should not be any response.
+		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE, 5000));
 
-			final CertificateFactory certificateFactory = CertificateFactory.getInstance("X.509");
+		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.VOTING_SERVER), any(), any(), any());
+		verify(commandService, times(0)).saveRequest(any(), any());
+		verify(commandService, times(0)).saveResponse(any(), any());
+		verify(partialDecryptProcessor, after(5000).times(1)).onMessage(any());
+	}
 
-			return (X509Certificate) certificateFactory.generateCertificate(new ByteArrayInputStream(certificateBytes));
-		} catch (Exception e) {
-			throw new RuntimeException("Failed to generate X509Certificate.", e);
-		}
+	private boolean queueIsEmpty(String queue) {
+		return Objects.requireNonNull(rabbitAdmin.getQueueInfo(queue)).getMessageCount() == 0;
 	}
 
 }

@@ -14,11 +14,13 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.RemoveEntitiesResponse;
 import ch.post.it.evoting.configuration.core.commons.bean.EntitiesToRemove;
@@ -33,6 +35,7 @@ import ch.post.it.evoting.configuration.model.entity.Role;
 import ch.post.it.evoting.configuration.model.entity.User;
 import ch.post.it.evoting.configuration.model.repository.UserRepository;
 
+@RunWith(MockitoJUnitRunner.class)
 public class UserManagementServiceImplTest {
 
 	@InjectMocks
@@ -43,11 +46,6 @@ public class UserManagementServiceImplTest {
 	private final PKBDFProxy pkbdfProxy = new PKBDFProxy();
 	@Mock
 	private UserRepository userRepository;
-
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	@Test
 	public void testSearchUsersSuccessful() {
@@ -197,7 +195,6 @@ public class UserManagementServiceImplTest {
 
 		Mockito.when(userRepository.find(fieldName, fieldValue)).thenReturn(Arrays.asList(existingUser));
 		Mockito.when(userRepository.findByUsernameIgnoreCase("duplicate-username")).thenReturn(duplicateUser);
-		Mockito.when(userRepository.findRoleByName("role")).thenReturn(new Role());
 
 		/* Execution */
 		final UserResourceResponse response = classUnderTest.updateUser(userResource, fieldName, fieldValue);

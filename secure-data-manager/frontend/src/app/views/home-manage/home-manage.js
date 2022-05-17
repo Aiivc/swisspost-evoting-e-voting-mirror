@@ -2,7 +2,10 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 /*jshint maxparams: 13 */
-angular
+
+import dialogCustomProgressTemplateTemplate from '../dialogs/dialog-custom-progress-template.html';
+
+export default angular
     .module('home-manage', [])
     .controller('home-manage', function (
         $rootScope,
@@ -92,7 +95,7 @@ angular
             $mdDialog.show({
                 scope: $scope,
                 preserveScope: true,
-                templateUrl: 'app/views/dialogs/dialog-custom-progress-template.html',
+                template: dialogCustomProgressTemplateTemplate,
                 escapeToClose: false,
                 parent: angular.element(document.body),
             });

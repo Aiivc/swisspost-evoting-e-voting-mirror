@@ -6,7 +6,7 @@ package ch.post.it.evoting.configuration.core.contest.service.impl;
 import static java.util.Arrays.asList;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.anyString;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -14,10 +14,12 @@ import java.util.List;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.binding.service.BallotsAndContestsBindingService;
 import ch.post.it.evoting.backoffice.election.information.commons.bean.HasBindingsData;
@@ -40,6 +42,7 @@ import ch.post.it.evoting.configuration.core.commons.bean.HasBindingsResponse;
 /**
  * The Class ContestRemoveProxyImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ContestRemoveProxyImplTest {
 
 	/**
@@ -77,14 +80,6 @@ public class ContestRemoveProxyImplTest {
 	 */
 	@Mock
 	private BallotsAndContestsBindingService ballotsAndContestsBindingService;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test remove contests happy path.
@@ -274,8 +269,6 @@ public class ContestRemoveProxyImplTest {
 
 		/* Expectations */
 		Mockito.when(mockContestService.getContestById(anyString())).thenReturn(contestData);
-
-		Mockito.when(ballotsAndContestsBindingService.getDatabaseBoundBallotsToContest(contest2)).thenReturn(new HashSet<>());
 
 		Mockito.when(mockElectionEventService.getElectionEventById(electionEventId)).thenReturn(electionEventData);
 

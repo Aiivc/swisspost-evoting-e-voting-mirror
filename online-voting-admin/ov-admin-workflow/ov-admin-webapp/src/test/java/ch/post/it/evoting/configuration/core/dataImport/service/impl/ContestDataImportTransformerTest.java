@@ -32,11 +32,6 @@ public class ContestDataImportTransformerTest {
 	@InjectMocks
 	private final ContestDataImportTransformer classUnderTest = new ContestDataImportTransformer();
 
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
-
 	@Test
 	public void testFromImportToVotationCreateRequestHappyPath() {
 

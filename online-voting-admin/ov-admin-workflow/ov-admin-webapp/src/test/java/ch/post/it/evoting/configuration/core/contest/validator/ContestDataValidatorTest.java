@@ -6,8 +6,8 @@ package ch.post.it.evoting.configuration.core.contest.validator;
 import static java.util.Collections.singletonList;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
-import static org.mockito.Matchers.anyObject;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doNothing;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -18,9 +18,11 @@ import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 
 import ch.post.it.evoting.backoffice.election.information.ballot.service.BallotService;
@@ -35,6 +37,7 @@ import ch.post.it.evoting.configuration.core.contest.rest.resource.ExtraDataType
 /**
  * The class ContestDataValidatorTest
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 
 	/**
@@ -79,15 +82,6 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 	private ContestDataValidator classUnderTest;
 
 	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		classUnderTest = new ContestDataValidator();
-		MockitoAnnotations.initMocks(this);
-	}
-
-	/**
 	 * Test validate happy path.
 	 */
 	@Test
@@ -102,10 +96,9 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestQuestionsValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestQuestionsValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -133,8 +126,8 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -166,8 +159,8 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -202,9 +195,9 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestQuestionsValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestQuestionsValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -239,9 +232,9 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestQuestionsValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestQuestionsValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -276,8 +269,8 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -313,8 +306,8 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -352,8 +345,8 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -390,8 +383,8 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -431,8 +424,8 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -471,8 +464,8 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);
@@ -504,9 +497,9 @@ public class ContestDataValidatorTest extends ContestValidatorsBaseTestCase {
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
 		when(mockedBallotService.getBallotById(TEST_BALLOT_ID)).thenReturn(ballotData);
-		doNothing().when(contestAttributesValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestQuestionsValidator).validate(anyObject(), anyObject(), anyObject());
-		doNothing().when(contestTranslationsValidator).validate(anyObject(), anyObject());
+		doNothing().when(contestAttributesValidator).validate(any(), any(), any());
+		doNothing().when(contestQuestionsValidator).validate(any(), any(), any());
+		doNothing().when(contestTranslationsValidator).validate(any(), any());
 
 		// Executing
 		classUnderTest.validate(createUpdateContestRESTRequest, customAbstractBindingResult);

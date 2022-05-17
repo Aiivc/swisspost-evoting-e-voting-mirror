@@ -13,13 +13,19 @@ import static org.junit.Assert.assertNotNull;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnit;
+import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.MockitoRule;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -48,6 +54,7 @@ import ch.post.it.evoting.backoffice.election.information.tenant.TenantService;
 /**
  * The Class AdministrationAuthorityServiceImplTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class AdministrationAuthorityServiceImplTest {
 
 	/**
@@ -58,17 +65,12 @@ public class AdministrationAuthorityServiceImplTest {
 	/**
 	 * The administration authorities.
 	 */
-	private final List<AdministrationAuthority> administrationAuthorities = new ArrayList<AdministrationAuthority>();
+	private final List<AdministrationAuthority> administrationAuthorities = new ArrayList<>();
 	/**
 	 * The mock administration authority repository.
 	 */
 	@Mock
 	private AdministrationAuthorityRepository mockAdministrationAuthorityRepository;
-	/**
-	 * The mock administration board member repository.
-	 */
-	@Mock
-	private AdministrationBoardMemberRepository mockAdministrationBoardMemberRepository;
 	/**
 	 * The mock administration authority.
 	 */
@@ -79,15 +81,24 @@ public class AdministrationAuthorityServiceImplTest {
 	/**
 	 * The mock administration authority and election events binding service.
 	 */
+	@SuppressWarnings("unused")
 	@Mock
 	private AdministrationAuthorityAndElectionEventsBindingService mockAdministrationAuthorityAndElectionEventsBindingService;
+	/**
+	 * The mock administration board member repository.
+	 */
+	@SuppressWarnings("unused")
+	@Mock
+	private AdministrationBoardMemberRepository mockAdministrationBoardMemberRepository;
+
+	@Rule //initMocks
+	public MockitoRule rule = MockitoJUnit.rule();
 
 	/**
 	 * Setup.
 	 */
 	@Before
 	public void setup() {
-		MockitoAnnotations.initMocks(this);
 		prepareAdministrationAuthorities();
 	}
 
@@ -112,9 +123,9 @@ public class AdministrationAuthorityServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
-		Page<AdministrationAuthority> page = new PageImpl<AdministrationAuthority>(administrationAuthorities, pageRequest, 2);
+		Sort sort = Sort.by(orders);
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
+		Page<AdministrationAuthority> page = new PageImpl<>(administrationAuthorities, pageRequest, 2);
 
 		Mockito.when(mockAdministrationAuthorityRepository.findAll(pageRequest)).thenReturn(page);
 
@@ -125,7 +136,7 @@ public class AdministrationAuthorityServiceImplTest {
 		Mockito.verify(mockAdministrationAuthorityRepository).findAll(pageRequest);
 		assertNotNull(result);
 		assertEquals(0, result.getNumber());
-		assertEquals(2, result.getTotalElements());
+		assertEquals(1, result.getTotalElements()); // total is adapted by the PageImpl constructor
 		assertEquals(5, result.getSize());
 		assertEquals(1, result.getAdministrationAuthorities().size());
 		assertEquals(1, result.getTotalPages());
@@ -180,8 +191,8 @@ public class AdministrationAuthorityServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		Sort sort = Sort.by(orders);
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 
 		/* Expectations */
 		Mockito.when(mockAdministrationAuthorityRepository.findAll(pageRequest)).thenReturn(null);
@@ -246,8 +257,8 @@ public class AdministrationAuthorityServiceImplTest {
 		orders.add(new Order(Direction.ASC, orderFieldNames[0]).ignoreCase());
 		orders.add(new Order(Direction.ASC, "id").ignoreCase());
 
-		Sort sort = new Sort(orders);
-		PageRequest pageRequest = new PageRequest(pageNumber, pageSize, sort);
+		Sort sort = Sort.by(orders);
+		PageRequest pageRequest = PageRequest.of(pageNumber, pageSize, sort);
 
 		/* Expectations */
 		Mockito.when(mockAdministrationAuthorityRepository.findAll(pageRequest)).thenThrow(PropertyReferenceException.class);
@@ -280,6 +291,7 @@ public class AdministrationAuthorityServiceImplTest {
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold("1");
+		requestData.setTenantId(tenantId);
 
 		List<BoardMember> boardMembers = new ArrayList<BoardMember>();
 		BoardMember boardMember = new BoardMember();
@@ -304,7 +316,7 @@ public class AdministrationAuthorityServiceImplTest {
 
 		Mockito.verify(mockAdministrationAuthorityRepository).save(Mockito.any(AdministrationAuthority.class));
 
-		Mockito.verify(mockTenantService).getTenantById(null);
+		Mockito.verify(mockTenantService).getTenantById(tenantId);
 	}
 
 	/**
@@ -319,6 +331,7 @@ public class AdministrationAuthorityServiceImplTest {
 		tenant.setId(tenantId);
 
 		CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
+		requestData.setTenantId(tenantId);
 		requestData.setAlias("alias");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold("1");
@@ -349,7 +362,7 @@ public class AdministrationAuthorityServiceImplTest {
 		assertNotNull(createAdministrationAuthorityResponse.getId());
 		assertEquals(32, createAdministrationAuthorityResponse.getId().length());
 
-		Mockito.verify(mockTenantService).getTenantById(null);
+		Mockito.verify(mockTenantService).getTenantById(tenantId);
 
 		Mockito.verify(mockAdministrationAuthorityRepository).save(Mockito.any(AdministrationAuthority.class));
 	}
@@ -366,6 +379,7 @@ public class AdministrationAuthorityServiceImplTest {
 		tenant.setId(tenantId);
 
 		CreateUpdateAdministrationAuthorityRequest requestData = new CreateUpdateAdministrationAuthorityRequest();
+		requestData.setTenantId(tenantId);
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold("1");
@@ -396,7 +410,7 @@ public class AdministrationAuthorityServiceImplTest {
 		assertNotNull(createAdministrationAuthorityResponse.getId());
 		assertEquals(32, createAdministrationAuthorityResponse.getId().length());
 
-		Mockito.verify(mockTenantService).getTenantById(null);
+		Mockito.verify(mockTenantService).getTenantById(tenantId);
 
 		Mockito.verify(mockAdministrationAuthorityRepository).save(Mockito.any(AdministrationAuthority.class));
 	}
@@ -416,6 +430,7 @@ public class AdministrationAuthorityServiceImplTest {
 		requestData.setAlias("alias");
 		requestData.setDescription("desc");
 		requestData.setMinimumThreshold("1");
+		requestData.setTenantId(tenantId);
 
 		ElectionEvent electionEvent = new ElectionEvent();
 		electionEvent.setId("1");
@@ -424,7 +439,7 @@ public class AdministrationAuthorityServiceImplTest {
 		electionEventCounters.setElectionEvent(electionEvent);
 
 		/* Expectations */
-		Mockito.when(mockTenantService.getTenantById("100")).thenReturn(tenant);
+		Mockito.when(mockTenantService.getTenantById(tenantId)).thenReturn(tenant);
 
 		/* Execution */
 		CreateAdministrationAuthorityResponse createAdministrationAuthorityResponse = classUnderTest.createAdministrationAuthority(requestData);
@@ -435,7 +450,7 @@ public class AdministrationAuthorityServiceImplTest {
 		assertEquals("AdministrationAuthority", createAdministrationAuthorityResponse.getErrors().get(0).getResource());
 		assertEquals("N/A", createAdministrationAuthorityResponse.getErrors().get(0).getField());
 
-		Mockito.verify(mockTenantService).getTenantById(null);
+		Mockito.verify(mockTenantService).getTenantById(tenantId);
 	}
 
 	/**
@@ -454,6 +469,7 @@ public class AdministrationAuthorityServiceImplTest {
 		requestData.setDescription("desc");
 		requestData.setTitle("title");
 		requestData.setMinimumThreshold(null);
+		requestData.setTenantId(tenantId);
 
 		List<BoardMember> boardMembers = new ArrayList<BoardMember>();
 		BoardMember boardMember = new BoardMember();
@@ -474,7 +490,7 @@ public class AdministrationAuthorityServiceImplTest {
 		assertEquals("AdministrationAuthority", createAdministrationAuthorityResponse.getErrors().get(0).getResource());
 		assertEquals("N/A", createAdministrationAuthorityResponse.getErrors().get(0).getField());
 
-		Mockito.verify(mockTenantService).getTenantById(null);
+		Mockito.verify(mockTenantService).getTenantById(tenantId);
 
 	}
 
@@ -500,7 +516,7 @@ public class AdministrationAuthorityServiceImplTest {
 		AdministrationAuthority administrationAuthority = prepareAdministrationAuthority();
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.of(administrationAuthority));
 
 		Mockito.when(mockAdministrationAuthorityRepository.save(administrationAuthority)).thenReturn(administrationAuthority);
 
@@ -525,7 +541,7 @@ public class AdministrationAuthorityServiceImplTest {
 		request.setDescription("Description");
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(null);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.empty());
 
 		/* Execution */
 		AdministrationAuthorityData result = classUnderTest.updateAdministrationAuthorityById(request, "1");
@@ -547,9 +563,7 @@ public class AdministrationAuthorityServiceImplTest {
 		AdministrationAuthority administrationAuthority = prepareAdministrationAuthority();
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(administrationAuthority);
-
-		Mockito.when(mockAdministrationAuthorityRepository.save(administrationAuthority)).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.of(administrationAuthority));
 
 		/* Execution */
 		AdministrationAuthorityData result = classUnderTest.updateAdministrationAuthorityById(null, "1");
@@ -575,9 +589,7 @@ public class AdministrationAuthorityServiceImplTest {
 		AdministrationAuthority administrationAuthority = prepareAdministrationAuthority();
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(administrationAuthority);
-
-		Mockito.when(mockAdministrationAuthorityRepository.save(administrationAuthority)).thenReturn(administrationAuthority);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.of(administrationAuthority));
 
 		/* Execution */
 		AdministrationAuthorityData result = classUnderTest.updateAdministrationAuthorityById(request, "1");
@@ -600,7 +612,7 @@ public class AdministrationAuthorityServiceImplTest {
 		date.set(2015, 0, 1);
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(prepareAdministrationAuthority());
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.of(prepareAdministrationAuthority()));
 
 		/* Execution */
 		AdministrationAuthorityData result = classUnderTest.getAdministrationAuthorityById("1");
@@ -624,7 +636,7 @@ public class AdministrationAuthorityServiceImplTest {
 	public void testGetAdministrationAuthorityByIdNotFound() throws Exception {
 
 		/* Expectations */
-		Mockito.when(mockAdministrationAuthorityRepository.findOne("1")).thenReturn(null);
+		Mockito.when(mockAdministrationAuthorityRepository.findById("1")).thenReturn(Optional.empty());
 
 		/* Execution */
 		AdministrationAuthorityData result = classUnderTest.getAdministrationAuthorityById("1");
@@ -644,7 +656,7 @@ public class AdministrationAuthorityServiceImplTest {
 	 */
 	private AdministrationAuthority prepareAdministrationAuthority() {
 		Calendar date = Calendar.getInstance();
-		date.set(2015, 0, 1);
+		date.set(2015, Calendar.JANUARY, 1);
 		Tenant tenant = new Tenant();
 		tenant.setId("100");
 
@@ -674,7 +686,7 @@ public class AdministrationAuthorityServiceImplTest {
 		Calendar date = Calendar.getInstance();
 		Tenant tenant = new Tenant();
 		tenant.setId("100");
-		date.set(2015, 0, 1);
+		date.set(2015, Calendar.JANUARY, 1);
 		AdministrationAuthority aa1 = new AdministrationAuthority();
 		aa1.setId("1");
 		aa1.setAlias("Alias1");

@@ -8,7 +8,6 @@ import java.io.IOException;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
@@ -32,6 +31,8 @@ import ch.post.it.evoting.votingserver.authentication.services.domain.service.ex
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web service for handling election event data.

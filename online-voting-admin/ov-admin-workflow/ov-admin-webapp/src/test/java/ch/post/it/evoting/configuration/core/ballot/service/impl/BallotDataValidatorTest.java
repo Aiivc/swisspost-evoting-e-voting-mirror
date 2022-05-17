@@ -9,10 +9,12 @@ import static org.junit.Assert.assertNull;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.validation.AbstractBindingResult;
 import org.springframework.validation.FieldError;
 
@@ -31,6 +33,7 @@ import ch.post.it.evoting.configuration.core.commons.security.FieldStrictnessVal
 /**
  * The Class BallotDataValidatorTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class BallotDataValidatorTest {
 
 	/**
@@ -88,10 +91,6 @@ public class BallotDataValidatorTest {
 	@Before
 	public void setup() {
 		customAbstractBindingResult = new CustomAbstractBindingResult("CustomBinding");
-
-		classUnderTest = new BallotDataValidator();
-
-		MockitoAnnotations.initMocks(this);
 	}
 
 	/**
@@ -236,8 +235,6 @@ public class BallotDataValidatorTest {
 		// verifying
 		Mockito.verify(mockedContestService).getContestById("1");
 
-		Mockito.when(mockedBallotBoxService.getBallotBoxById("1")).thenReturn(ballotBoxData);
-
 		assertEquals(1, customAbstractBindingResult.getFieldErrors().size());
 		assertEquals("ballot.bind.ballotbox.error.in.election.id", customAbstractBindingResult.getFieldErrors().get(0).getCode());
 	}
@@ -288,7 +285,6 @@ public class BallotDataValidatorTest {
 		// verifying
 		Mockito.verify(mockedContestService).getContestById("1");
 
-		Mockito.when(mockedBallotBoxService.getBallotBoxById("1")).thenReturn(ballotBoxData);
 
 		assertEquals(1, customAbstractBindingResult.getFieldErrors().size());
 		assertEquals("ballot.bind.ballotbox.error.in.finding", customAbstractBindingResult.getFieldErrors().get(0).getCode());

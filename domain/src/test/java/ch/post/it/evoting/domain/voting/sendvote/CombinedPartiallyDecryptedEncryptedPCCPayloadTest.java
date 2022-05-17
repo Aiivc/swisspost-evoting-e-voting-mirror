@@ -73,14 +73,8 @@ class CombinedPartiallyDecryptedEncryptedPCCPayloadTest extends MapperSetUp {
 				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup, certificate))
 				.collect(Collectors.toList());
 
-		// Create and sign combined payloads.
-		final CombinedPartiallyDecryptedEncryptedPCCPayload combined = new CombinedPartiallyDecryptedEncryptedPCCPayload(payloads);
-		final byte[] combinedBytes = hashService.recursiveHash(combined);
-		final CryptoPrimitivesPayloadSignature combinedSignature = new CryptoPrimitivesPayloadSignature(combinedBytes,
-				new X509Certificate[] { certificate });
-		combined.setSignature(combinedSignature);
-
-		combinedPartiallyDecryptedEncryptedPCCPayload = combined;
+		// Create combined payloads.
+		combinedPartiallyDecryptedEncryptedPCCPayload = new CombinedPartiallyDecryptedEncryptedPCCPayload(payloads);
 
 		// Create expected Json.
 
@@ -116,9 +110,6 @@ class CombinedPartiallyDecryptedEncryptedPCCPayloadTest extends MapperSetUp {
 			payloadsNode.add(payloadNode);
 		}
 		rootNode.set("partiallyDecryptedEncryptedPCCPayloads", payloadsNode);
-
-		final JsonNode combinedSignatureNode = SerializationUtils.createSignatureNode(combinedSignature);
-		rootNode.set("signature", combinedSignatureNode);
 	}
 
 	@Test

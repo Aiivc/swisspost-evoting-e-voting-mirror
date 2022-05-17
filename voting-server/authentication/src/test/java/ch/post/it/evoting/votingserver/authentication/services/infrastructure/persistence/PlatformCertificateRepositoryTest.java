@@ -39,7 +39,7 @@ public class PlatformCertificateRepositoryTest {
 	@Before
 	public void init() {
 
-		MockitoAnnotations.initMocks(this.getClass());
+		MockitoAnnotations.openMocks(this.getClass());
 		Mockito.when(managerMock.createQuery(Mockito.anyString(), Mockito.eq(PlatformCertificate.class))).thenReturn(typedQueryMock);
 
 	}

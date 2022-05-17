@@ -25,8 +25,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
-import ch.post.it.evoting.controlcomponents.ExactlyOnceProcessor;
-import ch.post.it.evoting.controlcomponents.ExactlyOnceTask;
+import ch.post.it.evoting.controlcomponents.ElectionContextService;
+import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
+import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.domain.Context;
@@ -46,7 +47,7 @@ public class ElectionContextProcessor {
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
 	private final ElectionContextService electionContextService;
-	private final ExactlyOnceProcessor exactlyOnceProcessor;
+	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
 
 	private String responseQueue;
 
@@ -56,12 +57,12 @@ public class ElectionContextProcessor {
 	public ElectionContextProcessor(final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
 			final ElectionContextService electionContextService,
-			final ExactlyOnceProcessor exactlyOnceProcessor) {
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
 
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.electionContextService = electionContextService;
-		this.exactlyOnceProcessor = exactlyOnceProcessor;
+		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 	}
 
 	@PostConstruct
@@ -80,42 +81,46 @@ public class ElectionContextProcessor {
 
 		verifyPayloadSignature(electionEventContextPayload);
 
-		final String contextId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
-		LOGGER.info("Received election event context request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		LOGGER.info("Received election event context request. [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId, correlationId,
+				nodeId);
 
-		final ExactlyOnceTask exactlyOnceTask = new ExactlyOnceTask.Builder()
-				.setCorrelationId(correlationId)
-				.setContextId(contextId)
+		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
+				.setCorrelationId(correlationId).setContextId(electionEventId)
 				.setContext(Context.CONFIGURATION_ELECTION_CONTEXT.toString())
-				.setTask(() -> createElectionContextResponse(electionEventContextPayload.getElectionEventContext()))
-				.setRequestContent(messageBytes)
+				.setTask(() -> createElectionContextResponse(electionEventContextPayload.getElectionEventContext())).setRequestContent(messageBytes)
 				.build();
-		final byte[] payloadBytes = exactlyOnceProcessor.process(exactlyOnceTask);
+		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Election event context response sent. [contextId: {}]", contextId);
+		LOGGER.info("Election event context response sent. [electionEventId: {}]", electionEventId);
 	}
 
 	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
 		final CryptoPrimitivesPayloadSignature signature = electionEventContextPayload.getSignature();
 		if (signature == null) {
-			final String contextId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
-			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[contextId: %s]", contextId));
+			final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
+					String.format("[electionEventId: %s]", electionEventId));
 		}
 	}
 
 	private byte[] createElectionContextResponse(final ElectionEventContext electionEventContext) {
+		final String electionEventId = electionEventContext.getElectionEventId();
+
 		electionContextService.save(electionEventContext);
 
-		final ElectionContextResponsePayload electionContextResponsePayload = new ElectionContextResponsePayload(nodeId,
-				electionEventContext.getElectionEventId());
+		LOGGER.info("Saved election event context. [electionEventId: {}]", electionEventId);
+
+		final ElectionContextResponsePayload electionContextResponsePayload = new ElectionContextResponsePayload(nodeId, electionEventId);
 
 		try {
 			return objectMapper.writeValueAsBytes(electionContextResponsePayload);
 		} catch (JsonProcessingException e) {
-			throw new UncheckedIOException("Could not serialize election event context response", e);
+			throw new UncheckedIOException(
+					String.format("Could not serialize election event context response payload. [electionEventId: %s]", electionEventId), e);
 		}
 	}
 

@@ -8,10 +8,12 @@ import static org.junit.Assert.assertNotNull;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.election.event.service.ElectionEventService;
 import ch.post.it.evoting.backoffice.election.information.model.entity.GeneralSettings;
@@ -21,6 +23,7 @@ import ch.post.it.evoting.backoffice.election.information.settings.service.bean.
 /**
  * The Class VotingCardsContextUrlBuilderTest.
  */
+@RunWith(MockitoJUnitRunner.class)
 public class VotingCardsContextUrlBuilderTest {
 
 	/**
@@ -40,14 +43,6 @@ public class VotingCardsContextUrlBuilderTest {
 	 */
 	@Mock
 	private GeneralSettingsService mockGeneralSettingsService;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test build voting cards basic data request url.

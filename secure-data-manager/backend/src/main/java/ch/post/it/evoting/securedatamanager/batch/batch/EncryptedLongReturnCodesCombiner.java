@@ -8,30 +8,30 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.NUMBER_CCG;
 import static org.msgpack.core.Preconditions.checkArgument;
 import static org.msgpack.core.Preconditions.checkNotNull;
 
-import java.security.cert.X509Certificate;
+import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.List;
 
 import org.springframework.batch.core.configuration.annotation.JobScope;
 import org.springframework.batch.item.ItemProcessor;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationOutput;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
-import ch.post.it.evoting.domain.election.model.messaging.InvalidSignatureException;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadVerificationException;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.commons.domain.VcIdCombinedReturnCodesGenerationValues;
 
 /**
@@ -43,21 +43,13 @@ import ch.post.it.evoting.securedatamanager.commons.domain.VcIdCombinedReturnCod
 @JobScope
 public class EncryptedLongReturnCodesCombiner implements ItemProcessor<NodeContributions, List<VcIdCombinedReturnCodesGenerationValues>> {
 
-	private final X509Certificate trustedCertificate;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
-	private final CryptolibPayloadSignatureService payloadSignatureService;
+	public EncryptedLongReturnCodesCombiner(
+			@Qualifier("keystoreServiceSdmConfig")
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 
-	public EncryptedLongReturnCodesCombiner(final CryptolibPayloadSignatureService payloadSignatureService,
-			@Value("#{jobExecutionContext['" + Constants.PLATFORM_ROOT_CA_CERTIFICATE + "']}")
-			final String platformRootCACertificate) {
-
-		try {
-			this.trustedCertificate = (X509Certificate) PemUtils.certificateFromPem(platformRootCACertificate);
-		} catch (final GeneralCryptoLibException e) {
-			throw new IllegalArgumentException("Error obtaining platform root certificate", e);
-		}
-
-		this.payloadSignatureService = payloadSignatureService;
+		this.signatureKeystoreService = signatureKeystoreService;
 
 	}
 
@@ -94,16 +86,31 @@ public class EncryptedLongReturnCodesCombiner implements ItemProcessor<NodeContr
 				.allMatch(cid -> cid.equals(chunkId)), "All node contributions must be have the same chunk id.");
 	}
 
-	private void verifySignatures(final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributions)
-			throws PayloadVerificationException, InvalidSignatureException {
+	private void verifySignatures(final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributions) {
 
 		for (final ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload> returnCodeNoteContribution : nodeContributions) {
 			final ReturnCodeGenerationResponsePayload responsePayload = returnCodeNoteContribution.getPayload();
 
-			final boolean isSignatureValid = payloadSignatureService.verify(responsePayload, trustedCertificate);
+			final Hashable additionalContextData = ChannelSecurityContextData.encryptedCodeShares(responsePayload.getNodeId(),
+					responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId());
+
+			final byte[] signature = responsePayload.getSignature().getSignatureContents();
+
+			final boolean isSignatureValid;
+			try {
+				isSignatureValid = signatureKeystoreService.verifySignature(
+						Alias.getControlComponentByNodeId(responsePayload.getNodeId()), responsePayload, additionalContextData,
+						signature);
+			} catch (SignatureException e) {
+				throw new IllegalStateException(
+						String.format("Unable to verify signature [nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
+								responsePayload.getNodeId(), responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId()), e);
+			}
 
 			if (!isSignatureValid) {
-				throw new InvalidSignatureException("verification card set", returnCodeNoteContribution.getPayload().getVerificationCardSetId());
+				throw new InvalidPayloadSignatureException(ReturnCodeGenerationResponsePayload.class,
+						String.format("[nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
+								responsePayload.getNodeId(), responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId()));
 			}
 		}
 	}

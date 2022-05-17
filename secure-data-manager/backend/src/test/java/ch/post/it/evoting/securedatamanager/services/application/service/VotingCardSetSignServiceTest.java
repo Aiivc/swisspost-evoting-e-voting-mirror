@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import static java.nio.file.Files.exists;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
@@ -34,13 +33,9 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
-import ch.post.it.evoting.domain.election.VoteVerificationContextData;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedObject;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.ConfigObjectMapper;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -81,26 +76,8 @@ class VotingCardSetSignServiceTest extends VotingCardSetServiceTestBase {
 
 		verifyVoterMaterialCSVs(publicKey, outputPath);
 		verifyVoteVerificationCSVs(publicKey, outputPath);
-		verifyVoteVerificationJSONs(publicKey, outputPath);
 		verifyExtendedAuth(publicKey, outputPath);
 		verifyPrintingDataCSVs(publicKey, outputPath);
-	}
-
-	private void verifyVoteVerificationJSONs(final PublicKey publicKey, final Path outputPath) throws IOException {
-
-		final Path signedVerificationContextData = Paths
-				.get(outputPath.toString(), "voteVerification/9a0/", Constants.CONFIG_FILE_NAME_SIGNED_VERIFICATION_CONTEXT_DATA);
-
-		assertTrue(exists(signedVerificationContextData));
-
-		final ConfigObjectMapper mapper = new ConfigObjectMapper();
-
-		final SignedObject signedVerificationContextDataObj = mapper.fromJSONFileToJava(signedVerificationContextData.toFile(), SignedObject.class);
-		final String signatureVerCardContextData = signedVerificationContextDataObj.getSignature();
-
-		JsonSignatureService.verify(publicKey, signatureVerCardContextData, VoteVerificationContextData.class);
-
-		Files.deleteIfExists(signedVerificationContextData);
 	}
 
 	private void verifyExtendedAuth(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {

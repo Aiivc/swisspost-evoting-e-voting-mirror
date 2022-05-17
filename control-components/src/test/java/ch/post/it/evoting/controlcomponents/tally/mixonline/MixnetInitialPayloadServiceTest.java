@@ -64,8 +64,9 @@ class MixnetInitialPayloadServiceTest {
 	private String electionEventId;
 	private String ballotBoxId;
 	private int numberOfWriteInsPlusOne;
-	private List<EncryptedVerifiableVoteEntity> listOfConfirmedVotes;
+	private List<String> listOfConfirmedVotes;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
+	private EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity;
 
 	@BeforeAll
 	static void setupAll() {
@@ -82,7 +83,7 @@ class MixnetInitialPayloadServiceTest {
 	void setup() throws JsonProcessingException {
 		electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		numberOfWriteInsPlusOne = RANDOM.nextInt(10) + 1;
+		numberOfWriteInsPlusOne = RANDOM.nextInt(10) + 2;
 		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final String verificationCardId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
@@ -95,7 +96,8 @@ class MixnetInitialPayloadServiceTest {
 		final VerificationCardEntity verificationCardEntity = new VerificationCardEntity(verificationCardId, verificationCardSetEntity,
 				new byte[] {});
 
-		listOfConfirmedVotes = Collections.singletonList(new EncryptedVerifiableVoteEntity.Builder()
+		listOfConfirmedVotes = Collections.singletonList(verificationCardId);
+		encryptedVerifiableVoteEntity = new EncryptedVerifiableVoteEntity.Builder()
 				.setContextIds(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getContextIds()))
 				.setEncryptedVote(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getEncryptedVote()))
 				.setExponentiatedEncryptedVote(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getExponentiatedEncryptedVote()))
@@ -103,7 +105,7 @@ class MixnetInitialPayloadServiceTest {
 				.setExponentiationProof(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getExponentiationProof()))
 				.setPlaintextEqualityProof(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getPlaintextEqualityProof()))
 				.setVerificationCardEntity(verificationCardEntity)
-				.build());
+				.build();
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne);
 		when(electionEventService.getEncryptionGroup(any())).thenReturn(gqGroup);
 	}
@@ -136,9 +138,11 @@ class MixnetInitialPayloadServiceTest {
 	@Test
 	@DisplayName("getMixnetInitialPayload with number of write-ins plus one greater than election public key length throws an IllegalArgumentException")
 	void getMixnetInitialPayloadWithTooSmallElectionPublicKey() {
-		final ElGamalMultiRecipientPublicKey tooShortElectionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne - 1);
+		final int numberOfWriteInsPlusOneTmp = 5;
+		final ElGamalMultiRecipientPublicKey tooShortElectionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOneTmp - 1);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixnetInitialPayloadService.getMixnetInitialPayload(electionEventId, ballotBoxId, numberOfWriteInsPlusOne, listOfConfirmedVotes,
+				() -> mixnetInitialPayloadService.getMixnetInitialPayload(electionEventId, ballotBoxId, numberOfWriteInsPlusOneTmp,
+						listOfConfirmedVotes,
 						tooShortElectionPublicKey));
 		assertEquals("The election public key must have at least as many elements as the number of allowed write-ins + 1.", exception.getMessage());
 	}
@@ -146,7 +150,7 @@ class MixnetInitialPayloadServiceTest {
 	@Test
 	@DisplayName("getMixnetInitialPayload with valid input gets valid MixnetInitialPayload")
 	void getMixnetInitialPayloadWithValidInputGeneratesValidOutput() {
-		when(encryptedVerifiableVoteRepository.findByVerificationCardId(any())).thenReturn(Optional.of(listOfConfirmedVotes.get(0)));
+		when(encryptedVerifiableVoteRepository.findByVerificationCardId(any())).thenReturn(Optional.of(encryptedVerifiableVoteEntity));
 		final MixnetInitialPayload mixnetInitialPayload = assertDoesNotThrow(
 				() -> mixnetInitialPayloadService.getMixnetInitialPayload(electionEventId, ballotBoxId, numberOfWriteInsPlusOne, listOfConfirmedVotes,
 						electionPublicKey));

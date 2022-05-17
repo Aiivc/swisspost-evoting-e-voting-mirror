@@ -21,6 +21,7 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFound
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImplTest;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextRepository;
+import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 
 @RunWith(MockitoJUnitRunner.class)
 public class ElectionEventContextRepositoryImplTest extends BaseRepositoryImplTest<ElectionEventContextEntity, Integer> {
@@ -38,22 +39,24 @@ public class ElectionEventContextRepositoryImplTest extends BaseRepositoryImplTe
 	@Test
 	public void testFindByElectionEventId() throws ResourceNotFoundException {
 		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity();
-		electionEventContextEntity.setElectionEventId(electionEventId);
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity();
+		electionEventEntity.setElectionEventId(electionEventId);
+		electionEventContextEntity.setElectionEventEntity(electionEventEntity);
 		when(entityManagerMock.createQuery(anyString(), eq(ElectionEventContextEntity.class))).thenReturn(queryMock);
-		when(queryMock.setParameter(anyString(), anyString())).thenReturn(queryMock);
 		when(queryMock.getSingleResult()).thenReturn(electionEventContextEntity);
 
-		assertNotNull(electionEventContextRepository.findByElectionEventId(electionEventId));
+		assertNotNull(electionEventContextRepository.findByElectionEventId(electionEventEntity));
 	}
 
 	@Test
 	public void testFindByTenantIdElectionEventIdVerificationCardIdNotFound() throws ResourceNotFoundException {
 		when(entityManagerMock.createQuery(anyString(), eq(ElectionEventContextEntity.class))).thenReturn(queryMock);
-		when(queryMock.setParameter(anyString(), anyString())).thenReturn(queryMock);
 		when(queryMock.getSingleResult()).thenThrow(new NoResultException());
 
 		expectedException.expect(ResourceNotFoundException.class);
 
-		assertNotNull(electionEventContextRepository.findByElectionEventId(electionEventId));
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity();
+		electionEventEntity.setElectionEventId(electionEventId);
+		assertNotNull(electionEventContextRepository.findByElectionEventId(electionEventEntity));
 	}
 }

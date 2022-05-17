@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,11 +17,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
-import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
-import ch.post.it.evoting.domain.election.VoteVerificationContextData;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedObject;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.ConfigObjectMapper;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
@@ -99,25 +94,6 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 		return arg.getAsBoolean();
 	}
 
-	private static void signJSONs(final PrivateKey privateKey, final Path voteVerificationPath) throws IOException {
-
-		final ConfigObjectMapper mapper = new ConfigObjectMapper();
-
-		final Path verificationContextPath = voteVerificationPath.resolve(Constants.CONFIG_FILE_NAME_VERIFICATION_CONTEXT_DATA);
-
-		final Path signedVerificationContextPath = voteVerificationPath.resolve(Constants.CONFIG_FILE_NAME_SIGNED_VERIFICATION_CONTEXT_DATA);
-
-		final VoteVerificationContextData voteVerificationContextData = mapper
-				.fromJSONFileToJava(new File(verificationContextPath.toString()), VoteVerificationContextData.class);
-
-		LOGGER.info("Signing vote verification context data");
-
-		final String signedVoteVerificationContextData = JsonSignatureService.sign(privateKey, voteVerificationContextData);
-		final SignedObject signedSignedVoteVerificationContextDataObject = new SignedObject();
-		signedSignedVoteVerificationContextDataObject.setSignature(signedVoteVerificationContextData);
-		mapper.fromJavaToJSONFile(signedSignedVoteVerificationContextDataObject, new File(signedVerificationContextPath.toString()));
-	}
-
 	private void signVoteVerification(final String electionEventId, final String verificationCardSetId, final String votingCardSetId,
 			final PrivateKey privateKey) throws IOException {
 
@@ -134,8 +110,6 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTERMATERIAL).resolve(votingCardSetId);
 
 			signatureService.deleteSignaturesFromCSVs(voterMaterialPath);
-		} else {
-			signJSONs(privateKey, voteVerificationPath);
 		}
 
 	}

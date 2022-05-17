@@ -32,7 +32,7 @@ public class AuthenticationKeyStoreForObjectRepositoryTest {
 
 	@Before
 	public void init() {
-		MockitoAnnotations.initMocks(this.getClass());
+		MockitoAnnotations.openMocks(this.getClass());
 	}
 
 	@Test

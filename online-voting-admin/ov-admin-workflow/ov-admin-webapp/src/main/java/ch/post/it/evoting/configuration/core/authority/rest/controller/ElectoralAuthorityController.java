@@ -103,7 +103,7 @@ public class ElectoralAuthorityController {
 
 		LogUtil.info(ActionOnResource.READ, "OUTCOME=" + httpStatus + "Getting the electoral authority list.");
 
-		return new ResponseEntity<ElectoralAuthorityListResourceWithPagination>(electoralAuthorityListResourceWithPagination, httpStatus);
+		return new ResponseEntity<>(electoralAuthorityListResourceWithPagination, httpStatus);
 	}
 
 	/**

@@ -11,7 +11,6 @@ import java.io.Reader;
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
@@ -24,7 +23,6 @@ import javax.ws.rs.core.Response;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.model.confirmation.TraceableConfirmationMessage;
 import ch.post.it.evoting.domain.returncodes.ShortVoteCastReturnCodeAndComputeResults;
@@ -35,6 +33,8 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.commons.util.ValidationUtils;
 import ch.post.it.evoting.votingserver.voteverification.service.VoteCastReturnCodeService;
+
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Web service for retrieving the short Vote Cast Return Code (in collaboration with the control components).
@@ -89,8 +89,7 @@ public class VoteCastReturnCodeResource {
 			final Reader confirmationMessageReader,
 			@Context
 			final HttpServletRequest request)
-			throws SyntaxErrorException, SemanticErrorException, IOException, ResourceNotFoundException,
-			CryptographicOperationException {
+			throws SyntaxErrorException, SemanticErrorException, IOException, ResourceNotFoundException {
 
 		// Set the track id to be logged.
 		tackIdInstance.setTrackId(trackingId);

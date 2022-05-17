@@ -4,6 +4,8 @@
 
 /*jshint maxparams: 12 */
 
+import dialogViewBallotTemplate from '../dialogs/dialog-view-ballot.html';
+
 function DialogController($scope, $mdDialog) {
     'use strict';
     $scope.hide = function () {
@@ -17,7 +19,7 @@ function DialogController($scope, $mdDialog) {
     };
 }
 
-angular
+export default angular
     .module('ballots', [])
     .controller('ballots', function (
         $scope,
@@ -85,7 +87,7 @@ angular
 			$mdDialog
 				.show({
 					controller: DialogController,
-					templateUrl: 'app/views/dialogs/dialog-view-ballot.html',
+					template: dialogViewBallotTemplate,
 					parent: angular.element(document.body),
 					targetEvent: ev,
 					scope: $scope,

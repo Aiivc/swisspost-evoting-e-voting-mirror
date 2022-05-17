@@ -20,9 +20,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
@@ -46,14 +48,16 @@ public class ElectoralAuthoritiesUploadService {
 	private final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository;
 	private final PathResolver pathResolver;
 	private final ElectionEventRepository electionEventRepository;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 
 	public ElectoralAuthoritiesUploadService(final ElectoralAuthorityRepository electoralAuthorityRepository,
 			final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository, final PathResolver pathResolver,
-			final ElectionEventRepository electionEventRepository) {
+			final ElectionEventRepository electionEventRepository, final ElectionEventContextPayloadService electionEventContextPayloadService) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.electoralAuthorityUploadRepository = electoralAuthorityUploadRepository;
 		this.pathResolver = pathResolver;
 		this.electionEventRepository = electionEventRepository;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 	}
 
 	/**
@@ -109,8 +113,31 @@ public class ElectoralAuthoritiesUploadService {
 						"An error occurred while updating the signed electoral authority. [electionEventId: %s, electoralAuthorityId: %s]",
 						electionEventId, electoralAuthorityId), ex);
 			}
+
+			uploadElectionEventContextData(electionEventId);
 		}
 
+	}
+
+	/**
+	 * Uploads the election event context payload to the vote verification.
+	 *
+	 * @param electionEventId the election event id.
+	 */
+	private void uploadElectionEventContextData(final String electionEventId) {
+
+		LOGGER.info("Uploading election event context payload... [electionEventId: {}]", electionEventId);
+
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+
+		final boolean isUploaded = electoralAuthorityUploadRepository.uploadElectionEventContextData(electionEventContextPayload);
+
+		if (!isUploaded) {
+			throw new IllegalStateException(
+					String.format("Request for uploading election event context failed. [electionEventId: %s]", electionEventId));
+		}
+
+		LOGGER.info("Successfully uploaded election event context payload. [electionEventId: {}]", electionEventId);
 	}
 
 	private boolean uploadAuthenticationContextData(final String electionEventId, final String adminBoardId) throws IOException {

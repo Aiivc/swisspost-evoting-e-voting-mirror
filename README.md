@@ -234,7 +234,7 @@ You must install the following tools to build the e-voting solution. We recommen
 
 | Name     | Version    | Source    | Install Location (if installed under C:\work\jrepo-local\tools)    | Remarks |
 | --------|---------|---------|---------|---------|
-| **Java**  | Temurin OpenJDK 1.8.0_312b07    | [https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u312-b07](https://github.com/adoptium/temurin8-binaries/releases/tag/jdk8u312-b07) | C:\work\jrepo-local\tools\java\java-jdk1.8.0_312b07 ||
+| **Java**  | OpenJDK Runtime Environment Temurin-17.0.3+7 (build 17.0.3+7)    | [https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.3%2B7](https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.3%2B7) | C:\work\jrepo-local\tools\java\java-jdk-17.0.3+7 ||
 | **Chrome** | > = 59 | [https://www.google.com/intl/de/chrome/](https://www.google.com/intl/de/chrome/) | Default ||
 | **Node** | 14.17.5  | [https://nodejs.org/dist/v14.17.5/](https://nodejs.org/dist/v14.17.5/) | C:\work\jrepo-local\tools\node\node-v14.17.5-x64 ||
 | **Maven** | 3.8.5  | [https://archive.apache.org/dist/maven/maven-3/3.8.5/binaries/](https://archive.apache.org/dist/maven/maven-3/3.8.5/binaries/) | C:\work\jrepo-local\tools\maven\maven-3.8.5 ||
@@ -249,7 +249,7 @@ Create the following system environment variables (adapt them to the location yo
 | --------|---------|
 | **DOCKER_REGISTRY**  | registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev  |
 | **EVOTING_HOME**  | C:\work\projects\e-voting (it should point to the directory where this repository was cloned)    |
-| **JAVA_HOME** | C:\work\jrepo-local\tools\java\java-jdk1.8.0_312b07 |
+| **JAVA_HOME** | C:\work\jrepo-local\tools\java\java-jdk-17.0.3+7 |
 | **MAVEN_HOME** | C:\work\jrepo-local\tools\maven\maven-3.8.5  |
 | **NODE_HOME** | C:\work\jrepo-local\tools\node\node-v14.17.5-x64  |
 | **NPM_ROAMING_HOME** | C:\Users\\${username}\AppData\Roaming\npm  |

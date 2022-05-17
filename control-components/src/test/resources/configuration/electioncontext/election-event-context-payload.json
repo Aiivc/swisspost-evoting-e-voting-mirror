@@ -9,7 +9,7 @@
 		"verificationCardSetContexts": [
 			{
 				"verificationCardSetId": "e77dbe3c70874ea584c490a0c6ac0ca4",
-				"ballotBoxId": "75A3BE6549588B8D739F709C7A4AFB75",
+				"ballotBoxId": "75a3be6549588b8d739f709c7a4afb75",
 				"testBallotBox": false,
 				"numberOfWriteInFields": 1
 			}
@@ -24,6 +24,28 @@
 				"ccmElectionPublicKey": [
 					"0x4",
 					"0x9"
+				],
+				"schnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
 				]
 			},
 			{
@@ -35,6 +57,28 @@
 				"ccmElectionPublicKey": [
 					"0x4",
 					"0x9"
+				],
+				"schnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
 				]
 			},
 			{
@@ -46,6 +90,28 @@
 				"ccmElectionPublicKey": [
 					"0x4",
 					"0x9"
+				],
+				"schnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
 				]
 			},
 			{
@@ -57,6 +123,28 @@
 				"ccmElectionPublicKey": [
 					"0x4",
 					"0x9"
+				],
+				"schnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
 				]
 			}
 		],

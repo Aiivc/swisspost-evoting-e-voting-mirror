@@ -7,11 +7,13 @@ import java.util.Locale;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.mockito.Spy;
+import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.backoffice.election.information.commons.bean.ResponseError;
 import ch.post.it.evoting.backoffice.election.information.commons.locale.LocaleService;
@@ -25,6 +27,7 @@ import ch.post.it.evoting.configuration.core.dataImport.service.ElectionEvenConf
 /**
  * The class ElectionEventConfigDataRecordProxyTest
  */
+@RunWith(MockitoJUnitRunner.class)
 public class ElectionEventConfigDataRecordProxyTest {
 
 	/**
@@ -47,14 +50,6 @@ public class ElectionEventConfigDataRecordProxyTest {
 	 */
 	@Mock
 	private LocaleService mockLocaleService;
-
-	/**
-	 * Setup.
-	 */
-	@Before
-	public void setup() {
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test create full election event data record happy path.

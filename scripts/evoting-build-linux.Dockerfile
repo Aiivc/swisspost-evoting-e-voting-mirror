@@ -10,7 +10,7 @@ ARG NODE_URL=https://nodejs.org/dist/v14.17.5/node-v14.17.5-linux-x64.tar.xz
 ARG PHANTOMJS_URL=https://bitbucket.org/ariya/phantomjs/downloads/phantomjs-2.1.1-linux-x86_64.tar.bz2
 ARG CHROMIUM_URL=https://dl.google.com/linux/direct/google-chrome-stable_current_x86_64.rpm
 ARG YUM_DOCKER_URL=https://download.docker.com/linux/centos/docker-ce.repo
-ARG WINE_BINARIES_CENTOS7_URL
+ARG WINE_BINARIES_CENTOS7_URL=https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/package_files/35844850/download
 ARG USE_DOCKER_HOST
 
 #JAVA

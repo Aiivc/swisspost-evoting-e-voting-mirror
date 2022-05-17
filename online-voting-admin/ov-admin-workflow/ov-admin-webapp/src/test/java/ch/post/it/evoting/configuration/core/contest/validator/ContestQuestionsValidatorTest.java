@@ -6,7 +6,7 @@ package ch.post.it.evoting.configuration.core.contest.validator;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singletonList;
 import static org.junit.Assert.assertEquals;
-import static org.mockito.Matchers.anyString;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
@@ -16,9 +16,11 @@ import java.util.Map;
 import org.apache.commons.validator.routines.IntegerValidator;
 import org.junit.Before;
 import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.MockitoAnnotations;
+import org.mockito.junit.MockitoJUnitRunner;
 import org.springframework.stereotype.Component;
 import org.springframework.validation.AbstractBindingResult;
 
@@ -31,6 +33,7 @@ import ch.post.it.evoting.configuration.core.contest.rest.resource.QuestionRESTD
 import ch.post.it.evoting.configuration.core.contest.util.AttributesUtil;
 
 @Component
+@RunWith(MockitoJUnitRunner.class)
 public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase {
 
 	/**
@@ -55,15 +58,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 	 */
 	@InjectMocks
 	private ContestQuestionsValidator classUnderTest;
-
-	/**
-	 * Setup
-	 */
-	@Before
-	public void setup() {
-		classUnderTest = new ContestQuestionsValidator();
-		MockitoAnnotations.initMocks(this);
-	}
 
 	/**
 	 * Test happy path for question validation
@@ -102,7 +96,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, listAlias, customAbstractBindingResult);
@@ -135,7 +128,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -169,7 +161,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -205,7 +196,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -239,7 +229,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -273,7 +262,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -308,7 +296,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -342,7 +329,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -379,7 +365,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -414,7 +399,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -448,7 +432,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -482,7 +465,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -516,7 +498,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -550,7 +531,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -584,7 +564,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -618,7 +597,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -652,7 +630,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -688,8 +665,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, allowedChoices, customAbstractBindingResult);
@@ -736,7 +711,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, listAlias, customAbstractBindingResult);
@@ -784,7 +758,6 @@ public class ContestQuestionsValidatorTest extends ContestValidatorsBaseTestCase
 
 		// Expectation
 		when(fieldStrictnessValidator.fieldContainsIllegalCharacter(anyString())).thenReturn(false);
-		when(integerValidator.validate(anyString())).thenReturn(1);
 
 		// Executing
 		classUnderTest.validate(questions, listAlias, customAbstractBindingResult);

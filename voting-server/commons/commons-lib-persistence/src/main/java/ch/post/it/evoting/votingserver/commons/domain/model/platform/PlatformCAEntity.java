@@ -6,8 +6,9 @@ package ch.post.it.evoting.votingserver.commons.domain.model.platform;
 import javax.persistence.Column;
 import javax.persistence.Lob;
 import javax.persistence.MappedSuperclass;
-import javax.validation.constraints.NotNull;
-import javax.validation.constraints.Size;
+
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
  * class for defining an entity representing a platform root CA

@@ -3,40 +3,45 @@
  */
 package ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication;
 
+import java.util.Arrays;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * Challenge information that may be used for the extended authentication phase
  */
-public class ExtendedAuthChallenge {
-
-	private final AuthenticationDerivedElement derivedChallenges;
-
-	private final Optional<String> alias;
-
-	private final byte[] salt;
-
-	public ExtendedAuthChallenge(final AuthenticationDerivedElement derivedChallenges, final Optional<String> alias, final byte[] salt) {
-		super();
-		this.derivedChallenges = derivedChallenges;
-		this.alias = alias;
-		this.salt = salt;
-	}
+public record ExtendedAuthChallenge(AuthenticationDerivedElement derivedChallenges, Optional<String> alias, byte[] salt) {
 
 	public static ExtendedAuthChallenge of(final AuthenticationDerivedElement derivedChallenges, final Optional<String> alias, final byte[] salt) {
 		return new ExtendedAuthChallenge(derivedChallenges, alias, salt);
 	}
 
-	public AuthenticationDerivedElement getDerivedChallenges() {
-		return derivedChallenges;
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) {
+			return true;
+		}
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
+		ExtendedAuthChallenge that = (ExtendedAuthChallenge) o;
+		return Objects.equals(derivedChallenges, that.derivedChallenges) && Objects.equals(alias, that.alias)
+				&& Arrays.equals(salt, that.salt);
 	}
 
-	public byte[] getSalt() {
-		return salt;
+	@Override
+	public int hashCode() {
+		int result = Objects.hash(derivedChallenges, alias);
+		result = 31 * result + Arrays.hashCode(salt);
+		return result;
 	}
 
-	public Optional<String> getAlias() {
-		return alias;
+	@Override
+	public String toString() {
+		return "ExtendedAuthChallenge{" +
+				"derivedChallenges=" + derivedChallenges +
+				", alias=" + alias +
+				", salt=" + Arrays.toString(salt) +
+				'}';
 	}
-
 }

@@ -116,7 +116,7 @@ class BallotBoxServiceTest {
 
 	@Test
 	void testGetBallotBoxWithBadArgumentThrows() {
-		assertThrows(NullPointerException.class, () -> ballotBoxService.getBallotBox(null));
+		assertThrows(NullPointerException.class, () -> ballotBoxService.getBallotBox((String) null));
 		assertThrows(FailedValidationException.class, () -> ballotBoxService.getBallotBox(BAD_ID));
 	}
 

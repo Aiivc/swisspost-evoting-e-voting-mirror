@@ -6,28 +6,16 @@ package ch.post.it.evoting.votingserver.commons.beans;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
-public class TestConstructorBean {
-
-	private final String fieldOne;
-
-	private final Integer fieldTwo;
+public record TestConstructorBean(String fieldOne, Integer fieldTwo) {
 
 	@JsonCreator
 	public TestConstructorBean(
 			@JsonProperty("fieldOne")
-					String fieldOne,
+			String fieldOne,
 			@JsonProperty("fieldTwo")
-					Integer fieldTwo) {
+			Integer fieldTwo) {
 		this.fieldOne = fieldOne;
 		this.fieldTwo = fieldTwo;
-	}
-
-	public Integer getFieldTwo() {
-		return fieldTwo;
-	}
-
-	public String getFieldOne() {
-		return fieldOne;
 	}
 
 }

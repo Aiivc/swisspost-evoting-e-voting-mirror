@@ -9,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGenerationService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
@@ -27,16 +27,16 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 	private final IdleStatusService idleStatusService;
 	private final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService;
 	private final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
-	private final ReturnCodesPayloadsGenerationService returnCodesPayloadsGenerationService;
+	private final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService;
 
 	public VotingCardSetGenerateService(final IdleStatusService idleStatusService,
 			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService,
-			final ReturnCodesPayloadsGenerationService returnCodesPayloadsGenerationService) {
+			final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService) {
 		this.idleStatusService = idleStatusService;
 		this.votingCardSetDataGeneratorService = votingCardSetDataGeneratorService;
 		this.votingCardSetGenerateBallotService = votingCardSetGenerateBallotService;
-		this.returnCodesPayloadsGenerationService = returnCodesPayloadsGenerationService;
+		this.returnCodesPayloadsGeneratedService = returnCodesPayloadsGeneratedService;
 	}
 
 	/**
@@ -72,10 +72,10 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 			}
 
 			// Generate the Return Codes payloads
-			returnCodesPayloadsGenerationService.generate(electionEventId, votingCardSetId);
+			returnCodesPayloadsGeneratedService.generate(electionEventId, votingCardSetId);
 
 			// Generate voting card set data (via spring batch)
-			return votingCardSetDataGeneratorService.generate(votingCardSetId, electionEventId);
+			return votingCardSetDataGeneratorService.generate(electionEventId, votingCardSetId);
 		} finally {
 			idleStatusService.freeIdLock(votingCardSetId);
 		}

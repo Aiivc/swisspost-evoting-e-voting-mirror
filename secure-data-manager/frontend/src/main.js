@@ -55,6 +55,7 @@ import './app/services/voting-card-set';
 // controllers (not lazy loaded)
 import './app/views/dialogs/dialogs';
 import './app/views/members-constitute/generateAdminBoardCert';
+import './app/views/home-manage/uploadZip';
 import './app/views/members-constitute/members-constitute';
 import './app/views/members-reconstruct/members-reconstruct';
 import './app/views/splash/splash';

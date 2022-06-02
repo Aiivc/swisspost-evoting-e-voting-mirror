@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -87,7 +86,7 @@ public class LongVoteCastReturnCodesAllowListPayload implements SignedPayload {
 	public ImmutableList<? extends Hashable> toHashableForm() {
 		final List<HashableString> hashableLongVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList.stream()
 				.map(HashableString::from)
-				.collect(Collectors.toList());
+				.toList();
 
 		return ImmutableList.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
 				HashableList.from(hashableLongVoteCastReturnCodesAllowList));

@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.14.2.0</version>
+		<version>0.14.2.1</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.voteverification</groupId>
@@ -21,13 +21,6 @@
 
 	<dependencyManagement>
 		<dependencies>
-			<dependency>
-				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-				<artifactId>arquillian-dependencies</artifactId>
-				<version>${project.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 				<artifactId>votingserver-logging</artifactId>
@@ -110,7 +103,7 @@
 		</dependency>
 
 		<dependency>
-			<groupId>org.hibernate</groupId>
+			<groupId>org.hibernate.validator</groupId>
 			<artifactId>hibernate-validator</artifactId>
 		</dependency>
 
@@ -125,16 +118,9 @@
 			<scope>test</scope>
 		</dependency>
 
-		<!-- This needs to be declared before arquillian because otherwise it is overridden by javaee-api one. -->
 		<dependency>
 			<groupId>javax.ws.rs</groupId>
 			<artifactId>javax.ws.rs-api</artifactId>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
-			<artifactId>arquillian-dependencies</artifactId>
-			<version>${project.version}</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

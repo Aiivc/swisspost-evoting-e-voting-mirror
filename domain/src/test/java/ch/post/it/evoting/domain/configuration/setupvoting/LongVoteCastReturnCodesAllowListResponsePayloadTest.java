@@ -18,7 +18,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 
@@ -27,8 +27,8 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final int NODE_ID = 1;
-	private static final String electionEventId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = new RandomService().genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
 	private static LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload;
 	private static ObjectNode rootNode;
 
@@ -59,9 +59,9 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 		final LongVoteCastReturnCodesAllowListResponsePayload deserializedPayload = mapper.readValue(rootNode.toString(),
 				LongVoteCastReturnCodesAllowListResponsePayload.class);
 		assertEquals(longVoteCastReturnCodesAllowListResponsePayload, deserializedPayload);
-		assertEquals(NODE_ID, longVoteCastReturnCodesAllowListResponsePayload.getNodeId());
-		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.getElectionEventId());
-		assertEquals(verificationCardSetId, longVoteCastReturnCodesAllowListResponsePayload.getVerificationCardSetId());
+		assertEquals(NODE_ID, longVoteCastReturnCodesAllowListResponsePayload.nodeId());
+		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.electionEventId());
+		assertEquals(verificationCardSetId, longVoteCastReturnCodesAllowListResponsePayload.verificationCardSetId());
 	}
 
 	@Test
@@ -93,7 +93,7 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 		final LongVoteCastReturnCodesAllowListResponsePayload same = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, electionEventId,
 				verificationCardSetId);
 		final LongVoteCastReturnCodesAllowListResponsePayload different = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID,
-				CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase(), verificationCardSetId);
+				new RandomService().genRandomBase16String(32).toLowerCase(), verificationCardSetId);
 
 		assertAll(
 				() -> assertEquals(longVoteCastReturnCodesAllowListResponsePayload, longVoteCastReturnCodesAllowListResponsePayload),

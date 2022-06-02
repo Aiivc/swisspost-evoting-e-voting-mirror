@@ -17,6 +17,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -34,9 +36,10 @@ import ch.post.it.evoting.domain.SerializationUtils;
 @DisplayName("A PartiallyDecryptedEncryptedPCCPayload")
 class PartiallyDecryptedEncryptedPCCPayloadTest extends MapperSetUp {
 
-	private static final String electionEventId = "1";
-	private static final String verificationCardSetId = "2";
-	private static final String verificationCardId = "3";
+	private static final Random random = new RandomService();
+	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
 	private static final String requestId = "4";
 	private static final int nodeId = 1;
 	private static final HashService hashService = HashService.getInstance();

@@ -52,10 +52,10 @@ public class MaxNumberOfAllowedVotesTest {
 		vote.setBallotBoxId(ballotBoxId);
 		vote.setBallotId(ballotId);
 		vote.setAuthenticationToken(authenticationToken);
-		vote.setCipherTextExponentiations("cipher");
+		vote.setExponentiatedEncryptedVote("expEncVote");
 		vote.setCredentialId("100");
-		vote.setEncryptedOptions("opts");
-		vote.setEncryptedPartialChoiceCodes("partial");
+		vote.setEncryptedVote("encVote");
+		vote.setEncryptedPartialChoiceReturnCodes("partial");
 	}
 
 	@Test

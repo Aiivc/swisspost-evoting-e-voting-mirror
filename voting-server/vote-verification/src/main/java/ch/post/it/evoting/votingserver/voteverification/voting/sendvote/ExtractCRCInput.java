@@ -14,7 +14,6 @@ import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import com.google.common.collect.ImmutableList;
 
@@ -55,7 +54,7 @@ public class ExtractCRCInput {
 				String.format("There must be long Choice Return Code shares from %s control-components.", NUMBER_OF_CONTROL_COMPONENTS));
 
 		// Cross group checks.
-		final List<GqGroup> gqGroups = longChoiceReturnCodeSharesCopy.stream().map(GroupVector::getGroup).collect(Collectors.toList());
+		final List<GqGroup> gqGroups = longChoiceReturnCodeSharesCopy.stream().map(GroupVector::getGroup).toList();
 		checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All GroupVectors must have the same Gq group.");
 
 		this.longChoiceReturnCodeShares = longChoiceReturnCodeSharesCopy;

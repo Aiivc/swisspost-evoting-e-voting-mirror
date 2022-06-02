@@ -14,6 +14,9 @@ import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.OrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.ExtendedAuthenticationVotingClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.VotingWorkflowVotingClient;
+import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientConnectionManager;
+
+import retrofit2.Retrofit;
 
 /**
  * "Producer" class that centralizes instantiation of all (retrofit) remote service client interfaces
@@ -80,6 +83,7 @@ public class RemoteClientProducer {
 
 	@Produces
 	MessageBrokerOrchestratorClient messageBrokerOrchestratorClient() {
-		return ClientUtil.createRestClient(URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT, MessageBrokerOrchestratorClient.class);
+		Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithJacksonConverter(URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT);
+		return client.create(MessageBrokerOrchestratorClient.class);
 	}
 }

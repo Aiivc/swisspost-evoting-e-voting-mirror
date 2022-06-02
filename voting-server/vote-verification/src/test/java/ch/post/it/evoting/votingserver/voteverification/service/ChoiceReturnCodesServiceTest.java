@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.voteverification.service;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeast;
@@ -20,7 +21,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -33,10 +34,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
-import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
@@ -53,25 +55,30 @@ import retrofit2.Response;
 @ExtendWith(MockitoExtension.class)
 class ChoiceReturnCodesServiceTest {
 
-	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-	private static ExtractCRCService mockExtractCRCService;
-	private static ChoiceReturnCodesService choiceReturnCodesService;
-	private static VerificationRepository mockVerificationRepository;
-	private static SignatureKeystoreService<Alias> mockSignatureKeystoreService;
-	private static ElectionEventService mockElectionEventService;
-	private static MessageBrokerOrchestratorClient mockMessageBrokerOrchestratorClient;
+	private final String tenantId = "100";
+	private final String electionEventId = "2ab0f89bb1b242f4be9857fbd1dd6c3d";
+	private final String verificationCardId = "de7af86472e409def5263e2fe2002c66";
+	private final String verificationCardSetId = "afafa2434e1c4fa691865dfc5ab3a4d4";
+
+	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+	private ExtractCRCService mockExtractCRCService;
+	private ChoiceReturnCodesService choiceReturnCodesService;
+	private VerificationRepository mockVerificationRepository;
+	private SignatureKeystoreService<Alias> mockSignatureKeystoreService;
+	private MessageBrokerOrchestratorClient mockMessageBrokerOrchestratorClient;
+	private VoteAndComputeResults voteAndComputeResults;
 
 	private static InputStream getResourceAsStream(final String name) {
 		return ChoiceReturnCodesServiceTest.class.getResourceAsStream("/choiceReturnCodesServiceTest/" + name);
 	}
 
-	@BeforeAll
-	static void setUpAll() {
+	@BeforeEach
+	void setUp() throws SignatureException, ResourceNotFoundException, IOException {
 		mockExtractCRCService = mock(ExtractCRCService.class);
 		mockVerificationRepository = mock(VerificationRepository.class);
 		mockSignatureKeystoreService = mock(SignatureKeystoreService.class);
-		mockElectionEventService = mock(ElectionEventService.class);
-		ReturnCodesMappingTableService mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
+		ElectionEventService mockElectionEventService = mock(ElectionEventService.class);
+		final ReturnCodesMappingTableService mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		mockMessageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
 
 		choiceReturnCodesService = new ChoiceReturnCodesService(
@@ -81,18 +88,12 @@ class ChoiceReturnCodesServiceTest {
 				mockSignatureKeystoreService,
 				mockElectionEventService,
 				mockReturnCodesMappingTableService,
-				mockMessageBrokerOrchestratorClient
+				mockMessageBrokerOrchestratorClient,
+				new RandomService()
 		);
-	}
 
-	@Test
-	@DisplayName("retrieveShortChoiceReturnCodes with valid parameters and happy path")
-	void retrieveShortChoiceReturnCodesHappyPath() throws IOException, ResourceNotFoundException, SignatureException {
-
-		final String tenantId = "100";
-		final String electionEventId = "2ab0f89bb1b242f4be9857fbd1dd6c3d";
-		final String verificationCardId = "de7af86472e409def5263e2fe2002c66";
-		final String verificationCardSetId = "afafa2434e1c4fa691865dfc5ab3a4d4";
+		final String dummySignature = "dummySignature";
+		when(mockSignatureKeystoreService.generateSignature(any(), any())).thenReturn(dummySignature.getBytes(StandardCharsets.UTF_8));
 
 		final GqGroup gqGroup = new GqGroup(
 				new BigInteger(
@@ -100,74 +101,85 @@ class ChoiceReturnCodesServiceTest {
 				new BigInteger(
 						"15803216618942759702691864720591540344331382144852595163671044004439355814838112948252167588044354877926339739118880390155159497671749263696164014545652903796093281168504908930170122252416718585820912796093318766251537189510111979223867541331544202812803319099006117268230309149149928100040119085813526248539041481461307640346673190617200383845051146728028127718660251963023420864985709189124328617889054593286920022448496563296660178036505724616481824984447612343392342616538692563312035660748191796836756588387410334533513154112494685574616031979756019821536918502087785466737085724411334196223125531414979755061921"),
 				BigInteger.valueOf(3));
-
-		final Verification verification = new Verification();
 		final ElectionEventEntity electionEventEncryptionParametersEntity = new ElectionEventEntity();
 		electionEventEncryptionParametersEntity.setElectionEventId(electionEventId);
 		electionEventEncryptionParametersEntity.setEncryptionGroup(objectMapper.writeValueAsBytes(gqGroup));
-
-		final String voteAndComputeResultsJson = "voteAndComputeResults.json";
-		final String partiallyDecryptedEncryptedPCCPayloadsJson = "partiallyDecryptedEncryptedPCCPayloads.json";
-		final String longReturnCodesSharePayloadsJson = "longReturnCodesSharePayloads.json";
-
-		// Convert json to object.
-		InputStream is = getResourceAsStream(voteAndComputeResultsJson);
-		final VoteAndComputeResults voteAndComputeResults = objectMapper.readValue(is, VoteAndComputeResults.class);
-
-		is = getResourceAsStream(partiallyDecryptedEncryptedPCCPayloadsJson);
-		final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads = Arrays.asList(
-				objectMapper.readValue(is, PartiallyDecryptedEncryptedPCCPayload[].class));
-
-		is = getResourceAsStream(longReturnCodesSharePayloadsJson);
-		final List<LongReturnCodesSharePayload> longReturnCodesSharePayload = Arrays.asList(
-				objectMapper.readValue(is, LongReturnCodesSharePayload[].class));
-
-		verification.setVerificationCardSetId(verificationCardSetId);
-
-		/* Expectations */
-		when(mockVerificationRepository.findByTenantIdElectionEventIdVerificationCardId(tenantId, electionEventId, verificationCardId))
-				.thenReturn(verification);
-
 		when(mockElectionEventService.retrieveElectionEventEncryptionParameters(electionEventId))
 				.thenReturn(electionEventEncryptionParametersEntity);
 
-		when(mockSignatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
-		when(mockSignatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
+		final Verification verification = new Verification();
+		verification.setVerificationCardSetId(verificationCardSetId);
+		when(mockVerificationRepository.findByTenantIdElectionEventIdVerificationCardId(tenantId, electionEventId, verificationCardId))
+				.thenReturn(verification);
 
-		final Call<List<PartiallyDecryptedEncryptedPCCPayload>> callMockPartiallyDecryptedEncryptedPCCPayload = (Call<List<PartiallyDecryptedEncryptedPCCPayload>>) mock(
-				Call.class);
-		final Response<List<PartiallyDecryptedEncryptedPCCPayload>> partiallyDecryptedSuccess = Response.success(
-				partiallyDecryptedEncryptedPCCPayloads);
-		when(callMockPartiallyDecryptedEncryptedPCCPayload.execute()).thenReturn(partiallyDecryptedSuccess);
+		voteAndComputeResults = objectMapper.readValue(getResourceAsStream("voteAndComputeResults.json"), VoteAndComputeResults.class);
+	}
 
-		final Call<List<LongReturnCodesSharePayload>> callMockLongReturnCodesSharePayload = (Call<List<LongReturnCodesSharePayload>>) mock(
-				Call.class);
-		final Response<List<LongReturnCodesSharePayload>> longReturnCodesSuccess = Response.success(longReturnCodesSharePayload);
+	@Test
+	@DisplayName("retrieveShortChoiceReturnCodes with valid parameters and happy path")
+	void retrieveShortChoiceReturnCodesHappyPath() throws IOException, ResourceNotFoundException, SignatureException {
+		// given
+		setupMockMessageBrokerOrchestratorClient("partiallyDecryptedEncryptedPCCPayloads/happyPath.json");
+
+		final Call<List<LongChoiceReturnCodesSharePayload>> callMockLongReturnCodesSharePayload = mock(Call.class);
+		final List<LongChoiceReturnCodesSharePayload> longReturnCodesSharePayload = Arrays.asList(
+				objectMapper.readValue(getResourceAsStream("longReturnCodesSharePayloads.json"), LongChoiceReturnCodesSharePayload[].class));
+		final Response<List<LongChoiceReturnCodesSharePayload>> longReturnCodesSuccess = Response.success(longReturnCodesSharePayload);
 		when(callMockLongReturnCodesSharePayload.execute()).thenReturn(longReturnCodesSuccess);
-
-		when(mockMessageBrokerOrchestratorClient.getChoiceReturnCodesPartialDecryptContributions(eq(electionEventId), eq(verificationCardSetId),
-				eq(verificationCardId), any())).thenReturn(callMockPartiallyDecryptedEncryptedPCCPayload);
-
+		final List<GroupVector<GqElement, GqGroup>> lccShares = choiceReturnCodesService.getLCCShares(longReturnCodesSharePayload);
+		when(mockExtractCRCService.extractCRC(any(), any())).thenReturn(getExtractCRCOutput(lccShares.get(0).size()));
 		when(mockMessageBrokerOrchestratorClient.getLongChoiceReturnCodesContributions(eq(electionEventId), eq(verificationCardSetId),
 				eq(verificationCardId), any())).thenReturn(callMockLongReturnCodesSharePayload);
 
-		final List<GroupVector<GqElement, GqGroup>> lccShares = choiceReturnCodesService.getLCCShares(longReturnCodesSharePayload);
+		when(mockSignatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-		when(mockExtractCRCService.extractCRC(any(), any())).thenReturn(getExtractCRCOutput(lccShares.get(0).size()));
-
-
-		/* Execution */
+		// when
 		final ShortChoiceReturnCodeAndComputeResults shortChoiceReturnCodeAndComputeResultsResponse = choiceReturnCodesService.retrieveShortChoiceReturnCodes(
 				tenantId, electionEventId, verificationCardId, voteAndComputeResults);
 
-		/* Verification */
+		// then
 		verify(mockVerificationRepository).findByTenantIdElectionEventIdVerificationCardId(tenantId, electionEventId, verificationCardId);
 		verify(mockSignatureKeystoreService, atLeast(1)).verifySignature(any(), any(), any(), any());
 		verify(mockSignatureKeystoreService).generateSignature(any(), any());
 
 		assertNotNull(shortChoiceReturnCodeAndComputeResultsResponse);
 		assertNotNull(shortChoiceReturnCodeAndComputeResultsResponse.getComputationResults());
+	}
 
+	@Test
+	@DisplayName("retrieveShortChoiceReturnCodes with different gqGroups")
+	void allGqGroupsAreNotTheSame() throws IOException {
+		// given
+		setupMockMessageBrokerOrchestratorClient("partiallyDecryptedEncryptedPCCPayloads/gqGroupDifferent.json");
+
+		// when / then
+		assertThrows(IllegalStateException.class, () -> choiceReturnCodesService.retrieveShortChoiceReturnCodes(
+				tenantId, electionEventId, verificationCardId, voteAndComputeResults), "GqGroup is not identical for all the payloads.");
+	}
+
+	@Test
+	@DisplayName("retrieveShortChoiceReturnCodes with different gqGroups")
+	void allContextIdsAreNotTheSame() throws IOException {
+		// given
+		setupMockMessageBrokerOrchestratorClient("partiallyDecryptedEncryptedPCCPayloads/contextIdsDifferent.json");
+
+		// when / then
+		assertThrows(IllegalStateException.class, () -> choiceReturnCodesService.retrieveShortChoiceReturnCodes(
+				tenantId, electionEventId, verificationCardId, voteAndComputeResults), "ContextIds are not identical for all the payloads.");
+	}
+
+	private void setupMockMessageBrokerOrchestratorClient(String path) throws IOException {
+
+		InputStream is = getResourceAsStream(path);
+		final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads = Arrays.asList(
+				objectMapper.readValue(is, PartiallyDecryptedEncryptedPCCPayload[].class));
+		final Response<List<PartiallyDecryptedEncryptedPCCPayload>> partiallyDecryptedSuccess = Response.success(
+				partiallyDecryptedEncryptedPCCPayloads);
+
+		final Call<List<PartiallyDecryptedEncryptedPCCPayload>> callMockPartiallyDecryptedEncryptedPCCPayload = mock(Call.class);
+		when(callMockPartiallyDecryptedEncryptedPCCPayload.execute()).thenReturn(partiallyDecryptedSuccess);
+		when(mockMessageBrokerOrchestratorClient.getChoiceReturnCodesPartialDecryptContributions(eq(electionEventId), eq(verificationCardSetId),
+				eq(verificationCardId), any())).thenReturn(callMockPartiallyDecryptedEncryptedPCCPayload);
 	}
 
 	private ExtractCRCOutput getExtractCRCOutput(int psi) {

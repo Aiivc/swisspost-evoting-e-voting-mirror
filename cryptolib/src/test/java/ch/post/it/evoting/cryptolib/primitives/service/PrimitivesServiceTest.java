@@ -12,14 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.math.BigInteger;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Base64;
 import java.util.Properties;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -79,11 +76,6 @@ class PrimitivesServiceTest {
 	}
 
 	@Test
-	void whenGetKDFDeriver() {
-		assertNotNull(primitivesServiceForDefaultPolicy.getKDFDeriver());
-	}
-
-	@Test
 	void whenGetPBKDFDeriver() {
 		assertNotNull(primitivesServiceForDefaultPolicy.getPBKDFDeriver());
 	}
@@ -124,36 +116,6 @@ class PrimitivesServiceTest {
 		try (final InputStream dataInputStream = new ByteArrayInputStream(data)) {
 			assertNotNull(primitivesServiceForDefaultPolicy.getHash(dataInputStream));
 		}
-	}
-
-	@Test
-	void testHashOfObjects() throws GeneralCryptoLibException {
-		final Base64.Encoder encoder = Base64.getEncoder();
-		final Charset charset = Charset.defaultCharset();
-		final String object1 = "Test";
-		final Integer object2 = 1;
-		final BigInteger object3 = BigInteger.ZERO;
-
-		final byte[] message1 = encoder.encode(object1.getBytes(charset));
-		final byte[] message2 = encoder.encode(object2.toString().getBytes(charset));
-		final byte[] message3 = encoder.encode(object3.toString().getBytes(charset));
-
-		// Message length = length of individual messages plus two separators.
-		final byte[] separator = PrimitivesService.HASH_OBJECT_SEPARATOR;
-		final int separatorLength = separator.length;
-		final byte[] message = new byte[message1.length + message2.length + message3.length + (2 * separatorLength)];
-		System.arraycopy(message1, 0, message, 0, message1.length);
-		System.arraycopy(separator, 0, message, message1.length, separatorLength);
-		System.arraycopy(message2, 0, message, message1.length + separatorLength, message2.length);
-		System.arraycopy(separator, 0, message, message1.length + separatorLength + message2.length, separatorLength);
-		System.arraycopy(message3, 0, message, message1.length + message2.length + (2 * separatorLength), message3.length);
-
-		// Regular hash
-		final byte[] digest1 = primitivesServiceForDefaultPolicy.getHash(message);
-		// Objects hash
-		final byte[] digest2 = primitivesServiceForDefaultPolicy.getHashOfObjects(Stream.of(object1, object2, object3), charset);
-
-		assertArrayEquals(digest1, digest2);
 	}
 
 	@Test

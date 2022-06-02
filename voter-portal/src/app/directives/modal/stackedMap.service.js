@@ -15,9 +15,9 @@ module.exports = function () {
 					});
 				},
 				get: function (key) {
-					for (let i = 0; i < stack.length; i++) {
-						if (key === stack[i].key) {
-							return stack[i];
+					for (const s of stack) {
+						if (key === s.key) {
+							return s;
 						}
 					}
 
@@ -26,8 +26,8 @@ module.exports = function () {
 				keys: function () {
 					const keys = [];
 
-					for (let i = 0; i < stack.length; i++) {
-						keys.push(stack[i].key);
+					for (const s of stack) {
+						keys.push(s.key);
 					}
 
 					return keys;

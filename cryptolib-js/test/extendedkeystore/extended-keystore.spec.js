@@ -366,11 +366,11 @@ describe('The key store module that should be able to ...', function () {
 				const certificatePem = _extendedKeyStore.getCertificateBySubject(SUBJECT_COMMON_NAME);
 				assert.isDefined(certificatePem);
 
-                const certificate = _certificateService.newX509Certificate(certificatePem);
-                expect(certificate.subjectCommonName).to.equal('SecDev');
-                expect(certificate.issuerCommonName).to.equal('SecDev');
-                expect(certificate.serialNumber).to.equal('00c1887963721a9214');
-                expect(certificate.verify(certificatePem)).to.equal(true);
+                const x509Certificate = _certificateService.newX509Certificate(certificatePem);
+                expect(x509Certificate.subjectCommonName).to.equal('SecDev');
+                expect(x509Certificate.issuerCommonName).to.equal('SecDev');
+                expect(x509Certificate.serialNumber).to.equal('00c1887963721a9214');
+                expect(x509Certificate.verify(certificatePem)).to.equal(true);
             });
 
             it('retrieve one or more certificate chains', function () {

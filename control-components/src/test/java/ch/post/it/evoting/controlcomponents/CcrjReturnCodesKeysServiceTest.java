@@ -11,8 +11,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
@@ -27,9 +27,9 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("CcrjReturnCodesKeysService")
-class CcrjReturnCodesKeysServiceTest extends WithKeyStoreTest {
+class CcrjReturnCodesKeysServiceTest extends WithTestKeyStore {
 
-	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	private static final Random random = new RandomService();
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -46,7 +46,7 @@ class CcrjReturnCodesKeysServiceTest extends WithKeyStoreTest {
 			final ElectionEventService electionEventService) {
 		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 
-		electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		electionEventId = random.genRandomBase16String(32).toLowerCase();
 		encryptionGroup = GroupTestData.getGqGroup();
 		electionEventService.save(electionEventId, encryptionGroup);
 	}

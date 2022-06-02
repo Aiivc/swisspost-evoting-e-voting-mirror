@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidat
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
+import java.security.SignatureException;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -28,6 +29,10 @@ import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
@@ -58,6 +63,9 @@ public class ElectionEventContextResource {
 	private ElectionEventService encryptionParametersService;
 
 	@Inject
+	private SignatureKeystoreService<Alias> signatureKeystoreService;
+
+	@Inject
 	private TrackIdInstance tackIdInstance;
 
 	@Path("api/v1/configuration/electioncontext/electionevent/{electionEventId}")
@@ -75,7 +83,7 @@ public class ElectionEventContextResource {
 			final HttpServletRequest request) throws ApplicationException {
 
 		validateInput(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID, electionEventId);
-
+		verifyPayloadSignature(electionEventContextPayload);
 		tackIdInstance.setTrackId(trackingId);
 
 		try {
@@ -143,6 +151,21 @@ public class ElectionEventContextResource {
 		} catch (FailedValidationException | NullPointerException e) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_PATH,
 					ErrorCodes.MANDATORY_FIELD, Constants.PARAMETER_VALUE_TENANT_ID);
+		}
+	}
+
+	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		try {
+			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					ChannelSecurityContextData.publicKeys(electionEventId), electionEventContextPayload.getSignature().getSignatureContents());
+			if (!signatureValid) {
+				throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
+						String.format("[electionEventId: %s]", electionEventId));
+			}
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
 		}
 	}
 }

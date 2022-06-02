@@ -42,10 +42,10 @@ public class CcrjReturnCodesKeysService {
 	public CcrjReturnCodesKeysEntity save(final CcrjReturnCodesKeys ccrjReturnCodesKeys) {
 		checkNotNull(ccrjReturnCodesKeys);
 
-		final String electionEventId = ccrjReturnCodesKeys.getElectionEventId();
+		final String electionEventId = ccrjReturnCodesKeys.electionEventId();
 
-		final ZqElement ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesKeys.getCcrjReturnCodesGenerationSecretKey();
-		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjReturnCodesKeys.getCcrjChoiceReturnCodesEncryptionKeyPair();
+		final ZqElement ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey();
+		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair();
 
 		final byte[] ccrjReturnCodesGenerationSecretKeyBytes;
 		final byte[] ccrjChoiceReturnCodesEncryptionKeyPairBytes;

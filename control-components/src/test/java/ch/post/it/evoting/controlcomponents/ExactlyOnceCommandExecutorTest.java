@@ -32,7 +32,7 @@ import ch.post.it.evoting.distributedprocessing.commands.CommandId;
 import ch.post.it.evoting.distributedprocessing.commands.CommandService;
 
 @DisplayName("ExactlyOnceCommandExecutor calling")
-class ExactlyOnceCommandExecutorTest extends WithKeyStoreTest {
+class ExactlyOnceCommandExecutorTest extends WithTestKeyStore {
 
 	private static final String BAD_INPUT_ID = "Bad input";
 	private static final RandomService randomService = new RandomService();
@@ -226,25 +226,23 @@ class ExactlyOnceCommandExecutorTest extends WithKeyStoreTest {
 	}
 
 	private byte[] getTestPayloadBytes(final TestPayload testPayload) throws JsonProcessingException {
-		if (testPayload.getId().equals(BAD_INPUT_ID)) {
+		if (testPayload.id().equals(BAD_INPUT_ID)) {
 			throw new IllegalStateException(BAD_INPUT_ID);
 		}
 		return objectMapper.writeValueAsBytes(testPayload);
 	}
 
-	static class TestPayload {
-
-		@JsonProperty
-		private final String id;
+	record TestPayload(@JsonProperty String id) {
 
 		@JsonCreator
-		public TestPayload(
+		TestPayload(
 				@JsonProperty("id")
 				final String id) {
 			this.id = id;
 		}
 
-		public String getId() {
+		@Override
+		public String id() {
 			return this.id;
 		}
 	}

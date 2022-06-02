@@ -10,7 +10,6 @@ import java.math.BigInteger;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -47,7 +46,7 @@ public class GenKeysCCRService {
 
 		// Operation.
 		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, PHI, randomService);
-		final ZqElement k_prime_j = ZqElement.create(CryptoPrimitivesService.get().genRandomInteger(q), ZqGroup.sameOrderAs(group));
+		final ZqElement k_prime_j = ZqElement.create(randomService.genRandomInteger(q), ZqGroup.sameOrderAs(group));
 
 		return new GenKeysCCROutput(keyPair, k_prime_j);
 	}
@@ -55,13 +54,10 @@ public class GenKeysCCRService {
 	/**
 	 * Holds the output of the GenKeysCCR algorithm.
 	 */
-	public static class GenKeysCCROutput {
+	public record GenKeysCCROutput(ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair,
+								   ZqElement ccrjReturnCodesGenerationSecretKey) {
 
-		private final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair;
-		private final ZqElement ccrjReturnCodesGenerationSecretKey;
-
-		public GenKeysCCROutput(final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair,
-				final ZqElement ccrjReturnCodesGenerationSecretKey) {
+		public GenKeysCCROutput {
 
 			checkNotNull(ccrjChoiceReturnCodesEncryptionKeyPair);
 			checkNotNull(ccrjReturnCodesGenerationSecretKey);
@@ -74,17 +70,8 @@ public class GenKeysCCRService {
 			checkArgument(ccrjChoiceReturnCodesEncryptionKeyPair.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),
 					"The ccrj Return Codes generation secret key must have the same order than the ccr Choice Return Codes encryption key pair.");
 
-			this.ccrjChoiceReturnCodesEncryptionKeyPair = ccrjChoiceReturnCodesEncryptionKeyPair;
-			this.ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesGenerationSecretKey;
 		}
 
-		public ElGamalMultiRecipientKeyPair getCcrjChoiceReturnCodesEncryptionKeyPair() {
-			return ccrjChoiceReturnCodesEncryptionKeyPair;
-		}
-
-		public ZqElement getCcrjReturnCodesGenerationSecretKey() {
-			return ccrjReturnCodesGenerationSecretKey;
-		}
 	}
 
 }

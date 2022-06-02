@@ -37,7 +37,6 @@ class ExactlyOnceCommandTest {
 
 	@ParameterizedTest
 	@MethodSource("nullArgumentProvider")
-	@DisplayName("")
 	void testBuildWithNullParametersThrowsNullPointerException(final String correlationId, final String contextId, final String context,
 			final Callable<byte[]> callable) {
 		final ExactlyOnceCommand.Builder builder = new ExactlyOnceCommand.Builder()

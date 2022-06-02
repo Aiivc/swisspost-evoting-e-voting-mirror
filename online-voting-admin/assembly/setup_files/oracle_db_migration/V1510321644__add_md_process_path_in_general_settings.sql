@@ -1,1 +1,0 @@
-ALTER TABLE ovc_general_settings ADD md_context_url VARCHAR2(500 CHAR);

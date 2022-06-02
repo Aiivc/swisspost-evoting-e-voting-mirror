@@ -1,1 +1,0 @@
-ALTER TABLE ovc_contest ADD explanation_text VARCHAR(500 CHAR);

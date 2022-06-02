@@ -1,1 +1,0 @@
-INSERT INTO ovc_tenant VALUES('100','Swiss Post');

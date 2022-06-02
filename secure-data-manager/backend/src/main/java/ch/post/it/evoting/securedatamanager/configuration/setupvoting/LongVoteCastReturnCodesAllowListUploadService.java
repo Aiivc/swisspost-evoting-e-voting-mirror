@@ -5,10 +5,10 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.util.Optional;
 
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
@@ -58,23 +58,14 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 		LOGGER.info("Uploading long vote cast return codes allow list payload... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
 
-		final Optional<LongVoteCastReturnCodesAllowListPayload> optionalLongVoteCastReturnCodesAllowListPayload =
+		final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload =
 				longVoteCastReturnCodesAllowListPayloadService.load(electionEventId, verificationCardSetId);
 
-		if (!optionalLongVoteCastReturnCodesAllowListPayload.isPresent()) {
-			LOGGER.warn(
-					"Long vote cast return codes allow list payload is not present. Returning without uploading. [electionEventId: {}, verificationCardSetId: {}].",
-					electionEventId, verificationCardSetId);
-			return;
-		}
+		final boolean isUploaded = uploadLongVoteCastReturnCodesAllowListPayload(longVoteCastReturnCodesAllowListPayload);
 
-		final boolean isUploaded = uploadLongVoteCastReturnCodesAllowListPayload(optionalLongVoteCastReturnCodesAllowListPayload.get());
-
-		if (!isUploaded) {
-			throw new IllegalStateException(String.format(
-					"Request for uploading long vote cast return codes allow list failed. [electionEventId: %s, verificationCardSetId: %s]",
-					electionEventId, verificationCardSetId));
-		}
+		checkState(isUploaded,
+				"Request for uploading long vote cast return codes allow list failed. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
 
 		LOGGER.info("Successfully uploaded long vote cast return codes allow list payload. [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, verificationCardSetId);

@@ -1,1 +1,0 @@
-ALTER TABLE ovc_contests_ballots ADD contest_order SMALLINT;

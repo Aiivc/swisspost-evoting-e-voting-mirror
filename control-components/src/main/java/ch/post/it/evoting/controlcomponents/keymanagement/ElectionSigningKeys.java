@@ -6,59 +6,46 @@ package ch.post.it.evoting.controlcomponents.keymanagement;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.cert.X509Certificate;
+import java.util.Arrays;
+import java.util.Objects;
 
 /**
  * Election signing keys container.
  */
-public class ElectionSigningKeys {
-	private final PrivateKey privateKey;
+public record ElectionSigningKeys(PrivateKey privateKey, X509Certificate[] certificateChain) {
 
-	private final X509Certificate[] certificateChain;
-
-	/**
-	 * Constructor.
-	 *
-	 * @param privateKey       the private key
-	 * @param certificateChain the certificate chain.
-	 */
-	public ElectionSigningKeys(PrivateKey privateKey, X509Certificate[] certificateChain) {
-		this.privateKey = privateKey;
-		this.certificateChain = certificateChain;
-	}
-
-	/**
-	 * Returns the certificate.
-	 *
-	 * @return the certificate.
-	 */
 	public X509Certificate certificate() {
 		return certificateChain[0];
 	}
 
-	/**
-	 * Returns the certificate chain.
-	 *
-	 * @return the certificate chain.
-	 */
-	public X509Certificate[] certificateChain() {
-		return certificateChain;
-	}
-
-	/**
-	 * Returns the private key.
-	 *
-	 * @return the private key.
-	 */
-	public PrivateKey privateKey() {
-		return privateKey;
-	}
-
-	/**
-	 * Returns the public key.
-	 *
-	 * @return the public key.
-	 */
 	public PublicKey publicKey() {
 		return certificate().getPublicKey();
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) {
+			return true;
+		}
+		if (o == null || getClass() != o.getClass()) {
+			return false;
+		}
+		ElectionSigningKeys that = (ElectionSigningKeys) o;
+		return Objects.equals(privateKey, that.privateKey) && Arrays.equals(certificateChain, that.certificateChain);
+	}
+
+	@Override
+	public int hashCode() {
+		int result = Objects.hash(privateKey);
+		result = 31 * result + Arrays.hashCode(certificateChain);
+		return result;
+	}
+
+	@Override
+	public String toString() {
+		return "ElectionSigningKeys{" +
+				"privateKey=" + privateKey +
+				", certificateChain=" + Arrays.toString(certificateChain) +
+				'}';
 	}
 }

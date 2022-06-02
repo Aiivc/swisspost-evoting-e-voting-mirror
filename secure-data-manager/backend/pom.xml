@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.14.2.0</version>
+		<version>0.14.2.1</version>
 	</parent>
 
 	<artifactId>backend</artifactId>
@@ -15,17 +15,27 @@
 
 	<properties>
 		<build.finalName>sdm-${project.artifactId}</build.finalName>
+		<caffeine.version>2.9.3</caffeine.version>
 		<httpcore.version>4.4.15</httpcore.version>
 		<javax.xml.bind.version>2.2.11</javax.xml.bind.version>
+		<jaxb-impl.version>2.3.6</jaxb-impl.version>
 		<maven-jaxb2-plugin.version>0.15.1</maven-jaxb2-plugin.version>
-		<orientdb.version>3.1.16</orientdb.version>
+		<orientdb.version>3.1.18</orientdb.version>
+		<spring-integration-core.version>5.5.10</spring-integration-core.version>
+		<spring-security.version>5.7.1</spring-security.version>
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
-		<spring-integration-core.version>5.5.10</spring-integration-core.version>
+		<zip4j.version>2.10.0</zip4j.version>
+		<commons-beanutils-core.version>1.8.3</commons-beanutils-core.version>
 	</properties>
 
 	<dependencyManagement>
 		<dependencies>
+			<dependency>
+				<groupId>net.lingala.zip4j</groupId>
+				<artifactId>zip4j</artifactId>
+				<version>${zip4j.version}</version>
+			</dependency>
 			<dependency>
 				<groupId>org.apache.httpcomponents</groupId>
 				<artifactId>httpcore</artifactId>
@@ -40,6 +50,20 @@
 				<groupId>com.orientechnologies</groupId>
 				<artifactId>orientdb-graphdb</artifactId>
 				<version>${orientdb.version}</version>
+				<exclusions>
+					<!-- since orientdb-graphdb still use a vulnerable commons-beanutils-core version
+							 we update that version manually. As soon orientdb-graphdb is updated we should
+							  be able to remove this exclusion and its related manually dependency definition above -->
+					<exclusion>
+						<groupId>commons-beanutils</groupId>
+						<artifactId>commons-beanutils-core</artifactId>
+					</exclusion>
+				</exclusions>
+			</dependency>
+			<dependency>
+				<groupId>org.springframework.security</groupId>
+				<artifactId>spring-security-crypto</artifactId>
+				<version>${spring-security.version}</version>
 			</dependency>
 			<!-- Collection of functions for testing code which uses java.lang.System -->
 			<dependency>
@@ -51,6 +75,11 @@
 				<groupId>javax.xml.bind</groupId>
 				<artifactId>jaxb-api</artifactId>
 				<version>${javax.xml.bind.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.sun.xml.bind</groupId>
+				<artifactId>jaxb-impl</artifactId>
+				<version>${jaxb-impl.version}</version>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
@@ -133,6 +162,10 @@
 			<artifactId>jaxb-api</artifactId>
 		</dependency>
 		<dependency>
+			<groupId>com.sun.xml.bind</groupId>
+			<artifactId>jaxb-impl</artifactId>
+		</dependency>
+		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
 		</dependency>
@@ -183,6 +216,10 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-autoconfigure</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.security</groupId>
+			<artifactId>spring-security-crypto</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.httpcomponents</groupId>
@@ -275,10 +312,6 @@
 			<artifactId>jersey-hk2</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>org.owasp.esapi</groupId>
-			<artifactId>esapi</artifactId>
-		</dependency>
-		<dependency>
 			<groupId>org.springframework.batch</groupId>
 			<artifactId>spring-batch-core</artifactId>
 		</dependency>
@@ -308,11 +341,20 @@
 			<artifactId>javax.servlet-api</artifactId>
 			<scope>provided</scope>
 		</dependency>
+		<dependency>
+			<groupId>net.lingala.zip4j</groupId>
+			<artifactId>zip4j</artifactId>
+		</dependency>
 
 		<!-- test dependencies -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-test</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -381,9 +423,14 @@
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-test</artifactId>
-			<scope>test</scope>
+			<groupId>com.github.ben-manes.caffeine</groupId>
+			<artifactId>caffeine</artifactId>
+			<version>${caffeine.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>commons-beanutils</groupId>
+			<artifactId>commons-beanutils-core</artifactId>
+			<version>${commons-beanutils-core.version}</version>
 		</dependency>
 	</dependencies>
 

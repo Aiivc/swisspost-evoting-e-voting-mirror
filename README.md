@@ -168,7 +168,6 @@ Moreover, we plan to address the following issues in future releases:
 
 * Implement an allow list when copying files from USB keys (
   fixes [Gitlab issue #5](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/5))
-* Write-ins are currently not supported
 * The voter portal (a component considered untrustworthy in our threat model) is built using AngularJS. Even though there are long-term support
   options, covering both security weaknesses and future browser compatibility support, ideally, the frontend would be migrated to / rewritten in
   Angular.

@@ -74,13 +74,13 @@ public class ExtractCRCService {
 		checkNotNull(input);
 
 		// Cross group check.
-		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
 		// Variables.
 		final int psi = input.getLongChoiceReturnCodeShares().get(0).size();
-		final GqGroup gqGroup = context.getEncryptionGroup();
+		final GqGroup gqGroup = context.encryptionGroup();
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
-		final String ee = context.getElectionEventId();
+		final String ee = context.electionEventId();
 		final String vc_id = input.getVerificationCardId();
 		final TreeMap<String, String> CMtable = new TreeMap<>(input.getReturnCodesMappingTable());
 
@@ -104,7 +104,7 @@ public class ExtractCRCService {
 				throw new ResourceNotFoundException(
 						String.format(
 								"Encrypted short Choice Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s, index: %s]",
-								context.getElectionEventId(), input.getVerificationCardId(), i));
+								context.electionEventId(), input.getVerificationCardId(), i));
 
 			} else {
 				final String ctCC_id_i_encoded = CMtable.get(key);
@@ -133,8 +133,8 @@ public class ExtractCRCService {
 	}
 
 	private Ballot getBallot(final ExtractCRCContext context) throws ResourceNotFoundException {
-		return ballotRepository.findByTenantIdAndElectionEventIdAndBallotId(context.getTenantId(), context.getElectionEventId(),
-				context.getBallotId());
+		return ballotRepository.findByTenantIdAndElectionEventIdAndBallotId(context.tenantId(), context.electionEventId(),
+				context.ballotId());
 	}
 
 }

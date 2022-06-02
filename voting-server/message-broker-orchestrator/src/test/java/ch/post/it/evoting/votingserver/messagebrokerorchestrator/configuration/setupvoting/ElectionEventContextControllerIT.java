@@ -79,7 +79,7 @@ class ElectionEventContextControllerIT extends IntegrationTestSupport {
 			webClientCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, electionEventId, 10, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, electionEventId, 30, SECONDS);
 
 		final Resource ccPayloadsResource = new ClassPathResource("configuration/electioncontext/election-context-response-payloads.json");
 		final List<ElectionContextResponsePayload> responsePayloads = objectMapper.readValue(ccPayloadsResource.getFile(),
@@ -89,6 +89,6 @@ class ElectionEventContextControllerIT extends IntegrationTestSupport {
 		broadcastIntegrationTestService.
 				respondWith(ELECTION_CONTEXT_REQUEST_PATTERN, ELECTION_CONTEXT_RESPONSE_PATTERN, nodeId -> responsePayloads.get(nodeId - 1));
 
-		assertTrue(webClientCountDownLatch.await(10, SECONDS));
+		assertTrue(webClientCountDownLatch.await(30, SECONDS));
 	}
 }

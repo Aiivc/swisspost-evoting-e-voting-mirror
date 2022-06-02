@@ -46,7 +46,7 @@
                 $scope.confirmPin = {value: ''};
             }
 
-            const delay = 1000;
+            const pollDelay = 1000;
 			let currentStep = 0;
 			$scope.initiallySelected = false;
             $scope.selectedMember = {};
@@ -239,7 +239,7 @@
 							}
 						});
 					}
-				}, delay);
+				}, pollDelay);
 			};
 
 			$scope.select = function (member) {

@@ -7,6 +7,7 @@ import static ch.post.it.evoting.controlcomponents.ControlComponentsApplicationB
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -27,7 +28,6 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
@@ -73,9 +73,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		responseQueue = String.format("%s%s", LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN + "${nodeID}", id =
-			ControlComponentsApplicationBootstrap.CHOICE_CODES_CONTAINER_PREFIX
-					+ ".setup-voting.longVoteCastReturnCodesAllowList.request.queue", autoStartup = "false")
+	@RabbitListener(queues = LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
 		checkNotNull(message.getMessageProperties());
@@ -104,13 +102,14 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(exactlyOnceCommand);
 
-		LOGGER.debug("Long vote cast return codes allow list task successfully processed. [contextId: {}", contextId);
+		LOGGER.debug("Long vote cast return codes allow list task successfully processed. [contextId: {}, correlationId: {}]", contextId,
+				correlationId);
 
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
 
-		LOGGER.info("Long vote cast return codes allow list response sent. [contextId: {}]", contextId);
+		LOGGER.info("Long vote cast return codes allow list response sent. [contextId: {}, correlationId: {}]", contextId, correlationId);
 	}
 
 	private void verifyPayloadSignature(final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload) {
@@ -118,11 +117,9 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 		final String verificationCardSetId = longVoteCastReturnCodesAllowListPayload.getVerificationCardSetId();
 		final CryptoPrimitivesPayloadSignature signature = longVoteCastReturnCodesAllowListPayload.getSignature();
 
-		if (signature == null) {
-			throw new IllegalStateException(String.format(
-					"The signature of long vote cast return codes allow list payload is null. [electionEventId: %s, verificationCardSetId: %s]",
-					electionEventId, verificationCardSetId));
-		}
+		checkState(signature != null,
+				"The signature of long vote cast return codes allow list payload is null. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
 
 		try {
 			final boolean isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, longVoteCastReturnCodesAllowListPayload,

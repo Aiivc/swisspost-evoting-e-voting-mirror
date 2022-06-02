@@ -1,7 +1,6 @@
 # Javascript cryptographic library
 
-*cryptolib-js* is the reference cryptographic library and implements the voting client's cryptographic primitives such as ElGamal encryption and zero-knowledge proofs.
-The voting-client-js builds upon the cryptolib-js. The voter-portal frontend relies on the voting-client-js to implement the protocol's algorithms.
+*cryptolib-js* is the legacy cryptographic library and implements some of the voting client's cryptographic primitives. We continuously replace the *cryptolib-js* library's contents with the open-source [crypto-primitives-ts Typescript library](https://gitlab.com/swisspost-evoting/crypto-primitives/crypto-primitives-ts).
 
 ## Usage
 

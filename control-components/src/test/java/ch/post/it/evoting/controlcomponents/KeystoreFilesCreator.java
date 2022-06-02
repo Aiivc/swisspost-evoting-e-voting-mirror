@@ -72,7 +72,7 @@ public final class KeystoreFilesCreator {
 		});
 	}
 
-	private static GenKeysAndCertOutput generatePrivateKeyAndCertificate() {
+	static GenKeysAndCertOutput generatePrivateKeyAndCertificate() {
 		final DigitalSignatures factory = DigitalSignatureFactory.getInstance();
 		final GenKeysAndCertService digitalSignatures = factory.createGenKeysAndCertService(
 				AuthorityInformation.builder().setCountry("dummy-C").setCommonName("dummy-Cn").setOrganisation("dummy-O").setLocality("dummy-L")

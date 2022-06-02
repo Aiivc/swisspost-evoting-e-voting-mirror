@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
@@ -46,7 +47,7 @@ public class MixnetShufflePayloadFileRepository extends MixnetPayloadFileReposit
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
-		checkArgument(controlComponentNodeId >= 1 && controlComponentNodeId <= 3);
+		checkArgument(controlComponentNodeId >= Constants.NODE_IDS.first() && controlComponentNodeId <= Constants.NODE_IDS.last());
 
 		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, controlComponentNodeId);
 

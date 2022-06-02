@@ -27,7 +27,7 @@ class BroadcastAggregatorMessageTest {
 		final BroadcastAggregatorMessage broadcastAggregatorMessage = objectMapper.readValue(message.getBody(),
 				BroadcastAggregatorMessage.class);
 
-		assertEquals("f65f5634-9865-46d1-b91a-fab76f733bad", broadcastAggregatorMessage.getCorrelationId());
+		assertEquals("f65f5634-9865-46d1-b91a-fab76f733bad", broadcastAggregatorMessage.correlationId());
 	}
 
 }

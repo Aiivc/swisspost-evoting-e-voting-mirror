@@ -4,11 +4,8 @@
 package ch.post.it.evoting.cryptolib.api.primitives;
 
 import java.io.InputStream;
-import java.nio.charset.Charset;
 import java.security.MessageDigest;
-import java.util.stream.Stream;
 
-import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomInteger;
@@ -39,13 +36,6 @@ public interface PrimitivesServiceAPI {
 	 * @return a {@link CryptoAPIRandomString}
 	 */
 	CryptoAPIRandomString get64CharAlphabetCryptoRandomString();
-
-	/**
-	 * Provides a KDF key deriver.
-	 *
-	 * @return a {@link CryptoAPIKDFDeriver}.
-	 */
-	CryptoAPIKDFDeriver getKDFDeriver();
 
 	/**
 	 * Provides a PBKDF key deriver.
@@ -82,16 +72,6 @@ public interface PrimitivesServiceAPI {
 	 * @throws GeneralCryptoLibException if there are any problems reading data from {@code in}.
 	 */
 	byte[] getHash(final InputStream in) throws GeneralCryptoLibException;
-
-	/**
-	 * Generates a digest for one or more objects. The message is composed of the Base64 encoding of the objects' {@code toString()} methods,
-	 * separated by a character outside the Base64 alphabet.
-	 *
-	 * @param objectsToHash the objects to hash
-	 * @param charset       the charset used in the conversion from strings to byte arrays
-	 * @return a digest of the object's toString() methods and the separators.
-	 */
-	byte[] getHashOfObjects(Stream<?> objectsToHash, Charset charset);
 
 	/**
 	 * Method for returning a raw {@link MessageDigest} with the appropriate policies set for working on more low-level functionalities.

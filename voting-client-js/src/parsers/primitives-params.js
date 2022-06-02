@@ -31,8 +31,7 @@ module.exports = (function () {
 		const encryptionParameters = deserializeGqGroup(votingClientPublicKeys.encryptionParameters)
 
 		// Election public key
-		const identityElementArr = [GqElement.fromValue(ImmutableBigInteger.ONE, encryptionParameters)]
-		const electionPublicKey = new ElGamalMultiRecipientPublicKey(identityElementArr);
+		const electionPublicKey = deserializeElGamalMultiRecipientPublicKey(votingClientPublicKeys.electionPublicKey, encryptionParameters);
 
 		// Choice return codes encryption public key
 		const choiceReturnCodesEncryptionPublicKey = deserializeElGamalMultiRecipientPublicKey(votingClientPublicKeys.choiceReturnCodesEncryptionPublicKey, encryptionParameters);

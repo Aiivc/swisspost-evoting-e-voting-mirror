@@ -116,13 +116,12 @@ public class ElectoralAuthorityUploadRepository {
 	 *
 	 * @param electionEventContextPayload the election event context payload to upload. Must be non-null.
 	 * @return true if the upload was successful, false otherwise.
-	 * @throws NullPointerException if the election event context payload is null.
+	 * @throws NullPointerException             if the election event context payload is null.
 	 */
 	public boolean uploadElectionEventContextData(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
 
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
-
 		final retrofit2.Response<Void> response;
 		try {
 			response = getVoteVerificationClient().uploadElectionEventContext(electionEventId, electionEventContextPayload).execute();

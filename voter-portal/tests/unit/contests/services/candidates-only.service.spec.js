@@ -59,15 +59,15 @@ describe('Candidates Only Service', () => {
 			expect(contest.selectedLists).toBeUndefined();
 			expect(contest.selectedCandidates.length).toBe(0);
 
-			for (let i = 0; i < contest.lists.length; i++) {
+			for (const list of contest.lists) {
 
-				expect(ListService.mapDetailsToModel).toHaveBeenCalledWith(contest.lists[i]);
+				expect(ListService.mapDetailsToModel).toHaveBeenCalledWith(list);
 
-				for (let j = 0; j < contest.lists[i].candidates.length; j++) {
+				for (const candidate of list.candidates) {
 
 					expect(CandidateService.mapDetailsToModel)
-						.toHaveBeenCalledWith(contest.lists[i].candidates[j]);
-					expect(contest.lists[i].candidates[j].chosen).toBe(0);
+						.toHaveBeenCalledWith(candidate);
+					expect(candidate.chosen).toBe(0);
 
 				}
 

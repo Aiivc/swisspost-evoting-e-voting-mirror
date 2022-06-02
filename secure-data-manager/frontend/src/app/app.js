@@ -35,6 +35,7 @@ angular
 		'app.progressbar',
 		'i18n',
 		'generateAdminBoardCert',
+		'uploadZip',
 		'jobqueue',
 		'statusBox',
 		'ballotprinter',

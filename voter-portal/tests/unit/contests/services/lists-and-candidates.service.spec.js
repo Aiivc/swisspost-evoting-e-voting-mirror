@@ -63,18 +63,16 @@ describe('Lists And Candidates Service', () => {
 			expect(contest.selectedLists.length).toBe(0);
 			expect(contest.selectedCandidates.length).toBe(0);
 
-			for (let i = 0; i < contest.lists.length; i++) {
+			for (const list of contest.lists) {
 
-				expect(ListService.mapDetailsToModel)
-					.toHaveBeenCalledWith(contest.lists[i]);
+				expect(ListService.mapDetailsToModel).toHaveBeenCalledWith(list);
 
-				expect(contest.lists[i].chosen).toBe(false);
+				expect(list.chosen).toBe(false);
 
-				for (let j = 0; j < contest.lists[i].candidates.length; j++) {
+				for (const candidate of list.candidates) {
 
-					expect(CandidateService.mapDetailsToModel)
-						.toHaveBeenCalledWith(contest.lists[i].candidates[j]);
-					expect(contest.lists[i].candidates[j].chosen).toBe(0);
+					expect(CandidateService.mapDetailsToModel).toHaveBeenCalledWith(candidate);
+					expect(candidate.chosen).toBe(0);
 
 				}
 

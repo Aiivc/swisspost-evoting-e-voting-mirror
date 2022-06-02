@@ -12,42 +12,17 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 /**
  * Regroups the context values needed by the ExtractCRC algorithm.
  */
-public class ExtractCRCContext {
-	private final GqGroup encryptionGroup;
-	private final String tenantId;
-	private final String electionEventId;
-	private final String ballotId;
-
+public record ExtractCRCContext(GqGroup encryptionGroup, String tenantId, String electionEventId, String ballotId) {
 	/**
 	 * @throws NullPointerException      if any of the fields is null.
 	 * @throws FailedValidationException if the {@code tenantId}, {@code electionEventId} and {@code ballotId} do not comply the UUID format.
 	 */
-	public ExtractCRCContext(final GqGroup encryptionGroup, final String tenantId, final String electionEventId, final String ballotId) {
+	public ExtractCRCContext {
 		checkNotNull(encryptionGroup);
 		checkNotNull(tenantId);
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 
-		this.encryptionGroup = encryptionGroup;
-		this.tenantId = tenantId;
-		this.electionEventId = electionEventId;
-		this.ballotId = ballotId;
-	}
-
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
-	}
-
-	public String getTenantId() {
-		return tenantId;
-	}
-
-	public String getElectionEventId() {
-		return electionEventId;
-	}
-
-	public String getBallotId() {
-		return ballotId;
 	}
 
 	public static class Builder {

@@ -13,6 +13,7 @@ public enum Status {
 	APPROVED(3),
 	PRECOMPUTING(4),
 	PRECOMPUTED(5),
+
 	COMPUTING(6),
 	COMPUTED(7),
 	VCS_DOWNLOADED(8),
@@ -20,10 +21,7 @@ public enum Status {
 	GENERATED(10),
 	CONSTITUTED(11),
 	SIGNED(12),
-	MIXING(13),
-	MIXED(14),
 	BB_DOWNLOADED(15),
-	DECRYPTING(16),
 	DECRYPTED(17);
 
 	private final int index;

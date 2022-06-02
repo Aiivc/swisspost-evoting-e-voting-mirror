@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.14.2.0</version>
+		<version>0.14.2.1</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.apigateway</groupId>
@@ -15,9 +15,10 @@
 	<name>Voting Server API Gateway</name>
 
 	<properties>
+		<esapi.version>2.4.0.0</esapi.version>
+		<json-sanitizer.version>1.2.3</json-sanitizer.version>
 		<maven-surefire-plugin.version>2.22.2</maven-surefire-plugin.version>
 		<org.apache.xmlgraphics.version>1.14</org.apache.xmlgraphics.version>
-		<owasp-json-sanitizer.version>1.2.3</owasp-json-sanitizer.version>
 		<war.filename>ag-ws-rest</war.filename>
 	</properties>
 
@@ -37,6 +38,53 @@
 				<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 				<artifactId>commons-infrastructure</artifactId>
 				<version>${project.version}</version>
+			</dependency>
+
+			<dependency>
+				<groupId>com.mikesamuel</groupId>
+				<artifactId>json-sanitizer</artifactId>
+				<version>${json-sanitizer.version}</version>
+			</dependency>
+
+			<!-- org.owasp -->
+			<dependency>
+				<groupId>org.owasp.esapi</groupId>
+				<artifactId>esapi</artifactId>
+				<version>${esapi.version}</version>
+				<exclusions>
+					<exclusion>
+						<groupId>log4j</groupId>
+						<artifactId>log4j</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>commons-io</groupId>
+						<artifactId>commons-io</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>commons-beanutils</groupId>
+						<artifactId>commons-beanutils-core</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>commons-fileupload</groupId>
+						<artifactId>commons-fileupload</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>xerces</groupId>
+						<artifactId>xercesImpl</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>org.owasp.antisamy</groupId>
+						<artifactId>antisamy</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>org.apache.xmlgraphics</groupId>
+						<artifactId>batik-css</artifactId>
+					</exclusion>
+					<exclusion>
+						<groupId>org.beanshell</groupId>
+						<artifactId>bsh-core</artifactId>
+					</exclusion>
+				</exclusions>
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
@@ -158,7 +206,6 @@
 		<dependency>
 			<groupId>com.mikesamuel</groupId>
 			<artifactId>json-sanitizer</artifactId>
-			<version>${owasp-json-sanitizer.version}</version>
 		</dependency>
 	</dependencies>
 

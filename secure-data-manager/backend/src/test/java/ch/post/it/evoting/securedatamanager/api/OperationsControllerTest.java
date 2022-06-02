@@ -32,6 +32,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.stubbing.Answer;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.SAXException;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
@@ -83,34 +85,21 @@ class OperationsControllerTest {
 	void testExportOperationPathParameterIsRequired() {
 		final OperationsData requestBody = new OperationsData();
 
-		final ResponseEntity<OperationResult> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
+		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
 
 		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
-		assertEquals(OperationsOutputCode.MISSING_PARAMETER.value(), exportOperation.getBody().getError());
 	}
 
 	@Test
 	void testExportOperationElectionEventNotFound() {
 		final String electionEventId = "17ccbe962cf341bc93208c26e911090c";
 		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath(TEST_PATH);
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 
-		final ResponseEntity<OperationResult> exportOperation = operationsController.exportOperation(electionEventId, requestBody);
+		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(electionEventId, requestBody);
 
 		assertEquals(HttpStatus.NOT_FOUND, exportOperation.getStatusCode());
-		assertEquals(OperationsOutputCode.MISSING_PARAMETER.value(), exportOperation.getBody().getError());
-	}
-
-	@Test
-	void testExportOperationEmptyPathThrows() {
-		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath("");
-		final ResponseEntity<OperationResult> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
-
-		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
-		assertEquals(OperationsOutputCode.MISSING_PARAMETER.value(), exportOperation.getBody().getError());
 	}
 
 	@Test
@@ -119,16 +108,14 @@ class OperationsControllerTest {
 
 		final OperationsData requestBody = new OperationsData();
 		requestBody.setPath(TEST_PATH);
-		final ResponseEntity<OperationResult> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
+		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
 
 		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
-		assertEquals(OperationsOutputCode.MISSING_CONTROL_COMPONENTS_KEYS.value(), exportOperation.getBody().getError());
 	}
 
 	@Test
 	void testExportOperationWhenExportElectionEventError() throws IOException {
 		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath(TEST_PATH);
 		requestBody.setElectionEventData(true);
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
@@ -138,21 +125,19 @@ class OperationsControllerTest {
 
 		when(electionEventService.getElectionEventAlias(anyString())).thenReturn("electionEventAlias");
 
-		final ResponseEntity<OperationResult> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
+		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
 
 		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, exportOperation.getStatusCode());
-		assertEquals(OperationsOutputCode.ERROR_IO_OPERATIONS.value(), exportOperation.getBody().getError());
 	}
 
 	@Test
-	void testExportOperationHappyPath() {
+	void testExportOperationHappyPath() throws IOException {
 		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath(TEST_PATH);
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 		when(electionEventService.getElectionEventAlias(ELECTION_EVENT_ID)).thenReturn(ELECTION_EVENT_ALIAS);
 
-		final ResponseEntity<OperationResult> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
+		final ResponseEntity<byte[]> exportOperation = operationsController.exportOperation(ELECTION_EVENT_ID, requestBody);
 
 		assertEquals(HttpStatus.OK, exportOperation.getStatusCode());
 		assertNull(exportOperation.getBody());
@@ -295,9 +280,8 @@ class OperationsControllerTest {
 
 	@Test
 	void testImportOperationPathParameterMissing() {
-		final OperationsData requestBody = new OperationsData();
-
-		final ResponseEntity<OperationResult> importOperation = operationsController.importOperation(requestBody);
+		MockMultipartFile multipartFile = new MockMultipartFile("test", (byte[]) null);
+		final ResponseEntity<OperationResult> importOperation = operationsController.importOperation(multipartFile);
 
 		assertEquals(HttpStatus.BAD_REQUEST, importOperation.getStatusCode());
 		assertEquals(OperationsOutputCode.MISSING_PARAMETER.value(), importOperation.getBody().getError());
@@ -306,12 +290,11 @@ class OperationsControllerTest {
 	@Test
 	void testImportOperationLoadDatabaseError()
 			throws IOException, CertificateException, ConsistencyCheckException, GeneralCryptoLibException, CMSException {
-		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath(TEST_PATH);
 
 		doThrow(new IOException(ERROR)).when(exportImportService).importDatabase();
 
-		final ResponseEntity<OperationResult> importOperation = operationsController.importOperation(requestBody);
+		MockMultipartFile multipartFile = new MockMultipartFile("test", new byte[]{1, 2, 3, 4});
+		final ResponseEntity<OperationResult> importOperation = operationsController.importOperation(multipartFile);
 
 		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, importOperation.getStatusCode());
 		assertEquals(OperationsOutputCode.ERROR_IO_OPERATIONS.value(), importOperation.getBody().getError());
@@ -319,41 +302,35 @@ class OperationsControllerTest {
 
 	@Test
 	void testImportOperationWhenCallBackError() throws IOException {
-		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath(TEST_PATH);
-
 		doThrow(new IOException(ERROR)).when(exportImportService).importData(anyString());
 
-		final ResponseEntity<OperationResult> importOpertaion = operationsController.importOperation(requestBody);
+		MockMultipartFile multipartFile = new MockMultipartFile("test", new byte[]{1, 2, 3, 4});
+		final ResponseEntity<OperationResult> importOperation = operationsController.importOperation(multipartFile);
 
-		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, importOpertaion.getStatusCode());
-		assertEquals(OperationsOutputCode.ERROR_IO_OPERATIONS.value(), importOpertaion.getBody().getError());
+		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, importOperation.getStatusCode());
+		assertEquals(OperationsOutputCode.ERROR_IO_OPERATIONS.value(), importOperation.getBody().getError());
 	}
 
 	@Test
 	void testImportOperationConsistencyCheckError()
 			throws CertificateException, ConsistencyCheckException, GeneralCryptoLibException, CMSException, IOException {
-		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath(TEST_PATH);
-
 		doThrow(new ConsistencyCheckException("Encryption parameters consistency check between election event data and signed jwt failed."))
 				.when(exportImportService).importDatabase();
 
-		final ResponseEntity<OperationResult> importOpertaion = operationsController.importOperation(requestBody);
+		MockMultipartFile multipartFile = new MockMultipartFile("test", new byte[]{1, 2, 3, 4});
+		final ResponseEntity<OperationResult> importOperation = operationsController.importOperation(multipartFile);
 
-		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, importOpertaion.getStatusCode());
-		assertEquals(OperationsOutputCode.CONSISTENCY_ERROR.value(), importOpertaion.getBody().getError());
+		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, importOperation.getStatusCode());
+		assertEquals(OperationsOutputCode.CONSISTENCY_ERROR.value(), importOperation.getBody().getError());
 	}
 
 	@Test
 	void testImportOperationHappyPath() {
-		final OperationsData requestBody = new OperationsData();
-		requestBody.setPath(TEST_PATH);
+		MockMultipartFile multipartFile = new MockMultipartFile("test", new byte[]{1, 2, 3, 4});
+		final ResponseEntity<OperationResult> importOperation = operationsController.importOperation(multipartFile);
 
-		final ResponseEntity<OperationResult> importOpertaion = operationsController.importOperation(requestBody);
-
-		assertEquals(HttpStatus.OK, importOpertaion.getStatusCode());
-		assertNull(importOpertaion.getBody());
+		assertEquals(HttpStatus.OK, importOperation.getStatusCode());
+		assertNull(importOperation.getBody());
 	}
 
 	@Test

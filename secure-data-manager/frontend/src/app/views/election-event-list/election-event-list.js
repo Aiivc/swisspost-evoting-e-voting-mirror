@@ -47,7 +47,6 @@ export default angular
 		const EXPORT_MSG_ID = 'Export';
 		const EXPORT_SUCCESS_MSG_ID = 'Data exported successfully';
 		const EXPORT_ERROR_MSG_ID = 'Data has not been exported';
-		const ERROR_CODE_MSG_ID = 'Error code';
 		const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
 
 		let alreadySynched = false;
@@ -358,30 +357,26 @@ export default angular
 			return !$scope.selectedElectionEvent;
 		};
 
-		$scope.export = function (path, keyStoreError) {
+		$scope.exportConfig = function (keyStoreError) {
 			$scope.errorInKeystore = keyStoreError;
 			$scope.includeElectoralEvent = false;
 			$scope.includeVotingCards = false;
 			$scope.includeCustomerSpecific = false;
 			$scope.password = '';
+			$scope.exportError = false;
+			$scope.exportCancel = () => $mdDialog.cancel();
+			$scope.exportDoExport = () => {
+				$scope.errorInKeystore = false;
+				$scope.exportError =
+					!$scope.includeElectoralEvent &&
+					!$scope.includeVotingCards &&
+					!$scope.includeCustomerSpecific;
+				if (!$scope.exportError) {
+					$mdDialog.hide(true);
+				}
+			};
 			$mdDialog
 				.show({
-					controller: function ($scope, $mdDialog) {
-						$scope.exportError = false;
-						$scope.exportCancel = function () {
-							$mdDialog.cancel();
-						};
-						$scope.exportDoExport = function (answer) {
-							$scope.errorInKeystore = false;
-							$scope.exportError =
-								!$scope.includeElectoralEvent &&
-								!$scope.includeVotingCards &&
-								!$scope.includeCustomerSpecific;
-							if (!$scope.exportError) {
-								$mdDialog.hide(true);
-							}
-						};
-					},
 					template: dialogExportElectionEventTemplate,
 					parent: angular.element(document.body),
 					scope: $scope,
@@ -397,7 +392,7 @@ export default angular
 							$scope.selectedElectionEvent.id,
 						);
 					const body = {
-						path: path,
+						path: "",
 						electionEventData: $scope.includeElectoralEvent,
 						computedChoiceCodes: $scope.includeElectoralEvent,
 						ballotBoxes: $scope.includeElectoralEvent,
@@ -419,7 +414,7 @@ export default angular
 					});
 
 					$http
-						.post(url, body)
+						.post(url, body, {responseType: 'blob'})
 						.then(function (res) {
 							$mdDialog.hide();
 							$mdToast.show(
@@ -428,32 +423,50 @@ export default angular
 									'success',
 								),
 							);
+
+							const saveData = (function () {
+								const a = document.createElement("a");
+								document.body.appendChild(a);
+								a.style = "display: none";
+								return function (data, filename) {
+									const blob = new Blob([data], {type: "application/octet-stream"}),
+										blobUrl = window.URL.createObjectURL(blob);
+									a.href = blobUrl;
+									a.download = filename;
+									a.click();
+									window.URL.revokeObjectURL(blobUrl);
+								};
+							}());
+
+							let fileName = "export.sdm";
+							const contentDispositionHeader = res.headers('content-Disposition');
+							const index = contentDispositionHeader.indexOf('filename=');
+							if (index !== -1) {
+								fileName = contentDispositionHeader.substring(index + 9);
+							}
+							saveData(res.data, fileName);
 						})
 						.catch(function (e) {
 							$mdDialog.hide();
-							switch (e.data.error) {
-								case 4005:
-								case 4012:
-									$mdDialog.show(
-										$mdDialog.customAlert({
-											locals: {
-												title: gettextCatalog.getString(EXPORT_ERROR_MSG_ID),
-												content: gettextCatalog.getString(ErrorsDict(e.data.error)),
-											},
-										}),
-									);
-									break;
-								case 4009:
-									$scope.export(path, true);
-									break;
-								default:
-									$mdToast.show(
-										toastCustom.topCenter(
-											`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}. 
-												\n ${gettextCatalog.getString(ERROR_CODE_MSG_ID)}: ${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`,
-											'error',
-										),
-									);
+							$mdToast.show(
+								toastCustom.topCenter(
+									`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`, 'error',));
+							if (e.status === 400) {
+								$mdDialog.show(
+									$mdDialog.customAlert({
+										locals: {
+											title: gettextCatalog.getString(EXPORT_ERROR_MSG_ID),
+											content: gettextCatalog.getString(ErrorsDict(4009)),
+										},
+									}),
+								);
+							} else {
+								$mdToast.show(
+									toastCustom.topCenter(
+										`${gettextCatalog.getString(EXPORT_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}`,
+										'error',
+									),
+								);
 							}
 						});
 				});

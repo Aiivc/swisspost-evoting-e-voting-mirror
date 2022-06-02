@@ -24,13 +24,13 @@
     };
 
     const BallotItem = (function() {
-        function BallotItem(_atId) {
+        function newBallotItem(_atId) {
             this.id = _atId;
             this.title = '';
             this.description = '';
         }
 
-        BallotItem.prototype.getQualifiedId = function() {
+        newBallotItem.prototype.getQualifiedId = function() {
             if (this.parent) {
                 return this.parent.getQualifiedId() + '_' + this.id;
             } else {
@@ -38,31 +38,31 @@
             }
         };
 
-        return BallotItem;
+        return newBallotItem;
 
     })();
 
     const Option = (function(_super) {
-        _extends(Option, _super);
+        _extends(newOption, _super);
 
-        function Option(rawData, isBlank) {
+        function newOption(rawData, isBlank) {
             this.id = rawData.id;
             this.attribute = rawData.attribute;
             this.chosen = false;
             this.isBlank = isBlank || false;
             this.ordinal = 0;
             this.prime = rawData.representation;
-            Option.__super__.constructor.call(this, rawData.id);
+            newOption.__super__.constructor.call(this, rawData.id);
         }
 
-        return Option;
+        return newOption;
 
     })(BallotItem);
 
     const Question = (function(_super) {
-        _extends(Question, _super);
+        _extends(newQuestion, _super);
 
-        function Question(rawData) {
+        function newQuestion(rawData) {
             this.options = [];
             this.id = rawData.id;
             this.attribute = rawData.attribute;
@@ -70,10 +70,10 @@
             this.optionsMaxChoices = rawData.max;
             this.blankOption = null;
             this.ordinal = 0;
-            Question.__super__.constructor.call(this, rawData.id);
+            newQuestion.__super__.constructor.call(this, rawData.id);
         }
 
-        Question.prototype.addOption = function(option) {
+        newQuestion.prototype.addOption = function(option) {
             log('adding option ' + option.representation);
             if (!(option instanceof Option)) {
                 throw new Error('Bad argument type, need an Option');
@@ -92,18 +92,18 @@
             return this;
         };
 
-        return Question;
+        return newQuestion;
 
     })(BallotItem);
 
     const Candidate = (function(_super) {
-        _extends(Candidate, _super);
+        _extends(newCandidate, _super);
 
-        Candidate.IS_WRITEIN = 0x1;
+        newCandidate.IS_WRITEIN = 0x1;
 
-        Candidate.IS_BLANK = 0x2;
+        newCandidate.IS_BLANK = 0x2;
 
-        function Candidate(rawData, settings) {
+        function newCandidate(rawData, settings) {
             if (settings == null) {
                 settings = 0;
             }
@@ -119,21 +119,21 @@
             this.chosen = 0;
             this.ordinal = 0;
             this.alias = rawData.alias;
-            Candidate.__super__.constructor.call(this, rawData.id);
+            newCandidate.__super__.constructor.call(this, rawData.id);
         }
 
-        return Candidate;
+        return newCandidate;
 
     })(BallotItem);
 
     const List = (function(_super) {
-        _extends(List, _super);
+        _extends(newList, _super);
 
-        List.IS_WRITEIN = 0x1;
+        newList.IS_WRITEIN = 0x1;
 
-        List.IS_BLANK = 0x2;
+        newList.IS_BLANK = 0x2;
 
-        function List(rawList, attribute, settings) {
+        function newList(rawList, attribute, settings) {
             if (settings == null) {
                 settings = 0;
             }
@@ -149,10 +149,10 @@
             this.blankId = null;
             this.ordinal = 0;
             this.prime = rawList.representation;
-            List.__super__.constructor.call(this, rawList.id);
+            newList.__super__.constructor.call(this, rawList.id);
         }
 
-        List.prototype.addCandidate = function(candidate) {
+        newList.prototype.addCandidate = function(candidate) {
             log('adding candidate ' + candidate.prime);
             if (!(candidate instanceof Candidate)) {
                 throw new Error('Bad argument type, need a Candidate');
@@ -163,7 +163,7 @@
             return this;
         };
 
-        List.prototype.setBlank = function(blankId) {
+        newList.prototype.setBlank = function(blankId) {
             if (this.blankId) {
                 throw new Error('List already has a blank attribute');
             }
@@ -172,31 +172,31 @@
             return this;
         };
 
-        return List;
+        return newList;
 
     })(BallotItem);
 
     const Contest = (function(_super) {
-        _extends(Contest, _super);
+        _extends(newContest, _super);
 
-        function Contest(rawData) {
+        function newContest(rawData) {
             this.template = rawData.template;
-            Contest.__super__.constructor.call(this, rawData.id);
+            newContest.__super__.constructor.call(this, rawData.id);
         }
 
-        return Contest;
+        return newContest;
 
     })(BallotItem);
 
     const Options = (function(_super) {
-        _extends(Options, _super);
+        _extends(newOptions, _super);
 
-        function Options(rawData) {
+        function newOptions(rawData) {
             this.questions = [];
-            Options.__super__.constructor.call(this, rawData);
+            newOptions.__super__.constructor.call(this, rawData);
         }
 
-        Options.prototype.addQuestion = function(question) {
+        newOptions.prototype.addQuestion = function(question) {
             log('adding question ' + question.prime);
             if (!(question instanceof Question)) {
                 throw new Error('Bad argument type, need a Question');
@@ -207,14 +207,14 @@
             return this;
         };
 
-        return Options;
+        return newOptions;
 
     })(Contest);
 
     const ListsAndCandidates = (function(_super) {
-        _extends(ListsAndCandidates, _super);
+        _extends(newListsAndCandidates, _super);
 
-        function ListsAndCandidates(rawData) {
+        function newListsAndCandidates(rawData) {
             this.allowFullBlank = rawData.fullBlank === 'true';
             this.lists = [];
             this.listQuestion = {
@@ -229,10 +229,10 @@
                 fusions: [],
                 cumul: 1
             };
-            ListsAndCandidates.__super__.constructor.call(this, rawData);
+            newListsAndCandidates.__super__.constructor.call(this, rawData);
         }
 
-        ListsAndCandidates.prototype.addList = function(list) {
+        newListsAndCandidates.prototype.addList = function(list) {
             log('adding list ' + list.prime);
             if (!(list instanceof List)) {
                 throw new Error('Bad argument type, need a List');
@@ -243,19 +243,19 @@
             return this;
         };
 
-        return ListsAndCandidates;
+        return newListsAndCandidates;
 
     })(Contest);
 
     const Ballot = (function(_super) {
-        _extends(Ballot, _super);
+        _extends(newBallot, _super);
 
-        function Ballot(id) {
+        function newBallot(id) {
             this.contests = [];
-            Ballot.__super__.constructor.apply(this, arguments);
+            newBallot.__super__.constructor.apply(this, arguments);
         }
 
-        Ballot.prototype.addContest = function(contest) {
+        newBallot.prototype.addContest = function(contest) {
             if (!(contest instanceof Contest)) {
                 throw new Error('Bad argument type, need a Contest');
             }
@@ -264,7 +264,7 @@
             return this;
         };
 
-        return Ballot;
+        return newBallot;
 
     })(BallotItem);
 

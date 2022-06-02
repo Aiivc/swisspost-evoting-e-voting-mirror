@@ -28,7 +28,7 @@ class SequentialProvidedChallengeSourceTest {
 		final Path aliasesPath = new File(url.toURI()).toPath();
 		final SequentialProvidedChallengeSource source = new SequentialProvidedChallengeSource(aliasesPath);
 		final ProvidedChallenges challenges = source.next();
-		final String alias = challenges.getAlias();
+		final String alias = challenges.alias();
 		assertEquals("alias1", alias);
 	}
 
@@ -44,7 +44,7 @@ class SequentialProvidedChallengeSourceTest {
 		final Queue<String> queue = new ConcurrentLinkedQueue<>();
 		for (int i = 0; i < 10; i++) {
 			executor.execute(() -> {
-				queue.add(source.next().getAlias());
+				queue.add(source.next().alias());
 				latch.countDown();
 			});
 		}

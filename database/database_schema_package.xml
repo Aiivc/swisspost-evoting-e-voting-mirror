@@ -10,7 +10,7 @@
 	<fileSets>
 		<!-- Admin Portal -->
 		<fileSet>
-			<directory>${project.basedir}/../online-voting-admin/ov-admin-workflow/ov-admin-webapp/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../admin-portal/admin-workflow/admin-webapp/src/main/resources/db/migration</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 
@@ -37,7 +37,8 @@
 		</fileSet>
 		<!-- Voting server - Extended authentication -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/main/resources/db/migration
+			</directory>
 			<outputDirectory>.</outputDirectory>
 		</fileSet>
 		<!-- Voting server - Message Broker Orchestrator -->

@@ -5,19 +5,17 @@ package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.PrivateKey;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Stream;
 
-import javax.annotation.PostConstruct;
 import javax.json.Json;
 import javax.json.JsonArray;
 import javax.json.JsonObject;
@@ -26,16 +24,20 @@ import javax.json.JsonObjectBuilder;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
 import ch.post.it.evoting.domain.election.BallotBox;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedObject;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.ConfigObjectMapper;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -46,30 +48,27 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.Ba
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
- * Service to operate with ballot boxes
+ * Service to operate with ballot boxes.
  */
 @Service
 public class BallotBoxService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxService.class);
 
-	// This insignificant lines correspond to the signature included in a downloaded ballot box file.
-	private static final long INSIGNIFICANT_NUMBER_OF_LINES_IN_DOWNLOADED_BALLOT_BOX_FILE = 1L;
+	private final ObjectMapper objectMapper;
+	private final PathResolver pathResolver;
+	private final BallotBoxRepository ballotBoxRepository;
+	private final ConfigurationEntityStatusService statusService;
 
-	@Autowired
-	private ConfigurationEntityStatusService statusService;
-
-	@Autowired
-	private BallotBoxRepository ballotBoxRepository;
-
-	@Autowired
-	private PathResolver pathResolver;
-
-	private ConfigObjectMapper mapper;
-
-	@PostConstruct
-	public void init() {
-		mapper = new ConfigObjectMapper();
+	public BallotBoxService(
+			final ObjectMapper objectMapper,
+			final PathResolver pathResolver,
+			final BallotBoxRepository ballotBoxRepository,
+			final ConfigurationEntityStatusService statusService) {
+		this.objectMapper = objectMapper;
+		this.pathResolver = pathResolver;
+		this.ballotBoxRepository = ballotBoxRepository;
+		this.statusService = statusService;
 	}
 
 	/**
@@ -91,14 +90,157 @@ public class BallotBoxService {
 
 		final Path ballotBoxConfigurationFilesPath = pathResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
 
-		LOGGER.info("Signing ballot box {}", ballotBoxId);
 		signBallotBoxJSON(privateKey, ballotBoxConfigurationFilesPath);
+		LOGGER.info("Ballot box signed. [ballotBoxId: {}]", ballotBoxId);
 
-		LOGGER.info("Changing the ballot box status");
 		statusService.updateWithSynchronizedStatus(Status.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
+		LOGGER.info("Ballot box status updated. [ballotBoxId: {}]", ballotBoxId);
+	}
 
-		LOGGER.info("The ballot box was successfully signed");
+	/**
+	 * Query ballot boxes to process in the synchronization process.
+	 *
+	 * @return JsonArray with ballot boxes to upload
+	 */
+	public JsonArray getBallotBoxesReadyToSynchronize(final String electionEvent) {
 
+		final Map<String, Object> params = new HashMap<>();
+
+		params.put(JsonConstants.STATUS, Status.SIGNED.name());
+		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
+		// If there is an election event as parameter, it will be included in the query.
+		if (!Constants.NULL_ELECTION_EVENT_ID.equals(electionEvent)) {
+			params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
+		}
+		final String serializedBallotBoxes = ballotBoxRepository.list(params);
+
+		return JsonUtils.getJsonObject(serializedBallotBoxes).getJsonArray(JsonConstants.RESULT);
+	}
+
+	/**
+	 * Updates the state of the synchronization status of the ballot box
+	 */
+	public void updateSynchronizationStatus(final String ballotBoxId, final boolean success) {
+		final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
+		jsonObjectBuilder.add(JsonConstants.ID, ballotBoxId);
+		if (success) {
+			jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
+			jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
+		} else {
+			jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.FAILED.getStatus());
+		}
+		ballotBoxRepository.update(jsonObjectBuilder.build().toString());
+	}
+
+	/**
+	 * Checks that the ballot box has status {@link BallotBoxStatus#DOWNLOADED}.
+	 *
+	 * @throws ResourceNotFoundException if the ballot box cannot be found in the ballot box repository.
+	 */
+	public boolean isDownloaded(final String ballotBoxId) throws ResourceNotFoundException {
+		validateUUID(ballotBoxId);
+
+		return hasStatus(ballotBoxId, BallotBoxStatus.DOWNLOADED);
+	}
+
+	/**
+	 * Checks that the ballot box has {@code expectedStatus}
+	 *
+	 * @throws IllegalStateException if the ballot box cannot be found in the ballot box repository or the subsequent retrieved JSON can't be
+	 *                               correctly parsed.
+	 */
+	public boolean hasStatus(final String ballotBoxId, final BallotBoxStatus expectedStatus) {
+		validateUUID(ballotBoxId);
+		checkNotNull(expectedStatus);
+
+		final BallotBoxStatus actualStatus = getBallotBoxStatus(ballotBoxId);
+
+		return expectedStatus.equals(actualStatus);
+	}
+
+	/**
+	 * Gets the status of a ballot box.
+	 *
+	 * @param ballotBoxId the ballot box id to get the status.
+	 * @return the status of the ballot box.
+	 * @throws IllegalStateException if the ballot box cannot be found in the ballot box repository or the subsequent retrieved JSON can't be
+	 *                               correctly parsed.
+	 */
+	public BallotBoxStatus getBallotBoxStatus(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
+		final JsonNode ballotBox = getBallotBox(ballotBoxId);
+		final JsonNode status = ballotBox.path("status");
+		checkState(!status.isMissingNode(), "Can't find status for [ballotBoxId: %s] ", ballotBoxId);
+
+		final BallotBoxStatus actualStatus;
+		try {
+			actualStatus = objectMapper.readValue(status.toString(), BallotBoxStatus.class);
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(String.format("Can't deserialize the status [ballotBoxId: %s] ", ballotBoxId), e);
+		}
+
+		return actualStatus;
+	}
+
+	/**
+	 * Gets the ballot id associated with this ballot box.
+	 */
+	public String getBallotId(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
+		final JsonNode ballotBox = getBallotBox(ballotBoxId);
+		final JsonNode id = ballotBox.path(JsonConstants.BALLOT).path(JsonConstants.ID);
+		checkState(!id.isMissingNode(), "Can't find id for [ballotBoxId: %s] ", ballotBoxId);
+
+		return id.textValue();
+	}
+
+	/**
+	 * Updates the status of a ballot box with {@code newStatus}.
+	 *
+	 * @param ballotBoxId the ballot box if to update the status.
+	 * @param newStatus   the new status of the ballot box.
+	 * @return the new status after update.
+	 */
+	public BallotBoxStatus updateBallotBoxStatus(final String ballotBoxId, final BallotBoxStatus newStatus) {
+
+		final JsonNode ballotBox = getBallotBox(ballotBoxId);
+
+		((ObjectNode) ballotBox).put(JsonConstants.STATUS, newStatus.toString());
+		ballotBoxRepository.update(ballotBox.toString());
+
+		return newStatus;
+	}
+
+	/**
+	 * Retrieves all ballot boxes associated to the election event with {@code electionEventId}.
+	 *
+	 * @param electionEventId the election event id for which to retrieve the ballot boxes.
+	 * @return all ballot boxes as a JSON string.
+	 */
+	public String getBallotBoxes(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final Map<String, Object> attributeValueMap = new HashMap<>();
+		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
+
+		return ballotBoxRepository.list(attributeValueMap);
+	}
+
+	/**
+	 * Retrieves the ballot box with {@code ballotBoxId}.
+	 *
+	 * @param ballotBoxId the ballot box id to retrieve.
+	 * @return the ballot box as a {@link JsonNode}.
+	 * @throws UncheckedIOException if the deserialization of the ballot box fails.
+	 */
+	public JsonNode getBallotBox(final String ballotBoxId) {
+		try {
+			return objectMapper.readTree(ballotBoxRepository.find(ballotBoxId));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(String.format("Failed to deserialize ballot box. [ballotBoxId: %s] ", ballotBoxId), e);
+		}
 	}
 
 	private void signBallotBoxJSON(final PrivateKey privateKey, final Path ballotBoxConfigurationFilesPath) throws IOException {
@@ -106,12 +248,12 @@ public class BallotBoxService {
 		final Path signedBallotBoxJSONPath = ballotBoxConfigurationFilesPath.resolve(Constants.CONFIG_FILE_NAME_SIGNED_BALLOTBOX_JSON)
 				.toAbsolutePath();
 
-		final BallotBox ballotBox = mapper.fromJSONFileToJava(new File(ballotBoxJSONPath.toString()), BallotBox.class);
+		final BallotBox ballotBox = objectMapper.readValue(new File(ballotBoxJSONPath.toString()), BallotBox.class);
 
 		final String signedBallotBox = JsonSignatureService.sign(privateKey, ballotBox);
 		final SignedObject signedBallotBoxObject = new SignedObject();
 		signedBallotBoxObject.setSignature(signedBallotBox);
-		mapper.fromJavaToJSONFile(signedBallotBoxObject, new File(signedBallotBoxJSONPath.toString()));
+		objectMapper.writeValue(new File(signedBallotBoxJSONPath.toString()), signedBallotBoxObject);
 	}
 
 	private JsonObject getValidBallotBox(final String electionEventId, final String ballotBoxId) throws ResourceNotFoundException {
@@ -148,142 +290,4 @@ public class BallotBoxService {
 		return ballotBox;
 	}
 
-	/**
-	 * query ballot boxes to process in the synchronization process
-	 *
-	 * @return JsonArray with ballot boxes to upload
-	 */
-	public JsonArray getBallotBoxesReadyToSynchronize(final String electionEvent) {
-
-		final Map<String, Object> params = new HashMap<>();
-
-		params.put(JsonConstants.STATUS, Status.SIGNED.name());
-		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
-		// If there is an election event as parameter, it will be included in
-		// the query
-		if (!Constants.NULL_ELECTION_EVENT_ID.equals(electionEvent)) {
-			params.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEvent);
-		}
-		final String serializedBallotBoxes = ballotBoxRepository.list(params);
-
-		return JsonUtils.getJsonObject(serializedBallotBoxes).getJsonArray(JsonConstants.RESULT);
-	}
-
-	/**
-	 * Updates the state of the synchronization status of the ballot box
-	 */
-	public void updateSynchronizationStatus(final String ballotBoxId, final boolean success) {
-		final JsonObjectBuilder jsonObjectBuilder = Json.createObjectBuilder();
-		jsonObjectBuilder.add(JsonConstants.ID, ballotBoxId);
-		if (success) {
-			jsonObjectBuilder.add(JsonConstants.SYNCHRONIZED, SynchronizeStatus.SYNCHRONIZED.getIsSynchronized().toString());
-			jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.SYNCHRONIZED.getStatus());
-		} else {
-			jsonObjectBuilder.add(JsonConstants.DETAILS, SynchronizeStatus.FAILED.getStatus());
-		}
-		ballotBoxRepository.update(jsonObjectBuilder.build().toString());
-	}
-
-	/**
-	 * Checks that the ballot box has status Status.BB_DOWNLOADED
-	 *
-	 * @throws ResourceNotFoundException if the ballot box cannot be found in the ballot box repository.
-	 */
-	public boolean isDownloaded(final String ballotBoxId) throws ResourceNotFoundException {
-		return hasStatus(ballotBoxId, Status.BB_DOWNLOADED);
-	}
-
-	/**
-	 * Checks that the ballot box has status Status.BB_DOWNLOADED
-	 *
-	 * @throws ResourceNotFoundException if the ballot box cannot be found in the ballot box repository.
-	 */
-	public boolean hasStatus(final String ballotBoxId, final Status expectedStatus) throws ResourceNotFoundException {
-		checkNotNull(ballotBoxId);
-		validateUUID(ballotBoxId);
-
-		final JsonObject ballotBox = getBallotBoxInfo(ballotBoxId);
-		final String currentStatus;
-		try {
-			currentStatus = ballotBox.getString(JsonConstants.STATUS);
-		} catch (final IllegalArgumentException e) {
-			//Ballot box does not have a status field
-			return false;
-		}
-		return Status.valueOf(currentStatus).equals(expectedStatus);
-	}
-
-	/**
-	 * Gets the ballot Id associated associated with this ballot box
-	 */
-	public String getBallotId(final String ballotBoxId) throws ResourceNotFoundException {
-		checkNotNull(ballotBoxId);
-		validateUUID(ballotBoxId);
-
-		final JsonObject ballotBox = getBallotBoxInfo(ballotBoxId);
-		return ballotBox.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
-	}
-
-	/**
-	 * Returns the ballot box information as a JSON object.
-	 */
-	private JsonObject getBallotBoxInfo(final String ballotBoxId) throws ResourceNotFoundException {
-		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxRepository.find(ballotBoxId));
-
-		if (ballotBox == null || ballotBox.size() == 0) {
-			throw new ResourceNotFoundException("Ballot box entity does not exist for id: " + ballotBoxId);
-		}
-		return ballotBox;
-	}
-
-	/**
-	 * Checks if the ballot box is empty or not.
-	 */
-	public boolean isDownloadedBallotBoxEmpty(final String electionEventId, final String ballotId, final String ballotBoxId) {
-		checkNotNull(electionEventId);
-		checkNotNull(ballotId);
-		checkNotNull(ballotBoxId);
-		validateUUID(electionEventId);
-		validateUUID(ballotId);
-		validateUUID(ballotBoxId);
-
-		final Path ballotBoxPath = pathResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
-		final Path downloadedBallotBoxPath = ballotBoxPath.resolve(Constants.CONFIG_FILE_NAME_ELECTION_INFORMATION_DOWNLOADED_BALLOT_BOX);
-
-		final long lineCount;
-		try (final Stream<String> lines = Files.lines(downloadedBallotBoxPath)) {
-			// We only count not empty or significant lines
-			lineCount = lines.filter(line -> !line.isEmpty()).count();
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to read the downloaded ballot box CSV file", e);
-		}
-
-		// Must have smaller or equal number of lines than the insignificant number of lines in the downloaded ballot box file.
-		return lineCount <= INSIGNIFICANT_NUMBER_OF_LINES_IN_DOWNLOADED_BALLOT_BOX_FILE;
-	}
-
-	/**
-	 * Checks if the ballot box has confirmed votes.
-	 */
-	public boolean hasDownloadedBallotBoxConfirmedVotes(final String electionEventId, final String ballotId, final String ballotBoxId) {
-		checkNotNull(electionEventId);
-		checkNotNull(ballotId);
-		checkNotNull(ballotBoxId);
-		validateUUID(electionEventId);
-		validateUUID(ballotId);
-		validateUUID(ballotBoxId);
-
-		final Path ballotBoxPath = pathResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
-		final Path downloadedBallotBoxPath = ballotBoxPath.resolve(Constants.CONFIG_FILE_NAME_ELECTION_INFORMATION_DOWNLOADED_BALLOT_BOX);
-
-		final long confirmedVoteCount;
-		try (final Stream<String> lines = Files.lines(downloadedBallotBoxPath)) {
-			confirmedVoteCount = lines.filter(line -> line.contains("encryptedOptions") && !line.contains("||")).count();
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Unable to read the downloaded ballot box CSV file", e);
-		}
-
-		// Must have at least 1 confirmed vote.
-		return confirmedVoteCount > 0;
-	}
 }

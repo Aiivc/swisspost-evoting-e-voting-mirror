@@ -25,6 +25,8 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.AdminPortalClient;
 
 import okhttp3.ResponseBody;
@@ -35,6 +37,9 @@ import retrofit2.Response;
 class PreconfigurationRepositoryDownloadTest {
 
 	private final Integer statusCodeNotFound = Status.NOT_FOUND.getStatusCode();
+
+	@Mock
+	private static SignatureKeystoreService<Alias> sdmSignatureKeystoreService;
 
 	@InjectMocks
 	@Spy

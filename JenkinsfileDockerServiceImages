@@ -16,7 +16,8 @@ def MAVEN_RESOLVE_REPO = 'maven-evoting-virtual'
 def MAVEN_PARAMS = '-U --settings .mvn/settings.xml --no-transfer-progress'
 
 // Tools
-def NODEJS = 'node-8.16.2'
+def JDK = 'jdk-17'
+def NODEJS = 'node-v14.17.0'
 def MAVEN = 'maven-3'
 
 pipeline {
@@ -33,12 +34,18 @@ pipeline {
 	}
 
 	tools {
+		jdk "${JDK}"
 		nodejs "${NODEJS}"
 		maven "${MAVEN}"
 	}
 
 	parameters {
 		string(name: 'COMPONENTS_VERSION', defaultValue: 'latest', description: 'Set to the desired version.')
+	}
+
+	environment {
+		MAVEN_OPTS = '-Xms512m -Xmx768m -Djava.awt.headless=true'
+		//workaround for https://gitit.post.ch/projects/JENKINS/repos/jenkins-slave-selenium/browse/Dockerfile#15
 	}
 
 	stages {
@@ -83,8 +90,8 @@ pipeline {
 				withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 's-cicd-evoting', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS']]) {
 					sh "docker login -u ${DOCKER_USER} -p ${DOCKER_PASS} docker.tools.post.ch"
 
-					//ONLINE-VOTING-ADMIN
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/admin-portal:${COMPONENTS_VERSION} -f online-voting-admin/Dockerfile ./online-voting-admin/"
+					//ADMIN-PORTAL
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/admin-portal:${COMPONENTS_VERSION} -f admin-portal/Dockerfile ./admin-portal/"
 					sh "docker push docker.tools.post.ch/ev/admin-portal:${COMPONENTS_VERSION}"
 
 					//API-GATEWAY
@@ -124,8 +131,8 @@ pipeline {
 					sh "docker push docker.tools.post.ch/ev/orchestrator:${COMPONENTS_VERSION}"
 
 					//VOTER-PORTAL-FRONTEND
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/vp-frontend:${COMPONENTS_VERSION} -f voter-portal/Dockerfile ./voter-portal/"
-					sh "docker push docker.tools.post.ch/ev/vp-frontend:${COMPONENTS_VERSION}"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voter-portal:${COMPONENTS_VERSION} -f voter-portal/Dockerfile ./voter-portal/"
+					sh "docker push docker.tools.post.ch/ev/voter-portal:${COMPONENTS_VERSION}"
 
 					//CONFIG-TOOLS
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/config-tools:${COMPONENTS_VERSION} -f tools/Dockerfile ./tools/"
@@ -140,7 +147,7 @@ pipeline {
 					sh "docker push docker.tools.post.ch/ev/control-components:${COMPONENTS_VERSION}"
 
 					//H2
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.post.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION} -f database/h2.dockerfile ./database/"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.post.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION} -f database/h2/h2.dockerfile ./database/"
 					sh "docker push docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION}"
 				}
 			}
@@ -174,7 +181,7 @@ pipeline {
 				}
 			}
 			steps {
-				sh "rm -rf .m2"
+				sh "rm -rf .m2/repository/ch/post/"
 			}
 		}
 	}

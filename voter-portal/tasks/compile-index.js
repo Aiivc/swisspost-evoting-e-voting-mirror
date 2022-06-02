@@ -9,6 +9,7 @@
 
 const gulp = require('gulp');
 const inject = require('gulp-inject');
+const {createHash} = require('crypto');
 
 const paths = require('../paths.json');
 
@@ -42,16 +43,14 @@ gulp.task('inject-files-index', () => {
 			`!${paths.global.dist}/**/*custom*.css`,
 			`!${paths.global.dist}/*vendors*.js`,
 			`!${paths.global.dist}/autoMate.js`,
-		],
-		{read: false}
+		]
 	);
 
 	const vendorFiles = gulp.src(
 		[
 			`${paths.global.dist}/*vendors*.js`,
 			`${paths.global.dist}/crypto/*`,
-		],
-		{read: false}
+		]
 	);
 
 	// css/custom.css has to be loaded after app's css.
@@ -64,10 +63,32 @@ gulp.task('inject-files-index', () => {
 		{read: false}
 	);
 
+	const addSubresourceIntegrity = function (filepath, file, index, length, targetFile) {
+		const isCssFile = filepath.endsWith('.css');
+		const isJsFile = filepath.endsWith('.js');
+
+		if (!isCssFile && !isJsFile) {
+			return inject.transform.apply(inject.transform, arguments);
+		}
+
+		const hashAlgorithm = 'sha256';
+		const encodedFileContents = file.contents.toString('utf8');
+		const fileContentsHash = createHash(hashAlgorithm).update(encodedFileContents).digest('base64');
+		const sri = `${hashAlgorithm}-${fileContentsHash}`;
+
+		if (isCssFile) {
+			return `<link rel="stylesheet" href="${filepath}" integrity="${sri}">`;
+		}
+
+		if (isJsFile) {
+			return `<script src="${filepath}" integrity="${sri}"></script>`;
+		}
+	}
+
 
 	return gulp.src(paths.index.dist)
-		.pipe(inject(vendorFiles, {relative: true, name: 'vendors'}))
-		.pipe(inject(appFiles, {relative: true, name: 'app'}))
+		.pipe(inject(vendorFiles, {relative: true, name: 'vendors', transform: addSubresourceIntegrity}))
+		.pipe(inject(appFiles, {relative: true, name: 'app', transform: addSubresourceIntegrity}))
 		.pipe(inject(custom, {relative: true, name: 'custom'}))
 		.pipe(gulp.dest(paths.global.dist));
 

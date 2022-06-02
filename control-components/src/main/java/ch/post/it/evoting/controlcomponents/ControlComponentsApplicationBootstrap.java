@@ -7,9 +7,7 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.KeyManagementException;
-import java.util.List;
 import java.util.concurrent.TimeoutException;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,8 +26,6 @@ import ch.post.it.evoting.controlcomponents.keymanagement.NodeKeysActivator;
 @Component
 public class ControlComponentsApplicationBootstrap {
 
-	public static final String MIXING_CONTAINER_PREFIX = "mixing";
-	public static final String CHOICE_CODES_CONTAINER_PREFIX = "choicecodes";
 	public static final String RABBITMQ_EXCHANGE = "evoting-exchange";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentsApplicationBootstrap.class);
@@ -39,8 +35,6 @@ public class ControlComponentsApplicationBootstrap {
 	private final RabbitListenerEndpointRegistry rabbitListenerEndpointRegistry;
 	private final String keyStoreFile;
 	private final String passwordFile;
-	@Value("${mixing.rabbitmq.listeners.enabled:true}")
-	boolean isMixingEnabled;
 
 	public ControlComponentsApplicationBootstrap(final NodeKeysActivator nodeKeysActivator,
 			final RabbitListenerEndpointRegistry rabbitListenerEndpointRegistry,
@@ -65,36 +59,13 @@ public class ControlComponentsApplicationBootstrap {
 	@EventListener(value = ApplicationReadyEvent.class, condition = "@isApplicationBootstrapEnabled")
 	public void bootstrap() throws IOException, KeyManagementException, InterruptedException, TimeoutException {
 		activateNodeKeys();
-		startRabbitMQListeningContainers();
-	}
-
-	private void startRabbitMQListeningContainers() {
-
-		final List<String> mixingContainers = getContainerNames(MIXING_CONTAINER_PREFIX);
-		final List<String> choiceCodeContainers = getContainerNames(CHOICE_CODES_CONTAINER_PREFIX);
-
-		if (isMixingEnabled) {
-			startRabbitMQContainers(mixingContainers);
-		}
-		startRabbitMQContainers(choiceCodeContainers);
-	}
-
-	private List<String> getContainerNames(final String containerPrefix) {
-		return rabbitListenerEndpointRegistry.getListenerContainerIds().stream()
-				.filter(c -> c.contains(containerPrefix))
-				.collect(Collectors.toList());
+		rabbitListenerEndpointRegistry.getListenerContainers().forEach(Lifecycle::start);
 	}
 
 	private void activateNodeKeys() throws IOException, KeyManagementException, InterruptedException, TimeoutException {
 		final Path keyStorePath = getFilePath(keyStoreFile);
 		final Path passwordPath = getFilePath(passwordFile);
 		nodeKeysActivator.activateNodeKeys(keyStorePath, KEY_ALIAS, passwordPath);
-	}
-
-	private void startRabbitMQContainers(final List<String> rabbitMQContainerNames) {
-		rabbitMQContainerNames.stream()
-				.map(rabbitListenerEndpointRegistry::getListenerContainer)
-				.forEach(Lifecycle::start);
 	}
 
 	private Path getFilePath(final String file) throws IOException {

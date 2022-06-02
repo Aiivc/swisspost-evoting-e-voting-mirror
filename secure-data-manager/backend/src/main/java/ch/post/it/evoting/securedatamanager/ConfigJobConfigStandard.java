@@ -22,24 +22,23 @@ import ch.post.it.evoting.securedatamanager.batch.batch.writers.StandardPrinting
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 /**
- * Configuration class of voting card generation job for project SP. This class extends the product configuration class to change the job
- * configuration flow and add specific beans
+ * Spring Batch Configuration class when no extended authentication factor by the voter is required.
  */
 @Configuration("configuration-job-config-standard")
 @Profile("standard")
 public class ConfigJobConfigStandard extends ConfigJobConfig {
 
 	@Bean
-	Job job(final CommonBatchInfrastructure commonBatchInfrastructure, final Step verificationAndCombinationStep, final Step generateVotingCardStep,
-			final Step writeOutputStep, final TaskExecutor stepExecutor, final JobExecutionListener jobExecutionListener,
+	Job job(final CommonBatchInfrastructure commonBatchInfrastructure, final Step readNodeContributionsStep, final Step generateVotingCardStep,
+			final Step writeVotingCardOutputStep, final TaskExecutor stepExecutor, final JobExecutionListener jobExecutionListener,
 			final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep) {
 
 		return commonBatchInfrastructure
 				.getJobBuilder(Constants.VOTING_CARD_SET_GENERATION + "-standard", new RunIdIncrementer(), jobExecutionListener)
 				.start(preProcessingFlow(prepareJobExecutionContextStep, prepareVotingCardGenerationDataStep).build())
-				.next(verificationCombinationAndGenerationFlow(verificationAndCombinationStep, generateVotingCardStep, writeOutputStep,
-						stepExecutor).build())
-				.end().build();
+				.next(readAndGenerationFlow(readNodeContributionsStep, generateVotingCardStep, writeVotingCardOutputStep, stepExecutor).build())
+				.end()
+				.build();
 	}
 
 	@Bean
@@ -58,7 +57,6 @@ public class ConfigJobConfigStandard extends ConfigJobConfig {
 		writer.setDelegates(Arrays.asList(
 				voterInformationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				credentialDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
-				codesMappingTableWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				printingDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId),
 				verificationCardDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				extendedAuthenticationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId,

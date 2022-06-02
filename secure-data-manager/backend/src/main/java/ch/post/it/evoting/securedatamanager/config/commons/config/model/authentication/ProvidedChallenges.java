@@ -5,22 +5,6 @@ package ch.post.it.evoting.securedatamanager.config.commons.config.model.authent
 
 import java.util.List;
 
-public class ProvidedChallenges {
+public record ProvidedChallenges(String alias, List<String> challenges) {
 
-	private final String alias;
-
-	private final List<String> challenges;
-
-	public ProvidedChallenges(final String alias, final List<String> challenges) {
-		this.alias = alias;
-		this.challenges = challenges;
-	}
-
-	public String getAlias() {
-		return alias;
-	}
-
-	public List<String> getChallenges() {
-		return challenges;
-	}
 }

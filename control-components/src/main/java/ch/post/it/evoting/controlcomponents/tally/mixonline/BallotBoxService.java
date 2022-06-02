@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,8 +55,7 @@ public class BallotBoxService {
 
 					return new BallotBoxEntity(verificationCardSetContext.getBallotBoxId(), verificationCardSetEntity,
 							verificationCardSetContext.getTestBallotBox(), verificationCardSetContext.getNumberOfWriteInFields() + 1);
-				})
-				.collect(Collectors.toList());
+				}).toList();
 
 		return Lists.newArrayList(ballotBoxRepository.saveAll(ballotBoxEntities));
 	}
@@ -75,6 +73,14 @@ public class BallotBoxService {
 
 		return ballotBoxRepository.findByBallotBoxId(ballotBoxId)
 				.orElseThrow(() -> new IllegalStateException(String.format("Ballot box not found. [ballotBoxId: %s]", ballotBoxId)));
+	}
+
+	@Transactional
+	public BallotBoxEntity getBallotBox(final VerificationCardSetEntity verificationCardSetEntity) {
+		checkNotNull(verificationCardSetEntity);
+		return ballotBoxRepository.findByVerificationCardSetEntity(verificationCardSetEntity)
+				.orElseThrow(() -> new IllegalStateException(
+						String.format("Ballot box not found. [verificationCardSetId: %s]", verificationCardSetEntity.getVerificationCardSetId())));
 	}
 
 	@Transactional

@@ -10,26 +10,6 @@ msgstr ""
 msgid "(no option chosen)"
 msgstr "(Keine Antwort ausgewählt)"
 
-#: views/legal/legalTerms.tpl.html:55
-msgid "A desktop computer with a recent version of Ubuntu and one of the latest version of Chrome or Firefox"
-msgstr "Desktopcomputer mit einer aktuellen Version von Ubuntu und einer der aktuellsten Versionen von Chrome oder Firefox"
-
-#: views/legal/legalTerms.tpl.html:54
-msgid "A desktop computer with a recent version of Windows and one of the latest version of MS Edge, Internet Explorer, Chrome or Firefox"
-msgstr "Desktopcomputer mit einer aktuellen Version von Windows und einer der aktuellsten Versionen von MS Edge, Internet Explorer, Chrome oder Firefox"
-
-#: views/legal/legalTerms.tpl.html:56
-msgid "A device with Android and Chrome mobile"
-msgstr "Gerät mit Android und Chrome mobile"
-
-#: views/legal/legalTerms.tpl.html:57
-msgid "A device with iOS and Safari mobile"
-msgstr "Gerät mit iOS und Safari mobile"
-
-#: views/legal/legalTerms.tpl.html:58
-msgid "A Mac with a recent version of macOS and Safari"
-msgstr "Mac mit einer aktuellen Version von macOS und Safari"
-
 #: views/validate/validate.tpl.html:455
 msgid "After confirming your vote, your vote is cast and you can no longer vote by mail or at the ballot box."
 msgstr "Nach der Bestätigung Ihrer Stimme gilt diese als definitiv abgegeben und Sie können Ihre Stimme nicht mehr brieflich oder an der Urne abgeben."
@@ -103,10 +83,6 @@ msgstr "Stimmenthaltungen sind nicht zulässig. Bitte treffen Sie eine Auswahl a
 #: views/identification/ident-svk.tpl.html:126
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
-
-#: views/legal/legalTerms.tpl.html:50
-msgid "Browser compatibility"
-msgstr "Browserkompatibilität"
 
 #: views/modals/help.tpl.html:116
 msgid "Can I change my selection?"
@@ -1176,10 +1152,6 @@ msgstr "Wenn die Codes nicht übereinstimmen, haben die Wahl- und Abstimmungsser
 #: views/modals/help.tpl.html:191
 msgid "You will have to verify that the displayed code matches the ‘Vote Cast Return Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
 msgstr "Der Finalisierungscode ist auf @@voting_card_1.de@@ mit einem STERN gekennzeichnet. Mit dem Finalisierungscode können Sie in Schritt 4 „Stimme eingeworfen“ überprüfen, ob der Stimmabgabeprozess erfolgreich abgeschlossen wurde. Wenn der Finalisierungscode mit dem angezeigten Code übereinstimmt, dann wurde Ihre Stimme in die elektronische Urne eingeworfen."
-
-#: views/legal/legalTerms.tpl.html:52
-msgid "Your Browser (or its version) is not compatible with the Voter Portal. Try one of the following:"
-msgstr "Ihr Browser (oder die Browser-Version) ist nicht mit dem Wahl- und Abstimmungsportal kompatibel. Versuchen Sie eine der folgenden Vorgehensweisen:"
 
 #: views/validate/validate.tpl.html:159
 #: views/validate/validate.tpl.html:160

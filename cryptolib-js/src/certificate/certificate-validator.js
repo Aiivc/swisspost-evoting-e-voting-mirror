@@ -254,11 +254,11 @@ CertificateValidator.prototype = {
             failedValidations, 'Certificate chain failed validation arrays');
 
 		const flattenedFailedValidations = [];
-		for (let i = 0; i < failedValidations.length; i++) {
-            if (failedValidations[i] !== undefined) {
-                for (let j = 0; j < failedValidations[i].length; j++) {
+		for (const [i, failedValidationsRow] of failedValidations.entries()) {
+            if (failedValidationsRow !== undefined) {
+                for (const failedValidation of failedValidationsRow) {
                     flattenedFailedValidations.push(
-                        failedValidations[i][j].toLowerCase() + '_' + (i));
+                        failedValidation.toLowerCase() + '_' + (i));
                 }
             }
         }

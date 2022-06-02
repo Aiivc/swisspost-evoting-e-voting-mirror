@@ -9,6 +9,8 @@ import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
 
+import javax.inject.Inject;
+
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Rule;
@@ -21,6 +23,7 @@ import org.mockito.MockitoAnnotations;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.information.VoterInformationRepository;
@@ -51,6 +54,8 @@ public class AuthenticationTokenFactoryTest {
 	private VoterInformation voterInformationMock;
 	@Mock
 	private SignatureForObjectService signatureService;
+	@Mock
+	private Random random;
 
 	@Before
 	public void init() {

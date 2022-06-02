@@ -16,9 +16,10 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.ContextIds;
@@ -27,7 +28,7 @@ import ch.post.it.evoting.domain.MapperSetUp;
 class ConfirmationKeyTest extends MapperSetUp {
 
 	private static final int ID_SIZE = 32;
-	private static final RandomService RANDOM_SERVICE = new RandomService();
+	private static final Random random = new RandomService();
 	private ContextIds contextIds;
 	private GqGroup gqGroup;
 	private GqElement element;
@@ -36,9 +37,9 @@ class ConfirmationKeyTest extends MapperSetUp {
 
 	@BeforeEach
 	void setup() throws JsonProcessingException {
-		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_SIZE);
-		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(ID_SIZE);
-		final String verificationCardId = RANDOM_SERVICE.genRandomBase16String(ID_SIZE);
+		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase();
+		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase();
+		final String verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase();
 		contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		gqGroup = GroupTestData.getGqGroup();

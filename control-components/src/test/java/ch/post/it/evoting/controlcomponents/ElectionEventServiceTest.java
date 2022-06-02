@@ -21,8 +21,8 @@ import org.springframework.boot.test.mock.mockito.SpyBean;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
@@ -32,9 +32,9 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("ElectionEventService")
-class ElectionEventServiceTest extends WithKeyStoreTest {
+class ElectionEventServiceTest extends WithTestKeyStore {
 
-	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	private static final Random random = new RandomService();
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -55,7 +55,7 @@ class ElectionEventServiceTest extends WithKeyStoreTest {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		electionEventId = random.genRandomBase16String(32).toLowerCase();
 		encryptionGroup = GroupTestData.getGqGroup();
 
 		reset(electionEventRepository);
@@ -116,7 +116,7 @@ class ElectionEventServiceTest extends WithKeyStoreTest {
 		@Test
 		@DisplayName("non existent election throws IllegalStateException")
 		void nonExistentElection() {
-			final String nonExistentId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+			final String nonExistentId = random.genRandomBase16String(32).toLowerCase();
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
 					() -> electionEventService.getEncryptionGroup(nonExistentId));

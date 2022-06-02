@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 
 /**
  * Implements the GenSetupEncryptionKeys algorithm.
@@ -20,10 +20,10 @@ public class GenSetupEncryptionKeysService {
 
 	private static final int OMEGA = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
 
-	private final RandomService randomService;
+	private final Random random;
 
-	public GenSetupEncryptionKeysService(final RandomService randomService) {
-		this.randomService = randomService;
+	public GenSetupEncryptionKeysService(final Random random) {
+		this.random = random;
 	}
 
 	/**
@@ -37,7 +37,7 @@ public class GenSetupEncryptionKeysService {
 	public ElGamalMultiRecipientKeyPair genSetupEncryptionKeys(final GqGroup group) {
 		checkNotNull(group);
 
-		return ElGamalMultiRecipientKeyPair.genKeyPair(group, OMEGA, randomService);
+		return ElGamalMultiRecipientKeyPair.genKeyPair(group, OMEGA, random);
 	}
 
 }

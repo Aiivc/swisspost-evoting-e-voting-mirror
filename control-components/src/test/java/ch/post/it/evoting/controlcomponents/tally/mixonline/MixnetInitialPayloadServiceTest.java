@@ -26,12 +26,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteEntity;
+import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteRepository;
+import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponents.voting.EncryptedVerifiableVoteEntity;
-import ch.post.it.evoting.controlcomponents.voting.EncryptedVerifiableVoteRepository;
-import ch.post.it.evoting.controlcomponents.voting.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -83,7 +83,7 @@ class MixnetInitialPayloadServiceTest {
 	void setup() throws JsonProcessingException {
 		electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		numberOfWriteInsPlusOne = RANDOM.nextInt(10) + 2;
+		numberOfWriteInsPlusOne = RANDOM.nextInt(10) + 1;
 		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final String verificationCardId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
@@ -98,12 +98,12 @@ class MixnetInitialPayloadServiceTest {
 
 		listOfConfirmedVotes = Collections.singletonList(verificationCardId);
 		encryptedVerifiableVoteEntity = new EncryptedVerifiableVoteEntity.Builder()
-				.setContextIds(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getContextIds()))
-				.setEncryptedVote(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getEncryptedVote()))
-				.setExponentiatedEncryptedVote(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getExponentiatedEncryptedVote()))
-				.setEncryptedPartialChoiceReturnCodes(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getEncryptedPartialChoiceReturnCodes()))
-				.setExponentiationProof(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getExponentiationProof()))
-				.setPlaintextEqualityProof(objectMapper.writeValueAsBytes(encryptedVerifiableVote.getPlaintextEqualityProof()))
+				.setContextIds(objectMapper.writeValueAsBytes(encryptedVerifiableVote.contextIds()))
+				.setEncryptedVote(objectMapper.writeValueAsBytes(encryptedVerifiableVote.encryptedVote()))
+				.setExponentiatedEncryptedVote(objectMapper.writeValueAsBytes(encryptedVerifiableVote.exponentiatedEncryptedVote()))
+				.setEncryptedPartialChoiceReturnCodes(objectMapper.writeValueAsBytes(encryptedVerifiableVote.encryptedPartialChoiceReturnCodes()))
+				.setExponentiationProof(objectMapper.writeValueAsBytes(encryptedVerifiableVote.exponentiationProof()))
+				.setPlaintextEqualityProof(objectMapper.writeValueAsBytes(encryptedVerifiableVote.plaintextEqualityProof()))
 				.setVerificationCardEntity(verificationCardEntity)
 				.build();
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOne);

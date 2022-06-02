@@ -55,7 +55,7 @@ public class ControlComponentPublicKeysService {
 		checkNotNull(controlComponentPublicKeysPayload);
 
 		final String electionEventId = controlComponentPublicKeysPayload.getElectionEventId();
-		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().getNodeId();
+		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 
 		controlComponentPublicKeysPayloadFileRepository.save(controlComponentPublicKeysPayload);
 		LOGGER.info("Saved control component public keys payload. [electionEventId: {}, nodeId: {}]", electionEventId, nodeId);
@@ -97,8 +97,8 @@ public class ControlComponentPublicKeysService {
 
 		// Ensure we received all payloads corresponds to the node ids.
 		final List<Integer> payloadsNodeIds = controlComponentPublicKeysPayloads.stream()
-				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys).map(ControlComponentPublicKeys::getNodeId)
-				.collect(Collectors.toList());
+				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys).map(ControlComponentPublicKeys::nodeId)
+				.toList();
 		if (NODE_IDS.size() != payloadsNodeIds.size() || !payloadsNodeIds.containsAll(NODE_IDS)) {
 			throw new IllegalStateException(
 					String.format("Wrong number of control component public keys payloads. [required node ids: %s, found: %s]", NODE_IDS,
@@ -111,12 +111,12 @@ public class ControlComponentPublicKeysService {
 		LOGGER.info("Signature of all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
 
 		return controlComponentPublicKeysPayloads.stream().map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
-				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::getNodeId)).collect(Collectors.toList());
+				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::nodeId)).collect(Collectors.toList());
 	}
 
 	private void validateSignature(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, final String electionEventId) {
 
-		int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().getNodeId();
+		int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 
 		try {
 			final boolean signaturesValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId),

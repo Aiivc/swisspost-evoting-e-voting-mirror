@@ -48,7 +48,7 @@ public class ConfirmationKeyPayload implements SignedPayload {
 		checkNotNull(requestId);
 		checkNotNull(signature);
 
-		checkArgument(encryptionGroup.equals(confirmationKey.getElement().getGroup()), "The confirmation key must be in the encryption group");
+		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()), "The confirmation key must be in the encryption group");
 
 		this.encryptionGroup = encryptionGroup;
 		this.confirmationKey = confirmationKey;
@@ -61,7 +61,7 @@ public class ConfirmationKeyPayload implements SignedPayload {
 		checkNotNull(confirmationKey);
 		checkNotNull(requestId);
 
-		checkArgument(encryptionGroup.equals(confirmationKey.getElement().getGroup()), "The confirmation key must be in the encryption group");
+		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()), "The confirmation key must be in the encryption group");
 
 		this.encryptionGroup = encryptionGroup;
 		this.confirmationKey = confirmationKey;

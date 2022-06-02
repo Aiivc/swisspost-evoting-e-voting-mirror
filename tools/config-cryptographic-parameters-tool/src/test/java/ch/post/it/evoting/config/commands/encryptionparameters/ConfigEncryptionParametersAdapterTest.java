@@ -47,8 +47,8 @@ class ConfigEncryptionParametersAdapterTest {
 
 		final ConfigEncryptionParametersContainer holder = adapter.adapt(validParameters);
 
-		assertAll(() -> assertEquals(Paths.get("p12path"), holder.getP12Path()), () -> assertEquals(Paths.get("seedPath"), holder.getSeedPath()),
-				() -> assertEquals(Paths.get("trustedCAPath"), holder.getTrustedCAPath()),
-				() -> assertEquals(Paths.get("seedSignaturePath"), holder.getSeedSignaturePath()));
+		assertAll(() -> assertEquals(Paths.get("p12path"), holder.p12Path()), () -> assertEquals(Paths.get("seedPath"), holder.seedPath()),
+				() -> assertEquals(Paths.get("trustedCAPath"), holder.trustedCAPath()),
+				() -> assertEquals(Paths.get("seedSignaturePath"), holder.seedSignaturePath()));
 	}
 }

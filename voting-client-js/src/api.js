@@ -274,11 +274,11 @@ if (isWorker) {
 			/**
              Sets/overrides configuration parameters supplied in the options object.
              @memberof! OvApi
-             @param {configuration_options} [options] Configuration options
+             @param {configuration_options} [configurationOptions] Configuration options
              @returns {promise|void}
 			 */
-			configure: function (options) {
-				OV.config(_.assign(OV.config(), options));
+			configure: function (configurationOptions) {
+				OV.config(_.assign(OV.config(), configurationOptions));
 				return workers.main.invoke('updateConfig', JSON.stringify(OV.config()));
 			},
 
@@ -357,16 +357,19 @@ if (isWorker) {
              to show to the user.
              @memberof! OvApi
              @param {string[]} voteOptions The vote options: BigIntegers as strings
+			 @param {string[]} writeIns The write-ins: BigIntegers as strings
              @param {Object} correctness correctness id map as found in ballot
              @returns {promise|string[]} The choice codes
 			 */
 			sendVote: function (
 				voteOptions,
+				writeIns,
 				correctness
 			) {
 				return workers.main.invoke(
 					'sendVote',
 					voteOptions,
+					writeIns,
 					correctness
 				);
 			},

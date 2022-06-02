@@ -24,8 +24,8 @@ public class ProvidedChallengeGenerator implements ChallengeGenerator {
 
 		final ProvidedChallenges providedChallenges = providedChallengeSource.next();
 
-		final String alias = providedChallenges.getAlias();
-		final List<String> challenges = providedChallenges.getChallenges();
+		final String alias = providedChallenges.alias();
+		final List<String> challenges = providedChallenges.challenges();
 
 		final String value = challenges.stream().collect(Collectors.joining());
 

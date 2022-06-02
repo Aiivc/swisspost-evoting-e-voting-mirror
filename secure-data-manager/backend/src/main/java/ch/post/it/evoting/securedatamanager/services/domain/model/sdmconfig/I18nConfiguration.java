@@ -24,12 +24,12 @@ public class I18nConfiguration {
 	}
 
 	private boolean languageExists(final Language language) {
-		return supportedLanguages.stream().anyMatch(l -> l.getCode().equals(language.getCode()));
+		return supportedLanguages.stream().anyMatch(l -> l.code().equals(language.code()));
 	}
 
 	@JsonProperty("default")
 	public String getDefaultLanguage() {
-		return defaultLanguage.getCode();
+		return defaultLanguage.code();
 	}
 
 	@JsonProperty("languages")

@@ -5,6 +5,8 @@ package ch.post.it.evoting.votingserver.voteverification.ws.application.operatio
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
+import java.security.SignatureException;
+
 import javax.ejb.Stateless;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
@@ -24,6 +26,10 @@ import org.slf4j.LoggerFactory;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
@@ -49,13 +55,16 @@ public class ReturnCodesMappingTableResource {
 
 	private final TrackIdInstance trackIdInstance;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	@Inject
 	public ReturnCodesMappingTableResource(
 			final TrackIdInstance trackIdInstance,
-			final ReturnCodesMappingTableService returnCodesMappingTableService) {
+			final ReturnCodesMappingTableService returnCodesMappingTableService,
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 		this.trackIdInstance = trackIdInstance;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	@POST
@@ -78,6 +87,8 @@ public class ReturnCodesMappingTableResource {
 
 		validateInput(PARAMETER_VALUE_ELECTION_EVENT_ID, electionEventId, returnCodesMappingTablePayload.getElectionEventId());
 		validateInput(PARAMETER_VALUE_VERIFICATION_CARD_SET_ID, verificationCardSetId, returnCodesMappingTablePayload.getVerificationCardSetId());
+
+		verifyPayloadSignature(returnCodesMappingTablePayload);
 
 		try {
 			returnCodesMappingTableService.saveReturnCodesMappingTable(returnCodesMappingTablePayload);
@@ -106,6 +117,31 @@ public class ReturnCodesMappingTableResource {
 		if (!pathId.equals(payloadId)) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_NOT_MATCH_PAYLOAD, RESOURCE_NAME,
 					ErrorCodes.VALIDATION_EXCEPTION, field);
+		}
+	}
+
+	private void verifyPayloadSignature(final ReturnCodesMappingTablePayload returnCodesMappingTablePayload) {
+
+		final String electionEventId = returnCodesMappingTablePayload.getElectionEventId();
+		final String verificationCardSetId = returnCodesMappingTablePayload.getVerificationCardSetId();
+		final boolean signatureValid;
+
+		try {
+			signatureValid = signatureKeystoreService.verifySignature(
+					Alias.SDM_CONFIG,
+					returnCodesMappingTablePayload,
+					ChannelSecurityContextData.cmTable(electionEventId, verificationCardSetId),
+					returnCodesMappingTablePayload.getSignature().getSignatureContents());
+
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Couldn't verify the %s signature.",
+							ReturnCodesMappingTablePayload.class.getSimpleName()), e);
+		}
+
+		if (!signatureValid) {
+			throw new InvalidPayloadSignatureException(ReturnCodesMappingTablePayload.class,
+					String.format("[electionEventId: %s, verificationCardSetId: : %s]", electionEventId, verificationCardSetId));
 		}
 	}
 }

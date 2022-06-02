@@ -24,22 +24,13 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecrypt
 /**
  * Regroups the input needed by the VerifyMixDecOnline_j algorithm.
  */
-public class VerifyMixDecInput {
+public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts,
+								List<VerifiableShuffle> precedingVerifiableShuffledVotes,
+								List<VerifiableDecryptions> precedingVerifiableDecryptedVotes, ElGamalMultiRecipientPublicKey electionPublicKey,
+								GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
+								ElGamalMultiRecipientPublicKey electoralBoardPublicKey) {
 
-	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts;
-	private final List<VerifiableShuffle> precedingVerifiableShuffledVotes;
-	private final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes;
-	private final ElGamalMultiRecipientPublicKey electionPublicKey;
-	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys;
-	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey;
-
-	public VerifyMixDecInput(
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts,
-			final List<VerifiableShuffle> precedingVerifiableShuffledVotes,
-			final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes,
-			final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
-			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey) {
+	public VerifyMixDecInput {
 
 		checkNotNull(initialCiphertexts);
 		checkNotNull(precedingVerifiableShuffledVotes);
@@ -109,35 +100,6 @@ public class VerifyMixDecInput {
 		checkArgument(electionPublicKey.equals(new ElGamalService().combinePublicKeys(publicKeys)),
 				"Multiplication of the ccmElectionPublicKeys times the electoralBoardPublicKey must equal the electionPublicKey.");
 
-		this.initialCiphertexts = initialCiphertexts;
-		this.precedingVerifiableShuffledVotes = precedingVerifiableShuffledVotes;
-		this.precedingVerifiableDecryptedVotes = precedingVerifiableDecryptedVotes;
-		this.electionPublicKey = electionPublicKey;
-		this.ccmElectionPublicKeys = ccmElectionPublicKeys;
-		this.electoralBoardPublicKey = electoralBoardPublicKey;
 	}
 
-	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getInitialCiphertexts() {
-		return initialCiphertexts;
-	}
-
-	public List<VerifiableShuffle> getPrecedingVerifiableShuffledVotes() {
-		return precedingVerifiableShuffledVotes;
-	}
-
-	public List<VerifiableDecryptions> getPrecedingVerifiableDecryptedVotes() {
-		return precedingVerifiableDecryptedVotes;
-	}
-
-	public ElGamalMultiRecipientPublicKey getElectionPublicKey() {
-		return electionPublicKey;
-	}
-
-	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getCcmElectionPublicKeys() {
-		return ccmElectionPublicKeys;
-	}
-
-	public ElGamalMultiRecipientPublicKey getElectoralBoardPublicKey() {
-		return electoralBoardPublicKey;
-	}
 }

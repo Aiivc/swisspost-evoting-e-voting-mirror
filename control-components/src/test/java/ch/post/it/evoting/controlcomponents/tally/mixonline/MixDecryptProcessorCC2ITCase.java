@@ -7,9 +7,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import java.io.IOException;
+import java.security.SignatureException;
 import java.util.Collections;
 import java.util.UUID;
 
@@ -27,7 +29,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 
@@ -53,6 +57,9 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 	private MixDecryptProcessor mixDecryptProcessor;
 
 	@SpyBean
+	private SignatureKeystoreService<Alias> signatureKeystoreService;
+
+	@SpyBean
 	private VerifyMixDecOnlineService verifyMixDecOnlineService;
 
 	@BeforeAll
@@ -66,7 +73,7 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 
 	@Test
 	@DisplayName("a mixDecryptOnlineRequestPayload correctly mixes")
-	void request() throws IOException {
+	void request() throws IOException, SignatureException {
 		final MixDecryptResponse mixDecryptResponseNode1 = getResponseMessage(1);
 		final String electionEventId = mixDecryptResponseNode1.getElectionEventId();
 		final String ballotBoxIdToMix = mixDecryptResponseNode1.getBallotBoxId();
@@ -79,7 +86,7 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 
 		// Send to node 2.
 		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_2,
-				Collections.singletonList(mixDecryptOnlineResponsePayload.getMixnetShufflePayload()));
+				Collections.singletonList(mixDecryptOnlineResponsePayload.mixnetShufflePayload()));
 		final byte[] requestBytes = objectMapper.writeValueAsBytes(request);
 
 		final MessageProperties messageProperties = new MessageProperties();
@@ -88,10 +95,10 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 
 		// Sends a request to the processor.
 		final Message message = new Message(requestBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_QUEUE_2, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_REQUEST_QUEUE_2, message);
 
 		// Collects the response of the processor.
-		final Message responseMessage = rabbitTemplate.receive(NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_QUEUE_2, 5000);
+		final Message responseMessage = rabbitTemplate.receive(MIX_DEC_ONLINE_RESPONSE_QUEUE_2, 5000);
 
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
@@ -99,6 +106,8 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 		verify(mixDecryptProcessor, after(5000).times(1)).onMessage(any());
 		verify(mixDecryptService).performMixDecrypt(any(), any(), any());
 		verify(verifyMixDecOnlineService).verifyMixDecOnline(any(), any());
+		verify(signatureKeystoreService, times(1)).verifySignature(any(), any(), any(), any());
+		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.
 		addResponseMessage(NODE_ID_2, electionEventId, ballotBoxIdToMix, responseMessage);

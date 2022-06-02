@@ -18,7 +18,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIDerivedKey;
-import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesService;
@@ -42,26 +41,6 @@ class SymmetricServiceIT {
 	}
 
 	@Test
-	void getSecretKeyForEncryptionFromKDFKeyTest() throws GeneralCryptoLibException {
-		final CryptoAPIKDFDeriver kdfDeriver = primitivesService.getKDFDeriver();
-		final CryptoAPIDerivedKey key = kdfDeriver.deriveKey("mySeed".getBytes(StandardCharsets.UTF_8), 16);
-
-		final SecretKey secretKey = target.getSecretKeyForEncryptionFromDerivedKey(key);
-
-		assertDoesNotThrow(() -> target.encrypt(secretKey, "myData".getBytes(StandardCharsets.UTF_8)));
-	}
-
-	@Test
-	void getSecretKeyForMacFromKDFKeyTest() throws GeneralCryptoLibException {
-		final CryptoAPIKDFDeriver kdfDeriver = primitivesService.getKDFDeriver();
-		final CryptoAPIDerivedKey key = kdfDeriver.deriveKey("mySeed".getBytes(StandardCharsets.UTF_8), 32);
-
-		final SecretKey secretKey = target.getSecretKeyForMacFromDerivedKey(key);
-
-		assertDoesNotThrow(() -> target.getMac(secretKey, "myData".getBytes(StandardCharsets.UTF_8)));
-	}
-
-	@Test
 	void getSecretKeyForEncriptionFromPBKDFKeyTest() throws GeneralCryptoLibException {
 		final CryptoAPIPBKDFDeriver pbkdfDeriver = primitivesService.getPBKDFDeriver();
 		final CryptoAPIDerivedKey key = pbkdfDeriver
@@ -70,17 +49,6 @@ class SymmetricServiceIT {
 		final SecretKey secretKey = target.getSecretKeyForEncryptionFromDerivedKey(key);
 
 		assertDoesNotThrow(() -> target.encrypt(secretKey, "myData".getBytes(StandardCharsets.UTF_8)));
-	}
-
-	@Test
-	void getSecretKeyForMacFromPBKDFKeyTest() throws GeneralCryptoLibException {
-		final CryptoAPIPBKDFDeriver pbkdfDeriver = primitivesService.getPBKDFDeriver();
-		final CryptoAPIDerivedKey key = pbkdfDeriver
-				.deriveKey("password01234567890".toCharArray(), "saltsaltsaltsaltsaltsaltsaltsalt".getBytes(StandardCharsets.UTF_8));
-
-		final SecretKey secretKey = target.getSecretKeyForMacFromDerivedKey(key);
-
-		assertDoesNotThrow(() -> target.getMac(secretKey, "myData".getBytes(StandardCharsets.UTF_8)));
 	}
 
 	@Test

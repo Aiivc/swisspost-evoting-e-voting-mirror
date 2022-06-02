@@ -1,4 +1,4 @@
-<div data-ng-if="!NO_EEID && !invalidBrowser">
+<div data-ng-if="!INVALID_EEID">
 	<!-- content-main -->
 	<div class="content-main">
 		<div class="container">
@@ -39,29 +39,10 @@
 	<!-- /navigation -->
 </div>
 
-<div class="content-main" data-ng-if="NO_EEID&&!invalidBrowser">
+<div class="content-main" data-ng-if="INVALID_EEID">
 	<div class="container mbm">
 		<h1 class="sr-only" data-auto-focus tabindex="-1" translate>Page not found</h1>
 		<p class="error-msg" role="alert"><span translate>The URL you are using is not correct. For security reasons, you are not allowed to manually refresh the website or use the navigation buttons of your browser. Please restart the voting process using the URL shown on your voting card.</span>
 		</p>
-	</div>
-</div>
-
-<!-- browser not supported -->
-<div class="content-main" data-ng-if="invalidBrowser">
-	<div class="container mbm">
-		<h1 class="sr-only" data-auto-focus tabindex="-1" translate>Browser compatibility</h1>
-		<div class="error-msg" role="alert">
-			<p translate>Your Browser (or its version) is not compatible with the Voter Portal. Try one of the following:</p>
-			<ul>
-				<li translate>A desktop computer with a recent version of Windows and one of the latest version of MS Edge, Internet Explorer, Chrome
-					or Firefox
-				</li>
-				<li translate>A desktop computer with a recent version of Ubuntu and one of the latest version of Chrome or Firefox</li>
-				<li translate>A device with Android and Chrome mobile</li>
-				<li translate>A device with iOS and Safari mobile</li>
-				<li translate>A Mac with a recent version of macOS and Safari</li>
-			</ul>
-		</div>
 	</div>
 </div>

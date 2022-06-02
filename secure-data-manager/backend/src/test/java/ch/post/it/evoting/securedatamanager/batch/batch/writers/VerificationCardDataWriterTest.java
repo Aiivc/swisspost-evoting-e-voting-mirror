@@ -118,7 +118,7 @@ public class VerificationCardDataWriterTest {
 		when(verificationCardCredentialDataPack.getVerificationCardKeyPair()).thenReturn(elGamalKeyPair);
 
 		return GeneratedVotingCardOutput.success(null, null, null, null, null, electionEventId, verificationCardId, verificationCardSetId, null, null,
-				verificationCardCredentialDataPack, null, null);
+				null, verificationCardCredentialDataPack, null);
 	}
 
 }

@@ -22,6 +22,7 @@ import java.security.SignatureException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -84,7 +85,8 @@ class ControlComponentPublicKeysServiceTest {
 		gqGroup = GroupTestData.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		objectMapper = DomainObjectMapper.getNewInstance();
-		final Path path = Paths.get(ControlComponentPublicKeysServiceTest.class.getResource("/controlComponentPublicKeysTest/").toURI());
+		final Path path = Paths.get(
+				Objects.requireNonNull(ControlComponentPublicKeysServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
 		final PathResolver pathResolver = new PathResolver(path.toString());
 
 		final ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(
@@ -194,7 +196,7 @@ class ControlComponentPublicKeysServiceTest {
 			final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysService.load(ELECTION_EVENT_ID);
 
 			final List<Integer> payloadsNodeIds = controlComponentPublicKeys.stream()
-					.map(ControlComponentPublicKeys::getNodeId)
+					.map(ControlComponentPublicKeys::nodeId)
 					.collect(Collectors.toList());
 
 			assertEquals(NODE_IDS.size(), controlComponentPublicKeys.size());

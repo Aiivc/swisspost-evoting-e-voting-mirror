@@ -16,7 +16,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 /**
- * This class represents the vote in this context.
+ * This class represents the vote as submitted by the voting client.
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class Vote {
@@ -36,7 +36,6 @@ public class Vote {
 	@Size(min = 1, max = Constants.COLUMN_LENGTH_100, groups = SemanticErrorGroup.class)
 	private String ballotId;
 
-	// The identifier of the ballot box to which the vote belongs.
 	@NotNull(groups = SyntaxErrorGroup.class)
 	@Pattern(regexp = Patterns.ID, groups = SemanticErrorGroup.class)
 	@Size(min = 1, max = Constants.COLUMN_LENGTH_100, groups = SemanticErrorGroup.class)
@@ -47,12 +46,10 @@ public class Vote {
 	@Size(min = 1, max = Constants.COLUMN_LENGTH_100, groups = SemanticErrorGroup.class)
 	private String votingCardId;
 
-	// The encrypted options as input.
 	@NotNull(groups = SyntaxErrorGroup.class)
-	private String encryptedOptions;
+	private String encryptedVote;
 
-	// The partial choice codes.
-	private String encryptedPartialChoiceCodes;
+	private String encryptedPartialChoiceReturnCodes;
 
 	@NotNull(groups = SyntaxErrorGroup.class)
 	private String correctnessIds;
@@ -64,10 +61,7 @@ public class Vote {
 
 	private String authenticationToken;
 
-	/**
-	 * The vote ciphertext that contains the exponentiated elements (C'0, C'1).
-	 */
-	private String cipherTextExponentiations;
+	private String exponentiatedEncryptedVote;
 
 	private String exponentiationProof;
 
@@ -101,12 +95,12 @@ public class Vote {
 		this.votingCardId = votingCardId;
 	}
 
-	public String getEncryptedOptions() {
-		return encryptedOptions;
+	public String getEncryptedVote() {
+		return encryptedVote;
 	}
 
-	public void setEncryptedOptions(final String encryptedOptions) {
-		this.encryptedOptions = encryptedOptions;
+	public void setEncryptedVote(final String encryptedVote) {
+		this.encryptedVote = encryptedVote;
 	}
 
 	public String getBallotId() {
@@ -133,12 +127,12 @@ public class Vote {
 		this.credentialId = credentialId;
 	}
 
-	public String getEncryptedPartialChoiceCodes() {
-		return encryptedPartialChoiceCodes;
+	public String getEncryptedPartialChoiceReturnCodes() {
+		return encryptedPartialChoiceReturnCodes;
 	}
 
-	public void setEncryptedPartialChoiceCodes(final String encryptedPartialChoiceCodes) {
-		this.encryptedPartialChoiceCodes = encryptedPartialChoiceCodes;
+	public void setEncryptedPartialChoiceReturnCodes(final String encryptedPartialChoiceReturnCodes) {
+		this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
 	}
 
 	public String getAuthenticationTokenSignature() {
@@ -157,12 +151,12 @@ public class Vote {
 		this.correctnessIds = correctnessIds;
 	}
 
-	public String getCipherTextExponentiations() {
-		return cipherTextExponentiations;
+	public String getExponentiatedEncryptedVote() {
+		return exponentiatedEncryptedVote;
 	}
 
-	public void setCipherTextExponentiations(final String cipherTextExponentiations) {
-		this.cipherTextExponentiations = cipherTextExponentiations;
+	public void setExponentiatedEncryptedVote(final String exponentiatedEncryptedVote) {
+		this.exponentiatedEncryptedVote = exponentiatedEncryptedVote;
 	}
 
 	public String getExponentiationProof() {
@@ -207,7 +201,7 @@ public class Vote {
 
 	@JsonIgnore
 	public String[] getFieldsAsStringArray() {
-		return new String[] { encryptedOptions, correctnessIds, authenticationTokenSignature, votingCardId, electionEventId };
+		return new String[] { encryptedVote, correctnessIds, authenticationTokenSignature, votingCardId, electionEventId };
 	}
 
 }

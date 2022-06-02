@@ -18,10 +18,7 @@ module.exports = angular
 
 		$rootScope.requestedLang = $stateParams.lang ? $stateParams.lang : null;
 
-		$scope.NO_EEID = false;
-		if (!sessionService.getElectionEventId()) {
-			$scope.NO_EEID = true;
-		}
+		$scope.INVALID_EEID = !new RegExp('^[0-9a-fA-F]{32}$').test(sessionService.getElectionEventId());
 
 		$scope.errors = {};
 		$scope.data = {};

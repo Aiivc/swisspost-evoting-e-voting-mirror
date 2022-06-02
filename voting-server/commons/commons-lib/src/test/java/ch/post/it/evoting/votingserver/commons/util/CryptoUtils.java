@@ -14,10 +14,8 @@ import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.certificates.CertificatesServiceAPI;
-import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.api.services.ServiceFactory;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.certificates.bean.CertificateParameters;
@@ -26,7 +24,6 @@ import ch.post.it.evoting.cryptolib.certificates.factory.X509CertificateGenerato
 import ch.post.it.evoting.cryptolib.certificates.factory.builders.CertificateDataBuilder;
 import ch.post.it.evoting.cryptolib.certificates.service.CertificatesServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
-import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesServiceFactoryHelper;
 
 /**
  * Mix of cryptographic operations useful for tests
@@ -43,8 +40,6 @@ public class CryptoUtils {
 
 	private static final CertificatesServiceAPI certificatesService;
 
-	private static final PrimitivesServiceAPI primitivesService;
-
 	private static final X509CertificateGenerator certificateGenerator;
 
 	static {
@@ -55,8 +50,6 @@ public class CryptoUtils {
 				.getFactoryOfThreadSafeServices(genericObjectPoolConfig);
 		ServiceFactory<AsymmetricServiceAPI> asymmetricServiceAPIServiceFactory = AsymmetricServiceFactoryHelper
 				.getFactoryOfThreadSafeServices(genericObjectPoolConfig);
-		ServiceFactory<PrimitivesServiceAPI> primitivesServiceAPIServiceFactory = PrimitivesServiceFactoryHelper
-				.getFactoryOfThreadSafeServices(genericObjectPoolConfig);
 		try {
 			certificatesService = certificatesServiceAPIServiceFactory.create();
 		} catch (GeneralCryptoLibException e) {
@@ -66,11 +59,6 @@ public class CryptoUtils {
 			asymmetricService = asymmetricServiceAPIServiceFactory.create();
 		} catch (GeneralCryptoLibException e) {
 			throw new CryptoLibException("Exception while trying to create AsymmetricService", e);
-		}
-		try {
-			primitivesService = primitivesServiceAPIServiceFactory.create();
-		} catch (GeneralCryptoLibException e) {
-			throw new CryptoLibException("Exception while trying to create PrimitivesService", e);
 		}
 
 		certificateGenerator = new X509CertificateGenerator(certificatesService, certificateDataBuilder);
@@ -149,10 +137,6 @@ public class CryptoUtils {
 		} catch (GeneralCryptoLibException e) {
 			throw new CryptographicOperationException("Error performing a signature:", e);
 		}
-	}
-
-	public static CryptoAPIKDFDeriver getKDFDeriver() {
-		return primitivesService.getKDFDeriver();
 	}
 
 	public static AsymmetricServiceAPI getAsymmetricService() {

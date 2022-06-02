@@ -86,7 +86,7 @@ class ReturnCodesPartialDecryptContributionsControllerIT extends IntegrationTest
 			webClientCountDownLatch.countDown();
 		});
 
-		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 10, SECONDS);
+		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 30, SECONDS);
 
 		final Resource ccPayloadsResource = new ClassPathResource("voting/sendvote/partially-decrypted-encrypted-pcc-payloads.json");
 		final List<PartiallyDecryptedEncryptedPCCPayload> responsePayloads = objectMapper
@@ -96,7 +96,7 @@ class ReturnCodesPartialDecryptContributionsControllerIT extends IntegrationTest
 		broadcastIntegrationTestService
 				.respondWith(PARTIAL_DECRYPT_PCC_REQUEST_PATTERN, PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN, nodeId -> responsePayloads.get(nodeId - 1));
 
-		assertTrue(webClientCountDownLatch.await(10, SECONDS));
+		assertTrue(webClientCountDownLatch.await(30, SECONDS));
 	}
 
 }

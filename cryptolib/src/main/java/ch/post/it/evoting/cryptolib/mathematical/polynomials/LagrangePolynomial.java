@@ -36,11 +36,11 @@ public final class LagrangePolynomial {
 		final Set<BigInteger> usedXPoints = new HashSet<>();
 
 		pointList.forEach(p -> {
-			if (usedXPoints.contains(p.getX())) {
+			if (usedXPoints.contains(p.x())) {
 				throw new IllegalArgumentException("There are repeated x-values in the given list of interpolation values.");
 			}
 			points.add(p);
-			usedXPoints.add(p.getX());
+			usedXPoints.add(p.x());
 		});
 
 		this.modulus = modulus;
@@ -60,8 +60,8 @@ public final class LagrangePolynomial {
 			// Compute the Lagrange basis polynomials evaluated at zero
 			for (int j = 0; j < points.size(); j++) {
 				if (i != j) {
-					final BigInteger dividend = points.get(j).getX();
-					final BigInteger divisor = points.get(j).getX().subtract(points.get(i).getX()).mod(modulus);
+					final BigInteger dividend = points.get(j).x();
+					final BigInteger divisor = points.get(j).x().subtract(points.get(i).x()).mod(modulus);
 
 					coefficients[i] = BigIntegers
 							.modMultiply(coefficients[i], BigIntegers.modMultiply(dividend, divisor.modInverse(modulus), modulus), modulus);
@@ -72,7 +72,7 @@ public final class LagrangePolynomial {
 		// Interpolate the polynomial at zero using the input points
 		BigInteger result = BigInteger.ZERO;
 		for (int i = 0; i < points.size(); i++) {
-			result = result.add(BigIntegers.modMultiply(coefficients[i], points.get(i).getY(), modulus)).mod(modulus);
+			result = result.add(BigIntegers.modMultiply(coefficients[i], points.get(i).y(), modulus)).mod(modulus);
 		}
 
 		return result;

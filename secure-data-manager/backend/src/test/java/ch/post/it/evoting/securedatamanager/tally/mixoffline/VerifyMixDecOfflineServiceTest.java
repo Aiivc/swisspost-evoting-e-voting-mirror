@@ -75,7 +75,7 @@ class VerifyMixDecOfflineServiceTest extends TestGroupSetup {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.getElectionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionEventContext.getCombinedControlComponentPublicKeys()
 				.stream()
-				.map(ControlComponentPublicKeys::getCcmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.getElectoralBoardPublicKey();
 		input = new VerifyMixDecInput(initialCiphertexts, Arrays.asList(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),
@@ -95,8 +95,8 @@ class VerifyMixDecOfflineServiceTest extends TestGroupSetup {
 	void verifyMixDecOfflineWithBadNumberOfInitialCiphertextsThrows() {
 		final VerifyMixDecInput tooLongInitialCiphertextsInput = spy(input);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> tooLongInitialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N,
-				context.getNumberOfAllowedWriteInsPlusOne() + 1);
-		doReturn(tooLongInitialCiphertexts).when(tooLongInitialCiphertextsInput).getInitialCiphertexts();
+				context.numberOfAllowedWriteInsPlusOne() + 1);
+		doReturn(tooLongInitialCiphertexts).when(tooLongInitialCiphertextsInput).initialCiphertexts();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOfflineService.verifyMixDecOffline(context, tooLongInitialCiphertextsInput));
 		assertEquals("The votes must have exactly the number of allowed write-ins + 1 elements.", Throwables.getRootCause(exception).getMessage());
@@ -109,19 +109,19 @@ class VerifyMixDecOfflineServiceTest extends TestGroupSetup {
 		final ElGamalGenerator largeElGamalGenerator = new ElGamalGenerator(largeGqGroup);
 		final ZqGroupGenerator largeZqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(largeGqGroup));
 		final VerifyMixDecHelper largeVerifyMixDecHelper = new VerifyMixDecHelper(largeGqGroup);
-		final int l = context.getNumberOfAllowedWriteInsPlusOne();
+		final int l = context.numberOfAllowedWriteInsPlusOne();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = largeElGamalGenerator.genRandomCiphertextVector(N, l);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = largeElGamalGenerator.genRandomCiphertextVector(N, l);
 		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, largeVerifyMixDecHelper.createShuffleArgument(N, l));
 		final DecryptionProof decryptionProof = new DecryptionProof(largeZqGroupGenerator.genRandomZqElementMember(),
 				largeZqGroupGenerator.genRandomZqElementVector(l));
 		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
-		final ElectionEventContext electionEventContext = largeVerifyMixDecHelper.createElectionEventContext(context.getElectionEventId(),
-				context.getBallotBoxId(), l);
+		final ElectionEventContext electionEventContext = largeVerifyMixDecHelper.createElectionEventContext(context.electionEventId(),
+				context.ballotBoxId(), l);
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.getElectionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionEventContext.getCombinedControlComponentPublicKeys()
 				.stream()
-				.map(ControlComponentPublicKeys::getCcmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.getElectoralBoardPublicKey();
 		input = new VerifyMixDecInput(initialCiphertexts, Arrays.asList(verifiableShuffle, verifiableShuffle, verifiableShuffle, verifiableShuffle),

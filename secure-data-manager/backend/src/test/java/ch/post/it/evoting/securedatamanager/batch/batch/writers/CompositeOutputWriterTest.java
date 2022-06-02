@@ -50,13 +50,7 @@ class CompositeOutputWriterTest {
 		return GeneratedVotingCardOutput.error(new Exception("For testing purposes only"));
 	}
 
-	private static class ListOutputItemWriter implements ItemWriter<GeneratedVotingCardOutput> {
-
-		private final List<GeneratedVotingCardOutput> list;
-
-		public ListOutputItemWriter(final List<GeneratedVotingCardOutput> list) {
-			this.list = list;
-		}
+	private record ListOutputItemWriter(List<GeneratedVotingCardOutput> list) implements ItemWriter<GeneratedVotingCardOutput> {
 
 		@Override
 		public void write(final List<? extends GeneratedVotingCardOutput> items) throws Exception {

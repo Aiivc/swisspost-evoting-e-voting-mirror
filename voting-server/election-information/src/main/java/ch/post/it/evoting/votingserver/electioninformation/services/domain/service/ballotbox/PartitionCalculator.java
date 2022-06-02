@@ -57,7 +57,7 @@ class PartitionCalculator {
 				final PartitionDetails lastPartitionDetails = partitionDetails.get(partitionCount - 1);
 				// Add the remainder of the collection to the last page.
 				partitionDetails.put(partitionCount - 1,
-						new PartitionDetails(lastPartitionDetails.getOffset(), lastPartitionDetails.getSize() + remainingItems));
+						new PartitionDetails(lastPartitionDetails.offset(), lastPartitionDetails.size() + remainingItems));
 			}
 		} else {
 			// No elements -- still, an empty partition is required for the empty payload to
@@ -68,22 +68,7 @@ class PartitionCalculator {
 		return partitionDetails;
 	}
 
-	static class PartitionDetails {
-		private final int offset;
+	record PartitionDetails(int offset, int size) {
 
-		private final int size;
-
-		PartitionDetails(final int offset, final int size) {
-			this.offset = offset;
-			this.size = size;
-		}
-
-		public int getOffset() {
-			return offset;
-		}
-
-		public int getSize() {
-			return size;
-		}
 	}
 }

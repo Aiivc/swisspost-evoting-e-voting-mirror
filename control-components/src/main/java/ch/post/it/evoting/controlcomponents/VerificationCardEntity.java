@@ -20,8 +20,6 @@ import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Version;
 
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateEntity;
-
 @Entity
 @Table(name = "VERIFICATION_CARD")
 public class VerificationCardEntity {

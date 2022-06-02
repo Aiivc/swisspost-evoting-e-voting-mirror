@@ -89,7 +89,7 @@ class VotingCardSetGenerateServiceTest extends VotingCardSetServiceTestBase {
 
 		final DataGeneratorResponse votingCardSetDataResultMock = new DataGeneratorResponse();
 		votingCardSetDataResultMock.setSuccessful(false);
-		when(votingCardSetDataGeneratorService.generate(VOTING_CARD_SET_ID, ELECTION_EVENT_ID)).thenReturn(votingCardSetDataResultMock);
+		when(votingCardSetDataGeneratorService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID)).thenReturn(votingCardSetDataResultMock);
 
 		assertFalse(votingCardSetGenerateService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_ID).isSuccessful());
 	}

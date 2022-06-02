@@ -20,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
@@ -61,10 +62,13 @@ public class ElectionEventContextService {
 	/**
 	 * Saves the election event context and uploads it to the control components.
 	 *
-	 * @param electionEventContextPayload the request payload.
-	 * @throws DuplicateEntryException if the election event context is already saved in the database.
-	 * @throws UncheckedIOException    if an error occurs while serializing the election event context.
-	 * @throws RetrofitException       if an error occurs while saving from the message broker orchestrator.
+	 * @param electionEventContextPayload the request payload. Must be non null.
+	 * @throws NullPointerException             if {@code electionEventContextPayload} is null.
+	 * @throws IllegalStateException            if an error occurred while verifying the signature of the election event context payload.
+	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
+	 * @throws DuplicateEntryException          if the election event context is already saved in the database.
+	 * @throws UncheckedIOException             if an error occurs while serializing the election event context.
+	 * @throws RetrofitException                if an error occurs while saving from the message broker orchestrator.
 	 */
 	public void saveElectionEventContext(final ElectionEventContextPayload electionEventContextPayload)
 			throws DuplicateEntryException, RetrofitException {
@@ -81,6 +85,40 @@ public class ElectionEventContextService {
 				messageBrokerOrchestratorClient.uploadElectionEventContext(electionEventId, electionEventContextPayload));
 
 		LOGGER.info("Election event context successfully uploaded to the control components. [electionEventId: {}]", electionEventId);
+	}
+
+	private ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventContext electionEventContext) {
+		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity();
+		electionEventContextEntity.setStartTime(electionEventContext.getStartTime());
+		electionEventContextEntity.setFinishTime(electionEventContext.getFinishTime());
+
+		final byte[] serializedCombinedControlComponentPublicKeys;
+		final byte[] serializedElectoralBoardPublicKey;
+		final byte[] serializedElectionPublicKey;
+		final byte[] serializedChoiceReturnCodesPublicKey;
+		final ElectionEventEntity electionEventEntity;
+		try {
+			serializedCombinedControlComponentPublicKeys = objectMapper.writeValueAsBytes(
+					electionEventContext.getCombinedControlComponentPublicKeys());
+			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectoralBoardPublicKey());
+			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectionPublicKey());
+			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getChoiceReturnCodesEncryptionPublicKey());
+			electionEventEntity = encryptionParametersService.retrieveElectionEventEncryptionParameters(
+					electionEventContext.getElectionEventId());
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to serialize election event context.", e);
+		} catch (final ResourceNotFoundException e) {
+			throw new IllegalStateException(
+					String.format("Election event encryption parameters not found. [electionEventId: %s]", electionEventContext.getElectionEventId()),
+					e);
+		}
+		electionEventContextEntity.setCombinedControlComponentPublicKeys(serializedCombinedControlComponentPublicKeys);
+		electionEventContextEntity.setElectoralBoardPublicKey(serializedElectoralBoardPublicKey);
+		electionEventContextEntity.setElectionPublicKey(serializedElectionPublicKey);
+		electionEventContextEntity.setChoiceReturnCodesEncryptionPublicKey(serializedChoiceReturnCodesPublicKey);
+		electionEventContextEntity.setElectionEventEntity(electionEventEntity);
+
+		return electionEventContextEntity;
 	}
 
 	/**
@@ -141,39 +179,5 @@ public class ElectionEventContextService {
 
 		LOGGER.info("Voting client public keys recovered. [electionEventId: {}]", electionEventId);
 		return new VotingClientPublicKeys(gqGroup, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
-	}
-
-	private ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventContext electionEventContext) {
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity();
-		electionEventContextEntity.setStartTime(electionEventContext.getStartTime());
-		electionEventContextEntity.setFinishTime(electionEventContext.getFinishTime());
-
-		final byte[] serializedCombinedControlComponentPublicKeys;
-		final byte[] serializedElectoralBoardPublicKey;
-		final byte[] serializedElectionPublicKey;
-		final byte[] serializedChoiceReturnCodesPublicKey;
-		final ElectionEventEntity electionEventEntity;
-		try {
-			serializedCombinedControlComponentPublicKeys = objectMapper.writeValueAsBytes(
-					electionEventContext.getCombinedControlComponentPublicKeys());
-			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectoralBoardPublicKey());
-			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectionPublicKey());
-			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getChoiceReturnCodesEncryptionPublicKey());
-			electionEventEntity = encryptionParametersService.retrieveElectionEventEncryptionParameters(
-					electionEventContext.getElectionEventId());
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException("Failed to serialize election event context.", e);
-		} catch (final ResourceNotFoundException e) {
-			throw new IllegalStateException(
-					String.format("Election event encryption parameters not found. [electionEventId: %s]", electionEventContext.getElectionEventId()),
-					e);
-		}
-		electionEventContextEntity.setCombinedControlComponentPublicKeys(serializedCombinedControlComponentPublicKeys);
-		electionEventContextEntity.setElectoralBoardPublicKey(serializedElectoralBoardPublicKey);
-		electionEventContextEntity.setElectionPublicKey(serializedElectionPublicKey);
-		electionEventContextEntity.setChoiceReturnCodesEncryptionPublicKey(serializedChoiceReturnCodesPublicKey);
-		electionEventContextEntity.setElectionEventEntity(electionEventEntity);
-
-		return electionEventContextEntity;
 	}
 }

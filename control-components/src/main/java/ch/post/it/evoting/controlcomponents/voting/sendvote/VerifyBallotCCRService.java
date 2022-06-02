@@ -13,7 +13,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -22,6 +21,8 @@ import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -42,12 +43,15 @@ public class VerifyBallotCCRService {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProofService;
 	private final VerificationCardSetService verificationCardSetService;
+	private final BallotBoxService ballotBoxService;
 
 	public VerifyBallotCCRService(
 			final ZeroKnowledgeProof zeroKnowledgeProofService,
-			final VerificationCardSetService verificationCardSetService) {
+			final VerificationCardSetService verificationCardSetService,
+			final BallotBoxService ballotBoxService) {
 		this.zeroKnowledgeProofService = checkNotNull(zeroKnowledgeProofService);
 		this.verificationCardSetService = verificationCardSetService;
+		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
@@ -71,16 +75,16 @@ public class VerifyBallotCCRService {
 		checkNotNull(input);
 
 		// Cross group check.
-		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
 		// Size check.
-		final int psi = getPsi(context.getVerificationCardSetId());
+		final int psi = getPsi(context.verificationCardSetId());
 		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
 				String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi));
 
 		// Variables.
-		final String ee = context.getElectionEventId();
-		final GqGroup gqGroup = context.getEncryptionGroup();
+		final String ee = context.electionEventId();
+		final GqGroup gqGroup = context.encryptionGroup();
 		final String vc_id = input.getVerificationCardId();
 		final ElGamalMultiRecipientCiphertext E1 = input.getEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();
@@ -97,9 +101,12 @@ public class VerifyBallotCCRService {
 		final GqElement gamma_2 = E2.getGamma();
 		final int phi = pk_CCR.size();
 		final GqElement g = gqGroup.getGenerator();
+		final int delta_hat = getDeltaHat(context.verificationCardSetId());
+		final int delta = EL_pk.size();
 
 		// Ensure psi <= phi.
-		checkArgument(psi <= phi, String.format("psi must be smaller or equal to phi. [psi: %s, phi: %s]", psi, phi));
+		checkArgument(psi <= phi, "psi must be smaller or equal to phi. [psi: %s, phi: %s]", psi, phi);
+		checkArgument(delta_hat <= delta, "delta_hat must be smaller than or equal to delta. [delta_hat: %s, delta: %s]", delta_hat, delta);
 
 		// Operation.
 		final GqElement identity = GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
@@ -109,10 +116,11 @@ public class VerifyBallotCCRService {
 		final GqElement pk_CCR_tilde = pk_CCR.stream().sequential().limit(psi).reduce(identity, GqElement::multiply);
 
 		final List<String> i_aux = Streams.concat(
+				Stream.of("CreateVote"),
 				Stream.of(ee, vc_id),
 				EL_pk.stream().map(element -> integerToString(element.getValue())),
-				Stream.of("CreateVote")
-		).collect(Collectors.toList());
+				E1.getPhi().stream().map(element -> integerToString(element.getValue()))
+		).toList();
 
 		final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, gamma_1, Phi_1_0);
 		final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(K_id, gamma_1_k_id, Phi_1_0_k_id);
@@ -126,6 +134,12 @@ public class VerifyBallotCCRService {
 	private int getPsi(final String verificationCardSetId) {
 		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
 		return verificationCardSet.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
+	}
+
+	private int getDeltaHat(final String verificationCardSetId) {
+		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSet);
+		return ballotBox.getNumberOfWriteInsPlusOne();
 	}
 
 	/**
@@ -273,9 +287,7 @@ public class VerifyBallotCCRService {
 		 * @throws NullPointerException     if any of the fields is null.
 		 * @throws IllegalArgumentException if
 		 *                                  <ul>
-		 *                                      <li>The encrypted vote does not have exactly one phi.</li>
-		 *                                      <li>The exponentiated encrypted vote does not have exactly one phi.</li>
-		 *                                      <li>The election public key is not of size delta.</li>
+		 *                                      <li>The encrypted vote and the exponentiated encrypted vote do not have the same size.</li>
 		 *                                      <li>The choice return codes encryption public key is not of size phi.</li>
 		 *                                      <li>Not all inputs have the same Gq group.</li>
 		 *                                      <li>The exponentiation proof does not have the same group order as the other inputs.</li>
@@ -294,15 +306,12 @@ public class VerifyBallotCCRService {
 			checkNotNull(plaintextEqualityProof);
 
 			// Size checks.
-			checkArgument(encryptedVote.size() == 1, "The encrypted vote must have exactly 1 phi.");
-			checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted vote must have exactly 1 phi.");
-
-			final int delta = 1; // Currently, we do not support write-ins.
-			checkArgument(electionPublicKey.size() == delta, String.format("The election public key must be of size delta. [delta: %s]", delta));
+			checkArgument(encryptedVote.size() == exponentiatedEncryptedVote.size(),
+					"The encrypted vote must have the same size as the exponentiated encrypted vote.");
 
 			final int phi = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 			checkArgument(choiceReturnCodesEncryptionPublicKey.size() == phi,
-					String.format("The choice return codes encryption public key must be of size phi. [phi: %s]", phi));
+					"The choice return codes encryption public key must be of size phi. [phi: %s]", phi);
 
 			// Cross group checks.
 			final List<GqGroup> gqGroups = Arrays.asList(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),

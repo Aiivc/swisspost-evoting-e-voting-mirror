@@ -3,10 +3,6 @@
  */
 package ch.post.it.evoting.cryptolib.symmetric.service;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-
 import javax.crypto.SecretKey;
 
 import org.junit.jupiter.api.Assertions;
@@ -24,15 +20,11 @@ import ch.post.it.evoting.cryptolib.test.tools.utils.CommonTestDataGenerator;
  */
 class SymmetricServiceTest {
 
-	private static final int MAXIMUM_DATA_ARRAY_LENGTH = 10;
-
 	private static final int LARGE_DATA_LENGTH = 10000000;
 
 	private static SymmetricService symmetricServiceForDefaultPolicy;
 
 	private static SecretKey secretKeyForEncryption;
-
-	private static SecretKey secretKeyForMac;
 
 	private static int dataByteLength;
 
@@ -44,8 +36,6 @@ class SymmetricServiceTest {
 		symmetricServiceForDefaultPolicy = new SymmetricService();
 
 		secretKeyForEncryption = symmetricServiceForDefaultPolicy.getSecretKeyForEncryption();
-
-		secretKeyForMac = symmetricServiceForDefaultPolicy.getSecretKeyForHmac();
 
 		dataByteLength = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_BYTE_ARRAY_LENGTH);
 
@@ -75,41 +65,6 @@ class SymmetricServiceTest {
 	}
 
 	@Test
-	void testWhenGenerateAndVerifyMacThenOk() throws GeneralCryptoLibException {
-
-		final byte[] mac = symmetricServiceForDefaultPolicy.getMac(secretKeyForMac, data);
-
-		final boolean verified = symmetricServiceForDefaultPolicy.verifyMac(secretKeyForMac, mac, data);
-
-		Assertions.assertTrue(verified);
-	}
-
-	@Test
-	void testWhenGenerateAndVerifyMacForMultipleDataElementsThenOk() throws GeneralCryptoLibException {
-
-		final byte[][] dataArray = PrimitivesTestDataGenerator
-				.getByteArrayArray(dataByteLength, CommonTestDataGenerator.getInt(2, MAXIMUM_DATA_ARRAY_LENGTH));
-
-		final byte[] mac = symmetricServiceForDefaultPolicy.getMac(secretKeyForMac, dataArray);
-
-		final boolean verified = symmetricServiceForDefaultPolicy.verifyMac(secretKeyForMac, mac, dataArray);
-
-		Assertions.assertTrue(verified);
-	}
-
-	@Test
-	void testWhenGenerateAndVerifyMacFromDataInputStreamThenOk() throws GeneralCryptoLibException, IOException {
-
-		final boolean verified;
-		try (final InputStream dataInputStream = new ByteArrayInputStream(data)) {
-			final byte[] mac = symmetricServiceForDefaultPolicy.getMac(secretKeyForMac, dataInputStream);
-			dataInputStream.reset();
-			verified = symmetricServiceForDefaultPolicy.verifyMac(secretKeyForMac, mac, dataInputStream);
-		}
-		Assertions.assertTrue(verified);
-	}
-
-	@Test
 	void testWhenGetSecretKeyForEncryptionFromDerivedKeyThenOk() throws GeneralCryptoLibException {
 
 		final TestCryptoDerivedKey derivedKeyForEncryption = new TestCryptoDerivedKey(secretKeyForEncryption.getEncoded());
@@ -117,16 +72,6 @@ class SymmetricServiceTest {
 		final SecretKey secretKey = symmetricServiceForDefaultPolicy.getSecretKeyForEncryptionFromDerivedKey(derivedKeyForEncryption);
 
 		Assertions.assertArrayEquals(secretKey.getEncoded(), secretKeyForEncryption.getEncoded());
-	}
-
-	@Test
-	void testWhenGetSecretKeyForMacFromDerivedKeyThenOk() throws GeneralCryptoLibException {
-
-		final TestCryptoDerivedKey derivedKeyForMac = new TestCryptoDerivedKey(secretKeyForMac.getEncoded());
-
-		final SecretKey secretKey = symmetricServiceForDefaultPolicy.getSecretKeyForMacFromDerivedKey(derivedKeyForMac);
-
-		Assertions.assertArrayEquals(secretKey.getEncoded(), secretKeyForMac.getEncoded());
 	}
 
 	@Test

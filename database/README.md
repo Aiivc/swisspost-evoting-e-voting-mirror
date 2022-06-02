@@ -6,7 +6,7 @@
 
 First you need to build the H2 base image. Then run
 
-`docker build -f h2.dockerfile --no-cache -t ev/h2:<docker-image-version> .`
+`docker build -f h2/h2.dockerfile --no-cache -t ev/h2:<docker-image-version> .`
 
 ## Run
 

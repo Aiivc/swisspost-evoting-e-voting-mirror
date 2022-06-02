@@ -83,6 +83,7 @@ public class LongVoteCastReturnCodesAllowListResource {
 			@Context
 			final HttpServletRequest request) {
 		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
 
 		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, longVoteCastReturnCodesAllowListRequestPayload);
 

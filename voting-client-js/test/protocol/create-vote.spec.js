@@ -12,6 +12,7 @@ const ZqGroupGenerator = require("../tools/generators/zq-group-generator");
 const {ElGamalMultiRecipientCiphertext} = require("crypto-primitives-ts/lib/cjs/elgamal/elgamal_multi_recipient_ciphertext");
 const {ExponentiationProof} = require("crypto-primitives-ts/lib/cjs/zeroknowledgeproofs/exponentiation_proof");
 const {PlaintextEqualityProof} = require("crypto-primitives-ts/lib/cjs/zeroknowledgeproofs/plaintext_equality_proof");
+const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 
 describe('Create vote', function () {
 	'use strict';
@@ -33,10 +34,15 @@ describe('Create vote', function () {
 		return gqGroupGenerator.genRandomMembers(length).map(member => member.intValue());
 	}
 
+	function getEncodedWriteIns(length) {
+		return new GroupVector(gqGroupGenerator.genRandomGqElements(length));
+	}
+
 	function runCreateVote(testParameters = {}) {
 		return createVote(
 			testParameters.verificationCardId || testData.authResponse.verificationCard.id,
 			testParameters.votersSelections || getCorrectSelection(5),
+			testParameters.encodedWriteIns || getEncodedWriteIns(1),
 			testParameters.electionPublicKey || elGamalMultiRecipientPublicKeyEl,
 			testParameters.choiceReturnCodesEncryptionPublicKey || elGamalMultiRecipientPublicKeyCcr,
 			testParameters.verificationCardSecretKey || zqElement,
@@ -122,6 +128,11 @@ describe('Create vote', function () {
 			const selectionWithAZero = [0, ...correctSelection];
 
 			expect(() => runCreateVote({votersSelections: selectionWithAZero})).toThrow();
+		});
+
+		it('more write-ins than election public key elements', function () {
+			const writeIns = getEncodedWriteIns(2);
+			expect(() => runCreateVote({encodedWriteIns: writeIns})).toThrow();
 		});
 
 	});

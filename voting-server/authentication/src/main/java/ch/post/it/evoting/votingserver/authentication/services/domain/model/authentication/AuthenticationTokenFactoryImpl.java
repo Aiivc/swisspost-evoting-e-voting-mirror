@@ -9,8 +9,7 @@ import javax.ejb.Stateless;
 import javax.inject.Inject;
 
 import ch.post.it.evoting.cryptolib.certificates.utils.CryptographicOperationException;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.information.VoterInformationRepository;
@@ -33,7 +32,8 @@ public class AuthenticationTokenFactoryImpl implements AuthenticationTokenFactor
 	private static final int LENGTH_TOKEN_ID = 24;
 	private static final String EMPTY_ID = "";
 
-	private final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	@Inject
+	private Random random;
 
 	@Inject
 	private VoterInformationRepository voterInformationRepository;
@@ -63,7 +63,7 @@ public class AuthenticationTokenFactoryImpl implements AuthenticationTokenFactor
 			// always include the auth-message and validation-error in the auth-token
 			authenticationTokenMessage.setValidationError(validateIfElectionIsOpen.getValidationError());
 
-			String base64AuthenticationTokenId = cryptoPrimitives.genRandomBase64String(LENGTH_TOKEN_ID);
+			String base64AuthenticationTokenId = random.genRandomBase64String(LENGTH_TOKEN_ID);
 			String currentTimestamp = DateUtils.getTimestamp();
 			byte[] tokenSignature = signAuthenticationToken(tenantId, electionEventId, voterInformation, base64AuthenticationTokenId,
 					currentTimestamp);

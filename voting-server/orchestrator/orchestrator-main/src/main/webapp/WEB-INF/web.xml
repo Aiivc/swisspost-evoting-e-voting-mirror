@@ -22,8 +22,4 @@
 		<listener-class>ch.post.it.evoting.votingserver.orchestrator.choicecodes.infrastructure.queues.OrchestratorChoiceCodesQueuesContextListener
 		</listener-class>
 	</listener>
-	<listener>
-		<listener-class>ch.post.it.evoting.votingserver.orchestrator.mixdec.domain.infrastructure.queues.OrchestratorMixDecQueuesContextListener
-		</listener-class>
-	</listener>
 </web-app>

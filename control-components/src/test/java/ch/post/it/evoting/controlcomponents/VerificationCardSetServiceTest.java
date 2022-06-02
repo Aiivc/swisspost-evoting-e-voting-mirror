@@ -19,8 +19,8 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -33,11 +33,11 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("A verificationCardSetService")
-class VerificationCardSetServiceTest extends WithKeyStoreTest {
-	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
-	private static final String ELECTION_EVENT_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+class VerificationCardSetServiceTest extends WithTestKeyStore {
+	private static final Random random = new RandomService();
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -113,7 +113,7 @@ class VerificationCardSetServiceTest extends WithKeyStoreTest {
 	@DisplayName("setting a long vote cast return codes allow list with non-matching verification card set ids throws.")
 	@Test
 	void nonMatchingVerificationCardSetThrows() {
-		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
 		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,

@@ -198,7 +198,7 @@ export default angular
 				votingCardSetService
 					.changeStatus(votingCardSet, newStatus, options)
 					.then(
-						function (success) {
+						function () {
 							// Remove the processing flag.
 							delete votingCardSet.processing;
 							// Set the voting card set's new status
@@ -268,7 +268,7 @@ export default angular
 										});
 								} else {
 									boardActivation.openBoardAdmin().then(
-										function (success) {
+										function () {
 											// The admin board is now activated.
 											deferred.resolve();
 										},
@@ -357,7 +357,7 @@ export default angular
             // Get all relevant voting card sets.
             findVotingCardSetsWithStatus('LOCKED').then(function (votingCardSets) {
                 // Ensure the admin board is active.
-                checkAdminBoardIsActive().then(function (success) {
+                checkAdminBoardIsActive().then(function () {
                     // Launch precomputation.
 					const adminBoard = sessionService.getSelectedAdminBoard();
 					transitionVotingCardSets(votingCardSets, 'PRECOMPUTED', {
@@ -566,7 +566,7 @@ export default angular
 					}),
 				);
 				p.then(
-                    function (success) {
+                    function () {
                         boardActivation.init('adminBoard');
                         boardActivation.adminBoardActivate().then(function (response) {
                             if (response && response.data && response.data.error != '') {
@@ -577,7 +577,7 @@ export default angular
                                     ),
                                 );
                             } else {
-                                boardActivation.openBoardAdmin().then(function (success) {
+                                boardActivation.openBoardAdmin().then(function () {
                                     $scope.sign();
                                 });
                             }
@@ -702,7 +702,7 @@ export default angular
         };
 
         $scope.generatePreVotingOutputs = function () {
-            function internalRequest(privateKeyBase64) {
+            function internalRequest(privateKeyInBase64) {
 				const url =
 					endpoints.host() +
 					endpoints.generatePreVotingOutputs.replace(
@@ -710,7 +710,7 @@ export default angular
 						$scope.selectedElectionEventId,
 					);
 				const body = {
-					privateKeyInBase64: privateKeyBase64,
+					privateKeyInBase64: privateKeyInBase64,
 				};
 
 				$http

@@ -216,7 +216,7 @@ export default angular
 					}),
 				);
 				p.then(
-                    function (success) {
+                    function () {
                         boardActivation.init('adminBoard');
                         boardActivation.adminBoardActivate().then(function (response) {
                             if (response && response.data && response.data.error != '') {
@@ -227,7 +227,7 @@ export default angular
                                     ),
                                 );
                             } else {
-                                boardActivation.openBoardAdmin().then(function (success) {
+                                boardActivation.openBoardAdmin().then(function () {
                                     $scope.sign();
                                 });
                             }

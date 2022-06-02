@@ -25,11 +25,11 @@ public class ExtendedAuthenticationWriter extends MultiFileDataWriter<GeneratedV
 		final String authId = extendedAuthInformation.getAuthenticationId().getDerivedKeyInEx();
 		// get encoded or empty if not present
 		final String extraParam = extendedAuthInformation.getExtendedAuthChallenge().map(extendedAuthChallenge -> Base64.getEncoder()
-				.encodeToString(extendedAuthChallenge.getDerivedChallenges().getDerivedKey().getEncoded())).orElse(Constants.EMPTY);
+				.encodeToString(extendedAuthChallenge.derivedChallenges().getDerivedKey().getEncoded())).orElse(Constants.EMPTY);
 
 		// get salt or empty if not present
 		String salt = extendedAuthInformation.getExtendedAuthChallenge()
-				.map(extendedAuthChallenge -> Base64.getEncoder().encodeToString(extendedAuthChallenge.getSalt())).orElse(Constants.EMPTY);
+				.map(extendedAuthChallenge -> Base64.getEncoder().encodeToString(extendedAuthChallenge.salt())).orElse(Constants.EMPTY);
 		final String encryptedSVK = extendedAuthInformation.getEncryptedSVK();
 		return String.format("%s,%s,%s,%s,%s,%s", authId, extraParam, encryptedSVK, electionEventId, salt, credentialId);
 	}

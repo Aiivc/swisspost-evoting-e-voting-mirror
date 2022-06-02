@@ -9,10 +9,12 @@ import java.io.UncheckedIOException;
 
 import javax.ws.rs.core.MediaType;
 
+import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
+import ch.post.it.evoting.domain.configuration.CredentialDataPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.InputStreamTypedOutput;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.ExtendedAuthenticationClient;
@@ -89,10 +91,11 @@ public class VotingCardSetUploadRepository {
 	public void uploadCredentialData(final String electionEventId, final String votingCardSetId, final String adminBoardId, final InputStream stream)
 			throws IOException {
 
-		final InputStreamTypedOutput body = new InputStreamTypedOutput(TEXT_CSV_TYPE.toString(), stream);
+		final byte[] byteArray = IOUtils.toByteArray(stream);
+		CredentialDataPayload credentialDataPayload = new CredentialDataPayload(byteArray);
 
-		final Response<ResponseBody> response = voterMaterialClient.saveCredentialData(tenantId, electionEventId, votingCardSetId, adminBoardId, body)
-				.execute();
+		final Response<ResponseBody> response = voterMaterialClient.saveCredentialData(tenantId, electionEventId, votingCardSetId, adminBoardId,
+				credentialDataPayload).execute();
 
 		handleErrorResponse(response, "Failed to upload credential data: ");
 	}

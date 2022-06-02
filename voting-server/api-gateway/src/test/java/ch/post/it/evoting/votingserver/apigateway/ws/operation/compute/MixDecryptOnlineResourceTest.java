@@ -43,6 +43,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
@@ -170,12 +171,11 @@ class MixDecryptOnlineResourceTest extends JerseyTest {
 		final String path = MixDecryptOnlineResource.RESOURCE_PATH + MixDecryptOnlineResource.MIXONLINE_STATUS_PATH;
 		final String electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
 		final String ballotBoxId = "e3e3c2fd8a16489291c5c2222222222e";
-		final Call<String> call = (Call<String>) Mockito.mock(Call.class);
-		final String responseBody = "MIX";
+		final Call<BallotBoxStatus> call = (Call<BallotBoxStatus>) Mockito.mock(Call.class);
 
 		commonMockPreparation();
 
-		when(call.execute()).thenReturn(retrofit2.Response.success(responseBody));
+		when(call.execute()).thenReturn(retrofit2.Response.success(BallotBoxStatus.MIXED));
 		when(messageBrokerOrchestratorClient.checkMixDecryptOnlineStatus(electionEventId, ballotBoxId)).thenReturn(call);
 
 		final WebTarget webTarget = target(path)
@@ -191,9 +191,9 @@ class MixDecryptOnlineResourceTest extends JerseyTest {
 			assertEquals(javax.ws.rs.core.Response.Status.OK.getStatusCode(), response.getStatus());
 			assertTrue(response.hasEntity());
 
-			final String mixStatus = response.readEntity(String.class);
+			final BallotBoxStatus mixStatus = response.readEntity(BallotBoxStatus.class);
 			LOGGER.debug("mixStatus: {}", mixStatus);
-			assertEquals(responseBody, mixStatus);
+			assertEquals(BallotBoxStatus.MIXED, mixStatus);
 		} catch (final Exception ex) {
 			LOGGER.error("Request GET error: {}", ex.getMessage(), ex);
 		}

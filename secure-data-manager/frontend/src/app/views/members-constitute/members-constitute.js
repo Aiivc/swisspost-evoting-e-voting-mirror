@@ -53,7 +53,7 @@
                 };
             }
 
-			const delay = 1000;
+			const pollDelay = 1000;
 			let currentStep = 0;
 			$scope.initiallySelected = false;
             $scope.initializingAuthority = true;
@@ -259,7 +259,7 @@
 							}
 						});
 					}
-				}, delay);
+				}, pollDelay);
 			};
 
 			$scope.select = function (member) {
@@ -368,7 +368,7 @@
                     $scope.numberOfSuccessfullyWrittenSmartCards ===
                     $scope.listOfMembers.length
                 ) {
-                    $mdDialog.hide($scope.dialogPromise);
+                    $mdDialog.hide();
                 } else {
 					const index = $scope.listOfMembers.indexOf($scope.selectedMember);
 

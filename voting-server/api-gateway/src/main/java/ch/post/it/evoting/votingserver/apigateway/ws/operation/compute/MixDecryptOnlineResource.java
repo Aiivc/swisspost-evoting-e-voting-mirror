@@ -10,7 +10,6 @@ import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
-import javax.ws.rs.Consumes;
 import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.PUT;
@@ -28,6 +27,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
@@ -76,7 +76,6 @@ public class MixDecryptOnlineResource {
 	 */
 	@PUT
 	@Path(MIXONLINE_MIX_PATH)
-	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(MediaType.APPLICATION_JSON)
 	public Response createMixDecryptOnline(
 			@PathParam(RestApplication.PARAMETER_VALUE_ELECTION_EVENT_ID)
@@ -133,7 +132,7 @@ public class MixDecryptOnlineResource {
 		LOGGER.debug("getMixDecryptOnlineStatus(electionEventId: {}, ballotBoxId: {})", electionEventId, ballotBoxId);
 
 		try {
-			final String response = RetrofitConsumer.processResponse(
+			final BallotBoxStatus response = RetrofitConsumer.processResponse(
 					messageBrokerOrchestratorClient.checkMixDecryptOnlineStatus(electionEventId, ballotBoxId));
 
 			return Response.ok().entity(response).build();

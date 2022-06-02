@@ -13,7 +13,7 @@ import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponents.voting.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;

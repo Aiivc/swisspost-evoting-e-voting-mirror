@@ -3,23 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.domain.model.sdmconfig;
 
-public class Language {
-
-	private final String code;
-	private final String name;
-
-	public Language(final String code, final String name) {
-		this.code = code;
-		this.name = name;
-	}
-
-	public String getCode() {
-		return code;
-	}
-
-	public String getName() {
-		return name;
-	}
+public record Language(String code, String name) {
 
 	@Override
 	public String toString() {

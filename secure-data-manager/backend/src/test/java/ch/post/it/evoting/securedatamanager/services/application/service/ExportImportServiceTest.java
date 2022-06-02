@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -23,11 +25,13 @@ import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.CertificateException;
 import java.util.Scanner;
+import java.util.stream.Stream;
 
 import org.bouncycastle.cms.CMSException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
@@ -314,5 +318,43 @@ class ExportImportServiceTest {
 		try (InputStream is = getClass().getResourceAsStream("/" + fileName); Scanner scanner = new Scanner(is, "UTF-8")) {
 			return scanner.useDelimiter("\\A").next();
 		}
+	}
+
+	@Test
+	void zipAndUnzip(
+			@TempDir
+			final Path tempDir) throws IOException {
+		final char[] password = "test".toCharArray();
+
+		final Path inputPath = tempDir.resolve("input");
+		final Path outputPath = tempDir.resolve("output");
+
+		Files.createDirectories(inputPath);
+		Files.createFile(inputPath.resolve("1.txt"));
+		Files.createFile(inputPath.resolve("2.txt"));
+
+		Files.createDirectories(inputPath.resolve("3"));
+		Files.createFile(inputPath.resolve("3").resolve("31.txt"));
+		Files.createFile(inputPath.resolve("3").resolve("32.txt"));
+
+		Files.createDirectories(inputPath.resolve("33"));
+		Files.createFile(inputPath.resolve("33").resolve("331.txt"));
+
+		byte[] data = assertDoesNotThrow(() -> exportImportService.zipDirectory(inputPath, password));
+
+		assertNotNull(data);
+		assertTrue(data.length > 0);
+
+		Files.createDirectories(outputPath);
+		assertDoesNotThrow(() -> exportImportService.unzipToDirectory(data, password, outputPath));
+
+		try (Stream<Path> files = Files.walk(inputPath)) {
+			assertTrue(files.filter(Files::isRegularFile).allMatch(p -> Files.exists(outputPath.resolve(inputPath.relativize(p)))));
+		}
+
+		try (Stream<Path> files = Files.walk(outputPath)) {
+			assertTrue(files.filter(Files::isRegularFile).allMatch(p -> Files.exists(inputPath.resolve(outputPath.relativize(p)))));
+		}
+
 	}
 }

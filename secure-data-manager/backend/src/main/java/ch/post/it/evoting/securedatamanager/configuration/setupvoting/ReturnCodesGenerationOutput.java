@@ -16,7 +16,7 @@ import com.google.common.collect.ImmutableSortedMap;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 
 /**
- * Regroups the outputs produced by the {@link ReturnCodesGenerationService}.
+ * Regroups the outputs produced by the {@link VotingCardSetDataGenerationService}.
  */
 @SuppressWarnings("java:S115")
 public class ReturnCodesGenerationOutput {

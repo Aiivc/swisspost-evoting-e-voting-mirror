@@ -12,12 +12,9 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
-public class MixDecryptInput {
-
-	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
-	private final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys;
-	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey;
-	private final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey;
+public record MixDecryptInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,
+							  GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
+							  ElGamalMultiRecipientPublicKey electoralBoardPublicKey, ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey) {
 
 	/**
 	 * Constructs a MixDecryptInput object.
@@ -36,11 +33,7 @@ public class MixDecryptInput {
 	 *                                      <li>the CCM election public keys do not have the same number of elements as the CCM<sub>j</sub> election secret key</li>
 	 *                                  </ul>
 	 */
-	public MixDecryptInput(
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes,
-			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
-			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey,
-			final ElGamalMultiRecipientPrivateKey ccmjElectionSecretKey) {
+	public MixDecryptInput {
 		checkNotNull(partiallyDecryptedVotes);
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(electoralBoardPublicKey);
@@ -60,25 +53,6 @@ public class MixDecryptInput {
 		checkArgument(ccmElectionPublicKeys.getElementSize() == ccmjElectionSecretKey.size(),
 				"The CCM election public keys must have the same size as the CCMj election secret key.");
 
-		this.partiallyDecryptedVotes = partiallyDecryptedVotes;
-		this.ccmElectionPublicKeys = ccmElectionPublicKeys;
-		this.electoralBoardPublicKey = electoralBoardPublicKey;
-		this.ccmjElectionSecretKey = ccmjElectionSecretKey;
 	}
 
-	public GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getPartiallyDecryptedVotes() {
-		return partiallyDecryptedVotes;
-	}
-
-	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getCcmElectionPublicKeys() {
-		return ccmElectionPublicKeys;
-	}
-
-	public ElGamalMultiRecipientPublicKey getElectoralBoardPublicKey() {
-		return electoralBoardPublicKey;
-	}
-
-	public ElGamalMultiRecipientPrivateKey getCcmjElectionSecretKey() {
-		return ccmjElectionSecretKey;
-	}
 }

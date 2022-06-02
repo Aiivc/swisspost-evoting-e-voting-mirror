@@ -24,7 +24,7 @@ import javax.ws.rs.core.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import com.google.gson.JsonArray;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
@@ -73,7 +73,7 @@ public class KeyGenerationResource {
 		final String trackingId = trackIdGenerator.generate();
 		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, controlComponentKeyGenerationRequestPayload);
 
-		JsonArray response;
+		JsonNode response;
 		try {
 
 			response = RetrofitConsumer.processResponse(

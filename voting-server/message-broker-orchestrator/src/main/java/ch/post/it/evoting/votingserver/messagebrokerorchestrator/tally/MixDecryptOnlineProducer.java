@@ -5,7 +5,7 @@
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static ch.post.it.evoting.domain.SharedQueue.NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -85,7 +85,7 @@ public class MixDecryptOnlineProducer {
 		final MessageProperties messageProperties = new MessageProperties();
 		messageProperties.setCorrelationId(correlationId);
 		final Message message = new Message(payload, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN + nodeId, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, MIX_DEC_ONLINE_REQUEST_PATTERN + nodeId, message);
 		LOGGER.info("Sent request [node: {}, correlationId:{}]", nodeId, correlationId);
 	}
 }

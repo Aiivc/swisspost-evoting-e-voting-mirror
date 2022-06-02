@@ -35,8 +35,10 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
+import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
@@ -67,13 +69,14 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 	private static final ZeroKnowledgeProof zeroKnowledgeProofService = spy(ZeroKnowledgeProofService.class);
 	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
+	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
 	private static PartialDecryptPCCService partialDecryptPCCService;
 
 	@BeforeAll
 	static void setUpAll() {
 		partialDecryptPCCService = new PartialDecryptPCCService(zeroKnowledgeProofService, verificationCardSetServiceMock,
-				verificationCardStateService);
+				verificationCardStateService, ballotBoxService);
 	}
 
 	@Nested
@@ -122,6 +125,9 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, 1);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(verificationCardStateService.isNotPartiallyDecrypted(verificationCardId)).thenReturn(true);
 
@@ -130,10 +136,10 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 			doReturn(exponentiationProof).when(zeroKnowledgeProofService).genExponentiationProof(any(), any(), any(), any());
 
 			final PartialDecryptPCCOutput output = partialDecryptPCCService.partialDecryptPCC(context, input);
-			assertEquals(PSI, output.getExponentiatedGammas().size());
-			assertEquals(PSI, output.getExponentiationProofs().size());
-			assertEquals(gqGroup, output.getExponentiatedGammas().getGroup());
-			assertTrue(gqGroup.hasSameOrderAs(output.getExponentiationProofs().getGroup()));
+			assertEquals(PSI, output.exponentiatedGammas().size());
+			assertEquals(PSI, output.exponentiationProofs().size());
+			assertEquals(gqGroup, output.exponentiatedGammas().getGroup());
+			assertTrue(gqGroup.hasSameOrderAs(output.exponentiationProofs().getGroup()));
 		}
 
 		@Test
@@ -172,6 +178,25 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 		}
 
 		@Test
+		@DisplayName("wrong size encrypted vote")
+		void wrongSizeEncryptedVote() {
+			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
+					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, 2);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
+
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> partialDecryptPCCService.partialDecryptPCC(context, input));
+			assertEquals(String.format("There must be delta_hat encrypted vote elements. [delta_hat: %s]", 2),
+					Throwables.getRootCause(exception).getMessage());
+
+		}
+
+		@Test
 		@DisplayName("already partially decrypted pCC throws IllegalArgumentException")
 		void alreadyPartiallyDecryptedPCC() {
 			final String verificationCardId = input.getVerificationCardId();
@@ -181,12 +206,15 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, 1);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(verificationCardStateService.isNotPartiallyDecrypted(verificationCardId)).thenReturn(false);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> partialDecryptPCCService.partialDecryptPCC(context, input));
-			assertEquals("The partial Choice Return Code has already been partially decrypted.", Throwables.getRootCause(exception).getMessage());
+			assertEquals("The partial Choice Return Codes have already been partially decrypted.", Throwables.getRootCause(exception).getMessage());
 		}
 
 	}
@@ -277,23 +305,8 @@ public class PartialDecryptPCCServiceTest extends TestGroupSetup {
 					.setCcrjChoiceReturnCodesEncryptionPublicKey(publicKey);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::createPartialDecryptPCCInput);
-			assertEquals("The encrypted vote must have exactly 1 phi.", Throwables.getRootCause(exception).getMessage());
-		}
-
-		@Test
-		@DisplayName("wrong size exponentiated encrypted vote throws IllegalArgumentException")
-		void wrongSizeExponentiatedEncryptedVote() {
-			final ElGamalMultiRecipientCiphertext wrongExponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(2);
-			final PartialDecryptPCCInputBuilder builder = new PartialDecryptPCCInputBuilder()
-					.setVerificationCardId(verificationCardId)
-					.setEncryptedVote(encryptedVote)
-					.setExponentiatedEncryptedVote(wrongExponentiatedEncryptedVote)
-					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
-					.setCcrjChoiceReturnCodesEncryptionSecretKey(secretKey)
-					.setCcrjChoiceReturnCodesEncryptionPublicKey(publicKey);
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::createPartialDecryptPCCInput);
-			assertEquals("The exponentiated encrypted vote must have exactly 1 phi.", Throwables.getRootCause(exception).getMessage());
+			assertEquals("The encrypted vote must have the same size as the exponentiated encrypted vote.",
+					Throwables.getRootCause(exception).getMessage());
 		}
 
 		@Test

@@ -6,12 +6,12 @@
 
         <div ng-if="showImport()">
             <input
-                    callback="import(path)"
+                    onchange="angular.element(this).scope().import(this)"
                     class="ng-hide"
                     id="input-folder-import"
-                    nwdirectory
                     ov-folder-input-model
-                    type="file" webkitdirectory
+                    type="file"
+                    accept=".sdm"
             />
             <md-button
                     class="md-raised md-secondary"

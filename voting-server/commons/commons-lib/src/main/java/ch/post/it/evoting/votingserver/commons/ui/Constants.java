@@ -73,8 +73,6 @@ public final class Constants {
 
 	public static final String QUERY_PARAMETER_OFFSET = "offset";
 
-	public static final String PARAMETER_PATH_CODESMAPPINGDATA = "pathCodesmappingdata";
-
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
 	public static final String PARAMETER_PATH_VERIFICATIONCARDDATA = "pathVerificationcarddata";

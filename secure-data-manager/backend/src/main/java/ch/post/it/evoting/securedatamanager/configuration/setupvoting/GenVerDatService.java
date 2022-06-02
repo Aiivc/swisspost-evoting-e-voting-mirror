@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
-import java.util.Objects;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
@@ -20,7 +19,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -29,6 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -49,18 +49,18 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 	private final HashService hashService;
 	private final BallotService ballotService;
-	private final CryptoPrimitives cryptoPrimitives;
+	private final Random random;
 	private final BallotBoxRepository ballotBoxRepository;
 
 	public GenVerDatService(
 			@Qualifier("cryptoPrimitivesHashService")
 			final HashService hashService,
 			final BallotService ballotService,
-			final CryptoPrimitives cryptoPrimitives,
+			final Random random,
 			final BallotBoxRepository ballotBoxRepository) {
 		this.hashService = hashService;
 		this.ballotService = ballotService;
-		this.cryptoPrimitives = cryptoPrimitives;
+		this.random = random;
 		this.ballotBoxRepository = ballotBoxRepository;
 	}
 
@@ -68,7 +68,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 	 * Initialize the control components' computation of the return codes.
 	 *
 	 * @param eligibleVoters       N<sub>E</sub>, the number of eligible voters. Must be strictly greater than 0.
-	 * @param encodedVotingOptions p&#771;, the encoded voting options as prime numbers. Must no contain any null.
+	 * @param encodedVotingOptions p&#771;, the encoded voting options as prime numbers.
 	 * @param verificationCardSet  the corresponding verification card set.
 	 * @return the generated verification data as a {@link GenVerDatOutput}.
 	 * @throws NullPointerException     if {@code encodedVotingOptions} is null.
@@ -80,29 +80,35 @@ public class GenVerDatService extends BaseVotingCardSetService {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public GenVerDatOutput genVerDat(final int eligibleVoters, final List<GqElement> encodedVotingOptions,
+	public GenVerDatOutput genVerDat(final int eligibleVoters, final GroupVector<GqElement, GqGroup> encodedVotingOptions,
 			final VerificationCardSet verificationCardSet, final ElGamalMultiRecipientPublicKey setupPublicKey) {
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(verificationCardSet);
 		checkArgument(eligibleVoters > 0, "The number of eligible voters must be strictly greater than 0.");
-		checkArgument(encodedVotingOptions.stream().allMatch(Objects::nonNull), "The encoded voting options must not contain any null elements.");
+
+		checkArgument(encodedVotingOptions.stream()
+				.map(GqElement::getValue)
+				.allMatch(BigIntegerOperationsService::isSmallPrime), "The encoded voting options must contain only prime elements.");
+
+		final GqGroup gqGroup = setupPublicKey.getGroup();
+		checkArgument(!encodedVotingOptions.contains(gqGroup.getGenerator()), "The encoded voting options must not contain the group generator.");
 
 		final int N_E = eligibleVoters;
-		final String ee = verificationCardSet.getElectionEventId();
+		final String ee = verificationCardSet.electionEventId();
 		final int l_ID = Constants.BASE16_ID_LENGTH;
+		final int l_SVK = 24;
 		final ImmutableList<GqElement> p_tilde = ImmutableList.copyOf(encodedVotingOptions);
 		final ElGamalMultiRecipientPublicKey pk_setup = setupPublicKey;
 		final int n = p_tilde.size();
 		final int omega = pk_setup.size();
 		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup secret key length.");
 
-		final GqGroup gqGroup = pk_setup.getGroup();
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
-		final RandomService randomService = new RandomService();
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(verificationCardSet));
 
 		// Output variables.
 		final List<String> vc = new ArrayList<>();
+		final List<String> SVK = new ArrayList<>();
 		final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs = new ArrayList<>();
 		final List<String> BCK = new ArrayList<>();
 		final List<ElGamalMultiRecipientCiphertext> c_pCC = new ArrayList<>();
@@ -111,8 +117,9 @@ public class GenVerDatService extends BaseVotingCardSetService {
 		// Algorithm.
 		List<String> L_pCC = new ArrayList<>();
 		for (int i = 0; i < N_E; i++) {
-			final String vc_id = cryptoPrimitives.genRandomBase16String(l_ID).toLowerCase();
-			final ElGamalMultiRecipientKeyPair verificationCardKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, randomService);
+			final String vc_id = random.genRandomBase16String(l_ID).toLowerCase();
+			final ElGamalMultiRecipientKeyPair verificationCardKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
+			final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase();
 
 			// Compute hpCC_id.
 			final List<GqElement> hpCC_id_elements = new ArrayList<>();
@@ -131,7 +138,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			final ElGamalMultiRecipientMessage hpCC_id = new ElGamalMultiRecipientMessage(hpCC_id_elements);
 
 			// Compute c_pCC_id.
-			final ZqElement hpCC_id_exponent = ZqElement.create(cryptoPrimitives.genRandomInteger(gqGroup.getQ()), zqGroup);
+			final ZqElement hpCC_id_exponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
 			final ElGamalMultiRecipientCiphertext c_pCC_id = ElGamalMultiRecipientCiphertext.getCiphertext(hpCC_id, hpCC_id_exponent, pk_setup);
 
 			// Generate BCK_id.
@@ -139,7 +146,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			String BCK_id;
 
 			do {
-				BCK_id = cryptoPrimitives.genUniqueDecimalStrings(l_BCK, 1).get(0);
+				BCK_id = random.genUniqueDecimalStrings(l_BCK, 1).get(0);
 			} while (stringToInteger(BCK_id).equals(BigInteger.ZERO));
 
 			// Compute c_ck_id.
@@ -149,11 +156,12 @@ public class GenVerDatService extends BaseVotingCardSetService {
 			final ElGamalMultiRecipientMessage hCK_id = new ElGamalMultiRecipientMessage(
 					Collections.singletonList(hashService.hashAndSquare(CK_id.getValue(), gqGroup)));
 
-			final ZqElement hCKExponent = ZqElement.create(cryptoPrimitives.genRandomInteger(gqGroup.getQ()), zqGroup);
+			final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
 			final ElGamalMultiRecipientCiphertext c_ck_id = ElGamalMultiRecipientCiphertext.getCiphertext(hCK_id, hCKExponent, pk_setup);
 
 			// Outputs.
 			vc.add(vc_id);
+			SVK.add(SVK_id);
 			verificationCardKeyPairs.add(verificationCardKeyPair);
 			BCK.add(BCK_id);
 			c_pCC.add(c_pCC_id);
@@ -163,6 +171,7 @@ public class GenVerDatService extends BaseVotingCardSetService {
 
 		return new GenVerDatOutput.Builder()
 				.setVerificationCardIds(vc)
+				.setStartVotingKeys(SVK)
 				.setVerificationCardKeyPairs(verificationCardKeyPairs)
 				.setPartialChoiceReturnCodesAllowList(L_pCC)
 				.setBallotCastingKeys(BCK)
@@ -185,8 +194,8 @@ public class GenVerDatService extends BaseVotingCardSetService {
 	}
 
 	private Ballot getBallot(final VerificationCardSet precomputeContext) {
-		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.getBallotBoxId());
-		return ballotService.getBallot(precomputeContext.getElectionEventId(), ballotId);
+		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.ballotBoxId());
+		return ballotService.getBallot(precomputeContext.electionEventId(), ballotId);
 	}
 
 }

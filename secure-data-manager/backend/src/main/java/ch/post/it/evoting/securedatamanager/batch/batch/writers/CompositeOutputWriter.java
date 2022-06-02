@@ -8,11 +8,15 @@ import java.util.List;
 
 import org.springframework.batch.item.support.CompositeItemWriter;
 
+import ch.post.it.evoting.securedatamanager.ConfigJobConfigChallenge;
+import ch.post.it.evoting.securedatamanager.ConfigJobConfigStandard;
 import ch.post.it.evoting.securedatamanager.batch.batch.GeneratedVotingCardOutput;
 
 /**
  * The purpose of this class is to filter out the outputs that are marked as error, before passing the valid ones to the 'delegate' writers (that do
- * the real writing)
+ * the real writing).
+ * <p>
+ * See delegated writers defined in {@link ConfigJobConfigChallenge#compositeOutputWriter} or {@link ConfigJobConfigStandard#compositeOutputWriter}.
  */
 public class CompositeOutputWriter extends CompositeItemWriter<GeneratedVotingCardOutput> {
 

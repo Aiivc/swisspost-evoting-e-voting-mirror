@@ -17,6 +17,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URL;
+import java.security.SignatureException;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -60,7 +61,7 @@ class ElectionEventContextServiceTest {
 	private static ElectionEventEntity electionEventEntity;
 
 	@BeforeAll
-	static void setUpAll() throws IOException, ResourceNotFoundException {
+	static void setUpAll() throws IOException, ResourceNotFoundException, SignatureException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL electionContextPayloadUrl = ElectionEventContextServiceTest.class.getResource(
 				"/electionEventContextServiceTest/election-event-context-payload.json");
@@ -86,9 +87,6 @@ class ElectionEventContextServiceTest {
 				mapper.writeValueAsBytes(electionEventContext.getChoiceReturnCodesEncryptionPublicKey()));
 		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEventId(electionEventEntity)).thenReturn(electionEventContextEntity);
 
-		final URL voteVerificationContextDataUrl = ElectionEventContextServiceTest.class.getResource(
-				"/electionEventContextServiceTest/voteVerificationContextData.json");
-
 		when(ENCRYPTION_PARAMETERS_SERVICE.retrieveElectionEventEncryptionParameters(electionEventId)).thenReturn(electionEventEntity);
 	}
 
@@ -107,7 +105,7 @@ class ElectionEventContextServiceTest {
 
 	@Test
 	@DisplayName("Failed serialization of an election event context throws UncheckedIOException")
-	void savingElectionEventContextFailedToSerializeThrows() throws JsonProcessingException {
+	void savingElectionEventContextFailedToSerializeThrows() throws JsonProcessingException, SignatureException {
 		electionEventContextService = new ElectionEventContextService(OBJECT_MAPPER, ELECTION_EVENT_CONTEXT_REPOSITORY, ENCRYPTION_PARAMETERS_SERVICE,
 				MESSAGE_BROKER_ORCHESTRATOR_CLIENT);
 		when(OBJECT_MAPPER.writeValueAsBytes(any())).thenThrow(JsonProcessingException.class);
@@ -168,9 +166,9 @@ class ElectionEventContextServiceTest {
 					() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId));
 		}
 		verify(ELECTION_EVENT_CONTEXT_REPOSITORY, times(1)).findByElectionEventId(any());
-		assertEquals(expected.getEncryptionParameters(), result.getEncryptionParameters());
-		assertEquals(expected.getElectionPublicKey().getKeyElements(), result.getElectionPublicKey().getKeyElements());
-		assertEquals(expected.getChoiceReturnCodesEncryptionPublicKey().getKeyElements(),
-				result.getChoiceReturnCodesEncryptionPublicKey().getKeyElements());
+		assertEquals(expected.encryptionParameters(), result.encryptionParameters());
+		assertEquals(expected.electionPublicKey().getKeyElements(), result.electionPublicKey().getKeyElements());
+		assertEquals(expected.choiceReturnCodesEncryptionPublicKey().getKeyElements(),
+				result.choiceReturnCodesEncryptionPublicKey().getKeyElements());
 	}
 }

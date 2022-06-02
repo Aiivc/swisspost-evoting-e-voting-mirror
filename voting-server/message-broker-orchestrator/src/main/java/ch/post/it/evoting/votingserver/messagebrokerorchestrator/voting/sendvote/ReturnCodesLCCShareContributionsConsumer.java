@@ -15,8 +15,8 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.Context;
-import ch.post.it.evoting.domain.voting.LongReturnCodesShare;
-import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.aggregator.AggregatorService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 
@@ -38,18 +38,17 @@ public class ReturnCodesLCCShareContributionsConsumer {
 	@RabbitListener(queues = "#{queueNameResolver.get(\"CREATE_LCC_SHARE_RESPONSE_PATTERN\")}")
 	public void consumer(final Message message) throws IOException {
 
-		final String correlationId = message.getMessageProperties().getCorrelationId();
-		checkNotNull(correlationId, "Correlation Id should not be null");
+		final String correlationId = checkNotNull(message.getMessageProperties().getCorrelationId());
 
 		final byte[] encodedResponse = message.getBody();
-		final LongReturnCodesSharePayload longReturnCodesSharePayload = objectMapper.readValue(encodedResponse,
-				LongReturnCodesSharePayload.class);
+		final LongChoiceReturnCodesSharePayload longChoiceReturnCodesSharePayload = objectMapper.readValue(encodedResponse,
+				LongChoiceReturnCodesSharePayload.class);
 
-		final LongReturnCodesShare longReturnCodesShare = longReturnCodesSharePayload.getLongReturnCodesShare();
-		final String contextId = String.join("-",
-				Arrays.asList(longReturnCodesShare.getElectionEventId(), longReturnCodesShare.getVerificationCardSetId(),
-						longReturnCodesShare.getVerificationCardId()));
-		final Integer nodeId = longReturnCodesShare.getNodeId();
+		final LongChoiceReturnCodesShare longChoiceReturnCodesShare = longChoiceReturnCodesSharePayload.getLongChoiceReturnCodesShare();
+		final String contextId = String.join("-", Arrays.asList(longChoiceReturnCodesShare.electionEventId(),
+				longChoiceReturnCodesShare.verificationCardSetId(),
+				longChoiceReturnCodesShare.verificationCardId()));
+		final int nodeId = longChoiceReturnCodesShare.nodeId();
 
 		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE, nodeId);
 

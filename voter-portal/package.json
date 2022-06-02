@@ -1,6 +1,6 @@
 {
 	"name": "voter-portal",
-	"version": "0.14.2-0",
+	"version": "0.14.2-1",
 	"license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved except the Bootstrap resources, which were developed by Twitter.",
 	"private": true,
 	"scripts": {

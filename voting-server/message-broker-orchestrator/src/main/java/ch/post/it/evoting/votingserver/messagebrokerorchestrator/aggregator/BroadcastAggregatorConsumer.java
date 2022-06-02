@@ -40,7 +40,7 @@ public class BroadcastAggregatorConsumer {
 		final byte[] encodedAggregatorEvent = message.getBody();
 		final BroadcastAggregatorMessage broadcastAggregatorMessage = objectMapper.readValue(encodedAggregatorEvent,
 				BroadcastAggregatorMessage.class);
-		final String correlationId = broadcastAggregatorMessage.getCorrelationId();
+		final String correlationId = broadcastAggregatorMessage.correlationId();
 		checkNotNull(correlationId, "Correlation Id should not be null");
 
 		LOGGER.info("Received aggregator message for correlation Id {} ", correlationId);

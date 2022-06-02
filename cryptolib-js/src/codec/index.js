@@ -161,8 +161,8 @@ module.exports = {
 	 */
 	binaryEncode: function (bytes) {
 		let encoded = '';
-		for (let i = 0; i < bytes.length; i++) {
-			encoded += String.fromCharCode(bytes[i]);
+		for (const byte of bytes) {
+			encoded += String.fromCharCode(byte);
 		}
 
 		return encoded;

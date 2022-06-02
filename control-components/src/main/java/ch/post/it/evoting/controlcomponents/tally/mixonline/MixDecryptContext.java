@@ -8,11 +8,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 
-public class MixDecryptContext {
-
-	private final String electionEventId;
-	private final String ballotBoxId;
-	private final int numberOfAllowedWriteInsPlusOne;
+public record MixDecryptContext(String electionEventId, String ballotBoxId, int numberOfAllowedWriteInsPlusOne) {
 
 	/**
 	 * Constructs a MixDecryptContext object.
@@ -24,22 +20,10 @@ public class MixDecryptContext {
 	 * @throws IllegalArgumentException  if the number of allowed write-ins plus one is not strictly positive.
 	 * @throws FailedValidationException if the election event Id or the ballot box Id are not valid UUIDs.
 	 */
-	public MixDecryptContext(final String electionEventId, final String ballotBoxId, final int numberOfAllowedWriteInsPlusOne) {
-		this.electionEventId = validateUUID(electionEventId);
-		this.ballotBoxId = validateUUID(ballotBoxId);
+	public MixDecryptContext {
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
 		checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly positive.");
-		this.numberOfAllowedWriteInsPlusOne = numberOfAllowedWriteInsPlusOne;
 	}
 
-	public String getElectionEventId() {
-		return electionEventId;
-	}
-
-	public String getBallotBoxId() {
-		return ballotBoxId;
-	}
-
-	public int getNumberOfAllowedWriteInsPlusOne() {
-		return numberOfAllowedWriteInsPlusOne;
-	}
 }

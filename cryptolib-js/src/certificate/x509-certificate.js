@@ -43,8 +43,8 @@ module.exports = X509Certificate;
  * @property {KeyUsageExtension} keyUsageExtension The key usage extension of
  *           the certificate.
  */
-function X509Certificate(certificate) {
-	const _forgeCertificate = forge.pki.certificateFromPem(certificate, true);
+function X509Certificate(x509Certificate) {
+	const _forgeCertificate = forge.pki.certificateFromPem(x509Certificate, true);
 
 	validator.checkIsDefinedAndNotNull(
         _forgeCertificate.publicKey, 'Public key of certificate');

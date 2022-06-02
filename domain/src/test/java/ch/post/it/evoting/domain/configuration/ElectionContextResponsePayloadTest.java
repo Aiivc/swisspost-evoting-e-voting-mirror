@@ -15,14 +15,14 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 
 class ElectionContextResponsePayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	private static final Random random = new RandomService();
 	private static ElectionContextResponsePayload electionContextResponsePayload;
 	private static ObjectNode rootNode;
 
@@ -30,7 +30,7 @@ class ElectionContextResponsePayloadTest {
 	static void setupAll() {
 
 		// Create payload.
-		final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 		final int nodeId = 1;
 		electionContextResponsePayload = new ElectionContextResponsePayload(nodeId, electionEventId);
 

@@ -33,16 +33,15 @@ import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificate
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.domain.election.payload.verify.CryptolibPayloadVerifier;
 import ch.post.it.evoting.domain.election.payload.verify.PayloadVerifier;
-import ch.post.it.evoting.securedatamanager.batch.batch.EncryptedLongReturnCodesCombiner;
 import ch.post.it.evoting.securedatamanager.batch.batch.GeneratedVotingCardOutput;
 import ch.post.it.evoting.securedatamanager.batch.batch.NodeContributions;
+import ch.post.it.evoting.securedatamanager.batch.batch.NodeContributionsProcessor;
 import ch.post.it.evoting.securedatamanager.batch.batch.VotingCardGenerationJobExecutionContext;
 import ch.post.it.evoting.securedatamanager.batch.batch.VotingCardGenerator;
 import ch.post.it.evoting.securedatamanager.batch.batch.listeners.VotingCardGeneratedOutputWriterListener;
-import ch.post.it.evoting.securedatamanager.batch.batch.readers.ComputedValuesReader;
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.NodeContributionsReader;
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.OutputQueueReader;
-import ch.post.it.evoting.securedatamanager.batch.batch.writers.CodesMappingTableWriter;
+import ch.post.it.evoting.securedatamanager.batch.batch.readers.VerificationCardIdValuesReader;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.CompositeOutputWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.CredentialDataWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.ExtendedAuthenticationWriter;
@@ -50,7 +49,7 @@ import ch.post.it.evoting.securedatamanager.batch.batch.writers.GeneratedVotingC
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.VerificationCardDataWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.VoterInformationWriter;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.domain.VcIdCombinedReturnCodesGenerationValues;
+import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.AuthenticationKeyGenerator;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.AuthenticationKeyGeneratorStrategyType;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ChallengeGenerator;
@@ -115,9 +114,7 @@ public class ConfigJobConfig {
 	}
 
 	/**
-	 * This step loads all input data received from the request, necessary for voting card generation, in to the spring batch job execution context
-	 *
-	 * @return the step
+	 * This step loads all input data received from the request into the Spring Batch job execution context.
 	 */
 	@Bean
 	public Step prepareJobExecutionContextStep(final CommonBatchInfrastructure commonBatchInfrastructure,
@@ -126,10 +123,7 @@ public class ConfigJobConfig {
 	}
 
 	/**
-	 * This step creates and stores in a 'cache' bean some extra complex classes needed for the voting card generation that are not possible (or easy)
-	 * to store in the standard spring batch job execution context.
-	 *
-	 * @return the step
+	 * This step generates an extended Spring Batch job execution context.
 	 */
 	@Bean
 	public Step prepareVotingCardGenerationDataStep(final CommonBatchInfrastructure commonBatchInfrastructure,
@@ -138,43 +132,58 @@ public class ConfigJobConfig {
 				.build();
 	}
 
+	/**
+	 * This step generates a list of verificationCardIds from the node contributions.
+	 */
 	@Bean
-	public Step verificationAndCombinationStep(final ItemWriter<List<VcIdCombinedReturnCodesGenerationValues>> computedValuesWriter,
+	public Step readNodeContributionsStep(final ItemWriter<List<VerificationCardIdValues>> computedValuesWriter,
 			final CommonBatchInfrastructure commonBatchInfrastructure, final NodeContributionsReader nodeContributionsReader,
-			final EncryptedLongReturnCodesCombiner encryptedLongReturnCodesCombiner, final StepExecutionListener nodeContributionsStepListener) {
-		final CompositeItemWriter<List<VcIdCombinedReturnCodesGenerationValues>> compositeComptuedValuesWriter = new CompositeItemWriter<>();
-		compositeComptuedValuesWriter.setDelegates(Collections.singletonList(computedValuesWriter));
+			final NodeContributionsProcessor nodeContributionsProcessor, final StepExecutionListener nodeContributionsStepListener) {
+		final CompositeItemWriter<List<VerificationCardIdValues>> compositeVerificationCardIdValuesWriter = new CompositeItemWriter<>();
+		compositeVerificationCardIdValuesWriter.setDelegates(Collections.singletonList(computedValuesWriter));
 
-		return commonBatchInfrastructure.getStepBuilder("verificationAndCombinationStep")
-				.<NodeContributions, List<VcIdCombinedReturnCodesGenerationValues>>chunk(1)
-				.reader(nodeContributionsReader).processor(encryptedLongReturnCodesCombiner)
-				.writer(compositeComptuedValuesWriter).listener(nodeContributionsStepListener).build();
+		return commonBatchInfrastructure
+				.getStepBuilder("readNodeContributionsStep")
+				.<NodeContributions, List<VerificationCardIdValues>>chunk(1)
+				.reader(nodeContributionsReader)
+				.processor(nodeContributionsProcessor)
+				.writer(compositeVerificationCardIdValuesWriter)
+				.listener(nodeContributionsStepListener)
+				.build();
 	}
 
 	/**
-	 * This step generates the voting cards and other associated data one by one and puts them in a queue used as a buffer for writing to the various
-	 * output files.
-	 *
-	 * @return the step
+	 * This step generates the Spring Batch part of the voting cards and puts them in a queue used as a buffer for writing to the various output
+	 * files.
 	 */
 	@Bean
-	public Step generateVotingCardStep(final CommonBatchInfrastructure commonBatchInfrastructure, final ComputedValuesReader computedValuesReader,
+	public Step generateVotingCardStep(final CommonBatchInfrastructure commonBatchInfrastructure,
+			final VerificationCardIdValuesReader verificationCardIdValuesReader,
 			final VotingCardGenerator votingCardGenerator, final GeneratedVotingCardOutputWriter generatedVotingCardOutputWriter,
 			final TaskExecutor stepExecutor, final StepExecutionListener votingCardGenerationStepListener,
 			@Value("${spring.batch.steps.concurrency:4}")
 			final String stepConcurrency) {
-		return commonBatchInfrastructure.getStepBuilder("generateVotingCardStep")
-				.<VcIdCombinedReturnCodesGenerationValues, GeneratedVotingCardOutput>chunk(1).reader(computedValuesReader)
-				.processor(votingCardGenerator).writer(generatedVotingCardOutputWriter)
+		return commonBatchInfrastructure
+				.getStepBuilder("generateVotingCardStep")
+				.<VerificationCardIdValues, GeneratedVotingCardOutput>chunk(1)
+				.reader(verificationCardIdValuesReader)
+				.processor(votingCardGenerator)
+				.writer(generatedVotingCardOutputWriter)
 				.taskExecutor(stepExecutor)
-				.throttleLimit(Integer.parseInt(stepConcurrency)).listener(votingCardGenerationStepListener).build();
+				.throttleLimit(Integer.parseInt(stepConcurrency))
+				.listener(votingCardGenerationStepListener)
+				.build();
 	}
 
+	/**
+	 * This step writes the Spring Batch part of the voting cards to the various output files.
+	 */
 	@Bean
-	public Step writeOutputStep(final CommonBatchInfrastructure commonBatchInfrastructure, final OutputQueueReader generationOutputQueueReader,
+	public Step writeVotingCardOutputStep(final CommonBatchInfrastructure commonBatchInfrastructure,
+			final OutputQueueReader generationOutputQueueReader,
 			final CompositeOutputWriter compositeOutputWriter,
 			final VotingCardGeneratedOutputWriterListener votingCardGeneratedOutputWriterListener) {
-		return commonBatchInfrastructure.getStepBuilder("writeOutputStep").<GeneratedVotingCardOutput, GeneratedVotingCardOutput>chunk(1)
+		return commonBatchInfrastructure.getStepBuilder("writeVotingCardOutputStep").<GeneratedVotingCardOutput, GeneratedVotingCardOutput>chunk(1)
 				.reader(generationOutputQueueReader)
 				.writer(compositeOutputWriter)
 				.listener(votingCardGeneratedOutputWriterListener).build();
@@ -211,7 +220,7 @@ public class ConfigJobConfig {
 
 	@Bean
 	@JobScope
-	BlockingQueue<VcIdCombinedReturnCodesGenerationValues> computedValuesQueue(
+	BlockingQueue<VerificationCardIdValues> verificationCardIdValuesQueue(
 			@Value("${spring.batch.steps.queue.capacity:1000}")
 			final int queueCapacity) {
 		return new LinkedBlockingQueue<>(queueCapacity);
@@ -253,14 +262,13 @@ public class ConfigJobConfig {
 		return authenticationGeneratorFactory.createStrategy(authenticationKeyGeneratorStrategyType);
 	}
 
-	protected FlowBuilder<Flow> verificationCombinationAndGenerationFlow(final Step verificationAndCombinationStep, final Step generateVotingCardStep,
-			final Step writeOutputStep, final TaskExecutor stepExecutor) {
-		final Flow verificationAndCombinationFlow = new FlowBuilder<Flow>("verificationAndCombinationFlow").start(verificationAndCombinationStep)
-				.end();
+	protected FlowBuilder<Flow> readAndGenerationFlow(final Step readNodeContributionsStep, final Step generateVotingCardStep,
+			final Step writeVotingCardOutputStep, final TaskExecutor stepExecutor) {
+		final Flow readFlow = new FlowBuilder<Flow>("readFlow").start(readNodeContributionsStep).end();
 		final Flow generationFlow = new FlowBuilder<Flow>("generationFlow").start(generateVotingCardStep).end();
-		final Flow writingFlow = new FlowBuilder<Flow>("writingFlow").start(writeOutputStep).end();
+		final Flow writingFlow = new FlowBuilder<Flow>("writingFlow").start(writeVotingCardOutputStep).end();
 
-		return new FlowBuilder<Flow>("processingFlow").split(stepExecutor).add(verificationAndCombinationFlow, generationFlow, writingFlow);
+		return new FlowBuilder<Flow>("processingFlow").split(stepExecutor).add(readFlow, generationFlow, writingFlow);
 	}
 
 	protected FlowBuilder<Flow> postProcessingFlow(final Step writeVerificationDataStep) {
@@ -283,13 +291,6 @@ public class ConfigJobConfig {
 		final Path path = commonBatchInfrastructure.getDataSerializationProvider(basePath, votingCardSetId, verificationCardSetId)
 				.getTempExtendedAuth("");
 		return new ExtendedAuthenticationWriter(path, maxNumCredentialsPerFile);
-	}
-
-	protected CodesMappingTableWriter codesMappingTableWriter(final CommonBatchInfrastructure commonBatchInfrastructure, final String basePath,
-			final String votingCardSetId, final String verificationCardSetId, final int maxNumCredentialsPerFile) {
-		final Path path = commonBatchInfrastructure.getDataSerializationProvider(basePath, votingCardSetId, verificationCardSetId)
-				.getCodesMappingTablesContextData();
-		return new CodesMappingTableWriter(path, maxNumCredentialsPerFile);
 	}
 
 	protected CredentialDataWriter credentialDataWriter(final CommonBatchInfrastructure commonBatchInfrastructure, final String basePath,

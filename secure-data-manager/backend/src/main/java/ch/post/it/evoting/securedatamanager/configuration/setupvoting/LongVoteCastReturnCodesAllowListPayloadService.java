@@ -6,8 +6,6 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Optional;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -51,7 +49,7 @@ public class LongVoteCastReturnCodesAllowListPayloadService {
 	 *
 	 * @param electionEventId       the election event id to check. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
-	 * @return {@code true} if the vote cast return codes allow list payload is present, {@code false} otherwise.
+	 * @return {@code true} if the long vote cast return codes allow list payload is present, {@code false} otherwise.
 	 * @throws NullPointerException      if {@code electionEventId} or {@code verificationCardSetId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is not a valid UUID.
 	 */
@@ -68,16 +66,19 @@ public class LongVoteCastReturnCodesAllowListPayloadService {
 	 *
 	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
-	 * @return the vote cast return codes allow list payload for this {@code electionEventId} as {@link Optional}.
+	 * @return the long vote cast return codes allow list payload for this {@code electionEventId} and {@code verificationCardSetId}.
 	 * @throws NullPointerException      if {@code electionEventId} or {@code verificationCardSetId} is null.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is not a valid UUID.
 	 */
-	public Optional<LongVoteCastReturnCodesAllowListPayload> load(final String electionEventId, final String verificationCardSetId) {
+	public LongVoteCastReturnCodesAllowListPayload load(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
 		return longVoteCastReturnCodesAllowListPayloadFileRepository.findByElectionEventIdAndVerificationCardSetId(electionEventId,
-				verificationCardSetId);
+						verificationCardSetId)
+				.orElseThrow(() -> new IllegalStateException(String.format(
+						"Requested long vote cast return codes allow list payload is not present. [electionEventId: %s, verificationCardSetId: %s]",
+						electionEventId, verificationCardSetId)));
 	}
 
 }

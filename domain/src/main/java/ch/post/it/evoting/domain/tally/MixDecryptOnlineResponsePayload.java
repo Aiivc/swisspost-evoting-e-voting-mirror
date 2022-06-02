@@ -14,12 +14,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 
 @JsonPropertyOrder({ "mixnetInitialPayload", "mixnetShufflePayload" })
-public class MixDecryptOnlineResponsePayload {
-
-	@JsonProperty
-	private final MixnetInitialPayload mixnetInitialPayload;
-	@JsonProperty
-	private final MixnetShufflePayload mixnetShufflePayload;
+public record MixDecryptOnlineResponsePayload(@JsonProperty MixnetInitialPayload mixnetInitialPayload,
+											  @JsonProperty MixnetShufflePayload mixnetShufflePayload) {
 
 	@JsonCreator
 	public MixDecryptOnlineResponsePayload(
@@ -37,11 +33,4 @@ public class MixDecryptOnlineResponsePayload {
 		this.mixnetShufflePayload = mixnetShufflePayload;
 	}
 
-	public MixnetInitialPayload getMixnetInitialPayload() {
-		return mixnetInitialPayload;
-	}
-
-	public MixnetShufflePayload getMixnetShufflePayload() {
-		return mixnetShufflePayload;
-	}
 }

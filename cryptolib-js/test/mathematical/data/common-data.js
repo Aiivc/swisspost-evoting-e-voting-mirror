@@ -236,8 +236,8 @@ function CommonTestData() {
 	const _multiGroupElements = [];
 	let value;
 	let element;
-	for (let i = 0; i < _multiGroupElementValueArray.length; i++) {
-		value = new BigInteger(_multiGroupElementValueArray[i]);
+	for (const _multiGroupElementValue of _multiGroupElementValueArray) {
+		value = new BigInteger(_multiGroupElementValue);
 		element = mathService.newZpGroupElement(_p, _q, value);
 		_multiGroupElementValues.push(value);
 		_multiGroupElements.push(element);

@@ -62,7 +62,7 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
 public class BallotBoxRepositoryImplTest {
 
 	public static final String VOTING_CARD_ID = "1";
-	private static final String encryptedOptions = "132412342134;asdfasdfasdf.AVeryLongStringWithTheEncryptedOptionsafasdf12312423asdfnmlourjvlmaldjfoqwer14ad34fas1avjsjjj;.";
+	private static final String encryptedVote = "132412342134;asdfasdfasdf.AVeryLongStringWithTheEncryptedOptionsafasdf12312423asdfnmlourjvlmaldjfoqwer14ad34fas1avjsjjj;.";
 	@Spy
 	@InjectMocks
 	private static BallotBoxRepository ballotBoxRepository = new BallotBoxRepositoryImpl();
@@ -104,7 +104,7 @@ public class BallotBoxRepositoryImplTest {
 		vote.setTenantId(tenantId);
 		vote.setBallotId(ballotId);
 		vote.setBallotBoxId(ballotBoxId);
-		vote.setEncryptedOptions(encryptedOptions);
+		vote.setEncryptedVote(encryptedVote);
 
 		final ComputeResults computationResults = new ComputeResults();
 		computationResults.setComputationResults("computationResults");
@@ -131,7 +131,7 @@ public class BallotBoxRepositoryImplTest {
 		vote.setTenantId(tenantId);
 		vote.setBallotId(ballotId);
 		vote.setBallotBoxId(ballotBoxId);
-		vote.setEncryptedOptions(encryptedOptions);
+		vote.setEncryptedVote(encryptedVote);
 
 		final ComputeResults computationResults = new ComputeResults();
 		computationResults.setComputationResults("computationResults");
@@ -154,7 +154,7 @@ public class BallotBoxRepositoryImplTest {
 		vote.setTenantId(tenantId);
 		vote.setBallotId(ballotId);
 		vote.setBallotBoxId(ballotBoxId);
-		vote.setEncryptedOptions(encryptedOptions);
+		vote.setEncryptedVote(encryptedVote);
 
 		final ComputeResults computationResults = new ComputeResults();
 		computationResults.setComputationResults("computationResults");
@@ -182,7 +182,7 @@ public class BallotBoxRepositoryImplTest {
 		vote.setTenantId(tenantId);
 		vote.setBallotId(ballotId);
 		vote.setBallotBoxId(ballotBoxId);
-		vote.setEncryptedOptions(encryptedOptions);
+		vote.setEncryptedVote(encryptedVote);
 
 		final ComputeResults computationResults = new ComputeResults();
 		computationResults.setComputationResults("computationResults");

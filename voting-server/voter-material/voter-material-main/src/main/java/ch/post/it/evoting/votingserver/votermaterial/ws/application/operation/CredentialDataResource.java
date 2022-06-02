@@ -9,6 +9,7 @@ import static java.nio.file.Files.delete;
 import static java.nio.file.Files.newBufferedReader;
 import static java.text.MessageFormat.format;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -31,6 +32,7 @@ import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
 
@@ -41,6 +43,7 @@ import com.fasterxml.jackson.databind.MappingIterator;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
+import ch.post.it.evoting.domain.configuration.CredentialDataPayload;
 import ch.post.it.evoting.domain.csv.CsvObjectReader;
 import ch.post.it.evoting.domain.election.model.certificate.CertificateEntity;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
@@ -119,8 +122,7 @@ public class CredentialDataResource {
 	}
 
 	/**
-	 * Saves a set of credential data given the tenant, the election event id and the voting card set
-	 * identifier.
+	 * Saves a set of credential data given the tenant, the election event id and the voting card set identifier.
 	 *
 	 * @param tenantId        - the tenant identifier.
 	 * @param electionEventId - the election event identifier.
@@ -133,7 +135,7 @@ public class CredentialDataResource {
 	 */
 	@POST
 	@javax.ws.rs.Path(SAVE_CREDENTIAL_DATA_PATH)
-	@Consumes("text/csv")
+	@Consumes(MediaType.APPLICATION_JSON)
 	public Response saveCredentialData(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
 					String trackingId,
@@ -146,7 +148,7 @@ public class CredentialDataResource {
 			@PathParam(QUERY_PARAMETER_ADMIN_BOARD_ID)
 			final String adminBoardId,
 			@NotNull
-			final InputStream data,
+			final CredentialDataPayload credentialDataPayload,
 			@Context
 			final HttpServletRequest request) throws ApplicationException, IOException {
 
@@ -157,7 +159,7 @@ public class CredentialDataResource {
 				tenantId);
 		validateParameters(tenantId, electionEventId, votingCardSetId, adminBoardId);
 
-		Path file = createTemporaryFile(data);
+		final Path file = createTemporaryFile(new ByteArrayInputStream(credentialDataPayload.content()));
 		try {
 			if (verifyAndRemoveSignature(adminBoardId, file)) {
 				saveCredentialData(tenantId, electionEventId, file);

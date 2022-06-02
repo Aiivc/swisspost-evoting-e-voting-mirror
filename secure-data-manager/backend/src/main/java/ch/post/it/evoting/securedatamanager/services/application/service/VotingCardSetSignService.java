@@ -142,9 +142,7 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 					boolean failed = false;
 					try {
 						final String name = csvPath.getFileName().toString();
-						if ((name.startsWith(Constants.CONFIG_FILE_NAME_CODES_MAPPING) && name.endsWith(Constants.CSV)) || (
-								name.startsWith(Constants.CONFIG_FILE_VERIFICATION_CARD_DATA) && name.endsWith(Constants.CSV))) {
-
+						if ((name.startsWith(Constants.CONFIG_FILE_VERIFICATION_CARD_DATA) && name.endsWith(Constants.CSV))) {
 							LOGGER.info(TWO_PARAMETERS_LOGGER_STRING, Constants.SIGNING_FILE, name);
 							final String signatureB64 = signatureService.signCSV(privateKey, csvPath.toFile());
 							LOGGER.info(Constants.SAVING_SIGNATURE);
@@ -231,7 +229,8 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 					boolean failed = false;
 					try {
 						final String name = csvPath.getFileName().toString();
-						if ((name.startsWith(Constants.PRINTING_DATA) && name.endsWith(Constants.CSV))) {
+						if ((name.startsWith(Constants.PRINTING_DATA) && name.endsWith(Constants.CSV)) || (
+								name.startsWith(Constants.PARTIAL_PRINTING_DATA) && name.endsWith(Constants.CSV))) {
 							LOGGER.info(TWO_PARAMETERS_LOGGER_STRING, Constants.SIGNING_FILE, name);
 							final String signatureB64 = signatureService.signCSV(privateKey, csvPath.toFile());
 							LOGGER.info(Constants.SAVING_SIGNATURE);

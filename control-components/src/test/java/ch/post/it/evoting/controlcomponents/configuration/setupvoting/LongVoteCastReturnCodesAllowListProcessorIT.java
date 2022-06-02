@@ -38,7 +38,7 @@ import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -54,7 +54,7 @@ import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCod
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestBase {
 
-	private static final String VERIFICATION_CARD_SET_ID = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = new RandomService().genRandomBase16String(32).toLowerCase();
 	private static final List<String> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST = Arrays.asList("A", "B");
 
 	private static LongVoteCastReturnCodesAllowListPayload signedLongVoteCastReturnCodesAllowListPayload;
@@ -137,7 +137,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 		final LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload =
 				objectMapper.readValue(responseMessage.getBody(), LongVoteCastReturnCodesAllowListResponsePayload.class);
 
-		assertEquals(1, longVoteCastReturnCodesAllowListResponsePayload.getNodeId());
-		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.getElectionEventId());
+		assertEquals(1, longVoteCastReturnCodesAllowListResponsePayload.nodeId());
+		assertEquals(electionEventId, longVoteCastReturnCodesAllowListResponsePayload.electionEventId());
 	}
 }

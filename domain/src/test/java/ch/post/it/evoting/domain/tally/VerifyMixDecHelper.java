@@ -13,8 +13,8 @@ import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
@@ -38,7 +38,7 @@ import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
 public class VerifyMixDecHelper {
 
 	private static final int l_ID = 32;
-	private static final CryptoPrimitives cryptoPrimitivesService = CryptoPrimitivesService.get();
+	private static final Random randomService = new RandomService();
 	private static final ElGamalService elGamalService = new ElGamalService();
 
 	private final GqGroup gqGroup;
@@ -54,7 +54,7 @@ public class VerifyMixDecHelper {
 	}
 
 	public ElectionEventContext createElectionEventContext(final String electionEventId, final String ballotBoxId, final int l) {
-		final String verificationCardSetId = cryptoPrimitivesService.genRandomBase16String(l_ID).toLowerCase();
+		final String verificationCardSetId = randomService.genRandomBase16String(l_ID).toLowerCase();
 		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, l - 1);
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
 
@@ -64,13 +64,13 @@ public class VerifyMixDecHelper {
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getCcrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
+				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::getCcmElectionPublicKey),
+						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmElectionPublicKeys);
@@ -85,8 +85,8 @@ public class VerifyMixDecHelper {
 	ElectionEventContext createElectionEventContext(final String electionEventId, final int verificationCardSetContextNbr, final int l) {
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = Stream.generate(() -> {
-					final String verificationCardSetId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
-					final String ballotBoxId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
+					final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
+					final String ballotBoxId = new RandomService().genRandomBase16String(32).toLowerCase();
 					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1);
 				})
 				.limit(5)
@@ -100,13 +100,13 @@ public class VerifyMixDecHelper {
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getCcrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
+				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::getCcmElectionPublicKey),
+						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmElectionPublicKeys);

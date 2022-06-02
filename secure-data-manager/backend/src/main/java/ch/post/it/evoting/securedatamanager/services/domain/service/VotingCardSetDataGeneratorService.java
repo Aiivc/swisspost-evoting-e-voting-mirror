@@ -19,6 +19,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.batch.core.BatchStatus;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
@@ -30,17 +31,17 @@ import ch.post.it.evoting.securedatamanager.commons.domain.StartVotingCardGenera
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.api.ConfigurationService;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.VotersParametersHolder;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerationType;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VotingCardSetGenerationStatusEvent;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.service.PlatformRootCAService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.config.VotingCardGenerationJobStatus;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.VotersParametersHolderAdapter;
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.progress.VotingCardSetProgressManagerService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
@@ -58,37 +59,33 @@ public class VotingCardSetDataGeneratorService {
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ElectionEventRepository electionEventRepository;
 	private final PathResolver pathResolver;
-	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final VotingCardSetProgressManagerService votingCardSetProgressManagerService;
 	private final PlatformRootCAService platformRootCAService;
 	private final ConfigurationService configurationService;
 	private final VotersParametersHolderAdapter votersParametersHolderAdapter;
-
+	private final ApplicationEventPublisher applicationEventPublisher;
 	@Value("${tenantID}")
 	private String tenantId;
-
 	@Value("${credential.auth.certificate.properties}")
 	private String credentialAuthCertificateProperties;
-
 	@Value("${verification.card.set.certificate.properties}")
 	private String verificationCardSetCertificateProperties;
-
 	private ExecutorService jobCompletionExecutor;
 
 	public VotingCardSetDataGeneratorService(final VotingCardSetRepository votingCardSetRepository, final BallotBoxRepository ballotBoxRepository,
 			final ElectionEventRepository electionEventRepository, final PathResolver pathResolver,
-			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetProgressManagerService votingCardSetProgressManagerService, final PlatformRootCAService platformRootCAService,
-			final ConfigurationService configurationService, final VotersParametersHolderAdapter votersParametersHolderAdapter) {
+			final ConfigurationService configurationService, final VotersParametersHolderAdapter votersParametersHolderAdapter,
+			final ApplicationEventPublisher applicationEventPublisher) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.electionEventRepository = electionEventRepository;
 		this.pathResolver = pathResolver;
-		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.votingCardSetProgressManagerService = votingCardSetProgressManagerService;
 		this.platformRootCAService = platformRootCAService;
 		this.configurationService = configurationService;
 		this.votersParametersHolderAdapter = votersParametersHolderAdapter;
+		this.applicationEventPublisher = applicationEventPublisher;
 	}
 
 	@PostConstruct
@@ -96,18 +93,18 @@ public class VotingCardSetDataGeneratorService {
 		jobCompletionExecutor = Executors.newCachedThreadPool();
 	}
 
-	public DataGeneratorResponse generate(final String id, final String electionEventId) {
+	public DataGeneratorResponse generate(final String electionEventId, final String votingCardSetId) {
 		final DataGeneratorResponse result = new DataGeneratorResponse();
 
 		try {
 
 			// basic validation of the input
-			if (id == null || id.isEmpty()) {
+			if (votingCardSetId == null || votingCardSetId.isEmpty()) {
 				result.setSuccessful(false);
 				return result;
 			}
 
-			final String votingCardSetAsJson = votingCardSetRepository.find(id);
+			final String votingCardSetAsJson = votingCardSetRepository.find(votingCardSetId);
 			// simple check if there is a voting card set data returned
 			if (JsonConstants.EMPTY_OBJECT.equals(votingCardSetAsJson)) {
 				result.setSuccessful(false);
@@ -142,7 +139,7 @@ public class VotingCardSetDataGeneratorService {
 			createVotingCardSetInput.setEeID(electionEventId);
 			createVotingCardSetInput.setNumberVotingCards(votingCardSet.getInt(JSON_PARAM_NAME_NR_OF_VC_TO_GENERATE));
 			createVotingCardSetInput.setVerificationCardSetID(verificationCardSetId);
-			createVotingCardSetInput.setVotingCardSetID(id);
+			createVotingCardSetInput.setVotingCardSetID(votingCardSetId);
 			createVotingCardSetInput.setVotingCardSetAlias(votingCardSet.getString(JsonConstants.ALIAS, ""));
 			createVotingCardSetInput.setPlatformRootCACertificate(PemUtils.certificateToPem(platformRootCAService.load()));
 			createVotingCardSetInput.setCreateVotingCardSetCertificateProperties(getCertificateProperties());
@@ -152,8 +149,8 @@ public class VotingCardSetDataGeneratorService {
 			try {
 				startJobResponse = configurationService.startVotingCardGenerationJob(tenantId, electionEventId, holder);
 			} catch (final Exception e) {
-				LOGGER.error(String.format("Failed to start voting card generation job. [electionEventId=%s, ballotId=%s, ballotBoxId=%s]",
-						electionEventId, ballotId, ballotBoxId), e);
+				LOGGER.error("Failed to start voting card generation job. [electionEventId={}, ballotId={}, ballotBoxId={}]", electionEventId,
+						ballotId, ballotBoxId);
 				result.setSuccessful(false);
 				return result;
 			}
@@ -162,7 +159,7 @@ public class VotingCardSetDataGeneratorService {
 			final Future<VotingCardGenerationJobStatus> future = votingCardSetProgressManagerService.registerJob(jobId);
 
 			// wait for job to complete to update the verification card set id and make it possible to sign the voting card set.
-			waitForJobCompletion(id, jobId, future);
+			waitForJobCompletion(electionEventId, votingCardSetId, jobId, future);
 			result.setResult(jobId);
 			result.setSuccessful(true);
 
@@ -203,14 +200,20 @@ public class VotingCardSetDataGeneratorService {
 		return props;
 	}
 
-	private void waitForJobCompletion(final String votingCardSetId, final String jobId, final Future<VotingCardGenerationJobStatus> future) {
+	private void waitForJobCompletion(final String electionEventId, final String votingCardSetId, final String jobId,
+			final Future<VotingCardGenerationJobStatus> future) {
 		jobCompletionExecutor.submit(() -> {
 			final VotingCardGenerationJobStatus votingCardGenerationJobStatus;
 			try {
 				votingCardGenerationJobStatus = future.get();
 				if (BatchStatus.COMPLETED.equals(votingCardGenerationJobStatus.getStatus())) {
-					// update the status of the voting card set
-					configurationEntityStatusService.update(Status.GENERATED.name(), votingCardSetId, votingCardSetRepository);
+					final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent.Builder()
+							.setElectionEventId(electionEventId)
+							.setVotingCardSetId(votingCardSetId)
+							.setGenerationType(GenerationType.SPRING_BATCH)
+							.build();
+					applicationEventPublisher.publishEvent(votingCardSetGenerationStatusEvent);
+					LOGGER.debug("SpringBatch generation event is published. [votingCardSetId: {}]", votingCardSetId);
 					LOGGER.info("VotingCardSet generation job '{}' has completed successfully. Final status: {}", jobId,
 							votingCardGenerationJobStatus);
 				} else {

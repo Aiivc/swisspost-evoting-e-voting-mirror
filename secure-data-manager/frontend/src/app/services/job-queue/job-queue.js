@@ -365,7 +365,7 @@
 
 			// add a new job to the queue
 
-            const job = function (objid, jobid, type, alias, callback) {
+            const setJob = function (objid, jobid, type, alias, callback) {
                 // add to jobqueue (will replace any existing job for this same obj)
 
                 jobs[objid] = {
@@ -417,10 +417,10 @@
 
             // signal a new batch number
 
-            // note both callbacks are 'static', i.e.: every invocation of 'batch'
+            // note both callbacks are 'static', i.e.: every invocation of 'setBatch'
             // will override the callbacks.
 
-            const batch = function (summarySuccessCallback, summaryErrorCallback) {
+            const setBatch = function (summarySuccessCallback, summaryErrorCallback) {
                 batchCount++;
                 batchSummaryErrorCallback = summaryErrorCallback;
                 batchSummarySuccessCallback = summarySuccessCallback;
@@ -473,8 +473,8 @@
 			// export
 
             return {
-                job: job,
-                batch: batch,
+                job: setJob,
+                batch: setBatch,
                 getJobStatus: getJobStatus,
                 getBatches: getBatches,
                 getBatchesTotals: getBatchesTotals,

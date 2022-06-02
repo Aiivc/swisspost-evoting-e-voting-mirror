@@ -17,8 +17,8 @@ import org.springframework.stereotype.Component;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.Context;
-import ch.post.it.evoting.domain.voting.LongReturnCodesShare;
-import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesSharePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.aggregator.AggregatorService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 
@@ -44,14 +44,15 @@ public class LongVoteCastReturnCodesShareConsumer {
 		checkNotNull(correlationId, "Correlation Id should not be null");
 
 		final byte[] encodedResponse = message.getBody();
-		final LongReturnCodesSharePayload longReturnCodesSharePayload = objectMapper.readValue(encodedResponse, LongReturnCodesSharePayload.class);
+		final LongVoteCastReturnCodesSharePayload longVoteCastReturnCodesSharePayload =
+				objectMapper.readValue(encodedResponse, LongVoteCastReturnCodesSharePayload.class);
 
-		final LongReturnCodesShare longReturnCodesShare = longReturnCodesSharePayload.getLongReturnCodesShare();
-		final String electionEventId = longReturnCodesShare.getElectionEventId();
-		final String verificationCardSetId = longReturnCodesShare.getVerificationCardSetId();
-		final String verificationCardId = longReturnCodesShare.getVerificationCardId();
+		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = longVoteCastReturnCodesSharePayload.getLongVoteCastReturnCodesShare();
+		final String electionEventId = longVoteCastReturnCodesShare.electionEventId();
+		final String verificationCardSetId = longVoteCastReturnCodesShare.verificationCardSetId();
+		final String verificationCardId = longVoteCastReturnCodesShare.verificationCardId();
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-		final int nodeId = longReturnCodesShare.getNodeId();
+		final int nodeId = longVoteCastReturnCodesShare.nodeId();
 
 		LOGGER.info("Received LVCC share response for [eeid : {}, verificationCardSetId : {}, verificationCardId : {}, nodeId : {}].",
 				electionEventId, verificationCardSetId, verificationCardId, nodeId);

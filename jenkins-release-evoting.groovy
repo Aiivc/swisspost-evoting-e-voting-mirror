@@ -70,9 +70,9 @@ public performRelease(projectName, gitUrl, branchName, autoMerge, mavenGoals, ma
 		sh "cd ${EVOTING_HOME}/cryptolib-js/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/voter-portal/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/voting-client-js/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
-		sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
+		sh "cd ${EVOTING_HOME}/admin-portal/admin-frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
-		sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/server/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
+		sh "cd ${EVOTING_HOME}/admin-portal/admin-frontend/server/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/src/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 
 		sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'
@@ -209,9 +209,9 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 	sh "cd ${EVOTING_HOME}/cryptolib-js/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/voter-portal/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/voting-client-js/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
-	sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
+	sh "cd ${EVOTING_HOME}/admin-portal/admin-frontend/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
-	sh "cd ${EVOTING_HOME}/online-voting-admin/ov-admin-frontend/server/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
+	sh "cd ${EVOTING_HOME}/admin-portal/admin-frontend/server/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/src/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 
 	sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'

@@ -232,8 +232,8 @@ describe('The symmetric cryptography module should be able to ...', function () 
 			});
 
 			it('generate a MAC from multiple data parts', function () {
-				for (let i = 0; i < _dataParts.length; i++) {
-					_macHandler.update(_dataParts[i]);
+				for (const _dataPart of _dataParts) {
+					_macHandler.update(_dataPart);
 				}
 				let mac = _macHandler.generate();
 
@@ -275,8 +275,8 @@ describe('The symmetric cryptography module should be able to ...', function () 
 				const mac = _macHandler.generate(
 					bitwise.concatenate(_data, _otherData1, _otherData2));
 
-				for (let i = 0; i < _dataParts.length; i++) {
-					_macHandler.update(_dataParts[i]);
+				for (const _dataPart of _dataParts) {
+					_macHandler.update(_dataPart);
 				}
 				let verified = _macHandler.verify(mac);
 				assert.isTrue(verified);

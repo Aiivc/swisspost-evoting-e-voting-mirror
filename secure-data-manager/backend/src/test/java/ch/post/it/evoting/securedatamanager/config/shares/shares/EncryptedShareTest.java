@@ -70,8 +70,8 @@ class EncryptedShareTest {
 		}
 
 		for (final WrittenShare ws : writtenShares) {
-			final EncryptedShare decrypting = new EncryptedShare(ws.getEncryptedShare(), ws.getEncryptedShareSignature(), keyPair.getPublic());
-			final Share decrypted = decrypting.decrypt(ws.getSecretKeyBytes());
+			final EncryptedShare decrypting = new EncryptedShare(ws.encryptedShare(), ws.encryptedShareSignature(), keyPair.getPublic());
+			final Share decrypted = decrypting.decrypt(ws.secretKeyBytes());
 
 			assertTrue(shares.contains(decrypted));
 		}

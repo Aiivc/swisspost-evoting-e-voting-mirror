@@ -10,6 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.security.SignatureException;
 
 import javax.annotation.PostConstruct;
 
@@ -24,12 +25,13 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.controlcomponents.ControlComponentsApplicationBootstrap;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
@@ -48,6 +50,7 @@ public class ElectionContextProcessor {
 	private final RabbitTemplate rabbitTemplate;
 	private final ElectionContextService electionContextService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
 	private String responseQueue;
 
@@ -57,12 +60,14 @@ public class ElectionContextProcessor {
 	public ElectionContextProcessor(final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
 			final ElectionContextService electionContextService,
-			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final SignatureKeystoreService<Alias> signatureKeystoreService) {
 
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.electionContextService = electionContextService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+		this.signatureKeystoreService = signatureKeystoreService;
 	}
 
 	@PostConstruct
@@ -70,8 +75,7 @@ public class ElectionContextProcessor {
 		responseQueue = String.format("%s%s", ELECTION_CONTEXT_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = ELECTION_CONTEXT_REQUEST_PATTERN + "${nodeID}", id = ControlComponentsApplicationBootstrap.CHOICE_CODES_CONTAINER_PREFIX
-			+ ".electioncontext.request.queue", autoStartup = "false")
+	@RabbitListener(queues = ELECTION_CONTEXT_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId, "Correlation Id must not be null.");
@@ -99,11 +103,17 @@ public class ElectionContextProcessor {
 	}
 
 	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
-		final CryptoPrimitivesPayloadSignature signature = electionEventContextPayload.getSignature();
-		if (signature == null) {
-			final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
-			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
-					String.format("[electionEventId: %s]", electionEventId));
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		try {
+			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					ChannelSecurityContextData.publicKeys(electionEventId), electionEventContextPayload.getSignature().getSignatureContents());
+			if (!signatureValid) {
+				throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
+						String.format("[electionEventId: %s]", electionEventId));
+			}
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the election event context payload. [electionEventId: %s]", electionEventId));
 		}
 	}
 

@@ -46,8 +46,8 @@ public class ReturnCodesPartialDecryptContributionsConsumer {
 				PartiallyDecryptedEncryptedPCCPayload.class);
 		final ContextIds contextIds = partiallyDecryptedEncryptedPCCPayload.getPartiallyDecryptedEncryptedPCC().getContextIds();
 		final String contextId = String.join("-",
-				Arrays.asList(contextIds.getElectionEventId(), contextIds.getVerificationCardSetId(),
-						contextIds.getVerificationCardId()));
+				Arrays.asList(contextIds.electionEventId(), contextIds.verificationCardSetId(),
+						contextIds.verificationCardId()));
 		final Integer nodeId = partiallyDecryptedEncryptedPCCPayload.getPartiallyDecryptedEncryptedPCC().getNodeId();
 
 		commandFacade.saveResponse(encodedResponse, correlationId, contextId,

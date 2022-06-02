@@ -9,9 +9,6 @@ import static ch.post.it.evoting.controlcomponents.voting.sendvote.PartialDecryp
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.VerifyBallotCCRService.VerifyBallotCCRInput;
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.VerifyBallotCCRService.VerifyBallotCCRInputBuilder;
 
-import java.math.BigInteger;
-import java.util.Collections;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -71,36 +68,35 @@ public class PartialDecryptService {
 	 */
 	PartiallyDecryptedEncryptedPCC performPartialDecrypt(final EncryptedVerifiableVote encryptedVerifiableVote) {
 
-		final ContextIds contextIds = encryptedVerifiableVote.getContextIds();
-		final String electionEventId = contextIds.getElectionEventId();
-		final String verificationCardSetId = contextIds.getVerificationCardSetId();
-		final String verificationCardId = contextIds.getVerificationCardId();
-		final GqGroup gqGroup = encryptedVerifiableVote.getEncryptedVote().getGroup();
+		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
+		final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 
 		LOGGER.debug("Starting partial decryption of partial Choice Return Codes. [contextIds: {}]", contextIds);
 
 		// Verify the encrypted vote's zero-knowledge proofs.
 		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, gqGroup);
 
-		final GqElement verificationCardPublicKey = verificationCardService.getVerificationCard(verificationCardId).getVerificationCardPublicKey()
+		final GqElement verificationCardPublicKey = verificationCardService.getVerificationCard(verificationCardId).verificationCardPublicKey()
 				.get(0);
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = electionContextService.getChoiceReturnCodesEncryptionPublicKey(
 				electionEventId);
 
-		final GqElement identityGqElement = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
-		final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(Collections.singletonList(identityGqElement));
+		final ElGamalMultiRecipientPublicKey electionPublicKey = electionContextService.getElectionPublicKey(electionEventId);
 
 		final VerifyBallotCCRInput input = new VerifyBallotCCRInputBuilder()
 				.setVerificationCardId(verificationCardId)
-				.setEncryptedVote(encryptedVerifiableVote.getEncryptedVote())
-				.setExponentiatedEncryptedVote(encryptedVerifiableVote.getExponentiatedEncryptedVote())
-				.setEncryptedPartialChoiceReturnCodes(encryptedVerifiableVote.getEncryptedPartialChoiceReturnCodes())
+				.setEncryptedVote(encryptedVerifiableVote.encryptedVote())
+				.setExponentiatedEncryptedVote(encryptedVerifiableVote.exponentiatedEncryptedVote())
+				.setEncryptedPartialChoiceReturnCodes(encryptedVerifiableVote.encryptedPartialChoiceReturnCodes())
 				.setVerificationCardPublicKey(verificationCardPublicKey)
 				.setElectionPublicKey(electionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.setExponentiationProof(encryptedVerifiableVote.getExponentiationProof())
-				.setPlaintextEqualityProof(encryptedVerifiableVote.getPlaintextEqualityProof())
+				.setExponentiationProof(encryptedVerifiableVote.exponentiationProof())
+				.setPlaintextEqualityProof(encryptedVerifiableVote.plaintextEqualityProof())
 				.build();
 
 		if (!verifyBallotCCRService.verifyBallotCCR(context, input)) {
@@ -111,14 +107,14 @@ public class PartialDecryptService {
 		LOGGER.debug("The client's encrypted vote zero-knowledge proofs are valid. [contextIds: {}]", contextIds);
 
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ccrjReturnCodesKeysService
-				.getCcrjReturnCodesKeys(electionEventId).getCcrjChoiceReturnCodesEncryptionKeyPair();
+				.getCcrjReturnCodesKeys(electionEventId).ccrjChoiceReturnCodesEncryptionKeyPair();
 
 		// Perform partial decryption of the encrypted partial Choice Return codes.
 		final PartialDecryptPCCInput partialDecryptPCCInput = new PartialDecryptPCCInputBuilder()
 				.setVerificationCardId(verificationCardId)
-				.setEncryptedVote(encryptedVerifiableVote.getEncryptedVote())
-				.setExponentiatedEncryptedVote(encryptedVerifiableVote.getExponentiatedEncryptedVote())
-				.setEncryptedPartialChoiceReturnCodes(encryptedVerifiableVote.getEncryptedPartialChoiceReturnCodes())
+				.setEncryptedVote(encryptedVerifiableVote.encryptedVote())
+				.setExponentiatedEncryptedVote(encryptedVerifiableVote.exponentiatedEncryptedVote())
+				.setEncryptedPartialChoiceReturnCodes(encryptedVerifiableVote.encryptedPartialChoiceReturnCodes())
 				.setCcrjChoiceReturnCodesEncryptionPublicKey(ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey())
 				.setCcrjChoiceReturnCodesEncryptionSecretKey(ccrjChoiceReturnCodesEncryptionKeyPair.getPrivateKey())
 				.createPartialDecryptPCCInput();
@@ -126,8 +122,8 @@ public class PartialDecryptService {
 
 		LOGGER.info("Successfully partially decrypted the encrypted partial Choice Return Codes. [contextIds: {}]", contextIds);
 
-		final GroupVector<GqElement, GqGroup> exponentiatedGammas = partialDecryptPCCOutput.getExponentiatedGammas();
-		final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs = partialDecryptPCCOutput.getExponentiationProofs();
+		final GroupVector<GqElement, GqGroup> exponentiatedGammas = partialDecryptPCCOutput.exponentiatedGammas();
+		final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs = partialDecryptPCCOutput.exponentiationProofs();
 
 		return new PartiallyDecryptedEncryptedPCC(contextIds, nodeId, exponentiatedGammas, exponentiationProofs);
 	}

@@ -9,6 +9,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 
 @RestController
@@ -51,7 +53,7 @@ public class MixDecryptOnlineController {
 			mixDecryptOnlineProducer.initialSend(electionEventId, ballotBoxId);
 
 			return new ResponseEntity<>(HttpStatus.CREATED);
-		} catch (Exception ex) {
+		} catch (final Exception ex) {
 			LOGGER.error("Error: {}", ex.getMessage(), ex);
 			return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
 		}
@@ -80,28 +82,34 @@ public class MixDecryptOnlineController {
 	}
 
 	/**
-	 * Check the status of the online mixing for the given ballot box. Statuses are defined by {@code MixDecryptOnlineStatus}.
+	 * Check the status of the online mixing for the given ballot box. Statuses are defined by {@code BallotBoxStatus}.
 	 */
-	@GetMapping("/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status")
-	public ResponseEntity<MixDecryptOnlineStatus> checkMixDecryptOnlineStatus(
+	@GetMapping(value = "/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status", produces = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<BallotBoxStatus> checkMixDecryptOnlineStatus(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable
 			final String ballotBoxId) {
 		LOGGER.info("Status MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
-		switch (mixnetPayloadService.countMixDecryptOnlinePayloads(electionEventId, ballotBoxId)) {
-			case 0:
-				return new ResponseEntity<>(MixDecryptOnlineStatus.NOT_STARTED, HttpStatus.OK);
-			case 1:
-			case 2:
-			case 3:
-				return new ResponseEntity<>(MixDecryptOnlineStatus.PROCESSING, HttpStatus.OK);
-			case 4:
-				return new ResponseEntity<>(MixDecryptOnlineStatus.MIXED, HttpStatus.OK);
-			default:
-				return new ResponseEntity<>(MixDecryptOnlineStatus.ERROR, HttpStatus.OK);
+		final BallotBoxStatus status;
 
+		switch (mixnetPayloadService.countMixDecryptOnlinePayloads(electionEventId, ballotBoxId)) {
+		case 0:
+			status = BallotBoxStatus.MIXING_NOT_STARTED;
+			break;
+		case 1:
+		case 2:
+		case 3:
+			status = BallotBoxStatus.MIXING;
+			break;
+		case 4:
+			status = BallotBoxStatus.MIXED;
+			break;
+		default:
+			status = BallotBoxStatus.MIXING_ERROR;
 		}
+
+		return new ResponseEntity<>(status, HttpStatus.OK);
 	}
 }

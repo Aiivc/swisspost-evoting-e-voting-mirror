@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.cryptolib.api.symmetric;
 
-import java.io.InputStream;
-
 import javax.crypto.SecretKey;
 
 import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIDerivedKey;
@@ -24,15 +22,6 @@ public interface SymmetricServiceAPI {
 	 * @return a SecretKey that can be used for encryption.
 	 */
 	SecretKey getSecretKeyForEncryption();
-
-	/**
-	 * Generates a {@link javax.crypto.SecretKey} that can be used for HMAC.
-	 *
-	 * <p>The generated SecretKey will be configured according to the properties of the service.
-	 *
-	 * @return a {@link javax.crypto.SecretKey} that can be used for HMAC.
-	 */
-	SecretKey getSecretKeyForHmac();
 
 	/**
 	 * Encrypts the given plain text using the given {@link javax.crypto.SecretKey} and an internally generated random Initialization Vector (IV) of
@@ -55,60 +44,6 @@ public interface SymmetricServiceAPI {
 	 * @throws GeneralCryptoLibException if the key or the data is null or empty or if the decryption process fails.
 	 */
 	byte[] decrypt(final SecretKey key, final byte[] data) throws GeneralCryptoLibException;
-
-	/**
-	 * Generates a MAC for the given data, using the given {@link javax.crypto.SecretKey}.
-	 *
-	 * @param key  the {@link javax.crypto.SecretKey} to use.
-	 * @param data the message to be authenticated.
-	 * @return the generated message MAC.
-	 * @throws GeneralCryptoLibException if the key or the data is null or empty or if the MAC generation fails.
-	 */
-	byte[] getMac(final SecretKey key, final byte[]... data) throws GeneralCryptoLibException;
-
-	/**
-	 * Generates a MAC from data readable from the given {@link InputStream}, using the given {@link javax.crypto.SecretKey}.
-	 *
-	 * @param key the {@link javax.crypto.SecretKey} to use.
-	 * @param in  the {@link InputStream} from which to read data.
-	 * @return the generated message MAC.
-	 * @throws GeneralCryptoLibException if the given key is null or contains no data.
-	 * @throws GeneralCryptoLibException if key is null or empty, the data cannot be read from the input stream or the MAC generation process fails.
-	 */
-	byte[] getMac(final SecretKey key, InputStream in) throws GeneralCryptoLibException;
-
-	/**
-	 * Verifies that a given MAC is indeed the MAC for the given data, using the given {@link javax.crypto.SecretKey}.
-	 *
-	 * @param key  the {@link javax.crypto.SecretKey} to use.
-	 * @param mac  the MAC to be verified.
-	 * @param data the message to be authenticated.
-	 * @return true if the MAC is the MAC of the given data and SecretKey, false otherwise.
-	 * @throws GeneralCryptoLibException if the key, the MAC or the data is null or empty or if the MAC verification process fails.
-	 */
-	boolean verifyMac(final SecretKey key, final byte[] mac, final byte[]... data) throws GeneralCryptoLibException;
-
-	/**
-	 * Verifies that a given MAC is indeed the MAC for the data readable from the given {@link InputStream}, using the given {@link
-	 * javax.crypto.SecretKey}.
-	 *
-	 * @param key the {@link javax.crypto.SecretKey} to use.
-	 * @param mac the MAC to be verified.
-	 * @param in  the {@link InputStream} from which to read data.
-	 * @return true if the MAC is the MAC of the data from the given input stream using the given secret key, false otherwise.
-	 * @throws GeneralCryptoLibException if the key or the MAC is null or empty, the data cannot be read from the input stream or the MAC verification
-	 *                                   process fails.
-	 */
-	boolean verifyMac(final SecretKey key, final byte[] mac, InputStream in) throws GeneralCryptoLibException;
-
-	/**
-	 * Returns the {@link SecretKey} ready to use for generating/verifying a MAC, from a {@link CryptoAPIDerivedKey}.
-	 *
-	 * @param key the {@link CryptoAPIDerivedKey}.
-	 * @return the {@link SecretKey} for MAC.
-	 * @throws GeneralCryptoLibException if the key is null or empty.
-	 */
-	SecretKey getSecretKeyForMacFromDerivedKey(CryptoAPIDerivedKey key) throws GeneralCryptoLibException;
 
 	/**
 	 * Returns the {@link SecretKey} ready to use for encrypt/decrypt, from a byte[].

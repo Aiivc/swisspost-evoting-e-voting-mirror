@@ -28,18 +28,20 @@ public class GenVerDatOutput {
 	private final GqGroup gqGroup;
 
 	private final List<String> verificationCardIds;
+	private final List<String> startVotingKeys;
 	private final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs;
 	private final List<String> partialChoiceReturnCodesAllowList;
 	private final List<String> ballotCastingKeys;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys;
 
-	private GenVerDatOutput(final List<String> verificationCardIds, final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs,
-			final List<String> partialChoiceReturnCodesAllowList, final List<String> ballotCastingKeys,
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes,
+	private GenVerDatOutput(final List<String> verificationCardIds, final List<String> startVotingKeys,
+			final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs, final List<String> partialChoiceReturnCodesAllowList,
+			final List<String> ballotCastingKeys, final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes,
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys) {
 
 		checkNotNull(verificationCardIds);
+		checkNotNull(startVotingKeys);
 		checkNotNull(verificationCardKeyPairs);
 		checkNotNull(partialChoiceReturnCodesAllowList);
 		checkNotNull(ballotCastingKeys);
@@ -50,9 +52,11 @@ public class GenVerDatOutput {
 		final List<String> ballotCastingKeysCopy = ImmutableList.copyOf(ballotCastingKeys);
 
 		checkArgument(!verificationCardIdsCopy.isEmpty(), "The output must not be empty.");
+		checkArgument(!startVotingKeys.isEmpty(), "The start voting keys must not be empty.");
 
 		this.size = verificationCardIdsCopy.size();
-		checkArgument(size() == verificationCardKeyPairsCopy.size() && this.size == ballotCastingKeysCopy.size()
+		checkArgument(
+				size() == verificationCardKeyPairsCopy.size() && this.size == startVotingKeys.size() && this.size == ballotCastingKeysCopy.size()
 						&& this.size == encryptedHashedPartialChoiceReturnCodes.size() && this.size == encryptedHashedConfirmationKeys.size(),
 				"All vectors must have the same size.");
 
@@ -73,6 +77,7 @@ public class GenVerDatOutput {
 
 		this.gqGroup = group;
 		this.verificationCardIds = verificationCardIdsCopy;
+		this.startVotingKeys = startVotingKeys;
 		this.verificationCardKeyPairs = verificationCardKeyPairsCopy;
 		this.partialChoiceReturnCodesAllowList = partialChoiceReturnCodesAllowListCopy;
 		this.ballotCastingKeys = ballotCastingKeysCopy;
@@ -81,27 +86,31 @@ public class GenVerDatOutput {
 	}
 
 	public List<String> getVerificationCardIds() {
-		return verificationCardIds;
+		return List.copyOf(verificationCardIds);
+	}
+
+	public List<String> getStartVotingKeys() {
+		return List.copyOf(startVotingKeys);
 	}
 
 	public List<ElGamalMultiRecipientKeyPair> getVerificationCardKeyPairs() {
-		return verificationCardKeyPairs;
+		return List.copyOf(verificationCardKeyPairs);
 	}
 
 	public List<String> getPartialChoiceReturnCodesAllowList() {
-		return partialChoiceReturnCodesAllowList;
+		return List.copyOf(partialChoiceReturnCodesAllowList);
 	}
 
 	public List<String> getBallotCastingKeys() {
-		return ballotCastingKeys;
+		return List.copyOf(ballotCastingKeys);
 	}
 
 	public List<ElGamalMultiRecipientCiphertext> getEncryptedHashedPartialChoiceReturnCodes() {
-		return encryptedHashedPartialChoiceReturnCodes;
+		return List.copyOf(encryptedHashedPartialChoiceReturnCodes);
 	}
 
 	public List<ElGamalMultiRecipientCiphertext> getEncryptedHashedConfirmationKeys() {
-		return encryptedHashedConfirmationKeys;
+		return List.copyOf(encryptedHashedConfirmationKeys);
 	}
 
 	public int size() {
@@ -114,47 +123,53 @@ public class GenVerDatOutput {
 
 	public static class Builder {
 		private List<String> verificationCardIds;
+		private List<String> startVotingKeys;
 		private List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs;
 		private List<String> partialChoiceReturnCodesAllowList;
 		private List<String> ballotCastingKeys;
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes;
 		private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys;
 
-		public Builder setVerificationCardIds(List<String> verificationCardIds) {
+		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
 			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
 
-		public Builder setVerificationCardKeyPairs(List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs) {
+		public Builder setStartVotingKeys(final List<String> startVotingKeys) {
+			this.startVotingKeys = startVotingKeys;
+			return this;
+		}
+
+		public Builder setVerificationCardKeyPairs(final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs) {
 			this.verificationCardKeyPairs = verificationCardKeyPairs;
 			return this;
 		}
 
-		public Builder setPartialChoiceReturnCodesAllowList(List<String> partialChoiceReturnCodesAllowList) {
+		public Builder setPartialChoiceReturnCodesAllowList(final List<String> partialChoiceReturnCodesAllowList) {
 			this.partialChoiceReturnCodesAllowList = partialChoiceReturnCodesAllowList;
 			return this;
 		}
 
-		public Builder setBallotCastingKeys(List<String> ballotCastingKeys) {
+		public Builder setBallotCastingKeys(final List<String> ballotCastingKeys) {
 			this.ballotCastingKeys = ballotCastingKeys;
 			return this;
 		}
 
 		public Builder setEncryptedHashedPartialChoiceReturnCodes(
-				GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes) {
+				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes) {
 			this.encryptedHashedPartialChoiceReturnCodes = encryptedHashedPartialChoiceReturnCodes;
 			return this;
 		}
 
 		public Builder setEncryptedHashedConfirmationKeys(
-				GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys) {
+				final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys) {
 			this.encryptedHashedConfirmationKeys = encryptedHashedConfirmationKeys;
 			return this;
 		}
 
 		public GenVerDatOutput build() {
-			return new GenVerDatOutput(verificationCardIds, verificationCardKeyPairs, partialChoiceReturnCodesAllowList, ballotCastingKeys,
-					encryptedHashedPartialChoiceReturnCodes, encryptedHashedConfirmationKeys);
+			return new GenVerDatOutput(verificationCardIds, startVotingKeys, verificationCardKeyPairs, partialChoiceReturnCodesAllowList,
+					ballotCastingKeys, encryptedHashedPartialChoiceReturnCodes, encryptedHashedConfirmationKeys);
 		}
 	}
 

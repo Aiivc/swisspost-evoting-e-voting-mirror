@@ -13,7 +13,7 @@ import org.springframework.batch.core.StepExecutionListener;
 import org.springframework.batch.core.configuration.annotation.JobScope;
 import org.springframework.stereotype.Component;
 
-import ch.post.it.evoting.securedatamanager.commons.domain.VcIdCombinedReturnCodesGenerationValues;
+import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
 
 @Component
 @JobScope
@@ -21,9 +21,9 @@ public class NodeContributionsStepListener implements StepExecutionListener {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(NodeContributionsStepListener.class);
 
-	private final BlockingQueue<VcIdCombinedReturnCodesGenerationValues> queue;
+	private final BlockingQueue<VerificationCardIdValues> queue;
 
-	public NodeContributionsStepListener(final BlockingQueue<VcIdCombinedReturnCodesGenerationValues> queue) {
+	public NodeContributionsStepListener(final BlockingQueue<VerificationCardIdValues> queue) {
 		this.queue = queue;
 	}
 
@@ -35,7 +35,7 @@ public class NodeContributionsStepListener implements StepExecutionListener {
 	@Override
 	public ExitStatus afterStep(final StepExecution stepExecution) {
 		try {
-			queue.put(VcIdCombinedReturnCodesGenerationValues.poisonPill());
+			queue.put(VerificationCardIdValues.poisonPill());
 		} catch (final InterruptedException e) {
 			LOGGER.error("Unexpected state", e);
 			Thread.currentThread().interrupt();

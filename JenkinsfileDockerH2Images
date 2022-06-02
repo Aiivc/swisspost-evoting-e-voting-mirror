@@ -16,7 +16,7 @@ def MAVEN_RESOLVE_REPO = 'maven-evoting-virtual'
 def MAVEN_PARAMS = '-U --settings .mvn/settings.xml --no-transfer-progress -pl database -am'
 
 // Tools
-def NODEJS = 'node-8.16.2'
+def NODEJS = 'node-v14.17.0'
 def MAVEN = 'maven-3'
 def JDK = 'jdk-17'
 
@@ -34,9 +34,9 @@ pipeline {
 	}
 
 	tools {
+        jdk "${JDK}"
 		nodejs "${NODEJS}"
 		maven "${MAVEN}"
-		jdk "${JDK}"
 	}
 
 	options {
@@ -52,6 +52,9 @@ pipeline {
 		no_proxy = '.pnet.ch'
 		proxyHost = 'outappl.pnet.ch'
 		proxyPort = '3128'
+        
+        MAVEN_OPTS = '-Xms512m -Xmx768m -Djava.awt.headless=true'
+        //workaround for https://gitit.post.ch/projects/JENKINS/repos/jenkins-slave-selenium/browse/Dockerfile#15
 	}
 
 	stages {
@@ -100,7 +103,7 @@ pipeline {
 //					sh "docker login -u ${GIT_USER} -p ${GIT_PASS} registry.gitlab.com"
 //
 //					//H2
-//					sh "docker build --build-arg no_proxy=.pnet.ch --build-arg DOCKER_REGISTRY=registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev --build-arg http_proxy=outappl.pnet.ch:3128 --build-arg https_proxy=outappl.pnet.ch:3128 --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz --no-cache --force-rm -t registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION} -f database/h2.dockerfile ./database/"
+//					sh "docker build --build-arg no_proxy=.pnet.ch --build-arg DOCKER_REGISTRY=registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev --build-arg http_proxy=outappl.pnet.ch:3128 --build-arg https_proxy=outappl.pnet.ch:3128 --build-arg FLYWAY_URL=https://artifactory.tools.pnet.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz --no-cache --force-rm -t registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION} -f database/h2/h2.dockerfile ./database/"
 //					sh "docker push registry.gitlab.com/swisspost-evoting-int/e-voting/evoting-e2e-dev/ev/h2:${COMPONENTS_VERSION}"
 				}
 			}
@@ -118,7 +121,7 @@ pipeline {
 					sh "docker login -u ${DOCKER_USER} -p ${DOCKER_PASS} docker.tools.post.ch"
 
 					//H2
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.post.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION} -f database/h2.dockerfile ./database/"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.post.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION} -f database/h2/h2.dockerfile ./database/"
 					sh "docker push docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION}"
 				}
 			}

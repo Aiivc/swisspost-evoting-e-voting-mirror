@@ -5,9 +5,12 @@ package ch.post.it.evoting.votingserver.messagebrokerorchestrator.configuration.
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeoutException;
@@ -52,13 +55,19 @@ public class LongVoteCastReturnCodesAllowListController {
 			throws ExecutionException, InterruptedException, TimeoutException {
 
 		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
+		checkNotNull(longVoteCastReturnCodesAllowListPayload);
+		checkArgument(electionEventId.equals(longVoteCastReturnCodesAllowListPayload.getElectionEventId()), "Election event id mismatch.");
+		checkArgument(verificationCardSetId.equals(longVoteCastReturnCodesAllowListPayload.getVerificationCardSetId()),
+				"Verification card set id mismatch.");
+
+		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId));
 		final String correlationId = UUID.randomUUID().toString();
 
-		LOGGER.info("Uploading long vote cast return codes allow list... [electionEventId: {}, verificationCardSetId: {}, correlationId: {}]",
-				electionEventId, verificationCardSetId, correlationId);
+		LOGGER.info("Uploading long vote cast return codes allow list... [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		final BroadcastCommand<LongVoteCastReturnCodesAllowListResponsePayload> broadcastCommand = new BroadcastCommand.Builder<LongVoteCastReturnCodesAllowListResponsePayload>()
-				.contextId(electionEventId)
+				.contextId(contextId)
 				.context(Context.CONFIGURATION_SETUP_VOTING_LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST)
 				.payload(longVoteCastReturnCodesAllowListPayload)
 				.pattern(LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN)
@@ -67,9 +76,7 @@ public class LongVoteCastReturnCodesAllowListController {
 
 		broadcastCommandProducer.sendMessagesAwaitingNotification(broadcastCommand);
 
-		LOGGER.info(
-				"Successfully uploaded long vote cast return codes allow list. [electionEventId: {}, verificationCardSetId: {}, correlationId: {}]",
-				electionEventId, verificationCardSetId, correlationId);
+		LOGGER.info("Successfully uploaded long vote cast return codes allow list. [contextId: {}, correlationId: {}]", contextId, correlationId);
 	}
 
 	private LongVoteCastReturnCodesAllowListResponsePayload deserializePayload(final byte[] payload) {

@@ -238,7 +238,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 			// If the threshold is one and there is only one point, it means all points of all shares have the same y-coordinate.
 			// Furthermore, the Lagrange interpolation is not needed as the polynomial is of degree 0 (just a constant).
 			if (first.getThreshold() == 1 && points.size() == 1) {
-				secretBigInteger = first.getPoints().get(nthSecret).getY();
+				secretBigInteger = first.getPoints().get(nthSecret).y();
 			} else {
 				secretBigInteger = new LagrangePolynomial(new ArrayList<>(points), modulus).evaluateAtZero();
 			}

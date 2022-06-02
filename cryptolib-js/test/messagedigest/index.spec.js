@@ -97,8 +97,8 @@ describe('The message digest module should be able to ...', function () {
 				const dataParts = [_data, _otherData1, _otherData2];
 
 				let digester = _service.newDigester();
-                for (let i = 0; i < dataParts.length; i++) {
-                    digester.update(dataParts[i]);
+                for (const _dataPart of dataParts) {
+                    digester.update(_dataPart);
                 }
                 let firstMsgDigest = digester.digest();
 

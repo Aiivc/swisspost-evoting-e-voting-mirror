@@ -4,11 +4,9 @@ The voting-client-js builds upon the crypto-primitives-ts and cryptolib-js libra
 The voting-client-js provides the following functionalities:
 
 - Authenticating the voter based upon the Start Voting Key and, possibly, an additional authentication factor (date of birth, year of birth).
-- Encrypting the vote
-- Calculating the partial Choice Return Codes and encrypting them
-- Generating zero-knowledge proofs linking the encrypted vote and the partial Choice Return Codes
-- Signing the vote
-- Generating the confirmation key
+- Implementing the GetKey algorithm.
+- Implementing the CreateVote algorithm.
+- Implementing the CreateConfirmMessage algorithm.
 
 The voting-client-js provides a javascript API, which can be invoked by the front-end voter-portal.
 

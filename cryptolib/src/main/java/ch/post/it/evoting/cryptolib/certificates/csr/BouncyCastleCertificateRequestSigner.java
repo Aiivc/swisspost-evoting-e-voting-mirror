@@ -84,7 +84,7 @@ public class BouncyCastleCertificateRequestSigner implements CertificateRequestS
 
 		final CertificateParameters certificateParameters = new CertificateParameters();
 
-		certificateParameters.setType(csrSigningInputProperties.getType());
+		certificateParameters.setType(csrSigningInputProperties.type());
 
 		certificateParameters.setUserSubjectCn(subjectCN);
 		certificateParameters.setUserSubjectOrgUnit(subjectOU);
@@ -97,15 +97,15 @@ public class BouncyCastleCertificateRequestSigner implements CertificateRequestS
 		certificateParameters.setUserIssuerOrg(issuerDN.getOrganization());
 		certificateParameters.setUserIssuerCountry(issuerDN.getCountry());
 
-		if (Date.from(csrSigningInputProperties.getNotBefore().toInstant()).before(issuerCert.getNotBefore())) {
+		if (Date.from(csrSigningInputProperties.notBefore().toInstant()).before(issuerCert.getNotBefore())) {
 			throw new GeneralCryptoLibException("The tenant \"start\" time should be strictly after the root \"start\" time");
 		}
-		if (Date.from(csrSigningInputProperties.getNotAfter().toInstant()).after(issuerCert.getNotAfter())) {
+		if (Date.from(csrSigningInputProperties.notAfter().toInstant()).after(issuerCert.getNotAfter())) {
 			throw new GeneralCryptoLibException("The tenant \"end\" time should be strictly before the root \"end\" time");
 		}
 
-		certificateParameters.setUserNotBefore(csrSigningInputProperties.getNotBefore());
-		certificateParameters.setUserNotAfter(csrSigningInputProperties.getNotAfter());
+		certificateParameters.setUserNotBefore(csrSigningInputProperties.notBefore());
+		certificateParameters.setUserNotAfter(csrSigningInputProperties.notAfter());
 
 		final PublicKey subjectPublicKey = getPublickeyFromCsr(csr);
 		final X509CertificateGenerator certificateGenerator = createCertificateGenerator();

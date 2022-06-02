@@ -16,7 +16,6 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomInteger;
@@ -32,7 +31,6 @@ class PrimitivesServiceValidationTest {
 	private static CryptoAPIRandomInteger cryptoRandomInteger;
 	private static CryptoAPIRandomString crypto32CharRandomString;
 	private static CryptoAPIRandomString crypto64CharRandomString;
-	private static CryptoAPIKDFDeriver cryptoKdfDeriver;
 	private static CryptoAPIPBKDFDeriver cryptoPbkdfDeriver;
 	private static int kdfLengthInBytes;
 	private static byte[] kdfSeed;
@@ -59,7 +57,6 @@ class PrimitivesServiceValidationTest {
 		cryptoRandomInteger = primitivesServiceForDefaultPolicy.getCryptoRandomInteger();
 		crypto32CharRandomString = primitivesServiceForDefaultPolicy.get32CharAlphabetCryptoRandomString();
 		crypto64CharRandomString = primitivesServiceForDefaultPolicy.get64CharAlphabetCryptoRandomString();
-		cryptoKdfDeriver = primitivesServiceForDefaultPolicy.getKDFDeriver();
 		cryptoPbkdfDeriver = primitivesServiceForDefaultPolicy.getPBKDFDeriver();
 
 		kdfLengthInBytes = CommonTestDataGenerator.getInt(1, SecureRandomConstants.MAXIMUM_GENERATED_BYTE_ARRAY_LENGTH);
@@ -195,14 +192,6 @@ class PrimitivesServiceValidationTest {
 	void test64CharRandomStringGenerationValidation(final int charLength, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> crypto64CharRandomString.nextRandom(charLength));
-		assertEquals(errorMsg, exception.getMessage());
-	}
-
-	@ParameterizedTest
-	@MethodSource("deriveKdf")
-	void testKdfDerivationValidation(final byte[] seed, final int lengthInBytes, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
-				() -> cryptoKdfDeriver.deriveKey(seed, lengthInBytes));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 

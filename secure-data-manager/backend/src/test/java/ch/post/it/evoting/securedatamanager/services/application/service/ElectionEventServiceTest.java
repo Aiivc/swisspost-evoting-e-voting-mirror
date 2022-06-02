@@ -244,7 +244,7 @@ class ElectionEventServiceTest {
 
 	private ControlComponentPublicKeysPayload createControlComponentPayloadMock(int nodeId) {
 		ControlComponentPublicKeysPayload payload = mock(ControlComponentPublicKeysPayload.class, RETURNS_DEEP_STUBS);
-		when(payload.getControlComponentPublicKeys().getNodeId()).thenReturn(nodeId);
+		when(payload.getControlComponentPublicKeys().nodeId()).thenReturn(nodeId);
 		return payload;
 	}
 }

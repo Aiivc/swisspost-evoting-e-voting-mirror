@@ -1,1 +1,0 @@
-ALTER TABLE ovc_general_settings ADD md_process_path VARCHAR2(500 CHAR);

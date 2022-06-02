@@ -80,11 +80,11 @@ public final class ChannelSecurityContextData {
 
 	/**
 	 * @param electionEventId ee, the election event ID.
-	 * @return The additional context data for the message ( EBpk, EBsk ).
+	 * @return The additional context data for the message ( Hash_1, ..., Hash_k ).
 	 */
-	public static Hashable ebKeypair(String electionEventId) {
+	public static Hashable electoralBoardHashes(String electionEventId) {
 
-		return HashableList.of(HashableString.from("eb keypair"), HashableString.from(electionEventId));
+		return HashableList.of(HashableString.from("electoral board hashes"), HashableString.from(electionEventId));
 	}
 
 	/**

@@ -3,14 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.commons.tracking;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 
 public class DefaultTrackIdGenerator implements TrackIdGenerator {
 
 	private static final int LENGTH_IN_CHARS = 16;
 
-	private final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	private final Random random = new RandomService();
 
 	@Override
 	public String generate() {
@@ -19,6 +19,6 @@ public class DefaultTrackIdGenerator implements TrackIdGenerator {
 
 	@Override
 	public String generate(final int length) {
-		return cryptoPrimitives.genRandomBase32String(length);
+		return random.genRandomBase32String(length);
 	}
 }

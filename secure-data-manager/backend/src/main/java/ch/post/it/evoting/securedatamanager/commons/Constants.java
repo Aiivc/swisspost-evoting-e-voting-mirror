@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.commons;
 
-import com.google.common.collect.ImmutableList;
+import java.util.SortedSet;
+
+import com.google.common.collect.ImmutableSortedSet;
 
 public final class Constants {
 
@@ -108,6 +110,8 @@ public final class Constants {
 	public static final String CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY = "verificationCardsKeyPairs";
 
 	public static final String CONFIG_BALLOT_CASTING_KEYS_DIRECTORY = "ballotCastingKeys";
+
+	public static final String CONFIG_START_VOTING_KEYS_DIRECTORY = "startVotingKeys";
 
 	public static final String CREDENTIAL_SIGNER_SKS_FILENAME = "credentialsca.sks";
 
@@ -223,8 +227,6 @@ public final class Constants {
 
 	public static final String CHOICE_CODES_GENERATION_REQUEST_FILENAME = "choiceCodeGenerationRequestPayload";
 
-	public static final String CONFIG_FILE_NAME_CODES_MAPPING = "codesMappingTablesContextData";
-
 	public static final String CONFIG_FILE_NAME_CREDENTIAL_DATA = "credentialData";
 
 	public static final String CONFIG_FILE_NAME_NODE_CONTRIBUTIONS = "nodeContributions";
@@ -283,6 +285,8 @@ public final class Constants {
 
 	public static final String PLATFORM_ROOT_CA_CERTIFICATE = "platformRootCACertificate";
 
+	public static final String PARTIAL_PRINTING_DATA = "partialPrintingData";
+
 	public static final String PRINTING_DATA = "printingData";
 
 	public static final String PROVIDED_CHALLENGE = "aliases";
@@ -337,7 +341,7 @@ public final class Constants {
 
 	public static final String NULL_ELECTION_EVENT_ID = "";
 
-	public static final ImmutableList<Integer> NODE_IDS = ImmutableList.of(1, 2, 3, 4);
+	public static final SortedSet<Integer> NODE_IDS = ImmutableSortedSet.of(1, 2, 3, 4);
 
 	// ////////////////////////////////////
 	//

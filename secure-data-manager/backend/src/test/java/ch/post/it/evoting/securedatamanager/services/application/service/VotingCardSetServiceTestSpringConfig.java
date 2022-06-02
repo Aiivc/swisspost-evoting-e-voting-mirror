@@ -14,8 +14,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.api.ConfigurationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.PrintingDataGenerationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTablePayloadService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGenerationService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
@@ -187,11 +188,11 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public VotingCardSetGenerateService votingCardSetGenerateService(
 			final IdleStatusService idleStatusService,
-			final ReturnCodesPayloadsGenerationService returnCodesPayloadsGenerationService,
+			final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService,
 			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService) {
 		return new VotingCardSetGenerateService(idleStatusService, votingCardSetDataGeneratorService, votingCardSetGenerateBallotService,
-				returnCodesPayloadsGenerationService);
+				returnCodesPayloadsGeneratedService);
 	}
 
 	@Bean
@@ -203,13 +204,18 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
+	public PrintingDataGenerationService printingDataGenerationService() {
+		return mock(PrintingDataGenerationService.class);
+	}
+
+	@Bean
 	public ReturnCodesMappingTablePayloadService returnCodesMappingTablePayloadService() {
 		return mock(ReturnCodesMappingTablePayloadService.class);
 	}
 
 	@Bean
-	public ReturnCodesPayloadsGenerationService returnCodesMappingTablePayloadGenerationService() {
-		return mock(ReturnCodesPayloadsGenerationService.class);
+	public ReturnCodesPayloadsGeneratedService returnCodesMappingTablePayloadGenerationService() {
+		return mock(ReturnCodesPayloadsGeneratedService.class);
 	}
 
 }

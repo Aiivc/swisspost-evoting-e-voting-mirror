@@ -150,8 +150,8 @@ describe(describeText1, function () {
 
             it('sign some data consisting of multiple parts', function () {
                 // Call sign with no arguments.
-                for (let i = 0; i < _dataParts.length; i++) {
-                    _signer.update(_dataParts[i]);
+                for (const _dataPart of _dataParts) {
+                    _signer.update(_dataPart);
                 }
                 let signature = _signer.sign();
 
@@ -196,8 +196,8 @@ describe(describeText1, function () {
                     _signer.sign(bitwise.concatenate(_data, _otherData1, _otherData2));
 
                 // Call verify with no arguments.
-                for (let i = 0; i < _dataParts.length; i++) {
-                    _sigVerifier.update(_dataParts[i]);
+                for (const _dataPart of _dataParts) {
+                    _sigVerifier.update(_dataPart);
                 }
                 let verified = _sigVerifier.verify(signature);
                 assert.isTrue(verified);

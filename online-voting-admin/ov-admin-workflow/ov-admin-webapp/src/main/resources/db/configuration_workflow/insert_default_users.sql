@@ -1,1 +1,0 @@
-INSERT INTO ovc_user VALUES ('0000000001', 'admin', 'N2VZmlKxpfSroR6AwK4X5g==', 'Admin', 'Admin', 'admin@scytl.com', DATE'2015-01-26', DATE'2015-04-26', 1,'5h7WODAL7rjRvlKcWWbijiXqnmT7oO6WVIf1BDjLncU=');

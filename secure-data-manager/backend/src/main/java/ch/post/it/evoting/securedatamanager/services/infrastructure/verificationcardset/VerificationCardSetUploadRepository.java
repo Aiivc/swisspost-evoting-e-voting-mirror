@@ -53,25 +53,6 @@ public class VerificationCardSetUploadRepository {
 	}
 
 	/**
-	 * Uploads the Return Codes mapping table from a given stream. The client is responsible for closing the stream.
-	 *
-	 * @param electionEventId       the election event identifier
-	 * @param verificationCardSetId the verification card set identifier
-	 * @param adminBoardId          the administrative board identifier
-	 * @param stream                the stream
-	 * @throws IOException failed to upload the mapping.
-	 */
-	public void uploadCodesMapping(final String electionEventId, final String verificationCardSetId, final String adminBoardId,
-			final InputStream stream) throws IOException {
-		final InputStreamTypedOutput body = new InputStreamTypedOutput(TEXT_CSV_TYPE.toString(), stream);
-
-		final Response<ResponseBody> response = voteVerificationClient
-				.saveCodesMappingData(tenantId, electionEventId, verificationCardSetId, adminBoardId, body).execute();
-
-		handleErrorResponse(response, "Failed to upload codes mapping: ");
-	}
-
-	/**
 	 * Uploads the verification card data from a given stream. The client is responsible for closing the stream.
 	 *
 	 * @param electionEventId       the election event identifier

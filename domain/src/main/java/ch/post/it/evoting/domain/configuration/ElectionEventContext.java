@@ -101,11 +101,11 @@ public class ElectionEventContext implements HashableList {
 		checkArgument(combinedControlComponentPublicKeysSize > 0, "CombinedControlComponentPublicKeys cannot be empty.");
 		checkArgument(combinedControlComponentPublicKeysSize == 4,
 				"CombinedControlComponentPublicKeys must contain four ControlComponentPublicKeys.");
-		checkArgument(combinedControlComponentPublicKeys.stream().map(ControlComponentPublicKeys::getNodeId).distinct().count() == 4,
+		checkArgument(combinedControlComponentPublicKeys.stream().map(ControlComponentPublicKeys::nodeId).distinct().count() == 4,
 				"CombinedControlComponentPublicKeys must contain a key for each node [1..4].");
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getCcrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
+				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
 		final ElGamalService elGamalService = new ElGamalService();
 		final ElGamalMultiRecipientPublicKey combinedCCrChoiceReturnCodesPublicKeys = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
@@ -122,7 +122,7 @@ public class ElectionEventContext implements HashableList {
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::getCcmElectionPublicKey)
+						.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 						.filter(ccmElectionPublicKey -> ccmElectionPublicKey.size() >= maxNumberOfWriteInFields + 1)
 						.map(ccmElectionPublicKey ->
 								new ElGamalMultiRecipientPublicKey(ccmElectionPublicKey.getKeyElements().subList(0, maxNumberOfWriteInFields + 1))),

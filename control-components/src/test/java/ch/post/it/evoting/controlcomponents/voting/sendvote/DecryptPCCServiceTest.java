@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.DecryptPCCService.DecryptPPCInput;
+import static ch.post.it.evoting.controlcomponents.voting.sendvote.DecryptPCCService.DecryptPCCInput;
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,6 +32,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
@@ -59,16 +61,17 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 	private static final RandomService randomService = new RandomService();
 	private static final ZeroKnowledgeProof zeroKnowledgeProofMock = spy(ZeroKnowledgeProofService.class);
 	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
+	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
 	private static DecryptPCCService decryptPCCService;
 	private static ElGamalGenerator elGamalGenerator;
 
 	private ReturnCodesNodeContext returnCodesNodeContext;
-	private DecryptPPCInput decryptPCCInput;
+	private DecryptPCCInput decryptPCCInput;
 
 	@BeforeAll
 	static void init() {
-		decryptPCCService = new DecryptPCCService(NODE_ID, zeroKnowledgeProofMock, verificationCardSetServiceMock);
+		decryptPCCService = new DecryptPCCService(NODE_ID, zeroKnowledgeProofMock, verificationCardSetServiceMock, ballotBoxService);
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 	}
 
@@ -148,7 +151,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 				final ElGamalMultiRecipientCiphertext encryptedVote, final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
 				final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes) {
 
-			final DecryptPPCInput.Builder decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			final DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherExponentiatedGammaElements)
@@ -164,7 +167,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		@Test
 		@DisplayName("valid arguments does not throw")
 		void buildWithValidArgumentsDoesNotThrow() {
-			final DecryptPPCInput.Builder decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			final DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammaElements)
@@ -182,7 +185,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		void buildWithExponentiatedGammaElementsSizeNotPhiThrows() {
 			final GroupVector<GqElement, GqGroup> tooShortExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PHI - 1);
 
-			DecryptPPCInput.Builder decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(tooShortExponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammaElements)
@@ -199,7 +202,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 
 			final GroupVector<GqElement, GqGroup> tooLongExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementVector(PHI + 1);
 
-			decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(tooLongExponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherCcrExponentiatedGammaElements)
@@ -221,7 +224,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 			final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> tooSmallOtherExponentiatedGammaElements = otherCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
 					PHI, NUM_OTHER_NODES - 1).columnStream().collect(GroupVector.toGroupVector());
 
-			DecryptPPCInput.Builder decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			DecryptPCCInput.Builder decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(tooSmallOtherExponentiatedGammaElements)
@@ -238,7 +241,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 			final GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> tooBigOtherExponentiatedGammaElements = otherCcrExponentiatedGammaElements = gqGroupGenerator.genRandomGqElementMatrix(
 					PHI, NUM_OTHER_NODES + 1).columnStream().collect(GroupVector.toGroupVector());
 
-			decryptPCCInputBuilder = new DecryptPPCInput.Builder()
+			decryptPCCInputBuilder = new DecryptPCCInput.Builder()
 					.addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(tooBigOtherExponentiatedGammaElements)
@@ -286,7 +289,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 
 			returnCodesNodeContext = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, gqGroup);
 
-			decryptPCCInput = new DecryptPPCInput.Builder().addVerificationCardId(verificationCardId)
+			decryptPCCInput = new DecryptPCCInput.Builder().addVerificationCardId(verificationCardId)
 					.addExponentiatedGammaElements(exponentiatedGammaElements)
 					.addOtherCcrExponentiatedGammaElements(otherExponentiatedGammaElements)
 					.addOtherCcrExponentiationProofs(otherExponentiationProofs)
@@ -311,8 +314,11 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.getVerificationCardSetId())).thenReturn(
+			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(),
+					verificationCardSetEntity, false, 1);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			doReturn(true).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
 
@@ -326,7 +332,7 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 		@DisplayName("context and input having different groups throws an IllegalArgumentException")
 		void decryptPCCWithContextAndInputFromDifferentGroupsThrows() {
 			final ReturnCodesNodeContext returnCodesNodeContextSpy = spy(DecryptPCCServiceTest.this.returnCodesNodeContext);
-			doReturn(otherGqGroup).when(returnCodesNodeContextSpy).getEncryptionGroup();
+			doReturn(otherGqGroup).when(returnCodesNodeContextSpy).encryptionGroup();
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> decryptPCCService.decryptPCC(returnCodesNodeContextSpy, decryptPCCInput));
 			assertEquals("The context and input must have the same group.", Throwables.getRootCause(exception).getMessage());
@@ -339,23 +345,23 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.getVerificationCardSetId())).thenReturn(
+			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
 
 			// Encrypted partial choice return codes of size psi - 1
-			final DecryptPPCInput decryptPPCInputSpy = spy(decryptPCCInput);
+			final DecryptPCCInput decryptPCCInputSpy = spy(decryptPCCInput);
 			final ElGamalMultiRecipientCiphertext tooShortEncryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI - 1);
-			doReturn(tooShortEncryptedPartialChoiceReturnCodes).when(decryptPPCInputSpy).getEncryptedPartialChoiceReturnCodes();
+			doReturn(tooShortEncryptedPartialChoiceReturnCodes).when(decryptPCCInputSpy).getEncryptedPartialChoiceReturnCodes();
 			IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPPCInputSpy));
+					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPCCInputSpy));
 			assertEquals(String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", PSI),
 					Throwables.getRootCause(exception).getMessage());
 
 			// Encrypted partial choice return codes of size psi + 1
 			final ElGamalMultiRecipientCiphertext tooLongEncryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI + 1);
-			doReturn(tooLongEncryptedPartialChoiceReturnCodes).when(decryptPPCInputSpy).getEncryptedPartialChoiceReturnCodes();
+			doReturn(tooLongEncryptedPartialChoiceReturnCodes).when(decryptPCCInputSpy).getEncryptedPartialChoiceReturnCodes();
 			exception = assertThrows(IllegalArgumentException.class,
-					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPPCInputSpy));
+					() -> decryptPCCService.decryptPCC(returnCodesNodeContext, decryptPCCInputSpy));
 			assertEquals(String.format("There must be psi encrypted partial Choice Return Codes. [psi: %s]", PSI),
 					Throwables.getRootCause(exception).getMessage());
 		}
@@ -367,8 +373,11 @@ class DecryptPCCServiceTest extends TestGroupSetup {
 					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.getVerificationCardSetId())).thenReturn(
+			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(),
+					verificationCardSetEntity, false, 1);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			doReturn(false).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
 

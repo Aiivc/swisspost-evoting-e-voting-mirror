@@ -21,13 +21,13 @@ import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.retry.annotation.EnableRetry;
 
-import ch.post.it.evoting.controlcomponents.WithKeyStoreTest;
+import ch.post.it.evoting.controlcomponents.WithTestKeyStore;
 import ch.post.it.evoting.controlcomponents.keymanagement.NodeKeyTestService.IntermediateCAKeystore;
 import ch.post.it.evoting.controlcomponents.keymanagement.persistence.NodeKeysEntity;
 import ch.post.it.evoting.controlcomponents.keymanagement.persistence.NodeKeysEntityRepository;
 
 @EnableRetry
-class NodeKeysActivatorTest extends WithKeyStoreTest {
+class NodeKeysActivatorTest extends WithTestKeyStore {
 
 	public static final String NODE_ID = "1";
 

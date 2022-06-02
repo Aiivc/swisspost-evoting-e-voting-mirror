@@ -12,27 +12,14 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 /**
  * Regroups the context values needed by the ExtractVCC algorithm.
  */
-public class ExtractVCCContext {
-	private final GqGroup encryptionGroup;
-	private final String electionEventId;
-
+public record ExtractVCCContext(GqGroup encryptionGroup, String electionEventId) {
 	/**
 	 * @throws NullPointerException      if any of the fields is null.
 	 * @throws FailedValidationException if the {@code electionEventId} do not comply the UUID format.
 	 */
-	public ExtractVCCContext(final GqGroup encryptionGroup, final String electionEventId) {
+	public ExtractVCCContext {
 		checkNotNull(encryptionGroup);
 		validateUUID(electionEventId);
-
-		this.encryptionGroup = encryptionGroup;
-		this.electionEventId = electionEventId;
 	}
 
-	public GqGroup getEncryptionGroup() {
-		return encryptionGroup;
-	}
-
-	public String getElectionEventId() {
-		return electionEventId;
-	}
 }

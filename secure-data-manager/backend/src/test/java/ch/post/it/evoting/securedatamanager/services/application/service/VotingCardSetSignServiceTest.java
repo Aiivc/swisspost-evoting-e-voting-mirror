@@ -99,7 +99,7 @@ class VotingCardSetSignServiceTest extends VotingCardSetServiceTestBase {
 				.collect(Collectors.toList());
 
 		for (final Path csvFilePath : printingFiles) {
-			if (csvFilePath.getFileName().toString().startsWith(Constants.PRINTING_DATA) && csvFilePath.getFileName().toString()
+			if (csvFilePath.getFileName().toString().startsWith(Constants.PARTIAL_PRINTING_DATA) && csvFilePath.getFileName().toString()
 					.endsWith(Constants.CSV)) {
 				final String csvAndSignature = concatenateCSVAndSignature(csvFilePath);
 				final Path tempFile = Files.createTempFile("tmp", ".tmp");

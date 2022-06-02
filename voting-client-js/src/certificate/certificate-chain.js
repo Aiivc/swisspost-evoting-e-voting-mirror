@@ -26,8 +26,8 @@ module.exports = (function () {
 
 		const getSubjects = function (certs) {
 			const subjects = [];
-			for (let i = 0; i < certs.length; i++) {
-				const subject = getSubject(certs[i]);
+			for (const cert of certs) {
+				const subject = getSubject(cert);
 				subjects.push(subject);
 			}
 			return subjects;
@@ -53,8 +53,8 @@ module.exports = (function () {
 				.newValidator()
 				.validateChain(chain);
 
-			for (let i = 0; i < validationResult.length; i++) {
-				if (validationResult[i].length !== 0) {
+			for (const result of validationResult) {
+				if (result.length !== 0) {
 					throw new Error(
 						'Certificate chain validation: [' +
 						chain.leaf.subject.commonName +

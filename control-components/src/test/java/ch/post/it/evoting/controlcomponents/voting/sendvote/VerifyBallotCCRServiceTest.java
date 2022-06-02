@@ -32,6 +32,8 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -59,12 +61,13 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 	private static final String CORRECTNESS_ID = "1";
 	private static final ZeroKnowledgeProof zeroKnowledgeProofService = mock(ZeroKnowledgeProofService.class);
 	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
+	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
 	private static VerifyBallotCCRService verifyBallotCCRService;
 
 	@BeforeAll
 	static void setUpAll() {
-		verifyBallotCCRService = new VerifyBallotCCRService(zeroKnowledgeProofService, verificationCardSetServiceMock);
+		verifyBallotCCRService = new VerifyBallotCCRService(zeroKnowledgeProofService, verificationCardSetServiceMock, ballotBoxService);
 	}
 
 	@Nested
@@ -124,6 +127,9 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, DELTA);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
 			when(zeroKnowledgeProofService.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
@@ -140,6 +146,9 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(
 					verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, DELTA);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
 			when(zeroKnowledgeProofService.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
@@ -195,6 +204,9 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, DELTA);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			final ElGamalMultiRecipientCiphertext diff = elGamalGenerator.genRandomCiphertext(PHI + 1);
 			final VerifyBallotCCRInput otherInput = builder.setEncryptedPartialChoiceReturnCodes(diff)
@@ -203,6 +215,24 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> verifyBallotCCRService.verifyBallotCCR(context, otherInput));
 			assertEquals(String.format("psi must be smaller or equal to phi. [psi: %s, phi: %s]", PHI + 1, PHI),
+					Throwables.getRootCause(exception).getMessage());
+		}
+
+		@Test
+		@DisplayName("delta_hat bigger than delta throws IllegalArgumentException")
+		void wrongSizeDeltaHat() {
+			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
+					Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
+			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
+			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
+			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, DELTA + 1);
+			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
+
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+					() -> verifyBallotCCRService.verifyBallotCCR(context, input));
+			assertEquals(String.format("delta_hat must be smaller than or equal to delta. [delta_hat: %s, delta: %s]", DELTA + 1, DELTA),
 					Throwables.getRootCause(exception).getMessage());
 		}
 
@@ -335,46 +365,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 					.setPlaintextEqualityProof(plaintextEqualityProof);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-			assertEquals("The encrypted vote must have exactly 1 phi.", Throwables.getRootCause(exception).getMessage());
-		}
-
-		@Test
-		@DisplayName("wrong size exponentiated encrypted vote throws IllegalArgumentException")
-		void wrongSizeExponentiatedEncryptedVote() {
-			final ElGamalMultiRecipientCiphertext wrongExponentiatedEncryptedVote = elGamalGenerator.genRandomCiphertext(2);
-			final VerifyBallotCCRInputBuilder builder = new VerifyBallotCCRInputBuilder()
-					.setVerificationCardId(verificationCardId)
-					.setEncryptedVote(encryptedVote)
-					.setExponentiatedEncryptedVote(wrongExponentiatedEncryptedVote)
-					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
-					.setVerificationCardPublicKey(verificationCardPublicKey)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setExponentiationProof(exponentiationProof)
-					.setPlaintextEqualityProof(plaintextEqualityProof);
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-			assertEquals("The exponentiated encrypted vote must have exactly 1 phi.", Throwables.getRootCause(exception).getMessage());
-		}
-
-		@Test
-		@DisplayName("wrong size election public key throws IllegalArgumentException")
-		void wrongSizeElectionPublicKey() {
-			final ElGamalMultiRecipientPublicKey wrongElectionPublicKey = new ElGamalMultiRecipientPublicKey(
-					gqGroupGenerator.genRandomGqElementVector(DELTA + 1));
-			final VerifyBallotCCRInputBuilder builder = new VerifyBallotCCRInputBuilder()
-					.setVerificationCardId(verificationCardId)
-					.setEncryptedVote(encryptedVote)
-					.setExponentiatedEncryptedVote(exponentiatedEncryptedVote)
-					.setEncryptedPartialChoiceReturnCodes(encryptedPartialChoiceReturnCodes)
-					.setVerificationCardPublicKey(verificationCardPublicKey)
-					.setElectionPublicKey(wrongElectionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setExponentiationProof(exponentiationProof)
-					.setPlaintextEqualityProof(plaintextEqualityProof);
-
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-			assertEquals(String.format("The election public key must be of size delta. [delta: %s]", DELTA),
+			assertEquals("The encrypted vote must have the same size as the exponentiated encrypted vote.",
 					Throwables.getRootCause(exception).getMessage());
 		}
 

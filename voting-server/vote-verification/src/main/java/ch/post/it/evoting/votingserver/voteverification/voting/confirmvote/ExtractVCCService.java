@@ -61,12 +61,12 @@ public class ExtractVCCService {
 		checkNotNull(input);
 
 		// Cross group check.
-		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
 		// Variables.
-		final GqGroup gqGroup = context.getEncryptionGroup();
+		final GqGroup gqGroup = context.encryptionGroup();
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
-		final String ee = context.getElectionEventId();
+		final String ee = context.electionEventId();
 		final String vc_id = input.getVerificationCardId();
 		final SortedMap<String, String> CMtable = new TreeMap<>(input.getReturnCodesMappingTable());
 
@@ -80,7 +80,7 @@ public class ExtractVCCService {
 		if (!CMtable.containsKey(key)) {
 			throw new ResourceNotFoundException(
 					String.format("Encrypted short Vote Cast Return Code not found in CMtable. [electionEventId: %s, verificationCardId: %s]",
-							context.getElectionEventId(), input.getVerificationCardId()));
+							context.electionEventId(), input.getVerificationCardId()));
 
 		} else {
 			final String ctVCC_id_i_encoded = CMtable.get(key);

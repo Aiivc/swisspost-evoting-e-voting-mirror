@@ -32,8 +32,8 @@ public class VotingCardGeneratedOutputWriterListener implements ItemWriteListene
 	}
 
 	/**
-	 * before writing an item, verify if the item is in error state. if it is, increment the error count and log the error we will not filter the item
-	 * here. The 'root' writer {@link CompositeOutputWriter#write} will make sure that we do not try to write an invalid output
+	 * Before writing an item, verify if the item is in error state. if it is, increment the error count and log the error we will not filter the item
+	 * here. The 'root' writer {@link CompositeOutputWriter#write} will make sure that we do not try to write an invalid output.
 	 *
 	 * @param items
 	 */
@@ -53,7 +53,7 @@ public class VotingCardGeneratedOutputWriterListener implements ItemWriteListene
 	}
 
 	/**
-	 * after successfully writing an item (which must have been valid), increment the generated counter.
+	 * After successfully writing an item (which must have been valid), increment the generated counter.
 	 *
 	 * @param items
 	 */
@@ -75,7 +75,7 @@ public class VotingCardGeneratedOutputWriterListener implements ItemWriteListene
 	}
 
 	/**
-	 * in case any of the writers failed to write the output, log it here
+	 * In case any of the writers failed to write the output, log it here.
 	 *
 	 * @param exception the error
 	 * @param items     the outputs that failed to be written.

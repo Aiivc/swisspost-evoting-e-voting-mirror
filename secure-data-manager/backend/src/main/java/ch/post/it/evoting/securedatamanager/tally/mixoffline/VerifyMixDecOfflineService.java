@@ -61,22 +61,22 @@ public class VerifyMixDecOfflineService {
 		checkNotNull(input);
 
 		// Context
-		final String ee = context.getElectionEventId();
-		final String bb = context.getBallotBoxId();
-		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
+		final String ee = context.electionEventId();
+		final String bb = context.ballotBoxId();
+		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
 
 		// Input
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_1 = input.getInitialCiphertexts();
-		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> c_mix = input.getPrecedingVerifiableShuffledVotes().stream()
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_1 = input.initialCiphertexts();
+		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> c_mix = input.precedingVerifiableShuffledVotes().stream()
 				.map(VerifiableShuffle::getShuffledCiphertexts)
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<ShuffleArgument, GqGroup> pi_mix = input.getPrecedingVerifiableShuffledVotes().stream()
+		final GroupVector<ShuffleArgument, GqGroup> pi_mix = input.precedingVerifiableShuffledVotes().stream()
 				.map(VerifiableShuffle::getShuffleArgument)
 				.collect(GroupVector.toGroupVector());
-		final List<VerifiableDecryptions> cAndPi_dec = input.getPrecedingVerifiableDecryptedVotes();
-		final ElGamalMultiRecipientPublicKey EL_pk = input.getElectionPublicKey();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4 = input.getCcmElectionPublicKeys();
-		final ElGamalMultiRecipientPublicKey EB_pk = input.getElectoralBoardPublicKey();
+		final List<VerifiableDecryptions> cAndPi_dec = input.precedingVerifiableDecryptedVotes();
+		final ElGamalMultiRecipientPublicKey EL_pk = input.electionPublicKey();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4 = input.ccmElectionPublicKeys();
+		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
 
 		// Requires
 		final int l = c_init_1.getElementSize();

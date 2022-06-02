@@ -57,8 +57,8 @@ class KeyGenerationService {
 	ControlComponentPublicKeys generateCCKeys(final String electionEventId, final GqGroup encryptionParameters) {
 		// Generate ccrj keys and save them.
 		final GenKeysCCROutput genKeysCCROutput = genKeysCCRService.genKeysCCR(encryptionParameters);
-		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.getCcrjReturnCodesGenerationSecretKey();
-		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = genKeysCCROutput.getCcrjChoiceReturnCodesEncryptionKeyPair();
+		final ZqElement ccrjReturnCodesGenerationSecretKey = genKeysCCROutput.ccrjReturnCodesGenerationSecretKey();
+		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = genKeysCCROutput.ccrjChoiceReturnCodesEncryptionKeyPair();
 
 		final CcrjReturnCodesKeys newCcrjReturnCodesKeys = new CcrjReturnCodesKeys(electionEventId, ccrjReturnCodesGenerationSecretKey,
 				ccrjChoiceReturnCodesEncryptionKeyPair);

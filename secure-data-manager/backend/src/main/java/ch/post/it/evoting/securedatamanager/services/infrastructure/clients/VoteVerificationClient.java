@@ -19,20 +19,6 @@ import retrofit2.http.Path;
 
 public interface VoteVerificationClient {
 
-	@POST("codesmappingdata/tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/adminboard/{adminBoardId}")
-	Call<ResponseBody> saveCodesMappingData(
-			@Path(Constants.TENANT_ID)
-			final String tenantId,
-			@Path(Constants.ELECTION_EVENT_ID)
-			final String electionEventId,
-			@Path(Constants.VERIFICATION_CARD_SET_ID_PARAM)
-			final String verificationCardSetId,
-			@Path(Constants.ADMIN_BOARD_ID)
-			final String adminBoardId,
-			@NotNull
-			@Body
-			final RequestBody body);
-
 	@POST("verificationcarddata/tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/adminboard/{adminBoardId}")
 	Call<ResponseBody> saveVerificationCardData(
 			@Path(Constants.TENANT_ID)

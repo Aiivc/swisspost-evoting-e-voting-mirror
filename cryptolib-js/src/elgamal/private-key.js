@@ -45,8 +45,8 @@ ElGamalPrivateKey.prototype = {
 		const qB64 = codec.base64Encode(this.group.q);
 
 		const exponentsB64 = [];
-		for (let i = 0; i < this.exponents.length; i++) {
-			exponentsB64.push(codec.base64Encode(this.exponents[i].value));
+		for (const exponent of this.exponents) {
+			exponentsB64.push(codec.base64Encode(exponent.value));
 		}
 
 		return JSON.stringify({

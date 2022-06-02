@@ -4,7 +4,7 @@ FROM $DOCKER_REGISTRY/ev/java:1.8
 # Versions
 ENV DELIVERY_DATE=20200406 \
     BUILD="PostBuild" \
-    BUILD_RESOURCES="./resources" \
+    BUILD_RESOURCES="./oracle/resources" \
     RESOURCES_DIR="/home/evote/resources" \
     FLYWAY_HOME=/home/evote/flyway \
     EVOTE_HOME=/home/evote \

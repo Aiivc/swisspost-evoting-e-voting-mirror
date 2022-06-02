@@ -85,15 +85,7 @@ public class AbstractPartialResultsListenerTest {
 		verify(messagingService).send(TOPIC, notification);
 	}
 
-	private static class Message {
-		private final UUID correlationId;
-
-		private final PartialResult result;
-
-		public Message(UUID correlationId, PartialResult result) {
-			this.correlationId = correlationId;
-			this.result = result;
-		}
+	private record Message(UUID correlationId, PartialResult result) {
 	}
 
 	private static class PartialResult implements StreamSerializable {

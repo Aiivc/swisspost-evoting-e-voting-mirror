@@ -25,8 +25,8 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -44,7 +44,7 @@ class ElectionEventContextPayloadTest {
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final HashService hashService = HashService.getInstance();
 	private final static GqGroup encryptionGroup = SerializationUtils.getGqGroup();
-	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
+	private static final Random random = new RandomService();
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ObjectNode rootNode;
 
@@ -52,7 +52,7 @@ class ElectionEventContextPayloadTest {
 	static void setupAll() {
 
 		// Create payload.
-		final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 		final List<VerificationCardSetContext> verificationCardSetContexts = new ArrayList<>();
 
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
@@ -64,14 +64,14 @@ class ElectionEventContextPayloadTest {
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = SerializationUtils.getPublicKey();
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getCcrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
+				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
 		final ElGamalService elGamalService = new ElGamalService();
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::getCcmElectionPublicKey),
+						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmElectionPublicKeys);
@@ -113,15 +113,15 @@ class ElectionEventContextPayloadTest {
 
 		for (final ControlComponentPublicKeys combinedControlComponentPublicKey : combinedControlComponentPublicKeys) {
 			final ObjectNode combinedControlComponentPublicKeyNode = mapper.createObjectNode();
-			combinedControlComponentPublicKeyNode.put("nodeId", combinedControlComponentPublicKey.getNodeId());
+			combinedControlComponentPublicKeyNode.put("nodeId", combinedControlComponentPublicKey.nodeId());
 
-			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = combinedControlComponentPublicKey.getCcrChoiceReturnCodesEncryptionPublicKey();
+			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = combinedControlComponentPublicKey.ccrChoiceReturnCodesEncryptionPublicKey();
 			final ArrayNode ccrChoiceReturnCodesEncryptionPublicKeyElements = mapper.createArrayNode();
 			for (final GqElement element : ccrChoiceReturnCodesEncryptionPublicKey.getKeyElements()) {
 				ccrChoiceReturnCodesEncryptionPublicKeyElements.add("0x" + element.toHashableForm());
 			}
 
-			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = combinedControlComponentPublicKey.getCcmElectionPublicKey();
+			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = combinedControlComponentPublicKey.ccmElectionPublicKey();
 			final ArrayNode ccmElectionPublicKeyElements = mapper.createArrayNode();
 			for (final GqElement element : ccmElectionPublicKey.getKeyElements()) {
 				ccmElectionPublicKeyElements.add("0x" + element.toHashableForm());
@@ -221,8 +221,8 @@ class ElectionEventContextPayloadTest {
 	}
 
 	private static VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
 		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);
@@ -242,7 +242,7 @@ class ElectionEventContextPayloadTest {
 		final VerificationCardSetContext verificationCardSetContextFive = new VerificationCardSetContext("verificationCardSetId2", "ballotBoxId4",
 				true, -2);
 
-		final String electionEventId = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 
 		final List<VerificationCardSetContext> duplicateVerificationCardSetIds = new ArrayList<>();
 

@@ -19,14 +19,14 @@ module.exports = (function () {
 		);
 
 		const prime = option.representation;
-		const attr = attrMap[option.attribute];
+		const attribute = attrMap[option.attribute];
 
-		if (attr) {
+		if (attribute) {
 			if (!correctnessIds[prime]) {
 				correctnessIds[prime] = [];
 			}
 
-			const related = [attr.id].concat(attr.related);
+			const related = [attribute.id].concat(attribute.related);
 
 			_.each(related, function (rel) {
 				if (

@@ -8,29 +8,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 
-public class VerificationCard {
+public record VerificationCard(String verificationCardId, String verificationCardSetId, ElGamalMultiRecipientPublicKey verificationCardPublicKey) {
 
-	private final String verificationCardId;
-	private final String verificationCardSetId;
-	private final ElGamalMultiRecipientPublicKey verificationCardPublicKey;
-
-	public VerificationCard(final String verificationCardId, final String verificationCardSetId,
-			final ElGamalMultiRecipientPublicKey verificationCardPublicKey) {
-		this.verificationCardId = validateUUID(verificationCardId);
-		this.verificationCardSetId = verificationCardSetId;
-		this.verificationCardPublicKey = checkNotNull(verificationCardPublicKey);
-	}
-
-	public String getVerificationCardId() {
-		return verificationCardId;
-	}
-
-	public String getVerificationCardSetId() {
-		return verificationCardSetId;
-	}
-
-	public ElGamalMultiRecipientPublicKey getVerificationCardPublicKey() {
-		return verificationCardPublicKey;
+	public VerificationCard {
+		validateUUID(verificationCardId);
+		checkNotNull(verificationCardPublicKey);
 	}
 
 }

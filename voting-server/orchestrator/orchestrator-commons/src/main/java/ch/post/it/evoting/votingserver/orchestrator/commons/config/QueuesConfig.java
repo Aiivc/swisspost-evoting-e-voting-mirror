@@ -21,34 +21,13 @@ import ch.post.it.evoting.votingserver.commons.messaging.Queue;
 // Therefore, we choose to suppress this rule.
 @SuppressWarnings("squid:S2386")
 public final class QueuesConfig {
-	public static final Queue[] CHOICE_CODES_KEY_GENERATION_REQ_QUEUES;
-
-	public static final Queue[] CHOICE_CODES_KEY_GENERATION_RES_QUEUES;
 
 	public static final Queue[] GENERATION_CONTRIBUTIONS_REQ_QUEUES;
-
 	public static final Queue[] GENERATION_CONTRIBUTIONS_RES_QUEUES;
 
-	public static final Queue[] MIX_DEC_KEY_GENERATION_REQ_QUEUES;
-
-	public static final Queue[] MIX_DEC_KEY_GENERATION_RES_QUEUES;
-
-	public static final Queue[] MIX_DEC_COMPUTATION_REQ_QUEUES;
-
-	public static final Queue[] MIX_DEC_COMPUTATION_RES_QUEUES;
-
 	private static final String CC_QUEUE_NAMES_PROPERTY = "CC_QUEUE_NAMES";
-
 	private static final String GENERATION_COMPUTATION = "cg-comp";
-
-	private static final String GENERATION_KEYGENERATION = "cg-keygen";
-
-	private static final String MIXDEC_COMPUTATION = "md-mixdec";
-
-	private static final String MIXDEC_KEYGENERATION = "md-keygen";
-
 	private static final String REQUEST_QUEUE = "req";
-
 	private static final String RESPONSE_QUEUE = "res";
 
 	static {
@@ -60,63 +39,23 @@ public final class QueuesConfig {
 
 				Comparator<Queue> comparator = Comparator.comparing(Destination::name);
 
-				SortedSet<Queue> keyGenerationRequestQueues = new TreeSet<>(comparator);
-				SortedSet<Queue> keyGenerationResponseQueues = new TreeSet<>(comparator);
 				SortedSet<Queue> generationComputeContributionsRequestQueues = new TreeSet<>(comparator);
 				SortedSet<Queue> generationComputeContributionsResponseQueues = new TreeSet<>(comparator);
-				SortedSet<Queue> mixDecKeyGenerationRequestQueues = new TreeSet<>(comparator);
-				SortedSet<Queue> mixDecKeyGenerationResponseQueues = new TreeSet<>(comparator);
-				SortedSet<Queue> mixDecComputationRequestQueues = new TreeSet<>(comparator);
-				SortedSet<Queue> mixDecComputationResponseQueues = new TreeSet<>(comparator);
 
 				for (JsonNode nodeField : iteratorToIterable(jsonNode.elements())) {
 					for (Map.Entry<String, JsonNode> action : iteratorToIterable(nodeField.fields())) {
-						switch (action.getKey()) {
-						case GENERATION_KEYGENERATION:
-							keyGenerationRequestQueues.add(getRequestQueue(action.getValue()));
-							keyGenerationResponseQueues.add(getResponseQueue(action.getValue()));
-							break;
-
-						case GENERATION_COMPUTATION:
+						if (GENERATION_COMPUTATION.equals(action.getKey())) {
 							generationComputeContributionsRequestQueues.add(getRequestQueue(action.getValue()));
 							generationComputeContributionsResponseQueues.add(getResponseQueue(action.getValue()));
-							break;
-
-						case MIXDEC_COMPUTATION:
-							mixDecComputationRequestQueues.add(getRequestQueue(action.getValue()));
-							mixDecComputationResponseQueues.add(getResponseQueue(action.getValue()));
-							break;
-
-						case MIXDEC_KEYGENERATION:
-							mixDecKeyGenerationRequestQueues.add(getRequestQueue(action.getValue()));
-							mixDecKeyGenerationResponseQueues.add(getResponseQueue(action.getValue()));
-							break;
-
-						default:
+						} else {
 							throw new IllegalArgumentException(
 									String.format("Unknown action %s found when parsing %s property", action.getKey(), CC_QUEUE_NAMES_PROPERTY));
 						}
 					}
 				}
 
-				CHOICE_CODES_KEY_GENERATION_REQ_QUEUES = keyGenerationRequestQueues.toArray(new Queue[keyGenerationRequestQueues.size()]);
-
-				CHOICE_CODES_KEY_GENERATION_RES_QUEUES = keyGenerationResponseQueues.toArray(new Queue[keyGenerationResponseQueues.size()]);
-
-				GENERATION_CONTRIBUTIONS_REQ_QUEUES = generationComputeContributionsRequestQueues
-						.toArray(new Queue[generationComputeContributionsRequestQueues.size()]);
-
-				GENERATION_CONTRIBUTIONS_RES_QUEUES = generationComputeContributionsResponseQueues
-						.toArray(new Queue[generationComputeContributionsResponseQueues.size()]);
-
-				MIX_DEC_KEY_GENERATION_REQ_QUEUES = mixDecKeyGenerationRequestQueues.toArray(new Queue[mixDecKeyGenerationRequestQueues.size()]);
-
-				MIX_DEC_KEY_GENERATION_RES_QUEUES = mixDecKeyGenerationResponseQueues.toArray(new Queue[mixDecKeyGenerationResponseQueues.size()]);
-
-				MIX_DEC_COMPUTATION_REQ_QUEUES = mixDecComputationRequestQueues.toArray(new Queue[mixDecComputationRequestQueues.size()]);
-
-				MIX_DEC_COMPUTATION_RES_QUEUES = mixDecComputationResponseQueues.toArray(new Queue[mixDecComputationResponseQueues.size()]);
-
+				GENERATION_CONTRIBUTIONS_REQ_QUEUES = generationComputeContributionsRequestQueues.toArray(new Queue[0]);
+				GENERATION_CONTRIBUTIONS_RES_QUEUES = generationComputeContributionsResponseQueues.toArray(new Queue[0]);
 			} catch (NullPointerException | JsonProcessingException e) {
 				throw new IllegalArgumentException(String.format("Error parsing %s property", CC_QUEUE_NAMES_PROPERTY), e);
 			}

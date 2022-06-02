@@ -12,11 +12,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.net.URL;
+import java.security.SignatureException;
 import java.util.stream.Stream;
 
 import javax.servlet.http.HttpServletRequest;
@@ -36,6 +39,9 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
@@ -66,6 +72,9 @@ class ReturnCodesMappingTableResourceTest {
 	private ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 
 	@Mock
+	private final SignatureKeystoreService<Alias> signatureKeystoreService = mock(SignatureKeystoreService.class);
+
+	@Mock
 	private TrackIdInstance trackIdInstance;
 
 	@BeforeAll
@@ -80,7 +89,8 @@ class ReturnCodesMappingTableResourceTest {
 
 	@Test
 	@DisplayName("calling save with valid parameters")
-	void saveReturnCodesMappingTableHappyPath() throws DuplicateEntryException, ApplicationException {
+	void saveReturnCodesMappingTableHappyPath() throws DuplicateEntryException, ApplicationException, SignatureException {
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		final Response response = returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
 				returnCodesMappingTablePayload, httpServletRequest);
 
@@ -91,13 +101,45 @@ class ReturnCodesMappingTableResourceTest {
 
 	@Test
 	@DisplayName("calling save on already saved entity leads to no content response")
-	void saveReturnCodesMappingTableAlreadySavedNoContent() throws DuplicateEntryException, ApplicationException {
+	void saveReturnCodesMappingTableAlreadySavedNoContent() throws DuplicateEntryException, ApplicationException, SignatureException {
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		doThrow(DuplicateEntryException.class).when(returnCodesMappingTableService).saveReturnCodesMappingTable(any());
 		final Response response = returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
 				returnCodesMappingTablePayload, httpServletRequest);
 
 		assertNotNull(response);
 		assertEquals(204, response.getStatus());
+	}
+
+	@Test
+	@DisplayName("calling save with invalid signature")
+	void saveReturnCodesMappingTableWithInvalidSignature() throws SignatureException {
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(false);
+
+		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
+				() -> returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
+						returnCodesMappingTablePayload, httpServletRequest));
+
+		final String errorMessage = String.format("Signature of payload %s is invalid. [electionEventId: %s, verificationCardSetId: : %s]",
+				ReturnCodesMappingTablePayload.class.getSimpleName(), returnCodesMappingTablePayload.getElectionEventId(),
+				returnCodesMappingTablePayload.getVerificationCardSetId());
+
+		assertEquals(errorMessage, exception.getMessage());
+	}
+
+	@Test
+	@DisplayName("calling save with invalid signature's content")
+	void saveReturnCodesMappingTableWithInvalidSignatureContent() throws SignatureException {
+		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenThrow(SignatureException.class);
+
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
+				() -> returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
+						returnCodesMappingTablePayload, httpServletRequest));
+
+		final String errorMessage = String.format("Couldn't verify the %s signature.",
+				ReturnCodesMappingTablePayload.class.getSimpleName());
+
+		assertEquals(errorMessage, exception.getMessage());
 	}
 
 	static Stream<Arguments> nullOrInvalidProvider() {

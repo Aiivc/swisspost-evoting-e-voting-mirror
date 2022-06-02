@@ -18,12 +18,10 @@ import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.controlcomponents.voting.VerificationCardStateService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -91,9 +89,9 @@ public class CreateLCCShareService {
 		checkNotNull(verificationCardId);
 		checkNotNull(context);
 
-		final String electionEventId = context.getElectionEventId();
-		final String verificationCardSetId = context.getVerificationCardSetId();
-		final int nodeId = context.getNodeId();
+		final String electionEventId = context.electionEventId();
+		final String verificationCardSetId = context.verificationCardSetId();
+		final int nodeId = context.nodeId();
 
 		// Cross group check.
 		checkArgument(partialChoiceReturnCodes.getGroup().hasSameOrderAs(ccrjReturnCodesGenerationSecretKey.getGroup()),
@@ -113,14 +111,18 @@ public class CreateLCCShareService {
 		checkArgument(pCCDistinct, "All pCC must be distinct.");
 
 		// Corresponds to vc_id ∈ L_decPCC,j.
-		checkArgument(!verificationCardStateService.isLCCShareCreated(verificationCardId),
-				String.format("The CCR_j already generated the long Choice Return Code share in a previous attempt for verification card %s.",
-						verificationCardId));
+		checkArgument(verificationCardStateService.isPartiallyDecrypted(verificationCardId),
+				"The partial Choice Return Codes have not yet been partially decrypted. [vc_id: %s].", verificationCardId);
+
+		// Corresponds to vc_id ∉ L_sentVotes,j.
+		checkArgument(verificationCardStateService.isLCCShareNotCreated(verificationCardId),
+				"The CCR_j already generated the long Choice Return Code share in a previous attempt for verification card %s.",
+				verificationCardId);
 
 		// Variables.
 		final GqElement g = partialChoiceReturnCodes.getGroup().getGenerator();
 		final String ee = electionEventId;
-		final String vcs = context.getVerificationCardSetId();
+		final String vcs = context.verificationCardSetId();
 		final GroupVector<GqElement, GqGroup> pCC_id = partialChoiceReturnCodes;
 		final ZqElement k_prime_j = ccrjReturnCodesGenerationSecretKey;
 		final String vc_id = verificationCardId;
@@ -131,7 +133,7 @@ public class CreateLCCShareService {
 
 		// Operation.
 		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
-		final ImmutableList<String> info = ImmutableList.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
+		final List<String> info = List.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
 		final BigInteger q = k_prime_j.getGroup().getQ();
 		final ZqElement k_j_id = kdfService.KDFToZq(PRK, info, q);
 		final GqElement K_j_id = g.exponentiate(k_j_id);

@@ -1,6 +1,6 @@
 # Java cryptographic library
 
-The cryptolib library implements various cryptographic algorithms.
+The *cryptolib* library contains legacy implementations of various cryptographic algorithms. We continuously replace the *cryptolib* library's contents with the open-source [crypto-primitives Java library](https://gitlab.com/swisspost-evoting/crypto-primitives/crypto-primitives).
 
 ## Usage
 

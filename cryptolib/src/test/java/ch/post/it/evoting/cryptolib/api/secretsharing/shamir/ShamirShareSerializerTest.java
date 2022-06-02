@@ -42,8 +42,8 @@ class ShamirShareSerializerTest {
 		assertEquals(s.getNumberOfParts(), s2.getNumberOfParts());
 		assertEquals(s.getThreshold(), s2.getThreshold());
 		assertEquals(s.getModulus(), s2.getModulus());
-		assertEquals(s.getPoints().get(0).getX(), s2.getPoints().get(0).getX());
-		assertEquals(s.getPoints().get(0).getY(), s2.getPoints().get(0).getY());
+		assertEquals(s.getPoints().get(0).x(), s2.getPoints().get(0).x());
+		assertEquals(s.getPoints().get(0).y(), s2.getPoints().get(0).y());
 		assertEquals(s.getSecretLength(), s2.getSecretLength());
 	}
 

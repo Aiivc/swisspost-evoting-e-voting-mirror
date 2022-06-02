@@ -6,7 +6,6 @@ package ch.post.it.evoting.votingserver.voteverification.ws.application.operatio
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
 
-import javax.annotation.PostConstruct;
 import javax.ejb.Stateless;
 
 import ch.post.it.evoting.cryptolib.certificates.bean.CertificateParameters;
@@ -25,7 +24,8 @@ public class HideVvRemoteCertificateServiceImpl extends RemoteCertificateService
 	protected static final String TENANT_ID = "100";
 	protected static final String PLATFORM_NAME = "";
 	protected static final String CERTIFICATE_NAME = "";
-	private KeyPair keyPair;
+
+	private final KeyPair keyPair = CryptoUtils.getKeyPairForSigning();
 
 	@Override
 	public CertificateEntity getAdminBoardCertificate(String id) {
@@ -44,12 +44,6 @@ public class HideVvRemoteCertificateServiceImpl extends RemoteCertificateService
 			e.printStackTrace();
 			return null;
 		}
-	}
-
-	@PostConstruct
-	@Override
-	public void intializeElectionInformationAdminClient() {
-		keyPair = VoteVerificationArquillianDeployment.keyPair;
 	}
 
 }

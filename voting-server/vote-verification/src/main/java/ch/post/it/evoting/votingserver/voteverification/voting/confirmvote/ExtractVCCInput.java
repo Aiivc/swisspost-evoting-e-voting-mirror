@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 
 import com.google.common.collect.ImmutableList;
 
@@ -58,7 +57,7 @@ public class ExtractVCCInput {
 				String.format("There must be long Vote Cast Return Code shares from %s control-components.", NUMBER_OF_CONTROL_COMPONENTS));
 
 		// Cross group checks.
-		final List<GqGroup> gqGroups = longVoteCastReturnCodeSharesCopy.stream().map(GqElement::getGroup).collect(Collectors.toList());
+		final List<GqGroup> gqGroups = longVoteCastReturnCodeSharesCopy.stream().map(GqElement::getGroup).toList();
 		checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All inputs must have the same GqGroup.");
 
 		// Values length check

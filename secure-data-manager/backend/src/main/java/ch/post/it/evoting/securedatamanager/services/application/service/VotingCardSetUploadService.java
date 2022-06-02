@@ -178,10 +178,7 @@ public class VotingCardSetUploadService {
 		try (final DirectoryStream<Path> files = newDirectoryStream(voteVerificationPath, Constants.CSV_GLOB)) {
 			for (final Path file : files) {
 				final String name = file.getFileName().toString();
-				if (name.startsWith(Constants.CONFIG_FILE_NAME_CODES_MAPPING)) {
-					LOGGER.info("Uploading codes mapping file {} and its signature", name);
-					uploadCodesMappingFromCSV(electionEventId, verificationCardSetId, adminBoardId, file);
-				} else if (name.startsWith(Constants.CONFIG_FILE_VERIFICATION_CARD_DATA)) {
+				if (name.startsWith(Constants.CONFIG_FILE_VERIFICATION_CARD_DATA)) {
 					LOGGER.info("Uploading verification card data file {} and its signature", name);
 					uploadVerificationCardDataFromCSV(electionEventId, verificationCardSetId, adminBoardId, file);
 				}
@@ -205,16 +202,6 @@ public class VotingCardSetUploadService {
 		try (final InputStream stream = signatureService.newCSVAndSignatureInputStream(filePath)) {
 
 			votingCardSetUploadRepository.uploadCredentialData(electionEventId, votingCardSetId, adminBoardId, stream);
-
-		}
-	}
-
-	private void uploadCodesMappingFromCSV(final String electionEventId, final String verificationCardSetId, final String adminBoardId,
-			final Path filePath) throws IOException {
-
-		try (final InputStream stream = signatureService.newCSVAndSignatureInputStream(filePath)) {
-
-			verificationCardSetUploadRepository.uploadCodesMapping(electionEventId, verificationCardSetId, adminBoardId, stream);
 
 		}
 	}

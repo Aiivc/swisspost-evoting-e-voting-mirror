@@ -50,11 +50,7 @@ export default angular
 				(endpoints.host() + endpoints.updateComputationStatus).replace(
 					electionEventIdPattern,
 					sessionService.getSelectedElectionEvent().id,
-				),
-				(endpoints.host() + endpoints.updateBallotBoxStatus).replace(
-					electionEventIdPattern,
-					sessionService.getSelectedElectionEvent().id,
-				),
+				)
 			];
 
 			try {

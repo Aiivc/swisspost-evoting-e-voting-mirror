@@ -104,9 +104,8 @@ function ElGamalCryptographyService(options) {
         const group = _mathService.newZpSubgroup(p, q, g);
 
         const exponents = [];
-        for (let i = 0; i < parsed.exponents.length; i++) {
-            const value =
-                codec.bytesToBigInteger(codec.base64Decode(parsed.exponents[i]));
+        for (const parsedExponent of parsed.exponents) {
+            const value = codec.bytesToBigInteger(codec.base64Decode(parsedExponent));
             const exponent = _mathService.newExponent(q, value);
             exponents.push(exponent);
         }

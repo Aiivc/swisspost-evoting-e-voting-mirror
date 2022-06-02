@@ -3,10 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.security.SignatureException;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -18,8 +21,13 @@ import javax.json.JsonObjectBuilder;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
@@ -49,15 +57,21 @@ public class ElectoralAuthoritiesUploadService {
 	private final PathResolver pathResolver;
 	private final ElectionEventRepository electionEventRepository;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
 
 	public ElectoralAuthoritiesUploadService(final ElectoralAuthorityRepository electoralAuthorityRepository,
-			final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository, final PathResolver pathResolver,
-			final ElectionEventRepository electionEventRepository, final ElectionEventContextPayloadService electionEventContextPayloadService) {
+			final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository,
+			final PathResolver pathResolver,
+			final ElectionEventRepository electionEventRepository,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			@Qualifier("keystoreServiceSdmTally")
+			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.electoralAuthorityUploadRepository = electoralAuthorityUploadRepository;
 		this.pathResolver = pathResolver;
 		this.electionEventRepository = electionEventRepository;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 	}
 
 	/**
@@ -123,19 +137,29 @@ public class ElectoralAuthoritiesUploadService {
 	 * Uploads the election event context payload to the vote verification.
 	 *
 	 * @param electionEventId the election event id.
+	 * @throws IllegalStateException            if an error occurred while verifying the signature of the election event context payload or the
+	 *                                          request for uploading the election event context failed.
+	 * @throws InvalidPayloadSignatureException if the signature of the election event context payload is invalid.
 	 */
 	private void uploadElectionEventContextData(final String electionEventId) {
 
 		LOGGER.info("Uploading election event context payload... [electionEventId: {}]", electionEventId);
 
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+		final boolean signatureValid;
+		try {
+			signatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					ChannelSecurityContextData.publicKeys(electionEventId), electionEventContextPayload.getSignature().getSignatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
+		}
+		if (!signatureValid) {
+			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[electionEventId: %s]", electionEventId));
+		}
 
 		final boolean isUploaded = electoralAuthorityUploadRepository.uploadElectionEventContextData(electionEventContextPayload);
-
-		if (!isUploaded) {
-			throw new IllegalStateException(
-					String.format("Request for uploading election event context failed. [electionEventId: %s]", electionEventId));
-		}
+		checkState(isUploaded, "Request for uploading election event context failed. [electionEventId: %s]", electionEventId);
 
 		LOGGER.info("Successfully uploaded election event context payload. [electionEventId: {}]", electionEventId);
 	}

@@ -45,10 +45,11 @@ public class ElectionEventContextConsumer {
 		final byte[] encodedResponse = message.getBody();
 		final ElectionContextResponsePayload electionContextResponsePayload = objectMapper.readValue(encodedResponse,
 				ElectionContextResponsePayload.class);
-		final int nodeId = electionContextResponsePayload.getNodeId();
-		final String electionEventId = electionContextResponsePayload.getElectionEventId();
+		final int nodeId = electionContextResponsePayload.nodeId();
+		final String electionEventId = electionContextResponsePayload.electionEventId();
 
-		LOGGER.info("Received election context response [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId, correlationId, nodeId);
+		LOGGER.info("Received election context response [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId, correlationId,
+				nodeId);
 
 		commandFacade.saveResponse(encodedResponse, correlationId, electionEventId, Context.CONFIGURATION_ELECTION_CONTEXT, nodeId);
 

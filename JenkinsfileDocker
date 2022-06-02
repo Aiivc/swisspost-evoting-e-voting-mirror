@@ -84,8 +84,8 @@ pipeline {
 				withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 's-cicd-evoting', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS']]) {
 					sh "docker login -u ${DOCKER_USER} -p ${DOCKER_PASS} docker.tools.post.ch"
 
-					//ONLINE-VOTING-ADMIN
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/admin-portal:${BUILD_INFO.version} -f online-voting-admin/Dockerfile ./online-voting-admin/"
+					//ADMIN-PORTAL
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/admin-portal:${BUILD_INFO.version} -f admin-portal/Dockerfile ./admin-portal/"
 					sh "docker push docker.tools.post.ch/ev/admin-portal:${BUILD_INFO.version}"
 
 					//API-GATEWAY
@@ -125,8 +125,8 @@ pipeline {
 					sh "docker push docker.tools.post.ch/ev/orchestrator:${BUILD_INFO.version}"
 
 					//VOTER-PORTAL-FRONTEND
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/vp-frontend:${BUILD_INFO.version} -f voter-portal/Dockerfile ./voter-portal/"
-					sh "docker push docker.tools.post.ch/ev/vp-frontend:${BUILD_INFO.version}"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voter-portal:${BUILD_INFO.version} -f voter-portal/Dockerfile ./voter-portal/"
+					sh "docker push docker.tools.post.ch/ev/voter-portal:${BUILD_INFO.version}"
 
 					//CONFIG-TOOLS
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/config-tools:${BUILD_INFO.version} -f tools/Dockerfile ./tools/"
@@ -141,7 +141,7 @@ pipeline {
 					sh "docker push docker.tools.post.ch/ev/control-components:${BUILD_INFO.version}"
 
 					//H2
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.post.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${BUILD_INFO.version} -f database/h2.dockerfile ./database/"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.post.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${BUILD_INFO.version} -f database/h2/h2.dockerfile ./database/"
 					sh "docker push docker.tools.post.ch/ev/h2:${BUILD_INFO.version}"
 				}
 			}
@@ -174,7 +174,7 @@ pipeline {
 				}
 			}
 			steps {
-				sh "rm -rf .m2"
+				sh "rm -rf .m2/repository/ch/post/"
 			}
 		}
 	}

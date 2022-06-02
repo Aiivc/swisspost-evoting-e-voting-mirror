@@ -10,26 +10,6 @@ msgstr ""
 msgid "(no option chosen)"
 msgstr "(fatg nagina selecziun)"
 
-#: views/legal/legalTerms.tpl.html:55
-msgid "A desktop computer with a recent version of Ubuntu and one of the latest version of Chrome or Firefox"
-msgstr "In computer desktop cun ina versiun actuala dad Ubuntu ed ina versiun actuala da Chrome u Firefox"
-
-#: views/legal/legalTerms.tpl.html:54
-msgid "A desktop computer with a recent version of Windows and one of the latest version of MS Edge, Internet Explorer, Chrome or Firefox"
-msgstr "In computer desktop cun ina versiun actuala da Windows ed ina versiun acuala da MS Edge, Internet Explorer, Chrome u Firefox"
-
-#: views/legal/legalTerms.tpl.html:56
-msgid "A device with Android and Chrome mobile"
-msgstr "In apparat cun Android e cun Chrome Mobile"
-
-#: views/legal/legalTerms.tpl.html:57
-msgid "A device with iOS and Safari mobile"
-msgstr "In apparat cun iOS e Safari mobile"
-
-#: views/legal/legalTerms.tpl.html:58
-msgid "A Mac with a recent version of macOS and Safari"
-msgstr "In Mac cun ina versiun actuala dad macOS e Safari"
-
 #: views/validate/validate.tpl.html:455
 msgid "After confirming your vote, your vote is cast and you can no longer vote by mail or at the ballot box."
 msgstr "Suenter che Vus avais confermà Vossa vusch, avais Vus votà e na pudais betg pli votar per posta u a l'urna."
@@ -103,10 +83,6 @@ msgstr "I n'è betg permess d'abstegnair la vusch. Tscherni p.pl. da las opziuns
 #: views/identification/ident-svk.tpl.html:126
 msgid "Breadcrumb"
 msgstr "Fil da l'Ariadne"
-
-#: views/legal/legalTerms.tpl.html:50
-msgid "Browser compatibility"
-msgstr "Cumpatibilitad cun il navigatur"
 
 #: views/modals/help.tpl.html:116
 msgid "Can I change my selection?"
@@ -1176,10 +1152,6 @@ msgstr "Contactai p.pl. il @@support.rm@@ per l'elecziun."
 #: views/modals/help.tpl.html:191
 msgid "You will have to verify that the displayed code matches the ‘Vote Cast Return Code’ identified with a STAR in your Voting Card. If they both match then the voting process has been completed successfully."
 msgstr "Vus stuais verifitgar ch'il code inditgà correspundia al ‘code da finalisaziun’segnà cun ina STAILA sin Voss attest da votar. Sch'ils dus codes correspundan in a l'auter, avais Vus terminà cun success il process da votaziun."
-
-#: views/legal/legalTerms.tpl.html:52
-msgid "Your Browser (or its version) is not compatible with the Voter Portal. Try one of the following:"
-msgstr "Voss navigatur (u questa versiun) n'è betg cumpatibel cun il portal da votants. Empruvar in dals suandants:"
 
 #: views/validate/validate.tpl.html:159
 #: views/validate/validate.tpl.html:160

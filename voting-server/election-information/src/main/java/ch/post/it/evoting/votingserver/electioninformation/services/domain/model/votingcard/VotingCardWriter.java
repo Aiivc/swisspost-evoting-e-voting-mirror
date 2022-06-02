@@ -15,7 +15,7 @@ public class VotingCardWriter extends AbstractCSVWriter<VotingCard> {
 
 	@Override
 	protected String[] extractValues(final VotingCard votingCardItem) {
-		return new String[] { votingCardItem.getVotingCardId() };
+		return new String[] { votingCardItem.votingCardId() };
 	}
 
 }

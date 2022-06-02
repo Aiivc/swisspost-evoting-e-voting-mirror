@@ -18,6 +18,7 @@ import java.nio.file.Paths;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -32,8 +33,8 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -56,7 +57,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String EXISTING_ELECTION_EVENT_ID = "a4b65058255041658506196e826f7a86";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
-	private static final CryptoPrimitives CRYPTO_PRIMITIVES = CryptoPrimitivesService.get();
+	private static final Random RANDOM = new RandomService();
 
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
@@ -67,7 +68,8 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		final Path path = Paths.get(
-				ElectionEventContextPayloadFileRepositoryTest.class.getClassLoader().getResource("ElectionEventContextPayloadFileRepositoryTest/")
+				Objects.requireNonNull(ElectionEventContextPayloadFileRepositoryTest.class.getClassLoader()
+								.getResource("ElectionEventContextPayloadFileRepositoryTest/"))
 						.toURI());
 		pathResolver = new PathResolver(path.toString());
 		electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(objectMapper, pathResolver);
@@ -85,14 +87,14 @@ class ElectionEventContextPayloadFileRepositoryTest {
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = SerializationUtils.getPublicKey();
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::getCcrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
+				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
 		final ElGamalService elGamalService = new ElGamalService();
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::getCcmElectionPublicKey),
+						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmElectionPublicKeys);
@@ -107,8 +109,8 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	}
 
 	private VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = CRYPTO_PRIMITIVES.genRandomBase16String(32);
-		final String ballotBoxId = CRYPTO_PRIMITIVES.genRandomBase16String(32);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(32);
+		final String ballotBoxId = RANDOM.genRandomBase16String(32);
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
 		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);

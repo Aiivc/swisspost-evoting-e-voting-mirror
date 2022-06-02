@@ -10,12 +10,16 @@ import javax.ws.rs.core.MediaType;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayload;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 import retrofit2.Call;
 import retrofit2.http.Body;
+import retrofit2.http.GET;
 import retrofit2.http.Headers;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Path;
 
 public interface MessageBrokerOrchestratorClient {
@@ -33,9 +37,32 @@ public interface MessageBrokerOrchestratorClient {
 	Call<Void> uploadLongVoteCastReturnCodesAllowList(
 			@Path(Constants.ELECTION_EVENT_ID)
 			final String electionEventId,
-			@Path(Constants.VERIFICATION_CARD_SET_ID)
+			@Path(Constants.VERIFICATION_CARD_SET_ID_PARAM)
 			final String verificationCardSetId,
 			@Body
 			final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload);
 
+	@PUT("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mix")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<Void> createMixDecryptOnline(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.BALLOT_BOX_ID)
+			final String ballotBoxId);
+
+	@GET("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<BallotBoxStatus> checkMixDecryptOnlineStatus(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.BALLOT_BOX_ID)
+			final String ballotBoxId);
+
+	@GET("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/download")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<MixDecryptOnlinePayload> downloadMixDecryptOnline(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.BALLOT_BOX_ID)
+			final String ballotBoxId);
 }

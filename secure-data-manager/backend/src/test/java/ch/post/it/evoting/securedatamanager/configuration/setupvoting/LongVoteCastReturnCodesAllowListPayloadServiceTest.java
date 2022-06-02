@@ -8,6 +8,7 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_
 import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -18,7 +19,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.cert.X509Certificate;
 import java.util.Collections;
-import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,9 +29,10 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -43,10 +44,10 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @DisplayName("A LongVoteCastReturnCodesAllowListPayloadService")
 class LongVoteCastReturnCodesAllowListPayloadServiceTest {
 
-	private static final CryptoPrimitives cryptoPrimitives = CryptoPrimitivesService.get();
-	private static final String ELECTION_EVENT_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
-	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = cryptoPrimitives.genRandomBase16String(32).toLowerCase();
+	private static final Random random = new RandomService();
+	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
+	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final HashService hashService = HashService.getInstance();
 
@@ -164,11 +165,10 @@ class LongVoteCastReturnCodesAllowListPayloadServiceTest {
 		@DisplayName("existing verification card set returns expected long vote cast return codes allow list payload")
 		void loadExistingVerificationCardSet() {
 
-			final Optional<LongVoteCastReturnCodesAllowListPayload> optionalLongVoteCastReturnCodesAllowListPayload =
+			final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload =
 					longVoteCastReturnCodesAllowListPayloadService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
-			assertTrue(optionalLongVoteCastReturnCodesAllowListPayload.isPresent());
-			assertNotNull(optionalLongVoteCastReturnCodesAllowListPayload.get());
+			assertNotNull(longVoteCastReturnCodesAllowListPayload);
 		}
 
 		@Test
@@ -187,13 +187,15 @@ class LongVoteCastReturnCodesAllowListPayloadServiceTest {
 		}
 
 		@Test
-		@DisplayName("existing verification card set with missing payload does not throw and returns an empty optional")
+		@DisplayName("existing verification card set with missing payload throws")
 		void loadMissingPayload() {
 
-			final Optional<LongVoteCastReturnCodesAllowListPayload> optionalLongVoteCastReturnCodesAllowListPayload =
-					longVoteCastReturnCodesAllowListPayloadService.load(ELECTION_EVENT_ID, NON_EXISTING_VERIFICATION_CARD_SET_ID);
+			final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class, () ->
+					longVoteCastReturnCodesAllowListPayloadService.load(ELECTION_EVENT_ID, NON_EXISTING_VERIFICATION_CARD_SET_ID));
 
-			assertFalse(optionalLongVoteCastReturnCodesAllowListPayload.isPresent());
+			assertEquals(String.format(
+					"Requested long vote cast return codes allow list payload is not present. [electionEventId: %s, verificationCardSetId: %s]",
+					ELECTION_EVENT_ID, NON_EXISTING_VERIFICATION_CARD_SET_ID), Throwables.getRootCause(illegalStateException).getMessage());
 		}
 
 	}

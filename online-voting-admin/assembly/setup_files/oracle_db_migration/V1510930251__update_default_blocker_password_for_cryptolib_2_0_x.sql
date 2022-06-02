@@ -1,1 +1,0 @@
-UPDATE ovc_user SET PASSWORD='84OAVMzbryKlBHKMNJlu3g==' WHERE USERNAME='blocker';

@@ -55,11 +55,11 @@ angular
                         }
                     }
 
-                    function getScrollFromElement(element) {
+                    function getScrollFromElement(referenceElement) {
                         if (horizontal) {
-                            return {width: element.scrollWidth + 'px'};
+                            return {width: referenceElement.scrollWidth + 'px'};
                         }
-                        return {height: element.scrollHeight + 'px'};
+                        return {height: referenceElement.scrollHeight + 'px'};
                     }
 
                     function expand() {

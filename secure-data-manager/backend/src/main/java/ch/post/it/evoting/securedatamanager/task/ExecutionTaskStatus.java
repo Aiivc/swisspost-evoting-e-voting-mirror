@@ -6,5 +6,6 @@ package ch.post.it.evoting.securedatamanager.task;
 public enum ExecutionTaskStatus {
 	STARTED,
 	COMPLETED,
+	FAILED,
 	UNKNOWN
 }

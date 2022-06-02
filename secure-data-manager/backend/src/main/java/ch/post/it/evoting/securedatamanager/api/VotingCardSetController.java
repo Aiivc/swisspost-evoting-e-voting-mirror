@@ -110,10 +110,10 @@ public class VotingCardSetController {
 
 		ResponseEntity<Object> response;
 		try {
-			switch (requestBody.getStatus()) {
+			switch (requestBody.status()) {
 			case PRECOMPUTED:
-				votingCardSetPreparationService.prepare(electionEventId, votingCardSetId, requestBody.getPrivateKeyPEM());
-				votingCardSetPrecomputationService.precompute(votingCardSetId, electionEventId, requestBody.getAdminBoardId());
+				votingCardSetPreparationService.prepare(electionEventId, votingCardSetId, requestBody.privateKeyPEM());
+				votingCardSetPrecomputationService.precompute(votingCardSetId, electionEventId, requestBody.adminBoardId());
 				response = new ResponseEntity<>(HttpStatus.NO_CONTENT);
 				break;
 			case COMPUTING:
@@ -125,7 +125,7 @@ public class VotingCardSetController {
 				response = new ResponseEntity<>(HttpStatus.NO_CONTENT);
 				break;
 			case SIGNED:
-				response = new ResponseEntity<>(signVotingCardSet(electionEventId, votingCardSetId, requestBody.getPrivateKeyPEM()));
+				response = new ResponseEntity<>(signVotingCardSet(electionEventId, votingCardSetId, requestBody.privateKeyPEM()));
 				break;
 			default:
 				response = new ResponseEntity<>("Status is not supported", HttpStatus.BAD_REQUEST);

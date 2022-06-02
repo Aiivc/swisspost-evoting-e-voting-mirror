@@ -19,8 +19,8 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGenerationService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.PrintingDataGenerationService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.SignatureService;
@@ -72,11 +72,6 @@ public class SdmDatabaseConfig {
 	}
 
 	@Bean
-	public BallotBoxService getBallotBoxService() {
-		return new BallotBoxService();
-	}
-
-	@Bean
 	public VotingCardSetDownloadService votingCardSetDownloadService(
 			final IdleStatusService idleStatusService,
 			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
@@ -99,11 +94,11 @@ public class SdmDatabaseConfig {
 	@Bean
 	public VotingCardSetGenerateService votingCardSetGenerateService(
 			final IdleStatusService idleStatusService,
-			final ReturnCodesPayloadsGenerationService returnCodesPayloadsGenerationService,
+			final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService,
 			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService) {
 		return new VotingCardSetGenerateService(idleStatusService, votingCardSetDataGeneratorService, votingCardSetGenerateBallotService,
-				returnCodesPayloadsGenerationService);
+				returnCodesPayloadsGeneratedService);
 	}
 
 	@Bean
@@ -112,6 +107,11 @@ public class SdmDatabaseConfig {
 			final ExtendedAuthenticationService extendedAuthenticationService,
 			final ConfigurationEntityStatusService configurationEntityStatusService) {
 		return new VotingCardSetSignService(signatureService, extendedAuthenticationService, configurationEntityStatusService);
+	}
+
+	@Bean
+	public PrintingDataGenerationService printingDataGenerationService() {
+		return mock(PrintingDataGenerationService.class);
 	}
 
 	@Bean

@@ -73,8 +73,8 @@ class GenKeysCCRServiceTest {
 		void expectOutput() {
 			final GenKeysCCROutput genKeysCCROutput = new GenKeysCCROutput(keyPair, generationSecretKey);
 
-			final GqGroup keyPairGroup = genKeysCCROutput.getCcrjChoiceReturnCodesEncryptionKeyPair().getGroup();
-			final ZqGroup generationKeyGroup = genKeysCCROutput.getCcrjReturnCodesGenerationSecretKey().getGroup();
+			final GqGroup keyPairGroup = genKeysCCROutput.ccrjChoiceReturnCodesEncryptionKeyPair().getGroup();
+			final ZqGroup generationKeyGroup = genKeysCCROutput.ccrjReturnCodesGenerationSecretKey().getGroup();
 			assertTrue(keyPairGroup.hasSameOrderAs(generationKeyGroup));
 		}
 

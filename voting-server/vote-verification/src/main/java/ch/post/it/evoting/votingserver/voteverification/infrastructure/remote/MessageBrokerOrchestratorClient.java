@@ -8,10 +8,11 @@ import java.util.List;
 import javax.ws.rs.core.MediaType;
 
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
-import ch.post.it.evoting.domain.voting.LongReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
+import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
@@ -56,7 +57,7 @@ public interface MessageBrokerOrchestratorClient {
 	 */
 	@POST("api/v1/voting/sendvote/lccshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	Call<List<LongReturnCodesSharePayload>> getLongChoiceReturnCodesContributions(
+	Call<List<LongChoiceReturnCodesSharePayload>> getLongChoiceReturnCodesContributions(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
@@ -77,7 +78,7 @@ public interface MessageBrokerOrchestratorClient {
 	 */
 	@POST("api/v1/voting/confirmvote/lvccshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	Call<List<LongReturnCodesSharePayload>> getLongVoteCastReturnCodeContributions(
+	Call<List<LongVoteCastReturnCodesSharePayload>> getLongVoteCastReturnCodeContributions(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)

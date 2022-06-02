@@ -59,7 +59,7 @@ public class PartitionCalculatorTest {
 		final Map<Integer, PartitionDetails> partitionDetails = sut.getPartitionDetails(totalItems);
 		assertEquals(expectedPartitions, partitionDetails.size());
 		if (!partitionDetails.isEmpty()) {
-			assertEquals(expectedLastPartitionSize, partitionDetails.get(partitionDetails.size() - 1).getSize());
+			assertEquals(expectedLastPartitionSize, partitionDetails.get(partitionDetails.size() - 1).size());
 		}
 	}
 }

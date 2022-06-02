@@ -17,16 +17,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
 
 @JsonPropertyOrder({ "electionEventId", "ballotBoxId", "initialPayload", "shufflePayloads" })
-public class MixDecryptOnlinePayload {
-
-	@JsonProperty
-	private final String electionEventId;
-	@JsonProperty
-	private final String ballotBoxId;
-	@JsonProperty
-	private final MixnetInitialPayload initialPayload;
-	@JsonProperty
-	private final List<MixnetShufflePayload> shufflePayloads;
+public record MixDecryptOnlinePayload(@JsonProperty String electionEventId, @JsonProperty String ballotBoxId,
+									  @JsonProperty MixnetInitialPayload initialPayload, @JsonProperty List<MixnetShufflePayload> shufflePayloads) {
 
 	@JsonCreator
 	public MixDecryptOnlinePayload(
@@ -42,21 +34,5 @@ public class MixDecryptOnlinePayload {
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.initialPayload = initialPayload;
 		this.shufflePayloads = checkNotNull(shufflePayloads);
-	}
-
-	public String getElectionEventId() {
-		return electionEventId;
-	}
-
-	public String getBallotBoxId() {
-		return ballotBoxId;
-	}
-
-	public MixnetInitialPayload getInitialPayload() {
-		return initialPayload;
-	}
-
-	public List<MixnetShufflePayload> getShufflePayloads() {
-		return shufflePayloads;
 	}
 }

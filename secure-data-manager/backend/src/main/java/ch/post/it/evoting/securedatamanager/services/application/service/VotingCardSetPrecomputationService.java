@@ -15,7 +15,6 @@ import java.nio.file.Path;
 import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
@@ -42,13 +41,13 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.commons.CryptolibPayloadSignatureService;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatService;
@@ -72,11 +71,9 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	private final BallotService ballotService;
 	private final GenVerDatService genVerDatService;
-	private final AdminBoardService adminBoardService;
 	private final IdleStatusService idleStatusService;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final EncryptionParametersService encryptionParametersService;
-	private final CryptolibPayloadSignatureService payloadSignatureService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
 	private final SignatureKeystoreService<Alias> signatureKeystoreService;
@@ -91,8 +88,8 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 	@Autowired
 	public VotingCardSetPrecomputationService(final BallotService ballotService, final GenVerDatService genVerDatService,
-			final AdminBoardService adminBoardService, final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
-			final EncryptionParametersService encryptionParametersService, final CryptolibPayloadSignatureService payloadSignatureService,
+			final IdleStatusService idleStatusService, final BallotBoxRepository ballotBoxRepository,
+			final EncryptionParametersService encryptionParametersService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository,
 			@Qualifier("keystoreServiceSdmConfig")
@@ -100,10 +97,8 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 
 		this.ballotService = ballotService;
 		this.genVerDatService = genVerDatService;
-		this.adminBoardService = adminBoardService;
 		this.idleStatusService = idleStatusService;
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.payloadSignatureService = payloadSignatureService;
 		this.encryptionParametersService = encryptionParametersService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.returnCodeGenerationRequestPayloadRepository = returnCodeGenerationRequestPayloadRepository;
@@ -144,26 +139,26 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private void performPrecompute(final VerificationCardSet precomputeContext)
 			throws ResourceNotFoundException, InvalidStatusTransitionException, PayloadStorageException, PayloadSignatureException {
 
-		LOGGER.info("Starting pre-computation of voting card set {}...", precomputeContext.getVotingCardSetId());
+		LOGGER.info("Starting pre-computation of voting card set {}...", precomputeContext.votingCardSetId());
 
 		final Status fromStatus = Status.LOCKED;
 		final Status toStatus = Status.PRECOMPUTED;
 
-		checkVotingCardSetStatusTransition(precomputeContext.getElectionEventId(), precomputeContext.getVotingCardSetId(), fromStatus, toStatus);
+		checkVotingCardSetStatusTransition(precomputeContext.electionEventId(), precomputeContext.votingCardSetId(), fromStatus, toStatus);
 
-		final int numberOfVotingCardsToGenerate = votingCardSetRepository.getNumberOfVotingCards(precomputeContext.getElectionEventId(),
-				precomputeContext.getVotingCardSetId());
+		final int numberOfVotingCardsToGenerate = votingCardSetRepository.getNumberOfVotingCards(precomputeContext.electionEventId(),
+				precomputeContext.votingCardSetId());
 
-		LOGGER.info("Generating {} voting cards for votingCardSetId {}...", numberOfVotingCardsToGenerate, precomputeContext.getVotingCardSetId());
+		LOGGER.info("Generating {} voting cards for votingCardSetId {}...", numberOfVotingCardsToGenerate, precomputeContext.votingCardSetId());
 
 		// Get the setup public key.
 		setupPublicKey = getSetupPublicKey(precomputeContext);
 		final GqGroup electionGqGroup = setupPublicKey.getGroup();
 
-		returnCodeGenerationRequestPayloadRepository.remove(precomputeContext.getElectionEventId(), precomputeContext.getVerificationCardSetId());
+		returnCodeGenerationRequestPayloadRepository.remove(precomputeContext.electionEventId(), precomputeContext.verificationCardSetId());
 
 		// Retrieve the prime numbers representing the voting options.
-		final List<GqElement> encodedVotingOptions = getEncodedVotingOptionsForBallotBox(precomputeContext, electionGqGroup);
+		final GroupVector<GqElement, GqGroup> encodedVotingOptions = getEncodedVotingOptionsForBallotBox(precomputeContext, electionGqGroup);
 
 		// Build payloads to request the return code generation (choice return codes and vote cast return code) from the control components.
 
@@ -181,30 +176,31 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		}
 
 		LOGGER.info("Generation of {} voting cards for votingCardSetId {} successful.", numberOfVotingCardsToGenerate,
-				precomputeContext.getVotingCardSetId());
+				precomputeContext.votingCardSetId());
 
 		// Update the voting card set status to 'pre-computed'.
-		configurationEntityStatusService.update(toStatus.name(), precomputeContext.getVotingCardSetId(), votingCardSetRepository);
+		configurationEntityStatusService.update(toStatus.name(), precomputeContext.votingCardSetId(), votingCardSetRepository);
 	}
 
 	/**
 	 * Generates the verification data with genVerData and creates the ReturnCodeGenerationRequestPayload.
 	 */
-	private void generateRequestPayload(final VerificationCardSet precomputeContext, final List<GqElement> encodedVotingOptions, final int chunkId,
-			final int chunkSize) throws PayloadSignatureException, PayloadStorageException {
+	private void generateRequestPayload(final VerificationCardSet precomputeContext, final GroupVector<GqElement, GqGroup> encodedVotingOptions,
+			final int chunkId, final int chunkSize) throws PayloadSignatureException, PayloadStorageException {
 
 		// Generate verification data. Since we chunk the payloads, we are not directly working with the number of eligible voters (N_E),
 		// but rather with the chunk size as input of the algorithm.
-		LOGGER.debug("Generating verification data for verificationCardSet {} and chunk {}...", precomputeContext.getVerificationCardSetId(),
+		LOGGER.debug("Generating verification data for verificationCardSet {} and chunk {}...", precomputeContext.verificationCardSetId(),
 				chunkId);
 		final GenVerDatOutput genVerDatOutput = genVerDatService.genVerDat(chunkSize, encodedVotingOptions, precomputeContext, setupPublicKey);
 
-		// Persist casting keys and verification card key pairs.
+		// Persist casting keys, start voting keys, and verification card key pairs.
 		persistBallotCastingKeys(precomputeContext, genVerDatOutput);
+		persistStartVotingKeys(precomputeContext, genVerDatOutput);
 		persistVerificationCardKeyPairs(precomputeContext, genVerDatOutput);
 
 		LOGGER.debug("Generation of verification data for verificationCardSet {} and chunk {} successful. Creating payload...",
-				precomputeContext.getVerificationCardSetId(), chunkId);
+				precomputeContext.verificationCardSetId(), chunkId);
 
 		// Create the payload.
 		final ReturnCodeGenerationRequestPayload payload = createRequestPayload(precomputeContext, chunkId, genVerDatOutput);
@@ -230,12 +226,12 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 							verificationCardPublicKey));
 		}
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(precomputeContext));
-		final ReturnCodeGenerationRequestPayload payload = new ReturnCodeGenerationRequestPayload(tenantId, precomputeContext.getElectionEventId(),
-				precomputeContext.getVerificationCardSetId(), genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId,
+		final ReturnCodeGenerationRequestPayload payload = new ReturnCodeGenerationRequestPayload(tenantId, precomputeContext.electionEventId(),
+				precomputeContext.verificationCardSetId(), genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId,
 				genVerDatOutput.getGroup(), returnCodeGenerationInputList, combinedCorrectnessInformation);
 
 		// Sign the payload.
-		LOGGER.debug("Signing payload for verificationCardSet {} and chunkId {}...", precomputeContext.getVerificationCardSetId(), chunkId);
+		LOGGER.debug("Signing payload for verificationCardSet {} and chunkId {}...", precomputeContext.verificationCardSetId(), chunkId);
 		try {
 			signPayload(precomputeContext, payload);
 		} catch (final SignatureException e) {
@@ -243,7 +239,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		}
 
 		LOGGER.debug("Payload successfully created and signed for verificationCardSet {} and chunkId {}.",
-				precomputeContext.getVerificationCardSetId(), chunkId);
+				precomputeContext.verificationCardSetId(), chunkId);
 
 		return payload;
 	}
@@ -258,16 +254,16 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private void signPayload(final VerificationCardSet precomputeContext, final ReturnCodeGenerationRequestPayload payload)
 			throws SignatureException {
 
-		byte[] signature = signatureKeystoreService.generateSignature(payload,
-				ChannelSecurityContextData.verificationData(precomputeContext.getElectionEventId(), precomputeContext.getVerificationCardSetId()));
+		final byte[] signature = signatureKeystoreService.generateSignature(payload,
+				ChannelSecurityContextData.verificationData(precomputeContext.electionEventId(), precomputeContext.verificationCardSetId()));
 		payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 	}
 
 	private void persistVerificationCardKeyPairs(final VerificationCardSet precomputeContext, final GenVerDatOutput genVerDatOutput) {
 
 		final Path verificationCardSetKeyPairsPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR)
-				.resolve(precomputeContext.getElectionEventId()).resolve(Constants.CONFIG_DIR_NAME_OFFLINE)
-				.resolve(Constants.CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY).resolve(precomputeContext.getVerificationCardSetId());
+				.resolve(precomputeContext.electionEventId()).resolve(Constants.CONFIG_DIR_NAME_OFFLINE)
+				.resolve(Constants.CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY).resolve(precomputeContext.verificationCardSetId());
 		try {
 			Files.createDirectories(verificationCardSetKeyPairsPath);
 		} catch (final IOException e) {
@@ -308,36 +304,66 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	@VisibleForTesting
 	void persistBallotCastingKeys(final VerificationCardSet precomputeContext, final GenVerDatOutput genVerDatOutput) {
 		LOGGER.info("Persisting the ballot casting keys for for the electionEventId {} and verificationCardSetId {}.",
-				precomputeContext.getElectionEventId(), precomputeContext.getVerificationCardSetId());
+				precomputeContext.electionEventId(), precomputeContext.verificationCardSetId());
 
-		final Path ballotCastingKeysDirPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(precomputeContext.getElectionEventId())
+		final Path ballotCastingKeysDirPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(precomputeContext.electionEventId())
 				.resolve(Constants.CONFIG_DIR_NAME_OFFLINE).resolve(Constants.CONFIG_BALLOT_CASTING_KEYS_DIRECTORY)
-				.resolve(precomputeContext.getVerificationCardSetId());
+				.resolve(precomputeContext.verificationCardSetId());
 
 		final File ballotCastingKeyPairsFile = ballotCastingKeysDirPath.toFile();
 
 		if (!ballotCastingKeyPairsFile.exists() && !ballotCastingKeyPairsFile.mkdirs()) {
 			throw new IllegalStateException(String.format(
 					"An error occurred while creating the directory for saving the ballot casting keys for electionEventId %s and verificationCardSetId %s",
-					precomputeContext.getElectionEventId(), precomputeContext.getVerificationCardSetId()));
+					precomputeContext.electionEventId(), precomputeContext.verificationCardSetId()));
 		}
 
 		for (int i = 0; i < genVerDatOutput.size(); i++) {
 			final String verificationCardId = genVerDatOutput.getVerificationCardIds().get(i);
 			final String BCK = genVerDatOutput.getBallotCastingKeys().get(i);
 			try {
-				Files.write(ballotCastingKeysDirPath.resolve(verificationCardId + Constants.KEY), BCK.getBytes(StandardCharsets.UTF_8));
+				Files.writeString(ballotCastingKeysDirPath.resolve(verificationCardId + Constants.KEY), BCK);
 			} catch (final IOException e) {
 				throw new IllegalStateException(String.format(
 						"An error occurred while saving ballot casting key for electionEventId %s, verificationCardSetId %s and verificationCardId %s.",
-						precomputeContext.getElectionEventId(), precomputeContext.getVerificationCardSetId(), verificationCardId), e);
+						precomputeContext.electionEventId(), precomputeContext.verificationCardSetId(), verificationCardId), e);
+			}
+		}
+	}
+
+	@VisibleForTesting
+	void persistStartVotingKeys(final VerificationCardSet precomputeContext, final GenVerDatOutput genVerDatOutput) {
+		LOGGER.info("Persisting the start voting keys for for the electionEventId {} and verificationCardSetId {}.",
+				precomputeContext.electionEventId(), precomputeContext.verificationCardSetId());
+
+		final Path startVotingKeysDirPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(precomputeContext.electionEventId())
+				.resolve(Constants.CONFIG_DIR_NAME_OFFLINE).resolve(Constants.CONFIG_START_VOTING_KEYS_DIRECTORY)
+				.resolve(precomputeContext.verificationCardSetId());
+
+		final File startVotingKeyPairsFile = startVotingKeysDirPath.toFile();
+
+		if (!startVotingKeyPairsFile.exists() && !startVotingKeyPairsFile.mkdirs()) {
+			throw new IllegalStateException(String.format(
+					"An error occurred while creating the directory for saving the start voting keys for electionEventId %s and verificationCardSetId %s",
+					precomputeContext.electionEventId(), precomputeContext.verificationCardSetId()));
+		}
+
+		for (int i = 0; i < genVerDatOutput.size(); i++) {
+			final String verificationCardId = genVerDatOutput.getVerificationCardIds().get(i);
+			final String startVotingKey = genVerDatOutput.getStartVotingKeys().get(i);
+			try {
+				Files.writeString(startVotingKeysDirPath.resolve(verificationCardId + Constants.KEY), startVotingKey);
+			} catch (final IOException e) {
+				throw new IllegalStateException(String.format(
+						"An error occurred while saving start voting key for electionEventId %s, verificationCardSetId %s and verificationCardId %s.",
+						precomputeContext.electionEventId(), precomputeContext.verificationCardSetId(), verificationCardId), e);
 			}
 		}
 	}
 
 	private Ballot getBallot(final VerificationCardSet precomputeContext) {
-		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.getBallotBoxId());
-		return ballotService.getBallot(precomputeContext.getElectionEventId(), ballotId);
+		final String ballotId = ballotBoxRepository.getBallotId(precomputeContext.ballotBoxId());
+		return ballotService.getBallot(precomputeContext.electionEventId(), ballotId);
 	}
 
 	/**
@@ -347,9 +373,10 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 * @param group             the election event group.
 	 * @return a stream of encrypted representations
 	 */
-	private List<GqElement> getEncodedVotingOptionsForBallotBox(final VerificationCardSet precomputeContext, final GqGroup group) {
-		return getBallot(precomputeContext).getEncodedVotingOptions().stream().map(value -> GqElementFactory.fromValue(value, group))
-				.collect(Collectors.toList());
+	private GroupVector<GqElement, GqGroup> getEncodedVotingOptionsForBallotBox(final VerificationCardSet precomputeContext, final GqGroup group) {
+		return getBallot(precomputeContext).getEncodedVotingOptions().stream()
+				.map(value -> GqElementFactory.fromValue(value, group))
+				.collect(GroupVector.toGroupVector());
 	}
 
 	/**
@@ -359,12 +386,12 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 * @return the setup public key.
 	 */
 	private ElGamalMultiRecipientPublicKey getSetupPublicKey(final VerificationCardSet precomputeContext) {
-		final GqGroup gqGroup = encryptionParametersService.load(precomputeContext.getElectionEventId());
+		final GqGroup gqGroup = encryptionParametersService.load(precomputeContext.electionEventId());
 
 		try {
 			// Read the setup secret key from file system.
 			final ElGamalMultiRecipientPrivateKey setupSecretKey = objectMapper.reader().withAttribute("group", gqGroup).readValue(
-					pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, precomputeContext.getElectionEventId(), Constants.CONFIG_DIR_NAME_OFFLINE,
+					pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, precomputeContext.electionEventId(), Constants.CONFIG_DIR_NAME_OFFLINE,
 							Constants.SETUP_SECRET_KEY_FILE_NAME).toFile(), ElGamalMultiRecipientPrivateKey.class);
 
 			// Create key pair from the setup secret key and retrieve corresponding setup public key.

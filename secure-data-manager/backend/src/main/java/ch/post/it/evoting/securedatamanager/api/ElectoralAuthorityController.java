@@ -70,13 +70,13 @@ public class ElectoralAuthorityController {
 	}
 
 	/**
-	 * Execute the constitute action: create keypair, split private key into shares and keep them in memory.
+	 * Execute the constitute action: compute EB keypair from the EB passwords and persist the hashes of the EB passwords.
 	 *
 	 * @param electionEventId      the election event id.
 	 * @param electoralAuthorityId the electoral authority id.
 	 */
 	@PostMapping(value = "/constitute/{electionEventId}/{electoralAuthorityId}")
-	@ApiOperation(value = "Constitute Service", notes = "Service to generate a key pair and splits the private key into shares.")
+	@ApiOperation(value = "Constitute Service", notes = "Service to compute a key pair and save hashes of passwords.")
 	public ResponseEntity<Void> constitute(
 			@ApiParam(value = "String", required = true)
 			@PathVariable

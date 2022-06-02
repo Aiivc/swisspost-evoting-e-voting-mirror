@@ -102,17 +102,8 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 		}
 	}
 
-	private static class Owner {
+	private record Owner(OwnerType type, String alias) {
 		private static final Owner KEY_STORE_INSTANCE = new Owner(OwnerType.KEY_STORE, null);
-
-		private final OwnerType type;
-
-		private final String alias;
-
-		private Owner(final OwnerType type, final String alias) {
-			this.type = type;
-			this.alias = alias;
-		}
 
 		static Owner getKeyStoreInstance() {
 			return KEY_STORE_INSTANCE;
@@ -152,13 +143,5 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 			return type == other.type;
 		}
 
-		@Override
-		public int hashCode() {
-			final int prime = 31;
-			int result = 1;
-			result = prime * result + ((alias == null) ? 0 : alias.hashCode());
-			result = prime * result + ((type == null) ? 0 : type.hashCode());
-			return result;
-		}
 	}
 }

@@ -1,15 +1,14 @@
 {
-	"name": "ov-secure-data-manager",
-	"version": "0.14.2-0",
+	"name": "secure-data-manager",
+	"version": "0.14.2-1",
 	"license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved except the Material Design resources, which were developed by Google",
 	"private": true,
 	"scripts": {
 		"format": "prettier-eslint --write \"src/app/**/*.js\"",
-		"postinstall": "electron-builder install-app-deps",
 		"build:dev": "webpack --mode=development",
 		"build:prod": "webpack --mode=production --node-env=production",
 		"build": "npm run build:prod",
-		"postbuild": "run-script-os",
+		"postbuild": "npm ci app/ && run-script-os",
 		"postbuild:darwin:linux": "USE_HARD_LINKS=false BUILD_NUMBER=0 electron-builder build -w --publish=never",
 		"postbuild:win32": "electron-builder build -w --publish=never",
 		"test:coverage": "karma start karma.conf.js"

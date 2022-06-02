@@ -150,21 +150,23 @@ public class SanitizerDataHttpServletRequestWrapper extends HttpServletRequestWr
 			String inputString;
 			if (header != null) {
 				switch (header) {
-				case MediaType.APPLICATION_JSON + WITH_CHARSET_UTF_8:
-				case MediaType.APPLICATION_JSON:
+				case MediaType.APPLICATION_JSON + WITH_CHARSET_UTF_8, MediaType.APPLICATION_JSON -> {
 					inputString = IOUtils.toString(inputStream, StandardCharsets.UTF_8);
 					String sanitizedJSON = JsonSanitizer.sanitize(inputString);
 					checkIfDataIsSanitized(header, inputString, sanitizedJSON);
 					return convertToServletInputStream(inputString);
-				case TEXT_CSV:
+				}
+				case TEXT_CSV -> {
 					inputString = IOUtils.toString(inputStream, StandardCharsets.UTF_8);
 					checkIfCSVIsSanitized(inputString);
 					return convertToServletInputStream(inputString);
-				default:
+				}
+				default -> {
 					inputString = IOUtils.toString(inputStream, StandardCharsets.UTF_8);
 					String sanitizedIS = sanitize(inputString);
 					checkIfDataIsSanitized(header, inputString, sanitizedIS);
 					return convertToServletInputStream(inputString);
+				}
 				}
 			} else {
 				inputString = IOUtils.toString(inputStream, StandardCharsets.UTF_8);

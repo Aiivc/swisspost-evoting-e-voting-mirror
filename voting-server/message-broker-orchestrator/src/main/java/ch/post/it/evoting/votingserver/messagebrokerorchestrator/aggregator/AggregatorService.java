@@ -63,7 +63,7 @@ public class AggregatorService {
 	}
 
 	void processBroadcastAggregatorMessage(final BroadcastAggregatorMessage broadcastAggregatorMessage) {
-		final String correlationId = broadcastAggregatorMessage.getCorrelationId();
+		final String correlationId = broadcastAggregatorMessage.correlationId();
 
 		final CompletableFuture<String> requestsIfPresent = inFlightRequests.getIfPresent(correlationId);
 		if (requestsIfPresent != null) {

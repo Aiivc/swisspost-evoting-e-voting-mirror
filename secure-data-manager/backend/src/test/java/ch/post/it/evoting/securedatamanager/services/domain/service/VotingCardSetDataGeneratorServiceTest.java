@@ -159,20 +159,20 @@ class VotingCardSetDataGeneratorServiceTest {
 		future.complete(votingCardGenerationJobStatus);
 		when(votingCardSetProgressManagerService.registerJob(any())).thenReturn(future);
 
-		final DataGeneratorResponse generate = votingCardSetDataGeneratorService.generate(votingCardSetId, electionEventId);
+		final DataGeneratorResponse generate = votingCardSetDataGeneratorService.generate(electionEventId, votingCardSetId);
 
 		assertTrue(generate.isSuccessful());
 	}
 
 	@Test
 	void generateWithNullVotingCardSetId() {
-		DataGeneratorResponse result = votingCardSetDataGeneratorService.generate(null, electionEventId);
+		DataGeneratorResponse result = votingCardSetDataGeneratorService.generate(electionEventId, null);
 		assertFalse(result.isSuccessful());
 	}
 
 	@Test
 	void generateWithEmptyVotingCardSetId() {
-		DataGeneratorResponse result = votingCardSetDataGeneratorService.generate("", electionEventId);
+		DataGeneratorResponse result = votingCardSetDataGeneratorService.generate(electionEventId, "");
 		assertFalse(result.isSuccessful());
 	}
 
@@ -180,7 +180,7 @@ class VotingCardSetDataGeneratorServiceTest {
 	void generateWithEmptyVotingCardSet() {
 		when(votingCardSetRepositoryMock.find(anyString())).thenReturn(JsonConstants.EMPTY_OBJECT);
 
-		DataGeneratorResponse result = votingCardSetDataGeneratorService.generate(votingCardSetId, electionEventId);
+		DataGeneratorResponse result = votingCardSetDataGeneratorService.generate(electionEventId, votingCardSetId);
 		assertFalse(result.isSuccessful());
 	}
 

@@ -6,16 +6,12 @@ package ch.post.it.evoting.cryptolib.primitives.service;
 import static com.google.common.base.Preconditions.checkArgument;
 
 import java.io.InputStream;
-import java.nio.charset.Charset;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
-import java.util.Base64;
 import java.util.Objects;
 import java.util.Properties;
-import java.util.stream.Stream;
 
 import ch.post.it.evoting.cryptolib.CryptolibService;
-import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIPBKDFDeriver;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
@@ -111,12 +107,6 @@ public class PrimitivesService extends CryptolibService implements PrimitivesSer
 	}
 
 	@Override
-	public CryptoAPIKDFDeriver getKDFDeriver() {
-		Objects.requireNonNull(cryptoKeyDeriverFactory, "The derivation policy is missing");
-		return cryptoKeyDeriverFactory.createKDFDeriver();
-	}
-
-	@Override
 	public CryptoAPIPBKDFDeriver getPBKDFDeriver() {
 		Objects.requireNonNull(cryptoKeyDeriverFactory, "The derivation policy is missing");
 		return cryptoKeyDeriverFactory.createPBKDFDeriver();
@@ -149,26 +139,6 @@ public class PrimitivesService extends CryptolibService implements PrimitivesSer
 		Validate.notNull(in, "Data input stream");
 
 		return messageDigestFactory.create().generate(in);
-	}
-
-	@Override
-	public byte[] getHashOfObjects(final Stream<?> objectsToHash, final Charset charset) {
-		final Base64.Encoder encoder = Base64.getEncoder();
-		final MessageDigest md = messageDigestFactory.create().getRawMessageDigest();
-
-		objectsToHash
-				// Convert the object's toString representation to a Base64 byte
-				// array
-				.map(o -> encoder.encode(o.toString().getBytes(charset)))
-				// Add a separator before each element
-				.flatMap(i -> Stream.of(HASH_OBJECT_SEPARATOR, i))
-				// Skip the first separator
-				.skip(1)
-				// Add the element to the digest
-				.forEachOrdered(md::update);
-
-		// Return the full digest.
-		return md.digest();
 	}
 
 	@Override

@@ -1,9 +1,0 @@
-<dataset>
-	<OVC_USER id="50" username="admin" password="dsfasfdsfdf" first_name="admin" last_name="admin" email="admin@scytl.com"
-						created_date="2015-12-12" modified_date="2015-12-12" enabled="1" salt="salt" phone_number="123" additional_information="aaa"
-						password_activated="1"/>
-
-	<OVC_USER id="51" username="user1" password="sssss" first_name="Firstname1" last_name="Lastname1" email="user1@scytl.com"
-						created_date="2015-12-12" modified_date="2015-12-12" enabled="0" salt="salt" phone_number="123" additional_information="aaa"
-						password_activated="1"/>
-</dataset>

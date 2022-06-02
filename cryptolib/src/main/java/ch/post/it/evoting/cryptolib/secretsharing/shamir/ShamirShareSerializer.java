@@ -38,7 +38,7 @@ public final class ShamirShareSerializer implements ShareSerializer {
 
 		int sharesLength = 0;
 		for (final Point point : points) {
-			sharesLength += SHORT_BYTE_LENGTH + byteLength(point.getX()) + SHORT_BYTE_LENGTH + byteLength(point.getY());
+			sharesLength += SHORT_BYTE_LENGTH + byteLength(point.x()) + SHORT_BYTE_LENGTH + byteLength(point.y());
 		}
 
 		return headerLength + sharesLength;
@@ -80,7 +80,7 @@ public final class ShamirShareSerializer implements ShareSerializer {
 		for (int i = 0; i < shamirShare.getNumberOfSecrets(); i++) {
 			final Point point = shamirShare.getPoints().get(i);
 
-			bb.putShort(byteLength(point.getX())).put(point.getX().toByteArray()).putShort(byteLength(point.getY())).put(point.getY().toByteArray());
+			bb.putShort(byteLength(point.x())).put(point.x().toByteArray()).putShort(byteLength(point.y())).put(point.y().toByteArray());
 		}
 
 		return bb.array();

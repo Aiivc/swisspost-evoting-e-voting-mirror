@@ -1,1 +1,0 @@
-ALTER TABLE ovc_contest ADD implicit_blank_id VARCHAR2(32);

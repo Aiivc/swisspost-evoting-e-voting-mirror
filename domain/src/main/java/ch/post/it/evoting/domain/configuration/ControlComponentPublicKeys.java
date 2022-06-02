@@ -7,7 +7,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -25,20 +24,11 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 @JsonPropertyOrder({ "nodeId", "ccrChoiceReturnCodesEncryptionPublicKey", "ccmElectionPublicKey", "schnorrProofs" })
-public class ControlComponentPublicKeys implements HashableList {
-
-	@JsonProperty
-	private final int nodeId;
-
-	@JsonProperty
-	private final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey;
-
-	@JsonProperty
-	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey;
-
-	@JsonProperty
-	@JsonDeserialize(using = SchnorrProofDeserializer.class)
-	private final GroupVector<SchnorrProof, ZqGroup> schnorrProofs;
+public record ControlComponentPublicKeys(@JsonProperty int nodeId,
+										 @JsonProperty ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey,
+										 @JsonProperty ElGamalMultiRecipientPublicKey ccmElectionPublicKey,
+										 @JsonProperty @JsonDeserialize(using = SchnorrProofDeserializer.class) GroupVector<SchnorrProof, ZqGroup> schnorrProofs)
+		implements HashableList {
 
 	@JsonCreator
 	public ControlComponentPublicKeys(
@@ -58,42 +48,8 @@ public class ControlComponentPublicKeys implements HashableList {
 		this.schnorrProofs = checkNotNull(schnorrProofs);
 	}
 
-	public int getNodeId() {
-		return nodeId;
-	}
-
-	public GroupVector<SchnorrProof, ZqGroup> getSchnorrProofs() {
-		return schnorrProofs;
-	}
-
-	public ElGamalMultiRecipientPublicKey getCcrChoiceReturnCodesEncryptionPublicKey() {
-		return ccrChoiceReturnCodesEncryptionPublicKey;
-	}
-
-	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey() {
-		return ccmElectionPublicKey;
-	}
-
 	@Override
 	public ImmutableList<? extends Hashable> toHashableForm() {
 		return ImmutableList.of(HashableBigInteger.from(BigInteger.valueOf(nodeId)), ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey);
-	}
-
-	@Override
-	public boolean equals(final Object o) {
-		if (this == o) {
-			return true;
-		}
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
-		final ControlComponentPublicKeys that = (ControlComponentPublicKeys) o;
-		return nodeId == that.nodeId && ccrChoiceReturnCodesEncryptionPublicKey.equals(that.ccrChoiceReturnCodesEncryptionPublicKey)
-				&& ccmElectionPublicKey.equals(that.ccmElectionPublicKey);
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(nodeId, ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey);
 	}
 }

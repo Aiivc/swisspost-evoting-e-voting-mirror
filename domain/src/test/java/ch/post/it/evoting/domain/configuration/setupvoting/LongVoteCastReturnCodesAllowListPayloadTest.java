@@ -21,7 +21,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -33,8 +33,8 @@ class LongVoteCastReturnCodesAllowListPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final HashService hashService = HashService.getInstance();
-	private static final String electionEventId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = new RandomService().genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
 	private static final List<String> longVoteCastReturnCodesAllowList = Collections.singletonList("singleElement");
 	private static LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload;
 	private static CryptoPrimitivesPayloadSignature signature;
@@ -127,7 +127,7 @@ class LongVoteCastReturnCodesAllowListPayloadTest {
 		final LongVoteCastReturnCodesAllowListPayload same = new LongVoteCastReturnCodesAllowListPayload(electionEventId, verificationCardSetId,
 				longVoteCastReturnCodesAllowList, signature);
 		final LongVoteCastReturnCodesAllowListPayload different = new LongVoteCastReturnCodesAllowListPayload(
-				CryptoPrimitivesService.get().genRandomBase16String(32).toLowerCase(), verificationCardSetId,
+				new RandomService().genRandomBase16String(32).toLowerCase(), verificationCardSetId,
 				longVoteCastReturnCodesAllowList, signature);
 
 		assertAll(

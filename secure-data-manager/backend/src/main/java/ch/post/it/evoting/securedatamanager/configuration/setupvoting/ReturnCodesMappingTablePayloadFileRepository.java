@@ -13,7 +13,6 @@ import java.nio.file.Path;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
@@ -136,7 +135,7 @@ public class ReturnCodesMappingTablePayloadFileRepository {
 									"Failed to deserialize return codes mapping table payload. [electionEventId: %s, verificationCardSetId: %s]",
 									electionEventId, payloadPath.getParent().getFileName()), e);
 						}
-					}).collect(Collectors.toList());
+					}).toList();
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to walk vote verification directory. [electionEventId: %s, path: %s]", electionEventId,

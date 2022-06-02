@@ -4,29 +4,57 @@
 package ch.post.it.evoting.securedatamanager.api;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static java.nio.file.attribute.AclEntryFlag.DIRECTORY_INHERIT;
+import static java.nio.file.attribute.AclEntryFlag.FILE_INHERIT;
+import static java.nio.file.attribute.AclEntryPermission.APPEND_DATA;
+import static java.nio.file.attribute.AclEntryPermission.DELETE;
+import static java.nio.file.attribute.AclEntryPermission.EXECUTE;
+import static java.nio.file.attribute.AclEntryPermission.READ_ACL;
+import static java.nio.file.attribute.AclEntryPermission.READ_ATTRIBUTES;
+import static java.nio.file.attribute.AclEntryPermission.READ_DATA;
+import static java.nio.file.attribute.AclEntryPermission.READ_NAMED_ATTRS;
+import static java.nio.file.attribute.AclEntryPermission.SYNCHRONIZE;
+import static java.nio.file.attribute.AclEntryPermission.WRITE_ATTRIBUTES;
+import static java.nio.file.attribute.AclEntryPermission.WRITE_DATA;
+import static java.nio.file.attribute.AclEntryPermission.WRITE_NAMED_ATTRS;
+import static java.nio.file.attribute.AclEntryType.ALLOW;
 
+import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
 import java.nio.file.Path;
+import java.nio.file.attribute.AclEntry;
+import java.nio.file.attribute.AclFileAttributeView;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.nio.file.attribute.UserPrincipal;
 import java.security.InvalidParameterException;
 import java.security.cert.CertificateException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 
 import javax.xml.bind.JAXBException;
 import javax.xml.stream.XMLStreamException;
 
 import org.apache.commons.lang3.StringUtils;
 import org.bouncycastle.cms.CMSException;
-import org.bouncycastle.cms.CMSSignerDigestMismatchException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.FileSystemUtils;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.SAXException;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
@@ -43,7 +71,6 @@ import ch.post.it.evoting.securedatamanager.integration.plugin.SequentialExecuto
 import ch.post.it.evoting.securedatamanager.integration.plugin.XmlObjectsLoader;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ConsistencyCheckException;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ExportImportService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationResult;
@@ -65,13 +92,15 @@ public class OperationsController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(OperationsController.class);
 	private static final String REQUEST_CAN_NOT_BE_PERFORMED = "The request can not be performed for the current resource";
-	private static final String PATH_REQUIRED = "path parameter is required";
 	private static final String PLUGIN_FILE_NAME = "plugin.xml";
 	private final PathResolver pathResolver;
 	private final SequentialExecutor sequentialExecutor;
 	private final ExportImportService exportImportService;
 	private final ElectionEventService electionEventService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
+
+	@Value("${import.export.zip.password}")
+	private char[] importExportZipPassword;
 
 	public OperationsController(
 			final PathResolver pathResolver,
@@ -166,11 +195,8 @@ public class OperationsController {
 		return phaseName;
 	}
 
-	@PostMapping(value = "/export/{electionEventId}")
-	@ApiOperation(value = "Export operation service")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found"), @ApiResponse(code = 403, message = "Forbidden"),
-			@ApiResponse(code = 500, message = "Internal Server Error") })
-	public ResponseEntity<OperationResult> exportOperation(
+	@PostMapping(value = "/export/{electionEventId}", produces = MediaType.APPLICATION_OCTET_STREAM_VALUE)
+	public ResponseEntity<byte[]> exportOperation(
 			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final String electionEventId,
@@ -179,74 +205,64 @@ public class OperationsController {
 		try {
 			validateUUID(electionEventId);
 
-			if (StringUtils.isEmpty(request.getPath())) {
-				throw new ResourceNotFoundException(PATH_REQUIRED);
-			}
-
 			final String eeAlias = getEeAlias(electionEventId);
+
+			final Path tempDirectory = createRandomTempDir();
 
 			exportImportService.dumpDatabase(electionEventId);
 
 			exportImportService.signDumpDatabaseAndElectionsConfig(request.getPassword());
 
 			if (request.isElectionEventData()) {
-				exportImportService.exportElectionEventWithoutElectionInformation(request.getPath(), electionEventId, eeAlias);
-				exportImportService.exportElectionEventElectionInformation(request.getPath(), electionEventId, eeAlias);
+				exportImportService.exportElectionEventWithoutElectionInformation(tempDirectory.toString(), electionEventId, eeAlias);
+				exportImportService.exportElectionEventElectionInformation(tempDirectory.toString(), electionEventId, eeAlias);
 			}
 
 			if (request.isVotingCardsData()) {
-				exportImportService.exportVotingCards(request.getPath(), electionEventId, eeAlias);
+				exportImportService.exportVotingCards(tempDirectory.toString(), electionEventId, eeAlias);
 			}
 
 			if (request.isCustomerData()) {
-				exportImportService.exportCustomerSpecificData(request.getPath(), electionEventId, eeAlias);
+				exportImportService.exportCustomerSpecificData(tempDirectory.toString(), electionEventId, eeAlias);
 			}
 
 			if (request.isComputedChoiceCodes()) {
-				exportImportService.exportComputedChoiceCodes(request.getPath(), electionEventId, eeAlias);
+				exportImportService.exportComputedChoiceCodes(tempDirectory.toString(), electionEventId, eeAlias);
 			}
 
 			if (request.isPreComputedChoiceCodes()) {
-				exportImportService.exportPreComputedChoiceCodes(request.getPath(), electionEventId, eeAlias);
+				exportImportService.exportPreComputedChoiceCodes(tempDirectory.toString(), electionEventId, eeAlias);
 			}
 
 			if (request.isBallotBoxes()) {
-				exportImportService.exportBallotBoxes(request.getPath(), electionEventId, eeAlias);
+				exportImportService.exportBallotBoxes(tempDirectory.toString(), electionEventId, eeAlias);
 			}
 
 			if (request.isElectionEventContextAndControlComponentKeys()) {
-				exportImportService.exportElectionEventContextAndControlComponentKeys(request.getPath(), electionEventId, eeAlias);
+				exportImportService.exportElectionEventContextAndControlComponentKeys(tempDirectory.toString(), electionEventId, eeAlias);
 			}
 
-		} catch (final InvalidParameterException e) {
-			final OperationsOutputCode code = OperationsOutputCode.MISSING_PARAMETER;
-			return handleInvalidParamException(e, code.value());
-		} catch (final ResourceNotFoundException e) {
-			final OperationsOutputCode code = OperationsOutputCode.MISSING_PARAMETER;
-			return handleException(e, code.value());
-		} catch (final IOException e) {
-			final OperationsOutputCode code = OperationsOutputCode.ERROR_IO_OPERATIONS;
-			return handleException(e, code.value());
-		} catch (final CMSSignerDigestMismatchException e) {
-			final OperationsOutputCode code = OperationsOutputCode.SIGNATURE_VERIFICATION_FAILED;
-			return handleException(e, code.value());
-		} catch (final CMSException e) {
-			final OperationsOutputCode code = OperationsOutputCode.ERROR_SIGNING_OPERATIONS;
-			return handleException(e, code.value());
+			final byte[] zip = exportImportService.zipDirectory(tempDirectory.resolve(ExportImportService.SDM + eeAlias), importExportZipPassword);
+			FileSystemUtils.deleteRecursively(tempDirectory);
+
+			return ResponseEntity.ok()
+					.contentType(MediaType.APPLICATION_OCTET_STREAM)
+					.header("content-Disposition", "inline; filename=" + String.format("export-%s.sdm", eeAlias))
+					.body(zip);
+
 		} catch (final GeneralCryptoLibException e) {
-			final OperationsOutputCode code = OperationsOutputCode.KEYSTORE_READING_FAILED;
-			return handleException(e, code.value());
-		} catch (final CCKeysNotExistException e) {
-			final OperationsOutputCode code = OperationsOutputCode.MISSING_CONTROL_COMPONENTS_KEYS;
-			return handleException(e, code.value());
+			LOGGER.warn(e.getMessage(), e);
+			return ResponseEntity.badRequest().build();
+		} catch (final InvalidParameterException e) {
+			LOGGER.error(e.getMessage(), e);
+			return ResponseEntity.notFound().build();
 		} catch (final Exception e) {
-			final OperationsOutputCode code = OperationsOutputCode.GENERAL_ERROR;
-			return handleException(e, code.value());
+			LOGGER.error(e.getMessage(), e);
+			return ResponseEntity.internalServerError().build();
 		}
-		return new ResponseEntity<>(HttpStatus.OK);
 	}
 
-	private String getEeAlias(final String electionEventId) throws ResourceNotFoundException, CCKeysNotExistException {
+	private String getEeAlias(final String electionEventId) throws CCKeysNotExistException {
 
 		// Check if Control Components keys exists
 		if (!controlComponentPublicKeysService.exist(electionEventId)) {
@@ -267,18 +283,29 @@ public class OperationsController {
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found"), @ApiResponse(code = 403, message = "Forbidden"),
 			@ApiResponse(code = 500, message = "Internal Server Error") })
 	public ResponseEntity<OperationResult> importOperation(
-			@RequestBody
-			final OperationsData request) {
-
-		if (StringUtils.isEmpty(request.getPath())) {
-			return handleIncompleteRequest();
-		}
+			@ApiParam(value = "file", required = true)
+			@RequestParam("file")
+			final MultipartFile zip) {
 
 		try {
-			exportImportService.importData(request.getPath());
+			final Path tempDirectory = createRandomTempDir();
+			LOGGER.debug("tempDirectory : {}", tempDirectory.toAbsolutePath());
+
+			try (final InputStream in = zip.getInputStream()) {
+				byte[] bytes = in.readAllBytes();
+				if (bytes == null || bytes.length < 1) {
+					final OperationResult opRes = new OperationResult();
+					opRes.setError(OperationsOutputCode.MISSING_PARAMETER.value());
+					return ResponseEntity.badRequest().body(opRes);
+				}
+				exportImportService.unzipToDirectory(bytes, importExportZipPassword, tempDirectory);
+			}
+
+			exportImportService.importData(tempDirectory.toString());
 			exportImportService.verifySignaturesOnImport();
 			exportImportService.importDatabase();
 
+			FileSystemUtils.deleteRecursively(tempDirectory);
 		} catch (final IOException e) {
 			final OperationsOutputCode code = OperationsOutputCode.ERROR_IO_OPERATIONS;
 			return handleException(e, code.value());
@@ -371,14 +398,6 @@ public class OperationsController {
 		return parameters;
 	}
 
-	private ResponseEntity<OperationResult> handleIncompleteRequest() {
-		LOGGER.error("{}: {}", OperationsOutputCode.MISSING_PARAMETER.getReasonPhrase(), PATH_REQUIRED);
-		final OperationResult output = new OperationResult();
-		output.setError(OperationsOutputCode.MISSING_PARAMETER.value());
-		output.setMessage(PATH_REQUIRED);
-		return new ResponseEntity<>(output, HttpStatus.BAD_REQUEST);
-	}
-
 	private ResponseEntity<OperationResult> handleException(final Exception e, final int errorCode) {
 		LOGGER.error("{}{}", REQUEST_CAN_NOT_BE_PERFORMED, errorCode, e);
 		final OperationResult output = new OperationResult();
@@ -413,4 +432,56 @@ public class OperationsController {
 		return handleException(operationsOutputCode.value(), operationsOutputCode.getReasonPhrase());
 	}
 
+	private Path createRandomTempDir() throws IOException {
+		@SuppressWarnings("java:S5443") // The security of the directory is set just after this creation
+		final Path path = Files.createTempDirectory(UUID.randomUUID().toString()).toAbsolutePath();
+		if (!secureDirectory(path)) {
+			LOGGER.warn("Unable to set the security on the temporary directory that only the current user can access.");
+		}
+		return path;
+	}
+
+	private boolean secureDirectory(final Path path) throws IOException {
+		final String POSIX_FILE_ATTRIBUTE_VIEW = "posix";
+		final String ACL_FILE_ATTRIBUTE_VIEW = "acl";
+		final String POSIX_USER_ONLY_PERMISSION = "rwx------";
+
+		final Set<String> supportedFileAttributeViews = path.getFileSystem().supportedFileAttributeViews();
+		if (supportedFileAttributeViews.contains(POSIX_FILE_ATTRIBUTE_VIEW)) {
+			LOGGER.debug("File system supports POSIX, setting permission");
+			Files.setPosixFilePermissions(path, PosixFilePermissions.fromString(POSIX_USER_ONLY_PERMISSION));
+			return true;
+		} else if (supportedFileAttributeViews.contains(ACL_FILE_ATTRIBUTE_VIEW)) {
+			LOGGER.debug("File system supports ACL, setting permission");
+			final UserPrincipal fileOwner = Files.getOwner(path);
+
+			final AclFileAttributeView view = Files.getFileAttributeView(path, AclFileAttributeView.class, LinkOption.NOFOLLOW_LINKS);
+
+			final AclEntry entry = AclEntry.newBuilder()
+					.setType(ALLOW)
+					.setPrincipal(fileOwner)
+					.setFlags(DIRECTORY_INHERIT,
+							FILE_INHERIT)
+					.setPermissions(WRITE_NAMED_ATTRS,
+							WRITE_ATTRIBUTES,
+							DELETE,
+							WRITE_DATA,
+							READ_ACL,
+							APPEND_DATA,
+							READ_ATTRIBUTES,
+							READ_DATA,
+							EXECUTE,
+							SYNCHRONIZE,
+							READ_NAMED_ATTRS)
+					.build();
+
+			final List<AclEntry> acl = List.of(entry);
+			view.setAcl(acl);
+			return true;
+		} else {
+			LOGGER.debug("File system doesn't support either POSIX nor ACL. Trying to set basic permission");
+			final File file = path.toFile();
+			return file.setExecutable(true) && file.setReadable(true) && file.setWritable(true);
+		}
+	}
 }

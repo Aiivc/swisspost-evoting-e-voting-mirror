@@ -127,7 +127,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	/**
 	 * Updates the content of a ballotBox with the alias of its related ballot
 	 *
-	 * @param id - the id of the ballot box to update
+	 * @param ballotBoxIds - the list of ballotboxes to update
 	 */
 	public void updateRelatedBallotAlias(final List<String> ballotBoxIds) {
 		try {

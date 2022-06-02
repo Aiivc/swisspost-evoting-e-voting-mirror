@@ -105,7 +105,7 @@ public class ExtendedAuthenticationResource {
 		try {
 			EncryptedSVK encryptedStartVotingKey = extendedAuthenticationService
 					.authenticate(tenantId, extendedAuthentication.getAuthId(), extendedAuthentication.getExtraParam(), electionEvent);
-			builder.setEncryptedSVK(encryptedStartVotingKey.getEncryptedSVK());
+			builder.setEncryptedSVK(encryptedStartVotingKey.encryptedSVK());
 			builder.setResponseCode(Status.OK);
 
 		} catch (ResourceNotFoundException e) {

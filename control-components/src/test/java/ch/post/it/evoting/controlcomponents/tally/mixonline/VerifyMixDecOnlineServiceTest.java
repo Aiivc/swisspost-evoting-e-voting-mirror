@@ -22,8 +22,8 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineService.VerifyMixDecOnlineContext;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitives;
-import ch.post.it.evoting.cryptoprimitives.CryptoPrimitivesService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
@@ -52,7 +52,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 	private static final int l_ID = 32;
 	private static VerifyMixDecOnlineService verifyMixDecOnlineService;
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private final CryptoPrimitives cryptoPrimitivesService = CryptoPrimitivesService.get();
+	private final Random randomService = new RandomService();
 	private final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
 	private VerifyMixDecOnlineContext context;
 	private VerifyMixDecInput input;
@@ -72,8 +72,8 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		final String electionEventId = cryptoPrimitivesService.genRandomBase16String(l_ID).toLowerCase();
-		final String ballotBoxId = cryptoPrimitivesService.genRandomBase16String(l_ID).toLowerCase();
+		final String electionEventId = randomService.genRandomBase16String(l_ID).toLowerCase();
+		final String ballotBoxId = randomService.genRandomBase16String(l_ID).toLowerCase();
 		context = new VerifyMixDecOnlineContext(NODE_ID, electionEventId, ballotBoxId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
@@ -87,7 +87,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.getElectionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionEventContext.getCombinedControlComponentPublicKeys()
 				.stream()
-				.map(ControlComponentPublicKeys::getCcmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.getElectoralBoardPublicKey();
 		input = new VerifyMixDecInput(initialCiphertexts, Collections.singletonList(verifiableShuffle),
@@ -103,8 +103,8 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("valid parameters for node 3 does not throw")
 	void validParamsNode3() {
-		final String electionEventId = cryptoPrimitivesService.genRandomBase16String(l_ID).toLowerCase();
-		final String ballotBoxId = cryptoPrimitivesService.genRandomBase16String(l_ID).toLowerCase();
+		final String electionEventId = randomService.genRandomBase16String(l_ID).toLowerCase();
+		final String ballotBoxId = randomService.genRandomBase16String(l_ID).toLowerCase();
 		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(3, electionEventId, ballotBoxId,
 				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 
@@ -118,7 +118,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.getElectionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionEventContext.getCombinedControlComponentPublicKeys()
 				.stream()
-				.map(ControlComponentPublicKeys::getCcmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.getElectoralBoardPublicKey();
 		final VerifyMixDecInput verifyMixDecOnlineInput = new VerifyMixDecInput(initialCiphertexts,
@@ -141,7 +141,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(1, l);
 
 		final VerifyMixDecInput notEnoughVotesInput = mock(VerifyMixDecInput.class);
-		when(notEnoughVotesInput.getInitialCiphertexts()).thenReturn(initialCiphertexts);
+		when(notEnoughVotesInput.initialCiphertexts()).thenReturn(initialCiphertexts);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOnlineService.verifyMixDecOnline(context, notEnoughVotesInput));
@@ -154,7 +154,7 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> notMatchingCiphertextSize = elGamalGenerator.genRandomCiphertextVector(N, 2);
 
 		final VerifyMixDecInput notMatchingCiphertextSizeInput = mock(VerifyMixDecInput.class);
-		when(notMatchingCiphertextSizeInput.getInitialCiphertexts()).thenReturn(notMatchingCiphertextSize);
+		when(notMatchingCiphertextSizeInput.initialCiphertexts()).thenReturn(notMatchingCiphertextSize);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyMixDecOnlineService.verifyMixDecOnline(context, notMatchingCiphertextSizeInput));
@@ -166,15 +166,15 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("wrong number of verifiable shuffles throws IllegalArgumentException")
 	void wrongNumberOfVerifiableShufflesThrows() {
-		final VerifiableDecryptions verifiableDecryptions = input.getPrecedingVerifiableDecryptedVotes().get(0);
-		final VerifiableShuffle verifiableShuffle = input.getPrecedingVerifiableShuffledVotes().get(0);
+		final VerifiableDecryptions verifiableDecryptions = input.precedingVerifiableDecryptedVotes().get(0);
+		final VerifiableShuffle verifiableShuffle = input.precedingVerifiableShuffledVotes().get(0);
 		final VerifyMixDecInput wrongShufflesInput = new VerifyMixDecInput(
-				input.getInitialCiphertexts(),
+				input.initialCiphertexts(),
 				Arrays.asList(verifiableShuffle, verifiableShuffle),
 				Arrays.asList(verifiableDecryptions, verifiableDecryptions),
-				input.getElectionPublicKey(),
-				input.getCcmElectionPublicKeys(),
-				input.getElectoralBoardPublicKey()
+				input.electionPublicKey(),
+				input.ccmElectionPublicKeys(),
+				input.electoralBoardPublicKey()
 		);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

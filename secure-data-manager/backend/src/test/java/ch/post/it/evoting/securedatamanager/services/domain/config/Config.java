@@ -3,9 +3,12 @@
  */
 package ch.post.it.evoting.securedatamanager.services.domain.config;
 
+import java.io.IOException;
+import java.util.Objects;
 import java.util.UUID;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
@@ -19,6 +22,9 @@ import com.fasterxml.jackson.databind.ObjectReader;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.securedatamanager.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
 import ch.post.it.evoting.securedatamanager.services.application.service.HashService;
@@ -106,5 +112,30 @@ public class Config {
 	@Bean
 	ObjectReader jsonReader() {
 		return new ObjectMapper().reader();
+	}
+
+	@Value("${direct.trust.keystore.location}")
+	private String keystoreLocation;
+
+	@Value("${direct.trust.keystore.password.location}")
+	private String keystorePasswordLocation;
+
+	@Bean
+	public KeystoreRepository keystoreRepository() {
+		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation);
+	}
+
+	@Bean
+	@Qualifier("keystoreServiceSdmConfig")
+	SignatureKeystoreService<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
+		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+				Objects::nonNull, Alias.SDM_CONFIG, ch.post.it.evoting.cryptoprimitives.hashing.HashService.getInstance());
+	}
+
+	@Bean
+	@Qualifier("keystoreServiceSdmTally")
+	SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
+		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+				Objects::nonNull, Alias.SDM_TALLY, ch.post.it.evoting.cryptoprimitives.hashing.HashService.getInstance());
 	}
 }

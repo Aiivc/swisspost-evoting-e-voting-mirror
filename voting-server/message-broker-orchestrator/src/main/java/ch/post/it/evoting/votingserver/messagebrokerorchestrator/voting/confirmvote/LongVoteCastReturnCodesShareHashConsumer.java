@@ -18,7 +18,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashResponsePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashPayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.aggregator.AggregatorService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 
@@ -30,7 +30,10 @@ public class LongVoteCastReturnCodesShareHashConsumer {
 	private final ObjectMapper objectMapper;
 	private final AggregatorService aggregatorService;
 
-	public LongVoteCastReturnCodesShareHashConsumer(CommandFacade commandFacade, ObjectMapper objectMapper, AggregatorService aggregatorService) {
+	public LongVoteCastReturnCodesShareHashConsumer(
+			final CommandFacade commandFacade,
+			final ObjectMapper objectMapper,
+			final AggregatorService aggregatorService) {
 		this.commandFacade = commandFacade;
 		this.objectMapper = objectMapper;
 		this.aggregatorService = aggregatorService;
@@ -45,14 +48,15 @@ public class LongVoteCastReturnCodesShareHashConsumer {
 		checkNotNull(correlationId, "Correlation Id should not be null");
 
 		final byte[] encodedResponse = message.getBody();
-		final LongVoteCastReturnCodesShareHashResponsePayload longVoteCastReturnCodesShareHashResponsePayload = objectMapper.readValue(encodedResponse, LongVoteCastReturnCodesShareHashResponsePayload.class);
-		ContextIds contextIds = longVoteCastReturnCodesShareHashResponsePayload.getContextIds();
-		final int nodeId = longVoteCastReturnCodesShareHashResponsePayload.getNodeId();
+		final LongVoteCastReturnCodesShareHashPayload longVoteCastReturnCodesShareHashPayload = objectMapper.readValue(encodedResponse,
+				LongVoteCastReturnCodesShareHashPayload.class);
+		final ContextIds contextIds = longVoteCastReturnCodesShareHashPayload.getContextIds();
+		final int nodeId = longVoteCastReturnCodesShareHashPayload.getNodeId();
 
 		LOGGER.info("Received LVCC share hash response for [contextIds : {}, nodeId : {}].", contextIds, nodeId);
 
 		final String contextId = String.join("-",
-				Arrays.asList(contextIds.getElectionEventId(), contextIds.getVerificationCardSetId(), contextIds.getVerificationCardId()));
+				Arrays.asList(contextIds.electionEventId(), contextIds.verificationCardSetId(), contextIds.verificationCardId()));
 
 		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH, nodeId);
 

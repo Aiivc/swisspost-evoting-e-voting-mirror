@@ -46,7 +46,7 @@ public class KeyGenerationConsumer {
 		final byte[] encodedResponse = message.getBody();
 		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = objectMapper.readValue(encodedResponse, ControlComponentPublicKeysPayload.class);
 
-		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().getNodeId();
+		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 
 		final String contextId = controlComponentPublicKeysPayload.getElectionEventId();
 

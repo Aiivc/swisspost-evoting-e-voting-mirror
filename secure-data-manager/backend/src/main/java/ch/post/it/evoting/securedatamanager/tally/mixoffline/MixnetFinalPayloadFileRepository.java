@@ -31,7 +31,7 @@ public class MixnetFinalPayloadFileRepository {
 
 	@Autowired
 	public MixnetFinalPayloadFileRepository(
-			@Value("${finalPayload.fileName:mixnetFinalPayload_4}")
+			@Value("${finalPayload.fileName:mixnetFinalPayload}")
 			final String fileName, final ObjectMapper objectMapper, final PathResolver payloadResolver) {
 
 		this.fileName = fileName;

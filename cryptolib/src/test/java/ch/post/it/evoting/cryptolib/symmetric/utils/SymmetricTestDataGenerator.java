@@ -25,17 +25,4 @@ public class SymmetricTestDataGenerator {
 
 		return symmetricService.getSecretKeyForEncryption();
 	}
-
-	/**
-	 * Generates an secret key for HMAC generation.
-	 *
-	 * @return the generated secret key.
-	 * @throws GeneralCryptoLibException if the key generation process fails.
-	 */
-	public static SecretKey getSecretKeyForHmac() throws GeneralCryptoLibException {
-
-		final SymmetricService symmetricService = new SymmetricService();
-
-		return symmetricService.getSecretKeyForHmac();
-	}
 }

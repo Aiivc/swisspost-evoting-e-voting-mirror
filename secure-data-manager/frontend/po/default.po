@@ -1020,8 +1020,8 @@ msgid "Status"
 msgstr "Status"
 
 #: src/app/views/ballot-boxes/ballot-boxes.html:180
-msgid "Succesful votes:"
-msgstr "Succesful votes:"
+msgid "Successful votes:"
+msgstr "Successful votes:"
 
 #: src/app/views/home-manage/home-manage.html:4
 msgid "Switch language"
@@ -1178,11 +1178,14 @@ msgstr "Mixing in progress"
 msgid "Mixing ERROR"
 msgstr "Error during mixing"
 
-msgid "Failed to start mixing of ballot boxes"
-msgstr "Failed to start mixing of ballot boxes"
-
 msgid "Mixing started!"
 msgstr "Mixing started!"
+
+msgid "To update"
+msgstr "To update"
+
+msgid "Update mixing status"
+msgstr "Update mixing status"
 
 msgid "Confirm mixing of ballot boxes"
 msgstr "Confirm mixing of ballot boxes"

@@ -11,13 +11,7 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 /**
  * Request body for updating a voting card set.
  */
-public class VotingCardSetUpdateInputData {
-
-	private final Status status;
-
-	private final String privateKeyPEM;
-
-	private final String adminBoardId;
+public record VotingCardSetUpdateInputData(Status status, String privateKeyPEM, String adminBoardId) {
 
 	@JsonCreator
 	public VotingCardSetUpdateInputData(
@@ -35,15 +29,4 @@ public class VotingCardSetUpdateInputData {
 		this.adminBoardId = adminBoardId;
 	}
 
-	public Status getStatus() {
-		return status;
-	}
-
-	public String getPrivateKeyPEM() {
-		return privateKeyPEM;
-	}
-
-	public String getAdminBoardId() {
-		return adminBoardId;
-	}
 }

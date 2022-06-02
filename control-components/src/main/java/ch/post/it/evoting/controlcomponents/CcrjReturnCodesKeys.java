@@ -10,14 +10,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 
-public final class CcrjReturnCodesKeys {
+public record CcrjReturnCodesKeys(String electionEventId, ZqElement ccrjReturnCodesGenerationSecretKey,
+								  ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair) {
 
-	private final String electionEventId;
-	private final ZqElement ccrjReturnCodesGenerationSecretKey;
-	private final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair;
-
-	public CcrjReturnCodesKeys(final String electionEventId, final ZqElement ccrjReturnCodesGenerationSecretKey,
-			final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair) {
+	public CcrjReturnCodesKeys {
 
 		validateUUID(electionEventId);
 		checkNotNull(ccrjReturnCodesGenerationSecretKey);
@@ -26,20 +22,6 @@ public final class CcrjReturnCodesKeys {
 		checkArgument(ccrjReturnCodesGenerationSecretKey.getGroup().hasSameOrderAs(ccrjChoiceReturnCodesEncryptionKeyPair.getGroup()),
 				"The generation secret key must have the same order as the encryption key pair.");
 
-		this.electionEventId = electionEventId;
-		this.ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesGenerationSecretKey;
-		this.ccrjChoiceReturnCodesEncryptionKeyPair = ccrjChoiceReturnCodesEncryptionKeyPair;
 	}
 
-	public String getElectionEventId() {
-		return electionEventId;
-	}
-
-	public ZqElement getCcrjReturnCodesGenerationSecretKey() {
-		return ccrjReturnCodesGenerationSecretKey;
-	}
-
-	public ElGamalMultiRecipientKeyPair getCcrjChoiceReturnCodesEncryptionKeyPair() {
-		return ccrjChoiceReturnCodesEncryptionKeyPair;
-	}
 }

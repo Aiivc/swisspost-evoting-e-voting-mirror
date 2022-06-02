@@ -5,7 +5,6 @@ package ch.post.it.evoting.domain.voting.sendvote;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Objects;
 import java.util.stream.Stream;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -23,25 +22,11 @@ import ch.post.it.evoting.domain.ContextIds;
 
 @JsonPropertyOrder({ "contextIds", "encryptedVote", "exponentiatedEncryptedVote", "encryptedPartialChoiceReturnCodes", "exponentiationProof",
 		"plaintextEqualityProof" })
-public class EncryptedVerifiableVote implements HashableList {
-
-	@JsonProperty
-	private final ContextIds contextIds;
-
-	@JsonProperty
-	private final ElGamalMultiRecipientCiphertext encryptedVote;
-
-	@JsonProperty
-	private final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
-
-	@JsonProperty
-	private final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-
-	@JsonProperty
-	private final ExponentiationProof exponentiationProof;
-
-	@JsonProperty
-	private final PlaintextEqualityProof plaintextEqualityProof;
+public record EncryptedVerifiableVote(@JsonProperty ContextIds contextIds, @JsonProperty ElGamalMultiRecipientCiphertext encryptedVote,
+									  @JsonProperty ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
+									  @JsonProperty ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes,
+									  @JsonProperty ExponentiationProof exponentiationProof,
+									  @JsonProperty PlaintextEqualityProof plaintextEqualityProof) implements HashableList {
 
 	@JsonCreator
 	public EncryptedVerifiableVote(
@@ -65,55 +50,11 @@ public class EncryptedVerifiableVote implements HashableList {
 		this.plaintextEqualityProof = checkNotNull(plaintextEqualityProof);
 	}
 
-	public ContextIds getContextIds() {
-		return contextIds;
-	}
-
-	public ElGamalMultiRecipientCiphertext getEncryptedVote() {
-		return encryptedVote;
-	}
-
-	public ElGamalMultiRecipientCiphertext getExponentiatedEncryptedVote() {
-		return exponentiatedEncryptedVote;
-	}
-
-	public ElGamalMultiRecipientCiphertext getEncryptedPartialChoiceReturnCodes() {
-		return encryptedPartialChoiceReturnCodes;
-	}
-
-	public ExponentiationProof getExponentiationProof() {
-		return exponentiationProof;
-	}
-
-	public PlaintextEqualityProof getPlaintextEqualityProof() {
-		return plaintextEqualityProof;
-	}
-
 	@Override
 	public ImmutableList<Hashable> toHashableForm() {
 		return Streams.concat(
 				contextIds.toHashableForm().stream(),
 				Stream.of(encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, exponentiationProof, plaintextEqualityProof)
 		).collect(ImmutableList.toImmutableList());
-	}
-
-	@Override
-	public boolean equals(final Object o) {
-		if (this == o) {
-			return true;
-		}
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
-		final EncryptedVerifiableVote that = (EncryptedVerifiableVote) o;
-		return contextIds.equals(that.contextIds) && encryptedVote.equals(that.encryptedVote) && exponentiatedEncryptedVote.equals(
-				that.exponentiatedEncryptedVote) && encryptedPartialChoiceReturnCodes.equals(that.encryptedPartialChoiceReturnCodes)
-				&& exponentiationProof.equals(that.exponentiationProof) && plaintextEqualityProof.equals(that.plaintextEqualityProof);
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(contextIds, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes, exponentiationProof,
-				plaintextEqualityProof);
 	}
 }

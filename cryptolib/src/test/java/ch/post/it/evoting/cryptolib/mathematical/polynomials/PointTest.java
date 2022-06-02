@@ -19,17 +19,17 @@ class PointTest {
 
 		final Point p = new Point(x, y);
 
-		assertEquals(p.getX(), x);
-		assertEquals(p.getY(), y);
+		assertEquals(p.x(), x);
+		assertEquals(p.y(), y);
 	}
 
 	@Test
 	void failsForNullX() {
-		assertThrows(IllegalArgumentException.class, () -> new Point(null, BigInteger.ONE));
+		assertThrows(NullPointerException.class, () -> new Point(null, BigInteger.ONE));
 	}
 
 	@Test
 	void failsForNullY() {
-		assertThrows(IllegalArgumentException.class, () -> new Point(BigInteger.ZERO, null));
+		assertThrows(NullPointerException.class, () -> new Point(BigInteger.ZERO, null));
 	}
 }

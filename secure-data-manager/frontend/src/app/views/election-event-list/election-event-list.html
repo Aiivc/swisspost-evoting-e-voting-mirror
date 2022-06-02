@@ -28,18 +28,10 @@
 						class="md-primary md-raised"
 						id="export"
 						ng-disabled="checkOneSelected()"
-						ov-folder-input="input-folder-export">
+						ng-click="exportConfig(false)">
                     <md-icon aria-label="{{'Export' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
                     <span class="hide-xs" translate>Export</span>
                 </md-button>
-                <input
-						callback="export(path, false)"
-						class="ng-hide"
-						id="input-folder-export"
-						nwdirectory
-						ov-folder-input-model
-						type="file"
-				/>
 			</span>
 		</div>
 	</div>

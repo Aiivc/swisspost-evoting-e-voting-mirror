@@ -42,7 +42,7 @@
                     text: gettextCatalog.getString('Computed'),
                 },
                 STATUS_BB_DOWNLOADED: {
-                    code: 'BB_DOWNLOADED',
+                    code: 'DOWNLOADED',
                     text: gettextCatalog.getString('Downloaded'),
                 },
                 STATUS_VCS_DOWNLOADED: {
@@ -52,6 +52,10 @@
                 STATUS_MIXED: {
                     code: 'MIXED',
                     text: gettextCatalog.getString('Mixed'),
+                },
+                STATUS_MIXING: {
+                    code: 'MIXING',
+                    text: gettextCatalog.getString('Mixing'),
                 },
                 STATUS_DECRYPTED: {
                     code: 'DECRYPTED',

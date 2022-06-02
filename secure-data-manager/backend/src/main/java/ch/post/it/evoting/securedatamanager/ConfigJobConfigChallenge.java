@@ -21,21 +21,24 @@ import ch.post.it.evoting.securedatamanager.batch.batch.writers.ChallengePrintin
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.CompositeOutputWriter;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
+/**
+ * Spring Batch Configuration class when an extended authentication factor (such as the year of birth or date of birth) by the voter is required.
+ */
 @Configuration("configuration-job-config-challenge")
 @Profile("challenge")
 public class ConfigJobConfigChallenge extends ConfigJobConfig {
 
 	@Bean
-	Job job(final CommonBatchInfrastructure commonBatchInfrastructure, final Step verificationAndCombinationStep, final Step generateVotingCardStep,
-			final Step writeOutputStep, final TaskExecutor stepExecutor, final JobExecutionListener jobExecutionListener,
+	Job job(final CommonBatchInfrastructure commonBatchInfrastructure, final Step readNodeContributionsStep, final Step generateVotingCardStep,
+			final Step writeVotingCardOutputStep, final TaskExecutor stepExecutor, final JobExecutionListener jobExecutionListener,
 			final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep) {
 
 		return commonBatchInfrastructure
 				.getJobBuilder(Constants.VOTING_CARD_SET_GENERATION + "-challenge", new RunIdIncrementer(), jobExecutionListener)
 				.start(preProcessingFlow(prepareJobExecutionContextStep, prepareVotingCardGenerationDataStep).build())
-				.next(verificationCombinationAndGenerationFlow(verificationAndCombinationStep, generateVotingCardStep, writeOutputStep,
-						stepExecutor).build())
-				.end().build();
+				.next(readAndGenerationFlow(readNodeContributionsStep, generateVotingCardStep, writeVotingCardOutputStep, stepExecutor).build())
+				.end()
+				.build();
 	}
 
 	@Bean
@@ -54,7 +57,6 @@ public class ConfigJobConfigChallenge extends ConfigJobConfig {
 		writer.setDelegates(Arrays.asList(
 				voterInformationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				credentialDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
-				codesMappingTableWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				challengePrintingDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId),
 				verificationCardDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				extendedAuthenticationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId,

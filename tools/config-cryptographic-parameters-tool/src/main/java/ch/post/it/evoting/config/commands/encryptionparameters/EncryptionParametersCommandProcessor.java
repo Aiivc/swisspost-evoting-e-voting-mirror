@@ -60,7 +60,7 @@ public class EncryptionParametersCommandProcessor implements Consumer<Parameters
 
 			char[] password = PasswordReaderUtils.readPasswordFromConsole();
 
-			KeyStore store = keyStoreUtils.decodeKeyStore(holder.getP12Path().toString(), password);
+			KeyStore store = keyStoreUtils.decodeKeyStore(holder.p12Path().toString(), password);
 			PrivateKey privateKey = keyStoreUtils.loadPrivateKeyFromKeyStore(store, password);
 
 			LOGGER.info("Parameters collected");
@@ -69,21 +69,21 @@ public class EncryptionParametersCommandProcessor implements Consumer<Parameters
 
 			LOGGER.info("Password deleted from memory");
 
-			Certificate trustedCA = certificateUtils.readTrustedCA(holder.getTrustedCAPath());
+			Certificate trustedCA = certificateUtils.readTrustedCA(holder.trustedCAPath());
 
 			LOGGER.info("CA trusted file red");
 
-			byte[] seedSignature = Files.readAllBytes(holder.getSeedSignaturePath());
+			byte[] seedSignature = Files.readAllBytes(holder.seedSignaturePath());
 
 			verifySeedSignature(holder, trustedCA, seedSignature);
 
 			LOGGER.info("Seed's signature verified");
 
-			final VerifiableElGamalEncryptionParameters encryptionParameters = configEncryptionParametersGenerator.generate(holder.getSeedPath());
+			final VerifiableElGamalEncryptionParameters encryptionParameters = configEncryptionParametersGenerator.generate(holder.seedPath());
 
 			LOGGER.info("Encryption parameters generated");
 
-			final Path writtenFilePath = configOutputSerializer.serialize(encryptionParameters, privateKey, holder.getOutputPath());
+			final Path writtenFilePath = configOutputSerializer.serialize(encryptionParameters, privateKey, holder.outputPath());
 
 			LOGGER.info("Output processed");
 
@@ -94,7 +94,7 @@ public class EncryptionParametersCommandProcessor implements Consumer<Parameters
 	}
 
 	private void verifySeedSignature(ConfigEncryptionParametersContainer holder, Certificate trustedCA, byte[] seedSignature) throws IOException {
-		try (InputStream seed = Files.newInputStream(holder.getSeedPath())) {
+		try (InputStream seed = Files.newInputStream(holder.seedPath())) {
 			Certificate[][] signers = CMSSigner.verify(seedSignature, seed);
 
 			if (signers.length != 1 && signers[0].length < 1) {

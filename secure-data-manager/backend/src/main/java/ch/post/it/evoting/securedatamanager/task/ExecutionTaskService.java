@@ -55,17 +55,23 @@ public class ExecutionTaskService {
 
 		// Submit task to executor
 		executorService.submit(() -> taskExecution(fn, task));
+
 		LOGGER.info("{} submitted to executor service. taskId: {}]", task.getDescription(), task.getId());
 	}
 
 	private void taskExecution(final Runnable fn, final ExecutionTask task) {
 		// Execute the task function.
-		fn.run();
+		try {
+			fn.run();
+			task.setStatus(ExecutionTaskStatus.COMPLETED);
+		} catch (Exception e) {
+			task.setStatus(ExecutionTaskStatus.FAILED);
+			LOGGER.error("An error occurred during task execution.", e);
+		}
 
-		// Change status and update task
-		task.setStatus(ExecutionTaskStatus.COMPLETED);
+		// Update task
 		update(task);
-		LOGGER.info("{} finished. [taskId: {}]", task.getDescription(), task.getId());
+		LOGGER.info("{} finished. [taskId: {}, taskStatus: {}]", task.getDescription(), task.getId(), task.getStatus());
 	}
 
 	public ExecutionTaskStatus getStatus(final String taskId) {

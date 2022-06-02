@@ -167,7 +167,7 @@ public class ElectionEventService {
 
 	private void validateSignature(ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, String electionEventId) {
 
-		int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().getNodeId();
+		int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 
 		try {
 

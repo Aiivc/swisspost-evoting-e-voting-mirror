@@ -58,6 +58,7 @@ public class BallotUploadService {
 
 		final Map<String, Object> ballotParams = new HashMap<>();
 
+		// Adding OrientDB criteria search parameters
 		addSignedBallots(ballotParams);
 		addPendingToSynchBallots(ballotParams);
 

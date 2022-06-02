@@ -101,18 +101,9 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				.build();
 	}
 
-	private static class ReturnCodeGenerationOutput {
-		final String verificationCardId;
-		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes;
-		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedConfirmationKey;
-
-		public ReturnCodeGenerationOutput(final String verificationCardId,
-				final ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes,
-				final ElGamalMultiRecipientCiphertext exponentiatedEncryptedConfirmationKey) {
-			this.verificationCardId = verificationCardId;
-			this.exponentiatedEncryptedPartialChoiceReturnCodes = exponentiatedEncryptedPartialChoiceReturnCodes;
-			this.exponentiatedEncryptedConfirmationKey = exponentiatedEncryptedConfirmationKey;
-		}
+	private record ReturnCodeGenerationOutput(String verificationCardId,
+											  ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes,
+											  ElGamalMultiRecipientCiphertext exponentiatedEncryptedConfirmationKey) {
 	}
 
 }

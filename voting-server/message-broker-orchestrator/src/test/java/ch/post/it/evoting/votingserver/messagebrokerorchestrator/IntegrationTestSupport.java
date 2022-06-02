@@ -17,8 +17,8 @@ import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN
 import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
+import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.PARTIAL_DECRYPT_PCC_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN;
@@ -88,14 +88,14 @@ public abstract class IntegrationTestSupport {
 	protected static final String GEN_KEYS_REQUEST_QUEUE_4 = GEN_KEYS_CCR_REQUEST_PATTERN + "4";
 	protected static final String GEN_KEYS_RESPONSE_QUEUE_4 = GEN_KEYS_CCR_RESPONSE_PATTERN + "4";
 
-	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_1 = NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN + "1";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_1 = NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN + "1";
-	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_2 = NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN + "2";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_2 = NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN + "2";
-	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_3 = NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN + "3";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_3 = NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN + "3";
-	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_4 = NEW_ORCHESTRATOR_MIX_DEC_ONLINE_REQUEST_PATTERN + "4";
-	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_4 = NEW_ORCHESTRATOR_MIX_DEC_ONLINE_RESPONSE_PATTERN + "4";
+	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_1 = MIX_DEC_ONLINE_REQUEST_PATTERN + "1";
+	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_1 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "1";
+	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_2 = MIX_DEC_ONLINE_REQUEST_PATTERN + "2";
+	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_2 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "2";
+	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_3 = MIX_DEC_ONLINE_REQUEST_PATTERN + "3";
+	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_3 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "3";
+	protected static final String MIX_DEC_ONLINE_REQUEST_QUEUE_4 = MIX_DEC_ONLINE_REQUEST_PATTERN + "4";
+	protected static final String MIX_DEC_ONLINE_RESPONSE_QUEUE_4 = MIX_DEC_ONLINE_RESPONSE_PATTERN + "4";
 
 	protected static final String ELECTION_CONTEXT_REQUEST_QUEUE_1 = ELECTION_CONTEXT_REQUEST_PATTERN + "1";
 	protected static final String ELECTION_CONTEXT_RESPONSE_QUEUE_1 = ELECTION_CONTEXT_RESPONSE_PATTERN + "1";

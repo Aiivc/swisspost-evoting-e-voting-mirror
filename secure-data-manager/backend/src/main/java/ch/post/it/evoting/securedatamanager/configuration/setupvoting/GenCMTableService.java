@@ -35,7 +35,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
 import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
@@ -57,7 +57,7 @@ public class GenCMTableService {
 	private final KDFService kdfService;
 	private final HashService hashService;
 	private final BallotService ballotService;
-	private final RandomService randomService;
+	private final Random random;
 	private final ElGamalService elGamalService;
 	private final SymmetricService symmetricService;
 
@@ -65,13 +65,13 @@ public class GenCMTableService {
 			@Qualifier("cryptoPrimitivesHashService")
 			final HashService hashService,
 			final BallotService ballotService,
-			final RandomService randomService,
+			final Random random,
 			final ElGamalService elGamalService,
 			final SymmetricService symmetricService) {
 		this.kdfService = kdfService;
 		this.hashService = hashService;
 		this.ballotService = ballotService;
-		this.randomService = randomService;
+		this.random = random;
 		this.elGamalService = elGamalService;
 		this.symmetricService = symmetricService;
 	}
@@ -127,7 +127,7 @@ public class GenCMTableService {
 
 		for (int id = 0; id < N_E; id++) {
 
-			final List<String> CC_id = randomService.genUniqueDecimalStrings(L_CC, n);
+			final List<String> CC_id = random.genUniqueDecimalStrings(L_CC, n);
 			final ElGamalMultiRecipientMessage pC_id = elGamalService.getMessage(c_pC.get(id), sk_setup);
 
 			final String vc_id = vc.get(id);
@@ -151,7 +151,7 @@ public class GenCMTableService {
 
 			final byte[] lVCC_id = hashService.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
 
-			final String VCC_id = randomService.genUniqueDecimalStrings(L_VCC, 1).get(0);
+			final String VCC_id = random.genUniqueDecimalStrings(L_VCC, 1).get(0);
 
 			final byte[] skvcc_id = kdfService.KDF(lVCC_id, ImmutableList.of(), KEY_DERIVATION_BYTE_LENGTH);
 

@@ -23,12 +23,12 @@ const FROM_PKCS12 = 'from PKCS12 key store;';
  *            keyStore The provided PKCS #12 key store as a DER encoded ASN.1
  *            structure <b>OR</b> such a structure Base64 encoded.
  * @param {string}
- *            password The password to load the PKCS #12 key store.
+ *            keyStorePassword The password to load the PKCS #12 key store.
  * @throws {Error}
  *             If the input data validation fails or the underlying key store
  *             could not be loaded.
  */
-function Pkcs12KeyStore(keyStore, password) {
+function Pkcs12KeyStore(keyStore, keyStorePassword) {
 	let pkcs12Der;
 	if (typeof keyStore !== 'string') {
         pkcs12Der = keyStore;
@@ -42,14 +42,14 @@ function Pkcs12KeyStore(keyStore, password) {
         'PKCS12 key store, DER encoded, to load');
 
     validator.checkIsType(
-        password, 'string', 'Password to load PKCS12 key store');
+        keyStorePassword, 'string', 'Password to load PKCS12 key store');
 
 	let _forgePkcs12Asn1;
 	let _forgePkcs12;
 	try {
         _forgePkcs12Asn1 = forge.asn1.fromDer(codec.binaryEncode(pkcs12Der), false);
         _forgePkcs12 =
-            forge.pkcs12.pkcs12FromAsn1(_forgePkcs12Asn1, false, password);
+            forge.pkcs12.pkcs12FromAsn1(_forgePkcs12Asn1, false, keyStorePassword);
     } catch (error) {
         throw new Error(`Could not load PKCS12 key store; ${error}`);
     }
@@ -120,8 +120,7 @@ function Pkcs12KeyStore(keyStore, password) {
         try {
 			let certificatePem;
 			let certificateFound = false;
-			for (let i = 0; i < _forgePkcs12.safeContents.length; i++) {
-				const safeContents = _forgePkcs12.safeContents[i];
+			for (const safeContents of _forgePkcs12.safeContents) {
 				const result = getCertificateInSafeBag(safeContents, alias);
 				certificatePem = result.certificatePem;
                 certificateFound = result.found;
@@ -162,8 +161,7 @@ function Pkcs12KeyStore(keyStore, password) {
         try {
 			let certificatePem;
 			let certificateFound = false;
-			for (let i = 0; i < _forgePkcs12.safeContents.length; i++) {
-				const safeContents = _forgePkcs12.safeContents[i];
+			for (const safeContents of _forgePkcs12.safeContents) {
 				const result = getCertificateSubjectInSafeBag(safeContents, subjectCN);
 				certificatePem = result.certificatePem;
                 certificateFound = result.found;
@@ -208,10 +206,8 @@ function Pkcs12KeyStore(keyStore, password) {
 			const certificatePemChain = [];
 			const savedBags = {};
 			let nextBagId;
-			for (let i = 0; i < _forgePkcs12.safeContents.length; i++) {
-				const safeContents = _forgePkcs12.safeContents[i];
-				for (let j = 0; j < safeContents.safeBags.length; j++) {
-					const safeBag = safeContents.safeBags[j];
+			for (const safeContents of _forgePkcs12.safeContents) {
+				for (const safeBag of safeContents.safeBags) {
 					if (safeBag.type === forge.pki.oids.certBag) {
 						let nextBag;
 
@@ -272,8 +268,7 @@ function Pkcs12KeyStore(keyStore, password) {
 }
 
 function getPrivateKeyInSafeBag(safeContents, alias) {
-    for (let j = 0; j < safeContents.safeBags.length; j++) {
-		const safeBag = safeContents.safeBags[j];
+    for (const safeBag of safeContents.safeBags) {
 		if (safeBag.type === forge.pki.oids.pkcs8ShroudedKeyBag &&
             safeBag.attributes.friendlyName[0] === alias) {
             return {
@@ -287,8 +282,7 @@ function getPrivateKeyInSafeBag(safeContents, alias) {
 }
 
 function getCertificateInSafeBag(safeContents, alias) {
-    for (let j = 0; j < safeContents.safeBags.length; j++) {
-		const safeBag = safeContents.safeBags[j];
+    for (const safeBag of safeContents.safeBags) {
 		if (safeBag.type === forge.pki.oids.certBag && safeBag.attributes &&
             safeBag.attributes.friendlyName &&
             safeBag.attributes.friendlyName[0] === alias) {
@@ -303,9 +297,7 @@ function getCertificateInSafeBag(safeContents, alias) {
 }
 
 function getCertificateSubjectInSafeBag(safeContents, subjectCN) {
-    for (let j = 0; j < safeContents.safeBags.length; j++) {
-		const safeBag = safeContents.safeBags[j];
-
+    for (const safeBag of safeContents.safeBags) {
 		if (safeBag.type === forge.pki.oids.certBag &&
             safeBag.cert.subject.getField('CN').value === subjectCN) {
             return {

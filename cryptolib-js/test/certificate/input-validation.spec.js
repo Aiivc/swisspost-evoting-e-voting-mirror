@@ -80,27 +80,27 @@ describe('The certificate module should be able to ...', function () {
             function () {
                 it('throw an error when verifying the signature of another X.509 certificate, using invalid input data',
                     function () {
-						const certificate =
+						const x509Certificate =
 							_certificateService.newX509Certificate(_certificatePem);
 
 						expect(function () {
-                            certificate.verify();
+                            x509Certificate.verify();
                         }).to.throw();
 
                         expect(function () {
-                            certificate.verify(undefined);
+                            x509Certificate.verify(undefined);
                         }).to.throw();
 
                         expect(function () {
-                            certificate.verify(null);
+                            x509Certificate.verify(null);
                         }).to.throw();
 
                         expect(function () {
-                            certificate.verify(_nonString);
+                            x509Certificate.verify(_nonString);
                         }).to.throw();
 
                         expect(function () {
-                            certificate.verify(_nonPemString);
+                            x509Certificate.verify(_nonPemString);
                         }).to.throw();
                     });
             });

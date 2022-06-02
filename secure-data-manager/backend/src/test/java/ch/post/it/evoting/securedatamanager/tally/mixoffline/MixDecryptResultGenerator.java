@@ -23,10 +23,11 @@ public class MixDecryptResultGenerator {
 		this.group = group;
 	}
 
-	MixDecryptService.Result genMixDecryptResult(final int numCiphertexts, final int ciphertextSize) {
+	MixDecOfflineOutput genMixDecOfflineOutput(final int numCiphertexts, final int ciphertextSize) {
 		final VerifiableShuffle shuffle = new VerifiableShuffleGenerator(group).genVerifiableShuffle(numCiphertexts, ciphertextSize);
 		final VerifiablePlaintextDecryption plaintextDecryption = genVerifiablePlaintextDecryption(numCiphertexts, ciphertextSize);
-		return new MixDecryptService.Result(shuffle, plaintextDecryption.getDecryptedVotes(), plaintextDecryption.getDecryptionProofs());
+		return new MixDecOfflineOutput(shuffle, plaintextDecryption.getDecryptedVotes(),
+				plaintextDecryption.getDecryptionProofs());
 	}
 
 	VerifiablePlaintextDecryption genVerifiablePlaintextDecryption(final int numMessages, final int messageSize) {

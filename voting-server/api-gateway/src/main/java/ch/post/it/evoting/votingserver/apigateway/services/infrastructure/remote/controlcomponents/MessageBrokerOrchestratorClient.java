@@ -5,8 +5,9 @@ package ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remot
 
 import javax.ws.rs.core.MediaType;
 
-import com.google.gson.JsonArray;
+import com.fasterxml.jackson.databind.JsonNode;
 
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
@@ -25,7 +26,7 @@ public interface MessageBrokerOrchestratorClient {
 
 	@POST("api/v1/configuration/setupvoting/keygeneration/electionevent/{electionEventId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	Call<JsonArray> generateCCKeys(
+	Call<JsonNode> generateCCKeys(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Body
@@ -59,7 +60,7 @@ public interface MessageBrokerOrchestratorClient {
 
 	@GET("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	Call<String> checkMixDecryptOnlineStatus(
+	Call<BallotBoxStatus> checkMixDecryptOnlineStatus(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_BALLOT_BOX_ID)

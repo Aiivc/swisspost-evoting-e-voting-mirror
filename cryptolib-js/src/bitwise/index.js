@@ -23,15 +23,15 @@ module.exports = {
 		const arrays = Array.prototype.slice.call(arguments);
 
 		let totalLength = 0;
-		for (let i = 0; i < arrays.length; i++) {
-			totalLength += arrays[i].length;
+		for (const array of arrays) {
+			totalLength += array.length;
 		}
 
 		const concatenated = new Uint8Array(totalLength);
 		let offset = 0;
-		for (let j = 0; j < arrays.length; j++) {
-			concatenated.set(arrays[j], offset);
-			offset += arrays[j].length;
+		for (const array of arrays) {
+			concatenated.set(array, offset);
+			offset += array.length;
 		}
 
 		return concatenated;

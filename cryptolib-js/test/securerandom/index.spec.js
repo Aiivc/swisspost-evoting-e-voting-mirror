@@ -66,7 +66,7 @@ describe('The secure random module should be able to create a secure random gene
 	it('be created by specifying a maximum allowed number of bytes',
 		function () {
 			const maxNumBytes = constants.SECURE_RANDOM_MAX_NUM_BYTES + 1;
-			const _randomGenerator = _service.newRandomGenerator({maxNumBytes: maxNumBytes});
+			_randomGenerator = _service.newRandomGenerator({maxNumBytes: maxNumBytes});
 			const randomBytes = _randomGenerator.nextBytes(maxNumBytes);
 			expect(randomBytes).toBeDefined();
 			expect(randomBytes.length).not.toBeGreaterThan(maxNumBytes);
@@ -78,7 +78,7 @@ describe('The secure random module should be able to create a secure random gene
 	it('be created by specifying maximum allowed number of digits',
 		function () {
 			const maxNumDigits = constants.SECURE_RANDOM_MAX_NUM_BYTES + 1;
-			const _randomGenerator = _service.newRandomGenerator({maxNumDigits: maxNumDigits});
+			_randomGenerator = _service.newRandomGenerator({maxNumDigits: maxNumDigits});
 			const randomBigInteger = _randomGenerator.nextBigIntegerByDigits(maxNumDigits);
 			expect(randomBigInteger).toBeDefined();
 			expect(randomBigInteger.compareTo(BigInteger.ZERO)).toBeGreaterThan(0);

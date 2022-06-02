@@ -3,11 +3,16 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 import static java.nio.file.Files.copy;
 import static java.nio.file.Files.createDirectories;
 import static java.nio.file.Files.newDirectoryStream;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -72,6 +77,14 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.electioneven
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
+import net.lingala.zip4j.io.inputstream.ZipInputStream;
+import net.lingala.zip4j.io.outputstream.ZipOutputStream;
+import net.lingala.zip4j.model.LocalFileHeader;
+import net.lingala.zip4j.model.ZipParameters;
+import net.lingala.zip4j.model.enums.AesKeyStrength;
+import net.lingala.zip4j.model.enums.CompressionMethod;
+import net.lingala.zip4j.model.enums.EncryptionMethod;
+
 @Service
 public class ExportImportService {
 	public static final int MAX_DEPTH = 1;
@@ -118,9 +131,6 @@ public class ExportImportService {
 	private PathResolver absolutePathResolver;
 
 	@Autowired
-	private HashService hashService;
-
-	@Autowired
 	private StoresServiceAPI storesService;
 
 	@Autowired
@@ -139,8 +149,8 @@ public class ExportImportService {
 
 	private static boolean isChoiceCodeGenerationPayload(final Path file) {
 		final String name = file.getFileName().toString();
-		return name.startsWith(Constants.CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD) && name
-				.endsWith(Constants.CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD);
+		return name.startsWith(Constants.CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD) && name.endsWith(
+				Constants.CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD);
 	}
 
 	private static boolean isControlComponentPublicKeysPayload(final Path file) {
@@ -435,8 +445,8 @@ public class ExportImportService {
 	public void exportVotingCards(final String usbDrive, final String eeId, final String eeAlias) throws IOException {
 
 		final Path sdmOnlineFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, eeId, Constants.CONFIG_DIR_NAME_ONLINE);
-		final Path usbOnlineFolder = absolutePathResolver
-				.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, eeId, Constants.CONFIG_DIR_NAME_ONLINE);
+		final Path usbOnlineFolder = absolutePathResolver.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, eeId,
+				Constants.CONFIG_DIR_NAME_ONLINE);
 
 		// Copy voterMaterial folder
 		final Set<String> exceptions = new HashSet<>();
@@ -467,8 +477,8 @@ public class ExportImportService {
 
 		final Filter<Path> filter = file -> true;
 		final Path customerFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, eeId, Constants.CONFIG_DIR_NAME_CUSTOMER);
-		final Path usbCustomerFolder = absolutePathResolver
-				.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, eeId, Constants.CONFIG_DIR_NAME_CUSTOMER);
+		final Path usbCustomerFolder = absolutePathResolver.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, eeId,
+				Constants.CONFIG_DIR_NAME_CUSTOMER);
 
 		copyFolder(customerFolder, usbCustomerFolder, filter, false);
 	}
@@ -576,11 +586,9 @@ public class ExportImportService {
 	 */
 	public void exportComputedChoiceCodes(final String usbDrive, final String electionEventId, final String eeAlias) throws IOException {
 		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId,
-				Constants.CONFIG_DIR_NAME_ONLINE,
-				Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
-		final Path destinationFolder = absolutePathResolver
-				.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
-						Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
+				Constants.CONFIG_DIR_NAME_ONLINE, Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
+		final Path destinationFolder = absolutePathResolver.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId,
+				Constants.CONFIG_DIR_NAME_ONLINE, Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
 
 		final String json = votingCardSetRepository.listByElectionEvent(electionEventId);
 		final JsonObject object = JsonUtils.getJsonObject(json);
@@ -618,11 +626,9 @@ public class ExportImportService {
 	 */
 	public void exportPreComputedChoiceCodes(final String usbDrive, final String electionEventId, final String eeAlias) throws IOException {
 		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId,
-				Constants.CONFIG_DIR_NAME_ONLINE,
-				Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
-		final Path destinationFolder = absolutePathResolver
-				.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
-						Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
+				Constants.CONFIG_DIR_NAME_ONLINE, Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
+		final Path destinationFolder = absolutePathResolver.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId,
+				Constants.CONFIG_DIR_NAME_ONLINE, Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
 
 		final String json = votingCardSetRepository.listByElectionEvent(electionEventId);
 		final JsonObject object = JsonUtils.getJsonObject(json);
@@ -660,11 +666,9 @@ public class ExportImportService {
 	 */
 	public void exportBallotBoxes(final String usbDrive, final String electionEventId, final String eeAlias) throws IOException {
 		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId,
-				Constants.CONFIG_DIR_NAME_ONLINE,
-				Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS);
-		final Path destinationFolder = absolutePathResolver
-				.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
-						Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS);
+				Constants.CONFIG_DIR_NAME_ONLINE, Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS);
+		final Path destinationFolder = absolutePathResolver.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId,
+				Constants.CONFIG_DIR_NAME_ONLINE, Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION, Constants.CONFIG_DIR_NAME_BALLOTS);
 		copyFolder(sourceFolder, destinationFolder, p -> true, false);
 	}
 
@@ -755,5 +759,88 @@ public class ExportImportService {
 
 	private Path getPathOfElectionsConfigSignature() {
 		return pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.SDM_CONFIG_DIR_NAME, Constants.CONFIG_FILE_NAME_ELECTIONS_CONFIG_JSON_SIGN);
+	}
+
+	/**
+	 * Zip the content of a given directory and return the result as a byte array.
+	 *
+	 * @param directoryToZip the path to the directory's content which must be zipped. Must be non-null.
+	 * @param password       an optional password to encrypt the ZIP using the AES256 algorithm.
+	 * @return a byte[] containing the generated zip file
+	 * @throws IOException
+	 */
+	public byte[] zipDirectory(final Path directoryToZip, char[] password) throws IOException {
+		checkNotNull(directoryToZip);
+		checkArgument(Files.isDirectory(directoryToZip), "directoryToZip is not a directory. [%s]", directoryToZip);
+
+		final ZipParameters zipParameters = new ZipParameters();
+		if (password != null && password.length > 0) {
+			zipParameters.setEncryptFiles(true);
+			zipParameters.setEncryptionMethod(EncryptionMethod.AES);
+			zipParameters.setAesKeyStrength(AesKeyStrength.KEY_STRENGTH_256);
+			zipParameters.setCompressionMethod(CompressionMethod.DEFLATE);
+		}
+
+		try (final ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
+			try (final ZipOutputStream zos = new ZipOutputStream(baos, password)) {
+				try (final Stream<Path> paths = Files.walk(directoryToZip)) {
+					for (final Path path : paths.toList()) {
+						if (!Files.isDirectory(path)) {
+							final String zipEntryName = directoryToZip.relativize(path).toString();
+							final byte[] buffer = new byte[1024];
+							try (FileInputStream fis = new FileInputStream(path.toFile())) {
+								zipParameters.setFileNameInZip(zipEntryName);
+								zos.putNextEntry(zipParameters);
+								int length;
+								while ((length = fis.read(buffer)) != -1) {
+									zos.write(buffer, 0, length);
+								}
+								zos.closeEntry();
+							}
+						}
+					}
+				}
+			}
+			return baos.toByteArray();
+		}
+	}
+
+	/**
+	 * Unzip a given zip file as byte array to a given destinationDirectory.
+	 *
+	 * @param zipFile              the byte[] of the zip file. Must be non-null.
+	 * @param password             an optional password to decrypt the zip file.
+	 * @param destinationDirectory a directory which exists and is empty
+	 * @throws IOException
+	 */
+	public void unzipToDirectory(final byte[] zipFile, char[] password, final Path destinationDirectory) throws IOException {
+		checkNotNull(zipFile);
+		checkNotNull(destinationDirectory);
+		checkArgument(Files.isDirectory(destinationDirectory), "destination is not an existing directory. [destinationDirectory : %s]",
+				destinationDirectory);
+		checkArgument(isDirEmpty(destinationDirectory), "destination directory is not empty. [destinationDirectory : %s]", destinationDirectory);
+
+		try (final ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(zipFile), password)) {
+			LocalFileHeader entry;
+			while ((entry = zis.getNextEntry()) != null) {
+				final Path fileLocation = destinationDirectory.resolve(entry.getFileName());
+				if (!Files.exists(fileLocation.getParent())) {
+					Files.createDirectories(fileLocation.getParent());
+				}
+				final byte[] buffer = new byte[1024];
+				try (final FileOutputStream fos = new FileOutputStream(fileLocation.toFile())) {
+					int len;
+					while ((len = zis.read(buffer)) != -1) {
+						fos.write(buffer, 0, len);
+					}
+				}
+			}
+		}
+	}
+
+	private static boolean isDirEmpty(final Path directory) throws IOException {
+		try (DirectoryStream<Path> dirStream = Files.newDirectoryStream(directory)) {
+			return !dirStream.iterator().hasNext();
+		}
 	}
 }

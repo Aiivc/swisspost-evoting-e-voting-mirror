@@ -981,7 +981,7 @@ msgid "Status"
 msgstr ""
 
 #: src/app/views/ballot-boxes/ballot-boxes.html:139
-msgid "Succesful votes:"
+msgid "Successful votes:"
 msgstr ""
 
 #: src/app/directives/sv-sidebar/sv-sidebar.html:70

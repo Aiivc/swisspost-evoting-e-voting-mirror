@@ -18,6 +18,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -77,7 +78,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final Path path = Paths.get(EncryptionParametersFileRepository.class.getResource("/controlComponentPublicKeysTest/").toURI());
+		final Path path = Paths.get(Objects.requireNonNull(EncryptionParametersFileRepository.class.getResource("/controlComponentPublicKeysTest/")).toURI());
 		pathResolver = new PathResolver(path.toString());
 		controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 	}

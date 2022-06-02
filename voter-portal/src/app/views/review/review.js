@@ -162,7 +162,7 @@ module.exports = angular
 					const {voteOptions, writeIns} = representations;
 
 					allVoteOptions = _.concat(allVoteOptions, voteOptions);
-					allWriteIns = _.concat(allWriteIns, writeIns); // Prepared but not used in sendVote method
+					allWriteIns = _.concat(allWriteIns, writeIns);
 				});
 
 				// encrypt & send
@@ -176,6 +176,7 @@ module.exports = angular
 				ovApi
 					.sendVote(
 						primes,
+						allWriteIns,
 						correctness
 					)
 					.then(

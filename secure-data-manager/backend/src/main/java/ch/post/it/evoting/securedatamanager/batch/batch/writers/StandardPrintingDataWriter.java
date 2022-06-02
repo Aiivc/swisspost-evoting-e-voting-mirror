@@ -9,16 +9,9 @@ import org.springframework.batch.item.file.FlatFileItemWriter;
 import org.springframework.batch.item.file.transform.LineAggregator;
 import org.springframework.core.io.FileSystemResource;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-
 import ch.post.it.evoting.securedatamanager.batch.batch.GeneratedVotingCardOutput;
-import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.CreateVotingCardSetException;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.ConfigObjectMapper;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardCodesDataPack;
 
 public class StandardPrintingDataWriter extends FlatFileItemWriter<GeneratedVotingCardOutput> {
-
-	private static final ConfigObjectMapper mapper = new ConfigObjectMapper();
 
 	public StandardPrintingDataWriter(final Path path) {
 
@@ -36,19 +29,10 @@ public class StandardPrintingDataWriter extends FlatFileItemWriter<GeneratedVoti
 			final String verificationCardId = item.getVerificationCardId();
 			final String electionEventId = item.getElectionEventId();
 			final String ballotId = item.getBallotId();
-			final VerificationCardCodesDataPack verificationCardCodesDataPack = item.getVerificationCardCodesDataPack();
-			final String ballotCastingKey = verificationCardCodesDataPack.getBallotCastingKey();
-			final String voteCastingCode = verificationCardCodesDataPack.getVoteCastingCode();
+			final String ballotCastingKey = item.getBallotCastingKey();
 			final String startVotingKey = item.getStartVotingKey();
 
-			final String mapChoicesCodesToVotingOptionsAsJSON;
-			try {
-				mapChoicesCodesToVotingOptionsAsJSON = mapper.fromJavaToJSON(verificationCardCodesDataPack.getMapChoiceCodesToVotingOption());
-			} catch (final JsonProcessingException e) {
-				throw new CreateVotingCardSetException("Exception while trying to encode choice codes to voting options map to Json", e);
-			}
-			return String.format("%s;%s;%s;%s;%s;%s;%s;%s", votingCardId, verificationCardId, electionEventId, mapChoicesCodesToVotingOptionsAsJSON,
-					ballotCastingKey, voteCastingCode, ballotId, startVotingKey);
+			return String.format("%s;%s;%s;%s;%s;%s", votingCardId, verificationCardId, electionEventId, ballotCastingKey, ballotId, startVotingKey);
 		};
 	}
 }

@@ -65,7 +65,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 		checkNotNull(controlComponentPublicKeysPayload);
 
 		final String electionEventId = controlComponentPublicKeysPayload.getElectionEventId();
-		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().getNodeId();
+		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
 		final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, nodeId));
@@ -165,7 +165,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 											electionEventId, payloadPath), e);
 						}
 					})
-					.sorted(Comparator.comparingInt(e -> e.getControlComponentPublicKeys().getNodeId()))
+					.sorted(Comparator.comparingInt(e -> e.getControlComponentPublicKeys().nodeId()))
 					.collect(Collectors.toList());
 		} catch (final IOException e) {
 			throw new UncheckedIOException(

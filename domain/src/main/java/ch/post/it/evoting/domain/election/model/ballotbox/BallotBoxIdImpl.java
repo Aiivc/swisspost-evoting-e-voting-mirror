@@ -11,15 +11,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 /**
  * Default implementation of a ballot box identifier.
  */
-public class BallotBoxIdImpl implements BallotBoxId {
+public record BallotBoxIdImpl(String tenantId, String electionEventId, String id) implements BallotBoxId {
 
 	private static final long serialVersionUID = 6368889285991914900L;
-
-	private final String tenantId;
-
-	private final String electionEventId;
-
-	private final String id;
 
 	@JsonCreator
 	public BallotBoxIdImpl(
@@ -38,11 +32,6 @@ public class BallotBoxIdImpl implements BallotBoxId {
 	}
 
 	@Override
-	public String toString() {
-		return String.format("%s-%s-%s", tenantId, electionEventId, id);
-	}
-
-	@Override
 	public String getTenantId() {
 		return tenantId;
 	}
@@ -58,21 +47,4 @@ public class BallotBoxIdImpl implements BallotBoxId {
 		return id;
 	}
 
-	@Override
-	public boolean equals(final Object other) {
-		if (null == other) {
-			return false;
-		}
-
-		if (!(other instanceof BallotBoxId)) {
-			return false;
-		}
-
-		return hashCode() == other.hashCode();
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(tenantId, electionEventId, id);
-	}
 }

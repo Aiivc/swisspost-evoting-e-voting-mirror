@@ -61,21 +61,17 @@ angular
 				'electoralauthorities/{electionEventId}/{electoralAuthorityId}/read/{shareNum}',
 			reconstructElectoralAuthorityShare:
 				'electoralauthorities/{electionEventId}/{electoralAuthorityId}/reconstruct',
-			updateBallotBoxStatus: 'ballotboxes/electionevent/{electionEventId}/status',
-			mixBallotBoxes: 'ballotboxes/electionevent/{electionEventId}/mix',
 			ballotboxes: 'ballotboxes/electionevent/{electionEventId}',
-			ballotBoxSign:
-				'ballotboxes/electionevent/{electionEventId}/ballotbox/{ballotBoxId}', // PUT
-			ballotbox:
-				'ballotboxes/electionevent/{electionEventId}/ballotbox/{ballotBoxId}',
+			ballotBoxSign: 'ballotboxes/electionevent/{electionEventId}/ballotbox/{ballotBoxId}', // PUT
+			mixingOnline: 'mixing/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mixonline',
+			updateMixingStatus: 'mixing/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/updateStatus',
+			downloadBallotBox: 'mixing/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/download',
+			mixingOffline: 'mixing/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mixoffline',
 			synchronizeVoterPortal: 'configurations',
 			synchronizeVoterPortalEEID:
 				'configurations/electionevent/{electionEventId}',
 			updateComputationStatus:
 				'choicecodes/electionevent/{electionEventId}/status',
-			mixing: 'mixing/electionevent/{electionEventId}/ballotbox/{ballotBoxId}',
-			decrypting:
-				'decryption/electionevent/{electionEventId}/ballotbox/{ballotBoxId}',
 			progress: 'progress/{id}',
 			progress_bulk: '{type}/progress/jobs',
 			export: 'operation/export/{electionEventId}',

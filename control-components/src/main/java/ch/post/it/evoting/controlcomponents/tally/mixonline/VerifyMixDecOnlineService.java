@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -72,44 +71,44 @@ class VerifyMixDecOnlineService {
 		checkNotNull(input);
 
 		// Requires.
-		final int N_c_hat = input.getInitialCiphertexts().size();
+		final int N_c_hat = input.initialCiphertexts().size();
 		checkArgument(N_c_hat >= 2, "There must be at least two votes.");
 
-		final int l = input.getInitialCiphertexts().getElementSize();
-		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
+		final int l = input.initialCiphertexts().getElementSize();
+		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
 		checkArgument(l == delta_hat, "The ciphertexts size must be the number of allowed write-ins + 1. [l: %s, delta_hat: %s]", l, delta_hat);
 
-		final int delta = input.getElectionPublicKey().size();
+		final int delta = input.electionPublicKey().size();
 		// Ciphertext size positivity ensured by ElGamalCiphertext.
 		// Public keys consistency ensured by VerifyMixDecInput.
 
 		// Size checks.
-		final int j = context.getNodeId();
-		final int verifiableShufflesSize = input.getPrecedingVerifiableShuffledVotes().size();
+		final int j = context.nodeId();
+		final int verifiableShufflesSize = input.precedingVerifiableShuffledVotes().size();
 		checkArgument(verifiableShufflesSize == j - 1, "Wrong number of verifiable shuffles. [expected: %s, actual: %s]", j - 1,
 				verifiableShufflesSize);
-		final int verifiableDecryptionsSize = input.getPrecedingVerifiableDecryptedVotes().size();
+		final int verifiableDecryptionsSize = input.precedingVerifiableDecryptedVotes().size();
 		checkArgument(verifiableDecryptionsSize == j - 1, "Wrong number of verifiable decryptions. [expected: %s, actual: %s]",
 				j - 1, verifiableDecryptionsSize);
 
 		// Variables.
-		final ElGamalMultiRecipientPublicKey EL_pk = input.getElectionPublicKey();
-		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = input.getCcmElectionPublicKeys();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_j = input.getInitialCiphertexts();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_1 = input.getPrecedingVerifiableShuffledVotes().get(0)
+		final ElGamalMultiRecipientPublicKey EL_pk = input.electionPublicKey();
+		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = input.ccmElectionPublicKeys();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_j = input.initialCiphertexts();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_1 = input.precedingVerifiableShuffledVotes().get(0)
 				.getShuffledCiphertexts();
-		final ShuffleArgument pi_mix_1 = input.getPrecedingVerifiableShuffledVotes().get(0).getShuffleArgument();
-		final String ee = context.getElectionEventId();
-		final String bb = context.getBallotBoxId();
+		final ShuffleArgument pi_mix_1 = input.precedingVerifiableShuffledVotes().get(0).getShuffleArgument();
+		final String ee = context.electionEventId();
+		final String bb = context.ballotBoxId();
 		final ElGamalMultiRecipientPublicKey EL_pk_1 = ccmElectionPublicKeys.get(0);
-		final VerifiableDecryptions dec_1 = input.getPrecedingVerifiableDecryptedVotes().get(0);
-		final ElGamalMultiRecipientPublicKey EB_pk = input.getElectoralBoardPublicKey();
+		final VerifiableDecryptions dec_1 = input.precedingVerifiableDecryptedVotes().get(0);
+		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
 
 		// Operation.
 		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = ccmElectionPublicKeys.stream()
 				.map(ccmElectionPublicKey -> ccmElectionPublicKey.getKeyElements().subList(0, delta))
 				.map(ElGamalMultiRecipientPublicKey::new)
-				.collect(Collectors.toList());
+				.toList();
 
 		final boolean shuffleVerif_1 = mixnetService.verifyShuffle(c_init_j, c_mix_1, pi_mix_1, EL_pk).isVerified();
 
@@ -125,15 +124,15 @@ class VerifyMixDecOnlineService {
 					.collect(GroupVector.toGroupVector());
 			final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamalService.combinePublicKeys(publicKeys);
 
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_k_minus_one = input.getPrecedingVerifiableDecryptedVotes()
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_k_minus_one = input.precedingVerifiableDecryptedVotes()
 					.get(k - 1).getCiphertexts();
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_k = input.getPrecedingVerifiableShuffledVotes().get(k)
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_k = input.precedingVerifiableShuffledVotes().get(k)
 					.getShuffledCiphertexts();
-			final ShuffleArgument pi_mix_k = input.getPrecedingVerifiableShuffledVotes().get(k).getShuffleArgument();
+			final ShuffleArgument pi_mix_k = input.precedingVerifiableShuffledVotes().get(k).getShuffleArgument();
 			final boolean shuffleVerif_k = mixnetService.verifyShuffle(c_dec_k_minus_one, c_mix_k, pi_mix_k, EL_pk_bar).isVerified();
 
 			final List<String> i_aux_k = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(k + 1));
-			final VerifiableDecryptions dec_k = input.getPrecedingVerifiableDecryptedVotes().get(k);
+			final VerifiableDecryptions dec_k = input.precedingVerifiableDecryptedVotes().get(k);
 			final ElGamalMultiRecipientPublicKey EL_pk_k = ccmElectionPublicKeys.get(k);
 			final boolean decryptVerif_k = zeroKnowledgeProofService.verifyDecryptions(c_mix_k, EL_pk_k, dec_k, i_aux_k).isVerified();
 
@@ -147,12 +146,7 @@ class VerifyMixDecOnlineService {
 	/**
 	 * Regroups the context information needed by the VerifyMixDecOnline_j algorithm.
 	 */
-	static class VerifyMixDecOnlineContext {
-
-		private final int nodeId;
-		private final String electionEventId;
-		private final String ballotBoxId;
-		private final int numberOfAllowedWriteInsPlusOne;
+	record VerifyMixDecOnlineContext(int nodeId, String electionEventId, String ballotBoxId, int numberOfAllowedWriteInsPlusOne) {
 
 		/**
 		 * Construct the context.
@@ -168,21 +162,6 @@ class VerifyMixDecOnlineService {
 			this.numberOfAllowedWriteInsPlusOne = numberOfAllowedWriteInsPlusOne;
 		}
 
-		public int getNodeId() {
-			return nodeId;
-		}
-
-		public String getElectionEventId() {
-			return electionEventId;
-		}
-
-		public String getBallotBoxId() {
-			return ballotBoxId;
-		}
-
-		public int getNumberOfAllowedWriteInsPlusOne() {
-			return numberOfAllowedWriteInsPlusOne;
-		}
 	}
 
 }

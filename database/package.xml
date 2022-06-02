@@ -15,11 +15,11 @@
 
 		<!-- Admin Portal -->
 		<fileSet>
-			<directory>${project.basedir}/../online-voting-admin/ov-admin-workflow/ov-admin-webapp/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../admin-portal/admin-workflow/admin-webapp/src/main/resources/db/migration</directory>
 			<outputDirectory>schema</outputDirectory>
 		</fileSet>
 		<fileSet>
-			<directory>${project.basedir}/../online-voting-admin/ov-admin-workflow/ov-admin-webapp/src/test/resources/db/testdata</directory>
+			<directory>${project.basedir}/../admin-portal/admin-workflow/admin-webapp/src/test/resources/db/testdata</directory>
 			<outputDirectory>testdata</outputDirectory>
 		</fileSet>
 
@@ -58,11 +58,13 @@
 		</fileSet>
 		<!-- Voting server - Extended authentication -->
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/main/resources/db/migration</directory>
+			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/main/resources/db/migration
+			</directory>
 			<outputDirectory>schema</outputDirectory>
 		</fileSet>
 		<fileSet>
-			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/test/resources/db/testdata</directory>
+			<directory>${project.basedir}/../voting-server/extended-authentication/extended-authentication-services/src/test/resources/db/testdata
+			</directory>
 			<outputDirectory>testdata</outputDirectory>
 		</fileSet>
 		<!-- Voting server - Message Broker Orchestrator -->
@@ -110,7 +112,6 @@
 			<directory>${project.basedir}/../voting-server/voting-workflow/src/test/resources/db/testdata</directory>
 			<outputDirectory>testdata</outputDirectory>
 		</fileSet>
-
 
 
 	</fileSets>

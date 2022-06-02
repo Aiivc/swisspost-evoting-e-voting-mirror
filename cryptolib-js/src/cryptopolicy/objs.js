@@ -113,10 +113,10 @@ function freeze(target) {
  */
 function merge() {
 	const resObj = {};
-	for (let i = 0; i < arguments.length; i += 1) {
-		const obj = arguments[i], keys = Object.keys(obj);
-		for (let j = 0; j < keys.length; j += 1) {
-            resObj[keys[j]] = obj[keys[j]];
+	for (const argument of arguments) {
+		const obj = argument, keys = Object.keys(obj);
+		for (const key of keys) {
+            resObj[key] = obj[key];
         }
     }
 

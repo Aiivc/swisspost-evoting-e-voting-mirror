@@ -44,8 +44,6 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
-import ch.post.it.evoting.cryptolib.returncode.CodesMappingTableEntry;
-import ch.post.it.evoting.cryptolib.returncode.VoterCodesService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -54,6 +52,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -63,7 +62,7 @@ import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.domain.CreateVotingCardSetCertificatePropertiesContainer;
-import ch.post.it.evoting.securedatamanager.commons.domain.VcIdCombinedReturnCodesGenerationValues;
+import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ExtendedAuthInformation;
 import ch.post.it.evoting.securedatamanager.config.engine.actions.ExtendedAuthenticationService;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.JobExecutionObjectContext;
@@ -92,30 +91,28 @@ class VotingCardGeneratorTest {
 	private ElGamalGenerator elGamalGenerator;
 
 	@Autowired
-	private RandomService randomService;
+	private Random random;
 
 	@Test
 	void generatesVotingCardOutput() throws Exception {
 
-		final VcIdCombinedReturnCodesGenerationValues vcIdCombinedReturnCodesGenerationValuesMock =
-				mock(VcIdCombinedReturnCodesGenerationValues.class);
+		final VerificationCardIdValues verificationCardIdValuesMock =
+				mock(VerificationCardIdValues.class);
 
 		final GqGroup group = new GqGroup(new BigInteger(P), new BigInteger(Q), new BigInteger(G));
 		final GqElement powerOfPrime = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
-		final ZqElement r1 = ZqElement.create(randomService.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
+		final ZqElement r1 = ZqElement.create(random.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		final ElGamalMultiRecipientCiphertext preChoiceReturnCodes = ElGamalMultiRecipientCiphertext.getCiphertext(
 				new ElGamalMultiRecipientMessage(singletonList(powerOfPrime)), r1, publicKey);
 		final GqElement computedBck = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
-		final ZqElement r2 = ZqElement.create(randomService.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
+		final ZqElement r2 = ZqElement.create(random.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
 		final ElGamalMultiRecipientCiphertext castReturnCode = ElGamalMultiRecipientCiphertext.getCiphertext(
 				new ElGamalMultiRecipientMessage(singletonList(computedBck)), r2, publicKey);
 
-		when(vcIdCombinedReturnCodesGenerationValuesMock.getVerificationCardId()).thenReturn("1");
-		when(vcIdCombinedReturnCodesGenerationValuesMock.getEncryptedPreChoiceReturnCodes()).thenReturn(preChoiceReturnCodes);
-		when(vcIdCombinedReturnCodesGenerationValuesMock.getEncryptedPreVoteCastReturnCode()).thenReturn(castReturnCode);
+		when(verificationCardIdValuesMock.getVerificationCardId()).thenReturn("1");
 
-		final GeneratedVotingCardOutput output = votingCardGenerator.process(vcIdCombinedReturnCodesGenerationValuesMock);
+		final GeneratedVotingCardOutput output = votingCardGenerator.process(verificationCardIdValuesMock);
 
 		assertNotNull(output);
 		assertNotNull(output.getBallotBoxId());
@@ -125,12 +122,11 @@ class VotingCardGeneratorTest {
 		assertNull(output.getError());
 		assertNotNull(output.getExtendedAuthInformation());
 		assertNotNull(output.getStartVotingKey());
-		assertNotNull(output.getVerificationCardCodesDataPack());
 		assertNotNull(output.getVerificationCardId());
 		assertNotNull(output.getVoterCredentialDataPack());
 		assertNotNull(output.getVotingCardId());
 		assertNotNull(output.getVotingCardSetId());
-		assertEquals(Constants.NUM_DIGITS_BALLOT_CASTING_KEY, output.getVerificationCardCodesDataPack().getBallotCastingKey().length());
+		assertEquals(Constants.NUM_DIGITS_BALLOT_CASTING_KEY, output.getBallotCastingKey().length());
 	}
 
 	@Test
@@ -178,20 +174,6 @@ class VotingCardGeneratorTest {
 			when(jobExecutionObjectContextMock.get(anyString(), eq(VotersParametersHolder.class))).thenReturn(votersParametersHolderMock);
 
 			return jobExecutionObjectContextMock;
-		}
-
-		@Bean
-		VoterCodesService codesGenerator() throws GeneralCryptoLibException {
-			final VoterCodesService voterCodesServiceMock = mock(VoterCodesService.class);
-
-			when(voterCodesServiceMock.generateShortVoteCastReturnCode()).thenReturn("1");
-			when(voterCodesServiceMock.generateShortChoiceReturnCode()).thenReturn("1");
-			when(voterCodesServiceMock.generateLongReturnCode(any(), any(), any(), any())).thenReturn(new byte[] {});
-			when(voterCodesServiceMock.generateCodesMappingTableEntry(any(), any()))
-					.thenReturn(new CodesMappingTableEntry(new byte[] { 0 }, new byte[] { 1 }))
-					.thenReturn(new CodesMappingTableEntry(new byte[] { 1 }, new byte[] { 1 }));
-
-			return voterCodesServiceMock;
 		}
 
 		@Bean
@@ -293,19 +275,18 @@ class VotingCardGeneratorTest {
 		}
 
 		@Bean
-		VotingCardGenerator votingCardGenerator(final VoterCodesService voterCodesService,
+		VotingCardGenerator votingCardGenerator(
 				final ExtendedAuthenticationService extendedAuthenticationService,
 				final StartVotingKeyService startVotingKeyService,
 				final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator,
 				@Qualifier("verificationCardCredentialDataPackGeneratorWithJobScope")
 				final VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorWithJobScope,
-				final PathResolver pathResolver,
 				final PrimitivesServiceAPI primitivesService,
 				final JobExecutionObjectContext objectContext,
-				final JobExecution jobExecution) {
-			return new VotingCardGenerator(voterCodesService, extendedAuthenticationService, startVotingKeyService,
-					votingCardCredentialDataPackGenerator, verificationCardCredentialDataPackGeneratorWithJobScope, pathResolver, primitivesService,
-					objectContext, jobExecution);
+				final JobExecution jobExecution,
+				final Random random) {
+			return new VotingCardGenerator(extendedAuthenticationService, startVotingKeyService, votingCardCredentialDataPackGenerator,
+					verificationCardCredentialDataPackGeneratorWithJobScope, primitivesService, objectContext, jobExecution, random);
 		}
 
 		@Bean
@@ -320,7 +301,7 @@ class VotingCardGeneratorTest {
 		}
 
 		@Bean
-		RandomService randomService() {
+		Random random() {
 			return new RandomService();
 		}
 	}

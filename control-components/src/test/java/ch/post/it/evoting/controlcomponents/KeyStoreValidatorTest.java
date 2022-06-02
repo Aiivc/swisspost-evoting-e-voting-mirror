@@ -27,8 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 /**
  * When the KeyStoreValidator will be migrated to crypto primitives, refactor this test to use in memory keystore/password instead of files.
  */
-class
-KeyStoreValidatorTest {
+class KeyStoreValidatorTest {
 
 	@TempDir
 	static Path tempKeystorePath;

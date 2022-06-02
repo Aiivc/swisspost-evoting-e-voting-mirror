@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.clients;
 
+import ch.post.it.evoting.domain.configuration.CredentialDataPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 import jakarta.validation.constraints.NotNull;
@@ -39,5 +40,5 @@ public interface VoterMaterialClient {
 			@Path(Constants.ADMIN_BOARD_ID)
 					String adminBoardId, @NotNull
 	@Body
-			RequestBody body);
+			CredentialDataPayload credentialDataPayload);
 }

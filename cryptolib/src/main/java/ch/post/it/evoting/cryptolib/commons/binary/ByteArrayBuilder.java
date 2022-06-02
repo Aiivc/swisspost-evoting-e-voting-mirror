@@ -7,7 +7,9 @@ import static java.lang.System.arraycopy;
 import static java.util.Objects.requireNonNull;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * Builder to compose byte arrays from a sequence of byte arrays.
@@ -73,17 +75,34 @@ public final class ByteArrayBuilder {
 		return bytes;
 	}
 
-	private static class Range {
-		private final byte[] bytes;
+	private record Range(byte[] bytes, int offset, int length) {
 
-		private final int offset;
+		@Override
+		public boolean equals(Object o) {
+			if (this == o) {
+				return true;
+			}
+			if (o == null || getClass() != o.getClass()) {
+				return false;
+			}
+			Range range = (Range) o;
+			return offset == range.offset && length == range.length && Arrays.equals(bytes, range.bytes);
+		}
 
-		private final int length;
+		@Override
+		public int hashCode() {
+			int result = Objects.hash(offset, length);
+			result = 31 * result + Arrays.hashCode(bytes);
+			return result;
+		}
 
-		private Range(final byte[] bytes, final int offset, final int length) {
-			this.bytes = bytes;
-			this.offset = offset;
-			this.length = length;
+		@Override
+		public String toString() {
+			return "Range{" +
+					"bytes=" + Arrays.toString(bytes) +
+					", offset=" + offset +
+					", length=" + length +
+					'}';
 		}
 	}
 }

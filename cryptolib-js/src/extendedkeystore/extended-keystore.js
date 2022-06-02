@@ -29,7 +29,7 @@ const FROM_EXTENDED = 'from Extended key store;';
  *            keyStore The provided extended key store, as an object with expected
  *            properties <b>OR</b> its JSON string representation.
  * @param {string}
- *            password The password to load the Extended key store.
+ *            keyStorePassword The password to load the Extended key store.
  * @param {Object}
  *            [options] An object containing optional arguments.
  * @param {Policy}
@@ -47,7 +47,7 @@ const FROM_EXTENDED = 'from Extended key store;';
  *             If the input data validation fails or the underlying key store
  *             could not be loaded.
  */
-function ExtendedKeyStore(keyStore, password, options) {
+function ExtendedKeyStore(keyStore, keyStorePassword, options) {
 	let extendedKeyStore = keyStore;
 	if (typeof keyStore === 'string') {
         validator.checkIsJsonString(
@@ -56,7 +56,7 @@ function ExtendedKeyStore(keyStore, password, options) {
     }
     checkExtendedKeyStore(extendedKeyStore);
 
-    validator.checkIsType(password, 'string', 'Password to load Extended key store');
+    validator.checkIsType(keyStorePassword, 'string', 'Password to load Extended key store');
 
     options = options || {};
 
@@ -97,7 +97,7 @@ function ExtendedKeyStore(keyStore, password, options) {
 	let _pkcs12KeyStore;
 	try {
         _pkcs12KeyStore =
-            new Pkcs12KeyStore(extendedKeyStore.store, getDerivedPassword(password));
+            new Pkcs12KeyStore(extendedKeyStore.store, getDerivedPassword(keyStorePassword));
     } catch (error) {
         throw new Error(`Could not load underlying PKCS12 key store; ${error}`);
     }
@@ -319,15 +319,15 @@ function ExtendedKeyStore(keyStore, password, options) {
         return aliasAndKeyBinaryEncoded.slice(alias.length, aliasAndKey.length);
     }
 
-    function checkExtendedKeyStore(extendedKeyStore) {
+    function checkExtendedKeyStore(keyStoreToCheck) {
         validator.checkIsObjectWithProperties(
-            extendedKeyStore, 'Extended key store to load');
+            keyStoreToCheck, 'Extended key store to load');
 
-        if (typeof extendedKeyStore.salt === 'undefined') {
+        if (typeof keyStoreToCheck.salt === 'undefined') {
             throw new Error('Field \'salt\' is undefined in Extended key store to load');
         }
 
-        if (typeof extendedKeyStore.store === 'undefined') {
+        if (typeof keyStoreToCheck.store === 'undefined') {
             throw new Error(
                 'Field \'store\' is undefined in Extended key store to load');
         }

@@ -17,7 +17,7 @@ public class RemoteClientProducer {
 	}
 
 	public static <T> T createRestClient(String url, Class<T> clazz) {
-		Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithJacksonConverter(url);
+		final Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithJacksonConverter(url);
 		return client.create(clazz);
 	}
 }

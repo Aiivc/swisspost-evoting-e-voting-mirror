@@ -13,12 +13,14 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.security.SecureRandom;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -49,7 +51,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 
 	private static final int NUM_KEY_ELEMENTS = 5;
-	private static final int CIPHERTEXT_SIZE = 1; // Currently, we do not support write-ins.
 
 	private static final String ELECTION_EVENT_ID = "0b88257ec32142bb8ee0ed1bb70f362e";
 	private static final String VERIFICATION_CARD_SET_ID = "f0dd956605bb47d589f1bd7b195d6f38";
@@ -62,6 +63,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 	private static final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 	private static final ElGamalGenerator elGamalGenerator2 = new ElGamalGenerator(GroupTestData.getDifferentGqGroup(GQ_GROUP));
 
+	private static int ciphertextSize;
 	private static ZqElement returnCodesGenerationSecretKey;
 	private static List<String> verificationCardIDs;
 	private static List<ElGamalMultiRecipientPublicKey> verificationCardPublicKeys;
@@ -78,6 +80,11 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 	private GenEncLongCodeSharesContext context;
 	private GenEncLongCodeSharesInput input;
 
+	@BeforeAll
+	static void setupAll() {
+		ciphertextSize = new SecureRandom().nextInt(5) + 1;
+	}
+
 	@BeforeEach
 	void setup() {
 		genEncLongCodeSharesService = new GenEncLongCodeSharesService(kdfService, zeroKnowledgeProofService, verificationCardService);
@@ -85,8 +92,8 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		returnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 		verificationCardIDs = VERIFICATION_CARD_IDS;
 		verificationCardPublicKeys = Arrays.asList(ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey(), ccmKeyPair.getPublicKey());
-		encryptedHashedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(3, 1);
-		encryptedHashedConfirmationKeys = elGamalGenerator.genRandomCiphertextVector(3, 1);
+		encryptedHashedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertextVector(3, ciphertextSize);
+		encryptedHashedConfirmationKeys = elGamalGenerator.genRandomCiphertextVector(3, ciphertextSize);
 
 		context = new GenEncLongCodeSharesContext.Builder()
 				.electionEventId(ELECTION_EVENT_ID)
@@ -387,7 +394,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		private final List<GqElement> K_j_id = Stream.generate(generator::getGenerator).limit(SIZE_10).collect(Collectors.toList());
 		private final List<GqElement> Kc_j_id = Stream.generate(generator2::getGenerator).limit(SIZE_10).collect(Collectors.toList());
 		private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j_id = elGamalGenerator.genRandomCiphertextVector(10,
-				CIPHERTEXT_SIZE);
+				ciphertextSize);
 		private final List<ExponentiationProof> pi_expPCC_j_id =
 				Stream.generate(
 								() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
@@ -395,7 +402,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 						.collect(Collectors.toList());
 
 		private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expCK_j_id = elGamalGenerator.genRandomCiphertextVector(10,
-				CIPHERTEXT_SIZE);
+				ciphertextSize);
 		private final List<ExponentiationProof> pi_expCK_j_id =
 				Stream.generate(
 								() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
@@ -536,7 +543,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		void inconsistentVectorsSizeThrows() {
 			final List<GqElement> Kc_j_id_1 = Stream.generate(generator2::getGenerator).limit(SIZE_10 + 1).collect(Collectors.toList());
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j_id_1 = elGamalGenerator.genRandomCiphertextVector(SIZE_10 + 1,
-					CIPHERTEXT_SIZE);
+					ciphertextSize);
 			final List<ExponentiationProof> pi_expPCC_j_id_1 =
 					Stream.generate(
 									() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
@@ -544,7 +551,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 							.collect(Collectors.toList());
 
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expCK_j_id_1 = elGamalGenerator.genRandomCiphertextVector(SIZE_10 + 1,
-					CIPHERTEXT_SIZE);
+					ciphertextSize);
 			final List<ExponentiationProof> pi_expCK_j_id_1 =
 					Stream.generate(
 									() -> new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()))
@@ -605,9 +612,9 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		@DisplayName("valid param gives expected output")
 		void crossGroupChecksThrows() {
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j_id_q1 = elGamalGenerator2.genRandomCiphertextVector(SIZE_10,
-					CIPHERTEXT_SIZE);
+					ciphertextSize);
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expCK_j_id_q1 = elGamalGenerator2.genRandomCiphertextVector(SIZE_10,
-					CIPHERTEXT_SIZE);
+					ciphertextSize);
 
 			GenEncLongCodeSharesOutput.Builder builder = new GenEncLongCodeSharesOutput.Builder()
 					.setVoterChoiceReturnCodeGenerationPublicKeys(K_j_id)

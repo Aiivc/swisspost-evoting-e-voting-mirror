@@ -262,5 +262,9 @@
 		"ywTzDIwzUk2wf8iL8/Kpbeaxz5b9t9n0QLaj3aYJVqQ=": "kzrSiyoPG8gnGx+k0pyj4ETR4AzZSmQylTQpn249GvU=",
 		"zJwRA3t+1/Kj9vkDz6rHN6Edcz27A8UhkCoFrOZrVBA=": "ZFZLMxYc67YaqzTr7lTA56zndtgFQ5wsIJx1tZM0AL8=",
 		"zhwu97mGAILwjk1A7ulWzvKINyHhBDO0U3H3oCD9Ne0=": "h9hOzTQloS/Dxy1573rGgVRMWlAM9GvUB6WBLh3LoXk="
+	},
+	"signature": {
+		"signatureContents": "LcGbYRWDKHOuep1txPMmJtJDlOyJ3eCKJCjvtyMaNvU=",
+		"certificateChain": []
 	}
 }

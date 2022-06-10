@@ -31,7 +31,7 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -44,7 +44,7 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -71,7 +71,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private VotingCardSetChoiceCodesService votingCardSetChoiceCodesServiceMock;
 
 	@Mock
-	private ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepositoryMock;
+	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepositoryMock;
 
 	@Mock
 	private SignatureKeystoreService<Alias> signatureKeystoreService;
@@ -82,15 +82,15 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			final ReturnCodeGenerationRequestPayload payload = new ReturnCodeGenerationRequestPayload("tenantId", ELECTION_EVENT_ID,
+			final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload("tenantId", ELECTION_EVENT_ID,
 					VERIFICATION_CARD_SET_ID, emptyList(), 0, new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3)),
 					emptyList(), new CombinedCorrectnessInformation(Collections.emptyList()));
 			payload.setSignature(new CryptoPrimitivesPayloadSignature(new byte[] {}, null));
 
 			when(votingCardSetRepositoryMock.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 			when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
-			when(returnCodeGenerationRequestPayloadRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
-			when(returnCodeGenerationRequestPayloadRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(payload);
+			when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
+			when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(payload);
 			when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
 			when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 

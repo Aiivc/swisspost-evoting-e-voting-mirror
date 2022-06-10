@@ -38,8 +38,8 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
-import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
-import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.Verification;
@@ -121,10 +121,10 @@ class ChoiceReturnCodesServiceTest {
 		// given
 		setupMockMessageBrokerOrchestratorClient("partiallyDecryptedEncryptedPCCPayloads/happyPath.json");
 
-		final Call<List<LongChoiceReturnCodesSharePayload>> callMockLongReturnCodesSharePayload = mock(Call.class);
-		final List<LongChoiceReturnCodesSharePayload> longReturnCodesSharePayload = Arrays.asList(
-				objectMapper.readValue(getResourceAsStream("longReturnCodesSharePayloads.json"), LongChoiceReturnCodesSharePayload[].class));
-		final Response<List<LongChoiceReturnCodesSharePayload>> longReturnCodesSuccess = Response.success(longReturnCodesSharePayload);
+		final Call<List<ControlComponentLCCSharePayload>> callMockLongReturnCodesSharePayload = mock(Call.class);
+		final List<ControlComponentLCCSharePayload> longReturnCodesSharePayload = Arrays.asList(
+				objectMapper.readValue(getResourceAsStream("longReturnCodesSharePayloads.json"), ControlComponentLCCSharePayload[].class));
+		final Response<List<ControlComponentLCCSharePayload>> longReturnCodesSuccess = Response.success(longReturnCodesSharePayload);
 		when(callMockLongReturnCodesSharePayload.execute()).thenReturn(longReturnCodesSuccess);
 		final List<GroupVector<GqElement, GqGroup>> lccShares = choiceReturnCodesService.getLCCShares(longReturnCodesSharePayload);
 		when(mockExtractCRCService.extractCRC(any(), any())).thenReturn(getExtractCRCOutput(lccShares.get(0).size()));
@@ -171,15 +171,15 @@ class ChoiceReturnCodesServiceTest {
 	private void setupMockMessageBrokerOrchestratorClient(String path) throws IOException {
 
 		InputStream is = getResourceAsStream(path);
-		final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads = Arrays.asList(
-				objectMapper.readValue(is, PartiallyDecryptedEncryptedPCCPayload[].class));
-		final Response<List<PartiallyDecryptedEncryptedPCCPayload>> partiallyDecryptedSuccess = Response.success(
-				partiallyDecryptedEncryptedPCCPayloads);
+		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = Arrays.asList(
+				objectMapper.readValue(is, ControlComponentPartialDecryptPayload[].class));
+		final Response<List<ControlComponentPartialDecryptPayload>> partiallyDecryptedSuccess = Response.success(
+				controlComponentPartialDecryptPayloads);
 
-		final Call<List<PartiallyDecryptedEncryptedPCCPayload>> callMockPartiallyDecryptedEncryptedPCCPayload = mock(Call.class);
-		when(callMockPartiallyDecryptedEncryptedPCCPayload.execute()).thenReturn(partiallyDecryptedSuccess);
+		final Call<List<ControlComponentPartialDecryptPayload>> callMockControlComponentPartialDecryptPayload = mock(Call.class);
+		when(callMockControlComponentPartialDecryptPayload.execute()).thenReturn(partiallyDecryptedSuccess);
 		when(mockMessageBrokerOrchestratorClient.getChoiceReturnCodesPartialDecryptContributions(eq(electionEventId), eq(verificationCardSetId),
-				eq(verificationCardId), any())).thenReturn(callMockPartiallyDecryptedEncryptedPCCPayload);
+				eq(verificationCardId), any())).thenReturn(callMockControlComponentPartialDecryptPayload);
 	}
 
 	private ExtractCRCOutput getExtractCRCOutput(int psi) {

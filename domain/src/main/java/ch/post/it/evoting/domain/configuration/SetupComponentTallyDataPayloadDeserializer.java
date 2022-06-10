@@ -1,0 +1,45 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+package ch.post.it.evoting.domain.configuration;
+
+import java.io.IOException;
+import java.util.List;
+
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationContext;
+import com.fasterxml.jackson.databind.JsonDeserializer;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+
+public class SetupComponentTallyDataPayloadDeserializer extends JsonDeserializer<SetupComponentTallyDataPayload> {
+
+	@Override
+	public SetupComponentTallyDataPayload deserialize(final JsonParser parser, final DeserializationContext context)
+			throws IOException {
+
+		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
+
+		final JsonNode node = mapper.readTree(parser);
+		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
+		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
+		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
+		final GqGroup encryptionGroup = mapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
+		final String[] verificationCardIds = mapper.readValue(node.get("verificationCardIds").toString(), String[].class);
+		final ElGamalMultiRecipientPublicKey[] verificationCardPublicKeys = mapper.reader()
+				.withAttribute("group", encryptionGroup)
+				.readValue(node.get("verificationCardPublicKeys"), ElGamalMultiRecipientPublicKey[].class);
+		final PrimesMappingTable primesMappingTable = mapper.reader()
+				.withAttribute("group", encryptionGroup)
+				.readValue(node.get("primesMappingTable").toString(), PrimesMappingTable.class);
+		final CryptoPrimitivesPayloadSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesPayloadSignature.class);
+
+		return new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, encryptionGroup, List.of(verificationCardIds),
+				List.of(verificationCardPublicKeys), primesMappingTable, signature);
+	}
+}

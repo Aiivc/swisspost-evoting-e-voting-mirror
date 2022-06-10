@@ -16,9 +16,9 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.aggregator.AggregatorService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 
@@ -48,10 +48,10 @@ public class LongVoteCastReturnCodesShareHashConsumer {
 		checkNotNull(correlationId, "Correlation Id should not be null");
 
 		final byte[] encodedResponse = message.getBody();
-		final LongVoteCastReturnCodesShareHashPayload longVoteCastReturnCodesShareHashPayload = objectMapper.readValue(encodedResponse,
-				LongVoteCastReturnCodesShareHashPayload.class);
-		final ContextIds contextIds = longVoteCastReturnCodesShareHashPayload.getContextIds();
-		final int nodeId = longVoteCastReturnCodesShareHashPayload.getNodeId();
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload = objectMapper.readValue(encodedResponse,
+				ControlComponenthlVCCPayload.class);
+		final ContextIds contextIds = controlComponenthlVCCPayload.getContextIds();
+		final int nodeId = controlComponenthlVCCPayload.getNodeId();
 
 		LOGGER.info("Received LVCC share hash response for [contextIds : {}, nodeId : {}].", contextIds, nodeId);
 

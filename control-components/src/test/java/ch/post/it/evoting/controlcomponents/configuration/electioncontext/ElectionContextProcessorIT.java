@@ -18,9 +18,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyManagementException;
 import java.security.SignatureException;
-import java.time.ZonedDateTime;
 import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
@@ -41,22 +39,21 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.annotation.DirtiesContext;
 
+import ch.post.it.evoting.commandmessaging.Command;
+import ch.post.it.evoting.commandmessaging.CommandId;
+import ch.post.it.evoting.commandmessaging.CommandService;
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeysService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.distributedprocessing.commands.Command;
-import ch.post.it.evoting.distributedprocessing.commands.CommandId;
-import ch.post.it.evoting.distributedprocessing.commands.CommandService;
-import ch.post.it.evoting.domain.Context;
 
 @DisplayName("ElectionContextProcessor consuming")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -90,9 +87,7 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 			@Autowired
 			final ElectionEventService electionEventService,
 			@Autowired
-			final ElectionSigningKeysService electionSigningKeysService,
-			@Autowired
-			final VerificationCardSetService verificationCardSetService) throws IOException, URISyntaxException, KeyManagementException {
+			final VerificationCardSetService verificationCardSetService) throws IOException, URISyntaxException {
 
 		electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
 		final String verificationCardSetId = "e77dbe3c70874ea584c490a0c6ac0ca4";
@@ -111,11 +106,6 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 
 		// UUID of the first request received.
 		firstRequestUUID = UUID.randomUUID().toString();
-
-		final ZonedDateTime validFrom = ZonedDateTime.now();
-		final ZonedDateTime validTo = validFrom.plusSeconds(1);
-
-		electionSigningKeysService.createElectionSigningKeys(electionEventId, validFrom, validTo);
 	}
 
 	@AfterAll

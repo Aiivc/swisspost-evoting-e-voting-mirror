@@ -5,7 +5,6 @@ package ch.post.it.evoting.config.commands.primes;
 
 import java.math.BigInteger;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 
@@ -37,7 +36,7 @@ public final class PrimeGroupMembersProvider {
 		final GqGroup gqGroup = new GqGroup(encryptionParameterP, encryptionParameterQ, encryptionParameterG);
 
 		final List<BigInteger> primesList = GqElement.GqElementFactory.getSmallPrimeGroupMembers(gqGroup, OMEGA).stream().map(GroupElement::getValue)
-				.collect(Collectors.toList());
+				.toList();
 
 		if (primesList.stream().skip((long) OMEGA - PHI).reduce(BigInteger.ONE, BigInteger::multiply).compareTo(encryptionParameterP) >= 0) {
 			throw new IllegalStateException("The product of the last phi primes is not smaller than p");

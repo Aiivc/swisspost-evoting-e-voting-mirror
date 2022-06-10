@@ -25,7 +25,7 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.LongVoteCastReturnCodesAllowListUploadService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTablePayloadUploadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentCMTablePayloadUploadService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -50,7 +50,7 @@ public class VotingCardSetUploadService {
 	private final VotingCardSetUploadRepository votingCardSetUploadRepository;
 	private final ExtendedAuthenticationUploadService extendedAuthenticationUploadService;
 	private final VerificationCardSetUploadRepository verificationCardSetUploadRepository;
-	private final ReturnCodesMappingTablePayloadUploadService returnCodesMappingTablePayloadUploadService;
+	private final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService;
 	private final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService;
 
 	public VotingCardSetUploadService(
@@ -61,7 +61,7 @@ public class VotingCardSetUploadService {
 			final VotingCardSetUploadRepository votingCardSetUploadRepository,
 			final ExtendedAuthenticationUploadService extendedAuthenticationUploadService,
 			final VerificationCardSetUploadRepository verificationCardSetUploadRepository,
-			final ReturnCodesMappingTablePayloadUploadService returnCodesMappingTablePayloadUploadService,
+			final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService,
 			final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService) {
 		this.pathResolver = pathResolver;
 		this.signatureService = signatureService;
@@ -70,7 +70,7 @@ public class VotingCardSetUploadService {
 		this.votingCardSetUploadRepository = votingCardSetUploadRepository;
 		this.extendedAuthenticationUploadService = extendedAuthenticationUploadService;
 		this.verificationCardSetUploadRepository = verificationCardSetUploadRepository;
-		this.returnCodesMappingTablePayloadUploadService = returnCodesMappingTablePayloadUploadService;
+		this.setupComponentCMTablePayloadUploadService = setupComponentCMTablePayloadUploadService;
 		this.longVoteCastReturnCodesAllowListUploadService = longVoteCastReturnCodesAllowListUploadService;
 	}
 
@@ -124,7 +124,7 @@ public class VotingCardSetUploadService {
 				extendedAuthenticationUploadService.uploadExtendedAuthenticationFiles(extendedAuthenticationPath, electionEventId, adminBoardId);
 
 				LOGGER.info("Uploading return codes mapping table");
-				returnCodesMappingTablePayloadUploadService.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId);
+				setupComponentCMTablePayloadUploadService.uploadReturnCodesMappingTable(electionEventId, verificationCardSetId);
 
 				LOGGER.info("Uploading long vote cast return codes allow list");
 				longVoteCastReturnCodesAllowListUploadService.upload(electionEventId, verificationCardSetId);

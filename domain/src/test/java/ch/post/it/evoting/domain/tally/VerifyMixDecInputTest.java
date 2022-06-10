@@ -20,12 +20,12 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
@@ -81,7 +81,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 				ccmElectionPublicKeys, electoralBoardPublicKey);
 
 		final List<GqGroup> gqGroups = Arrays.asList(initialCiphertexts.getGroup(),
-				verifyMixDecInput.precedingVerifiableShuffledVotes().get(0).getShuffleArgument().getGroup(),
+				verifyMixDecInput.precedingVerifiableShuffledVotes().get(0).shuffleArgument().getGroup(),
 				verifyMixDecInput.precedingVerifiableDecryptedVotes().get(0).getGroup(),
 				verifyMixDecInput.electionPublicKey().getGroup(),
 				verifyMixDecInput.ccmElectionPublicKeys().getGroup(),

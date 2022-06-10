@@ -43,8 +43,8 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.SharedQueue;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
@@ -65,8 +65,8 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 	private static final String DOWNLOAD_URL = BASE_URL + "/download";
 
 	private static ObjectMapper domainMapper;
-	private static MixnetInitialPayload responseMixnetInitialPayload;
-	private static List<MixnetShufflePayload> responseMixnetShufflePayloads;
+	private static ControlComponentBallotBoxPayload responseControlComponentBallotBoxPayload;
+	private static List<ControlComponentShufflePayload> responseControlComponentShufflePayloads;
 
 	@Autowired
 	private WebTestClient webTestClient;
@@ -89,12 +89,12 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 		// Responses for each node
 		final Resource initialPayloadsResource = new ClassPathResource(MIX_DEC_ONLINE_PATH + "/mixnet-initial-payload.json");
-		responseMixnetInitialPayload = domainMapper.readValue(initialPayloadsResource.getFile(),
-				MixnetInitialPayload.class);
+		responseControlComponentBallotBoxPayload = domainMapper.readValue(initialPayloadsResource.getFile(),
+				ControlComponentBallotBoxPayload.class);
 
 		final Resource shufflePayloadsResource = new ClassPathResource(MIX_DEC_ONLINE_PATH + "/mixnet-shuffle-payloads.json");
-		responseMixnetShufflePayloads = domainMapper.readValue(shufflePayloadsResource.getFile(),
-				new TypeReference<List<MixnetShufflePayload>>() {
+		responseControlComponentShufflePayloads = domainMapper.readValue(shufflePayloadsResource.getFile(),
+				new TypeReference<List<ControlComponentShufflePayload>>() {
 				});
 	}
 
@@ -130,7 +130,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 			}
 		});
 
-		IntStream.rangeClosed(1, 4).forEach(action(responseMixnetInitialPayload, responseMixnetShufflePayloads));
+		IntStream.rangeClosed(1, 4).forEach(action(responseControlComponentBallotBoxPayload, responseControlComponentShufflePayloads));
 
 		final WebTestClient.ResponseSpec response = resultFuture.get();
 
@@ -169,12 +169,13 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 		assertNotNull(payload);
 		assertEquals(electionEventId, payload.electionEventId(), "Invalid electionEventId");
 		assertEquals(ballotBoxId, payload.ballotBoxId(), "Invalid ballotBoxId");
-		assertNotNull(payload.initialPayload(), "payload with initialPayload expected");
+		assertNotNull(payload.ballotBoxPayload(), "payload with ballotBoxPayload expected");
 		assertNotNull(payload.shufflePayloads(), "payload with a list of shufflePayload elements expected");
 		assertEquals(4, payload.shufflePayloads().size(), "payload with a list of 4 shufflePayload elements expected");
 	}
 
-	private IntConsumer action(final MixnetInitialPayload mixnetInitialPayload, final List<MixnetShufflePayload> mixnetShufflePayloads) {
+	private IntConsumer action(final ControlComponentBallotBoxPayload mixnetInitialPayload,
+			final List<ControlComponentShufflePayload> mixnetShufflePayloads) {
 
 		return nodeId -> {
 
@@ -202,7 +203,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 					assert (payload.shufflePayloads().isEmpty());
 
-					final MixnetShufflePayload shuffle1 = mixnetShufflePayloads.get(0);
+					final ControlComponentShufflePayload shuffle1 = mixnetShufflePayloads.get(0);
 
 					LOGGER.debug("node: 1, received: {}", payload);
 					LOGGER.debug("         response: {}", shuffle1);
@@ -227,7 +228,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 					assert (payload.shufflePayloads().size() == 1);
 
-					final MixnetShufflePayload shuffle_2 = mixnetShufflePayloads.get(nodeId - 1);
+					final ControlComponentShufflePayload shuffle_2 = mixnetShufflePayloads.get(nodeId - 1);
 
 					LOGGER.debug("node: 2, received: #{}, {}", payload.shufflePayloads().size(), payload.shufflePayloads().toArray());
 					LOGGER.debug("         response: {}", shuffle_2);
@@ -252,7 +253,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 					assert (payload.shufflePayloads().size() == 2);
 
-					final MixnetShufflePayload shuffle_3 = mixnetShufflePayloads.get(nodeId - 1);
+					final ControlComponentShufflePayload shuffle_3 = mixnetShufflePayloads.get(nodeId - 1);
 
 					LOGGER.debug("node: 3, received: #{}, {}", payload.shufflePayloads().size(), payload.shufflePayloads().toArray());
 					LOGGER.debug("         response: {}", shuffle_3);
@@ -277,10 +278,10 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 					assert (payload.shufflePayloads().size() == 3);
 
-					final MixnetShufflePayload shuffle_4 = mixnetShufflePayloads.get(nodeId - 1);
+					final ControlComponentShufflePayload shuffle_4 = mixnetShufflePayloads.get(nodeId - 1);
 
 					LOGGER.debug("node: 4, received: #{}, {}", payload.shufflePayloads().size(), payload.shufflePayloads().toArray());
-					LOGGER.debug("         response: [{},{}]", responseMixnetInitialPayload, shuffle_4);
+					LOGGER.debug("         response: [{},{}]", responseControlComponentBallotBoxPayload, shuffle_4);
 
 					final byte[] byteContent = domainMapper.writeValueAsBytes(
 							new MixDecryptOnlineResponsePayload(null, shuffle_4));
@@ -307,21 +308,21 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 	@Test
 	@Order(2)
-	@DisplayName("save but none initialPayload")
-	void saveWithoutInitialPayload() {
+	@DisplayName("save but none ballotBoxPayload")
+	void saveWithoutControlComponentBallotBoxPayload() {
 
 		try {
 			IntStream.rangeClosed(1, 4).forEach(node ->
-					mixnetPayloadService.saveShufflePayload(responseMixnetShufflePayloads.get(node - 1))
+					mixnetPayloadService.saveShufflePayload(responseControlComponentShufflePayloads.get(node - 1))
 			);
 
-			fail("MixnetInitialPayload found!");
+			fail("ControlComponentBallotBoxPayload found!");
 		} catch (Exception ex) {
 			assertEquals(IllegalStateException.class, ex.getClass(), "MissingInitialPayloadException expected");
 		}
 
 		assertEquals(Long.valueOf(0), Long.valueOf(mixnetPayloadService.countMixDecryptOnlinePayloads(electionEventId, ballotBoxId)),
-				"MixnetInitialPayload without initialPayload was saved found!");
+				"ControlComponentBallotBoxPayload without ballotBoxPayload was saved found!");
 	}
 
 	@Test
@@ -348,10 +349,10 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 	@DisplayName("check status when uncompleted")
 	void checkStatusWhenUncompleted() {
 
-		mixnetPayloadService.saveInitialPayload(responseMixnetInitialPayload);
+		mixnetPayloadService.saveControlComponentBallotBoxPayload(responseControlComponentBallotBoxPayload);
 
 		IntStream.rangeClosed(1, 2).forEach(node ->
-				mixnetPayloadService.saveShufflePayload(responseMixnetShufflePayloads.get(node - 1))
+				mixnetPayloadService.saveShufflePayload(responseControlComponentShufflePayloads.get(node - 1))
 		);
 
 		//Send the HTTP request in a separate thread and wait for the results.
@@ -373,10 +374,10 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 	@DisplayName("check status when done processing")
 	void checkStatusWhenDoneProcessing() {
 
-		mixnetPayloadService.saveInitialPayload(responseMixnetInitialPayload);
+		mixnetPayloadService.saveControlComponentBallotBoxPayload(responseControlComponentBallotBoxPayload);
 
-		IntStream.rangeClosed(1, responseMixnetShufflePayloads.size()).forEach(node ->
-				mixnetPayloadService.saveShufflePayload(responseMixnetShufflePayloads.get(node - 1))
+		IntStream.rangeClosed(1, responseControlComponentShufflePayloads.size()).forEach(node ->
+				mixnetPayloadService.saveShufflePayload(responseControlComponentShufflePayloads.get(node - 1))
 		);
 
 		//Send the HTTP request in a separate thread and wait for the results.
@@ -402,10 +403,10 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
-		mixnetPayloadService.saveInitialPayload(responseMixnetInitialPayload);
+		mixnetPayloadService.saveControlComponentBallotBoxPayload(responseControlComponentBallotBoxPayload);
 
 		IntStream.rangeClosed(1, 2).forEach(node ->
-				mixnetPayloadService.saveShufflePayload(responseMixnetShufflePayloads.get(node - 1))
+				mixnetPayloadService.saveShufflePayload(responseControlComponentShufflePayloads.get(node - 1))
 		);
 
 		//Send the HTTP request in a separate thread and wait for the results.
@@ -444,10 +445,10 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
-		mixnetPayloadService.saveInitialPayload(responseMixnetInitialPayload);
+		mixnetPayloadService.saveControlComponentBallotBoxPayload(responseControlComponentBallotBoxPayload);
 
-		IntStream.rangeClosed(1, responseMixnetShufflePayloads.size()).forEach(node ->
-				mixnetPayloadService.saveShufflePayload(responseMixnetShufflePayloads.get(node - 1))
+		IntStream.rangeClosed(1, responseControlComponentShufflePayloads.size()).forEach(node ->
+				mixnetPayloadService.saveShufflePayload(responseControlComponentShufflePayloads.get(node - 1))
 		);
 
 		//Send the HTTP request in a separate thread and wait for the results.
@@ -477,7 +478,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 		assertNotNull(payload);
 		assertEquals(electionEventId, payload.electionEventId(), "Invalid ElectionEventId");
 		assertEquals(ballotBoxId, payload.ballotBoxId(), "Invalid BallotBoxId");
-		assertNotNull(payload.initialPayload(), "payload with initialPayload expected");
+		assertNotNull(payload.ballotBoxPayload(), "payload with ballotBoxPayload expected");
 		assertNotNull(payload.shufflePayloads(), "payload with a list of shufflePayload elements expected");
 		assertEquals(4, payload.shufflePayloads().size(), "payload with a list of 4 shufflePayload elements expected");
 	}

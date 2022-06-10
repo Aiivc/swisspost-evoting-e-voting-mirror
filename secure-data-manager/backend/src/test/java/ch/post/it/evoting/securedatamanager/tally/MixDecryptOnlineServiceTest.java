@@ -33,8 +33,8 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -79,11 +79,13 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	private final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
 	private final SignatureKeystoreService<Alias> signatureKeystoreService = mock(SignatureKeystoreService.class);
-	private final MixnetInitialPayloadFileRepository mixnetInitialPayloadFileRepository = mock(MixnetInitialPayloadFileRepository.class);
-	private final MixnetShufflePayloadFileRepository mixnetShufflePayloadFileRepository = mock(MixnetShufflePayloadFileRepository.class);
+	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository = mock(
+			ControlComponentBallotBoxPayloadFileRepository.class);
+	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository = mock(
+			ControlComponentShufflePayloadFileRepository.class);
 
 	private final MixDecryptOnlineService sut = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
-			mixnetInitialPayloadFileRepository, mixnetShufflePayloadFileRepository, signatureKeystoreService);
+			controlComponentBallotBoxPayloadFileRepository, controlComponentShufflePayloadFileRepository, signatureKeystoreService);
 
 	@BeforeAll
 	static void setUpAll() {
@@ -176,8 +178,8 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 		private final int N_NODE_IDS = 4;
 
-		private MixnetInitialPayload mixnetInitialPayload;
-		private List<MixnetShufflePayload> mixnetShufflePayloads;
+		private ControlComponentBallotBoxPayload controlComponentBallotBoxPayload;
+		private List<ControlComponentShufflePayload> controlComponentShufflePayloads;
 		private MixDecryptOnlinePayload mixDecryptOnlinePayload;
 
 		@BeforeEach
@@ -196,21 +198,22 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			final ElGamalMultiRecipientPublicKey previousRemainingElectionPublicKey = elGamalGenerator.genRandomPublicKey(1);
 			final ElGamalMultiRecipientPublicKey nodeElectionPublicKey = elGamalGenerator.genRandomPublicKey(1);
 
-			mixnetInitialPayload = new MixnetInitialPayload(electionEventId, ballotBoxId, gqGroup, encryptedVotes,
+			controlComponentBallotBoxPayload = new ControlComponentBallotBoxPayload(electionEventId, ballotBoxId, gqGroup, encryptedVotes,
 					electionPublicKey);
-			mixnetInitialPayload.setSignature(new CryptoPrimitivesPayloadSignature("mixnetInitialPayload".getBytes(StandardCharsets.UTF_8), null));
+			controlComponentBallotBoxPayload.setSignature(new CryptoPrimitivesPayloadSignature("controlComponentBallotBoxPayload".getBytes(StandardCharsets.UTF_8), null));
 
-			mixnetShufflePayloads = new ArrayList<>();
+			controlComponentShufflePayloads = new ArrayList<>();
 			for (int nodeId = 1; nodeId <= N_NODE_IDS; nodeId++) {
-				final MixnetShufflePayload mixnetShufflePayload = new MixnetShufflePayload(electionEventId, ballotBoxId, gqGroup,
+				final ControlComponentShufflePayload mixnetShufflePayload = new ControlComponentShufflePayload(electionEventId, ballotBoxId, gqGroup,
 						verifiableDecryptions,
 						verifiableShuffle, remainingElectionPublicKey, previousRemainingElectionPublicKey, nodeElectionPublicKey, nodeId);
 				mixnetShufflePayload.setSignature(
-						new CryptoPrimitivesPayloadSignature("mixnetShufflePayload".getBytes(StandardCharsets.UTF_8), null));
-				mixnetShufflePayloads.add(mixnetShufflePayload);
+						new CryptoPrimitivesPayloadSignature("controlComponentShufflePayload".getBytes(StandardCharsets.UTF_8), null));
+				controlComponentShufflePayloads.add(mixnetShufflePayload);
 			}
 
-			mixDecryptOnlinePayload = new MixDecryptOnlinePayload(electionEventId, ballotBoxId, mixnetInitialPayload, mixnetShufflePayloads);
+			mixDecryptOnlinePayload = new MixDecryptOnlinePayload(electionEventId, ballotBoxId, controlComponentBallotBoxPayload,
+					controlComponentShufflePayloads);
 		}
 
 		@Test
@@ -254,7 +257,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			final IllegalStateException exception =
 					assertThrows(IllegalStateException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
 
-			assertEquals(String.format("Could not verify the signature of MixnetInitialPayload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+			assertEquals(String.format("Could not verify the signature of ControlComponentBallotBoxPayload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
 							electionEventId, ballotId, ballotBoxId),
 					exception.getMessage());
 		}
@@ -276,19 +279,19 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			final InvalidPayloadSignatureException exception =
 					assertThrows(InvalidPayloadSignatureException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
 
-			assertEquals(String.format("Signature of payload MixnetInitialPayload is invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+			assertEquals(String.format("Signature of payload ControlComponentBallotBoxPayload is invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
 							electionEventId, ballotId, ballotBoxId),
 					exception.getMessage());
 			verify(ballotBoxService, times(1)).hasStatus(any(), any());
 			verify(messageBrokerOrchestratorClient, times(1)).downloadMixDecryptOnline(any(), any());
 			verify(ballotBoxService, times(1)).getBallotId(any());
-			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(mixnetInitialPayload), any(),
-					eq(mixnetInitialPayload.getSignature().getSignatureContents()));
+			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(controlComponentBallotBoxPayload), any(),
+					eq(controlComponentBallotBoxPayload.getSignature().signatureContents()));
 		}
 
 		@Test
-		@DisplayName("signatureKeystoreService.verifySignature MixnetShufflePayload 1 return false")
-		void verifySignature_MixnetShufflePayload1_raises_InvalidPayloadSignatureException() throws IOException, SignatureException {
+		@DisplayName("signatureKeystoreService.verifySignature ControlComponentShufflePayload 1 return false")
+		void verifySignature_ControlComponentShufflePayload1_raises_InvalidPayloadSignatureException() throws IOException, SignatureException {
 
 			when(ballotBoxService.hasStatus(any(), any())).thenReturn(true);
 
@@ -298,9 +301,9 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
 
-			when(signatureKeystoreService.verifySignature(any(), eq(mixnetInitialPayload), any(), any())).thenReturn(true);
+			when(signatureKeystoreService.verifySignature(any(), eq(controlComponentBallotBoxPayload), any(), any())).thenReturn(true);
 
-			for (final MixnetShufflePayload payload : mixnetShufflePayloads) {
+			for (final ControlComponentShufflePayload payload : controlComponentShufflePayloads) {
 				when(signatureKeystoreService.verifySignature(any(), eq(payload), any(), any()))
 						.thenReturn(!(payload.getNodeId() == 1));
 			}
@@ -309,19 +312,19 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 					assertThrows(InvalidPayloadSignatureException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
 
 			assertEquals(String.format(
-							"Signature of payload MixnetShufflePayload is invalid. [nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-							mixnetShufflePayloads.get(0).getNodeId(), electionEventId, ballotId, ballotBoxId),
+							"Signature of payload ControlComponentShufflePayload is invalid. [nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+							controlComponentShufflePayloads.get(0).getNodeId(), electionEventId, ballotId, ballotBoxId),
 					exception.getMessage());
 			verify(ballotBoxService, times(1)).hasStatus(any(), any());
 			verify(messageBrokerOrchestratorClient, times(1)).downloadMixDecryptOnline(any(), any());
 			verify(ballotBoxService, times(1)).getBallotId(any());
-			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(mixnetInitialPayload), any(),
-					eq(mixnetInitialPayload.getSignature().getSignatureContents()));
+			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(controlComponentBallotBoxPayload), any(),
+					eq(controlComponentBallotBoxPayload.getSignature().signatureContents()));
 		}
 
 		@Test
-		@DisplayName("signatureKeystoreService.verifySignature MixnetShufflePayload 3 return false")
-		void verifySignature_MixnetShufflePayload_3_raises_InvalidPayloadSignatureException() throws IOException, SignatureException {
+		@DisplayName("signatureKeystoreService.verifySignature ControlComponentShufflePayload 3 return false")
+		void verifySignature_ControlComponentShufflePayload_3_raises_InvalidPayloadSignatureException() throws IOException, SignatureException {
 
 			when(ballotBoxService.hasStatus(any(), any())).thenReturn(true);
 
@@ -331,9 +334,9 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
 
-			when(signatureKeystoreService.verifySignature(any(), eq(mixnetInitialPayload), any(), any())).thenReturn(true);
+			when(signatureKeystoreService.verifySignature(any(), eq(controlComponentBallotBoxPayload), any(), any())).thenReturn(true);
 
-			for (final MixnetShufflePayload payload : mixnetShufflePayloads) {
+			for (final ControlComponentShufflePayload payload : controlComponentShufflePayloads) {
 				when(signatureKeystoreService.verifySignature(any(), eq(payload), any(), any()))
 						.thenReturn(!(payload.getNodeId() == 3));
 			}
@@ -342,14 +345,14 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 					assertThrows(InvalidPayloadSignatureException.class, () -> sut.downloadOnlineMixnetPayloads(electionEventId, ballotBoxId));
 
 			assertEquals(String.format(
-							"Signature of payload MixnetShufflePayload is invalid. [nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-							mixnetShufflePayloads.get(2).getNodeId(), electionEventId, ballotId, ballotBoxId),
+							"Signature of payload ControlComponentShufflePayload is invalid. [nodeId: %s, electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+							controlComponentShufflePayloads.get(2).getNodeId(), electionEventId, ballotId, ballotBoxId),
 					exception.getMessage());
 			verify(ballotBoxService, times(1)).hasStatus(any(), any());
 			verify(messageBrokerOrchestratorClient, times(1)).downloadMixDecryptOnline(any(), any());
 			verify(ballotBoxService, times(1)).getBallotId(any());
-			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(mixnetInitialPayload), any(),
-					eq(mixnetInitialPayload.getSignature().getSignatureContents()));
+			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(controlComponentBallotBoxPayload), any(),
+					eq(controlComponentBallotBoxPayload.getSignature().signatureContents()));
 		}
 
 		@Test
@@ -364,14 +367,14 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 			when(ballotBoxService.getBallotId(any())).thenReturn(ballotId);
 
-			when(signatureKeystoreService.verifySignature(any(), eq(mixnetInitialPayload), any(), any())).thenReturn(true);
-			when(mixnetInitialPayloadFileRepository.savePayload(any(), any(), any(), any())).thenReturn(Path.of("/mixnetInitialPayloadFile"));
+			when(signatureKeystoreService.verifySignature(any(), eq(controlComponentBallotBoxPayload), any(), any())).thenReturn(true);
+			when(controlComponentBallotBoxPayloadFileRepository.savePayload(any(), any(), any(), any())).thenReturn(Path.of("/controlComponentBallotBoxPayloadFile"));
 
-			for (MixnetShufflePayload payload : mixnetShufflePayloads) {
+			for (ControlComponentShufflePayload payload : controlComponentShufflePayloads) {
 				when(signatureKeystoreService.verifySignature(any(), eq(payload), any(), any()))
 						.thenReturn(true);
 			}
-			when(mixnetShufflePayloadFileRepository.savePayload(any(), any(), any(), any())).thenReturn(Path.of("/mixnetShufflePayloadFile"));
+			when(controlComponentShufflePayloadFileRepository.savePayload(any(), any(), any(), any())).thenReturn(Path.of("/controlComponentShufflePayloadFile"));
 
 			when(ballotBoxService.updateBallotBoxStatus(any(), any())).thenReturn(BallotBoxStatus.DOWNLOADED);
 
@@ -382,10 +385,10 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			verify(ballotBoxService, times(1)).hasStatus(any(), any());
 			verify(messageBrokerOrchestratorClient, times(1)).downloadMixDecryptOnline(any(), any());
 			verify(ballotBoxService, times(1)).getBallotId(any());
-			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(mixnetInitialPayload), any(),
-					eq(mixnetInitialPayload.getSignature().getSignatureContents()));
-			verify(mixnetInitialPayloadFileRepository, times(1)).savePayload(any(), any(), any(), any());
-			verify(mixnetShufflePayloadFileRepository, times(N_NODE_IDS)).savePayload(any(), any(), any(), any());
+			verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.CONTROL_COMPONENT_1), eq(controlComponentBallotBoxPayload), any(),
+					eq(controlComponentBallotBoxPayload.getSignature().signatureContents()));
+			verify(controlComponentBallotBoxPayloadFileRepository, times(1)).savePayload(any(), any(), any(), any());
+			verify(controlComponentShufflePayloadFileRepository, times(N_NODE_IDS)).savePayload(any(), any(), any(), any());
 			verify(ballotBoxService, times(1)).updateBallotBoxStatus(any(), any());
 		}
 

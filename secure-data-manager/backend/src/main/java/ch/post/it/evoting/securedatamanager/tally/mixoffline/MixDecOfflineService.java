@@ -7,134 +7,119 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidat
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
-import java.nio.CharBuffer;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
+import java.security.SignatureException;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Stream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
-import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.securedatamanager.ElectoralBoardPasswordValidation;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
 
+/**
+ * Handles the mixing and decryption step of the offline mixing.
+ */
 @Service
+@ConditionalOnProperty("role.isTally")
 public class MixDecOfflineService {
 
-	private static final String MIX_DEC_OFFLINE = "MixDecOffline";
-	private final Mixnet mixnet;
-	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final HashService hashService;
+	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecOfflineService.class);
 
-	public MixDecOfflineService(final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof, final HashService hashService) {
-		this.mixnet = mixnet;
-		this.zeroKnowledgeProof = zeroKnowledgeProof;
-		this.hashService = hashService;
+	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
+	private final MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
+	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
+
+	public MixDecOfflineService(final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository,
+			final MixDecOfflineAlgorithm mixDecOfflineAlgorithm,
+			@Qualifier("keystoreServiceSdmTally")
+			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally) {
+		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
+		this.mixDecOfflineAlgorithm = mixDecOfflineAlgorithm;
+		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 	}
 
 	/**
-	 * @param electionEventId                ee, the election event identifier. Must be non-null and a valid UUID.
-	 * @param ballotBoxId                    bb, the ballot box identifier. Must be non-null and a valid UUID.
-	 * @param numberOfAllowedWriteInsPlusOne delta_hat. Must be strictly positive.
-	 * @param partiallyDecryptedVotes        c<sub>dec,4</sub>, a vector of ciphertexts. Must be non-null.
-	 * @param electoralBoardMembersPasswords (PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members. Must be non-null.
-	 * @return the result of the computations containing a verifiable shuffle and a verifiable plaintext decryption.
-	 * @throws NullPointerException      if any of the inputs is null.
+	 * Mixes and decrypts the votes in the specified ballot box and saves the {@code TallyComponentShufflePayload} file.
+	 *
+	 * @param electionEventId                the identifier of the election. Must be non-null and a valid UUID.
+	 * @param ballotId                       the identifier of the ballot. Must be non-null and a valid UUID.
+	 * @param ballotBoxId                    the identifier of the ballot box. Must be non-null and a valid UUID.
+	 * @param numberOfAllowedWriteInsPlusOne the number of write-ins + 1. Must be greater or equal to 1.
+	 * @param lastNodePayload                the control component shuffle payload of the last node. Must be non-null.
+	 * @return the tally component shuffle payload containing the output of the algorithm MixDecOffline.
+	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
-	 * @throws IllegalArgumentException  if
-	 *                                   <ul>
-	 *                                       <li>there are less than 2 votes.</li>
-	 *                                       <li>the partially encrypted votes do not have exactly number of allowed write-ins + 1 elements</li>
-	 *                                       <li>the partially encrypted votes have more elements than the electoral board keys</li>
-	 *                                       <li>the passwords of the electoral board members are not valid.</li>
-	 *                                       <li>there is less than 2 electoral board members.</li>
-	 *                                   </ul>
+	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
-	@SuppressWarnings("java:S117")
-	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotBoxId, final int numberOfAllowedWriteInsPlusOne,
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes, final List<char[]> electoralBoardMembersPasswords) {
-		checkNotNull(partiallyDecryptedVotes);
-		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(
-				checkNotNull(electoralBoardMembersPasswords).stream().map(char[]::clone).toList());
-		immutablePasswords.forEach(Preconditions::checkNotNull);
-		immutablePasswords.forEach(ElectoralBoardPasswordValidation::validate);
+	public TallyComponentShufflePayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
+			final int numberOfAllowedWriteInsPlusOne, final ControlComponentShufflePayload lastNodePayload, final List<char[]> electoralBoardMembersPasswords) {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
+		validateUUID(ballotBoxId);
+		checkNotNull(lastNodePayload);
+		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 
-		// Context
-		final GqGroup group = partiallyDecryptedVotes.getGroup();
-		final BigInteger q = group.getQ();
-		final String ee = validateUUID(electionEventId);
-		final String bb = validateUUID(ballotBoxId);
-		checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly greater than 0. [delta_hat: %s]",
-				numberOfAllowedWriteInsPlusOne);
-		final int delta_hat = numberOfAllowedWriteInsPlusOne;
+		checkNotNull(electoralBoardMembersPasswords);
+		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
+		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
+		checkArgument(passwords.size() >= 2);
+		// Wipe the passwords after usage
+		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
 
-		// Input
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = partiallyDecryptedVotes;
-		final HashableList PW = immutablePasswords.stream()
-				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
-				.collect(HashableList.toHashableList());
+		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+		final GqGroup encryptionGroup = lastNodePayload.getEncryptionGroup();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = GroupVector.from(lastNodePayload.getEncryptedVotes());
+		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = lastNodePayload.getRemainingElectionPublicKey();
 
-		// Requires
-		final int N_c_hat = c_dec_4.size();
-		final int l = c_dec_4.getElementSize();
-		final int k = PW.toHashableForm().size();
-		checkArgument(N_c_hat >= 2, "There must be at least 2 partially decrypted votes. [N_c_hat: %s]", N_c_hat);
-		checkArgument(l == delta_hat,
-				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
-				l, delta_hat);
-		// l <= delta is obtained because the electoral board keys have delta_hat elements.
-		checkArgument(k >= 2, "There must be at least 2 electoral board members. [k: %s]", k);
+		final Instant start = Instant.now();
 
-		// Operation
-		final List<ZqElement> secretKeyElements = new ArrayList<>();
-		for (int i = 0; i < delta_hat; i++) {
-			final ZqElement EB_sk_i = hashService.recursiveHashToZq(q,
-					(HashableList.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
-							HashableBigInteger.from(BigInteger.valueOf(i)), PW)));
-			secretKeyElements.add(EB_sk_i);
-			// EB_pk is computed during the generation of the key pair (EB_pk, EB_sk).
+		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm
+				.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, ciphertexts, passwords);
+		LOGGER.info("Mixing duration was {}. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", Duration.between(start, Instant.now()),
+				electionEventId,
+				ballotId, ballotBoxId);
+
+		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup,
+				mixDecOfflineOutput.getVerifiableShuffle(),
+				mixDecOfflineOutput.getVerifiablePlaintextDecryption(), remainingElectionPublicKey);
+		finalPayload.setSignature(signature(finalPayload, electionEventId, ballotBoxId));
+
+		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, finalPayload);
+		LOGGER.info("Final payload persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
+
+		return finalPayload;
+	}
+
+	private CryptoPrimitivesPayloadSignature signature(final Hashable payload, final String electionEventId, final String ballotBoxId) {
+		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentShuffle(electionEventId, ballotBoxId);
+
+		try {
+
+			final byte[] signature = signatureKeystoreServiceSdmTally.generateSignature(payload, additionalContextData);
+
+			return new CryptoPrimitivesPayloadSignature(signature, null);
+
+		} catch (final SignatureException se) {
+			throw new IllegalStateException(
+					String.format("Failed to sign payload [%s, %s]", payload.getClass().getSimpleName(), additionalContextData), se);
 		}
-		final ElGamalMultiRecipientPrivateKey EB_sk = new ElGamalMultiRecipientPrivateKey(secretKeyElements);
-		final ElGamalMultiRecipientKeyPair EB_pk_EB_sk = ElGamalMultiRecipientKeyPair.from(EB_sk, group.getGenerator());
-		final ElGamalMultiRecipientPublicKey EB_pk = EB_pk_EB_sk.getPublicKey();
-
-		final ImmutableList<String> i_aux = Stream.of(ee, bb, MIX_DEC_OFFLINE).collect(ImmutableList.toImmutableList());
-		final VerifiableShuffle c_mix_5_pi_mix_5 = mixnet.genVerifiableShuffle(c_dec_4, EB_pk);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_5 = c_mix_5_pi_mix_5.getShuffledCiphertexts();
-		final VerifiableDecryptions c_dec_5_pi_dec_5 = zeroKnowledgeProof.genVerifiableDecryptions(c_mix_5, EB_pk_EB_sk, i_aux);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_5 = c_dec_5_pi_dec_5.getCiphertexts();
-		final GroupVector<DecryptionProof, ZqGroup> pi_dec_5 = c_dec_5_pi_dec_5.getDecryptionProofs();
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = c_dec_5.stream()
-				.map(c_dec_5_i -> new ElGamalMultiRecipientMessage(c_dec_5_i.getPhi()))
-				.collect(GroupVector.toGroupVector());
-
-		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));
-		immutablePasswords.forEach(PW_i -> Arrays.fill(PW_i, '0'));
-
-		return new MixDecOfflineOutput(c_mix_5_pi_mix_5, m, pi_dec_5);
 	}
 }

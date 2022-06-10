@@ -14,9 +14,9 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.aggregator.AggregatorService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 
@@ -42,13 +42,13 @@ public class ReturnCodesPartialDecryptContributionsConsumer {
 		checkNotNull(correlationId, "Correlation Id should not be null");
 
 		final byte[] encodedResponse = message.getBody();
-		final PartiallyDecryptedEncryptedPCCPayload partiallyDecryptedEncryptedPCCPayload = objectMapper.readValue(encodedResponse,
-				PartiallyDecryptedEncryptedPCCPayload.class);
-		final ContextIds contextIds = partiallyDecryptedEncryptedPCCPayload.getPartiallyDecryptedEncryptedPCC().getContextIds();
+		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload = objectMapper.readValue(encodedResponse,
+				ControlComponentPartialDecryptPayload.class);
+		final ContextIds contextIds = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().getContextIds();
 		final String contextId = String.join("-",
 				Arrays.asList(contextIds.electionEventId(), contextIds.verificationCardSetId(),
 						contextIds.verificationCardId()));
-		final Integer nodeId = partiallyDecryptedEncryptedPCCPayload.getPartiallyDecryptedEncryptedPCC().getNodeId();
+		final Integer nodeId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().getNodeId();
 
 		commandFacade.saveResponse(encodedResponse, correlationId, contextId,
 				Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC, nodeId);

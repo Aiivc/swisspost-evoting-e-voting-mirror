@@ -28,7 +28,7 @@ import com.sun.net.httpserver.HttpServer;
 
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 import okhttp3.MediaType;
@@ -52,7 +52,7 @@ class ChoiceCodesComputationServiceTest {
 	private VotingCardSetRepository votingCardSetRepository;
 
 	@Mock
-	private ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
+	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 
 	private static void setUpHttpServer() {
 		try {
@@ -112,7 +112,7 @@ class ChoiceCodesComputationServiceTest {
 
 		when(votingCardSetRepository.list(anyMap())).thenReturn(VCS_LIST);
 
-		when(returnCodeGenerationRequestPayloadRepository.getCount(ELECTION_EVENT_ID, "123")).thenReturn(1);
+		when(setupComponentVerificationDataPayloadFileSystemRepository.getCount(ELECTION_EVENT_ID, "123")).thenReturn(1);
 
 		final String responseJson = "{\"verificationCardSetId\":\"123\",\"status\":\"COMPUTED\"}";
 		when(choiceCodesComputationService.executeCall(any()))

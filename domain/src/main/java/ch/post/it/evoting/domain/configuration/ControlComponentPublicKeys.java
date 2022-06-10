@@ -7,12 +7,12 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SchnorrProofDeserializer;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -49,7 +49,7 @@ public record ControlComponentPublicKeys(@JsonProperty int nodeId,
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(HashableBigInteger.from(BigInteger.valueOf(nodeId)), ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey);
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(HashableBigInteger.from(BigInteger.valueOf(nodeId)), ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey);
 	}
 }

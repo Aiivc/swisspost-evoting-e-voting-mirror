@@ -5,7 +5,6 @@
 													 http://xmlns.jcp.org/xml/ns/javaee/beans_1_1.xsd"
 			 bean-discovery-mode="all">
 	<decorators>
-		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.service.ballotbox.BallotBoxServiceDecorator</class>
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule.ElectionDatesRuleDecorator</class>
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule.MaxNumberOfAllowedVotesDecorator</class>
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.service.vote.VoteValidationServiceDecorator</class>

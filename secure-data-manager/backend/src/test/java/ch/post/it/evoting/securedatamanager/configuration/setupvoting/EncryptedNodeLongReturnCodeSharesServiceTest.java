@@ -6,33 +6,49 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.security.SignatureException;
 
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @DisplayName("EncryptedNodeLongCodeSharesService")
 class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 	private static final String WRONG_ID = "0123456789abcdef0123456789abcdef";
-	private static final String ELECTION_EVENT_ID = "8272a8061fb74d4bacfdf334d618636a";
-	private static final String VERIFICATION_CARD_SET_ID = "0e8a969a7f134428901ada7f9b4bb940";
+	private static final String ELECTION_EVENT_ID = "970d20971abc4b1bb53e7d98c6e84dee";
+	private static final String VERIFICATION_CARD_SET_ID = "1c007cb1885f47daaaf264d266a1154b";
 
-	private static EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
+	private EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
-	@BeforeAll
-	static void setUpAll() throws URISyntaxException {
+	private SignatureKeystoreService<Alias> sdmSignatureKeystoreServiceSdmConfig;
+	private VotingCardSetRepository votingCardSetRepository;
 
-		final Path path = Paths.get(EncryptedNodeLongReturnCodeSharesService.class.getResource("/encryptedNodeLongCodeSharesServiceTest").toURI());
+	@BeforeEach
+	void setup() throws URISyntaxException {
+		prepare("valid");
+	}
+
+	private void prepare(String dataset) throws URISyntaxException {
+		final Path path = Paths.get(EncryptedNodeLongReturnCodeSharesService.class.getResource("/encryptedNodeLongCodeSharesServiceTest").toURI())
+				.resolve(dataset);
 		final PathResolver pathResolver = new PathResolver(path.toString());
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final NodeContributionsResponsesFileRepository nodeContributionsResponsesFileRepository = new NodeContributionsResponsesFileRepository(
@@ -40,17 +56,24 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		final NodeContributionsResponsesService nodeContributionsResponsesService = new NodeContributionsResponsesService(
 				nodeContributionsResponsesFileRepository);
 
-		encryptedNodeLongReturnCodeSharesService = new EncryptedNodeLongReturnCodeSharesService(nodeContributionsResponsesService);
+		sdmSignatureKeystoreServiceSdmConfig = mock(SignatureKeystoreService.class);
+		votingCardSetRepository = mock(VotingCardSetRepository.class);
+
+		encryptedNodeLongReturnCodeSharesService = new EncryptedNodeLongReturnCodeSharesService(nodeContributionsResponsesService,
+				sdmSignatureKeystoreServiceSdmConfig, votingCardSetRepository);
 	}
 
 	@Test
 	@DisplayName("Combine node contributions")
-	void combine() {
+	void combine() throws SignatureException, ResourceNotFoundException {
+		final int expectedNodeSize = 4;
+		final int expectedListSize = 10;
+
+		when(sdmSignatureKeystoreServiceSdmConfig.verifySignature(any(), any(), any(), any())).thenReturn(true);
+		when(votingCardSetRepository.getNumberOfVotingCards(any(), any())).thenReturn(expectedListSize);
+
 		final EncryptedNodeLongReturnCodeShares encryptedNodeLongReturnCodeShares = encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID,
 				VERIFICATION_CARD_SET_ID);
-
-		final int expectedNodeSize = 4;
-		final int expectedListSize = 90;
 
 		assertAll(
 				() -> assertEquals(ELECTION_EVENT_ID, encryptedNodeLongReturnCodeShares.getElectionEventId()),
@@ -71,12 +94,50 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 	@Test
 	@DisplayName("Combine node contributions with wrong ids throws")
 	void combineWithWrongIds() {
-		assertAll(
-				() -> assertThrows(IllegalStateException.class,
-						() -> encryptedNodeLongReturnCodeSharesService.load(WRONG_ID, VERIFICATION_CARD_SET_ID)),
-				() -> assertThrows(IllegalStateException.class,
-						() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, WRONG_ID))
-		);
+		final String expectedMessage = "No node contributions responses.";
+
+		final IllegalStateException ex1 = assertThrows(IllegalStateException.class,
+				() -> encryptedNodeLongReturnCodeSharesService.load(WRONG_ID, VERIFICATION_CARD_SET_ID));
+		assertTrue(ex1.getMessage().startsWith(expectedMessage));
+
+		final IllegalStateException ex2 = assertThrows(IllegalStateException.class,
+				() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, WRONG_ID));
+		assertTrue(ex2.getMessage().startsWith(expectedMessage));
 	}
 
+	@Test
+	@DisplayName("Combine node contributions with invalid signature checks")
+	void combineWithInvalidSignature() throws SignatureException {
+		when(sdmSignatureKeystoreServiceSdmConfig.verifySignature(any(), any(), any(), any())).thenReturn(false);
+
+		final IllegalStateException ex1 = assertThrows(IllegalStateException.class,
+				() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
+		assertTrue(ex1.getMessage().startsWith("All return code generation response payloads must have a valid signature."));
+	}
+
+	@Test
+	@DisplayName("Combine node contributions with different length")
+	void combineWithDifferentLengthFromNodes() throws SignatureException, URISyntaxException, ResourceNotFoundException {
+		final int expectedListSize = 10;
+
+		prepare("invalid-different-length");
+		when(sdmSignatureKeystoreServiceSdmConfig.verifySignature(any(), any(), any(), any())).thenReturn(true);
+		when(votingCardSetRepository.getNumberOfVotingCards(any(), any())).thenReturn(expectedListSize);
+
+		final IllegalStateException ex1 = assertThrows(IllegalStateException.class,
+				() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
+		assertTrue(ex1.getMessage().startsWith(
+				"The number of verification card ids does not match the expected number of voting cards for this verification card set ID."));
+	}
+
+	@Test
+	@DisplayName("Combine node contributions with interrupted chunks")
+	void combineWithInterruptedChunks() throws SignatureException, URISyntaxException {
+		prepare("invalid-interrupted-chunks");
+		when(sdmSignatureKeystoreServiceSdmConfig.verifySignature(any(), any(), any(), any())).thenReturn(true);
+
+		final IllegalStateException ex1 = assertThrows(IllegalStateException.class,
+				() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
+		assertTrue(ex1.getMessage().startsWith("The chunk ID sequence is interrupted or incomplete."));
+	}
 }

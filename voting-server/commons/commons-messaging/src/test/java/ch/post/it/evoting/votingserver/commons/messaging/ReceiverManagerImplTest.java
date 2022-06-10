@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.commons.messaging;
 
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -92,8 +93,12 @@ public class ReceiverManagerImplTest {
 	}
 
 	@Test
-	public void testDestroyNoReceivers() throws MessagingException {
-		manager.destroy();
+	public void testDestroyNoReceivers() {
+		try {
+			manager.destroy();
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test

@@ -17,7 +17,9 @@ public interface EncryptedVerifiableVoteRepository extends CrudRepository<Encryp
 	@Query("select e from EncryptedVerifiableVoteEntity e where e.verificationCardEntity.verificationCardId = ?1")
 	Optional<EncryptedVerifiableVoteEntity> findByVerificationCardId(final String verificationCardId);
 
-	@Query("select e.verificationCardEntity.verificationCardId from EncryptedVerifiableVoteEntity e where e.verificationCardEntity.verificationCardSetEntity.verificationCardSetId = ?1 and e.verificationCardEntity.verificationCardStateEntity.confirmed = false")
+	@Query("select e.verificationCardEntity.verificationCardId from EncryptedVerifiableVoteEntity e "
+			+ "where e.verificationCardEntity.verificationCardSetEntity.verificationCardSetId = ?1 "
+			+ "and e.verificationCardEntity.verificationCardStateEntity.confirmed = true")
 	List<String> findAllConfirmedByVerificationCardSetId(final String verificationCardSetId);
 
 }

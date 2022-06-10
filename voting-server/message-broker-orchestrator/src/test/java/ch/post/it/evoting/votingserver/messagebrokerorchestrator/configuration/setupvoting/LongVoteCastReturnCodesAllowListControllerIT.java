@@ -24,10 +24,10 @@ import org.springframework.http.MediaType;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.domain.Context;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.IntegrationTestSupport;
 
@@ -50,7 +50,7 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 	void process() throws InterruptedException {
 		final Context context = Context.CONFIGURATION_SETUP_VOTING_LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST;
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
-		final LongVoteCastReturnCodesAllowListPayload payload = getLongVoteCastReturnCodesAllowListPayload();
+		final SetupComponentLVCCAllowListPayload payload = getLongVoteCastReturnCodesAllowListPayload();
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
 		//send request to controller
@@ -79,8 +79,8 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 	}
 
 	@NotNull
-	private LongVoteCastReturnCodesAllowListPayload getLongVoteCastReturnCodesAllowListPayload() {
-		return new LongVoteCastReturnCodesAllowListPayload(
+	private SetupComponentLVCCAllowListPayload getLongVoteCastReturnCodesAllowListPayload() {
+		return new SetupComponentLVCCAllowListPayload(
 				electionEventId,
 				verificationCardSetId,
 				Arrays.asList("1", "2"),

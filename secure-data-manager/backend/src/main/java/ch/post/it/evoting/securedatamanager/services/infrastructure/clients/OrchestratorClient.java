@@ -69,10 +69,10 @@ public interface OrchestratorClient {
 			@Path(Constants.BALLOT_BOX_ID)
 					String ballotBoxId);
 
-	@GET(Constants.BALLOT_BOX_PATH + "/mixnetShufflePayloads")
+	@GET(Constants.BALLOT_BOX_PATH + "/controlComponentShufflePayloads")
 	@Headers("Accept:application/json")
 	@Streaming
-	Call<ResponseBody> getMixnetShufflePayloads(
+	Call<ResponseBody> getControlComponentShufflePayloads(
 			@Path(Constants.TENANT_ID)
 					String tenantId,
 			@Path(Constants.ELECTION_EVENT_ID)
@@ -80,10 +80,10 @@ public interface OrchestratorClient {
 			@Path(Constants.BALLOT_BOX_ID)
 					String ballotBoxId);
 
-	@GET(Constants.BALLOT_BOX_PATH + "/mixnetInitialPayloads")
+	@GET(Constants.BALLOT_BOX_PATH + "/controlComponentBallotBoxPayloads")
 	@Headers("Accept:application/json")
 	@Streaming
-	Call<ResponseBody> getMixnetInitialPayloads(
+	Call<ResponseBody> getControlComponentBallotBoxPayloads(
 			@Path(Constants.TENANT_ID)
 					String tenantId,
 			@Path(Constants.ELECTION_EVENT_ID)

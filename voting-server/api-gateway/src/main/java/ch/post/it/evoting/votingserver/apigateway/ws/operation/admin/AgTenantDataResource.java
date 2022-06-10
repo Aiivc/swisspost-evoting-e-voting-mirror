@@ -22,8 +22,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.AuthenticationAdminClient;
-import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.ElectionInformationAdminClient;
-import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
@@ -48,17 +46,13 @@ public class AgTenantDataResource {
 	private static final String TENANT_PARAMETER = "tenantId";
 	private static final Logger LOGGER = LoggerFactory.getLogger(AgTenantDataResource.class);
 	private final XForwardedForFactory xForwardedForFactory = XForwardedForFactoryImpl.getInstance();
-	private final VoteVerificationAdminClient voteVerificationAdminClient;
-	private final ElectionInformationAdminClient electionInformationAdminClient;
 	private final AuthenticationAdminClient authenticationAdminClient;
 	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
-	AgTenantDataResource(AuthenticationAdminClient authenticationAdminClient, ElectionInformationAdminClient electionInformationAdminClient,
-			VoteVerificationAdminClient voteVerificationAdminClient, TrackIdGenerator trackIdGenerator) {
+	AgTenantDataResource(AuthenticationAdminClient authenticationAdminClient,
+			TrackIdGenerator trackIdGenerator) {
 		this.authenticationAdminClient = authenticationAdminClient;
-		this.electionInformationAdminClient = electionInformationAdminClient;
-		this.voteVerificationAdminClient = voteVerificationAdminClient;
 		this.trackIdGenerator = trackIdGenerator;
 	}
 
@@ -81,15 +75,9 @@ public class AgTenantDataResource {
 		try {
 			JsonObject au = RetrofitConsumer
 					.processResponse(authenticationAdminClient.checkTenantActivation(PATH_TENANT_DATA, tenantId, xForwardedFor, trackingId));
-			JsonObject ei = RetrofitConsumer
-					.processResponse(electionInformationAdminClient.checkTenantActivation(PATH_TENANT_DATA, tenantId, xForwardedFor, trackingId));
-			JsonObject vv = RetrofitConsumer
-					.processResponse(voteVerificationAdminClient.checkTenantActivation(PATH_TENANT_DATA, tenantId, xForwardedFor, trackingId));
 
 			JsonArray array = new JsonArray();
 			array.add(au);
-			array.add(ei);
-			array.add(vv);
 
 			return Response.ok(array.toString()).build();
 		} catch (RetrofitException rfE) {

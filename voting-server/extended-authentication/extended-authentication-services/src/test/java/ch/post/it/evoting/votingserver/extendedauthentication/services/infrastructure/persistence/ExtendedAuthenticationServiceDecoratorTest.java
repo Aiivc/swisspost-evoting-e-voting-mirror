@@ -3,12 +3,15 @@
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.persistence;
 
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -64,16 +67,20 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 	public void testSaveExtendedAuthenticationFromFileSuccess() throws IOException {
 
 		final Path tempFilePath = Files.createTempFile("testSecureLogWhenEntryPersistenceException.csv", null);
-		FileUtils.writeStringToFile(tempFilePath.toFile(), "1,2,4,5,6" + System.lineSeparator() + "1,2,3,4,5");
+		FileUtils.writeStringToFile(tempFilePath.toFile(), "1,2,4,5,6" + System.lineSeparator() + "1,2,3,4,5", (Charset) null);
 
-		extendedAuthenticationServiceDecorator.saveExtendedAuthenticationFromFile(tempFilePath, TENANT_ID, ELECTION_EVENT_ID, "adminBoardId");
+		try {
+			extendedAuthenticationServiceDecorator.saveExtendedAuthenticationFromFile(tempFilePath, TENANT_ID, ELECTION_EVENT_ID, "adminBoardId");
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test(expected = IOException.class)
 	public void testSaveExtendedAuthenticationFromFileFailsIO() throws IOException {
 
 		final Path tempFilePath = Files.createTempFile("testSecureLogWhenEntryPersistenceException.csv", null);
-		FileUtils.writeStringToFile(tempFilePath.toFile(), "1,2,4,5,6" + System.lineSeparator() + "1,2,3,4,5");
+		FileUtils.writeStringToFile(tempFilePath.toFile(), "1,2,4,5,6" + System.lineSeparator() + "1,2,3,4,5", (Charset) null);
 
 		doThrow(IOException.class).when(extendedAuthenticationService)
 				.saveExtendedAuthenticationFromFile(tempFilePath, TENANT_ID, ELECTION_EVENT_ID, "adminBoardId");
@@ -91,7 +98,8 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 		when(extendedAuthenticationService.renewExistingExtendedAuthentication(TENANT_ID, "oldAuthId", "newAuthId", "newSVK", ELECTION_EVENT_ID))
 				.thenReturn(extendedAuthentication);
 
-		extendedAuthenticationServiceDecorator.renewExistingExtendedAuthentication(TENANT_ID, "oldAuthId", "newAuthId", "newSVK", ELECTION_EVENT_ID);
+		assertNotNull(extendedAuthenticationServiceDecorator.renewExistingExtendedAuthentication(TENANT_ID, "oldAuthId", "newAuthId", "newSVK",
+				ELECTION_EVENT_ID));
 	}
 
 	@Test
@@ -106,12 +114,16 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 	}
 
 	@Test
-	public void testUpdateExistingExtendedAuthenticationSuccess() throws EntryPersistenceException {
+	public void testUpdateExistingExtendedAuthenticationSuccess() {
 		final ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
 		extendedAuthentication.setCredentialId("credentialId");
 		extendedAuthentication.setElectionEvent(ELECTION_EVENT_ID);
 
-		extendedAuthenticationServiceDecorator.updateExistingExtendedAuthentication(extendedAuthentication);
+		try {
+			extendedAuthenticationServiceDecorator.updateExistingExtendedAuthentication(extendedAuthentication);
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test
@@ -129,13 +141,17 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 	}
 
 	@Test
-	public void testSaveNewExtendedAuthenticationSuccess() throws DuplicateEntryException {
+	public void testSaveNewExtendedAuthenticationSuccess() {
 
 		final ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
 		extendedAuthentication.setCredentialId("credentialId");
 		extendedAuthentication.setElectionEvent(ELECTION_EVENT_ID);
 
-		extendedAuthenticationServiceDecorator.saveNewExtendedAuthentication(extendedAuthentication);
+		try {
+			extendedAuthenticationServiceDecorator.saveNewExtendedAuthentication(extendedAuthentication);
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test
@@ -161,7 +177,7 @@ public class ExtendedAuthenticationServiceDecoratorTest {
 
 		when(extendedAuthenticationService.authenticate(any(), any(), any(), any())).thenReturn(encryptedStartVotingKey);
 
-		extendedAuthenticationServiceDecorator.authenticate(TENANT_ID, AUTH_ID, EXTRA_PARAM, ELECTION_EVENT_ID);
+		assertNotNull(extendedAuthenticationServiceDecorator.authenticate(TENANT_ID, AUTH_ID, EXTRA_PARAM, ELECTION_EVENT_ID));
 	}
 
 	@Test

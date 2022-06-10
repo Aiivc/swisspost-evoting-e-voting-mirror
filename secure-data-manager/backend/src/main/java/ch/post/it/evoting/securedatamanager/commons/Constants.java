@@ -79,9 +79,11 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD = "choiceCodeGenerationRequestPayload.";
 
+	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD = "setupComponentTallyDataPayload.json";
+
 	public static final String CONFIG_FILE_NAME_PREFIX_CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD = "controlComponentPublicKeysPayload.";
 
-	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload.json";
+	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "ElectionEventContextPayload.json";
 
 	public static final String CONFIG_FILE_NAME_REPRESENTATIONS_CSV = "primes.csv";
 

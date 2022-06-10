@@ -38,7 +38,6 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 
 import jakarta.validation.constraints.NotNull;
-import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 
 /**
@@ -54,8 +53,8 @@ public class MixDecResource {
 	static final String PATH_BALLOT_BOXES = BASE_PATH + "/ballotboxes";
 	static final String PATH_BALLOT_BOX = BASE_PATH + "/ballotbox/{ballotBoxId}";
 	static final String PATH_STATUS = PATH_BALLOT_BOX + "/status";
-	static final String PATH_MIXNET_INITIAL_PAYLOADS = PATH_BALLOT_BOX + "/mixnetInitialPayloads";
-	static final String PATH_MIXNET_SHUFFLE_PAYLOADS = PATH_BALLOT_BOX + "/mixnetShufflePayloads";
+	static final String PATH_MIXNET_INITIAL_PAYLOADS = PATH_BALLOT_BOX + "/controlComponentBallotBoxPayloads";
+	static final String PATH_MIXNET_SHUFFLE_PAYLOADS = PATH_BALLOT_BOX + "/controlComponentShufflePayloads";
 	static final String PATH_PARAMETER_TENANT_ID = "tenantId";
 	static final String PATH_PARAMETER_ELECTION_EVENT_ID = "electionEventId";
 	static final String PATH_PARAMETER_BALLOT_BOX_ID = "ballotBoxId";
@@ -151,7 +150,7 @@ public class MixDecResource {
 	@GET
 	@Produces(MediaType.APPLICATION_JSON)
 	@Path(PATH_MIXNET_INITIAL_PAYLOADS)
-	public Response getMixnetInitialPayloads(
+	public Response getControlComponentBallotBoxPayloads(
 			@PathParam(PATH_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
@@ -170,7 +169,7 @@ public class MixDecResource {
 
 		try {
 			ResponseBody response = RetrofitConsumer.processResponse(orchestratorClient
-					.getMixnetInitialPayloads(MIX_DEC_PATH, tenantId, electionEventId, ballotBoxId, originator, signature, xForwardedFor,
+					.getControlComponentBallotBoxPayloads(MIX_DEC_PATH, tenantId, electionEventId, ballotBoxId, originator, signature, xForwardedFor,
 							trackingId));
 
 			return Response.ok().entity(response.byteStream()).build();
@@ -196,7 +195,7 @@ public class MixDecResource {
 	@GET
 	@Produces(MediaType.APPLICATION_JSON)
 	@Path(PATH_MIXNET_SHUFFLE_PAYLOADS)
-	public Response getMixnetShufflePayloads(
+	public Response getControlComponentShufflePayloads(
 			@PathParam(PATH_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(PATH_PARAMETER_ELECTION_EVENT_ID)
@@ -215,7 +214,7 @@ public class MixDecResource {
 
 		try {
 			ResponseBody response = RetrofitConsumer.processResponse(orchestratorClient
-					.getMixnetShufflePayloads(MIX_DEC_PATH, tenantId, electionEventId, ballotBoxId, originator, signature, xForwardedFor,
+					.getControlComponentShufflePayloads(MIX_DEC_PATH, tenantId, electionEventId, ballotBoxId, originator, signature, xForwardedFor,
 							trackingId));
 
 			return Response.ok().entity(response.byteStream()).build();

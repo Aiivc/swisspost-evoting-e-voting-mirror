@@ -25,6 +25,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.MappingIterator;
@@ -44,6 +45,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class VotingCardSetPreparationService {
 
 	@VisibleForTesting

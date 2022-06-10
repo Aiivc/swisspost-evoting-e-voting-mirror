@@ -8,7 +8,6 @@
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.castcode.VoteCastCode</class>
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxInformation</class>
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBox</class>
-		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.tenant.TenantKeystore</class>
 		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.model.platform.PlatformCertificate</class>
 		<properties>
 			<property name="hibernate.hbm2ddl.auto" value="create-drop"/>

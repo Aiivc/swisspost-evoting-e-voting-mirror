@@ -16,7 +16,6 @@ import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -60,7 +59,7 @@ public class FileSignerService {
 		checkArgument(!fieldsToSign.isEmpty());
 
 		// Build a hash of the fields to sign
-		final List<HashableString> hashableFields = fieldsToSign.values().stream().map(HashableString::from).collect(Collectors.toList());
+		final List<HashableString> hashableFields = fieldsToSign.values().stream().map(HashableString::from).toList();
 		final byte[] fieldsBytes = hashService.recursiveHash(HashableList.from(hashableFields));
 
 		final byte[] signature;
@@ -92,7 +91,7 @@ public class FileSignerService {
 
 		// Build a hash of the fields to sign
 		final List<HashableString> hashableFields = fileSignature.getSigned().values().stream().map(HashableString::from)
-				.collect(Collectors.toList());
+				.toList();
 		final byte[] fieldsBytes = hashService.recursiveHash(HashableList.from(hashableFields));
 
 		try (final InputStream sourceStream = Files.newInputStream(sourcePath)) {

@@ -33,7 +33,7 @@ public class FailedAuthenticationVotingCardsItemWriter extends AbstractCSVWriter
 	@Override
 	protected String[] extractValues(final FailedAuthenticationVotingCardItem failedAuthenticationVotingCardItem) {
 
-		return new String[] { failedAuthenticationVotingCardItem.getVotingCardId(), MAX_ALLOWED_NUMBER_OF_ATTEMPTS };
+		return new String[] { failedAuthenticationVotingCardItem.votingCardId(), MAX_ALLOWED_NUMBER_OF_ATTEMPTS };
 	}
 
 }

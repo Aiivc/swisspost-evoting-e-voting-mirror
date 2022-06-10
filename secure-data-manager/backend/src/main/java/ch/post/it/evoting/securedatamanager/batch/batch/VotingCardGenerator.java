@@ -6,15 +6,12 @@ package ch.post.it.evoting.securedatamanager.batch.batch;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENCREDAT_ERROR_DERIVING_CREDENTIAL_ID;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENCREDAT_SUCCESS_CREDENTIAL_ID_DERIVED;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_ERROR_DERIVING_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY;
-import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_ERROR_GENERATING_SVK;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_ERROR_GENERATING_VCID;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_SUCCESS_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY_DERIVED;
-import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_SUCCESS_SVK_GENERATED;
 import static ch.post.it.evoting.securedatamanager.config.commons.config.logevents.ConfigGeneratorLogEvents.GENSVPK_SUCCESS_VCIDS_GENERATED;
 import static java.util.Arrays.fill;
 
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
@@ -52,7 +49,7 @@ import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapa
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VotingCardCredentialDataPackGenerator;
-import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.StartVotingKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 
 /**
  * Executes the batch part of the voting card generation process.
@@ -70,7 +67,6 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 	private final int numberOfVotingCards;
 	private final CryptoAPIPBKDFDeriver pbkdfDeriver;
 	private final VotersParametersHolder holder;
-	private final JobExecutionObjectContext objectContext;
 	private final ExtendedAuthenticationService extendedAuthenticationService;
 	private final StartVotingKeyService startVotingKeyService;
 	private final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator;
@@ -84,11 +80,11 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 			@Qualifier("verificationCardCredentialDataPackGeneratorWithJobScope")
 			final VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorWithJobScope,
 			final PrimitivesServiceAPI primitivesService,
+			@Qualifier("jobExecutionObjectContext")
 			final JobExecutionObjectContext objectContext,
 			@Value("#{jobExecution}")
 			final JobExecution jobExecution,
 			final Random random) {
-		this.objectContext = objectContext;
 		this.extendedAuthenticationService = extendedAuthenticationService;
 		this.startVotingKeyService = startVotingKeyService;
 		this.votingCardCredentialDataPackGenerator = votingCardCredentialDataPackGenerator;
@@ -99,8 +95,7 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 		this.verificationCardSetId = jobExecutionContext.getVerificationCardSetId();
 		this.votingCardSetId = jobExecutionContext.getVotingCardSetId();
 		this.numberOfVotingCards = jobExecutionContext.getNumberOfVotingCards();
-		this.holder = this.objectContext.get(jobExecutionContext.getJobInstanceId(), VotersParametersHolder.class);
-
+		this.holder = objectContext.get(jobExecutionContext.getJobInstanceId(), VotersParametersHolder.class);
 	}
 
 	@VisibleForTesting
@@ -113,13 +108,12 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 				.resolve(verificationCardSetId).resolve(verificationCardId + Constants.KEY);
 
 		try {
-			return new String(Files.readAllBytes(ballotCastingKeyPath), StandardCharsets.UTF_8);
+			return Files.readString(ballotCastingKeyPath);
 		} catch (final IOException e) {
 			throw new IllegalStateException(
 					String.format("Error retrieving the ballot casting key for the base path %s, verificationCardSetId %s and verificationCardId %s.",
 							basePath, verificationCardSetId, verificationCardId), e);
 		}
-
 	}
 
 	@Override
@@ -138,7 +132,7 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 			final String votingCardId = generateVotingCardId(electionEventId);
 			final String ballotId = jobExecutionContext.getBallotId();
 			final String ballotBoxId = jobExecutionContext.getBallotBoxId();
-			final String startVotingKey = generateStartVotingKey(electionEventId);
+			final String startVotingKey = startVotingKeyService.load(electionEventId, verificationCardSetId, verificationCardId);
 			final String credentialId = generateCredentialId(pbkdfDeriver, electionEventId, saltCredentialId, startVotingKey);
 
 			keystoreSymmetricEncryptionKey = generateKeystoreSymmetricEncryptionKey(pbkdfDeriver, electionEventId, saltKeystoreSymmetricEncryptionKey,
@@ -240,26 +234,6 @@ public class VotingCardGenerator implements ItemProcessor<VerificationCardIdValu
 				GENSVPK_SUCCESS_KEYSTORE_SYMMETRIC_ENCRYPTION_KEY_DERIVED.getInfo(), electionEventId, votingCardSetId, numberOfVotingCards);
 
 		return keystoreSymmetricEncryptionKey;
-	}
-
-	private String generateStartVotingKey(final String electionEventId) {
-		final String startVotingKey;
-
-		try {
-			startVotingKey = startVotingKeyService.generateStartVotingKey();
-		} catch (final Exception e) {
-			// error when generating the Start Voting Key
-			LOGGER.error("{}. [electionEventId: {}, votingCardSetId: {}, voting card size: {}]", GENSVPK_ERROR_GENERATING_SVK.getInfo(),
-					electionEventId, holder.getVotingCardSetID(), numberOfVotingCards);
-
-			throw new CreateVotingCardSetException(GENSVPK_ERROR_GENERATING_SVK.getInfo() + ":" + e.getMessage(), e);
-		}
-
-		// success - Start Voting Key successfully generated
-		LOGGER.info("{}. [electionEventId: {}, votingCardSetId: {}, voting card size: {}]", GENSVPK_SUCCESS_SVK_GENERATED.getInfo(), electionEventId,
-				votingCardSetId, numberOfVotingCards);
-
-		return startVotingKey;
 	}
 
 	private char[] getDerivedBytesInHEX(final CryptoAPIPBKDFDeriver derived, final byte[] salt, final String inputString)

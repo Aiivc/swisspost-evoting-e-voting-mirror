@@ -51,6 +51,7 @@ angular
 		'splash',
 		'members',
 		'reconstructMembers',
+		'membersPasswords'
 	])
 
 	.config(function ($compileProvider, $provide) {

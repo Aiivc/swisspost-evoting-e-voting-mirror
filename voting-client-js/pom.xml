@@ -5,12 +5,12 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.14.2.1</version>
+		<version>0.14.3.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>voting-client-js</artifactId>
-	<version>0.14.2.1</version>
+	<version>0.14.3.0</version>
 	<packaging>pom</packaging>
 	<name>Voting Client (Javascript library)</name>
 

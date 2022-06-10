@@ -5,15 +5,6 @@
 				 version="2.5">
 
 	<filter>
-		<filter-name>TenantFilter</filter-name>
-		<filter-class>ch.post.it.evoting.votingserver.filter.EiTenantFilter</filter-class>
-	</filter>
-	<filter-mapping>
-		<filter-name>TenantFilter</filter-name>
-		<url-pattern>/*</url-pattern>
-	</filter-mapping>
-
-	<filter>
 		<filter-name>SignedRequestFilter</filter-name>
 		<filter-class>ch.post.it.evoting.votingserver.commons.infrastructure.remote.filter.SignedRequestFilter</filter-class>
 		<init-param>
@@ -25,9 +16,5 @@
 		<filter-name>SignedRequestFilter</filter-name>
 		<url-pattern>/*</url-pattern>
 	</filter-mapping>
-
-	<listener>
-		<listener-class>ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.log.EiContextListener</listener-class>
-	</listener>
 
 </web-app>

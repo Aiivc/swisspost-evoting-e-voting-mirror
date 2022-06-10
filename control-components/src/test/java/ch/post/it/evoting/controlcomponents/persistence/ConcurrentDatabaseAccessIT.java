@@ -27,17 +27,17 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import com.google.common.base.Strings;
 
-import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
-import ch.post.it.evoting.controlcomponents.WithTestKeyStore;
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventRepository;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.VerificationCard;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateRepository;
+import ch.post.it.evoting.controlcomponents.WithTestKeyStore;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;

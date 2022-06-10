@@ -277,7 +277,7 @@ describe('candidate-pre-selector component', () => {
 
 		[null, {isBlank: true}].forEach(candidate => {
 
-			xit('adds a writein candidate representation if selected candidate is/has ' + JSON.stringify(candidate) + ' and writein view model is added', () => {
+			xit(`adds a writein candidate representation if selected candidate is/has ${JSON.stringify(candidate)} and writein view model is added`, () => {
 
 				spyOn(ContestService, 'addWriteInCandidate');
 

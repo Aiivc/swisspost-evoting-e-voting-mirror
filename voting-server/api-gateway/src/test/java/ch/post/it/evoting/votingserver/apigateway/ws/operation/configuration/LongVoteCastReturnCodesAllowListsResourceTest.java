@@ -33,9 +33,9 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.slf4j.Logger;
 
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayload;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
@@ -104,7 +104,7 @@ class LongVoteCastReturnCodesAllowListResourceTest extends JerseyTest {
 		final String electionEventId = new RandomService().genRandomBase16String(32).toLowerCase();
 		final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
 
-		final LongVoteCastReturnCodesAllowListPayload request = new LongVoteCastReturnCodesAllowListPayload(electionEventId, verificationCardSetId,
+		final SetupComponentLVCCAllowListPayload request = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
 				Arrays.asList("1", "2"), new CryptoPrimitivesPayloadSignature(new byte[0], new X509Certificate[0]));
 
 		@SuppressWarnings("unchecked")

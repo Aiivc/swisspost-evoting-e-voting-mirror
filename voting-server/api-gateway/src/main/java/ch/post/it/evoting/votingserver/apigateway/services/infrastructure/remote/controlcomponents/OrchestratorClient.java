@@ -84,10 +84,10 @@ public interface OrchestratorClient {
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 					String trackingId);
 
-	@GET("{pathMixDecrypt}/secured/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mixnetInitialPayloads")
+	@GET("{pathMixDecrypt}/secured/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/controlComponentBallotBoxPayloads")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
 	@Streaming
-	Call<ResponseBody> getMixnetInitialPayloads(
+	Call<ResponseBody> getControlComponentBallotBoxPayloads(
 			@Path(Constants.PARAMETER_PATH_MIX_DECRYPT)
 					String pathMixDecrypt,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
@@ -109,10 +109,10 @@ public interface OrchestratorClient {
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 					String trackingId);
 
-	@GET("{pathMixDecrypt}/secured/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mixnetShufflePayloads")
+	@GET("{pathMixDecrypt}/secured/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/controlComponentShufflePayloads")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
 	@Streaming
-	Call<ResponseBody> getMixnetShufflePayloads(
+	Call<ResponseBody> getControlComponentShufflePayloads(
 			@Path(Constants.PARAMETER_PATH_MIX_DECRYPT)
 					String pathMixDecrypt,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)

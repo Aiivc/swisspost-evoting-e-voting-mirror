@@ -26,7 +26,7 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId ee, the election event ID.
 	 * @return The additional context data for the message ( pkCCRj , ELpk,j , πELpk,j ).
 	 */
-	public static Hashable onlineCCKeys(int nodeId, String electionEventId) {
+	public static Hashable controlComponentKeys(final int nodeId, final String electionEventId) {
 
 		return HashableList.of(HashableString.from("OnlineCC keys"), HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(electionEventId));
@@ -37,7 +37,7 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardSetId vcs, the ID of the verification card set.
 	 * @return The additional context data for the message ( vc,K, cpCC, cck, LpCC ).
 	 */
-	public static Hashable verificationData(String electionEventId, String verificationCardSetId) {
+	public static Hashable setupComponentVerificationData(final String electionEventId, final String verificationCardSetId) {
 
 		return HashableList.of(HashableString.from("verification data"), HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId));
@@ -49,18 +49,18 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardSetId vcs, the ID of the verification card set.
 	 * @return The additional context data for the message (Kj ,Kcj , cexpPCC,j , cexpCK,j , πexpPCC,j , πexpCK,j ).
 	 */
-	public static Hashable encryptedCodeShares(int nodeId, String electionEventId, String verificationCardSetId) {
+	public static Hashable controlComponentCodeShares(final int nodeId, final String electionEventId, final String verificationCardSetId) {
 
 		return HashableList.of(HashableString.from("encrypted code shares"), HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(electionEventId), HashableString.from(verificationCardSetId));
 	}
 
 	/**
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @param electionEventId       the election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the verification card set id. Must be non-null and a valid UUID.
-	 * @return The additional context data for the message LlVCC.
+	 * @return The additional context data for the message L<sub>lVCC</sub>.
 	 */
-	public static Hashable longVoteCastReturnCodesAllowList(final String electionEventId, final String verificationCardSetId) {
+	public static Hashable setupComponentLVCCAllowList(final String electionEventId, final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
@@ -73,16 +73,26 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardSetId vcs, the ID of the verification card set.
 	 * @return The additional context data for the message CMtable.
 	 */
-	public static Hashable cmTable(String electionEventId, String verificationCardSetId) {
+	public static Hashable setupComponentCMTable(final String electionEventId, final String verificationCardSetId) {
 
 		return HashableList.of(HashableString.from("cm table"), HashableString.from(electionEventId), HashableString.from(verificationCardSetId));
+	}
+
+	/**
+	 * @param electionEventId       ee, the election event ID.
+	 * @param verificationCardSetId vcs, the ID of the verification card set.
+	 * @return The additional context data for the message VCks.
+	 */
+	public static Hashable setupComponentVerificationCardKeyStores(final String electionEventId, final String verificationCardSetId) {
+
+		return HashableList.of(HashableString.from("vc keystore"), HashableString.from(electionEventId), HashableString.from(verificationCardSetId));
 	}
 
 	/**
 	 * @param electionEventId ee, the election event ID.
 	 * @return The additional context data for the message ( Hash_1, ..., Hash_k ).
 	 */
-	public static Hashable electoralBoardHashes(String electionEventId) {
+	public static Hashable electoralBoardHashes(final String electionEventId) {
 
 		return HashableList.of(HashableString.from("electoral board hashes"), HashableString.from(electionEventId));
 	}
@@ -91,18 +101,19 @@ public final class ChannelSecurityContextData {
 	 * @param electionEventId ee, the election event ID.
 	 * @return The additional context data for the message ( {pkCCRj}4j=1, pkCCR, {ELpk,j}4j=1, EBpk, ELpk).
 	 */
-	public static Hashable publicKeys(String electionEventId) {
+	public static Hashable setupComponentPublicKeys(final String electionEventId) {
 
 		return HashableList.of(HashableString.from("public keys"), HashableString.from("setup"), HashableString.from(electionEventId));
 	}
 
 	/**
-	 * @param electionEventId ee, the election event ID.
-	 * @return The additional context data for the message pTable.
+	 * @param electionEventId       ee, the election event ID.
+	 * @param verificationCardSetId vcs, the verification card set ID.
+	 * @return The additional context data for the message ( vc, K, pTable ).
 	 */
-	public static Hashable mappingTable(String electionEventId) {
+	public static Hashable setupComponentTallyData(final String electionEventId, final String verificationCardSetId) {
 
-		return HashableList.of(HashableString.from("mapping table"), HashableString.from(electionEventId));
+		return HashableList.of(HashableString.from("tally data"), HashableString.from(electionEventId), HashableString.from(verificationCardSetId));
 	}
 
 	/**
@@ -111,7 +122,7 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardId    vcid, the ID of the verification card.
 	 * @return The additional context data for the message ( E1, E2, e E1, πExp, πEqEnc ).
 	 */
-	public static Hashable encryptedVote(String electionEventId, String verificationCardSetId, String verificationCardId) {
+	public static Hashable votingServerVote(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
 
 		return HashableList.of(HashableString.from("encrypted vote"), HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId), HashableString.from(verificationCardId));
@@ -124,7 +135,8 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardId    vcid, the ID of the verification card.
 	 * @return The additional context data for the message ( dj, πdecPCC,j ).
 	 */
-	public static Hashable partialDecrypt(int nodeId, String electionEventId, String verificationCardSetId, String verificationCardId) {
+	public static Hashable controlComponentPartialDecrypt(final int nodeId, final String electionEventId, final String verificationCardSetId,
+			final String verificationCardId) {
 
 		return HashableList.of(HashableString.from("partial decrypt"), HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(electionEventId), HashableString.from(verificationCardSetId), HashableString.from(verificationCardId));
@@ -137,7 +149,8 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardId    vcid, the ID of the verification card.
 	 * @return The additional context data for the message lCCj,id.
 	 */
-	public static Hashable lccShare(int nodeId, String electionEventId, String verificationCardSetId, String verificationCardId) {
+	public static Hashable controlComponentLCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
+			final String verificationCardId) {
 
 		return HashableList.of(HashableString.from("lcc share"), HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(electionEventId), HashableString.from(verificationCardSetId), HashableString.from(verificationCardId));
@@ -149,7 +162,7 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardId    vcid, the ID of the verification card.
 	 * @return The additional context data for the message CKid.
 	 */
-	public static Hashable confirmationKey(String electionEventId, String verificationCardSetId, String verificationCardId) {
+	public static Hashable votingServerConfirm(final String electionEventId, final String verificationCardSetId, final String verificationCardId) {
 
 		return HashableList.of(HashableString.from("confirmation key"), HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
@@ -163,7 +176,8 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardId    vcid, the ID of the verification card.
 	 * @return The additional context data for the message hlVCCid,j.
 	 */
-	public static Hashable hlvcc(int nodeId, String electionEventId, String verificationCardSetId, String verificationCardId) {
+	public static Hashable controlComponenthlVCC(final int nodeId, final String electionEventId, final String verificationCardSetId,
+			final String verificationCardId) {
 
 		return HashableList.of(HashableString.from("hlvcc"), HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(electionEventId), HashableString.from(verificationCardSetId), HashableString.from(verificationCardId));
@@ -176,7 +190,8 @@ public final class ChannelSecurityContextData {
 	 * @param verificationCardId    vcid, the ID of the verification card.
 	 * @return The additional context data for the message lVCCid,j.
 	 */
-	public static Hashable lvccShare(int nodeId, String electionEventId, String verificationCardSetId, String verificationCardId) {
+	public static Hashable controlComponentlVCCShare(final int nodeId, final String electionEventId, final String verificationCardSetId,
+			final String verificationCardId) {
 
 		return HashableList.of(HashableString.from("lvcc share"), HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(electionEventId), HashableString.from(verificationCardSetId), HashableString.from(verificationCardId));
@@ -185,9 +200,9 @@ public final class ChannelSecurityContextData {
 	/**
 	 * @param electionEventId ee, the election event ID.
 	 * @param ballotBoxId     bb, the election event ID.
-	 * @return The additional context data for the message cinit,1.
+	 * @return The additional context data for the message c<sub>init,1</sub>.
 	 */
-	public static Hashable ballotbox(String electionEventId, String ballotBoxId) {
+	public static Hashable controlComponentBallotbox(final String electionEventId, final String ballotBoxId) {
 
 		return HashableList.of(HashableString.from("ballotbox"), HashableString.from(electionEventId), HashableString.from(ballotBoxId));
 	}
@@ -196,9 +211,9 @@ public final class ChannelSecurityContextData {
 	 * @param nodeId          j, the ID of the node.
 	 * @param electionEventId ee, the election event ID.
 	 * @param ballotBoxId     bb, the election event ID.
-	 * @return The additional context data for the message ( cmix,j , πmix,j , cdec,j , πdec,j ).
+	 * @return The additional context data for the message (c<sub>mix,j</sub>, π<sub>mix,j</sub>, c<sub>dec,j</sub>, π<sub>dec,j</sub>).
 	 */
-	public static Hashable shuffle(int nodeId, String electionEventId, String ballotBoxId) {
+	public static Hashable controlComponentShuffle(final int nodeId, final String electionEventId, final String ballotBoxId) {
 
 		return HashableList.of(HashableString.from("shuffle"), HashableBigInteger.from(BigInteger.valueOf(nodeId)),
 				HashableString.from(electionEventId), HashableString.from(ballotBoxId));
@@ -207,9 +222,9 @@ public final class ChannelSecurityContextData {
 	/**
 	 * @param electionEventId ee, the election event ID.
 	 * @param ballotBoxId     bb, the election event ID.
-	 * @return The additional context data for the message ( cmix,5, πmix,5,m, πdec,5 ).
+	 * @return The additional context data for the message ( c<sub>mix,5</sub>, π<sub>mix,5</sub>, m, π<sub>dec,5</sub>).
 	 */
-	public static Hashable shuffleOffline(String electionEventId, String ballotBoxId) {
+	public static Hashable tallyComponentShuffle(final String electionEventId, final String ballotBoxId) {
 
 		return HashableList.of(HashableString.from("shuffle"), HashableString.from("offline"), HashableString.from(electionEventId),
 				HashableString.from(ballotBoxId));
@@ -220,7 +235,7 @@ public final class ChannelSecurityContextData {
 	 * @param ballotBoxId     bb, the election event ID.
 	 * @return The additional context data for the message Lvotes.
 	 */
-	public static Hashable decodedVotes(String electionEventId, String ballotBoxId) {
+	public static Hashable tallyComponentVotes(final String electionEventId, final String ballotBoxId) {
 
 		return HashableList.of(HashableString.from("decoded votes"), HashableString.from(electionEventId), HashableString.from(ballotBoxId));
 	}

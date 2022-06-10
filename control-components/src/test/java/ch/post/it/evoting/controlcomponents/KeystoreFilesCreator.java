@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.controlcomponents;
 
@@ -53,7 +53,7 @@ public final class KeystoreFilesCreator {
 		final GenKeysAndCertOutput keyAndCertificate = generatePrivateKeyAndCertificate();
 		final KeyStore keyStore = KeyStore.getInstance("JKS");
 		keyStore.load(null, password.toCharArray());
-		keyStore.setKeyEntry(alias, keyAndCertificate.getPrivateKey(), "".toCharArray(), new Certificate[] { keyAndCertificate.getCertificate() });
+		keyStore.setKeyEntry(alias, keyAndCertificate.privateKey(), "".toCharArray(), new Certificate[] { keyAndCertificate.certificate() });
 
 		createEntriesForOtherComponents(keyStore, alias);
 
@@ -64,9 +64,9 @@ public final class KeystoreFilesCreator {
 		Stream.of(Alias.values()).filter(alias -> !alias.get().equals(excludedAlias)).forEach(alias -> {
 			final GenKeysAndCertOutput keyAndCertificate = generatePrivateKeyAndCertificate();
 			try {
-				keyStore.setKeyEntry(alias.get(), keyAndCertificate.getPrivateKey(), "".toCharArray(),
-						new Certificate[] { keyAndCertificate.getCertificate() });
-			} catch (KeyStoreException e) {
+				keyStore.setKeyEntry(alias.get(), keyAndCertificate.privateKey(), "".toCharArray(),
+						new Certificate[] { keyAndCertificate.certificate() });
+			} catch (final KeyStoreException e) {
 				throw new RuntimeException(e);
 			}
 		});

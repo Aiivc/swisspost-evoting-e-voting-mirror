@@ -5,7 +5,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>0.14.2.1</version>
+	<version>0.14.3.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -13,7 +13,7 @@
 		<module>evoting-dependencies</module>
 		<module>cryptolib</module>
 		<module>domain</module>
-		<module>distributed-processing</module>
+		<module>command-messaging</module>
 		<module>voting-server</module>
 		<module>control-components</module>
 		<module>secure-data-manager</module>
@@ -33,7 +33,7 @@
 	</modules>
 
 	<properties>
-		<jacoco.version>0.8.7</jacoco.version>
+		<jacoco.version>0.8.8</jacoco.version>
 
 		<maven.compiler.release>17</maven.compiler.release>
 
@@ -46,7 +46,7 @@
 		<maven-release-plugin.version>3.0.0-M5</maven-release-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2022-06-02T13:41:10+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2022-06-10T15:47:06+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

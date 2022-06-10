@@ -36,7 +36,7 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSe
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
@@ -76,9 +76,9 @@ public class SdmDatabaseConfig {
 			final IdleStatusService idleStatusService,
 			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository) {
+			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
 		return new VotingCardSetDownloadService(idleStatusService, votingCardSetChoiceCodesService, configurationEntityStatusService,
-				returnCodeGenerationRequestPayloadRepository);
+				setupComponentVerificationDataPayloadFileSystemRepository);
 	}
 
 	@Bean

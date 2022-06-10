@@ -16,9 +16,6 @@
 		<url-pattern>/*</url-pattern>
 	</filter-mapping>
 	<listener>
-		<listener-class>ch.post.it.evoting.votingserver.orchestrator.infrastructure.logging.OrchestratorLoggerContextListener</listener-class>
-	</listener>
-	<listener>
 		<listener-class>ch.post.it.evoting.votingserver.orchestrator.choicecodes.infrastructure.queues.OrchestratorChoiceCodesQueuesContextListener
 		</listener-class>
 	</listener>

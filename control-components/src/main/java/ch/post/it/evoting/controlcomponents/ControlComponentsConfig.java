@@ -23,8 +23,6 @@ import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.api.stores.StoresServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.PollingAsymmetricServiceFactory;
 import ch.post.it.evoting.cryptolib.certificates.service.PollingCertificatesServiceFactory;
-import ch.post.it.evoting.cryptolib.certificates.utils.CryptolibPayloadSigningCertificateValidator;
-import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificateValidator;
 import ch.post.it.evoting.cryptolib.primitives.service.PollingPrimitivesServiceFactory;
 import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
@@ -39,10 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
-import ch.post.it.evoting.domain.election.payload.sign.CryptolibPayloadSigner;
-import ch.post.it.evoting.domain.election.payload.sign.PayloadSigner;
-import ch.post.it.evoting.domain.election.payload.verify.CryptolibPayloadVerifier;
-import ch.post.it.evoting.domain.election.payload.verify.PayloadVerifier;
 
 @Configuration
 public class ControlComponentsConfig {
@@ -95,22 +89,6 @@ public class ControlComponentsConfig {
 	@Bean
 	Mixnet mixnet() {
 		return new MixnetService();
-	}
-
-	@Bean
-	public PayloadSigner payloadSigner(final AsymmetricServiceAPI asymmetricService) {
-		return new CryptolibPayloadSigner(asymmetricService);
-	}
-
-	@Bean
-	public PayloadSigningCertificateValidator certificateChainValidator() {
-		return new CryptolibPayloadSigningCertificateValidator();
-	}
-
-	@Bean
-	public PayloadVerifier payloadVerifier(final AsymmetricServiceAPI asymmetricService,
-			final PayloadSigningCertificateValidator certificateChainValidator) {
-		return new CryptolibPayloadVerifier(asymmetricService, certificateChainValidator);
 	}
 
 	@Bean

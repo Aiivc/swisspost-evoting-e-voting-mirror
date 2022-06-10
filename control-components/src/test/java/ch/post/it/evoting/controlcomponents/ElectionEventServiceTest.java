@@ -21,9 +21,9 @@ import org.springframework.boot.test.mock.mockito.SpyBean;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;

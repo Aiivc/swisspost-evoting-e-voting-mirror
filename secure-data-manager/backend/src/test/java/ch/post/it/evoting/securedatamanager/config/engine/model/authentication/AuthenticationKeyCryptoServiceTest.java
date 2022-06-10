@@ -20,11 +20,11 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.AuthenticationDerivedElement;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.AuthenticationKey;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.StartVotingKey;
-import ch.post.it.evoting.securedatamanager.config.engine.SpringConfigTest;
+import ch.post.it.evoting.securedatamanager.config.engine.TestSpringConfig;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.AuthenticationKeyCryptoService;
 
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = SpringConfigTest.class, loader = AnnotationConfigContextLoader.class)
+@ContextConfiguration(classes = TestSpringConfig.class, loader = AnnotationConfigContextLoader.class)
 class AuthenticationKeyCryptoServiceTest {
 
 	private static final StartVotingKey startVotingKey = StartVotingKey.ofValue("zpfrcmn28mcct4pf682w");

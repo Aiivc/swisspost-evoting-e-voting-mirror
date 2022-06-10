@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
@@ -12,14 +14,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.util.TestPropertyValues;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
-import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 
 @SpringBootTest
 @ContextConfiguration(initializers = WithKeyStoreTest.Initializer.class)
-@ActiveProfiles("test")
 public abstract class WithKeyStoreTest {
 
 	@TempDir
@@ -29,16 +29,26 @@ public abstract class WithKeyStoreTest {
 
 		@Override
 		public void initialize(final ConfigurableApplicationContext applicationContext) {
+			createSdmKeystore("config", applicationContext, Alias.SDM_CONFIG);
+			createSdmKeystore("tally", applicationContext, Alias.SDM_TALLY);
+		}
 
-			final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.jks").toString();
-			final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
+		private void createSdmKeystore(String directoryName, ConfigurableApplicationContext applicationContext, Alias alias) {
+			try {
+				Files.createDirectories(tempKeystorePath.resolve(directoryName));
+			} catch (IOException e) {
+				throw new RuntimeException(e);
+			}
+
+			final String keystoreLocation = tempKeystorePath.resolve(directoryName).resolve("signing_keystore_test.jks").toString();
+			final String keystorePasswordLocation = tempKeystorePath.resolve(directoryName).resolve("signing_pw_test.txt").toString();
 
 			Map<String, String> properties = new HashMap<>();
-			properties.put("direct.trust.keystore.location", keystoreLocation);
-			properties.put("direct.trust.keystore.password.location", keystorePasswordLocation);
+			properties.put("direct.trust.keystore.location." + directoryName, keystoreLocation);
+			properties.put("direct.trust.keystore.password.location." + directoryName, keystorePasswordLocation);
 			TestPropertyValues.of(properties).applyTo(applicationContext);
 
-			KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, Alias.CONTROL_COMPONENT_1.get());
+			KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, alias.get());
 		}
 	}
 }

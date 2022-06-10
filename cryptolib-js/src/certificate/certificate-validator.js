@@ -257,8 +257,7 @@ CertificateValidator.prototype = {
 		for (const [i, failedValidationsRow] of failedValidations.entries()) {
             if (failedValidationsRow !== undefined) {
                 for (const failedValidation of failedValidationsRow) {
-                    flattenedFailedValidations.push(
-                        failedValidation.toLowerCase() + '_' + (i));
+                    flattenedFailedValidations.push(`${failedValidation.toLowerCase()}_${i}`);
                 }
             }
         }

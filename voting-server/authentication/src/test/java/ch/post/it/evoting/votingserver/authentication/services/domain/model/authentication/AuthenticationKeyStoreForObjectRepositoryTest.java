@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication;
 
+import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
@@ -40,7 +41,7 @@ public class AuthenticationKeyStoreForObjectRepositoryTest {
 
 		when(authenticationContentRepository.findByTenantIdElectionEventId(anyString(), anyString())).thenReturn(authenticationContentMock);
 		when(authenticationContentMock.getJson()).thenReturn(JSON);
-		sut.getJsonByTenantEEIDObjectId(TENANT_ID, ELECTION_EVENT_ID, OBJECT_ID);
+		assertNotNull(sut.getJsonByTenantEEIDObjectId(TENANT_ID, ELECTION_EVENT_ID, OBJECT_ID));
 
 	}
 }

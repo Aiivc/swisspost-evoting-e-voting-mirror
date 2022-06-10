@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validate
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
@@ -20,6 +21,7 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSe
  * This is an application service that manages voting card sets.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetGenerateService.class);

@@ -6,7 +6,7 @@ package ch.post.it.evoting.domain.election.model.authentication;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
-import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
+import ch.post.it.evoting.domain.election.model.information.VoterInformation;
 
 import jakarta.validation.constraints.NotNull;
 
@@ -126,11 +126,10 @@ public class AuthenticationToken {
 
 	@JsonIgnore
 	public String[] getFieldsAsStringArray() {
-		String[] result = { id, timestamp, getVoterInformation().getTenantId(), getVoterInformation().getElectionEventId(),
+		return new String[] { id, timestamp, getVoterInformation().getTenantId(), getVoterInformation().getElectionEventId(),
 				getVoterInformation().getVotingCardId(), getVoterInformation().getBallotId(), getVoterInformation().getCredentialId(),
 				getVoterInformation().getVerificationCardId(), getVoterInformation().getBallotBoxId(),
 				getVoterInformation().getVerificationCardSetId(), getVoterInformation().getVotingCardSetId() };
-		return result;
 	}
 
 }

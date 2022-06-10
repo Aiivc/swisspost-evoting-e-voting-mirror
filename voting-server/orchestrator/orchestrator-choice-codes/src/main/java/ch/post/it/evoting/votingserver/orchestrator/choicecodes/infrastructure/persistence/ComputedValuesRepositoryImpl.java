@@ -30,7 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImpl;
@@ -176,7 +176,7 @@ public class ComputedValuesRepositoryImpl extends BaseRepositoryImpl<ComputedVal
 
 	@Override
 	public void update(String tenantId, String electionEventId, String verificationCardSetId, int chunkId,
-			List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> computationResults) throws EntryPersistenceException {
+			List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> computationResults) throws EntryPersistenceException {
 
 		try (PipedInputStream in = new PipedInputStream(); PipedOutputStream out = new PipedOutputStream(in)) {
 

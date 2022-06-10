@@ -49,6 +49,10 @@ import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.commandmessaging.Command;
+import ch.post.it.evoting.commandmessaging.CommandId;
+import ch.post.it.evoting.commandmessaging.CommandService;
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
@@ -63,11 +67,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.distributedprocessing.commands.Command;
-import ch.post.it.evoting.distributedprocessing.commands.CommandId;
-import ch.post.it.evoting.distributedprocessing.commands.CommandService;
-import ch.post.it.evoting.domain.Context;
-import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 
 @DisplayName("PartialDecryptProcessor consuming")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -75,7 +75,7 @@ import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCP
 class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
 	private static byte[] encryptedVotePayloadBytes;
-	private static PartiallyDecryptedEncryptedPCCPayload partiallyDecryptedEncryptedPCCPayload;
+	private static ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload;
 	private static String firstRequestUUID;
 
 	@Value("${nodeID}")
@@ -138,7 +138,7 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		// Response from PartialDecryptService.
 		final URL partiallyDecryptedPCCPayloadUrl = PartialDecryptProcessorIT.class.getResource(
 				"/voting/sendvote/partially-decrypted-encrypted-pcc-payload.json");
-		partiallyDecryptedEncryptedPCCPayload = objectMapper.readValue(partiallyDecryptedPCCPayloadUrl, PartiallyDecryptedEncryptedPCCPayload.class);
+		controlComponentPartialDecryptPayload = objectMapper.readValue(partiallyDecryptedPCCPayloadUrl, ControlComponentPartialDecryptPayload.class);
 
 		// UUID of the first request received.
 		firstRequestUUID = UUID.randomUUID().toString();
@@ -157,11 +157,11 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 	@DisplayName("a request for the first time perform calculation")
 	void firstTimeCommand() throws SignatureException {
 		when(partialDecryptService.performPartialDecrypt(any())).thenReturn(
-				partiallyDecryptedEncryptedPCCPayload.getPartiallyDecryptedEncryptedPCC());
+				controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC());
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-		// Send to request queue the EncryptedVerifiableVotePayload.
+		// Send to request queue the VotingServerEncryptedVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
 		final String correlationId = firstRequestUUID;
 		messageProperties.setCorrelationId(correlationId);
@@ -199,7 +199,7 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-		// Send to request queue the EncryptedVerifiableVotePayload.
+		// Send to request queue the VotingServerEncryptedVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
 		messageProperties.setCorrelationId(firstRequestUUID);
 
@@ -227,7 +227,7 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 				PartialDecryptProcessorIT.class.getResource("/voting/sendvote/encrypted-verifiable-vote-2.json").toURI());
 		final byte[] differentPayloadBytes = Files.readAllBytes(encryptedVotePayloadPath);
 
-		// Send to request queue the EncryptedVerifiableVotePayload.
+		// Send to request queue the VotingServerEncryptedVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
 		messageProperties.setCorrelationId(firstRequestUUID);
 
@@ -244,11 +244,11 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
 	@Test
 	@Order(3)
-	@DisplayName("problem verifying EncryptedVerifiableVotePayload signature sends null message")
+	@DisplayName("problem verifying VotingServerEncryptedVotePayload signature sends null message")
 	void problemVerifyingPayloadSignatureSendsNullMessage() throws IOException, SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenThrow(SignatureException.class);
 
-		// Send to request queue the EncryptedVerifiableVotePayload.
+		// Send to request queue the VotingServerEncryptedVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
 		messageProperties.setCorrelationId(UUID.randomUUID().toString());
 
@@ -266,11 +266,11 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
 	@Test
 	@Order(4)
-	@DisplayName("invalid EncryptedVerifiableVotePayload signature sends null message")
+	@DisplayName("invalid VotingServerEncryptedVotePayload signature sends null message")
 	void invalidPayloadSignatureSendsNullMessage() throws IOException, SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(false);
 
-		// Send to request queue the EncryptedVerifiableVotePayload.
+		// Send to request queue the VotingServerEncryptedVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
 		messageProperties.setCorrelationId(UUID.randomUUID().toString());
 

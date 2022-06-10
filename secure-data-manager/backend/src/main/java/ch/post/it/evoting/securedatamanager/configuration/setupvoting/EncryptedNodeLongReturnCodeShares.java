@@ -8,7 +8,9 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -84,7 +86,11 @@ public class EncryptedNodeLongReturnCodeShares {
 		 *
 		 * @return a new EncryptedNodeLongCodeShares.
 		 * @throws NullPointerException      if any of the fields is null.
-		 * @throws IllegalArgumentException  if the return codes contributions node ids are invalid (size and values).
+		 * @throws IllegalArgumentException  <ul>
+		 *     									 <li>if the return codes contributions node ids are invalid (size and values).</li>
+		 *     									 <li>if the nodes does not return the same verification card set ids (size and values).</li>
+		 *     									 <li>if the verification card set ids does not correspond to node's ones (size and values).</li>
+		 * 									 </ul>
 		 * @throws FailedValidationException if
 		 *                                   <ul>
 		 *                                       <li>{@code electionEventId} has an invalid UUID format.</li>
@@ -99,12 +105,26 @@ public class EncryptedNodeLongReturnCodeShares {
 			checkNotNull(nodeReturnCodesValues);
 
 			final List<Integer> nodeReturnCodesValuesNodeIds = nodeReturnCodesValues.stream()
-					.map(EncryptedSingleNodeLongReturnCodeShares::getNodeId)
-					.collect(Collectors.toList());
-			checkArgument(NODE_IDS.size() == nodeReturnCodesValuesNodeIds.size() && nodeReturnCodesValuesNodeIds.containsAll(NODE_IDS),
-					String.format("Wrong number or invalid values of return codes contributions node ids. [required node ids: %s, found: %s]",
-							NODE_IDS,
-							nodeReturnCodesValuesNodeIds));
+					.map(EncryptedSingleNodeLongReturnCodeShares::getNodeId).toList();
+			checkArgument(NODE_IDS.size() == nodeReturnCodesValuesNodeIds.size() && new HashSet<>(nodeReturnCodesValuesNodeIds).containsAll(NODE_IDS),
+					"Wrong number or invalid values of return codes contributions node ids. [required node ids: %s, found: %s]",
+					NODE_IDS, nodeReturnCodesValuesNodeIds);
+
+			checkArgument(nodeReturnCodesValues.stream().map(nrc -> nrc.getVerificationCardIds().size()).distinct().count() == 1,
+					"All nodes must return the same number of verificationCardIds. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+					verificationCardSetId);
+
+			checkArgument(nodeReturnCodesValues.stream().map(EncryptedSingleNodeLongReturnCodeShares::getVerificationCardIds)
+							.collect(Collectors.groupingBy(Function.identity(), Collectors.counting())).values().stream()
+							.allMatch(i -> i == NODE_IDS.size()),
+					"All nodes must return the same verificationCardIds. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+					verificationCardSetId);
+
+			final List<String> nodeVerificationCardIds = nodeReturnCodesValues.get(0).getVerificationCardIds();
+			checkArgument(verificationCardIds.size() == nodeVerificationCardIds.size() && new HashSet<>(verificationCardIds).containsAll(
+							nodeReturnCodesValues.get(0).getVerificationCardIds()),
+					"The verificationCardIds must match the verificationCardIds in the nodeReturnCodesValues. [electionEventId: %s, verificationCardSetId: %s]",
+					electionEventId, verificationCardSetId);
 
 			return new EncryptedNodeLongReturnCodeShares(electionEventId, verificationCardSetId, verificationCardIds, nodeReturnCodesValues);
 		}

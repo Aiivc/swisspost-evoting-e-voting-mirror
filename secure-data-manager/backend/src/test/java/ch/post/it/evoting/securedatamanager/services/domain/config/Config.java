@@ -114,28 +114,31 @@ public class Config {
 		return new ObjectMapper().reader();
 	}
 
-	@Value("${direct.trust.keystore.location}")
-	private String keystoreLocation;
-
-	@Value("${direct.trust.keystore.password.location}")
-	private String keystorePasswordLocation;
+	@Value("${direct.trust.keystore.location.config}")
+	private String keystoreLocationConfig;
+	@Value("${direct.trust.keystore.password.location.config}")
+	private String keystorePasswordLocationConfig;
+	@Value("${direct.trust.keystore.location.tally}")
+	private String keystoreLocationTally;
+	@Value("${direct.trust.keystore.password.location.tally}")
+	private String keystorePasswordLocationTally;
 
 	@Bean
 	public KeystoreRepository keystoreRepository() {
-		return new KeystoreRepository(keystoreLocation, keystorePasswordLocation);
+		return new KeystoreRepository(keystoreLocationConfig, keystorePasswordLocationConfig, keystoreLocationTally, keystorePasswordLocationTally);
 	}
 
 	@Bean
 	@Qualifier("keystoreServiceSdmConfig")
 	SignatureKeystoreService<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
-		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+		return new SignatureKeystoreService<>(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
 				Objects::nonNull, Alias.SDM_CONFIG, ch.post.it.evoting.cryptoprimitives.hashing.HashService.getInstance());
 	}
 
 	@Bean
 	@Qualifier("keystoreServiceSdmTally")
 	SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
-		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+		return new SignatureKeystoreService<>(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
 				Objects::nonNull, Alias.SDM_TALLY, ch.post.it.evoting.cryptoprimitives.hashing.HashService.getInstance());
 	}
 }

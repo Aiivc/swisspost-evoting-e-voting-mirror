@@ -391,8 +391,8 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		private final GqGroup generator = GroupTestData.getDifferentGqGroup(GQ_GROUP);
 		private final GqGroup generator2 = GroupTestData.getDifferentGqGroup(GQ_GROUP);
 
-		private final List<GqElement> K_j_id = Stream.generate(generator::getGenerator).limit(SIZE_10).collect(Collectors.toList());
-		private final List<GqElement> Kc_j_id = Stream.generate(generator2::getGenerator).limit(SIZE_10).collect(Collectors.toList());
+		private final List<GqElement> K_j_id = Stream.generate(generator::getGenerator).limit(SIZE_10).toList();
+		private final List<GqElement> Kc_j_id = Stream.generate(generator2::getGenerator).limit(SIZE_10).toList();
 		private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_expPCC_j_id = elGamalGenerator.genRandomCiphertextVector(10,
 				ciphertextSize);
 		private final List<ExponentiationProof> pi_expPCC_j_id =

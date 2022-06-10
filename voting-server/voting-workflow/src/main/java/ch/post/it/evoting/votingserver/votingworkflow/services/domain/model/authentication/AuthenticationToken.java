@@ -3,11 +3,11 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotNull;
-
 import ch.post.it.evoting.domain.election.errors.SyntaxErrorGroup;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.information.VoterInformation;
+
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Class representing an authentication token.

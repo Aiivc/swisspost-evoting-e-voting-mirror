@@ -13,16 +13,12 @@ public final class Constants {
 	 */
 	public static final String PARAMETER_X_REQUEST_ID = "X-Request-ID";
 
-	// The name of the parameter value tenant id.
 	public static final String PARAMETER_VALUE_TENANT_ID = "tenantId";
 
-	// The name of the parameter value voting card id.
 	public static final String PARAMETER_VALUE_VOTING_CARD_ID = "votingCardId";
 
-	// The name of the parameter value election event id.
 	public static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 
-	// The name of the parameter value election event id.
 	public static final String PARAMETER_VALUE_AUTHENTICATION_TOKEN = "authenticationToken";
 
 	public static final String PARAMETER_VALUE_BALLOT_ID = "ballotId";
@@ -41,19 +37,9 @@ public final class Constants {
 
 	public static final String PARAMETER_VALUE_BALLOT_BOX_ID = "ballotBoxId";
 
-	public static final String PARAMETER_VALUE_ELECTORAL_AUTHORITY_ID = "electoralAuthorityId";
-
-	public static final String PARAMETER_PATH_BALLOTBOXES = "pathBallotboxes";
-
 	public static final String PARAMETER_PATH_BALLOTDATA = "pathBallotdata";
 
 	public static final String PARAMETER_PATH_BALLOTBOXDATA = "pathBallotboxdata";
-
-	public static final String PARAMETER_PATH_ELECTORALDATA = "pathElectoraldata";
-
-	public static final String PARAMETER_PATH_BALLOTBOXSTATUS = "pathBallotboxstatus";
-
-	public static final String PARAMETER_PATH_CLEANSING_OUTPUTS = "pathCleansingOutputs";
 
 	public static final String PARAMETER_PATH_ELECTION_EVENT_ID = "electionEventId";
 
@@ -93,8 +79,6 @@ public final class Constants {
 
 	public static final String PARAMETER_PATH_AUTHENTICATION_DATA = "pathAuthenticationData";
 
-	public static final String PATH_CLEANSED_BALLOT_BOXES = "pathCleansedBallotBoxes";
-
 	public static final String PATH_VALIDATIONS = "pathValidations";
 
 	public static final String PARAMETER_ACCEPT = "Accept";
@@ -117,10 +101,6 @@ public final class Constants {
 
 	public static final String PARAMETER_VALUE_CHUNK_ID = "chunkId";
 
-	public static final String PARAMETER_PATH_GENERATE_MIXDEC_KEYS = "pathGenerateMixDecKeys";
-
-	public static final String PARAMETER_PATH_GENERATE_CHOICE_CODES_KEYS = "pathGenerateChoiceCodesKeys";
-
 	public static final String PARAMETER_PATH_MIX_DECRYPT = "pathMixDecrypt";
 
 	public static final String PARAMETER_PATH_COMPUTE_CHOICE_CODES = "pathComputeChoiceCodes";
@@ -136,8 +116,6 @@ public final class Constants {
 	public static final String PARAMETER_CAST_CODE_PATH = "castCodePath";
 
 	public static final String PARAMETER_ELECTION_CONTEXT_PATH = "electionContextPath";
-
-	public static final String PARAMETER_VALIDATION_PATH = "validationPath";
 
 	public static final String EA = "EA";
 

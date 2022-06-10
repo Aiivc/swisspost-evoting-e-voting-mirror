@@ -51,8 +51,8 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationTestBase {
@@ -65,7 +65,7 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 	@Autowired
 	private ObjectMapper objectMapper;
 
-	private static ConfirmationKeyPayload confirmationKeyPayload;
+	private static VotingServerConfirmPayload votingServerConfirmPayload;
 
 	@BeforeAll
 	static void setUpAll(
@@ -116,9 +116,9 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 		final TestSigner votingServerSigner = new TestSigner(tempKeystorePath.resolve(KEYSTORE_FILENAME),
 				tempKeystorePath.resolve(KEYSTORE_PASSWORD_FILENAME), Alias.VOTING_SERVER);
 
-		confirmationKeyPayload = new ConfirmationKeyPayload(gqGroup, confirmationKey, "randomRequestId");
-		votingServerSigner.sign(confirmationKeyPayload,
-				ChannelSecurityContextData.confirmationKey(electionEventId, verificationCardSetId, verificationCardId));
+		votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey, "randomRequestId");
+		votingServerSigner.sign(votingServerConfirmPayload,
+				ChannelSecurityContextData.votingServerConfirm(electionEventId, verificationCardSetId, verificationCardId));
 	}
 
 	@AfterAll
@@ -134,15 +134,15 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
 
-		final Message message = new Message(objectMapper.writeValueAsBytes(confirmationKeyPayload), messageProperties);
+		final Message message = new Message(objectMapper.writeValueAsBytes(votingServerConfirmPayload), messageProperties);
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, CREATE_LVCC_SHARE_HASH_REQUEST_QUEUE_1, message);
 
 		final Message response = rabbitTemplate.receive(CREATE_LVCC_SHARE_HASH_RESPONSE_QUEUE_1, 5000);
 
 		assertNotNull(response);
 
-		final LongVoteCastReturnCodesShareHashPayload responsePayload =
-				objectMapper.readValue(response.getBody(), LongVoteCastReturnCodesShareHashPayload.class);
+		final ControlComponenthlVCCPayload responsePayload =
+				objectMapper.readValue(response.getBody(), ControlComponenthlVCCPayload.class);
 
 		assertEquals(contextIds, responsePayload.getContextIds());
 		assertNotNull(responsePayload.getHashLongVoteCastCodeShare());

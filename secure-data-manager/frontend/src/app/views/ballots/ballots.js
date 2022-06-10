@@ -245,8 +245,7 @@ export default angular
                         $mdDialog.customAlert({
                             locals: {
                                 title: gettextCatalog.getString(ADMIN_BOARD_WRONG_ACTIVATED_MSG_ID),
-                                content: gettextCatalog.getString(ADMIN_BOARD_WRONG_ACTIVATED_EXPLANATION_MSG_ID)
-									+ ' ' + electionEvent.defaultTitle + '.'
+                                content: `${gettextCatalog.getString(ADMIN_BOARD_WRONG_ACTIVATED_EXPLANATION_MSG_ID)} ${electionEvent.defaultTitle}.`
                             },
                         }),
                     );

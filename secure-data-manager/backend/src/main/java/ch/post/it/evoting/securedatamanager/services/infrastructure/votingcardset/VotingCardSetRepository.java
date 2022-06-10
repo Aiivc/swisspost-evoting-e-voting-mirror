@@ -9,7 +9,6 @@ import static java.util.Collections.singletonMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 
 import javax.annotation.PostConstruct;
 import javax.json.JsonArray;
@@ -147,7 +146,7 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 				.map(JsonObject.class::cast)
 				.map(votingCardSet -> votingCardSet.getJsonString(JsonConstants.ID))
 				.map(JsonString::getString)
-				.collect(Collectors.toList());
+				.toList();
 	}
 
 	/**
@@ -176,6 +175,27 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 		final JsonObject votingCardSet = JsonUtils.getJsonObject(votingCardSetAsJson);
 
 		return votingCardSet.getString(JsonConstants.VERIFICATION_CARD_SET_ID);
+	}
+
+	/**
+	 * Returns the voting card set id related to the given verification card set id
+	 *
+	 * @param verificationCardSetId idientifies the verification card set where to search. Must be non-null and a valid UUID.
+	 * @return the voting card set id
+	 * @throws FailedValidationException if {@code votingCardSetId} is null or not a valid UUID.
+	 */
+	public String getVotingCardSetId(final String verificationCardSetId) {
+		validateUUID(verificationCardSetId);
+
+		final Map<String, Object> attributes = singletonMap(JsonConstants.VERIFICATION_CARD_SET_ID, verificationCardSetId);
+		String votingCardSetAsJson = find(attributes);
+		if (JsonConstants.EMPTY_OBJECT.equals(votingCardSetAsJson)) {
+			return "";
+		}
+
+		final JsonObject votingCardSet = JsonUtils.getJsonObject(votingCardSetAsJson);
+
+		return votingCardSet.getString(JsonConstants.ID);
 	}
 
 	/**

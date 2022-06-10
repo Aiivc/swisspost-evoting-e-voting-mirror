@@ -12,7 +12,6 @@ import java.io.UncheckedIOException;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
@@ -60,7 +59,7 @@ public class VerificationCardService {
 
 		final List<VerificationCardEntity> verificationCardEntities = verificationCards.stream()
 				.map(this::verificationCardToEntity)
-				.collect(Collectors.toList());
+				.toList();
 
 		verificationCardRepository.saveAll(verificationCardEntities);
 	}

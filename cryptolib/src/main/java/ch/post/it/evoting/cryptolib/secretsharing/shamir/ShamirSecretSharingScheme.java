@@ -198,7 +198,7 @@ public final class ShamirSecretSharingScheme implements ThresholdSecretSharingSc
 		for (int j = 1; j <= number; ++j) {
 			final int i = j - 1;
 			shares.add(new ShamirShare(number, threshold, modulus, secretLength,
-					Arrays.stream(toSave).map(LagrangePolynomial::getPoints).map(l -> l.get(i)).collect(Collectors.toList())));
+					Arrays.stream(toSave).map(LagrangePolynomial::getPoints).map(l -> l.get(i)).toList()));
 		}
 
 		Stream.of(secrets).forEach(s -> Arrays.fill(s, (byte) 0));

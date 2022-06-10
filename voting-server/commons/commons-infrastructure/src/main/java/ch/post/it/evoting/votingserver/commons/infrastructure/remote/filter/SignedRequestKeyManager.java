@@ -19,7 +19,6 @@ import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReader
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReaderFactory;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
 import ch.post.it.evoting.votingserver.commons.infrastructure.config.InfrastructureConfig;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.OvCommonsInfrastructureException;
 
 public class SignedRequestKeyManager {
 
@@ -40,9 +39,8 @@ public class SignedRequestKeyManager {
 	 * Get an instance of this singleton class.
 	 *
 	 * @return
-	 * @throws OvCommonsInfrastructureException
 	 */
-	public static SignedRequestKeyManager getInstance() throws OvCommonsInfrastructureException {
+	public static SignedRequestKeyManager getInstance() {
 		validateInstance();
 		return instance;
 	}

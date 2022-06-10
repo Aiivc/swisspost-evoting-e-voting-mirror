@@ -18,7 +18,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.messaging.MessageListener;
@@ -49,7 +49,7 @@ public class ChoiceCodesGenerationContributionsService {
 	@Inject
 	private ObjectMapper objectMapper;
 
-	public void request(String trackingId, ReturnCodeGenerationRequestPayload payload) throws DuplicateEntryException, ResourceNotFoundException {
+	public void request(String trackingId, SetupComponentVerificationDataPayload payload) throws DuplicateEntryException, ResourceNotFoundException {
 
 		LOGGER.info("OR:{} - Requesting the choice codes compute contributions for generation phase", trackingId);
 
@@ -69,12 +69,12 @@ public class ChoiceCodesGenerationContributionsService {
 
 		choiceCodesService.create(tenantId, electionEventId, verificationCardSetId, chunkId);
 
-		ChoiceCodeGenerationDTO<ReturnCodeGenerationRequestPayload> dto = new ChoiceCodeGenerationDTO<>(UUID.randomUUID(), trackingId, payload);
+		ChoiceCodeGenerationDTO<SetupComponentVerificationDataPayload> dto = new ChoiceCodeGenerationDTO<>(UUID.randomUUID(), trackingId, payload);
 
 		publishPartialCodesToReqQ(dto);
 	}
 
-	private void publishPartialCodesToReqQ(final ChoiceCodeGenerationDTO<ReturnCodeGenerationRequestPayload> choiceCodeGenerationDTO)
+	private void publishPartialCodesToReqQ(final ChoiceCodeGenerationDTO<SetupComponentVerificationDataPayload> choiceCodeGenerationDTO)
 			throws ResourceNotFoundException {
 
 		final Queue[] queues = QueuesConfig.GENERATION_CONTRIBUTIONS_REQ_QUEUES;

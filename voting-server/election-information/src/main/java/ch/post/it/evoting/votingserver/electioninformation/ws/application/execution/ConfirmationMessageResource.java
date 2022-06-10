@@ -23,7 +23,7 @@ import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationToken;
-import ch.post.it.evoting.domain.election.payload.verify.ValidationException;
+import ch.post.it.evoting.domain.election.validation.ValidationException;
 import ch.post.it.evoting.votingserver.commons.beans.confirmation.ConfirmationInformation;
 import ch.post.it.evoting.votingserver.commons.confirmation.ConfirmationInformationResult;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;

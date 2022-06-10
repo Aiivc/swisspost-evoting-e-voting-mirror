@@ -29,10 +29,10 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
-import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
 
 /**
  * Decrypts the partially decrypted encrypted Choice Return Codes and creates the CCR_j long Choice Return Code shares.
@@ -68,21 +68,21 @@ public class LCCShareService {
 	 * Decrypts the partially decrypted encrypted Choice Return Codes with the DecryptPCC_j algorithm and computes the CCR_j long Choice Return Codes
 	 * share with the CreateLCCShare_j algorithm.
 	 *
-	 * @param partiallyDecryptedEncryptedPCCPayloads the partially decrypted encrypted node contributions.
+	 * @param controlComponentPartialDecryptPayloads the partially decrypted encrypted node contributions.
 	 * @return the Long Choice Return Codes share.
 	 */
-	LongChoiceReturnCodesShare computeLCCShares(final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads) {
-		final ContextIds contextIds = partiallyDecryptedEncryptedPCCPayloads.get(0).getPartiallyDecryptedEncryptedPCC().getContextIds();
+	LongChoiceReturnCodesShare computeLCCShares(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().getContextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
-		final GqGroup gqGroup = partiallyDecryptedEncryptedPCCPayloads.get(0).getEncryptionGroup();
+		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
 
 		LOGGER.debug("Starting decryption of the partially decrypted encrypted Choice Return Codes. [contextIds: {}]", contextIds);
 
 		// Decrypt.
 		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, gqGroup);
-		final DecryptPCCInput decryptPCCInput = buildDecryptPCCInput(partiallyDecryptedEncryptedPCCPayloads, contextIds);
+		final DecryptPCCInput decryptPCCInput = buildDecryptPCCInput(controlComponentPartialDecryptPayloads, contextIds);
 
 		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceReturnCodes = decryptPCCService.decryptPCC(context, decryptPCCInput);
 
@@ -97,21 +97,21 @@ public class LCCShareService {
 				createLCCShareOutput.getExponentiationProof());
 	}
 
-	private DecryptPCCInput buildDecryptPCCInput(final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads,
+	private DecryptPCCInput buildDecryptPCCInput(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads,
 			final ContextIds contextIds) {
 
 		final String verificationCardId = contextIds.verificationCardId();
 		final String electionEventId = contextIds.electionEventId();
 
-		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = partiallyDecryptedEncryptedPCCPayloads.stream()
-				.map(PartiallyDecryptedEncryptedPCCPayload::getPartiallyDecryptedEncryptedPCC)
+		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = controlComponentPartialDecryptPayloads.stream()
+				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
 				.filter(pcc -> pcc.getNodeId() == nodeId)
 				.findAny() // Uniqueness ensured by the combined payload.
 				.orElseThrow(() -> new IllegalStateException(
 						String.format("Missing node contribution. [contextIds: %s, nodeId: %d]", contextIds, nodeId)));
 		final GroupVector<GqElement, GqGroup> exponentiatedGammas = partiallyDecryptedEncryptedPCC.getExponentiatedGammas();
-		final List<PartiallyDecryptedEncryptedPCC> otherPartiallyDecryptedEncryptedPCC = partiallyDecryptedEncryptedPCCPayloads.stream()
-				.map(PartiallyDecryptedEncryptedPCCPayload::getPartiallyDecryptedEncryptedPCC)
+		final List<PartiallyDecryptedEncryptedPCC> otherPartiallyDecryptedEncryptedPCC = controlComponentPartialDecryptPayloads.stream()
+				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
 				.filter(pcc -> pcc.getNodeId() != nodeId)
 				.sorted(Comparator.comparingInt(PartiallyDecryptedEncryptedPCC::getNodeId))
 				.toList();

@@ -156,9 +156,7 @@ function SecureRandomGenerator(options) {
 		validator.checkIsPositiveNumber(num, label);
 
 		if (num > max) {
-			throw new Error(
-				'Expected ' + label + ' to be less than or equal to ' + max +
-				' ; Found: ' + num);
+			throw new Error(`Expected ${label} to be less than or equal to ${max} ; Found: ${num}`);
 		}
 	}
 

@@ -9,7 +9,6 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -27,7 +26,6 @@ import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -109,7 +107,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 
 		ccmjElectionKeyPairs = IntStream.rangeClosed(1, 4)
 				.mapToObj(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, RANDOM_SERVICE))
-				.collect(Collectors.toList());
+				.toList();
 
 		electionEventContext = createElectionEventContext(electionEventId, 5, 2);
 
@@ -124,7 +122,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1);
 				})
 				.limit(verificationCardSetContextNbr)
-				.collect(Collectors.toList());
+				.toList();
 
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
 

@@ -5,20 +5,28 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkState;
 
+import java.security.SignatureException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
  * Allows to combine the node contributions responses.
@@ -29,14 +37,22 @@ public class EncryptedNodeLongReturnCodeSharesService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedNodeLongReturnCodeSharesService.class);
 
 	private final NodeContributionsResponsesService nodeContributionsResponsesService;
+	private final SignatureKeystoreService<Alias> signatureKeystoreService;
 
-	public EncryptedNodeLongReturnCodeSharesService(final NodeContributionsResponsesService nodeContributionsResponsesService) {
+	private final VotingCardSetRepository votingCardSetRepository;
+
+	public EncryptedNodeLongReturnCodeSharesService(final NodeContributionsResponsesService nodeContributionsResponsesService,
+			@Qualifier("keystoreServiceSdmConfig")
+			final
+			SignatureKeystoreService<Alias> signatureKeystoreService, final VotingCardSetRepository votingCardSetRepository) {
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
+		this.signatureKeystoreService = signatureKeystoreService;
+		this.votingCardSetRepository = votingCardSetRepository;
 	}
 
 	/**
-	 * Loads all node contributions responses into an {@link EncryptedNodeLongReturnCodeShares} for the given {@code electionEventId} and {@code
-	 * verificationCardSetId}.
+	 * Loads all node contributions responses into an {@link EncryptedNodeLongReturnCodeShares} for the given {@code electionEventId} and
+	 * {@code verificationCardSetId}.
 	 *
 	 * @param electionEventId       the node contributions responses' election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the node contributions responses' verification card set id. Must be non-null and a valid UUID.
@@ -49,7 +65,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 		LOGGER.info("Loading the node contributions. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-		final List<List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>>> nodeContributionsResponses =
+		final List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> nodeContributionsResponses =
 				nodeContributionsResponsesService.load(electionEventId, verificationCardSetId);
 
 		if (nodeContributionsResponses.isEmpty()) {
@@ -58,19 +74,37 @@ public class EncryptedNodeLongReturnCodeSharesService {
 							verificationCardSetId));
 		}
 
+		checkState(nodeContributionsResponses.parallelStream().flatMap(Collection::stream)
+						.map(ChoiceCodeGenerationDTO::getPayload)
+						.allMatch(this::verifySignature),
+				"All return code generation response payloads must have a valid signature. [electionEventId: {}, verificationCardSetId: {}]",
+				electionEventId, verificationCardSetId);
+
+		checkState(IntStream.range(0, nodeContributionsResponses.size()).parallel()
+						.allMatch(i -> nodeContributionsResponses.get(i).size() == NODE_IDS.size() && nodeContributionsResponses.get(i).stream()
+								.allMatch(nodeContributionResponse -> nodeContributionResponse.getPayload().getChunkId() == i)),
+				"The chunk ID sequence is interrupted or incomplete. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+				verificationCardSetId);
+
+		checkState(nodeContributionsResponses.parallelStream().flatMap(Collection::stream)
+						.map(ChoiceCodeGenerationDTO::getPayload)
+						.allMatch(payload -> electionEventId.equals(payload.getElectionEventId()) && verificationCardSetId.equals(
+								payload.getVerificationCardSetId())),
+				"All return code generation response payload must be related to the correct election event id and "
+						+ "verification card set id. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
+
 		final List<EncryptedSingleNodeLongReturnCodeShares> encryptedSingleNodeLongReturnCodesGenerationValues = NODE_IDS.stream()
 				.parallel()
 				.map(nodeId -> {
 					final List<ReturnCodeGenerationOutput> list = nodeContributionsResponses.stream()
 							.flatMap(Collection::stream)
 							.map(ChoiceCodeGenerationDTO::getPayload)
-							.filter(returnCodeGenerationResponsePayload -> returnCodeGenerationResponsePayload.getNodeId() == nodeId)
-							.map(ReturnCodeGenerationResponsePayload::getReturnCodeGenerationOutputs)
+							.filter(controlComponentCodeSharesPayload -> controlComponentCodeSharesPayload.getNodeId() == nodeId)
+							.map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
 							.flatMap(Collection::stream)
-							.map(returnCodeGenerationOutput -> new ReturnCodeGenerationOutput(returnCodeGenerationOutput.getVerificationCardId(),
-									returnCodeGenerationOutput.getExponentiatedEncryptedPartialChoiceReturnCodes(),
-									returnCodeGenerationOutput.getExponentiatedEncryptedConfirmationKey()))
-							.collect(Collectors.toList());
+							.map(returnCodeGenerationOutput -> new ReturnCodeGenerationOutput(returnCodeGenerationOutput.verificationCardId(),
+									returnCodeGenerationOutput.exponentiatedEncryptedPartialChoiceReturnCodes(),
+									returnCodeGenerationOutput.exponentiatedEncryptedConfirmationKey())).toList();
 
 					final List<String> verificationCardIds = new ArrayList<>();
 					final List<ElGamalMultiRecipientCiphertext> partialChoiceReturnCodes = new ArrayList<>();
@@ -88,7 +122,21 @@ public class EncryptedNodeLongReturnCodeSharesService {
 							.setExponentiatedEncryptedPartialChoiceReturnCodes(partialChoiceReturnCodes)
 							.setExponentiatedEncryptedConfirmationKeys(confirmationKeys)
 							.build();
-				}).collect(Collectors.toList());
+				}).toList();
+
+		try {
+			final String votingCardSetId = votingCardSetRepository.getVotingCardSetId(verificationCardSetId);
+			final int numberOfVotingCards = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
+			encryptedSingleNodeLongReturnCodesGenerationValues.stream().parallel()
+					.forEach(e -> checkState(e.getVerificationCardIds().size() == numberOfVotingCards,
+							"The number of verification card ids does not match the expected number of voting cards for this verification card set ID. "
+									+ "[electionEventId: %s, verificationCardSetId: %s, actualVerificationCardSetIdsCount: %s, expectedVerificationCardSetIdsCount: %s",
+							electionEventId, verificationCardSetId, e.getVerificationCardIds().size(), numberOfVotingCards));
+		} catch (final ResourceNotFoundException e) {
+			throw new IllegalStateException(String.format(
+					"Cannot get the voting card set id. [electionEventId: %s, verificationCardSetId: %s]",
+					electionEventId, verificationCardSetId), e);
+		}
 
 		LOGGER.info("Node contributions successfully loaded. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
 				verificationCardSetId);
@@ -99,6 +147,23 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				.setVerificationCardIds(encryptedSingleNodeLongReturnCodesGenerationValues.get(0).getVerificationCardIds())
 				.setNodeReturnCodesValues(encryptedSingleNodeLongReturnCodesGenerationValues)
 				.build();
+	}
+
+	private boolean verifySignature(final ControlComponentCodeSharesPayload payload) {
+		final int nodeId = payload.getNodeId();
+		final String electionEventId = payload.getElectionEventId();
+		final String verificationCardSetId = payload.getVerificationCardSetId();
+		final int chunkId = payload.getChunkId();
+
+		try {
+			return signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), payload,
+					ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId),
+					payload.getSignature().signatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(String.format(
+					"Cannot verify the signature of the control component code shares payload. [nodeId: %s, electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+					nodeId, electionEventId, verificationCardSetId, chunkId), e);
+		}
 	}
 
 	private record ReturnCodeGenerationOutput(String verificationCardId,

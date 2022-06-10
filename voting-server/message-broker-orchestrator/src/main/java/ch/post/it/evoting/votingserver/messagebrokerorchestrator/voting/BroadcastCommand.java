@@ -8,7 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.function.Function;
 
-import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.commandmessaging.Context;
 
 public class BroadcastCommand<R> {
 	private final String contextId;

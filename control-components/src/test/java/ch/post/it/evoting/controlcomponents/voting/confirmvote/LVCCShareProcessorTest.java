@@ -37,13 +37,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -53,9 +53,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesSharePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
@@ -95,7 +95,7 @@ class LVCCShareProcessorTest {
 			exactlyOnceCommandExecutor, signatureKeystoreService);
 
 	private Message message;
-	private ConfirmationKeyPayload confirmationKeyPayload;
+	private VotingServerConfirmPayload votingServerConfirmPayload;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -109,24 +109,24 @@ class LVCCShareProcessorTest {
 		final ConfirmationKey key = new ConfirmationKey(contextIds, GqElement.GqElementFactory.fromValue(BigInteger.valueOf(3), gq));
 		final CryptoPrimitivesPayloadSignature payloadSignature = new CryptoPrimitivesPayloadSignature(SIGNATURE_CONTENT, null);
 
-		confirmationKeyPayload = new ConfirmationKeyPayload(gq, key, REQUEST_ID, payloadSignature);
+		votingServerConfirmPayload = new VotingServerConfirmPayload(gq, key, REQUEST_ID, payloadSignature);
 
-		final byte[] requestBody = objectMapper.writeValueAsBytes(confirmationKeyPayload);
+		final byte[] requestBody = objectMapper.writeValueAsBytes(votingServerConfirmPayload);
 
-		LOGGER.info("confirmationKeyPayload: encryptionGroup: {}, confirmationKey: {}",
-				confirmationKeyPayload.getEncryptionGroup(),
-				confirmationKeyPayload.getConfirmationKey().element());
+		LOGGER.info("votingServerConfirmPayload: encryptionGroup: {}, votingServerConfirm: {}",
+				votingServerConfirmPayload.getEncryptionGroup(),
+				votingServerConfirmPayload.getConfirmationKey().element());
 
 		message = new Message(requestBody);
 		message.getMessageProperties().setCorrelationId(CORRELATION_ID.toString());
 
-		final String electionEventId = confirmationKeyPayload.getConfirmationKey().contextIds().electionEventId();
-		final String verificationCardSetId = confirmationKeyPayload.getConfirmationKey().contextIds().verificationCardSetId();
-		final String verificationCardId = confirmationKeyPayload.getConfirmationKey().contextIds().verificationCardId();
+		final String electionEventId = votingServerConfirmPayload.getConfirmationKey().contextIds().electionEventId();
+		final String verificationCardSetId = votingServerConfirmPayload.getConfirmationKey().contextIds().verificationCardSetId();
+		final String verificationCardId = votingServerConfirmPayload.getConfirmationKey().contextIds().verificationCardId();
 		final String requestId = "1";
 		final int nodeId = 1;
 
-		final GqGroup gqGroup = confirmationKeyPayload.getEncryptionGroup();
+		final GqGroup gqGroup = votingServerConfirmPayload.getEncryptionGroup();
 		final GqElement longVoteCastCode = new GqGroupGenerator(gqGroup).genMember();
 		final GqElement publicKey = new GqGroupGenerator(gqGroup).genMember();
 		final ZqElement e = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup)).genRandomZqElementMember();
@@ -139,13 +139,13 @@ class LVCCShareProcessorTest {
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(electionEventId,
 				verificationCardSetId, verificationCardId, nodeId, longVoteCastCode, publicKey, exponentiationProof);
 
-		final LongVoteCastReturnCodesSharePayload payload = new LongVoteCastReturnCodesSharePayload(gqGroup, longVoteCastReturnCodesShare, requestId);
+		final ControlComponentlVCCSharePayload payload = new ControlComponentlVCCSharePayload(gqGroup, longVoteCastReturnCodesShare, requestId);
 		payload.setSignature(new CryptoPrimitivesPayloadSignature(SIGNATURE_CONTENT, null));
 
 		final byte[] responseBody = objectMapper.writeValueAsBytes(payload);
 
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
-		when(electionEventService.getEncryptionGroup(any())).thenReturn(confirmationKeyPayload.getEncryptionGroup());
+		when(electionEventService.getEncryptionGroup(any())).thenReturn(votingServerConfirmPayload.getEncryptionGroup());
 		when(lvccShareService.computeLVCCShare(any())).thenReturn(longVoteCastReturnCodesShare);
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(responseBody);
 		when(exactlyOnceCommandExecutor.process(any())).thenAnswer(invocation -> {
@@ -179,44 +179,44 @@ class LVCCShareProcessorTest {
 
 		final String body = new String(responseMessage.getBody(), StandardCharsets.UTF_8);
 
-		final LongVoteCastReturnCodesSharePayload responsePayload = objectMapper.readValue(body, LongVoteCastReturnCodesSharePayload.class);
+		final ControlComponentlVCCSharePayload responsePayload = objectMapper.readValue(body, ControlComponentlVCCSharePayload.class);
 
 		assertNotNull(responsePayload);
 		assertNotNull(responsePayload.getSignature());
 	}
 
 	@Test
-	void confirmationKeyPayloadInvalidSignature() throws SignatureException {
+	void votingServerConfirmPayloadInvalidSignature() throws SignatureException {
 
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(false);
 
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class, () -> cut.onMessage(message));
 
 		final String errorMessage = String.format("Signature of payload %s is invalid. [contextIds: %s]",
-				ConfirmationKeyPayload.class.getSimpleName(), confirmationKeyPayload.getConfirmationKey().contextIds());
+				VotingServerConfirmPayload.class.getSimpleName(), votingServerConfirmPayload.getConfirmationKey().contextIds());
 		assertEquals(errorMessage, exception.getMessage());
 	}
 
 	@Test
-	void confirmationKeyPayloadInvalidSignatureContent() throws SignatureException {
+	void votingServerConfirmPayloadInvalidSignatureContent() throws SignatureException {
 
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenThrow(SignatureException.class);
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> cut.onMessage(message));
 
-		final String errorMessage = String.format("Couldn't verify the %s signature.", ConfirmationKeyPayload.class.getSimpleName());
+		final String errorMessage = String.format("Couldn't verify the %s signature.", VotingServerConfirmPayload.class.getSimpleName());
 		assertEquals(errorMessage, exception.getMessage());
 	}
 
 	@Test
-	void confirmationKeyPayloadInvalidSignatureCreation() throws SignatureException {
+	void votingServerConfirmPayloadInvalidSignatureCreation() throws SignatureException {
 
 		when(signatureKeystoreService.generateSignature(any(), any())).thenThrow(SignatureException.class);
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> cut.onMessage(message));
 
 		final String errorMessage = String.format("Could not sign payload. [contextIds: %s]",
-				confirmationKeyPayload.getConfirmationKey().contextIds());
+				votingServerConfirmPayload.getConfirmationKey().contextIds());
 		assertEquals(errorMessage, exception.getMessage());
 	}
 }

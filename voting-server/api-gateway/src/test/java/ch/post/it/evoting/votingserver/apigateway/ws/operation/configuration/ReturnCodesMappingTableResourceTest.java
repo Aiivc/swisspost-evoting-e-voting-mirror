@@ -39,7 +39,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
 @ExtendWith(SystemStubsExtension.class)
-public class ReturnCodesMappingTableResourceTest extends JerseyTest {
+class ReturnCodesMappingTableResourceTest extends JerseyTest {
 
 	@SystemStub
 	private final EnvironmentVariables environmentVariables = new EnvironmentVariables()
@@ -61,7 +61,7 @@ public class ReturnCodesMappingTableResourceTest extends JerseyTest {
 	ReturnCodesMappingTableResource returnCodesMappingTableResource;
 
 	@Test
-	public void saveReturnCodesMappingTableWithValidParameters() throws IOException {
+	void saveReturnCodesMappingTableWithValidParameters() throws IOException {
 		final String electionEventId = "e3e3c2fd8a16489291c5c24e7b74b26e";
 		final String verificationCardSetId = "e3e3c2fd8a16489291c5c24e7b74b26e";
 		final String trackId = "trackId";

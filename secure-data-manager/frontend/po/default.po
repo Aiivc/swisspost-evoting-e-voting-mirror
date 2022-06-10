@@ -1136,6 +1136,9 @@ msgstr "To compute"
 msgid "To constitute the Board please record the smartcard for each member of the"
 msgstr "To constitute the Board please record the smartcard for each member of the"
 
+msgid "To constitute the Board please input the password for each member of the"
+msgstr "To constitute the Board please input the password for each member of the"
+
 #: src/app/views/ballot-boxes/ballot-boxes.html:126
 msgid "To decrypt"
 msgstr "To decrypt"

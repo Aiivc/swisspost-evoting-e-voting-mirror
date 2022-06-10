@@ -5,13 +5,13 @@ package ch.post.it.evoting.domain.configuration;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
@@ -82,8 +82,8 @@ public class ControlComponentPublicKeysPayload implements SignedPayload {
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(encryptionGroup, HashableString.from(electionEventId), controlComponentPublicKeys);
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(encryptionGroup, HashableString.from(electionEventId), controlComponentPublicKeys);
 	}
 
 	@Override

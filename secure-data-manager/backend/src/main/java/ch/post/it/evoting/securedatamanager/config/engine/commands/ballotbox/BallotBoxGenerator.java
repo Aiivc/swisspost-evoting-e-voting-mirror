@@ -78,7 +78,7 @@ public class BallotBoxGenerator {
 		try {
 			ballotFromFile = mapper.fromJSONFileToJava(enrichedBallotPath.toFile(), Ballot.class);
 
-			if (ballotFromFile.getId().equals(ballotID)) {
+			if (ballotFromFile.id().equals(ballotID)) {
 				return true;
 			}
 		} catch (final IOException e) {

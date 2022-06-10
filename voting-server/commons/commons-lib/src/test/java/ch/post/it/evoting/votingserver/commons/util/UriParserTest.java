@@ -28,7 +28,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Expected an empty string when the URL is empty";
-		assertEquals(errorMsg, tenantID, "");
+		assertEquals(errorMsg, "", tenantID);
 	}
 
 	@Test
@@ -38,7 +38,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Expected an empty string when the URL contains no separators";
-		assertEquals(errorMsg, tenantID, "");
+		assertEquals(errorMsg, "", tenantID);
 	}
 
 	@Test
@@ -48,7 +48,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "";
-		assertEquals(errorMsg, tenantID, "");
+		assertEquals(errorMsg, "", tenantID);
 	}
 
 	@Test
@@ -58,7 +58,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Expected an empty string when no tenenat parameter";
-		assertEquals(errorMsg, tenantID, "");
+		assertEquals(errorMsg, "", tenantID);
 	}
 
 	@Test
@@ -68,7 +68,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI";
-		assertEquals(errorMsg, tenantID, "100");
+		assertEquals(errorMsg, "100", tenantID);
 	}
 
 	@Test
@@ -78,7 +78,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI";
-		assertEquals(errorMsg, tenantID, "200");
+		assertEquals(errorMsg, "200", tenantID);
 	}
 
 	@Test
@@ -88,7 +88,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI";
-		assertEquals(errorMsg, tenantID, "300");
+		assertEquals(errorMsg, "300", tenantID);
 	}
 
 	@Test
@@ -98,7 +98,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI";
-		assertEquals(errorMsg, tenantID, "400");
+		assertEquals(errorMsg, "400", tenantID);
 	}
 
 	@Test
@@ -108,7 +108,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI when contains 1 character";
-		assertEquals(errorMsg, tenantID, "6");
+		assertEquals(errorMsg, "6", tenantID);
 	}
 
 	@Test
@@ -118,7 +118,7 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI when contains many characters";
-		assertEquals(errorMsg, tenantID, "678912345566234589713451234523456");
+		assertEquals(errorMsg, "678912345566234589713451234523456", tenantID);
 	}
 
 	@Test
@@ -128,6 +128,6 @@ public class UriParserTest {
 		String tenantID = _target.getValue(uri);
 
 		String errorMsg = "Failed to parse expected tenant ID from URI when contains letters";
-		assertEquals(errorMsg, tenantID, "AAAAAA");
+		assertEquals(errorMsg, "AAAAAA", tenantID);
 	}
 }

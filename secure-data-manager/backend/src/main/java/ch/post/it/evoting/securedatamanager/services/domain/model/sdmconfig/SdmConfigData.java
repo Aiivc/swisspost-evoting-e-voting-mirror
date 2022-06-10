@@ -8,7 +8,7 @@ import java.util.Map;
 
 public class SdmConfigData {
 
-	Map<String, Object> config = new HashMap<String, Object>();
+	Map<String, Object> config = new HashMap<>();
 
 	public Map<String, Object> getConfig() {
 		return config;

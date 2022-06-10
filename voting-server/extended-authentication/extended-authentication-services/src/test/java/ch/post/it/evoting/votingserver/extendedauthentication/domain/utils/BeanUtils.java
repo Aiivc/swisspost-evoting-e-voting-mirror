@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.domain.utils;
 
-import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationToken;
+import ch.post.it.evoting.domain.election.model.information.VoterInformation;
 
 public class BeanUtils {
 

@@ -66,7 +66,7 @@ public class ElectionDatesRuleDecoratorTest {
 		ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.SUCCESS);
 		when(electionDatesRule.execute(vote)).thenReturn(validationError);
-		assertEquals(rule.execute(vote).getValidationErrorType(), ValidationErrorType.SUCCESS);
+		assertEquals(ValidationErrorType.SUCCESS, rule.execute(vote).getValidationErrorType());
 	}
 
 	@Test
@@ -74,7 +74,7 @@ public class ElectionDatesRuleDecoratorTest {
 		ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.ELECTION_OVER_DATE);
 		when(electionDatesRule.execute(vote)).thenReturn(validationError);
-		assertEquals(rule.execute(vote).getValidationErrorType(), ValidationErrorType.ELECTION_OVER_DATE);
+		assertEquals(ValidationErrorType.ELECTION_OVER_DATE, rule.execute(vote).getValidationErrorType());
 	}
 
 	@Test
@@ -82,7 +82,7 @@ public class ElectionDatesRuleDecoratorTest {
 		ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.ELECTION_OVER_DATE);
 		when(electionDatesRule.execute(vote)).thenReturn(validationError);
-		assertEquals(rule.execute(vote).getValidationErrorType(), ValidationErrorType.ELECTION_OVER_DATE);
+		assertEquals(ValidationErrorType.ELECTION_OVER_DATE, rule.execute(vote).getValidationErrorType());
 	}
 
 }

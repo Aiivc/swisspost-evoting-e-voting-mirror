@@ -92,8 +92,8 @@ class MixDecryptProcessorCC3ITCase extends MixDecryptProcessorTestBase {
 
 		// Send to node 3.
 		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_3,
-				Arrays.asList(mixDecryptOnlineResponsePayload1.mixnetShufflePayload(),
-						mixDecryptOnlineResponsePayload2.mixnetShufflePayload()));
+				Arrays.asList(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
+						mixDecryptOnlineResponsePayload2.controlComponentShufflePayload()));
 		final byte[] requestBytes = objectMapper.writeValueAsBytes(request);
 
 		final MessageProperties messageProperties = new MessageProperties();

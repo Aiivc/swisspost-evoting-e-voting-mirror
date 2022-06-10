@@ -4,9 +4,9 @@
 package ch.post.it.evoting.securedatamanager.integration.plugin;
 
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 public class PluginSequenceResolver {
 
@@ -37,15 +37,20 @@ public class PluginSequenceResolver {
 
 	private List<String> retrieveCommandLineActionsInOrder(final Phase phase) {
 		final List<Plugin> pluginList = phase.getPlugin();
-		final List<String> actionList = pluginList.stream().sorted((p1, p2) -> p1.getOrder().compareTo(p2.getOrder())).map(sc -> sc.getValue())
-				.collect(Collectors.toList());
-		return actionList;
+
+		return pluginList.stream()
+				.sorted(Comparator.comparing(Plugin::getOrder))
+				.map(Plugin::getValue)
+				.toList();
 	}
 
 	private List<String> retrieveCommandLineActionsByOrder(final Phase phase, final Integer order) {
 		final List<Plugin> pluginList = phase.getPlugin();
-		final List<String> actionList = pluginList.stream().filter(p -> p.getOrder().equals(order)).map(sc -> sc.getValue()).collect(Collectors.toList());
-		return actionList;
+
+		return pluginList.stream()
+				.filter(p -> p.getOrder().equals(order))
+				.map(Plugin::getValue)
+				.toList();
 	}
 
 	public List<String> getActionsForPhaseAndOrder(final String name, final Integer order) {

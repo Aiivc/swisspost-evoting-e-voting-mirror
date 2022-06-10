@@ -25,13 +25,9 @@ angular
 			const minutes = Number.parseInt(value, 10);
 			if (!isNaN(minutes)) {
 				keyExpiration[type].ms = minutes * 60 * 1000;
-				console.log(
-					'Setting (' + type + ') expiration to' + minutes + ' minutes',
-				);
+				console.log(`Setting (${type}) expiration to ${minutes} minutes`);
 			} else {
-				console.log(
-					'** ERROR **  Wrong argument for expiration (' + type + '):' + value,
-				);
+				console.log(`** ERROR **  Wrong argument for expiration (${type}): ${value}`);
 			}
 		};
 

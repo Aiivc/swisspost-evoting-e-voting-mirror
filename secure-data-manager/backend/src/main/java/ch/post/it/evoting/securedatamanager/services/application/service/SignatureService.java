@@ -18,7 +18,6 @@ import java.nio.file.Path;
 import java.security.PrivateKey;
 import java.util.Base64;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -75,7 +74,7 @@ public class SignatureService {
 	 */
 	public void deleteSignaturesFromCSVs(final Path rootPath) throws IOException {
 		try (final Stream<Path> pathStream = Files.walk(rootPath, MAX_DIRECTORY_LEVELS_TO_VISIT)) {
-			final List<Path> filePaths = pathStream.collect(Collectors.toList());
+			final List<Path> filePaths = pathStream.toList();
 
 			for (final Path filePath : filePaths) {
 				final Path fileName = filePath.getFileName();

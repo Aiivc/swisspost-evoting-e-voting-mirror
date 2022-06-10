@@ -4,11 +4,15 @@
 package ch.post.it.evoting.securedatamanager.api;
 
 import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
+import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,10 +25,11 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardService;
+import ch.post.it.evoting.securedatamanager.configuration.ElectoralBoardConfigService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.electoralauthority.ElectoralAuthoritySignInputData;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
+import ch.post.it.evoting.securedatamanager.tally.ElectoralBoardTallyService;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -38,16 +43,19 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/electoralauthorities")
 @Api(value = "Electoral authorities REST API")
+@ConditionalOnProperty("role.isConfig")
 public class ElectoralAuthorityController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralAuthorityController.class);
 
+	private final ElectoralBoardTallyService electoralBoardTallyService;
+	private final ElectoralBoardConfigService electoralBoardConfigService;
 	private final ElectoralAuthorityRepository electoralAuthorityRepository;
-	private final ElectoralBoardService electoralBoardService;
 
-	public ElectoralAuthorityController(final ElectoralAuthorityRepository electoralAuthorityRepository,
-			final ElectoralBoardService electoralBoardService) {
+	public ElectoralAuthorityController(final ElectoralBoardTallyService electoralBoardTallyService,
+			final ElectoralBoardConfigService electoralBoardConfigService, final ElectoralAuthorityRepository electoralAuthorityRepository) {
+		this.electoralBoardTallyService = electoralBoardTallyService;
+		this.electoralBoardConfigService = electoralBoardConfigService;
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
-		this.electoralBoardService = electoralBoardService;
 	}
 
 	/**
@@ -72,10 +80,11 @@ public class ElectoralAuthorityController {
 	/**
 	 * Execute the constitute action: compute EB keypair from the EB passwords and persist the hashes of the EB passwords.
 	 *
-	 * @param electionEventId      the election event id.
-	 * @param electoralAuthorityId the electoral authority id.
+	 * @param electionEventId         the election event id.
+	 * @param electoralAuthorityId    the electoral authority id.
+	 * @param electoralBoardPasswords the list of members' password.
 	 */
-	@PostMapping(value = "/constitute/{electionEventId}/{electoralAuthorityId}")
+	@PostMapping(value = "/electionevent/{electionEventId}/electoralauthority/{electoralAuthorityId}/constitute")
 	@ApiOperation(value = "Constitute Service", notes = "Service to compute a key pair and save hashes of passwords.")
 	public ResponseEntity<Void> constitute(
 			@ApiParam(value = "String", required = true)
@@ -83,12 +92,52 @@ public class ElectoralAuthorityController {
 			final String electionEventId,
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final String electoralAuthorityId) {
+			final String electoralAuthorityId,
+			@ApiParam(value = "electoralBoardPasswords", required = true)
+			@RequestBody
+			final List<char[]> electoralBoardPasswords) {
 
 		validateUUID(electionEventId);
 		validateUUID(electoralAuthorityId);
+		checkNotNull(electoralBoardPasswords);
+		checkArgument(electoralBoardPasswords.size() >= 2);
 
-		if (electoralBoardService.constitute(electionEventId, electoralAuthorityId)) {
+		if (electoralBoardConfigService.constitute(electionEventId, electoralAuthorityId, electoralBoardPasswords)) {
+			return new ResponseEntity<>(HttpStatus.OK);
+		}
+
+		return new ResponseEntity<>(HttpStatus.PRECONDITION_FAILED);
+	}
+
+	/**
+	 * Validates an electoral board member's password against its persisted hash.
+	 *
+	 * @param electionEventId        the election event id.
+	 * @param electoralAuthorityId   the electoral authority id.
+	 * @param memberIndex            the index of the member in the member list.
+	 * @param electoralBoardPassword the member's password.
+	 */
+	@PostMapping(value = "/electionevent/{electionEventId}/electoralauthority/{electoralAuthorityId}/index/{memberIndex}/validate")
+	@ApiOperation(value = "Validate electoral board password", notes = "Service to validate the electoral board password against its hash.")
+	public ResponseEntity<Void> validatePassword(
+			@ApiParam(value = "String", required = true)
+			@PathVariable
+			final String electionEventId,
+			@ApiParam(value = "String", required = true)
+			@PathVariable
+			final String electoralAuthorityId,
+			@ApiParam(value = "memberIndex", required = true)
+			@PathVariable
+			final int memberIndex,
+			@ApiParam(value = "electoralBoardPassword", required = true)
+			@RequestBody
+			final char[] electoralBoardPassword) {
+
+		validateUUID(electionEventId);
+		validateUUID(electoralAuthorityId);
+		checkNotNull(electoralBoardPassword);
+
+		if (electoralBoardTallyService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex, electoralBoardPassword)) {
 			return new ResponseEntity<>(HttpStatus.OK);
 		}
 
@@ -122,7 +171,7 @@ public class ElectoralAuthorityController {
 
 		try {
 
-			if (electoralBoardService.sign(electionEventId, electoralAuthorityId, inputData.getPrivateKeyPEM())) {
+			if (electoralBoardConfigService.sign(electionEventId, electoralAuthorityId, inputData.getPrivateKeyPEM())) {
 				return new ResponseEntity<>(HttpStatus.OK);
 			} else {
 				LOGGER.error("An error occurred while fetching the given electoral authority to sign");

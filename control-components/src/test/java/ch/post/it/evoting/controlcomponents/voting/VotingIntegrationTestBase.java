@@ -25,10 +25,6 @@ import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_REQUE
 import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 import static java.time.temporal.ChronoUnit.SECONDS;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.Duration;
 import java.util.HashMap;
 
@@ -216,20 +212,12 @@ public abstract class VotingIntegrationTestBase extends WithTestKeyStore {
 
 	@DynamicPropertySource
 	static void setup(final DynamicPropertyRegistry registry) {
-		registry.add("spring.rabbitmq.host=", rabbit::getContainerIpAddress);
+		registry.add("spring.rabbitmq.host=", rabbit::getHost);
 		registry.add("spring.rabbitmq.port=", () -> rabbit.getMappedPort(5672));
 	}
 
 	@BeforeAll
-	static void setUpAll() throws IOException {
-		// When the control-component start and bootstrap is enable, it performs the node activation which deletes the password file.
-		// If multiple tests run with bootstrapping, make sure the password file is put back in the target folder.
-		final Path passwordTargetPath = Paths.get(System.getProperty("testBuildDirectory")).resolve("keystore").resolve("CCN_C1.txt");
-		final Path passwordSourcePath = Paths.get(System.getProperty("testResourcesDirectory")).resolve("keystore").resolve("CCN_C1.txt");
-		if (!Files.exists(passwordTargetPath)) {
-			Files.copy(passwordSourcePath, passwordTargetPath);
-		}
-
+	static void setUpAll() {
 		rabbit.start();
 	}
 

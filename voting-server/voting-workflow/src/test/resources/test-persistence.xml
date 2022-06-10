@@ -7,7 +7,6 @@
 		<provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 		<!--		<class>ch.post.it.evoting.votingserver.voteverification.domain.model.verificationset.VerificationSetEntity</class>-->
 		<!--		<class>ch.post.it.evoting.votingserver.voteverification.domain.model.verification.Verification</class>-->
-		<!--		<class>ch.post.it.evoting.votingserver.voteverification.domain.model.tenant.TenantKeystore</class>-->
 		<!--		<class>ch.post.it.evoting.votingserver.voteverification.domain.model.verification.VerificationDerivedKeys</class>-->
 		<properties>
 			<property name="hibernate.hbm2ddl.auto" value="create-drop"/>

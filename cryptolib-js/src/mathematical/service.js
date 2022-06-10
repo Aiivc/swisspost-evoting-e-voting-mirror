@@ -322,7 +322,6 @@ function checkNumberLength(num, expected, type, label) {
 	const length = num.bitLength();
 
 	if (length !== expected) {
-        throw new TypeError('Expected ' + label + ' to have a length of ' +
-            expected + ' for group type ' + type + '; Found ' + length);
+        throw new TypeError(`Expected ${label} to have a length of ${expected} for group type ${type}; Found ${length}`);
     }
 }

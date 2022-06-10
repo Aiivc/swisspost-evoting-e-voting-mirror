@@ -21,9 +21,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
-import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
@@ -58,14 +58,14 @@ public class MixDecryptOnlineConsumer {
 
 			final MixDecryptOnlineResponsePayload payload = objectMapper.readValue(byteContent, MixDecryptOnlineResponsePayload.class);
 
-			final String electionEventId = payload.mixnetShufflePayload().getElectionEventId();
-			final String ballotBoxId = payload.mixnetShufflePayload().getBallotBoxId();
-			final int nodeId = payload.mixnetShufflePayload().getNodeId();
+			final String electionEventId = payload.controlComponentShufflePayload().getElectionEventId();
+			final String ballotBoxId = payload.controlComponentShufflePayload().getBallotBoxId();
+			final int nodeId = payload.controlComponentShufflePayload().getNodeId();
 
 			if (nodeId == 1) {
-				checkState(payload.mixnetInitialPayload() != null, "InitialPayload is missing from node 1");
+				checkState(payload.controlComponentBallotBoxPayload() != null, "InitialPayload is missing from node 1");
 			}
-			checkState(payload.mixnetShufflePayload() != null, "ShufflePayload is expected");
+			checkState(payload.controlComponentShufflePayload() != null, "ShufflePayload is expected");
 
 			final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
 			final Context context = Context.MIXING_TALLY_MIX_DEC_ONLINE;
@@ -87,7 +87,8 @@ public class MixDecryptOnlineConsumer {
 
 	private void sendNextRequest(String correlationId, String electionEventId, String ballotBoxId, int nodeId) {
 		final int nextNodeId = nodeId + 1;
-		final List<MixnetShufflePayload> shufflePayloads = mixnetPayloadService.getMixnetShufflePayloads(electionEventId, ballotBoxId);
+		final List<ControlComponentShufflePayload> shufflePayloads = mixnetPayloadService.getControlComponentShufflePayloads(electionEventId,
+				ballotBoxId);
 		producer.send(electionEventId, ballotBoxId, correlationId, nextNodeId, shufflePayloads);
 		LOGGER.info("Sent next request to node {} [electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nextNodeId, electionEventId,
 				ballotBoxId, correlationId);
@@ -101,11 +102,11 @@ public class MixDecryptOnlineConsumer {
 			commandFacade.saveResponse(byteContent, correlationId, contextId, context, nodeId);
 
 			if (nodeId == 1) {
-				final MixnetInitialPayload initialPayload = payload.mixnetInitialPayload();
-				mixnetPayloadService.saveInitialPayload(initialPayload);
+				final ControlComponentBallotBoxPayload initialPayload = payload.controlComponentBallotBoxPayload();
+				mixnetPayloadService.saveControlComponentBallotBoxPayload(initialPayload);
 			}
 
-			final MixnetShufflePayload mixnetShufflePayload = payload.mixnetShufflePayload();
+			final ControlComponentShufflePayload mixnetShufflePayload = payload.controlComponentShufflePayload();
 
 			mixnetPayloadService.saveShufflePayload(mixnetShufflePayload);
 		}

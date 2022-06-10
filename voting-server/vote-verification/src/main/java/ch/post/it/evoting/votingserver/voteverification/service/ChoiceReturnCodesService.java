@@ -39,13 +39,13 @@ import ch.post.it.evoting.domain.election.model.vote.Vote;
 import ch.post.it.evoting.domain.returncodes.ComputeResults;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
-import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
-import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
-import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
-import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
@@ -107,7 +107,7 @@ public class ChoiceReturnCodesService {
 	 * @return the Short Choice Return Codes.
 	 * @throws IOException               if any deserialization error occurs.
 	 * @throws ResourceNotFoundException if an error occurs while accessing the database or calling the orchestrator.
-	 * @throws IllegalStateException     if an error occurs signing the encrypted verifiable vote payload.
+	 * @throws IllegalStateException     if an error occurs signing the voting server encrypted vote payload.
 	 */
 	@SuppressWarnings("java:S117")
 	public ShortChoiceReturnCodeAndComputeResults retrieveShortChoiceReturnCodes(final String tenantId, final String electionEventId,
@@ -124,7 +124,7 @@ public class ChoiceReturnCodesService {
 
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
-		final List<LongChoiceReturnCodesSharePayload> longChoiceReturnCodesSharePayloads;
+		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads;
 
 		final ComputeResults computeResults = voteAndComputeResults.getComputeResults();
 		if (computeResults != null && computeResults.getComputationResults() != null && !computeResults.getComputationResults().isEmpty()) {
@@ -132,8 +132,8 @@ public class ChoiceReturnCodesService {
 
 			// The long Choice Return Codes have been previously computed. This can happen during a re-login event.
 			final String computationResultsString = computeResults.getComputationResults();
-			longChoiceReturnCodesSharePayloads = Arrays.asList(
-					objectMapper.readValue(computationResultsString, LongChoiceReturnCodesSharePayload[].class));
+			controlComponentLCCSharePayloads = Arrays.asList(
+					objectMapper.readValue(computationResultsString, ControlComponentLCCSharePayload[].class));
 		} else {
 			LOGGER.info("Long Choice Return Codes not previously computed, requesting control components. [contextIds: {}]", contextIds);
 
@@ -141,36 +141,36 @@ public class ChoiceReturnCodesService {
 			final EncryptedVerifiableVote encryptedVerifiableVote = voteToVerifiableVote(electionEventId, verificationCardSetId,
 					verificationCardId, vote);
 
-			// Create and sign EncryptedVerifiableVotePayload with secret signing key.
+			// Create and sign VotingServerEncryptedVotePayload with secret signing key.
 			final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 			final String requestId = random.genRandomBase32String(32);
-			final EncryptedVerifiableVotePayload encryptedVerifiableVotePayload = new EncryptedVerifiableVotePayload(gqGroup, encryptedVerifiableVote,
+			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup, encryptedVerifiableVote,
 					requestId);
 			final byte[] signature;
 			try {
-				signature = signatureKeystoreService.generateSignature(encryptedVerifiableVotePayload,
-						ChannelSecurityContextData.encryptedVote(electionEventId, verificationCardSetId, verificationCardId));
+				signature = signatureKeystoreService.generateSignature(votingServerEncryptedVotePayload,
+						ChannelSecurityContextData.votingServerVote(electionEventId, verificationCardSetId, verificationCardId));
 			} catch (final SignatureException e) {
-				throw new IllegalStateException(String.format("Could not sign encrypted verifiable vote payload. [contextIds: %s]", contextIds));
+				throw new IllegalStateException(String.format("Could not sign voting server encrypted vote payload. [contextIds: %s]", contextIds));
 			}
-			encryptedVerifiableVotePayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			votingServerEncryptedVotePayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 
 			// Ask the control components to partially decrypt the pCC.
-			final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads = decryptEncryptedPartialChoiceReturnCodes(
-					contextIds, encryptedVerifiableVotePayload);
+			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = decryptEncryptedPartialChoiceReturnCodes(
+					contextIds, votingServerEncryptedVotePayload);
 
-			verifyPCCPayloads(partiallyDecryptedEncryptedPCCPayloads);
+			verifyPCCPayloads(controlComponentPartialDecryptPayloads);
 
 			// Combine response payloads.
-			final CombinedPartiallyDecryptedEncryptedPCCPayload combinedPCCPayloads = new CombinedPartiallyDecryptedEncryptedPCCPayload(
-					partiallyDecryptedEncryptedPCCPayloads);
+			final CombinedControlComponentPartialDecryptPayload combinedPCCPayloads = new CombinedControlComponentPartialDecryptPayload(
+					controlComponentPartialDecryptPayloads);
 
 			// Ask the control components to compute the Long Choice Return Codes shares. The DecryptPCC_j will be done at same time by the CCs.
-			longChoiceReturnCodesSharePayloads = retrieveLongChoiceReturnCodesShares(contextIds, combinedPCCPayloads);
+			controlComponentLCCSharePayloads = retrieveLongChoiceReturnCodesShares(contextIds, combinedPCCPayloads);
 		}
 
 		// Retrieve short Choice Return Codes by combining CCR shares and looking up the CMTable.
-		final List<GroupVector<GqElement, GqGroup>> lCCShares = getLCCShares(longChoiceReturnCodesSharePayloads);
+		final List<GroupVector<GqElement, GqGroup>> lCCShares = getLCCShares(controlComponentLCCSharePayloads);
 		final ExtractCRCContext extractCRCContext = new ExtractCRCContext.Builder()
 				.setEncryptionGroup(lCCShares.get(0).getGroup())
 				.setTenantId(tenantId)
@@ -188,13 +188,13 @@ public class ChoiceReturnCodesService {
 
 		LOGGER.info("Short Choice Return Codes successfully retrieved. [contextIds: {}]", contextIds);
 
-		return createResponse(shortChoiceReturnCodesOutput.getShortChoiceReturnCodes(), longChoiceReturnCodesSharePayloads);
+		return createResponse(shortChoiceReturnCodesOutput.getShortChoiceReturnCodes(), controlComponentLCCSharePayloads);
 	}
 
-	private void verifyPCCPayloads(List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads) {
+	private void verifyPCCPayloads(List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 
-		boolean isGqGroupEquals = partiallyDecryptedEncryptedPCCPayloads.stream()
-				.map(PartiallyDecryptedEncryptedPCCPayload::getEncryptionGroup)
+		boolean isGqGroupEquals = controlComponentPartialDecryptPayloads.stream()
+				.map(ControlComponentPartialDecryptPayload::getEncryptionGroup)
 				.distinct()
 				.count() == 1;
 
@@ -202,8 +202,8 @@ public class ChoiceReturnCodesService {
 			throw new IllegalStateException("GqGroup is not identical for all the payloads.");
 		}
 
-		boolean isContextIdsEquals = partiallyDecryptedEncryptedPCCPayloads.stream()
-				.map(PartiallyDecryptedEncryptedPCCPayload::getPartiallyDecryptedEncryptedPCC)
+		boolean isContextIdsEquals = controlComponentPartialDecryptPayloads.stream()
+				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
 				.map(PartiallyDecryptedEncryptedPCC::getContextIds)
 				.distinct()
 				.count() == 1;
@@ -254,29 +254,29 @@ public class ChoiceReturnCodesService {
 	/**
 	 * Calls the orchestrator which asks the control components to execute PartialDecryptPCC_j algorithm and collects their contributions.
 	 */
-	private List<PartiallyDecryptedEncryptedPCCPayload> decryptEncryptedPartialChoiceReturnCodes(final ContextIds contextIds,
-			final EncryptedVerifiableVotePayload encryptedVerifiableVotePayload) throws RetrofitException {
+	private List<ControlComponentPartialDecryptPayload> decryptEncryptedPartialChoiceReturnCodes(final ContextIds contextIds,
+			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) throws RetrofitException {
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
 		// Call orchestrator.
-		final List<PartiallyDecryptedEncryptedPCCPayload> partiallyDecryptedEncryptedPCCPayloads = RetrofitConsumer.processResponse(
+		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = RetrofitConsumer.processResponse(
 				messageBrokerOrchestratorClient.getChoiceReturnCodesPartialDecryptContributions(electionEventId, verificationCardSetId,
-						verificationCardId, encryptedVerifiableVotePayload));
+						verificationCardId, votingServerEncryptedVotePayload));
 		LOGGER.info("Partial decryptions received from the control-components. contextIds: {}]", contextIds);
 
-		return partiallyDecryptedEncryptedPCCPayloads;
+		return controlComponentPartialDecryptPayloads;
 	}
 
 	/**
 	 * Extracts the lCC shares from the contributions.
 	 */
 	@VisibleForTesting
-	List<GroupVector<GqElement, GqGroup>> getLCCShares(final List<LongChoiceReturnCodesSharePayload> longReturnCodesSharePayloads) {
+	List<GroupVector<GqElement, GqGroup>> getLCCShares(final List<ControlComponentLCCSharePayload> longReturnCodesSharePayloads) {
 		return longReturnCodesSharePayloads.stream()
-				.map(LongChoiceReturnCodesSharePayload::getLongChoiceReturnCodesShare)
+				.map(ControlComponentLCCSharePayload::getLongChoiceReturnCodesShare)
 				.map(LongChoiceReturnCodesShare::longChoiceReturnCodeShare)
 				.toList();
 	}
@@ -284,49 +284,49 @@ public class ChoiceReturnCodesService {
 	/**
 	 * Asks the control components to compute the Long Choice Return Codes.
 	 */
-	private List<LongChoiceReturnCodesSharePayload> retrieveLongChoiceReturnCodesShares(final ContextIds contextIds,
-			final CombinedPartiallyDecryptedEncryptedPCCPayload combinedPartiallyDecryptedEncryptedPCCPayload) throws ResourceNotFoundException {
+	private List<ControlComponentLCCSharePayload> retrieveLongChoiceReturnCodesShares(final ContextIds contextIds,
+			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) throws ResourceNotFoundException {
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final List<LongChoiceReturnCodesSharePayload> longChoiceReturnCodesSharePayloads = RetrofitConsumer.processResponse(
+		final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads = RetrofitConsumer.processResponse(
 				messageBrokerOrchestratorClient.getLongChoiceReturnCodesContributions(electionEventId, verificationCardSetId, verificationCardId,
-						combinedPartiallyDecryptedEncryptedPCCPayload));
+						combinedControlComponentPartialDecryptPayload));
 
 		// Choice Return Codes computation response correctly received.
 		LOGGER.info("Retrieved the long Choice Return Code shares payloads. [contextIds: {}]", contextIds);
-		verifySharesPayloadSignatures(contextIds, longChoiceReturnCodesSharePayloads);
+		verifySharesPayloadSignatures(contextIds, controlComponentLCCSharePayloads);
 
-		return longChoiceReturnCodesSharePayloads;
+		return controlComponentLCCSharePayloads;
 	}
 
 	/**
-	 * Verifies the signatures of the received {@link LongChoiceReturnCodesSharePayload}s.
+	 * Verifies the signatures of the received {@link ControlComponentLCCSharePayload}s.
 	 */
 	private void verifySharesPayloadSignatures(final ContextIds contextIds,
-			final List<LongChoiceReturnCodesSharePayload> longChoiceReturnCodesSharePayloads) {
-		for (final LongChoiceReturnCodesSharePayload payload : longChoiceReturnCodesSharePayloads) {
+			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
+		for (final ControlComponentLCCSharePayload payload : controlComponentLCCSharePayloads) {
 			final int nodeId = payload.getLongChoiceReturnCodesShare().nodeId();
 			final boolean signatureValid;
 			try {
 				signatureValid = signatureKeystoreService.verifySignature(
 						Alias.getControlComponentByNodeId(nodeId),
 						payload,
-						ChannelSecurityContextData.lccShare(
+						ChannelSecurityContextData.controlComponentLCCShare(
 								nodeId,
 								contextIds.electionEventId(),
 								contextIds.verificationCardSetId(),
 								contextIds.verificationCardId()),
-						payload.getSignature().getSignatureContents());
+						payload.getSignature().signatureContents());
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Could not verify the signature of the long return codes share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));
 			}
 			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(LongChoiceReturnCodesSharePayload.class,
+				throw new InvalidPayloadSignatureException(ControlComponentLCCSharePayload.class,
 						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}
 		}
@@ -336,10 +336,10 @@ public class ChoiceReturnCodesService {
 	 * Creates response containing the computed Short Choice Return Codes.
 	 */
 	private ShortChoiceReturnCodeAndComputeResults createResponse(final List<String> shortChoiceReturnCodes,
-			final List<LongChoiceReturnCodesSharePayload> longChoiceReturnCodesSharePayloads) throws JsonProcessingException {
+			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) throws JsonProcessingException {
 
 		final ShortChoiceReturnCodeAndComputeResults shortChoiceReturnCodesComputeResults = new ShortChoiceReturnCodeAndComputeResults();
-		shortChoiceReturnCodesComputeResults.setComputationResults(objectMapper.writeValueAsString(longChoiceReturnCodesSharePayloads));
+		shortChoiceReturnCodesComputeResults.setComputationResults(objectMapper.writeValueAsString(controlComponentLCCSharePayloads));
 
 		final String serializedShortChoiceReturnCodes = StringUtils.join(shortChoiceReturnCodes, ';');
 		shortChoiceReturnCodesComputeResults.setShortChoiceReturnCodes(serializedShortChoiceReturnCodes);

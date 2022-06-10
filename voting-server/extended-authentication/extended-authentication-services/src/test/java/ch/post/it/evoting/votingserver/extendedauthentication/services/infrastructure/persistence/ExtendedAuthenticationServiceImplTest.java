@@ -4,8 +4,10 @@
 package ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.persistence;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -15,6 +17,7 @@ import static org.mockito.Mockito.when;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -39,8 +42,8 @@ import org.mockito.stubbing.Answer;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.bean.CertificateParameters;
 import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
-import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
 import ch.post.it.evoting.domain.election.model.certificate.CertificateEntity;
+import ch.post.it.evoting.domain.election.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
@@ -142,36 +145,20 @@ public class ExtendedAuthenticationServiceImplTest {
 	@Test
 	public void testSaveExtendedAuthenticationInfoExisting() throws IOException, GeneralCryptoLibException, RetrofitException {
 		final Path tempFile = Files.createTempFile("test.csv", null);
-
-		FileUtils.writeStringToFile(tempFile.toFile(), "1,2,4,5,6" + System.lineSeparator() + "1,2,3,4,5");
-
-		mockCertificate();
-		sut.saveExtendedAuthenticationFromFile(tempFile, TENANT_ID, ELECTION_EVENT, "");
-
-	}
-
-	@Test
-	public void testSaveExtendedAuthenticationInfoNotExisting() throws IOException, GeneralCryptoLibException, RetrofitException {
-		final Path tempFile = Files.createTempFile("test.csv", null);
-		FileUtils.writeStringToFile(tempFile.toFile(), "1,2,4,5,6" + System.lineSeparator() + "1,2,3,4,5");
+		FileUtils.writeStringToFile(tempFile.toFile(), "1,2,4,5,6" + System.lineSeparator() + "1,2,3,4,5", (Charset) null);
 
 		mockCertificate();
-		sut.saveExtendedAuthenticationFromFile(tempFile, TENANT_ID, ELECTION_EVENT, "");
-	}
-
-	@Test
-	public void testSaveExtendedAuthenticationInfoTransactionException() throws IOException, GeneralCryptoLibException, RetrofitException {
-		final Path tempFile = Files.createTempFile("test.csv", null);
-		FileUtils.writeStringToFile(tempFile.toFile(), "1,2,4,5,6" + System.lineSeparator() + "1,2,3,4,5");
-
-		mockCertificate();
-		sut.saveExtendedAuthenticationFromFile(tempFile, TENANT_ID, ELECTION_EVENT, "");
+		try {
+			sut.saveExtendedAuthenticationFromFile(tempFile, TENANT_ID, ELECTION_EVENT, "");
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test
 	public void testUpdateExistingAuthenticationInfoSuccess() throws ApplicationException, ResourceNotFoundException {
 		when(authenticationRepository.getForUpdate(any(), any(), any())).thenReturn(Optional.of(new ExtendedAuthentication()));
-		sut.renewExistingExtendedAuthentication(TENANT_ID, "", "", "", ELECTION_EVENT);
+		assertNotNull(sut.renewExistingExtendedAuthentication(TENANT_ID, "", "", "", ELECTION_EVENT));
 	}
 
 	@Test(expected = ApplicationException.class)
@@ -244,7 +231,7 @@ public class ExtendedAuthenticationServiceImplTest {
 		FileUtils.writeStringToFile(tempFile.toFile(),
 				"authId1,extraParam1,encryptedStartVotingKey1,electionEvent1,salt1,credentialId1" + System.lineSeparator()
 						+ "authId2,extraParam2,encryptedStartVotingKey2,electionEvent2,salt2,credentialId2" + System.lineSeparator()
-						+ "authId1,extraParam1,encryptedStartVotingKey1,electionEvent1,salt1,credentialId1");
+						+ "authId1,extraParam1,encryptedStartVotingKey1,electionEvent1,salt1,credentialId1", (Charset) null);
 
 		ExtendedAuthentication extendedAuthentication = new ExtendedAuthentication();
 		extendedAuthentication.setAuthId("authId1");
@@ -273,7 +260,7 @@ public class ExtendedAuthenticationServiceImplTest {
 		testVoterInformation.setElectionEventId(electionEventId);
 		testVoterInformation.setCredentialId(credentialId);
 		testVoterInformation.setVotingCardId(votingCardId);
-		when(voterMaterialService.getVoterInformationByCredentialId(eq(tenantId), eq(electionEventId), eq(credentialId)))
+		when(voterMaterialService.getVoterInformationByCredentialId(tenantId, electionEventId, credentialId))
 				.thenReturn(Optional.of(testVoterInformation));
 
 		final ExtendedAuthentication mockExtendedAuthenticationEntity = mock(ExtendedAuthentication.class);
@@ -330,7 +317,7 @@ public class ExtendedAuthenticationServiceImplTest {
 
 		when(authenticationRepository.getForUpdate(TENANT_ID, authId, ELECTION_EVENT)).thenReturn(Optional.of(extendedAuthentication));
 
-		sut.authenticate(TENANT_ID, authId, null, ELECTION_EVENT);
+		assertNotNull(sut.authenticate(TENANT_ID, authId, null, ELECTION_EVENT));
 	}
 
 }

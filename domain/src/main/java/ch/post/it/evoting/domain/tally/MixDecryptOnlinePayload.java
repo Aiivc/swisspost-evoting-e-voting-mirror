@@ -13,12 +13,12 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 
-@JsonPropertyOrder({ "electionEventId", "ballotBoxId", "initialPayload", "shufflePayloads" })
+@JsonPropertyOrder({ "electionEventId", "ballotBoxId", "ballotBoxPayload", "shufflePayloads" })
 public record MixDecryptOnlinePayload(@JsonProperty String electionEventId, @JsonProperty String ballotBoxId,
-									  @JsonProperty MixnetInitialPayload initialPayload, @JsonProperty List<MixnetShufflePayload> shufflePayloads) {
+									  @JsonProperty ControlComponentBallotBoxPayload ballotBoxPayload, @JsonProperty List<ControlComponentShufflePayload> shufflePayloads) {
 
 	@JsonCreator
 	public MixDecryptOnlinePayload(
@@ -26,13 +26,13 @@ public record MixDecryptOnlinePayload(@JsonProperty String electionEventId, @Jso
 			final String electionEventId,
 			@JsonProperty(value = "ballotBoxId", required = true)
 			final String ballotBoxId,
-			@JsonProperty(value = "initialPayload", required = true)
-			final MixnetInitialPayload initialPayload,
+			@JsonProperty(value = "ballotBoxPayload", required = true)
+			final ControlComponentBallotBoxPayload ballotBoxPayload,
 			@JsonProperty(value = "shufflePayloads", required = true)
-			final List<MixnetShufflePayload> shufflePayloads) {
+			final List<ControlComponentShufflePayload> shufflePayloads) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
-		this.initialPayload = initialPayload;
+		this.ballotBoxPayload = ballotBoxPayload;
 		this.shufflePayloads = checkNotNull(shufflePayloads);
 	}
 }

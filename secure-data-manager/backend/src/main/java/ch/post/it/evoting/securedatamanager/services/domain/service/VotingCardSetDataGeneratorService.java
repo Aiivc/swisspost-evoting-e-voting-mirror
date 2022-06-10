@@ -207,6 +207,9 @@ public class VotingCardSetDataGeneratorService {
 			try {
 				votingCardGenerationJobStatus = future.get();
 				if (BatchStatus.COMPLETED.equals(votingCardGenerationJobStatus.getStatus())) {
+					LOGGER.info("VotingCardSet generation job '{}' has completed successfully. Final status: {}", jobId,
+							votingCardGenerationJobStatus);
+
 					final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent.Builder()
 							.setElectionEventId(electionEventId)
 							.setVotingCardSetId(votingCardSetId)
@@ -214,8 +217,6 @@ public class VotingCardSetDataGeneratorService {
 							.build();
 					applicationEventPublisher.publishEvent(votingCardSetGenerationStatusEvent);
 					LOGGER.debug("SpringBatch generation event is published. [votingCardSetId: {}]", votingCardSetId);
-					LOGGER.info("VotingCardSet generation job '{}' has completed successfully. Final status: {}", jobId,
-							votingCardGenerationJobStatus);
 				} else {
 					LOGGER.error("Voting card generation job failed to complete. Response: {}", votingCardGenerationJobStatus);
 				}

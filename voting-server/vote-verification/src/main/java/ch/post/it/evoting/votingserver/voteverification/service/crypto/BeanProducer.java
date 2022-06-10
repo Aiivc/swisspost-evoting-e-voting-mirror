@@ -9,6 +9,7 @@ import javax.enterprise.inject.Produces;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 
@@ -16,13 +17,18 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 public class BeanProducer {
 
 	@Produces
-	public ObjectMapper getInstance() {
+	public ObjectMapper objectMapper() {
 		return DomainObjectMapper.getNewInstance();
 	}
 
 	@Produces
-	public Random getRandom() {
+	public Random random() {
 		return new RandomService();
+	}
+
+	@Produces
+	public HashService hashService() {
+		return HashService.getInstance();
 	}
 
 }

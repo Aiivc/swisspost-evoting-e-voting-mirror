@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.security.KeyManagementException;
 import java.security.SignatureException;
 
 import javax.annotation.PostConstruct;
@@ -26,6 +25,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
@@ -35,7 +35,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayl
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
@@ -116,22 +115,16 @@ public class KeyGenerationProcessor {
 
 		// Generate ccrj and ccmj keys.
 		final ControlComponentPublicKeys controlComponentPublicKeys = keyGenerationService.generateCCKeys(electionEventId, encryptionParameters);
-		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionParameters,
-				electionEventId, controlComponentPublicKeys);
-
-		try {
-			keyGenerationService.generateElectionSigningKeys(electionEventId);
-		} catch (final KeyManagementException e) {
-			throw new IllegalStateException(String.format("Could not retrieve election signing keys. [contextIds: %s]", electionEventId));
-		}
 
 		// Create and sign payload.
+		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionParameters,
+				electionEventId, controlComponentPublicKeys);
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentPublicKeysPayload,
-					ChannelSecurityContextData.onlineCCKeys(nodeId, electionEventId));
+					ChannelSecurityContextData.controlComponentKeys(nodeId, electionEventId));
 			controlComponentPublicKeysPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 
-			LOGGER.info("Successfully signed control component public keys payload. [contextIds: {}]", electionEventId);
+			LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}]", electionEventId);
 
 			return objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
 
@@ -139,7 +132,7 @@ public class KeyGenerationProcessor {
 			throw new IllegalStateException(String.format("Could not sign control component public keys payload. [contextIds: %s]", electionEventId));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
-					String.format("Could not serialize control component public keys payload. [contextIds: %s]", electionEventId), e);
+					String.format("Could not serialize control component public keys payload. [electionEventId: %s]", electionEventId), e);
 		}
 	}
 

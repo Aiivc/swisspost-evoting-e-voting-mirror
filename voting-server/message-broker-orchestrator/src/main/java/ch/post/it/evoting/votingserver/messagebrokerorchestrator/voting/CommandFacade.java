@@ -12,10 +12,10 @@ import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import ch.post.it.evoting.distributedprocessing.commands.Command;
-import ch.post.it.evoting.distributedprocessing.commands.CommandId;
-import ch.post.it.evoting.distributedprocessing.commands.CommandService;
-import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.commandmessaging.Command;
+import ch.post.it.evoting.commandmessaging.CommandId;
+import ch.post.it.evoting.commandmessaging.CommandService;
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 
 /**

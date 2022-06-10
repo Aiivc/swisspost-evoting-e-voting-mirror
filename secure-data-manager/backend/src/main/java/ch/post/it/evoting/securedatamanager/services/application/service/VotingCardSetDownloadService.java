@@ -27,7 +27,7 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.status.Invalid
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
@@ -41,17 +41,17 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 	private final IdleStatusService idleStatusService;
 	private final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
+	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 
 	public VotingCardSetDownloadService(
 			final IdleStatusService idleStatusService,
 			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository) {
+			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.votingCardSetChoiceCodesService = votingCardSetChoiceCodesService;
-		this.returnCodeGenerationRequestPayloadRepository = returnCodeGenerationRequestPayloadRepository;
+		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
 	}
 
 	/**
@@ -81,7 +81,7 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 
 			final int chunkCount;
 			try {
-				chunkCount = returnCodeGenerationRequestPayloadRepository.getCount(electionEventId, verificationCardSetId);
+				chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
 			} catch (final PayloadStorageException e) {
 				throw new IllegalStateException("Failed to get the chunk count.", e);
 			}

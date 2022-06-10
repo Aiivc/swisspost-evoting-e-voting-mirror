@@ -124,7 +124,7 @@ class PemUtilsTest {
 		PemUtils.saveCertificateToFile(cert, certPath);
 
 		final byte[] bytes = Files.readAllBytes(certPath);
-		assertNotEquals(bytes.length, 0);
+		assertNotEquals(0, bytes.length);
 	}
 
 	@Test

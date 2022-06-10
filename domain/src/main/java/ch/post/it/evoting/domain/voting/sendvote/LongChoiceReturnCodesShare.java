@@ -6,8 +6,9 @@ package ch.post.it.evoting.domain.voting.sendvote;
 import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
+
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.GqGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -37,8 +38,8 @@ public record LongChoiceReturnCodesShare(String electionEventId,
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
+	public List<Hashable> toHashableForm() {
+		return List.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
 				HashableString.from(verificationCardId), HashableString.from(integerToString(nodeId)), longChoiceReturnCodeShare,
 				voterChoiceReturnCodeGenerationPublicKey, exponentiationProof);
 	}

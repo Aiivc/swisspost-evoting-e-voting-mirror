@@ -5,10 +5,11 @@ package ch.post.it.evoting.domain.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.List;
+
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -29,7 +30,7 @@ public record ConfirmationKey(@JsonProperty ContextIds contextIds, @JsonProperty
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(contextIds, element);
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(contextIds, element);
 	}
 }

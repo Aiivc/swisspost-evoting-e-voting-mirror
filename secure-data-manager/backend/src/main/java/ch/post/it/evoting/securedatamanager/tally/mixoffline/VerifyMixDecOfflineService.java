@@ -3,125 +3,100 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.Streams;
+import com.google.common.collect.Iterables;
 
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
-import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
-import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
+import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
+import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
 
+/**
+ * Handles the verifying mixing and decryption step of the offline mixing.
+ */
 @Service
 public class VerifyMixDecOfflineService {
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(VerifyMixDecOfflineService.class);
-	private static final String MIX_DEC_ONLINE = "MixDecOnline";
+	private final ControlComponentBallotBoxPayloadFileRepository ballotBoxPayloadFileRepository;
+	private final ControlComponentShufflePayloadFileRepository shufflePayloadFileRepository;
+	private final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 
-	private final ElGamal elGamal;
-	private final Mixnet mixnet;
-	private final ZeroKnowledgeProof zeroKnowledgeProof;
-
-	public VerifyMixDecOfflineService(final ElGamal elGamal, final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof) {
-		this.elGamal = elGamal;
-		this.mixnet = mixnet;
-		this.zeroKnowledgeProof = zeroKnowledgeProof;
+	VerifyMixDecOfflineService(final ControlComponentBallotBoxPayloadFileRepository ballotBoxPayloadFileRepository,
+			final ControlComponentShufflePayloadFileRepository shufflePayloadFileRepository,
+			final VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm) {
+		this.ballotBoxPayloadFileRepository = ballotBoxPayloadFileRepository;
+		this.shufflePayloadFileRepository = shufflePayloadFileRepository;
+		this.verifyMixDecOfflineAlgorithm = verifyMixDecOfflineAlgorithm;
 	}
 
 	/**
-	 * Verifies the shuffle and decryption proofs of the online control components.
+	 * Verifies the control-component's mixing and decryption proofs.
 	 *
-	 * @param context the context of the verification. Must be non-null.
-	 * @param input   the input to be verified. Must be non-null.
-	 * @return {@code true} if the input proofs verify, {@code false} otherwise.
+	 * @param electionEventId                the identifier of the election. Must be non-null and a valid UUID.
+	 * @param ballotId                       the identifier of the ballot. Must be non-null and a valid UUID.
+	 * @param ballotBoxId                    the identifier of the ballot box. Must be non-null and a valid UUID.
+	 * @param numberOfAllowedWriteInsPlusOne the number of write-ins + 1. Must be greater or equal to 1.
+	 * @param electionEventContext           the election event context. Must be non-null.
+	 * @return the control component shuffle payload of the last node.
+	 * @throws NullPointerException      if any input is null.
+	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
+	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
-	@SuppressWarnings("java:S117")
-	boolean verifyMixDecOffline(final VerifyMixDecOfflineContext context, final VerifyMixDecInput input) {
-		checkNotNull(context);
-		checkNotNull(input);
+	public ControlComponentShufflePayload verifyMixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
+			final int numberOfAllowedWriteInsPlusOne, final ElectionEventContext electionEventContext) {
+		validateUUID(electionEventId);
+		validateUUID(ballotId);
+		validateUUID(ballotBoxId);
+		checkNotNull(electionEventContext);
+		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 
-		// Context
-		final String ee = context.electionEventId();
-		final String bb = context.ballotBoxId();
-		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = GroupVector.from(
+				ballotBoxPayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId).getEncryptedVotes());
 
-		// Input
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_1 = input.initialCiphertexts();
-		final GroupVector<GroupVector<ElGamalMultiRecipientCiphertext, GqGroup>, GqGroup> c_mix = input.precedingVerifiableShuffledVotes().stream()
-				.map(VerifiableShuffle::getShuffledCiphertexts)
+		final List<ControlComponentShufflePayload> shufflePayloads = Constants.NODE_IDS.stream()
+				.map(nodeId -> shufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId, nodeId))
+				.toList();
+		final List<VerifiableShuffle> precedingVerifiableShuffledVotes = shufflePayloads.stream()
+				.map(ControlComponentShufflePayload::getVerifiableShuffle)
+				.toList();
+		final List<VerifiableDecryptions> precedingVerifiableDecryptedVotes = shufflePayloads.stream()
+				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
+				.toList();
+
+		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.getElectionPublicKey();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKey = electionEventContext.getCombinedControlComponentPublicKeys()
+				.stream()
+				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
-		final GroupVector<ShuffleArgument, GqGroup> pi_mix = input.precedingVerifiableShuffledVotes().stream()
-				.map(VerifiableShuffle::getShuffleArgument)
-				.collect(GroupVector.toGroupVector());
-		final List<VerifiableDecryptions> cAndPi_dec = input.precedingVerifiableDecryptedVotes();
-		final ElGamalMultiRecipientPublicKey EL_pk = input.electionPublicKey();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4 = input.ccmElectionPublicKeys();
-		final ElGamalMultiRecipientPublicKey EB_pk = input.electoralBoardPublicKey();
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.getElectoralBoardPublicKey();
 
-		// Requires
-		final int l = c_init_1.getElementSize();
-		final int delta = EL_pk.size();
-		// N_c_hat >= 2 assured by the VerifyMixDecInput
-		checkArgument(l == delta_hat, "The votes must have exactly the number of allowed write-ins + 1 elements.");
-		// 0 < l assured by ElGamalCiphertext
-		// l <= delta assured by VerifyMixDecInput
-		// delta <= mu assured by VerifyMixDecInput
+		final VerifyMixDecOfflineContext context = new VerifyMixDecOfflineContext(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne);
+		final VerifyMixDecInput input = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes, precedingVerifiableDecryptedVotes,
+				electionPublicKey, ccmElectionPublicKey, electoralBoardPublicKey);
 
-		final List<VerificationResult> shuffleVerif = new ArrayList<>();
-		final List<VerificationResult> decryptVerif = new ArrayList<>();
+		checkState(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(context, input),
+				"The online control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+				electionEventId, ballotId, ballotBoxId);
 
-		// Operation
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4_prime = EL_pk_1To4.stream()
-				.map(EL_pk_j -> EL_pk_j.getKeyElements().subList(0, delta))
-				.map(ElGamalMultiRecipientPublicKey::new)
-				.collect(GroupVector.toGroupVector());
-		final VerificationResult shuffleVerif_1 = mixnet.verifyShuffle(c_init_1, c_mix.get(0), pi_mix.get(0), EL_pk);
-		shuffleVerif.add(shuffleVerif_1);
-		final ImmutableList<String> i_aux_1 = ImmutableList.of(ee, bb, MIX_DEC_ONLINE, integerToString(1));
-		final VerificationResult decryptVerif_1 = zeroKnowledgeProof.verifyDecryptions(c_mix.get(0), EL_pk_1To4.get(0), cAndPi_dec.get(0), i_aux_1);
-		decryptVerif.add(decryptVerif_1);
-		// The specification uses 1 indexing, but we are bound to 0 indexing
-		for (int j = 1; j <= 3; j++) {
-			final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> publicKeysToCombine = Streams.concat(
-					IntStream.range(j, 4).mapToObj(EL_pk_1To4_prime::get), Stream.of(EB_pk)).collect(GroupVector.toGroupVector());
-			final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamal.combinePublicKeys(publicKeysToCombine);
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_j_minus_1 = cAndPi_dec.get(j - 1).getCiphertexts();
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_j = c_mix.get(j);
-			final ShuffleArgument pi_mix_j = pi_mix.get(j);
-			final VerificationResult shuffleVerif_j = mixnet.verifyShuffle(c_dec_j_minus_1, c_mix_j, pi_mix_j, EL_pk_bar);
-			shuffleVerif.add(shuffleVerif_j);
-			final ImmutableList<String> i_aux_j = ImmutableList.of(ee, bb, MIX_DEC_ONLINE, integerToString(j + 1)); // 0-indexing
-			final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_1To4.get(j);
-			final VerifiableDecryptions cAndPi_dec_j = cAndPi_dec.get(j);
-			final VerificationResult decryptVerif_j = zeroKnowledgeProof.verifyDecryptions(c_mix_j, EL_pk_j, cAndPi_dec_j, i_aux_j);
-			decryptVerif.add(decryptVerif_j);
-		}
-
-		if (decryptVerif.stream().allMatch(VerificationResult::isVerified) && shuffleVerif.stream().allMatch(VerificationResult::isVerified)) {
-			return true;
-		} else {
-			decryptVerif.forEach(verificationResult -> LOGGER.error(verificationResult.getErrorMessages().getFirst()));
-			return false;
-		}
+		return Iterables.getLast(shufflePayloads);
 	}
+
 }

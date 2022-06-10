@@ -22,8 +22,10 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.io.TempDir;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.item.ExecutionContext;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,7 +74,7 @@ import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapa
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialInputDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VotingCardCredentialDataPackGenerator;
-import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.StartVotingKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 
 @ExtendWith(SpringExtension.class)
 @ContextConfiguration(loader = AnnotationConfigContextLoader.class)
@@ -84,6 +86,10 @@ class VotingCardGeneratorTest {
 	private static final String Q = "12757541426110662613867437839898227380163233845056269459204722119433415132144464184321930105346015115485186321026849836940415469256877655806873384883867533062465632552115123357163570360115768602883538389817182994969647855499393892900938655290200631265409424356421595798885375421855815125334028184312096164374778012724746944451388626170908946479503292566349057703486469214866193407158749406001114957696665851711625068829602068812792279922265986416027808545516655939421804427491584776527554514827398744166373442721805959382138646489567416821049494520302261713980581295729581910895253629737881325429960716422263867447469";
 	private static final String G = "3";
 
+	private static final String ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
+	private static final String VERIFICATION_CARD_SET_ID = "verificationCardSetId";
+	private static final String VERIFICATION_CARD_ID = "verificationCardId";
+
 	@Autowired
 	private VotingCardGenerator votingCardGenerator;
 
@@ -92,6 +98,15 @@ class VotingCardGeneratorTest {
 
 	@Autowired
 	private Random random;
+
+	private static Path tempDir;
+
+	@BeforeAll
+	static void setup(
+			@TempDir
+			final Path path) {
+		tempDir = path;
+	}
 
 	@Test
 	void generatesVotingCardOutput() throws Exception {
@@ -110,7 +125,7 @@ class VotingCardGeneratorTest {
 		final ElGamalMultiRecipientCiphertext castReturnCode = ElGamalMultiRecipientCiphertext.getCiphertext(
 				new ElGamalMultiRecipientMessage(singletonList(computedBck)), r2, publicKey);
 
-		when(verificationCardIdValuesMock.getVerificationCardId()).thenReturn("1");
+		when(verificationCardIdValuesMock.getVerificationCardId()).thenReturn(VERIFICATION_CARD_ID);
 
 		final GeneratedVotingCardOutput output = votingCardGenerator.process(verificationCardIdValuesMock);
 
@@ -186,15 +201,6 @@ class VotingCardGeneratorTest {
 		}
 
 		@Bean
-		StartVotingKeyService startVotingKeyService() throws GeneralCryptoLibException {
-			final StartVotingKeyService startVotingKeyServiceMock = mock(StartVotingKeyService.class);
-
-			when(startVotingKeyServiceMock.generateStartVotingKey()).thenReturn("1");
-
-			return startVotingKeyServiceMock;
-		}
-
-		@Bean
 		VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGenerator() throws GeneralCryptoLibException {
 			final VotingCardCredentialDataPackGenerator votingCardCredentialDataPackGeneratorMock = mock(VotingCardCredentialDataPackGenerator.class);
 
@@ -258,7 +264,7 @@ class VotingCardGeneratorTest {
 			final JobExecution jobExecutionMock = mock(JobExecution.class);
 			final ExecutionContext executionContextMock = mock(ExecutionContext.class);
 
-			when(executionContextMock.get(Constants.VERIFICATION_CARD_SET_ID)).thenReturn("1");
+			when(executionContextMock.get(Constants.VERIFICATION_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 			when(executionContextMock.get(Constants.VOTING_CARD_SET_ID)).thenReturn("1");
 			when(executionContextMock.get(Constants.NUMBER_VOTING_CARDS)).thenReturn(1);
 			when(executionContextMock.get(Constants.SALT_KEYSTORE_SYM_ENC_KEY)).thenReturn("11");
@@ -267,11 +273,20 @@ class VotingCardGeneratorTest {
 			when(executionContextMock.get(Constants.BALLOT_BOX_ID)).thenReturn("1");
 			when(executionContextMock.get(Constants.VOTING_CARD_SET_ID)).thenReturn("1");
 			when(executionContextMock.get(Constants.JOB_INSTANCE_ID)).thenReturn("1");
-			when(executionContextMock.get(Constants.ELECTION_EVENT_ID)).thenReturn("1");
+			when(executionContextMock.get(Constants.ELECTION_EVENT_ID)).thenReturn(ELECTION_EVENT_ID);
 
 			when(jobExecutionMock.getExecutionContext()).thenReturn(executionContextMock);
 
 			return jobExecutionMock;
+		}
+
+		@Bean
+		StartVotingKeyService startVotingKeyService() {
+			final StartVotingKeyService startVotingKeyService = mock(StartVotingKeyService.class);
+
+			when(startVotingKeyService.load(any(), any(), any())).thenReturn("startVotingKey");
+
+			return startVotingKeyService;
 		}
 
 		@Bean
@@ -282,6 +297,7 @@ class VotingCardGeneratorTest {
 				@Qualifier("verificationCardCredentialDataPackGeneratorWithJobScope")
 				final VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorWithJobScope,
 				final PrimitivesServiceAPI primitivesService,
+				@Qualifier("executionObjectContext")
 				final JobExecutionObjectContext objectContext,
 				final JobExecution jobExecution,
 				final Random random) {

@@ -21,13 +21,12 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
@@ -35,9 +34,9 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.election.model.confirmation.TraceableConfirmationMessage;
 import ch.post.it.evoting.domain.returncodes.ShortVoteCastReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKey;
-import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesSharePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
@@ -111,19 +110,19 @@ public class VoteCastReturnCodeService {
 
 		LOGGER.info("Generating the vote cast code... [contextIds: {}]", contextIds);
 
-		// Create ConfirmationKeyPayload to send.
-		final ConfirmationKeyPayload confirmationKeyPayload = createConfirmationKeyPayload(confirmationMessage, contextIds);
+		// Create VotingServerConfirmPayload to send.
+		final VotingServerConfirmPayload votingServerConfirmPayload = createVotingServerConfirmPayload(confirmationMessage, contextIds);
 
 		// Ask the control components to compute the long vote cast return code shares lCC_j_id.
 		final List<LongVoteCastReturnCodesShare> longVoteCastReturnCodesShares =
-				collectLongVoteCastReturnCodeShares(contextIds, confirmationKeyPayload);
+				collectLongVoteCastReturnCodeShares(contextIds, votingServerConfirmPayload);
 
 		// Retrieve short codes by combining CCR shares and looking up the CMTable.
 		final List<GqElement> lVCCShares = longVoteCastReturnCodesShares.stream()
 				.map(LongVoteCastReturnCodesShare::longVoteCastReturnCodeShare)
 				.toList();
 
-		final ExtractVCCContext extractVCCContext = new ExtractVCCContext(confirmationKeyPayload.getEncryptionGroup(), electionEventId);
+		final ExtractVCCContext extractVCCContext = new ExtractVCCContext(votingServerConfirmPayload.getEncryptionGroup(), electionEventId);
 
 		final SortedMap<String, String> CMtable = returnCodesMappingTableService.retrieveReturnCodesMappingTable(verificationCardSetId);
 		final ExtractVCCInput extractVCCInput = new ExtractVCCInput.Builder()
@@ -141,7 +140,7 @@ public class VoteCastReturnCodeService {
 		return shortVoteCastReturnCodeComputeResults;
 	}
 
-	private ConfirmationKeyPayload createConfirmationKeyPayload(final TraceableConfirmationMessage confirmationMessage,
+	private VotingServerConfirmPayload createVotingServerConfirmPayload(final TraceableConfirmationMessage confirmationMessage,
 			final ContextIds contextIds)
 			throws ResourceNotFoundException, IOException {
 
@@ -162,21 +161,22 @@ public class VoteCastReturnCodeService {
 		final String requestId = random.genRandomBase32String(REQUEST_ID_LENGTH);
 
 		// Create and sign payload.
-		final ConfirmationKeyPayload confirmationKeyPayload = new ConfirmationKeyPayload(gqGroup, confirmationKey, requestId);
-		final CryptoPrimitivesPayloadSignature signature = generateSignature(confirmationKeyPayload, contextIds);
-		confirmationKeyPayload.setSignature(signature);
+		final VotingServerConfirmPayload votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey, requestId);
+		final CryptoPrimitivesPayloadSignature signature = generateSignature(votingServerConfirmPayload, contextIds);
+		votingServerConfirmPayload.setSignature(signature);
 
-		LOGGER.info("Successfully signed the confirmation key payload. [contextIds: {}]", contextIds);
+		LOGGER.info("Successfully signed the voting server confirm payload. [contextIds: {}]", contextIds);
 
-		return confirmationKeyPayload;
+		return votingServerConfirmPayload;
 	}
 
-	private CryptoPrimitivesPayloadSignature generateSignature(final ConfirmationKeyPayload confirmationKey, final ContextIds contextIds) {
+	private CryptoPrimitivesPayloadSignature generateSignature(final VotingServerConfirmPayload confirmationKey, final ContextIds contextIds) {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final Hashable additionalContextData = ChannelSecurityContextData.confirmationKey(electionEventId, verificationCardSetId, verificationCardId);
+		final Hashable additionalContextData = ChannelSecurityContextData.votingServerConfirm(electionEventId, verificationCardSetId,
+				verificationCardId);
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(confirmationKey, additionalContextData);
@@ -184,22 +184,22 @@ public class VoteCastReturnCodeService {
 			return new CryptoPrimitivesPayloadSignature(signature, null);
 
 		} catch (final SignatureException se) {
-			final String message = String.format("Failed to sign the confirmation key payload [contextIds: %s]", contextIds);
+			final String message = String.format("Failed to sign the voting server confirm payload. [contextIds: %s]", contextIds);
 			throw new IllegalStateException(message, se);
 		}
 	}
 
 	private List<LongVoteCastReturnCodesShare> collectLongVoteCastReturnCodeShares(final ContextIds contextIds,
-			final ConfirmationKeyPayload confirmationKeyPayload)
+			final VotingServerConfirmPayload votingServerConfirmPayload)
 			throws ResourceNotFoundException {
 
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final List<LongVoteCastReturnCodesSharePayload> longReturnCodesSharePayloads = RetrofitConsumer.processResponse(
-				messageBrokerOrchestratorClient.getLongVoteCastReturnCodeContributions(electionEventId, verificationCardSetId, verificationCardId,
-						confirmationKeyPayload));
+		final List<ControlComponentlVCCSharePayload> longReturnCodesSharePayloads = RetrofitConsumer.processResponse(
+				messageBrokerOrchestratorClient.getLongVoteCastReturnCodesContributionsNew(electionEventId, verificationCardSetId, verificationCardId,
+						votingServerConfirmPayload));
 
 		// Vote Cast Return Code computation response correctly received.
 		LOGGER.info("Successfully retrieved the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
@@ -208,33 +208,33 @@ public class VoteCastReturnCodeService {
 		LOGGER.info("Successfully verified the Long Vote Cast Return Code shares. [contextIds: {}]", contextIds);
 
 		return longReturnCodesSharePayloads.stream()
-				.map(LongVoteCastReturnCodesSharePayload::getLongVoteCastReturnCodesShare)
+				.map(ControlComponentlVCCSharePayload::getLongVoteCastReturnCodesShare)
 				.toList();
 
 	}
 
 	private void verifyPayloadSignatures(final ContextIds contextIds,
-			final List<LongVoteCastReturnCodesSharePayload> longVoteCastReturnCodesSharePayloads) {
-		for (final LongVoteCastReturnCodesSharePayload payload : longVoteCastReturnCodesSharePayloads) {
+			final List<ControlComponentlVCCSharePayload> controlComponentlVCCSharePayloads) {
+		for (final ControlComponentlVCCSharePayload payload : controlComponentlVCCSharePayloads) {
 			final int nodeId = payload.getLongVoteCastReturnCodesShare().nodeId();
 			final boolean signatureValid;
 			try {
 				signatureValid = signatureKeystoreService.verifySignature(
 						Alias.getControlComponentByNodeId(nodeId),
 						payload,
-						ChannelSecurityContextData.lvccShare(
+						ChannelSecurityContextData.controlComponentlVCCShare(
 								nodeId,
 								contextIds.electionEventId(),
 								contextIds.verificationCardSetId(),
 								contextIds.verificationCardId()),
-						payload.getSignature().getSignatureContents());
-			} catch (SignatureException e) {
+						payload.getSignature().signatureContents());
+			} catch (final SignatureException e) {
 				throw new IllegalStateException(
-						String.format("Could not verify the signature of the Long Vote Cast Return Codes Share payload. [nodeId: %s, contextIds: %s]",
+						String.format("Could not verify the signature of the Control Component lVCC Share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));
 			}
 			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(LongVoteCastReturnCodesSharePayload.class,
+				throw new InvalidPayloadSignatureException(ControlComponentlVCCSharePayload.class,
 						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}
 		}

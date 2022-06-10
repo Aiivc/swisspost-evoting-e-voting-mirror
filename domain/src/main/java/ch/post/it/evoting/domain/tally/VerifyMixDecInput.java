@@ -22,11 +22,12 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
 /**
- * Regroups the input needed by the VerifyMixDecOnline_j algorithm.
+ * Regroups the input needed by the VerifyMixDecOnline_j and VerifyMixDecOffline algorithm.
  */
 public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts,
 								List<VerifiableShuffle> precedingVerifiableShuffledVotes,
-								List<VerifiableDecryptions> precedingVerifiableDecryptedVotes, ElGamalMultiRecipientPublicKey electionPublicKey,
+								List<VerifiableDecryptions> precedingVerifiableDecryptedVotes,
+								ElGamalMultiRecipientPublicKey electionPublicKey,
 								GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 								ElGamalMultiRecipientPublicKey electoralBoardPublicKey) {
 
@@ -43,11 +44,11 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 				"The verifiable decryptions must not contain any null.");
 
 		// Shuffles cross-checks.
-		checkArgument(allEqual(precedingVerifiableShuffledVotes.stream(), s -> s.getShuffledCiphertexts().getGroup()),
+		checkArgument(allEqual(precedingVerifiableShuffledVotes.stream(), s -> s.shuffledCiphertexts().getGroup()),
 				"The verifiable shuffles must all have the same group.");
-		checkArgument(allEqual(precedingVerifiableShuffledVotes.stream(), s -> s.getShuffledCiphertexts().getElementSize()),
+		checkArgument(allEqual(precedingVerifiableShuffledVotes.stream(), s -> s.shuffledCiphertexts().getElementSize()),
 				"The verifiable shuffles ciphertexts must all have the same element size.");
-		checkArgument(allEqual(precedingVerifiableShuffledVotes.stream(), s -> s.getShuffledCiphertexts().size()),
+		checkArgument(allEqual(precedingVerifiableShuffledVotes.stream(), s -> s.shuffledCiphertexts().size()),
 				"The verifiable shuffles ciphertexts vectors must all have the same size.");
 
 		// Decryptions cross-checks.
@@ -61,9 +62,9 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 		// Cross size checks.
 		checkArgument(precedingVerifiableShuffledVotes.size() == precedingVerifiableDecryptedVotes.size(),
 				"The verifiable shuffles and verifiable decryptions lists must have the same size.");
-		checkArgument(initialCiphertexts.size() == precedingVerifiableShuffledVotes.get(0).getShuffledCiphertexts().size(),
+		checkArgument(initialCiphertexts.size() == precedingVerifiableShuffledVotes.get(0).shuffledCiphertexts().size(),
 				"The initial ciphertexts vector and verifiable shuffles ciphertexts vector must have the same size.");
-		checkArgument(initialCiphertexts.getElementSize() == precedingVerifiableShuffledVotes.get(0).getShuffledCiphertexts().getElementSize(),
+		checkArgument(initialCiphertexts.getElementSize() == precedingVerifiableShuffledVotes.get(0).shuffledCiphertexts().getElementSize(),
 				"The initial ciphertexts and verifiable shuffles ciphertexts must have the same element size.");
 		checkArgument(initialCiphertexts.size() == precedingVerifiableDecryptedVotes.get(0).getCiphertexts().size(),
 				"The initial ciphertexts vector and verifiable decryptions ciphertexts vector must have the same size.");
@@ -78,7 +79,7 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 		checkArgument(ccmElectionPublicKeys.size() == 4, "There must be exactly 4 CCM election public keys.");
 
 		// Cross group checks.
-		checkArgument(initialCiphertexts.getGroup().equals(precedingVerifiableShuffledVotes.get(0).getShuffledCiphertexts().getGroup()),
+		checkArgument(initialCiphertexts.getGroup().equals(precedingVerifiableShuffledVotes.get(0).shuffledCiphertexts().getGroup()),
 				"The initial ciphertexts and verifiable shuffles must have the same group.");
 		checkArgument(initialCiphertexts.getGroup().equals(precedingVerifiableDecryptedVotes.get(0).getGroup()),
 				"The initial ciphertexts and verifiable decryptions must have the same group.");

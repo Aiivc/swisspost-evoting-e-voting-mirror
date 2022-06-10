@@ -14,6 +14,7 @@ import javax.json.JsonObject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -25,7 +26,6 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
@@ -52,6 +52,7 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/votingcardsets")
 @Api(value = "Voting card set REST API")
+@ConditionalOnProperty("role.isConfig")
 public class VotingCardSetController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetController.class);
@@ -87,8 +88,7 @@ public class VotingCardSetController {
 	 * @param votingCardSetId the voting card set id.
 	 * @return a list of ids of the created voting card sets.
 	 * @throws PayloadStorageException
-	 * @throws PayloadSignatureException
-	 * @throws SignatureException        if the payload cannot be sign or verify
+	 * @throws SignatureException      if the payload cannot be sign or verify
 	 */
 	@PutMapping(value = VOTING_CARD_SET_URL_PATH, consumes = "application/json", produces = "application/json")
 	@ApiOperation(value = "Change the status of a voting card set", notes = "Change the status of a voting card set, performing the necessary operations for the transition")
@@ -103,7 +103,7 @@ public class VotingCardSetController {
 			@ApiParam(required = true)
 			@RequestBody
 			final VotingCardSetUpdateInputData requestBody)
-			throws ResourceNotFoundException, IOException, PayloadStorageException, PayloadSignatureException, SignatureException {
+			throws ResourceNotFoundException, IOException, PayloadStorageException, SignatureException {
 
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);

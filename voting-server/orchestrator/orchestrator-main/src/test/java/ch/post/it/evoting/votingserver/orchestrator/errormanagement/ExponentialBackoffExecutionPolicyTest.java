@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.orchestrator.errormanagement;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 
 import org.junit.Test;
 
@@ -13,7 +14,11 @@ public class ExponentialBackoffExecutionPolicyTest {
 		ExponentialBackoffExecutionPolicy sut = new ExponentialBackoffExecutionPolicy(1, 1);
 
 		// Do nothing.
-		sut.execute(() -> null);
+		try {
+			sut.execute(() -> null);
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test

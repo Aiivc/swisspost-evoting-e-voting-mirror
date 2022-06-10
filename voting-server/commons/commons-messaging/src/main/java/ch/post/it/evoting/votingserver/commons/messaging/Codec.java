@@ -5,8 +5,6 @@ package ch.post.it.evoting.votingserver.commons.messaging;
 
 import javax.annotation.concurrent.ThreadSafe;
 
-import ch.post.it.evoting.domain.election.model.messaging.StreamSerializable;
-
 /**
  * Codec to encode and to decode messages.
  */
@@ -25,7 +23,6 @@ interface Codec {
 	 * Encodes a given message. The message must be one of the following:
 	 * <ul>
 	 * <li>{@code byte[]}</li>
-	 * <li>{@link StreamSerializable}</li>
 	 * </ul>
 	 * otherwise {@link InvalidMessageException} is thrown.
 	 *

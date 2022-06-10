@@ -25,9 +25,9 @@ import org.slf4j.Logger;
 import com.google.gson.Gson;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.domain.election.payload.verify.ValidationException;
 import ch.post.it.evoting.domain.election.validation.ValidationError;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
+import ch.post.it.evoting.domain.election.validation.ValidationException;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;

@@ -3,11 +3,14 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote;
 
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 
-import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -68,11 +71,11 @@ public class VoteRepositoryImplTest {
 
 		VoteAndComputeResults vote = rut.findByTenantIdElectionEventIdVotingCardId(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID);
 
-		Assert.assertEquals(VOTE, vote);
+		assertEquals(VOTE, vote);
 	}
 
 	@Test(expected = ResourceNotFoundException.class)
-	public void testfindVotingCardIdError404() throws ResourceNotFoundException, IOException, VoteRepositoryException {
+	public void testFindVotingCardIdError404() throws ResourceNotFoundException, IOException, VoteRepositoryException {
 		@SuppressWarnings("unchecked")
 		Call<VoteAndComputeResults> callMock = Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.error(404, ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
@@ -83,7 +86,7 @@ public class VoteRepositoryImplTest {
 	}
 
 	@Test(expected = Exception.class)
-	public void testfindVotingCardIdError500() throws ResourceNotFoundException, IOException, VoteRepositoryException {
+	public void testFindVotingCardIdError500() throws ResourceNotFoundException, IOException, VoteRepositoryException {
 		@SuppressWarnings("unchecked")
 		Call<VoteAndComputeResults> callMock = Mockito.mock(Call.class);
 		when(callMock.execute()).thenReturn(Response.error(500, ResponseBody.create(okhttp3.MediaType.parse("text/html"), new byte[0])));
@@ -94,7 +97,7 @@ public class VoteRepositoryImplTest {
 	}
 
 	@Test
-	public void testSaveSuccessful() throws IOException, ResourceNotFoundException {
+	public void testSaveSuccessful() throws IOException {
 		VoteAndComputeResults voteMock = new VoteAndComputeResults();
 		@SuppressWarnings("unchecked")
 		Call<ResponseBody> callMock = Mockito.mock(Call.class);
@@ -105,7 +108,11 @@ public class VoteRepositoryImplTest {
 		when(electionInformationClient
 				.saveVote(trackId.getTrackId(), PATH_VOTES_VALUE, TENANT_ID, ELECTION_EVENT_ID, voteMock, authenticationTokenJsonString))
 				.thenReturn(callMock);
-		rut.save(TENANT_ID, ELECTION_EVENT_ID, voteMock, authenticationTokenJsonString);
+		try {
+			rut.save(TENANT_ID, ELECTION_EVENT_ID, voteMock, authenticationTokenJsonString);
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test
@@ -119,7 +126,7 @@ public class VoteRepositoryImplTest {
 
 		boolean result = rut.voteExists(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID);
 
-		Assert.assertTrue(result);
+		assertTrue(result);
 	}
 
 	@Test
@@ -133,7 +140,7 @@ public class VoteRepositoryImplTest {
 
 		boolean result = rut.voteExists(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID);
 
-		Assert.assertFalse(result);
+		assertFalse(result);
 	}
 
 	@Test(expected = Exception.class)

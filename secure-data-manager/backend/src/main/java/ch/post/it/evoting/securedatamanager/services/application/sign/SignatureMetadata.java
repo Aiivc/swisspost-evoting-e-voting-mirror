@@ -15,11 +15,11 @@ import javax.json.JsonObjectBuilder;
 
 public class SignatureMetadata {
 
-	private static final String FIELD = "field";
-	private static final String SIGNATURE = "signature";
-	private static final String SIGNED = "signed";
-	private static final String VALUE = "value";
-	private static final String VERSION = "version";
+	private static final String FIELD_FIELD_NAME = "field";
+	private static final String SIGNATURE_FIELD_NAME = "signature";
+	private static final String SIGNED_FIELD_NAME = "signed";
+	private static final String VALUE_FIELD_NAME = "value";
+	private static final String VERSION_FIELD_NAME = "version";
 
 	private final String version;
 	private final String signature;
@@ -33,11 +33,13 @@ public class SignatureMetadata {
 
 	public static SignatureMetadata fromJsonObject(final JsonObject jsonObject) {
 
-		final String version = jsonObject.getString(VERSION);
-		final String signature = jsonObject.getString(SIGNATURE);
+		final String version = jsonObject.getString(VERSION_FIELD_NAME);
+		final String signature = jsonObject.getString(SIGNATURE_FIELD_NAME);
 
 		final Map<String, String> signed = new LinkedHashMap<>();
-		jsonObject.getJsonArray(SIGNED).getValuesAs(JsonObject.class).forEach(obj -> signed.put(obj.getString(FIELD), obj.getString(VALUE)));
+		jsonObject.getJsonArray(SIGNED_FIELD_NAME).getValuesAs(JsonObject.class)
+				.forEach(obj -> signed.put(obj.getString(FIELD_FIELD_NAME), obj.getString(
+						VALUE_FIELD_NAME)));
 
 		return new SignatureMetadata(version, signed, signature);
 	}
@@ -48,12 +50,12 @@ public class SignatureMetadata {
 
 	public JsonObject toJsonObject() {
 		JsonObjectBuilder mainObjectBuilder = Json.createObjectBuilder();
-		mainObjectBuilder.add(VERSION, version);
+		mainObjectBuilder.add(VERSION_FIELD_NAME, version);
 
 		final JsonArrayBuilder arrayBuilder = Json.createArrayBuilder();
-		signedFields.forEach((k, v) -> arrayBuilder.add(Json.createObjectBuilder().add(FIELD, k).add(VALUE, v)));
-		mainObjectBuilder.add(SIGNED, arrayBuilder);
-		mainObjectBuilder.add(SIGNATURE, signature);
+		signedFields.forEach((k, v) -> arrayBuilder.add(Json.createObjectBuilder().add(FIELD_FIELD_NAME, k).add(VALUE_FIELD_NAME, v)));
+		mainObjectBuilder.add(SIGNED_FIELD_NAME, arrayBuilder);
+		mainObjectBuilder.add(SIGNATURE_FIELD_NAME, signature);
 
 		return mainObjectBuilder.build();
 	}

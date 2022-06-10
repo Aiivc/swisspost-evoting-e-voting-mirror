@@ -78,19 +78,18 @@ public class AuthenticationTokenFactoryDecoratorTest {
 		when(authenticationTokenFactory.buildAuthenticationToken(anyString(), anyString(), anyString())).thenReturn(authenticationTokenMessage);
 		when(authenticationTokenMessage.getValidationError()).thenReturn(null);
 
-		decorator.buildAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID);
+		assertNotNull(decorator.buildAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID));
 
 	}
 
 	@Test
 	public void buildAuthenticationTokenWithKnownError() throws AuthenticationTokenGenerationException, AuthenticationTokenSigningException {
 
-		final String[] errors = { "" };
 		when(authenticationTokenFactory.buildAuthenticationToken(anyString(), anyString(), anyString())).thenReturn(authenticationTokenMessage);
 		when(authenticationTokenMessage.getValidationError()).thenReturn(validationErrorMock);
 		when(validationErrorMock.getValidationErrorType()).thenReturn(ValidationErrorType.ELECTION_NOT_STARTED);
 
-		decorator.buildAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID);
+		assertNotNull(decorator.buildAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID));
 
 	}
 
@@ -101,7 +100,7 @@ public class AuthenticationTokenFactoryDecoratorTest {
 		when(authenticationTokenMessage.getValidationError()).thenReturn(validationErrorMock);
 		when(validationErrorMock.getValidationErrorType()).thenReturn(ValidationErrorType.SUCCESS);
 
-		decorator.buildAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID);
+		assertNotNull(decorator.buildAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID));
 
 	}
 

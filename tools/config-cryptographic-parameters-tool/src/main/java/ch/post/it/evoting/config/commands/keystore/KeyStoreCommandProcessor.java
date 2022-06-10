@@ -61,15 +61,15 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 
 		LOGGER.info("File structure created");
 
-		GenKeysAndCertOutput output = genKeysAndCertService.genKeysAndCert(container.getValidFrom(), container.getValidUntil());
+		final GenKeysAndCertOutput output = genKeysAndCertService.genKeysAndCert(container.getValidFrom(), container.getValidUntil());
 
 		LOGGER.info("Key and cert generated");
 
-		String password = randomService.genRandomBase64String(container.getPasswordLength());
+		final String password = randomService.genRandomBase64String(container.getPasswordLength());
 
 		LOGGER.info("Password generated");
 
-		KeyStore keyStore = createKeyStore(container, output, password);
+		final KeyStore keyStore = createKeyStore(container, output, password);
 
 		LOGGER.info("KeyStore created");
 
@@ -79,15 +79,14 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 	}
 
 	private void writeOutputsToFile(final Path keystorePath, final Path passwordFilePath, final Path certificatePath,
-			final GenKeysAndCertOutput output, final String password,
-			KeyStore keyStore) {
+			final GenKeysAndCertOutput output, final String password, final KeyStore keyStore) {
 		try (final FileOutputStream keyStoreFos = new FileOutputStream(keystorePath.toFile());
 				final FileOutputStream passwordFileFos = new FileOutputStream(passwordFilePath.toFile());
 				final FileOutputStream certificateFos = new FileOutputStream(certificatePath.toFile())) {
 			keyStore.store(keyStoreFos, password.toCharArray());
 			passwordFileFos.write(password.getBytes(StandardCharsets.UTF_8));
-			certificateFos.write(output.getCertificate().getEncoded());
-		} catch (IOException | CertificateException | KeyStoreException | NoSuchAlgorithmException e) {
+			certificateFos.write(output.certificate().getEncoded());
+		} catch (final IOException | CertificateException | KeyStoreException | NoSuchAlgorithmException e) {
 			throw new KeyStoreGeneratorException("Error while writing outputs to files.", e);
 		}
 	}
@@ -96,15 +95,15 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 			final Path certificatePath) {
 		try {
 			Files.createDirectories(containingDirectory);
-		} catch (FileAlreadyExistsException e) {
+		} catch (final FileAlreadyExistsException e) {
 			LOGGER.info("Directory already exist.");
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 		Arrays.asList(keystorePath, passwordFilePath, certificatePath).forEach(file -> {
 			try {
 				Files.createFile(file);
-			} catch (IOException e) {
+			} catch (final IOException e) {
 				throw new UncheckedIOException(e);
 			}
 		});
@@ -114,10 +113,10 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 		try {
 			final KeyStore keyStore = KeyStore.getInstance("JKS");
 			keyStore.load(null, password.toCharArray());
-			keyStore.setKeyEntry(parameters.getAlias(), output.getPrivateKey(), "".toCharArray(),
-					new Certificate[] { output.getCertificate() });
+			keyStore.setKeyEntry(parameters.getAlias(), output.privateKey(), "".toCharArray(),
+					new Certificate[] { output.certificate() });
 			return keyStore;
-		} catch (KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {
+		} catch (final KeyStoreException | IOException | NoSuchAlgorithmException | CertificateException e) {
 			throw new KeyStoreGeneratorException("Error while creating the key store.", e);
 		}
 	}

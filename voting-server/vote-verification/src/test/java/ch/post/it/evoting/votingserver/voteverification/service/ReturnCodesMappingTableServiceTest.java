@@ -27,7 +27,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.ReturnCodesMappingTableEntity;
@@ -40,7 +40,7 @@ class ReturnCodesMappingTableServiceTest {
 	private static final ReturnCodesMappingTableRepository returnCodesMappingTableRepository = mock(ReturnCodesMappingTableRepository.class);
 
 	private static ReturnCodesMappingTableService returnCodesMappingTableService;
-	private static ReturnCodesMappingTablePayload returnCodesMappingTablePayload;
+	private static SetupComponentCMTablePayload setupComponentCMTablePayload;
 	private static String electionEventId;
 	private static String verificationCardSetId;
 
@@ -49,10 +49,10 @@ class ReturnCodesMappingTableServiceTest {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL returnCodesMappingTableUrl = ReturnCodesMappingTableServiceTest.class.getResource(
 				"/returnCodesMappingTableServiceTest/returnCodesMappingTablePayload.json");
-		returnCodesMappingTablePayload = mapper.readValue(returnCodesMappingTableUrl, ReturnCodesMappingTablePayload.class);
+		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTableUrl, SetupComponentCMTablePayload.class);
 
-		electionEventId = returnCodesMappingTablePayload.getElectionEventId();
-		verificationCardSetId = returnCodesMappingTablePayload.getVerificationCardSetId();
+		electionEventId = setupComponentCMTablePayload.getElectionEventId();
+		verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
 		returnCodesMappingTableService = new ReturnCodesMappingTableService(objectMapper, returnCodesMappingTableRepository);
 	}
 
@@ -71,7 +71,7 @@ class ReturnCodesMappingTableServiceTest {
 	@DisplayName("Saving an already saved return codes mapping table throws DuplicateEntryException")
 	void savingDuplicateThrows() throws DuplicateEntryException {
 		when(returnCodesMappingTableRepository.save(any())).thenThrow(DuplicateEntryException.class);
-		assertThrows(DuplicateEntryException.class, () -> returnCodesMappingTableService.saveReturnCodesMappingTable(returnCodesMappingTablePayload));
+		assertThrows(DuplicateEntryException.class, () -> returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload));
 	}
 
 	@Test
@@ -79,14 +79,14 @@ class ReturnCodesMappingTableServiceTest {
 	void savingReturnCodesMappingTableFailedToSerializeThrows() throws JsonProcessingException {
 		when(objectMapper.writeValueAsBytes(any())).thenThrow(JsonProcessingException.class);
 		final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-				() -> returnCodesMappingTableService.saveReturnCodesMappingTable(returnCodesMappingTablePayload));
+				() -> returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload));
 		assertEquals("Failed to serialize return codes mapping table.", exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("Saving a valid return codes mapping table does not throw")
 	void savingValidReturnCodesMappingTableDoesNotThrow() throws DuplicateEntryException {
-		assertDoesNotThrow(() -> returnCodesMappingTableService.saveReturnCodesMappingTable(returnCodesMappingTablePayload));
+		assertDoesNotThrow(() -> returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload));
 		verify(returnCodesMappingTableRepository, times(1)).save(any());
 	}
 

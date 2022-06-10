@@ -70,8 +70,7 @@ function PbkdfDeriver(policy) {
 			Policy.options.primitives.keyDerivation.pbkdf.hashAlgorithm.SHA256) {
 			return sjcl.hash.sha256;
 		} else {
-			throw new Error(
-				'Hash algorithm \'' + algorithm + '\' is not recognized.');
+			throw new Error(`Hash algorithm '${algorithm}' is not recognized.`);
 		}
 	}
 
@@ -82,20 +81,15 @@ function PbkdfDeriver(policy) {
 			salt, Uint8Array, 'Uint8Array', 'Salt from which to derive key');
 
 		if (password.length < _minPBKDFPasswordLength) {
-			throw new Error('The password length ' + password.length +
-				' is less than the minimum allowed password length ' + _minPBKDFPasswordLength);
+			throw new Error(`The password length ${password.length} is less than the minimum allowed password length ${_minPBKDFPasswordLength}`);
 		}
 
 		if (password.length > _maxPBKDFPasswordLength) {
-			throw new Error('The password length ' + password.length +
-				' is more than the maximum allowed password length ' + _maxPBKDFPasswordLength);
+			throw new Error(`The password length ${password.length} is more than the maximum allowed password length ${_maxPBKDFPasswordLength}`);
 		}
 
 		if (salt.length < _minSaltLength) {
-			throw new Error(
-				'The salt byte length ' + salt.length +
-				' is less than the minimum allowed salt length ' + _minSaltLength +
-				' set by the cryptographic policy.');
+			throw new Error(`The salt byte length ${salt.length} is less than the minimum allowed salt length ${_minSaltLength} set by the cryptographic policy.`);
 		}
 	}
 }

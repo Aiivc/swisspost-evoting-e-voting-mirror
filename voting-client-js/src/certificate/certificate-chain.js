@@ -55,16 +55,7 @@ module.exports = (function () {
 
 			for (const result of validationResult) {
 				if (result.length !== 0) {
-					throw new Error(
-						'Certificate chain validation: [' +
-						chain.leaf.subject.commonName +
-						', ' +
-						chain.certificates.subjects +
-						', ' +
-						getSubject(rootCert).commonName +
-						'] failed: ' +
-						validationResult,
-					);
+					throw new Error(`Certificate chain validation: [${chain.leaf.subject.commonName}, ${chain.certificates.subjects}, ${getSubject(rootCert).commonName}] failed: ${validationResult}`);
 				}
 			}
 		};

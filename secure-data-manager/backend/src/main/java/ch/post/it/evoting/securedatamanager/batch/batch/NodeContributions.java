@@ -6,34 +6,34 @@ package ch.post.it.evoting.securedatamanager.batch.batch;
 import java.util.List;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 
 public class NodeContributions {
 
-	private List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributionResponse;
+	private List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse;
 
-	private ReturnCodeGenerationRequestPayload nodeContributionRequest;
+	private SetupComponentVerificationDataPayload nodeContributionRequest;
 
-	public NodeContributions(final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributionResponse,
-			final ReturnCodeGenerationRequestPayload nodeContributionRequest) {
+	public NodeContributions(final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse,
+			final SetupComponentVerificationDataPayload nodeContributionRequest) {
 		this.nodeContributionResponse = nodeContributionResponse;
 		this.nodeContributionRequest = nodeContributionRequest;
 	}
 
-	public List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> getNodeContributionResponse() {
+	public List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> getNodeContributionResponse() {
 		return nodeContributionResponse;
 	}
 
-	public void setNodeContributionResponse(final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributionResponse) {
+	public void setNodeContributionResponse(final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse) {
 		this.nodeContributionResponse = nodeContributionResponse;
 	}
 
-	public ReturnCodeGenerationRequestPayload getNodeContributionRequest() {
+	public SetupComponentVerificationDataPayload getNodeContributionRequest() {
 		return nodeContributionRequest;
 	}
 
-	public void setNodeContributionRequest(final ReturnCodeGenerationRequestPayload nodeContributionRequest) {
+	public void setNodeContributionRequest(final SetupComponentVerificationDataPayload nodeContributionRequest) {
 		this.nodeContributionRequest = nodeContributionRequest;
 	}
 

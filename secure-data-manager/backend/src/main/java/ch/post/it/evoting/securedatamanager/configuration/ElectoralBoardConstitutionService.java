@@ -12,10 +12,10 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -30,6 +30,7 @@ import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyE
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
 
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class ElectoralBoardConstitutionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConstitutionService.class);
 	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 0;
@@ -61,11 +62,21 @@ public class ElectoralBoardConstitutionService {
 	public void constitute(final String electionEventId, final List<char[]> electoralBoardMembersPasswords,
 			final List<byte[]> electoralBoardMembersHashes) {
 		validateUUID(electionEventId);
-		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(checkNotNull(electoralBoardMembersPasswords).stream().map(char[]::clone).toList());
-		immutablePasswords.forEach(Preconditions::checkNotNull);
-		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList());
-		immutableHashes.forEach(Preconditions::checkNotNull);
-		immutableHashes.forEach(hash -> checkArgument(hash.length > 0));
+		checkNotNull(electoralBoardMembersPasswords);
+		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
+		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
+		passwords.forEach(Preconditions::checkNotNull);
+		checkArgument(passwords.size() >= 2);
+		// Wipe the passwords after usage
+		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+
+		checkNotNull(electoralBoardMembersHashes);
+		electoralBoardMembersHashes.forEach(Preconditions::checkNotNull);
+		final List<byte[]> passwordHashes = checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList();
+		passwordHashes.forEach(Preconditions::checkNotNull);
+		passwordHashes.forEach(hash -> checkArgument(hash.length > 0));
+
+		checkArgument(passwords.size() == passwordHashes.size());
 
 		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysService.load(electionEventId);
 
@@ -87,14 +98,13 @@ public class ElectoralBoardConstitutionService {
 		final SetupTallyEBOutput setupTallyEBOutput =
 				setupTallyEBService.setupTallyEB(
 						new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
-								immutablePasswords), electionEventId);
-		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+								passwords), electionEventId);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupTallyEBOutput.getElectoralBoardPublicKey();
 
 		electoralBoardPersistenceService.persist(electionEventId, controlComponentPublicKeys, choiceReturnCodesEncryptionPublicKey, electionPublicKey,
-				electoralBoardPublicKey, immutableHashes);
+				electoralBoardPublicKey, passwordHashes);
 
 		LOGGER.info("Electoral board successfully constituted and persisted. [electionEventId: {}]", electionEventId);
 	}

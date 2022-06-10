@@ -3,144 +3,107 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.security.SecureRandom;
-import java.util.stream.Stream;
+import java.security.SignatureException;
+import java.util.List;
+import java.util.Locale;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.google.common.base.Throwables;
-import com.google.common.collect.ImmutableList;
-
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
-import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
+import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
+import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 
-class MixDecOfflineServiceTest {
+class MixDecOfflineServiceTest extends TestGroupSetup {
 
-	private static final RandomService RANDOM_SERVICE = new RandomService();
-	private static final SecureRandom RANDOM = new SecureRandom();
-	private static final int ID_LENGTH = 32;
-	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
-	private static MixDecOfflineService mixDecOfflineService;
-
-	private String electionEventId;
-	private String ballotBoxId;
-	private int numberOfAllowedWriteInsPlusOne;
-	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
-	private ImmutableList<char[]> electoralBoardMembersPasswords;
+	private static final int UUID_LENGTH = 32;
+	private static final RandomService randomService = new RandomService();
+	private static String electionEventId;
+	private static String ballotId;
+	private static String ballotBoxId;
+	final List<char[]> ELECTORAL_AUTHORITY_PASSWORDS = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
+	private MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
+	private SignatureKeystoreService<Alias> signatureKeystoreSdmTallyService;
+	private MixDecOfflineService mixDecOfflineService;
 
 	@BeforeAll
-	static void setupAll() {
-		mixDecOfflineService = new MixDecOfflineService(new MixnetService(), new ZeroKnowledgeProofService(), HashService.getInstance());
+	static void setUpSuite() {
+		electionEventId = genValidUUID();
+		ballotId = genValidUUID();
+		ballotBoxId = genValidUUID();
 	}
 
 	@BeforeEach
-	void setup() {
-		electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
-		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
-		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
+	void setUp() {
+		final TallyComponentShufflePayloadFileRepository finalPayloadFileRepository = mock(TallyComponentShufflePayloadFileRepository.class);
+		mixDecOfflineAlgorithm = mock(MixDecOfflineAlgorithm.class);
+		signatureKeystoreSdmTallyService = mock(SignatureKeystoreService.class);
+
+		mixDecOfflineService = new MixDecOfflineService(finalPayloadFileRepository, mixDecOfflineAlgorithm, signatureKeystoreSdmTallyService);
+	}
+
+	@Test
+	void mixFacadeThrowsIllegalStateExceptionWhenCannotSignePayload() throws ResourceNotFoundException, SignatureException {
+		final SecureRandom RANDOM = new SecureRandom();
+		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		final int n = RANDOM.nextInt(4) + 2;
-		final int delta = numberOfAllowedWriteInsPlusOne + RANDOM.nextInt(3);
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
-		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
-		electoralBoardMembersPasswords = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
-				.collect(ImmutableList.toImmutableList());
+		final int N = 2;
+		final int l = 5;
+		final int nodeId = Constants.NODE_IDS.last();
+
+		final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
+		final DecryptionProof decryptionProof = new DecryptionProof(zqGroupGenerator.genRandomZqElementMember(),
+				zqGroupGenerator.genRandomZqElementVector(l));
+		final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
+		final VerifiableShuffle verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));
+		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = elGamalGenerator.genRandomPublicKey(n);
+		final ElGamalMultiRecipientPublicKey previousRemainingElectionPublicKey = elGamalGenerator.genRandomPublicKey(n);
+		final ElGamalMultiRecipientPublicKey nodeElectionPublicKey = elGamalGenerator.genRandomPublicKey(n);
+
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = elGamalGenerator.genRandomMessageVector(N, l);
+		final GroupVector<DecryptionProof, ZqGroup> decryptionProofs = GroupVector.of(decryptionProof, decryptionProof);
+
+		final ControlComponentShufflePayload lastPayload = new ControlComponentShufflePayload(electionEventId, ballotBoxId, gqGroup,
+				verifiableDecryptions,
+				verifiableShuffle, remainingElectionPublicKey, previousRemainingElectionPublicKey, nodeElectionPublicKey, nodeId);
+
+		final MixDecOfflineOutput mixDecOfflineOutput = new MixDecOfflineOutput(verifiableShuffle, decryptedVotes, decryptionProofs);
+		when(mixDecOfflineAlgorithm.mixDecOffline(any(), any(), anyInt(), any(), any())).thenReturn(mixDecOfflineOutput);
+		when(signatureKeystoreSdmTallyService.generateSignature(any(), any())).thenThrow(SignatureException.class);
+
+		IllegalStateException ex = assertThrows(IllegalStateException.class,
+				() -> mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, 1, lastPayload, ELECTORAL_AUTHORITY_PASSWORDS));
+
+		final String expectedMesage = "Failed to sign payload [TallyComponentShufflePayload, ch.post.it.evoting.cryptoprimitives.hashing.HashableList";
+		assertTrue(ex.getMessage().startsWith(expectedMesage));
 	}
 
-	@Test
-	@DisplayName("mixDecOffline with null arguments throws a NullPointerException")
-	void mixDecOfflineWithNullArgumentsThrows() {
-		assertThrows(NullPointerException.class,
-				() -> mixDecOfflineService.mixDecOffline(null, ballotBoxId, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
-		assertThrows(NullPointerException.class,
-				() -> mixDecOfflineService.mixDecOffline(electionEventId, null, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
-		assertThrows(NullPointerException.class,
-				() -> mixDecOfflineService.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, null,
-						electoralBoardMembersPasswords));
-		assertThrows(NullPointerException.class,
-				() -> mixDecOfflineService.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
-						null));
-	}
-
-	@Test
-	@DisplayName("mixDecOffline with an invalid electionEventId throws a FailedValidationException")
-	void mixDecOfflineWithElectionEventIdNotUUIDThrows() {
-		final String nonUUIDElectionEventId = "no UUID";
-		assertThrows(FailedValidationException.class,
-				() -> mixDecOfflineService.mixDecOffline(nonUUIDElectionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
-	}
-
-	@Test
-	@DisplayName("mixDecOffline with an invalid ballotBoxId throws a FailedValidationException")
-	void mixDecOfflineWithBallotBoxIdNotUUIDThrows() {
-		final String nonUUIDBallotBoxId = "no UUID";
-		assertThrows(FailedValidationException.class,
-				() -> mixDecOfflineService.mixDecOffline(electionEventId, nonUUIDBallotBoxId, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
-	}
-
-	@Test
-	@DisplayName("mixDecOffline with number of write-ins + 1 less than 1 throws an IllegalArgumentException")
-	void mixDecOfflineWithTooSmallNumberOfAllowedWriteInsPlusOneThrows() {
-		final int tooSmallNumberOfWriteInsPlusOne = 0;
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOfflineService.mixDecOffline(electionEventId, ballotBoxId, tooSmallNumberOfWriteInsPlusOne, partiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
-		assertEquals(String.format("The number of allowed write-ins + 1 must be strictly greater than 0. [delta_hat: %s]",
-				tooSmallNumberOfWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("mixDecOffline with too few partially decrypted votes throws an IllegalArgumentException")
-	void mixDecOfflineWithTooFewPartiallyDecryptedVotesThrows() {
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> tooFewPartiallyDecryptedVotes = new ElGamalGenerator(
-				GQ_GROUP).genRandomCiphertextVector(1,
-				partiallyDecryptedVotes.getElementSize());
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOfflineService.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, tooFewPartiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
-		assertEquals(String.format("There must be at least 2 partially decrypted votes. [N_c_hat: %s]", tooFewPartiallyDecryptedVotes.size()),
-				Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("mixDecOffline with number of allowed write-ins + 1 different from number of elements of the partially decrypted votes throws an IllegalArgumentException")
-	void mixDecOfflineWithPartiallyDecryptedVotesIncorrectNumberOfElementsThrows() {
-		final int biggerNumberOfAllowedWriteInsPlusOne = numberOfAllowedWriteInsPlusOne + 1;
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOfflineService.mixDecOffline(electionEventId, ballotBoxId, biggerNumberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
-		assertEquals(String.format(
-				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
-				partiallyDecryptedVotes.getElementSize(), biggerNumberOfAllowedWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("mixDecOffline with valid inputs does not throw")
-	void mixDecOfflineWithValidParametersDoesNotThrow() {
-		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineService.mixDecOffline(electionEventId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne,
-				partiallyDecryptedVotes,
-				electoralBoardMembersPasswords);
-		assertEquals(numberOfAllowedWriteInsPlusOne, mixDecOfflineOutput.getVerifiableShuffle().getShuffledCiphertexts().getElementSize());
-		assertEquals(partiallyDecryptedVotes.size(), mixDecOfflineOutput.getVerifiableShuffle().getShuffledCiphertexts().size());
-		assertEquals(numberOfAllowedWriteInsPlusOne, mixDecOfflineOutput.getVerifiablePlaintextDecryption().getDecryptedVotes().getElementSize());
-		assertEquals(partiallyDecryptedVotes.size(), mixDecOfflineOutput.getVerifiablePlaintextDecryption().getDecryptedVotes().size());
+	private static String genValidUUID() {
+		return randomService.genRandomBase16String(UUID_LENGTH).toLowerCase(Locale.ROOT);
 	}
 }

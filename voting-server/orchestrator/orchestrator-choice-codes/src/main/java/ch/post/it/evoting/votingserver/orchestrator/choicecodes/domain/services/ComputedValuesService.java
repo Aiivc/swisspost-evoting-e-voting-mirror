@@ -11,7 +11,7 @@ import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.model.computedvalues.ComputedValues;
@@ -40,7 +40,7 @@ public class ComputedValuesService {
 
 	@TransactionAttribute(TransactionAttributeType.REQUIRED)
 	public void update(String tenantId, String electionEventId, String verificationCardSetId, int chunkId,
-			List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> computationResults) throws EntryPersistenceException {
+			List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> computationResults) throws EntryPersistenceException {
 
 		computedValuesRepository.update(tenantId, electionEventId, verificationCardSetId, chunkId, computationResults);
 	}

@@ -13,11 +13,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 
 @JsonPropertyOrder({ "electionEventId", "ballotBoxId", "nodeId", "shufflePayloads" })
 public record MixDecryptOnlineRequestPayload(@JsonProperty String electionEventId, @JsonProperty String ballotBoxId, @JsonProperty int nodeId,
-											 @JsonProperty List<MixnetShufflePayload> shufflePayloads) {
+											 @JsonProperty List<ControlComponentShufflePayload> shufflePayloads) {
 
 	@JsonCreator
 	public MixDecryptOnlineRequestPayload(
@@ -28,7 +28,7 @@ public record MixDecryptOnlineRequestPayload(@JsonProperty String electionEventI
 			@JsonProperty(value = "nodeId", required = true)
 			final int nodeId,
 			@JsonProperty(value = "shufflePayloads", required = true)
-			final List<MixnetShufflePayload> shufflePayloads) {
+			final List<ControlComponentShufflePayload> shufflePayloads) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.nodeId = nodeId;
@@ -36,7 +36,7 @@ public record MixDecryptOnlineRequestPayload(@JsonProperty String electionEventI
 	}
 
 	@Override
-	public List<MixnetShufflePayload> shufflePayloads() {
+	public List<ControlComponentShufflePayload> shufflePayloads() {
 		return ImmutableList.copyOf(shufflePayloads);
 	}
 }

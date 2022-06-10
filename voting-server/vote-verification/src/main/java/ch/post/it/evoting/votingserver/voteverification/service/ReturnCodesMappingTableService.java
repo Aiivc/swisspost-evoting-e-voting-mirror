@@ -22,7 +22,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.ReturnCodesMappingTableEntity;
@@ -49,23 +49,23 @@ public class ReturnCodesMappingTableService {
 	/**
 	 * Saves the return codes mapping table.
 	 *
-	 * @param returnCodesMappingTablePayload the request payload. Must be non-null.
+	 * @param setupComponentCMTablePayload the request payload. Must be non-null.
 	 * @throws DuplicateEntryException if the return code mapping table is already saved in the database.
 	 * @throws UncheckedIOException    if an error occurs while serializing the return code mapping table.
 	 */
-	public void saveReturnCodesMappingTable(final ReturnCodesMappingTablePayload returnCodesMappingTablePayload)
+	public void saveReturnCodesMappingTable(final SetupComponentCMTablePayload setupComponentCMTablePayload)
 			throws DuplicateEntryException, UncheckedIOException {
-		checkNotNull(returnCodesMappingTablePayload);
+		checkNotNull(setupComponentCMTablePayload);
 
 		final ReturnCodesMappingTableEntity returnCodesMappingTableEntity = new ReturnCodesMappingTableEntity();
 
-		returnCodesMappingTableEntity.setVerificationCardSetId(returnCodesMappingTablePayload.getVerificationCardSetId());
-		returnCodesMappingTableEntity.setElectionEventId(returnCodesMappingTablePayload.getElectionEventId());
+		returnCodesMappingTableEntity.setVerificationCardSetId(setupComponentCMTablePayload.getVerificationCardSetId());
+		returnCodesMappingTableEntity.setElectionEventId(setupComponentCMTablePayload.getElectionEventId());
 
 		final byte[] serializedReturnCodesMappingTable;
 		try {
 			serializedReturnCodesMappingTable = objectMapper.writeValueAsBytes(
-					new TreeMap<>(returnCodesMappingTablePayload.getReturnCodesMappingTable()));
+					new TreeMap<>(setupComponentCMTablePayload.getReturnCodesMappingTable()));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize return codes mapping table.", e);
 		}

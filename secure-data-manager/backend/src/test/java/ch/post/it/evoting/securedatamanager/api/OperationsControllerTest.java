@@ -33,7 +33,6 @@ import org.mockito.stubbing.Answer;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.web.multipart.MultipartFile;
 import org.xml.sax.SAXException;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;

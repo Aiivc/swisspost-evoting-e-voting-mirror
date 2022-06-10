@@ -58,7 +58,7 @@ angular
         }
 
         function errorCallback(error) {
-            console.log('Error callback: ' + sharesType + ' ', error);
+            console.log(`Error callback: ${sharesType}`, error);
             return error;
         }
 

@@ -194,16 +194,7 @@
 					}
 				}
 
-				$rootScope.log(
-					'j;' +
-					job.alias +
-					';' +
-					job.status.eta +
-					';' +
-					job.status.pct +
-					';' +
-					jobInfo.status,
-				);
+				$rootScope.log(`j;${job.alias};${job.status.eta};${job.status.pct};${jobInfo.status}`);
 			};
 
 			// update progress info for a batch
@@ -277,17 +268,7 @@
 				batch.processedItems = batch.err + batch.ok;
 
 				// batch log
-				$rootScope.log(
-					'b;' +
-					batch.type +
-					batch.batch +
-					';' +
-					batch.remainingMS +
-					';' +
-					batch.completedPct +
-					';' +
-					queuedJobs,
-				);
+				$rootScope.log(`b;${batch.type}${batch.batch};${batch.remainingMS};${batch.completedPct};${queuedJobs}`);
 			};
 
 			// poll status for all active jobs in the queue

@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.batch.batch;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static org.msgpack.core.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkArgument;
 
 import java.security.SignatureException;
 import java.util.ArrayList;
@@ -16,7 +16,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
@@ -43,7 +43,7 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 
 	@Override
 	public List<VerificationCardIdValues> process(final NodeContributions nodeContributions) throws Exception {
-		final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributionResponse = nodeContributions.getNodeContributionResponse();
+		final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse = nodeContributions.getNodeContributionResponse();
 
 		verifySignatures(nodeContributionResponse);
 		verifyIdsConsistency(nodeContributionResponse);
@@ -51,7 +51,7 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 		return buildResponse(nodeContributionResponse);
 	}
 
-	private void verifyIdsConsistency(final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributions) {
+	private void verifyIdsConsistency(final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributions) {
 		checkArgument(!nodeContributions.isEmpty(), "The node contributions list can not be empty.");
 
 		final String electionEventId = nodeContributions.get(0).getPayload().getElectionEventId();
@@ -61,39 +61,39 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		checkArgument(nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ReturnCodeGenerationResponsePayload::getElectionEventId)
+		checkArgument(nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ControlComponentCodeSharesPayload::getElectionEventId)
 				.allMatch(eeid -> eeid.equals(electionEventId)), "All node contributions must be have the same election event id.");
 		checkArgument(
-				nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ReturnCodeGenerationResponsePayload::getVerificationCardSetId)
+				nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ControlComponentCodeSharesPayload::getVerificationCardSetId)
 						.allMatch(vcsid -> vcsid.equals(verificationCardSetId)),
 				"All node contributions must be have the same verification card set id.");
-		checkArgument(nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ReturnCodeGenerationResponsePayload::getChunkId)
+		checkArgument(nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ControlComponentCodeSharesPayload::getChunkId)
 				.allMatch(cid -> cid.equals(chunkId)), "All node contributions must be have the same chunk id.");
 	}
 
-	private void verifySignatures(final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributions) {
+	private void verifySignatures(final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributions) {
 
-		for (final ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload> returnCodeNoteContribution : nodeContributions) {
-			final ReturnCodeGenerationResponsePayload responsePayload = returnCodeNoteContribution.getPayload();
+		for (final ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload> returnCodeNoteContribution : nodeContributions) {
+			final ControlComponentCodeSharesPayload responsePayload = returnCodeNoteContribution.getPayload();
 
-			final Hashable additionalContextData = ChannelSecurityContextData.encryptedCodeShares(responsePayload.getNodeId(),
+			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentCodeShares(responsePayload.getNodeId(),
 					responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId());
 
-			final byte[] signature = responsePayload.getSignature().getSignatureContents();
+			final byte[] signature = responsePayload.getSignature().signatureContents();
 
 			final boolean isSignatureValid;
 			try {
 				isSignatureValid = signatureKeystoreService.verifySignature(
 						Alias.getControlComponentByNodeId(responsePayload.getNodeId()), responsePayload, additionalContextData,
 						signature);
-			} catch (SignatureException e) {
+			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Unable to verify signature [nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
 								responsePayload.getNodeId(), responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId()), e);
 			}
 
 			if (!isSignatureValid) {
-				throw new InvalidPayloadSignatureException(ReturnCodeGenerationResponsePayload.class,
+				throw new InvalidPayloadSignatureException(ControlComponentCodeSharesPayload.class,
 						String.format("[nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
 								responsePayload.getNodeId(), responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId()));
 			}
@@ -101,15 +101,15 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 	}
 
 	private List<VerificationCardIdValues> buildResponse(
-			final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributionResponse) {
+			final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse) {
 
 		final List<VerificationCardIdValues> response = new ArrayList<>();
 
-		final int chunkSize = nodeContributionResponse.get(0).getPayload().getReturnCodeGenerationOutputs().size();
+		final int chunkSize = nodeContributionResponse.get(0).getPayload().getControlComponentCodeShares().size();
 		for (int i = 0; i < chunkSize; i++) {
 			// The verification card id is the same for all nodes.
-			final String verificationCardId = nodeContributionResponse.get(0).getPayload().getReturnCodeGenerationOutputs().get(i)
-					.getVerificationCardId();
+			final String verificationCardId = nodeContributionResponse.get(0).getPayload().getControlComponentCodeShares().get(i)
+					.verificationCardId();
 
 			response.add(new VerificationCardIdValues(verificationCardId));
 		}

@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -29,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 class EncryptedNodeLongReturnCodeSharesTest {
 
 	private static final String VALID_ID = "1de81acb944d4161a7148a2240edea47";
+	private static final String ANOTHER_VALID_ID = "2de81acb944d4161a7148a2240edea47";
 	private static final String INVALID_ID = "invalid id";
 	private static ElGamalMultiRecipientCiphertext ciphertext;
 	private static EncryptedSingleNodeLongReturnCodeShares encryptedSingleNodeLongReturnCodeShares;
@@ -91,7 +93,7 @@ class EncryptedNodeLongReturnCodeSharesTest {
 	@DisplayName("calling builder with invalid node id values throws IllegalArgumentException")
 	void buildWithInvalidNodeIdValues() {
 		final EncryptedSingleNodeLongReturnCodeShares.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
-				.setVerificationCardIds(Arrays.asList(VALID_ID, VALID_ID))
+				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
 				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
 				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
 
@@ -142,10 +144,60 @@ class EncryptedNodeLongReturnCodeSharesTest {
 	}
 
 	@Test
-	@DisplayName("calling builder with valid values does not throw")
-	void buildWithValidValues() {
+	@DisplayName("calling builder with different verification card set ids count throw IllegalArgumentException")
+	void buildWithDifferenCount() {
 		final EncryptedSingleNodeLongReturnCodeShares.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
-				.setVerificationCardIds(Arrays.asList(VALID_ID, VALID_ID))
+				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
+		final List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues = Arrays.asList(
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
+				encryptedSingleNodeLongReturnCodeSharesBuilder
+						.setVerificationCardIds(Arrays.asList(VALID_ID))
+						.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext))
+						.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext))
+						.setNodeId(4).build()
+		);
+		final EncryptedNodeLongReturnCodeShares.Builder builder = new EncryptedNodeLongReturnCodeShares.Builder()
+				.setElectionEventId(VALID_ID)
+				.setVerificationCardSetId(VALID_ID)
+				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
+				.setNodeReturnCodesValues(nodeReturnCodesValues);
+		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
+		assertTrue(ex.getMessage().startsWith("All nodes must return the same number of verificationCardIds."));
+	}
+
+	@Test
+	@DisplayName("calling builder with different verification card set ids within nodes throw IllegalArgumentException")
+	void buildWithDifferentValuesWithinNodes() {
+		final EncryptedSingleNodeLongReturnCodeShares.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
+		final List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues = Arrays.asList(
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
+				encryptedSingleNodeLongReturnCodeSharesBuilder
+						.setVerificationCardIds(Arrays.asList(VALID_ID, "3de81acb944d4161a7148a2240edea47"))
+						.setNodeId(4).build()
+		);
+		final EncryptedNodeLongReturnCodeShares.Builder builder = new EncryptedNodeLongReturnCodeShares.Builder()
+				.setElectionEventId(VALID_ID)
+				.setVerificationCardSetId(VALID_ID)
+				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
+				.setNodeReturnCodesValues(nodeReturnCodesValues);
+		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
+		assertTrue(ex.getMessage().startsWith("All nodes must return the same verificationCardIds."));
+	}
+
+	@Test
+	@DisplayName("calling builder with different verification card set ids throw IllegalArgumentException")
+	void buildWithDifferentValues() {
+		final EncryptedSingleNodeLongReturnCodeShares.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
 				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
 				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
 		final List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues = Arrays.asList(
@@ -157,7 +209,29 @@ class EncryptedNodeLongReturnCodeSharesTest {
 		final EncryptedNodeLongReturnCodeShares.Builder builder = new EncryptedNodeLongReturnCodeShares.Builder()
 				.setElectionEventId(VALID_ID)
 				.setVerificationCardSetId(VALID_ID)
-				.setVerificationCardIds(Arrays.asList(VALID_ID, VALID_ID))
+				.setVerificationCardIds(Arrays.asList(VALID_ID))
+				.setNodeReturnCodesValues(nodeReturnCodesValues);
+		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
+		assertTrue(ex.getMessage().startsWith("The verificationCardIds must match the verificationCardIds in the nodeReturnCodesValues."));
+	}
+
+	@Test
+	@DisplayName("calling builder with valid values does not throw")
+	void buildWithValidValues() {
+		final EncryptedSingleNodeLongReturnCodeShares.Builder encryptedSingleNodeLongReturnCodeSharesBuilder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
+		final List<EncryptedSingleNodeLongReturnCodeShares> nodeReturnCodesValues = Arrays.asList(
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(1).build(),
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(2).build(),
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(3).build(),
+				encryptedSingleNodeLongReturnCodeSharesBuilder.setNodeId(4).build()
+		);
+		final EncryptedNodeLongReturnCodeShares.Builder builder = new EncryptedNodeLongReturnCodeShares.Builder()
+				.setElectionEventId(VALID_ID)
+				.setVerificationCardSetId(VALID_ID)
+				.setVerificationCardIds(Arrays.asList(VALID_ID, ANOTHER_VALID_ID))
 				.setNodeReturnCodesValues(nodeReturnCodesValues);
 		assertDoesNotThrow(builder::build);
 	}

@@ -8,7 +8,6 @@ import javax.ejb.Local;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.domain.model.BaseRepository;
-import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.votingcard.VotingCardWriter;
 
 /**
  * Provides extra operations on the vote cast code repository.
@@ -39,12 +38,4 @@ public interface VoteCastCodeRepository extends BaseRepository<VoteCastCode, Int
 	 */
 	void save(String tenantId, String electionEventId, String votingCardId, VoteCastCode voteCastCode) throws DuplicateEntryException;
 
-	/**
-	 * Find and write voting cards that had been casted.
-	 *
-	 * @param tenantId        the tenant id
-	 * @param electionEventId the election event id
-	 * @param writer          the writer
-	 */
-	void findAndWriteCastVotingCards(String tenantId, String electionEventId, VotingCardWriter writer);
 }

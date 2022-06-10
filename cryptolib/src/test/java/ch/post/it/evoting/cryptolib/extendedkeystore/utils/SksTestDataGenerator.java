@@ -14,14 +14,14 @@ import javax.crypto.SecretKey;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.extendedkeystore.constants.ExtendedKeyStoreConstants;
-import ch.post.it.evoting.cryptolib.extendedkeystore.tests.BaseExtendedKeyStoreTests;
+import ch.post.it.evoting.cryptolib.extendedkeystore.tests.BaseExtendedKeyStoreTestBase;
 import ch.post.it.evoting.cryptolib.primitives.primes.utils.PrimitivesTestDataGenerator;
 import ch.post.it.evoting.cryptolib.test.tools.utils.CommonTestDataGenerator;
 
 /**
  * Utility to generate various types of Extended key store data needed by tests.
  */
-public class SksTestDataGenerator extends BaseExtendedKeyStoreTests {
+public class SksTestDataGenerator extends BaseExtendedKeyStoreTestBase {
 
 	private static final String ALLOWED_ALIAS_CHARACTERS = "abcedefghijklmnopqrstuvwxyz0123456789";
 

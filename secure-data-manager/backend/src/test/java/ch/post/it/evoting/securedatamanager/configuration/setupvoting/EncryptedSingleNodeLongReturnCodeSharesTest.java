@@ -7,6 +7,7 @@ import static ch.post.it.evoting.securedatamanager.commons.Constants.NODE_IDS;
 import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -30,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 class EncryptedSingleNodeLongReturnCodeSharesTest {
 
 	private static final String VERIFICATION_CARD_ID = "1de81acb944d4161a7148a2240edea47";
+	private static final String VALID_ID = "2de81acb944d4161a7148a2240edea47";
 	private static ElGamalMultiRecipientCiphertext ciphertext;
 
 	@BeforeAll
@@ -118,11 +120,23 @@ class EncryptedSingleNodeLongReturnCodeSharesTest {
 	}
 
 	@Test
+	@DisplayName("calling builder with non distinct values does throw IllegalArgumentException")
+	void buildWithNonDistinctValues() {
+		final EncryptedSingleNodeLongReturnCodeShares.Builder builder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
+				.setNodeId(1)
+				.setVerificationCardIds(Arrays.asList(VERIFICATION_CARD_ID, VERIFICATION_CARD_ID))
+				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
+				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
+		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
+		assertEquals("All verification card ids must be distinct.", ex.getMessage());
+	}
+
+	@Test
 	@DisplayName("calling builder with valid values does not throw")
 	void buildWithValidValues() {
 		final EncryptedSingleNodeLongReturnCodeShares.Builder builder = new EncryptedSingleNodeLongReturnCodeShares.Builder()
 				.setNodeId(1)
-				.setVerificationCardIds(Arrays.asList(VERIFICATION_CARD_ID, VERIFICATION_CARD_ID))
+				.setVerificationCardIds(Arrays.asList(VERIFICATION_CARD_ID, VALID_ID))
 				.setExponentiatedEncryptedPartialChoiceReturnCodes(Arrays.asList(ciphertext, ciphertext))
 				.setExponentiatedEncryptedConfirmationKeys(Arrays.asList(ciphertext, ciphertext));
 		assertDoesNotThrow(builder::build);

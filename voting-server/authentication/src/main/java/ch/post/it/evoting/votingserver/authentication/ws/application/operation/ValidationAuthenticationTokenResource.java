@@ -27,9 +27,9 @@ import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.domain.election.payload.verify.ValidationException;
 import ch.post.it.evoting.domain.election.validation.ValidationError;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
+import ch.post.it.evoting.domain.election.validation.ValidationException;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication.AuthenticationToken;
 import ch.post.it.evoting.votingserver.authentication.services.domain.service.validation.AuthenticationTokenValidationService;

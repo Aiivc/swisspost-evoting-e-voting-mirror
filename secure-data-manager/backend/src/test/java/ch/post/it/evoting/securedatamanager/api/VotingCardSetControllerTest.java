@@ -22,7 +22,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ContextConfiguration;
 
-import ch.post.it.evoting.domain.election.model.messaging.PayloadSignatureException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetComputationService;
@@ -74,7 +73,7 @@ class VotingCardSetControllerTest {
 	@ParameterizedTest
 	@MethodSource("correctStatusProvider")
 	void testCorrectStatusTransition(final Status status)
-			throws IOException, PayloadStorageException, ResourceNotFoundException, PayloadSignatureException, SignatureException {
+			throws IOException, PayloadStorageException, ResourceNotFoundException, SignatureException {
 
 		final HttpStatus statusCode = votingCardSetController.setVotingCardSetStatus(VALID_ELECTION_EVENT_ID, VALID_VOTING_CARD_SET_ID,
 				new VotingCardSetUpdateInputData(status, null, null)).getStatusCode();
@@ -84,8 +83,7 @@ class VotingCardSetControllerTest {
 
 	@Test
 	void testUnsupportedStatusTransition()
-			throws ResourceNotFoundException, InvalidStatusTransitionException, IOException, PayloadStorageException, PayloadSignatureException,
-			SignatureException {
+			throws ResourceNotFoundException, InvalidStatusTransitionException, IOException, PayloadStorageException, SignatureException {
 
 		doThrow(InvalidStatusTransitionException.class).when(votingCardSetDownloadService).download(anyString(), anyString());
 

@@ -6,12 +6,12 @@ package ch.post.it.evoting.domain.configuration;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
@@ -71,8 +71,8 @@ public class VerificationCardSetContext implements HashableList {
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(HashableString.from(verificationCardSetId), HashableString.from(ballotBoxId),
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(HashableString.from(verificationCardSetId), HashableString.from(ballotBoxId),
 				HashableString.from(String.valueOf(testBallotBox)), HashableBigInteger.from(BigInteger.valueOf(numberOfWriteInFields)));
 	}
 

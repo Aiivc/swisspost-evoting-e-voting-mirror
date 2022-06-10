@@ -19,10 +19,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationToken;
 import ch.post.it.evoting.domain.election.model.authentication.ExtendedAuthenticationUpdate;
 import ch.post.it.evoting.domain.election.model.authentication.ExtendedAuthenticationUpdateRequest;
+import ch.post.it.evoting.domain.election.model.information.VoterInformation;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.AuthTokenValidationException;
@@ -62,7 +62,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		Response authenticate = authenticate("1", "2", "trackid", extendedAuthentication, request);
 		Assert.assertEquals(authenticate.getStatus(), Status.OK.getStatusCode());
-		Assert.assertEquals(((ExtendedAuthResponse) authenticate.getEntity()).getEncryptedSVK(), "authenticated");
+		Assert.assertEquals("authenticated", ((ExtendedAuthResponse) authenticate.getEntity()).getEncryptedSVK());
 	}
 
 	@Test
@@ -89,7 +89,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		Response authenticate = authenticate("1", "2", "trackid", extendedAuthentication, request);
 		Assert.assertEquals(((ExtendedAuthResponse) authenticate.getEntity()).getResponseCode(), Status.FORBIDDEN.name());
-		Assert.assertEquals(((ExtendedAuthResponse) authenticate.getEntity()).getNumberOfRemainingAttempts(), 0);
+		Assert.assertEquals(0, ((ExtendedAuthResponse) authenticate.getEntity()).getNumberOfRemainingAttempts());
 	}
 
 	@Test
@@ -103,7 +103,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 		extendedAuthentication.setAuthId("voCId2");
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		Response authenticate = authenticate("1", "2", "trackid", extendedAuthentication, request);
-		Assert.assertEquals(((ExtendedAuthResponse) authenticate.getEntity()).getResponseCode(), Status.FORBIDDEN.name());
+		Assert.assertEquals(Status.FORBIDDEN.name(), ((ExtendedAuthResponse) authenticate.getEntity()).getResponseCode());
 	}
 
 	@Test
@@ -116,7 +116,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 		extendedAuthentication.setAuthId("voCId2");
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		Response authenticate = authenticate("1", "2", "trackid", extendedAuthentication, request);
-		Assert.assertEquals(((ExtendedAuthResponse) authenticate.getEntity()).getResponseCode(), Status.NOT_FOUND.name());
+		Assert.assertEquals(Status.NOT_FOUND.name(), ((ExtendedAuthResponse) authenticate.getEntity()).getResponseCode());
 	}
 
 	@Test
@@ -129,7 +129,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 		extendedAuthentication.setAuthId("voCId2");
 		HttpServletRequest request = mock(HttpServletRequest.class);
 		Response authenticate = authenticate("1", "2", "trackid", extendedAuthentication, request);
-		Assert.assertEquals(((ExtendedAuthResponse) authenticate.getEntity()).getResponseCode(), Status.UNAUTHORIZED.name());
+		Assert.assertEquals(Status.UNAUTHORIZED.name(), ((ExtendedAuthResponse) authenticate.getEntity()).getResponseCode());
 	}
 
 	@Test
@@ -144,8 +144,8 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 				updateValidation);
 		when(extendedAuthenticationService.renewExistingExtendedAuthentication(any(), any(), any(), any(), any())).thenReturn(extendedAuthentication);
 		Response update = update("1", "2", "trackid", authenticationToken, extendedAuthenticationUpdateRequest, request);
-		Assert.assertEquals(update.getStatus(), 200);
-		Assert.assertEquals(((ExtendedAuthResponse) update.getEntity()).getResponseCode(), Status.OK.name());
+		Assert.assertEquals(200, update.getStatus());
+		Assert.assertEquals(Status.OK.name(), ((ExtendedAuthResponse) update.getEntity()).getResponseCode());
 	}
 
 	private ExtendedAuthenticationUpdate prepareUpdateValidationInfo(ExtendedAuthenticationUpdateRequest extendedAuthenticationUpdateRequest) {
@@ -168,8 +168,8 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 		when(validateExtendedAuthUpdateAction.validate(any(), any(), any(), any()))
 				.thenThrow(new ExtendedAuthValidationException(ValidationErrorType.AUTH_TOKEN_EXPIRED));
 		Response update = update("1", "2", "trackid", authenticationToken, extendedAuthenticationUpdateRequest, request);
-		Assert.assertEquals(update.getStatus(), 200);
-		Assert.assertEquals(((ExtendedAuthResponse) update.getEntity()).getResponseCode(), Status.BAD_REQUEST.name());
+		Assert.assertEquals(200, update.getStatus());
+		Assert.assertEquals(Status.BAD_REQUEST.name(), ((ExtendedAuthResponse) update.getEntity()).getResponseCode());
 	}
 
 	@Test
@@ -181,8 +181,8 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 		when(validateExtendedAuthUpdateAction.validate(any(), any(), any(), any()))
 				.thenThrow(new AuthTokenValidationException(ValidationErrorType.AUTH_TOKEN_EXPIRED));
 		Response update = update("1", "2", "trackid", authenticationToken, extendedAuthenticationUpdateRequest, request);
-		Assert.assertEquals(update.getStatus(), 200);
-		Assert.assertEquals(((ExtendedAuthResponse) update.getEntity()).getResponseCode(), Status.BAD_REQUEST.name());
+		Assert.assertEquals(200, update.getStatus());
+		Assert.assertEquals(Status.BAD_REQUEST.name(), ((ExtendedAuthResponse) update.getEntity()).getResponseCode());
 	}
 
 	@Test
@@ -196,7 +196,7 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 		when(extendedAuthenticationService.renewExistingExtendedAuthentication(any(), any(), any(), any(), any()))
 				.thenThrow(new ResourceNotFoundException(""));
 		Response update = update("1", "2", "trackid", authenticationToken, extendedAuthenticationUpdateRequest, request);
-		Assert.assertEquals(update.getStatus(), 200);
+		Assert.assertEquals(200, update.getStatus());
 		Assert.assertEquals(((ExtendedAuthResponse) update.getEntity()).getResponseCode(), Status.NOT_FOUND.name());
 	}
 
@@ -211,8 +211,8 @@ public class ExtendedAuthenticationResourceTest extends ExtendedAuthenticationRe
 		when(extendedAuthenticationService.renewExistingExtendedAuthentication(any(), any(), any(), any(), any()))
 				.thenThrow(new ApplicationException(""));
 		Response update = update("1", "2", "trackid", authenticationToken, extendedAuthenticationUpdateRequest, request);
-		Assert.assertEquals(update.getStatus(), 200);
-		Assert.assertEquals(((ExtendedAuthResponse) update.getEntity()).getResponseCode(), Status.CONFLICT.name());
+		Assert.assertEquals(200, update.getStatus());
+		Assert.assertEquals(Status.CONFLICT.name(), ((ExtendedAuthResponse) update.getEntity()).getResponseCode());
 	}
 
 	private ch.post.it.evoting.votingserver.extendedauthentication.domain.model.extendedauthentication.ExtendedAuthentication createFromRequest(

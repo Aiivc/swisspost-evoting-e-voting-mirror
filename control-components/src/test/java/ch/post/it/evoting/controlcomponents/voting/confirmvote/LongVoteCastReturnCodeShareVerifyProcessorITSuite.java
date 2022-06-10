@@ -54,9 +54,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShare;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashPayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesSharePayload;
 
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegrationTestBase {
@@ -67,7 +67,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 	@Autowired
 	private ObjectMapper objectMapper;
 
-	private static List<LongVoteCastReturnCodesShareHashPayload> longVoteCastReturnCodesShareHashPayloads;
+	private static List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads;
 	private static GqGroup encryptionGroup;
 	private static GqElement longVoteCastReturnCodeShare;
 	private static GqElement voterVoteCastReturnCodeGenerationPublicKey;
@@ -148,11 +148,11 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		verificationCardRepository.save(verificationCardEntity);
 
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		longVoteCastReturnCodesShareHashPayloads = List.of(
-				getSignedLongVoteCastReturnCodesShareHashPayload(contextIds, 1, hashedLongVoteCastReturnCode),
-				getSignedLongVoteCastReturnCodesShareHashPayload(contextIds, 2, otherCCRsHashedLongVoteCastReturnCodes.get(0)),
-				getSignedLongVoteCastReturnCodesShareHashPayload(contextIds, 3, otherCCRsHashedLongVoteCastReturnCodes.get(1)),
-				getSignedLongVoteCastReturnCodesShareHashPayload(contextIds, 4, otherCCRsHashedLongVoteCastReturnCodes.get(2))
+		controlComponenthlVCCPayloads = List.of(
+				getSignedControlComponenthlVCCPayload(contextIds, 1, hashedLongVoteCastReturnCode),
+				getSignedControlComponenthlVCCPayload(contextIds, 2, otherCCRsHashedLongVoteCastReturnCodes.get(0)),
+				getSignedControlComponenthlVCCPayload(contextIds, 3, otherCCRsHashedLongVoteCastReturnCodes.get(1)),
+				getSignedControlComponenthlVCCPayload(contextIds, 4, otherCCRsHashedLongVoteCastReturnCodes.get(2))
 		);
 	}
 
@@ -170,15 +170,15 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
 
-		final Message message = new Message(objectMapper.writeValueAsBytes(longVoteCastReturnCodesShareHashPayloads), messageProperties);
+		final Message message = new Message(objectMapper.writeValueAsBytes(controlComponenthlVCCPayloads), messageProperties);
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_REQUEST_QUEUE_1, message);
 
 		final Message response = rabbitTemplate.receive(VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_1, 5000);
 
 		assertNotNull(response);
 
-		final LongVoteCastReturnCodesSharePayload responsePayload =
-				objectMapper.readValue(response.getBody(), LongVoteCastReturnCodesSharePayload.class);
+		final ControlComponentlVCCSharePayload responsePayload =
+				objectMapper.readValue(response.getBody(), ControlComponentlVCCSharePayload.class);
 
 		assertEquals(requestId, responsePayload.getRequestId());
 		assertEquals(encryptionGroup, responsePayload.getEncryptionGroup());
@@ -196,18 +196,18 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		assertEquals(exponentiationProof, longVoteCastReturnCodesShare.exponentiationProof());
 	}
 
-	private static LongVoteCastReturnCodesShareHashPayload getSignedLongVoteCastReturnCodesShareHashPayload(final ContextIds contextIds,
+	private static ControlComponenthlVCCPayload getSignedControlComponenthlVCCPayload(final ContextIds contextIds,
 			final int nodeId, final String hashLongVoteCastCodeShare) throws IOException, SignatureException {
 
-		final LongVoteCastReturnCodesShareHashPayload longVoteCastReturnCodesShareHashPayload =
-				new LongVoteCastReturnCodesShareHashPayload(contextIds, nodeId, hashLongVoteCastCodeShare, requestId);
+		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
+				new ControlComponenthlVCCPayload(contextIds, nodeId, hashLongVoteCastCodeShare, requestId);
 
 		final TestSigner controlComponentByNodeIdSigner = new TestSigner(tempKeystorePath.resolve(KEYSTORE_FILENAME),
 				tempKeystorePath.resolve(KEYSTORE_PASSWORD_FILENAME), Alias.getControlComponentByNodeId(nodeId));
-		controlComponentByNodeIdSigner.sign(longVoteCastReturnCodesShareHashPayload,
-				ChannelSecurityContextData.hlvcc(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+		controlComponentByNodeIdSigner.sign(controlComponenthlVCCPayload,
+				ChannelSecurityContextData.controlComponenthlVCC(nodeId, electionEventId, verificationCardSetId, verificationCardId));
 
-		return longVoteCastReturnCodesShareHashPayload;
+		return controlComponenthlVCCPayload;
 	}
 }
 

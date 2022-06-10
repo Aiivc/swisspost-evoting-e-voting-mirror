@@ -25,8 +25,8 @@ import org.springframework.stereotype.Controller;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
-import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
@@ -60,7 +60,7 @@ public class MixDecryptOnlineProducer {
 	}
 
 	public void send(final String electionEventId, final String ballotBoxId, final String correlationId, final int nodeId,
-			final List<MixnetShufflePayload> shufflePayloads) {
+			final List<ControlComponentShufflePayload> shufflePayloads) {
 
 		validateUUID(electionEventId); // Election event Id must not be null
 		validateUUID(ballotBoxId); // Ballot Box Id should not be null

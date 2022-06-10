@@ -44,20 +44,20 @@ public class RuleExecutorTest<T> {
 	public void executeThrowsApplicationException() throws ApplicationException {
 		expectedException.expect(ApplicationException.class);
 
-		rulesList = new ArrayList<AbstractRule<T>>();
+		rulesList = new ArrayList<>();
 		ruleExecutor.execute(rulesList, vote);
 	}
 
 	@Test
 	public void executeWithEmptyList4ListNull() throws ApplicationException {
 		vote = new Vote();
-		assertEquals(ruleExecutor.execute(rulesList, vote).getValidationErrorType(), ValidationErrorType.SUCCESS);
+		assertEquals(ValidationErrorType.SUCCESS, ruleExecutor.execute(rulesList, vote).getValidationErrorType());
 	}
 
 	@Test
 	public void executeWithEmptyList4ListEmpty() throws ApplicationException {
 		vote = new Vote();
-		rulesList = new ArrayList<AbstractRule<T>>();
-		assertEquals(ruleExecutor.execute(rulesList, vote).getValidationErrorType(), ValidationErrorType.SUCCESS);
+		rulesList = new ArrayList<>();
+		assertEquals(ValidationErrorType.SUCCESS, ruleExecutor.execute(rulesList, vote).getValidationErrorType());
 	}
 }

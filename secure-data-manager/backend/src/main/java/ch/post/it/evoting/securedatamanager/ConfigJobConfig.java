@@ -19,8 +19,8 @@ import org.springframework.batch.core.job.flow.Flow;
 import org.springframework.batch.core.step.tasklet.Tasklet;
 import org.springframework.batch.item.ItemWriter;
 import org.springframework.batch.item.support.CompositeItemWriter;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.task.TaskExecutor;
 
@@ -28,11 +28,7 @@ import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
 import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomString;
 import ch.post.it.evoting.cryptolib.certificates.factory.X509CertificateGenerator;
-import ch.post.it.evoting.cryptolib.certificates.utils.CryptolibPayloadSigningCertificateValidator;
-import ch.post.it.evoting.cryptolib.certificates.utils.PayloadSigningCertificateValidator;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
-import ch.post.it.evoting.domain.election.payload.verify.CryptolibPayloadVerifier;
-import ch.post.it.evoting.domain.election.payload.verify.PayloadVerifier;
 import ch.post.it.evoting.securedatamanager.batch.batch.GeneratedVotingCardOutput;
 import ch.post.it.evoting.securedatamanager.batch.batch.NodeContributions;
 import ch.post.it.evoting.securedatamanager.batch.batch.NodeContributionsProcessor;
@@ -80,21 +76,6 @@ public class ConfigJobConfig {
 
 	}
 
-	@Bean("certificateValidatorWithJobScope")
-	@JobScope
-	public PayloadSigningCertificateValidator certificateValidatorWithJobScope() {
-		return new CryptolibPayloadSigningCertificateValidator();
-	}
-
-	@Bean("payloadVerifierWithJobScope")
-	@JobScope
-	public PayloadVerifier payloadVerifierWithJobScope(
-			final AsymmetricServiceAPI asymmetricServiceAPI,
-			@Qualifier("certificateValidatorWithJobScope")
-			final PayloadSigningCertificateValidator certificateValidator) {
-		return new CryptolibPayloadVerifier(asymmetricServiceAPI, certificateValidator);
-	}
-
 	@Bean
 	@JobScope
 	NodeContributionsReader nodeContributionsReader(final CommonBatchInfrastructure commonBatchInfrastructure,
@@ -136,6 +117,7 @@ public class ConfigJobConfig {
 	 * This step generates a list of verificationCardIds from the node contributions.
 	 */
 	@Bean
+	@ConditionalOnProperty("role.isConfig")
 	public Step readNodeContributionsStep(final ItemWriter<List<VerificationCardIdValues>> computedValuesWriter,
 			final CommonBatchInfrastructure commonBatchInfrastructure, final NodeContributionsReader nodeContributionsReader,
 			final NodeContributionsProcessor nodeContributionsProcessor, final StepExecutionListener nodeContributionsStepListener) {

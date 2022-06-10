@@ -3,34 +3,23 @@
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
-import java.nio.charset.StandardCharsets;
-import java.sql.Blob;
-import java.sql.Clob;
-import java.sql.SQLException;
-import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 
 import javax.ejb.Stateless;
 import javax.persistence.TypedQuery;
 
-import org.apache.commons.lang3.StringUtils;
 import org.hibernate.HibernateException;
 import org.hibernate.LockMode;
-import org.hibernate.SQLQuery;
 import org.hibernate.ScrollMode;
 import org.hibernate.ScrollableResults;
 import org.hibernate.Session;
 import org.hibernate.query.Query;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImpl;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBox;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.BallotBoxRepository;
-import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.ballotbox.ExportedBallotBoxItem;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.votingcard.VotingCard;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.votingcard.VotingCardWriter;
 
@@ -50,18 +39,11 @@ public class BallotBoxRepositoryImpl extends BaseRepositoryImpl<BallotBox, Integ
 
 	private static final String PARAMETER_BALLOT_ID = "ballotId";
 
-	private static final String MAX_ROW_TO_FETCH = "maxRowToFetch";
-
-	private static final String MIN_ROW_TO_FETCH = "minRowToFetch";
-
 	private static final int FETCH_SIZE = 1000;
 
-	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxRepositoryImpl.class);
-
 	/**
-	 * Searches for a vote with the given tenant, election event and voting card id. This
-	 * implementation uses database access by executing a SQL-query to select the data to be
-	 * retrieved.
+	 * Searches for a vote with the given tenant, election event and voting card id. This implementation uses database access by executing a SQL-query
+	 * to select the data to be retrieved.
 	 *
 	 * @param tenantId        - the identifier of the tenant.
 	 * @param electionEventId - the identifier of the election event.
@@ -86,90 +68,6 @@ public class BallotBoxRepositoryImpl extends BaseRepositoryImpl<BallotBox, Integ
 	}
 
 	@Override
-	public List<ExportedBallotBoxItem> getEncryptedVotesByTenantIdElectionEventIdBallotBoxId(final String tenantId, final String electionEventId,
-			final String ballotBoxId, final int firstElement, final int lastElement) {
-
-		final List<ExportedBallotBoxItem> exportedBallotBoxList = new ArrayList<>();
-
-		final Session session = entityManager.unwrap(Session.class);
-
-		final String exportedBallotBoxSQL =
-				"select fr.tenant_id, fr.election_event_id, fr.voting_card_id, " + "fr.ballot_id, fr.ballot_box_id, fr.vote, "
-						+ "fr.bb_computation_results, fr.vote_cast_code, fr.vc_computation_results "
-						+ "from ( select /*+ FIRST_ROWS(n) */ ft.*, ROWNUM rnum "
-						+ "from (select rownum, B.TENANT_ID,B.ELECTION_EVENT_ID,B.VOTING_CARD_ID,B.BALLOT_ID,B.BALLOT_BOX_ID,B.VOTE, "
-						+ "B.COMPUTATION_RESULTS AS BB_COMPUTATION_RESULTS, "
-						+ "VC.VOTE_CAST_CODE, VC.COMPUTATION_RESULTS AS VC_COMPUTATION_RESULTS " + "FROM  BALLOT_BOX B "
-						+ "LEFT OUTER JOIN VOTE_CAST_CODE VC "
-						+ "ON B.VOTING_CARD_ID = VC.VOTING_CARD_ID AND B.TENANT_ID = VC.TENANT_ID AND B.ELECTION_EVENT_ID = VC.ELECTION_EVENT_ID "
-						+ "LEFT OUTER JOIN BALLOT_BOX_INFORMATION BB " + "ON B.BALLOT_BOX_ID = BB.BALLOT_BOX_ID "
-						+ "WHERE B.TENANT_ID = :tenantId AND B.ELECTION_EVENT_ID = :electionEventId AND B.BALLOT_BOX_ID = :ballotBoxId order by B.ID "
-						+ ") ft where ROWNUM <= :maxRowToFetch " + ") fr where rnum  >= :minRowToFetch";
-
-		final SQLQuery createSQLQuery = session.createSQLQuery(exportedBallotBoxSQL);
-		createSQLQuery.setFetchSize(500);
-		createSQLQuery.setParameter(PARAMETER_TENANT_ID, tenantId);
-		createSQLQuery.setParameter(PARAMETER_ELECTION_EVENT_ID, electionEventId);
-		createSQLQuery.setParameter(PARAMETER_BALLOT_BOX_ID, ballotBoxId);
-		createSQLQuery.setParameter(MIN_ROW_TO_FETCH, firstElement);
-		createSQLQuery.setParameter(MAX_ROW_TO_FETCH, lastElement);
-
-		@SuppressWarnings("unchecked")
-		final List<Object[]> resultSet = createSQLQuery.list();
-
-		resultSet.forEach(record -> {
-
-			final String expTenantId = (String) record[0];
-			final String expElectionEventId = (String) record[1];
-			final String votingCardId = (String) record[2];
-			final String ballotId = (String) record[3];
-			final String expBallotBoxId = (String) record[4];
-			final String vote = clobToString((Clob) record[5]);
-			final String voteComputationResults = blobToBase64((Blob) record[6]);
-			// They can be null. In this case we insert them as Empty
-			final String voteCastCode = record[7] != null ? (String) record[7] : StringUtils.EMPTY;
-			final String castCodeComputationResults = record[8] != null ? blobToBase64((Blob) record[8]) : StringUtils.EMPTY;
-
-			exportedBallotBoxList
-					.add(new ExportedBallotBoxItem.ExportedBallotBoxItemBuilder().setTenantId(expTenantId).setElectionEventId(expElectionEventId)
-							.setVotingCardId(votingCardId).setBallotId(ballotId).setBallotBoxId(expBallotBoxId).setVote(vote)
-							.setVoteComputationResults(voteComputationResults).setVoteCastCode(voteCastCode)
-							.setCastCodeComputationResults(castCodeComputationResults).build());
-		});
-
-		return exportedBallotBoxList;
-
-	}
-
-	private String blobToBase64(final Blob blob) {
-		try {
-			return new String(Base64.getEncoder().encode(blob.getBytes(1L, (int) blob.length())), StandardCharsets.UTF_8);
-		} catch (SQLException e) {
-			throw new IllegalStateException("Error trying to convert blob to base64.", e);
-		} finally {
-			try {
-				blob.free();
-			} catch (SQLException e) {
-				LOGGER.warn("Error trying to free blob.", e);
-			}
-		}
-	}
-
-	private String clobToString(final Clob clob) {
-		try {
-			return clob.getSubString(1, (int) clob.length());
-		} catch (SQLException e) {
-			throw new IllegalStateException("Error trying to convert clob to String.", e);
-		} finally {
-			try {
-				clob.free();
-			} catch (SQLException e) {
-				LOGGER.warn("Error trying to free clob.", e);
-			}
-		}
-	}
-
-	@Override
 	public List<BallotBox> findByTenantIdElectionEventIdBallotBoxId(final String tenantId, final String electionEventId, final String ballotBoxId) {
 		final TypedQuery<BallotBox> query = entityManager.createQuery(
 				"SELECT b FROM BallotBox b WHERE b.tenantId = :tenantId AND b.electionEventId = :electionEventId AND b.ballotBoxId = :ballotBoxId",
@@ -181,8 +79,7 @@ public class BallotBoxRepositoryImpl extends BaseRepositoryImpl<BallotBox, Integ
 	}
 
 	/**
-	 * @see BallotBoxRepository#findByTenantIdElectionEventIdVotingCardIdBallotBoxIdBallotId(String,
-	 * String, String, String, String)
+	 * @see BallotBoxRepository#findByTenantIdElectionEventIdVotingCardIdBallotBoxIdBallotId(String, String, String, String, String)
 	 */
 	@Override
 	public List<BallotBox> findByTenantIdElectionEventIdVotingCardIdBallotBoxIdBallotId(final String tenantId, final String electionEventId,

@@ -43,6 +43,7 @@ class VotingCardSetRepositoryTest {
 	private static final String VOTING_CARD_SET_ID = "1d9bf23fecd24f899c30b11fe1a6cb5f";
 	private static final String BALLOT_BOX_ID = "268872255b9b44f39c5404f3ebd85c07";
 	private static final String ELECTION_EVENT_ID = "101549c5a4a04c7b88a0cb9be8ab3df6";
+	private static final String VERIFICATION_CARD_SET_ID = "504d6292395b4aba8bde7e25496a0c14";
 	private static final String INVALID_VOTING_CARD_SET_ID = "1d9";
 	private static final int NUMBER_OF_VOTING_CARDS = 3;
 
@@ -152,11 +153,16 @@ class VotingCardSetRepositoryTest {
 	@Test
 	void testFindAllVotingCardSetIds() {
 		final List<String> votingCardSetIds = repository.findAllVotingCardSetIds(ELECTION_EVENT_ID);
-		assertEquals(Collections.singletonList("1d9bf23fecd24f899c30b11fe1a6cb5f"), votingCardSetIds);
+		assertEquals(Collections.singletonList(VOTING_CARD_SET_ID), votingCardSetIds);
 	}
 
 	@Test
 	void testFindAllVotingCardSetIdsFailedValidation() {
 		assertThrows(FailedValidationException.class, () -> repository.findAllVotingCardSetIds("ELECTION_EVENT_ID"));
+	}
+
+	@Test
+	void testGetVotingCardSetIdFromVerificationCardId() {
+		assertEquals(VOTING_CARD_SET_ID, repository.getVotingCardSetId(VERIFICATION_CARD_SET_ID));
 	}
 }

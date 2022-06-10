@@ -12,11 +12,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -24,13 +25,14 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
  * This is an application service that deals with the computation of voting card data.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetComputationService.class);
@@ -45,7 +47,7 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	private VotingCardSetChoiceCodesService votingCardSetChoiceCodesService;
 
 	@Autowired
-	private ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
+	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 
 	@Autowired
 	@Qualifier("keystoreServiceSdmConfig")
@@ -82,17 +84,17 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
-			final int chunkCount = returnCodeGenerationRequestPayloadRepository.getCount(electionEventId, verificationCardSetId);
+			final int chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
 			for (int i = 0; i < chunkCount; i++) {
 				// Retrieve the payload.
-				final ReturnCodeGenerationRequestPayload payload = returnCodeGenerationRequestPayloadRepository.retrieve(electionEventId,
+				final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileSystemRepository.retrieve(electionEventId,
 						verificationCardSetId, i);
 
 				// Validate the signature.
 
 				final boolean isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload,
-						ChannelSecurityContextData.verificationData(electionEventId, verificationCardSetId),
-						payload.getSignature().getSignatureContents());
+						ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId),
+						payload.getSignature().signatureContents());
 
 				if (isSignatureValid) {
 					// The signature is valid, send chunk for processing.

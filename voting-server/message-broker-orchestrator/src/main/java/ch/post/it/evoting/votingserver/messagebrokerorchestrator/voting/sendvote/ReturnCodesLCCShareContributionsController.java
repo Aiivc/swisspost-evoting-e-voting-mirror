@@ -20,9 +20,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.Context;
-import ch.post.it.evoting.domain.voting.sendvote.CombinedPartiallyDecryptedEncryptedPCCPayload;
-import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
+import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommand;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommandProducer;
 
@@ -39,7 +39,7 @@ public class ReturnCodesLCCShareContributionsController {
 	}
 
 	@PostMapping("/lccshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
-	public List<LongChoiceReturnCodesSharePayload> getLongChoiceReturnCodesContributions(
+	public List<ControlComponentLCCSharePayload> getLongChoiceReturnCodesContributions(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable
@@ -47,14 +47,14 @@ public class ReturnCodesLCCShareContributionsController {
 			@PathVariable
 			final String verificationCardId,
 			@RequestBody
-			final CombinedPartiallyDecryptedEncryptedPCCPayload combinedPartiallyDecryptedEncryptedPCCPayload)
+			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload)
 			throws ExecutionException, InterruptedException, TimeoutException {
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 
-		final BroadcastCommand<LongChoiceReturnCodesSharePayload> broadcastCommand = new BroadcastCommand.Builder<LongChoiceReturnCodesSharePayload>()
+		final BroadcastCommand<ControlComponentLCCSharePayload> broadcastCommand = new BroadcastCommand.Builder<ControlComponentLCCSharePayload>()
 				.contextId(contextId)
 				.context(Context.VOTING_RETURN_CODES_CREATE_LCC_SHARE)
-				.payload(combinedPartiallyDecryptedEncryptedPCCPayload)
+				.payload(combinedControlComponentPartialDecryptPayload)
 				.pattern(CREATE_LCC_SHARE_REQUEST_PATTERN)
 				.deserialization(this::deserializePayload)
 				.build();
@@ -62,9 +62,9 @@ public class ReturnCodesLCCShareContributionsController {
 		return broadcastCommandProducer.sendMessagesAwaitingNotification(broadcastCommand);
 	}
 
-	private LongChoiceReturnCodesSharePayload deserializePayload(final byte[] payload) {
+	private ControlComponentLCCSharePayload deserializePayload(final byte[] payload) {
 		try {
-			return objectMapper.readValue(payload, LongChoiceReturnCodesSharePayload.class);
+			return objectMapper.readValue(payload, ControlComponentLCCSharePayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}

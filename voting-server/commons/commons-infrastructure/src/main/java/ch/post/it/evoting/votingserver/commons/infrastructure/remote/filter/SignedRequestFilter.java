@@ -6,6 +6,7 @@ package ch.post.it.evoting.votingserver.commons.infrastructure.remote.filter;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.security.PublicKey;
 import java.util.Base64;
 import java.util.regex.Matcher;
@@ -28,7 +29,6 @@ import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
-import ch.post.it.evoting.votingserver.commons.infrastructure.exception.OvCommonsInfrastructureException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.sign.beans.SignedRequestContent;
 import ch.post.it.evoting.votingserver.commons.verify.RequestVerifier;
@@ -43,23 +43,15 @@ public final class SignedRequestFilter implements Filter {
 	private SignedRequestKeyManager signedRequestKeyManager;
 	private String urlRegularExpression;
 
-	/**
-	 * @see Filter#init(FilterConfig)
-	 */
 	@Override
-	public void init(final FilterConfig filterConfig) throws ServletException {
+	public void init(final FilterConfig filterConfig) {
 
 		LOGGER.info("Initializing filter. [name: {}, path: {}, container: {}]", filterConfig.getFilterName(),
 				filterConfig.getServletContext().getContextPath(), filterConfig.getServletContext().getServerInfo());
 
 		this.urlRegularExpression = filterConfig.getInitParameter(URL_REGEX_INIT_PARAM_NAME);
 
-		try {
-			signedRequestKeyManager = SignedRequestKeyManager.getInstance();
-
-		} catch (final OvCommonsInfrastructureException e) {
-			throw new ServletException("Something went wrong when creating the filter: " + e, e);
-		}
+		signedRequestKeyManager = SignedRequestKeyManager.getInstance();
 	}
 
 	@Override
@@ -69,7 +61,6 @@ public final class SignedRequestFilter implements Filter {
 		LOGGER.debug("Filtering request to verify Originator signature...");
 
 		final String uri;
-
 		if (request instanceof HttpServletRequest) {
 			uri = ((HttpServletRequest) request).getRequestURI();
 			LOGGER.debug("URL: {}", uri);
@@ -86,7 +77,7 @@ public final class SignedRequestFilter implements Filter {
 			return;
 		}
 
-		final String decodedUri = URLDecoder.decode(uri, "UTF-8");
+		final String decodedUri = URLDecoder.decode(uri, StandardCharsets.UTF_8);
 
 		if (uriNeedsToBeFiltered(decodedUri)) {
 
@@ -152,8 +143,7 @@ public final class SignedRequestFilter implements Filter {
 		final SignedRequestContent signedRequestContent = new SignedRequestContent(multiReadHttpServletRequest.getRequestURI(),
 				multiReadHttpServletRequest.getMethod(), body, nodeIdentifier.name());
 
-		boolean result;
-
+		final boolean result;
 		try {
 			result = requestVerifier.verifySignature(signedRequestContent, signature, publicKey);
 

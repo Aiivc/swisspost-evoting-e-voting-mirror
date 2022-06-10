@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.votermaterial.infrastructure.persistence
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +18,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.information.VoterInformationRepository;
@@ -37,7 +37,7 @@ public class VoterInformationRepositoryDecoratorTest {
 	VoterInformationRepositoryDecorator sut = new VoterInformationRepositoryDecorator() {
 
 		@Override
-		public VoterInformation update(VoterInformation entity) throws EntryPersistenceException {
+		public VoterInformation update(VoterInformation entity) {
 			return null;
 		}
 
@@ -53,7 +53,7 @@ public class VoterInformationRepositoryDecoratorTest {
 	@Test
 	public void testCountByTenantIdElectionEventIdAndSearchTermsSuccessful() throws ResourceNotFoundException {
 
-		long mockResult = 10l;
+		long mockResult = 10L;
 
 		Mockito.when(voterInformationRepository.countByTenantIdElectionEventIdAndSearchTerms(TENANT_ID, ELECTION_EVENT_ID, ""))
 				.thenReturn(mockResult);
@@ -66,7 +66,7 @@ public class VoterInformationRepositoryDecoratorTest {
 	@Test
 	public void testFindByTenantIdElectionEventIdAndSearchTermsSuccessful() throws ResourceNotFoundException {
 
-		List<VoterInformation> voterInformationListMock = new ArrayList<VoterInformation>();
+		List<VoterInformation> voterInformationListMock = new ArrayList<>();
 		voterInformationListMock.add(new VoterInformation());
 
 		Mockito.when(voterInformationRepository.findByTenantIdElectionEventIdAndSearchTerms(TENANT_ID, ELECTION_EVENT_ID, "", 0, 100))
@@ -123,8 +123,12 @@ public class VoterInformationRepositoryDecoratorTest {
 	}
 
 	@Test
-	public void testSaveSuccessful() throws DuplicateEntryException {
-		sut.save(Mockito.mock(VoterInformation.class));
+	public void testSaveSuccessful() {
+		try {
+			sut.save(Mockito.mock(VoterInformation.class));
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test(expected = DuplicateEntryException.class)

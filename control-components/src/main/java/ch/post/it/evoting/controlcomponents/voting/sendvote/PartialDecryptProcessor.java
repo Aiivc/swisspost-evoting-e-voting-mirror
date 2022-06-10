@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
@@ -36,13 +37,12 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayl
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.Context;
 import ch.post.it.evoting.domain.ContextIds;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
-import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
-import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 
 /**
  * Consumes the messages asking for the partial decryption of the encrypted Partial Choice Return Codes.
@@ -95,13 +95,13 @@ public class PartialDecryptProcessor {
 
 		// Deserialize message.
 		final byte[] messageBytes = message.getBody();
-		final EncryptedVerifiableVotePayload encryptedVerifiableVotePayload = objectMapper.readValue(messageBytes,
-				EncryptedVerifiableVotePayload.class);
+		final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = objectMapper.readValue(messageBytes,
+				VotingServerEncryptedVotePayload.class);
 
 		// Verify payload signature and consistency.
-		verifyPayload(encryptedVerifiableVotePayload);
+		verifyPayload(votingServerEncryptedVotePayload);
 
-		final ContextIds contextIds = encryptedVerifiableVotePayload.getEncryptedVerifiableVote().contextIds();
+		final ContextIds contextIds = votingServerEncryptedVotePayload.getEncryptedVerifiableVote().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
@@ -114,7 +114,7 @@ public class PartialDecryptProcessor {
 				.setCorrelationId(correlationId)
 				.setContextId(contextId)
 				.setContext(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC.toString())
-				.setTask(() -> generatePartiallyDecryptedEncryptedPayload(encryptedVerifiableVotePayload))
+				.setTask(() -> generatePartiallyDecryptedEncryptedPayload(votingServerEncryptedVotePayload))
 				.setRequestContent(messageBytes)
 				.build();
 		final byte[] payloadBytes = exactlyOnceCommandExecutor.process(partiallyDecryptInput);
@@ -125,37 +125,37 @@ public class PartialDecryptProcessor {
 		LOGGER.info("Partial decryption response sent. [contextIds: {}]", contextIds);
 	}
 
-	private void verifyPayload(final EncryptedVerifiableVotePayload encryptedVerifiableVotePayload) {
+	private void verifyPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
 
-		final ContextIds contextIds = encryptedVerifiableVotePayload.getEncryptedVerifiableVote().contextIds();
+		final ContextIds contextIds = votingServerEncryptedVotePayload.getEncryptedVerifiableVote().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
 		// Verify signature.
 		try {
-			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, encryptedVerifiableVotePayload,
-					ChannelSecurityContextData.encryptedVote(electionEventId, verificationCardSetId, verificationCardId),
-					encryptedVerifiableVotePayload.getSignature().getSignatureContents());
+			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.VOTING_SERVER, votingServerEncryptedVotePayload,
+					ChannelSecurityContextData.votingServerVote(electionEventId, verificationCardSetId, verificationCardId),
+					votingServerEncryptedVotePayload.getSignature().signatureContents());
 			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(EncryptedVerifiableVotePayload.class, String.format("[contextIds: %s]", contextIds));
+				throw new InvalidPayloadSignatureException(VotingServerEncryptedVotePayload.class, String.format("[contextIds: %s]", contextIds));
 			}
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not verify the signature of the encrypted verifiable vote payload. [contextIds: %s]", contextIds));
+					String.format("Could not verify the signature of the voting server encrypted vote payload. [contextIds: %s]", contextIds));
 		}
 
 		// Verify consistency.
 		final GqGroup ccGqGroup = electionEventService.getEncryptionGroup(electionEventId);
 
-		if (!encryptedVerifiableVotePayload.getEncryptionGroup().equals(ccGqGroup)) {
+		if (!votingServerEncryptedVotePayload.getEncryptionGroup().equals(ccGqGroup)) {
 			throw new IllegalArgumentException(
 					String.format("The payload's group is different from the control-component's group. [contextIds: %s]", contextIds));
 		}
 	}
 
-	private byte[] generatePartiallyDecryptedEncryptedPayload(final EncryptedVerifiableVotePayload encryptedVerifiableVotePayload) {
-		final EncryptedVerifiableVote encryptedVerifiableVote = encryptedVerifiableVotePayload.getEncryptedVerifiableVote();
+	private byte[] generatePartiallyDecryptedEncryptedPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
+		final EncryptedVerifiableVote encryptedVerifiableVote = votingServerEncryptedVotePayload.getEncryptedVerifiableVote();
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
@@ -169,25 +169,25 @@ public class PartialDecryptProcessor {
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = partialDecryptService.performPartialDecrypt(encryptedVerifiableVote);
 
 		// Create and sign response payload.
-		final PartiallyDecryptedEncryptedPCCPayload partiallyDecryptedEncryptedPCCPayload =
-				new PartiallyDecryptedEncryptedPCCPayload(gqGroup, partiallyDecryptedEncryptedPCC, encryptedVerifiableVotePayload.getRequestId());
+		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload =
+				new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC, votingServerEncryptedVotePayload.getRequestId());
 
 		final byte[] signature;
 		try {
-			signature = signatureKeystoreService.generateSignature(partiallyDecryptedEncryptedPCCPayload,
-					ChannelSecurityContextData.partialDecrypt(nodeId, electionEventId, verificationCardSetId, verificationCardId));
+			signature = signatureKeystoreService.generateSignature(controlComponentPartialDecryptPayload,
+					ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId, verificationCardSetId, verificationCardId));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign control component public keys payload. [contextIds: %s]", contextIds));
 		}
-		partiallyDecryptedEncryptedPCCPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+		controlComponentPartialDecryptPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 
-		LOGGER.info("Successfully signed partially decrypted encrypted pcc payload. [contextIds: {}]", contextIds);
+		LOGGER.info("Successfully signed control component partial decrypt payload. [contextIds: {}]", contextIds);
 
 		try {
-			return objectMapper.writeValueAsBytes(partiallyDecryptedEncryptedPCCPayload);
+			return objectMapper.writeValueAsBytes(controlComponentPartialDecryptPayload);
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
-					String.format("Could not serialize partially decrypted encrypted PCC payload. [contextIds: %s]", contextIds), e);
+					String.format("Could not serialize control component partial decrypt payload. [contextIds: %s]", contextIds), e);
 		}
 	}
 

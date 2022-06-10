@@ -30,7 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
@@ -79,19 +79,19 @@ public class ReturnCodesMappingTableResource {
 			@PathParam(PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId,
 			@NotNull
-			final ReturnCodesMappingTablePayload returnCodesMappingTablePayload,
+			final SetupComponentCMTablePayload setupComponentCMTablePayload,
 			@Context
 			final HttpServletRequest request) throws ApplicationException {
 
 		trackIdInstance.setTrackId(trackingId);
 
-		validateInput(PARAMETER_VALUE_ELECTION_EVENT_ID, electionEventId, returnCodesMappingTablePayload.getElectionEventId());
-		validateInput(PARAMETER_VALUE_VERIFICATION_CARD_SET_ID, verificationCardSetId, returnCodesMappingTablePayload.getVerificationCardSetId());
+		validateInput(PARAMETER_VALUE_ELECTION_EVENT_ID, electionEventId, setupComponentCMTablePayload.getElectionEventId());
+		validateInput(PARAMETER_VALUE_VERIFICATION_CARD_SET_ID, verificationCardSetId, setupComponentCMTablePayload.getVerificationCardSetId());
 
-		verifyPayloadSignature(returnCodesMappingTablePayload);
+		verifyPayloadSignature(setupComponentCMTablePayload);
 
 		try {
-			returnCodesMappingTableService.saveReturnCodesMappingTable(returnCodesMappingTablePayload);
+			returnCodesMappingTableService.saveReturnCodesMappingTable(setupComponentCMTablePayload);
 		} catch (final DuplicateEntryException e) {
 			LOGGER.warn("Duplicate entry tried to be inserted for return codes mapping table. [electionEventId: {}, verificationCardSetId: {}]",
 					electionEventId, verificationCardSetId);
@@ -120,27 +120,27 @@ public class ReturnCodesMappingTableResource {
 		}
 	}
 
-	private void verifyPayloadSignature(final ReturnCodesMappingTablePayload returnCodesMappingTablePayload) {
+	private void verifyPayloadSignature(final SetupComponentCMTablePayload setupComponentCMTablePayload) {
 
-		final String electionEventId = returnCodesMappingTablePayload.getElectionEventId();
-		final String verificationCardSetId = returnCodesMappingTablePayload.getVerificationCardSetId();
+		final String electionEventId = setupComponentCMTablePayload.getElectionEventId();
+		final String verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
 		final boolean signatureValid;
 
 		try {
 			signatureValid = signatureKeystoreService.verifySignature(
 					Alias.SDM_CONFIG,
-					returnCodesMappingTablePayload,
-					ChannelSecurityContextData.cmTable(electionEventId, verificationCardSetId),
-					returnCodesMappingTablePayload.getSignature().getSignatureContents());
+					setupComponentCMTablePayload,
+					ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId),
+					setupComponentCMTablePayload.getSignature().signatureContents());
 
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Couldn't verify the %s signature.",
-							ReturnCodesMappingTablePayload.class.getSimpleName()), e);
+							SetupComponentCMTablePayload.class.getSimpleName()), e);
 		}
 
 		if (!signatureValid) {
-			throw new InvalidPayloadSignatureException(ReturnCodesMappingTablePayload.class,
+			throw new InvalidPayloadSignatureException(SetupComponentCMTablePayload.class,
 					String.format("[electionEventId: %s, verificationCardSetId: : %s]", electionEventId, verificationCardSetId));
 		}
 	}

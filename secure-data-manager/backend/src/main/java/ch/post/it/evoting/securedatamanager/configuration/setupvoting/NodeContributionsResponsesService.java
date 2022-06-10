@@ -14,7 +14,7 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 
 /**
  * Service loading the chunk-wise contributions of all control component nodes. For performance reasons, the GenVerDat algorithm splits the entire
@@ -46,19 +46,19 @@ public class NodeContributionsResponsesService {
 	 *                                   </ul>
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
-	public List<List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>>> load(final String electionEventId,
+	public List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> load(final String electionEventId,
 			final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
 		LOGGER.info("Loading all the node contributions. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-		final List<List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>>> nodeContributionsResponses = nodeContributionsResponsesFileRepository.findAll(
+		final List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> nodeContributionsResponses = nodeContributionsResponsesFileRepository.findAll(
 				electionEventId, verificationCardSetId);
 
-		for (final List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> nodeContributionsResponse : nodeContributionsResponses) {
-			for (final ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload> choiceCodeGenerationDTO : nodeContributionsResponse) {
-				final ReturnCodeGenerationResponsePayload payload = choiceCodeGenerationDTO.getPayload();
+		for (final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionsResponse : nodeContributionsResponses) {
+			for (final ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload> choiceCodeGenerationDTO : nodeContributionsResponse) {
+				final ControlComponentCodeSharesPayload payload = choiceCodeGenerationDTO.getPayload();
 				checkArgument(electionEventId.equals(choiceCodeGenerationDTO.getPayload().getElectionEventId()),
 						String.format("Election event is not consistent. [expected: %s, actual: %s]", electionEventId, payload.getElectionEventId()));
 				checkArgument(verificationCardSetId.equals(payload.getVerificationCardSetId()),

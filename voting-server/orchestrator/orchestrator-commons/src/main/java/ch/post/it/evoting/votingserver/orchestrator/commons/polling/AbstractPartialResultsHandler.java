@@ -31,9 +31,7 @@ public abstract class AbstractPartialResultsHandler<T> implements ResultsHandler
 	public final Optional<List<T>> handleResultsIfReady(UUID correlationId) {
 		int count = getPartialResultsCount();
 
-		Optional<List<T>> results = repository.deleteListIfHasAll(correlationId, count);
-
-		return results;
+		return repository.deleteListIfHasAll(correlationId, count);
 	}
 
 	protected abstract int getPartialResultsCount();

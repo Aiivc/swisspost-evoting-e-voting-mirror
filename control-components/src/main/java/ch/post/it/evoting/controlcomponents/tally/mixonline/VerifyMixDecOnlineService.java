@@ -96,8 +96,8 @@ class VerifyMixDecOnlineService {
 		final List<ElGamalMultiRecipientPublicKey> ccmElectionPublicKeys = input.ccmElectionPublicKeys();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_init_j = input.initialCiphertexts();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_1 = input.precedingVerifiableShuffledVotes().get(0)
-				.getShuffledCiphertexts();
-		final ShuffleArgument pi_mix_1 = input.precedingVerifiableShuffledVotes().get(0).getShuffleArgument();
+				.shuffledCiphertexts();
+		final ShuffleArgument pi_mix_1 = input.precedingVerifiableShuffledVotes().get(0).shuffleArgument();
 		final String ee = context.electionEventId();
 		final String bb = context.ballotBoxId();
 		final ElGamalMultiRecipientPublicKey EL_pk_1 = ccmElectionPublicKeys.get(0);
@@ -127,8 +127,8 @@ class VerifyMixDecOnlineService {
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_k_minus_one = input.precedingVerifiableDecryptedVotes()
 					.get(k - 1).getCiphertexts();
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_k = input.precedingVerifiableShuffledVotes().get(k)
-					.getShuffledCiphertexts();
-			final ShuffleArgument pi_mix_k = input.precedingVerifiableShuffledVotes().get(k).getShuffleArgument();
+					.shuffledCiphertexts();
+			final ShuffleArgument pi_mix_k = input.precedingVerifiableShuffledVotes().get(k).shuffleArgument();
 			final boolean shuffleVerif_k = mixnetService.verifyShuffle(c_dec_k_minus_one, c_mix_k, pi_mix_k, EL_pk_bar).isVerified();
 
 			final List<String> i_aux_k = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(k + 1));

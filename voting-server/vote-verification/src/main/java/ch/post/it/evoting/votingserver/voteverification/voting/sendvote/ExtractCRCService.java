@@ -18,7 +18,6 @@ import java.util.TreeMap;
 import javax.inject.Inject;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -119,7 +118,7 @@ public class ExtractCRCService {
 
 				final byte[] ctCC_id_i_nonce = Arrays.copyOfRange(ctCC_id_i_combined, split, length);
 
-				final byte[] skcc_id_i = KDFService.getInstance().KDF(lCC_id_i, ImmutableList.of(), KEY_DERIVATION_BYTES_LENGTH);
+				final byte[] skcc_id_i = KDFService.getInstance().KDF(lCC_id_i, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
 				final byte[] CC_id_i_plaintext = symmetricService.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce,
 						Collections.emptyList());

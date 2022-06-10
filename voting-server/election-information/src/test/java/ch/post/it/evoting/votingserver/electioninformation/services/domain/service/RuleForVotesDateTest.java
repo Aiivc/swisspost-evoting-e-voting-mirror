@@ -14,11 +14,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.MockitoJUnitRunner;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.domain.election.model.vote.Vote;
 import ch.post.it.evoting.domain.election.validation.ValidationError;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.rule.ElectionDatesRule;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.validation.ElectionValidationRequest;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.service.election.ElectionService;
@@ -49,27 +47,27 @@ public class RuleForVotesDateTest {
 	}
 
 	@Test
-	public void electionInDatesTest() throws ResourceNotFoundException {
+	public void electionInDatesTest() {
 		final ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.SUCCESS);
 		when(electionService.validateIfElectionIsOpen(any(ElectionValidationRequest.class))).thenReturn(validationError);
-		assertEquals(rule.execute(vote).getValidationErrorType(), ValidationErrorType.SUCCESS);
+		assertEquals(ValidationErrorType.SUCCESS, rule.execute(vote).getValidationErrorType());
 	}
 
 	@Test
-	public void electionBeforeDateFrom() throws ResourceNotFoundException, GeneralCryptoLibException {
+	public void electionBeforeDateFrom() {
 		final ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.ELECTION_OVER_DATE);
 		when(electionService.validateIfElectionIsOpen(any(ElectionValidationRequest.class))).thenReturn(validationError);
-		assertEquals(rule.execute(vote).getValidationErrorType(), ValidationErrorType.ELECTION_OVER_DATE);
+		assertEquals(ValidationErrorType.ELECTION_OVER_DATE, rule.execute(vote).getValidationErrorType());
 	}
 
 	@Test
-	public void electionAfterDateTo() throws ResourceNotFoundException {
+	public void electionAfterDateTo() {
 		final ValidationError validationError = new ValidationError();
 		validationError.setValidationErrorType(ValidationErrorType.ELECTION_OVER_DATE);
 		when(electionService.validateIfElectionIsOpen(any(ElectionValidationRequest.class))).thenReturn(validationError);
-		assertEquals(rule.execute(vote).getValidationErrorType(), ValidationErrorType.ELECTION_OVER_DATE);
+		assertEquals(ValidationErrorType.ELECTION_OVER_DATE, rule.execute(vote).getValidationErrorType());
 	}
 
 }

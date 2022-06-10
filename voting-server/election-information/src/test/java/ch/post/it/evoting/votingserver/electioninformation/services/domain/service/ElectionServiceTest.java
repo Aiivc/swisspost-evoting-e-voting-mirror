@@ -62,8 +62,8 @@ public class ElectionServiceTest {
 		ballotBoxInformation.setJson(jsonObject.build().toString());
 		when(ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString()))
 				.thenReturn(ballotBoxInformation);
-		assertEquals(electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", false)).getValidationErrorType(),
-				ValidationErrorType.SUCCESS);
+		assertEquals(ValidationErrorType.SUCCESS,
+				electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", false)).getValidationErrorType());
 	}
 
 	@Test
@@ -75,8 +75,8 @@ public class ElectionServiceTest {
 		ballotBoxInformation.setJson(jsonObject.build().toString());
 		when(ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString()))
 				.thenReturn(ballotBoxInformation);
-		assertEquals(electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", false)).getValidationErrorType(),
-				ValidationErrorType.ELECTION_NOT_STARTED);
+		assertEquals(ValidationErrorType.ELECTION_NOT_STARTED,
+				electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", false)).getValidationErrorType());
 	}
 
 	@Test
@@ -89,8 +89,8 @@ public class ElectionServiceTest {
 		when(ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString()))
 				.thenReturn(ballotBoxInformation);
 
-		assertEquals(electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", false)).getValidationErrorType(),
-				ValidationErrorType.ELECTION_OVER_DATE);
+		assertEquals(ValidationErrorType.ELECTION_OVER_DATE,
+				electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", false)).getValidationErrorType());
 	}
 
 	@Test
@@ -104,8 +104,8 @@ public class ElectionServiceTest {
 		when(ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString()))
 				.thenReturn(ballotBoxInformation);
 
-		assertEquals(electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", true)).getValidationErrorType(),
-				ValidationErrorType.SUCCESS);
+		assertEquals(ValidationErrorType.SUCCESS,
+				electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", true)).getValidationErrorType());
 	}
 
 	@Test
@@ -118,8 +118,8 @@ public class ElectionServiceTest {
 		ballotBoxInformation.setJson(jsonObject.build().toString());
 		when(ballotBoxInformationRepository.findByTenantIdElectionEventIdBallotBoxId(anyString(), anyString(), anyString()))
 				.thenReturn(ballotBoxInformation);
-		assertEquals(electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", false)).getValidationErrorType(),
-				ValidationErrorType.ELECTION_OVER_DATE);
+		assertEquals(ValidationErrorType.ELECTION_OVER_DATE,
+				electionService.validateIfElectionIsOpen(ElectionValidationRequest.create("1", "1", "1", false)).getValidationErrorType());
 	}
 
 	@Test

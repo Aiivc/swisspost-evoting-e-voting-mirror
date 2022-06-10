@@ -12,6 +12,7 @@ import org.springframework.batch.core.Step;
 import org.springframework.batch.core.configuration.annotation.JobScope;
 import org.springframework.batch.core.launch.support.RunIdIncrementer;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -29,6 +30,7 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 public class ConfigJobConfigChallenge extends ConfigJobConfig {
 
 	@Bean
+	@ConditionalOnProperty("role.isConfig")
 	Job job(final CommonBatchInfrastructure commonBatchInfrastructure, final Step readNodeContributionsStep, final Step generateVotingCardStep,
 			final Step writeVotingCardOutputStep, final TaskExecutor stepExecutor, final JobExecutionListener jobExecutionListener,
 			final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep) {

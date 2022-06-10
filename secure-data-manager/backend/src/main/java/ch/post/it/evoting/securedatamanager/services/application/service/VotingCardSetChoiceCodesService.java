@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.securedatamanager.services.application.exception.VotingCardSetChoiceCodesServiceException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.OrchestratorClient;
@@ -48,7 +48,7 @@ public class VotingCardSetChoiceCodesService {
 	/**
 	 * Send the necessary input data to the endpoint to compute the choice return codes and the vote cast return code
 	 */
-	public void sendToCompute(final ReturnCodeGenerationRequestPayload payload) throws IOException {
+	public void sendToCompute(final SetupComponentVerificationDataPayload payload) throws IOException {
 
 		// Encapsulate the payload into a typed input stream.
 		final byte[] inputBytes = mapper.writeValueAsString(payload).getBytes(StandardCharsets.UTF_8);

@@ -32,7 +32,7 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Resou
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -65,7 +65,7 @@ class VotingCardSetDownloadServiceTest extends VotingCardSetServiceTestBase {
 	private VotingCardSetChoiceCodesService votingCardSetChoiceCodesServiceMock;
 
 	@Autowired
-	private ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository;
+	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 
 	@Test
 	void download() throws ResourceNotFoundException, URISyntaxException, PayloadStorageException, IOException {
@@ -77,7 +77,7 @@ class VotingCardSetDownloadServiceTest extends VotingCardSetServiceTestBase {
 
 		when(pathResolver.resolve(any())).thenReturn(basePath);
 		when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
-		when(returnCodeGenerationRequestPayloadRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
+		when(setupComponentVerificationDataPayloadFileSystemRepository.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(3);
 		when(votingCardSetChoiceCodesServiceMock.download(anyString(), anyString(), anyInt()))
 				.thenReturn(new ByteArrayInputStream(new byte[] { 1, 2, 3 }), new ByteArrayInputStream(new byte[] { 4, 5, 6 }),
 						new ByteArrayInputStream(new byte[] { 7, 8, 9 }));

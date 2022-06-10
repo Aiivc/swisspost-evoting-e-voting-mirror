@@ -19,7 +19,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.messaging.MessageListener;
 import ch.post.it.evoting.votingserver.orchestrator.commons.infrastructure.persistence.Jdbc;
@@ -48,9 +48,9 @@ public class ChoiceCodesGenerationContributionsConsumer implements MessageListen
 	public void onMessage(final Object message) {
 		final byte[] messageBytes = (byte[]) message;
 
-		final ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload> result;
+		final ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload> result;
 		try {
-			result = objectMapper.readValue(messageBytes, new TypeReference<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>>() {
+			result = objectMapper.readValue(messageBytes, new TypeReference<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>() {
 			});
 		} catch (IOException e) {
 			LOGGER.error("Failed to deserialize received message into a ChoiceCodeGenerationDTO.");
@@ -61,7 +61,7 @@ public class ChoiceCodesGenerationContributionsConsumer implements MessageListen
 		persistPartialResult(result);
 	}
 
-	private void persistPartialResult(ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload> choiceCodeGenerationDTO) {
+	private void persistPartialResult(ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload> choiceCodeGenerationDTO) {
 		LOGGER.info("OR - Persisting partial result in {}", this.getClass().getSimpleName());
 
 		UUID key = choiceCodeGenerationDTO.getCorrelationId();
@@ -78,18 +78,18 @@ public class ChoiceCodesGenerationContributionsConsumer implements MessageListen
 					choiceCodeGenerationDTO.getPayload().getElectionEventId(), choiceCodeGenerationDTO.getPayload().getVerificationCardSetId(),
 					choiceCodeGenerationDTO.getPayload().getChunkId());
 
-			ReturnCodeGenerationResponsePayload payload = choiceCodeGenerationDTO.getPayload();
+			ControlComponentCodeSharesPayload payload = choiceCodeGenerationDTO.getPayload();
 
 			String tenantId = payload.getTenantId();
 			String electionEventId = payload.getElectionEventId();
 			String verificationCardSetId = payload.getVerificationCardSetId();
 			int chunkId = payload.getChunkId();
 
-			List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>> resultMessages = new ArrayList<>();
+			List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> resultMessages = new ArrayList<>();
 			for (byte[] bytes : results.get()) {
 				try {
 					resultMessages
-							.add(objectMapper.readValue(bytes, new TypeReference<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>>() {
+							.add(objectMapper.readValue(bytes, new TypeReference<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>() {
 							}));
 				} catch (IOException e) {
 					throw new IllegalStateException("Failed to deserialize choice codes generation DTO.", e);

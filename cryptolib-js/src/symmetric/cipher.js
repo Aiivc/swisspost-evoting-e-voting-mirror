@@ -191,9 +191,7 @@ function SymmetricCipher(policy, secureRandomService) {
 			'Secret key with which to initialize symmetric cipher');
 
 		if (key.length !== _keyLengthBytes) {
-			throw new Error(
-				'Expected secret key byte length ' + _keyLengthBytes +
-				' ; Found: ' + key.length);
+			throw new Error(`Expected secret key byte length ${_keyLengthBytes} ; Found: ${key.length}`);
 		}
 	}
 }

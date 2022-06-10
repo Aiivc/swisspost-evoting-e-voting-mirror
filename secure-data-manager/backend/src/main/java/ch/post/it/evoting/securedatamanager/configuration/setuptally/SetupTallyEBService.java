@@ -131,6 +131,7 @@ public class SetupTallyEBService {
 				EL_pk_3_prime, EL_pk_4_prime, EB_pk);
 		final ElGamalMultiRecipientPublicKey EL_pk = elGamalService.combinePublicKeys(EL_pk_prime_vector_EB_pk);
 
+		// Wipe the passwords after usage
 		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));
 		input.getElectoralBoardMembersPasswords().forEach(PW_i -> Arrays.fill(PW_i, '0'));
 

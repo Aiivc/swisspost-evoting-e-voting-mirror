@@ -10,9 +10,9 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.extendedkeystore.configuration.ExtendedKeyStoreP12PolicyFromProperties;
 import ch.post.it.evoting.cryptolib.extendedkeystore.configuration.ExtendedKeyStorePolicyFromProperties;
-import ch.post.it.evoting.cryptolib.extendedkeystore.tests.BaseExtendedKeyStoreTests;
+import ch.post.it.evoting.cryptolib.extendedkeystore.tests.BaseExtendedKeyStoreTestBase;
 
-class ExtendedKeyStoreWithPBKDFGeneratorFactoryTest extends BaseExtendedKeyStoreTests {
+class ExtendedKeyStoreWithPBKDFGeneratorFactoryTest extends BaseExtendedKeyStoreTestBase {
 
 	ExtendedKeyStoreWithPBKDFGeneratorFactory _target;
 

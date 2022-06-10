@@ -25,10 +25,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.Context;
-import ch.post.it.evoting.domain.voting.confirmvote.ConfirmationKeyPayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesShareHashPayload;
-import ch.post.it.evoting.domain.voting.confirmvote.LongVoteCastReturnCodesSharePayload;
+import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponenthlVCCPayload;
+import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
+import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommand;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommandProducer;
 
@@ -45,8 +45,9 @@ public class LongVoteCastReturnCodesSharesController {
 		this.broadcastProducerService = broadcastProducerService;
 	}
 
+	@Deprecated
 	@PostMapping("/api/v1/voting/confirmvote/lvccshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
-	public List<LongVoteCastReturnCodesSharePayload> getLongVoteCastReturnCodesContributions(
+	public List<ControlComponentlVCCSharePayload> getLongVoteCastReturnCodesContributions(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable
@@ -54,32 +55,32 @@ public class LongVoteCastReturnCodesSharesController {
 			@PathVariable
 			final String verificationCardId,
 			@RequestBody
-			final ConfirmationKeyPayload confirmationKeyPayload)
+			final VotingServerConfirmPayload votingServerConfirmPayload)
 			throws ExecutionException, InterruptedException, TimeoutException {
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 
-		BroadcastCommand<LongVoteCastReturnCodesSharePayload> command = new BroadcastCommand.Builder<LongVoteCastReturnCodesSharePayload>()
+		BroadcastCommand<ControlComponentlVCCSharePayload> command = new BroadcastCommand.Builder<ControlComponentlVCCSharePayload>()
 				.contextId(contextId)
 				.context(Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE)
-				.payload(confirmationKeyPayload)
+				.payload(votingServerConfirmPayload)
 				.pattern(CREATE_LVCC_SHARE_REQUEST_PATTERN)
-				.deserialization(this::deserializeLongVoteCastReturnCodesSharePayload)
+				.deserialization(this::deserializeControlComponentlVCCSharePayload)
 				.build();
 
 		return broadcastProducerService.sendMessagesAwaitingNotification(command);
 	}
 
-	private LongVoteCastReturnCodesSharePayload deserializeLongVoteCastReturnCodesSharePayload(final byte[] payload) {
+	private ControlComponentlVCCSharePayload deserializeControlComponentlVCCSharePayload(final byte[] payload) {
 		try {
-			return objectMapper.readValue(payload, LongVoteCastReturnCodesSharePayload.class);
+			return objectMapper.readValue(payload, ControlComponentlVCCSharePayload.class);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}
 	}
 
 	@PostMapping("/api/v1.1/voting/confirmvote/longvotecastreturncodeshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
-	public List<LongVoteCastReturnCodesSharePayload> getLongVoteCastReturnCodesContributionsNew(
+	public List<ControlComponentlVCCSharePayload> getLongVoteCastReturnCodesContributionsNew(
 			@PathVariable
 			final String electionEventId,
 			@PathVariable
@@ -87,45 +88,45 @@ public class LongVoteCastReturnCodesSharesController {
 			@PathVariable
 			final String verificationCardId,
 			@RequestBody
-			final ConfirmationKeyPayload confirmationKeyPayload)
+			final VotingServerConfirmPayload votingServerConfirmPayload)
 			throws ExecutionException, InterruptedException, TimeoutException {
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardId);
-		checkNotNull(confirmationKeyPayload);
+		checkNotNull(votingServerConfirmPayload);
 		LOGGER.info("Received request to compute LVCC share [electionEventId : {}, verificationCardSetId : {}, verificationCardId : {}]",
 				electionEventId, verificationCardSetId, verificationCardId);
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 
-		final BroadcastCommand<LongVoteCastReturnCodesShareHashPayload> createLVCCCommand = new BroadcastCommand.Builder<LongVoteCastReturnCodesShareHashPayload>()
+		final BroadcastCommand<ControlComponenthlVCCPayload> createLVCCCommand = new BroadcastCommand.Builder<ControlComponenthlVCCPayload>()
 				.contextId(contextId)
 				.context(Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH)
-				.payload(confirmationKeyPayload)
+				.payload(votingServerConfirmPayload)
 				.pattern(CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN)
 				.deserialization(this::deserializeHashPayload)
 				.build();
 
-		final List<LongVoteCastReturnCodesShareHashPayload> longReturnCodesShareHashPayloads =
+		final List<ControlComponenthlVCCPayload> longReturnCodesShareHashPayloads =
 				broadcastProducerService.sendMessagesAwaitingNotification(createLVCCCommand);
 
 		LOGGER.info("Received Long Vote Cast Return Codes Share hashes [electionEventId : {}, verificationCardSetId : {}, verificationCardId : {}]",
 				electionEventId, verificationCardSetId, verificationCardId);
 
-		final BroadcastCommand<LongVoteCastReturnCodesSharePayload> verifyLVCCCommand = new BroadcastCommand.Builder<LongVoteCastReturnCodesSharePayload>()
+		final BroadcastCommand<ControlComponentlVCCSharePayload> verifyLVCCCommand = new BroadcastCommand.Builder<ControlComponentlVCCSharePayload>()
 				.contextId(contextId)
 				.context(Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH)
 				.payload(longReturnCodesShareHashPayloads)
 				.pattern(VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN)
-				.deserialization(this::deserializeLongVoteCastReturnCodesSharePayload)
+				.deserialization(this::deserializeControlComponentlVCCSharePayload)
 				.build();
 
 		return broadcastProducerService.sendMessagesAwaitingNotification(verifyLVCCCommand);
 	}
 
-	private LongVoteCastReturnCodesShareHashPayload deserializeHashPayload(final byte[] payload) {
+	private ControlComponenthlVCCPayload deserializeHashPayload(final byte[] payload) {
 		try {
-			return objectMapper.readValue(payload, LongVoteCastReturnCodesShareHashPayload.class);
+			return objectMapper.readValue(payload, ControlComponenthlVCCPayload.class);
 		} catch (IOException e) {
 			throw new UncheckedIOException(e);
 		}

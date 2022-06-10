@@ -6,13 +6,13 @@ package ch.post.it.evoting.domain.voting.sendvote;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
+import java.util.List;
 import java.util.Objects;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ExponentiationProofGroupVectorDeserializer;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.GqGroupVectorDeserializer;
@@ -76,8 +76,8 @@ public class PartiallyDecryptedEncryptedPCC implements HashableList {
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(contextIds, HashableBigInteger.from(BigInteger.valueOf(nodeId)), exponentiatedGammas, exponentiationProofs);
+	public List<Hashable> toHashableForm() {
+		return List.of(contextIds, HashableBigInteger.from(BigInteger.valueOf(nodeId)), exponentiatedGammas, exponentiationProofs);
 	}
 
 	@Override

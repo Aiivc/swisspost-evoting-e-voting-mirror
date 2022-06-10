@@ -17,7 +17,7 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricServiceFactoryH
  */
 public class AsymmetricServiceProducer {
 
-	private static final String MAX_ELEMENTS_CRYPTO_POOL = "ASYMMETRIC_MAX_ELEMENTS_CRYPTO_POOL";
+	private static final int MAX_ELEMENTS_CRYPTO_POOL = 50;
 
 	/**
 	 * Returns an asymmetric service.
@@ -28,7 +28,7 @@ public class AsymmetricServiceProducer {
 	@ApplicationScoped
 	public AsymmetricServiceAPI getInstance() {
 		GenericObjectPoolConfig config = new GenericObjectPoolConfig();
-		config.setMaxTotal(Integer.parseInt(System.getenv(MAX_ELEMENTS_CRYPTO_POOL)));
+		config.setMaxTotal(MAX_ELEMENTS_CRYPTO_POOL);
 		try {
 			return AsymmetricServiceFactoryHelper.getFactoryOfThreadSafeServices(config).create();
 		} catch (GeneralCryptoLibException e) {

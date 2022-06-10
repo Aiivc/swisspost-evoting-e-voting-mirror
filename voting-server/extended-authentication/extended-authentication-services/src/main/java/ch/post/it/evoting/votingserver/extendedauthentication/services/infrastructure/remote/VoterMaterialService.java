@@ -5,7 +5,7 @@ package ch.post.it.evoting.votingserver.extendedauthentication.services.infrastr
 
 import java.util.Optional;
 
-import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
+import ch.post.it.evoting.domain.election.model.information.VoterInformation;
 
 /**
  * Service for accessing the voterMaterialService material remote service

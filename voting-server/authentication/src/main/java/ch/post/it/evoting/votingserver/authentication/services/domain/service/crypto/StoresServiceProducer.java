@@ -17,7 +17,7 @@ import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreSer
  */
 public class StoresServiceProducer {
 
-	private static final String MAX_ELEMENTS_CRYPTO_POOL = "STORES_MAX_ELEMENTS_CRYPTO_POOL";
+	private static final int MAX_ELEMENTS_CRYPTO_POOL = 50;
 
 	/**
 	 * Returns a extended keystore store service.
@@ -28,7 +28,7 @@ public class StoresServiceProducer {
 	@ApplicationScoped
 	public KeyStoreService getInstance() {
 		GenericObjectPoolConfig config = new GenericObjectPoolConfig();
-		config.setMaxTotal(Integer.parseInt(System.getenv(MAX_ELEMENTS_CRYPTO_POOL)));
+		config.setMaxTotal(MAX_ELEMENTS_CRYPTO_POOL);
 		try {
 			return ExtendedKeyStoreServiceFactoryHelper.getFactoryOfThreadSafeServices(config).create();
 		} catch (GeneralCryptoLibException e) {

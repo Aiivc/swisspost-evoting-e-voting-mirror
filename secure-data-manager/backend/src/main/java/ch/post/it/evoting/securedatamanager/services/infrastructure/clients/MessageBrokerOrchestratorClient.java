@@ -9,7 +9,7 @@ import javax.ws.rs.core.MediaType;
 
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -40,7 +40,7 @@ public interface MessageBrokerOrchestratorClient {
 			@Path(Constants.VERIFICATION_CARD_SET_ID_PARAM)
 			final String verificationCardSetId,
 			@Body
-			final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload);
+			final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload);
 
 	@PUT("api/v1/tally/mixonline/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mix")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)

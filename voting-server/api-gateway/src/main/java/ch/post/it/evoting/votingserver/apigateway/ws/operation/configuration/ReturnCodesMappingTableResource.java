@@ -64,7 +64,7 @@ public class ReturnCodesMappingTableResource {
 			@PathParam(RestApplication.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId,
 			@NotNull
-			final InputStream returnCodesMappingTablePayload,
+			final InputStream setupComponentCMTablePayload,
 			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
 			final String originator,
 			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
@@ -74,7 +74,7 @@ public class ReturnCodesMappingTableResource {
 
 		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		final String trackingId = trackIdGenerator.generate();
-		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, returnCodesMappingTablePayload);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, setupComponentCMTablePayload);
 
 		try {
 			RetrofitConsumer.processResponse(

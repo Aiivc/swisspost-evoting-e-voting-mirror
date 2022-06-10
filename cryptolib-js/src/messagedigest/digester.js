@@ -115,9 +115,7 @@ function MessageDigester(policy) {
             case options.SHA512_224:
                 return forge.md.sha512.sha224.create();
             default:
-                throw new Error(
-                    'Could not create new message digester for unrecognized hash algorithm \'' +
-                    algorithm + '\'.');
+                throw new Error(`Could not create new message digester for unrecognized hash algorithm '${algorithm}'.`);
         }
     }
 

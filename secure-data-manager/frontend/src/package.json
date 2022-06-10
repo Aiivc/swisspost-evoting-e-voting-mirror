@@ -2,7 +2,7 @@
 	"main": "index.html",
 	"name": "Secure Data Manager",
 	"description": "Secure Data Manager",
-	"version": "0.14.2-1",
+	"version": "0.14.3-0",
 	"license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
 	"single-instance": false,
 	"window": {

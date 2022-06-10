@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponents.tally.mixonline;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
 

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.cryptolib.elgamal.bean;
 
-import static java.lang.Math.min;
 import static java.util.Arrays.asList;
 import static java.util.Collections.unmodifiableList;
 

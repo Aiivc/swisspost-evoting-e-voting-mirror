@@ -13,7 +13,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledFuture;
 import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -97,7 +96,7 @@ public abstract class GenericProgressManagerService<T extends GenericJobStatus> 
 
 	private List<T> findRegisteredJobs(final Predicate<ProgressData<T>> jobFilter) {
 		final Map<String, ProgressData<T>> registeredJobs = Collections.unmodifiableMap(jobMap);
-		return registeredJobs.values().stream().filter(jobFilter).map(ProgressData::getProgressStatus).collect(Collectors.toList());
+		return registeredJobs.values().stream().filter(jobFilter).map(ProgressData::getProgressStatus).toList();
 	}
 
 	protected abstract T defaultData(final String jobId);

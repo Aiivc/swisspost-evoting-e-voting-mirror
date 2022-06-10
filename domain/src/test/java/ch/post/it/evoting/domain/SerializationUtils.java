@@ -21,7 +21,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.bouncycastle.asn1.x500.X500Name;
 import org.bouncycastle.asn1.x509.SubjectPublicKeyInfo;
@@ -37,14 +36,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecryption;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationInput;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationOutput;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -108,8 +103,8 @@ public class SerializationUtils {
 	// ===============================================================================================================================================
 
 	static ElGamalMultiRecipientMessage getMessage() {
-		final List<GqElement> messageElements = Arrays
-				.asList(GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup), GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup));
+		final List<GqElement> messageElements = Arrays.asList(GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup),
+				GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup));
 
 		return new ElGamalMultiRecipientMessage(messageElements);
 	}
@@ -120,18 +115,11 @@ public class SerializationUtils {
 
 	public static List<ElGamalMultiRecipientCiphertext> getCiphertexts(final int copyNumber) {
 		final GqElement gamma = GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup);
-		final List<GqElement> phis = Arrays
-				.asList(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup), GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
+		final List<GqElement> phis = Arrays.asList(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup),
+				GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
 		final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.create(gamma, phis);
 
 		return Collections.nCopies(copyNumber, ciphertext);
-	}
-
-	public static ElGamalMultiRecipientCiphertext getSinglePhiCiphertext() {
-		final GqElement gamma = GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup);
-		final List<GqElement> phis = Collections.singletonList(GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup));
-
-		return ElGamalMultiRecipientCiphertext.create(gamma, phis);
 	}
 
 	public static GroupVector<DecryptionProof, ZqGroup> getDecryptionProofs(final int copyNumber) {
@@ -157,14 +145,14 @@ public class SerializationUtils {
 	}
 
 	public static ElGamalMultiRecipientPublicKey getPublicKey() {
-		final List<GqElement> keyElements = Arrays
-				.asList(GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup), GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
+		final List<GqElement> keyElements = Arrays.asList(GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup),
+				GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
 		return new ElGamalMultiRecipientPublicKey(keyElements);
 	}
 
 	public static ElGamalMultiRecipientPrivateKey getPrivateKey() {
-		final List<ZqElement> keyElements = Arrays
-				.asList(ZqElement.create(BigInteger.valueOf(2), zqGroup), ZqElement.create(BigInteger.valueOf(3), zqGroup));
+		final List<ZqElement> keyElements = Arrays.asList(ZqElement.create(BigInteger.valueOf(2), zqGroup),
+				ZqElement.create(BigInteger.valueOf(3), zqGroup));
 		return new ElGamalMultiRecipientPrivateKey(keyElements);
 	}
 
@@ -187,65 +175,6 @@ public class SerializationUtils {
 		final ZqElement z = ZqElement.create(3, zqGroup);
 
 		return new ExponentiationProof(e, z);
-	}
-
-	public static ReturnCodeGenerationRequestPayload getRequestPayload(final Ballot ballot, final String tenantId, final String electionEventId,
-			final String verificationCardSetId, final int chunkId) {
-
-		final List<String> allowList = Arrays.asList("a", "b", "c", "d");
-
-		final List<ElGamalMultiRecipientCiphertext> ciphertexts = getCiphertexts(2);
-		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = getPublicKey();
-		final List<ReturnCodeGenerationInput> returnCodeGenerationInputs = Arrays
-				.asList(new ReturnCodeGenerationInput("1", ciphertexts.get(0), ciphertexts.get(1), verificationCardPublicKey),
-						new ReturnCodeGenerationInput("2", ciphertexts.get(0), ciphertexts.get(1), verificationCardPublicKey));
-
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
-
-		final ReturnCodeGenerationRequestPayload requestPayload = new ReturnCodeGenerationRequestPayload(tenantId, electionEventId,
-				verificationCardSetId, allowList, chunkId, gqGroup, returnCodeGenerationInputs, combinedCorrectnessInformation);
-
-		// Generate random bytes for signature content and create payload signature.
-		final byte[] randomBytes = new byte[10];
-		new SecureRandom().nextBytes(randomBytes);
-		final X509Certificate certificate = generateTestCertificate();
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(randomBytes, new X509Certificate[] { certificate });
-		requestPayload.setSignature(signature);
-
-		return requestPayload;
-	}
-
-	public static ReturnCodeGenerationResponsePayload getResponsePayload(final String tenantId, final String electionEventId,
-			final String verificationCardSetId, final int chunkId) {
-
-		final List<ReturnCodeGenerationOutput> returnCodeGenerationOutputs = Arrays
-				.asList(getReturnCodeGenerationOutput("1"), getReturnCodeGenerationOutput("2"));
-
-		final ReturnCodeGenerationResponsePayload responsePayload = new ReturnCodeGenerationResponsePayload(tenantId, electionEventId,
-				verificationCardSetId, chunkId, gqGroup, returnCodeGenerationOutputs, 1);
-
-		// Generate random bytes for signature content and create payload signature.
-		final byte[] randomBytes = new byte[10];
-		new SecureRandom().nextBytes(randomBytes);
-		final X509Certificate certificate = generateTestCertificate();
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(randomBytes, new X509Certificate[] { certificate });
-		responsePayload.setSignature(signature);
-
-		return responsePayload;
-	}
-
-	public static ReturnCodeGenerationOutput getReturnCodeGenerationOutput(final String verificationCardId) {
-		final ElGamalMultiRecipientPublicKey voterChoiceReturnCodeGenerationPublicKey = SerializationUtils.getPublicKey();
-		final ElGamalMultiRecipientPublicKey voterVoteCastReturnCodeGenerationPublicKey = SerializationUtils.getPublicKey();
-		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedPartialChoiceReturnCodes = SerializationUtils.getCiphertexts(1).get(0);
-		final ExponentiationProof encryptedPartialChoiceReturnCodeExponentiationProof = SerializationUtils.createExponentiationProof();
-		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedConfirmationKey = SerializationUtils.getSinglePhiCiphertext();
-		final ExponentiationProof encryptedConfirmationKeyExponentiationProof = SerializationUtils.createExponentiationProof();
-
-		return new ReturnCodeGenerationOutput(verificationCardId, voterChoiceReturnCodeGenerationPublicKey,
-				voterVoteCastReturnCodeGenerationPublicKey, exponentiatedEncryptedPartialChoiceReturnCodes,
-				encryptedPartialChoiceReturnCodeExponentiationProof, exponentiatedEncryptedConfirmationKey,
-				encryptedConfirmationKeyExponentiationProof);
 	}
 
 	// ===============================================================================================================================================
@@ -281,7 +210,7 @@ public class SerializationUtils {
 
 	public static ObjectNode createCiphertextNode(final ElGamalMultiRecipientCiphertext ciphertext) {
 		final GqElement gamma = ciphertext.getGamma();
-		final List<GqElement> phis = ciphertext.stream().skip(1).collect(Collectors.toList());
+		final List<GqElement> phis = ciphertext.stream().skip(1).toList();
 		final ObjectNode ciphertextNode = mapper.createObjectNode().put("gamma", bigIntegerToHex(gamma.getValue()));
 		final ArrayNode phisArrayNode = ciphertextNode.putArray("phis");
 		for (final GqElement phi : phis) {
@@ -309,7 +238,7 @@ public class SerializationUtils {
 			} catch (final JsonProcessingException e) {
 				throw new RuntimeException("Failed to serialize proofs.");
 			}
-		}).collect(Collectors.toList());
+		}).toList();
 
 		for (final JsonNode jsonNode : proofsNodes) {
 			decryptionProofsArrayNode.add(jsonNode);
@@ -339,7 +268,7 @@ public class SerializationUtils {
 	static ObjectNode createVerifiableShuffleNode(final VerifiableShuffle verifiableShuffle) {
 		final ObjectNode rootNode = mapper.createObjectNode();
 
-		final ArrayNode shuffledCiphertextsNode = SerializationUtils.createCiphertextsNode(verifiableShuffle.getShuffledCiphertexts());
+		final ArrayNode shuffledCiphertextsNode = SerializationUtils.createCiphertextsNode(verifiableShuffle.shuffledCiphertexts());
 		rootNode.set("shuffledCiphertexts", shuffledCiphertextsNode);
 
 		final JsonNode shuffleArgumentNode = createShuffleArgumentNode();
@@ -395,15 +324,14 @@ public class SerializationUtils {
 		rootNode.put("e", bigIntegerToHex(plaintextEqualityProof.get_e().getValue()));
 
 		final ArrayNode arrayNode = mapper.createArrayNode();
-		plaintextEqualityProof.get_z()
-				.forEach(el -> arrayNode.add(bigIntegerToHex(el.getValue())));
+		plaintextEqualityProof.get_z().forEach(el -> arrayNode.add(bigIntegerToHex(el.getValue())));
 
 		rootNode.set("z", arrayNode);
 
 		return rootNode;
 	}
 
-	public static ObjectNode createRequestPayloadNode(final ReturnCodeGenerationRequestPayload requestPayload) throws JsonProcessingException {
+	public static ObjectNode createRequestPayloadNode(final SetupComponentVerificationDataPayload requestPayload) throws JsonProcessingException {
 		final ObjectNode rootNode = mapper.createObjectNode();
 		rootNode.put("tenantId", requestPayload.getTenantId());
 		rootNode.put("electionEventId", requestPayload.getElectionEventId());
@@ -413,11 +341,12 @@ public class SerializationUtils {
 		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(gqGroup);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 
-		final JsonNode returnCodeGenerationInputsNode = mapper.readTree(mapper.writeValueAsString(requestPayload.getReturnCodeGenerationInputs()));
-		rootNode.set("returnCodeGenerationInputs", returnCodeGenerationInputsNode);
+		final JsonNode returnCodeGenerationInputsNode = mapper.readTree(
+				mapper.writeValueAsString(requestPayload.getSetupComponentVerificationData()));
+		rootNode.set("setupComponentVerificationData", returnCodeGenerationInputsNode);
 
-		final JsonNode combinedCorrectnessInformationNode = mapper
-				.readTree(mapper.writeValueAsString(requestPayload.getCombinedCorrectnessInformation()));
+		final JsonNode combinedCorrectnessInformationNode = mapper.readTree(
+				mapper.writeValueAsString(requestPayload.getCombinedCorrectnessInformation()));
 		rootNode.set("combinedCorrectnessInformation", combinedCorrectnessInformationNode);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(requestPayload.getSignature());
@@ -426,7 +355,7 @@ public class SerializationUtils {
 		return rootNode;
 	}
 
-	public static ObjectNode createResponsePayloadNode(final ReturnCodeGenerationResponsePayload responsePayload) throws JsonProcessingException {
+	public static ObjectNode createResponsePayloadNode(final ControlComponentCodeSharesPayload responsePayload) throws JsonProcessingException {
 		final ObjectNode rootNode = mapper.createObjectNode();
 		rootNode.put("tenantId", responsePayload.getTenantId());
 		rootNode.put("electionEventId", responsePayload.getElectionEventId());
@@ -436,8 +365,8 @@ public class SerializationUtils {
 		final JsonNode encryptionGroupNode = SerializationUtils.createEncryptionGroupNode(gqGroup);
 		rootNode.set("encryptionGroup", encryptionGroupNode);
 
-		final JsonNode returnCodeGenerationOutputsNode = mapper.readTree(mapper.writeValueAsString(responsePayload.getReturnCodeGenerationOutputs()));
-		rootNode.set("returnCodeGenerationOutputs", returnCodeGenerationOutputsNode);
+		final JsonNode returnCodeGenerationOutputsNode = mapper.readTree(mapper.writeValueAsString(responsePayload.getControlComponentCodeShares()));
+		rootNode.set("controlComponentCodeShares", returnCodeGenerationOutputsNode);
 
 		rootNode.put("nodeId", 1);
 

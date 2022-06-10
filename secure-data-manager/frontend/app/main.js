@@ -23,7 +23,7 @@ const logger = createLogger({
 	transports: [new transports.File({filename})]
 });
 
-const frontendOnly = process.argv.length > 1 && process.argv[1] === "--frontend-only";
+const frontendOnly = process.argv.length > 1 && process.argv[1] === "--fe";
 const appPath = path.dirname(process.execPath);
 let serverProcess;
 
@@ -79,7 +79,8 @@ const prepareWindow = function () {
 				{
 					label: 'Toggle developer tools', click() {
 						win.webContents.toggleDevTools();
-					}
+					},
+					accelerator: process.platform === 'darwin' ? 'F12' : 'F12'
 				},
 				{
 					label: 'Exit', click() {

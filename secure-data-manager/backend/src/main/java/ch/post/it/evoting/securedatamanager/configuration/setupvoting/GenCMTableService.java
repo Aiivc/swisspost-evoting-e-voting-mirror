@@ -20,7 +20,6 @@ import java.util.TreeMap;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
@@ -137,7 +136,7 @@ public class GenCMTableService {
 				final byte[] lCC_id_k = hashService.recursiveHash(pC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 						HashableString.from(combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k)));
 
-				final byte[] skcc_id_k = kdfService.KDF(lCC_id_k, ImmutableList.of(), KEY_DERIVATION_BYTE_LENGTH);
+				final byte[] skcc_id_k = kdfService.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTE_LENGTH);
 
 				final SymmetricCiphertext ctCC_id_k = symmetricService.genCiphertextSymmetric(skcc_id_k, stringToByteArray(CC_id.get(k)),
 						Collections.emptyList());
@@ -153,7 +152,7 @@ public class GenCMTableService {
 
 			final String VCC_id = random.genUniqueDecimalStrings(L_VCC, 1).get(0);
 
-			final byte[] skvcc_id = kdfService.KDF(lVCC_id, ImmutableList.of(), KEY_DERIVATION_BYTE_LENGTH);
+			final byte[] skvcc_id = kdfService.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTE_LENGTH);
 
 			final SymmetricCiphertext ctVCC_id = symmetricService.genCiphertextSymmetric(skvcc_id, stringToByteArray(VCC_id),
 					Collections.emptyList());

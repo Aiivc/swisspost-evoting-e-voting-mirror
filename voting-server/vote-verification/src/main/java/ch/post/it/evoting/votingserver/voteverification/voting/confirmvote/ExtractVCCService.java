@@ -11,12 +11,11 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.Collections;
+import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
 import javax.inject.Inject;
-
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
@@ -95,7 +94,7 @@ public class ExtractVCCService {
 
 			final byte[] ctVCC_id_nonce = Arrays.copyOfRange(ctVCC_id_combined, split, length);
 
-			final byte[] skvcc_id = KDFService.getInstance().KDF(lVCC_id, ImmutableList.of(), KEY_DERIVATION_BYTES_LENGTH);
+			final byte[] skvcc_id = KDFService.getInstance().KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
 			final byte[] VCC_id_plaintext = symmetricService.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce,
 					Collections.emptyList());

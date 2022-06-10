@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0"
+				 xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.14.2.1</version>
+		<version>0.14.3.0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.messagebrokerorchestrator</groupId>
@@ -41,8 +42,8 @@
 
 	<dependencies>
 		<dependency>
-			<groupId>ch.post.it.evoting.distributedprocessing</groupId>
-			<artifactId>distributed-processing</artifactId>
+			<groupId>ch.post.it.evoting.commandmessaging</groupId>
+			<artifactId>command-messaging</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

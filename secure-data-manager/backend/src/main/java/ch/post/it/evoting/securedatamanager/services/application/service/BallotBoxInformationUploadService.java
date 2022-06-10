@@ -26,8 +26,6 @@ import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
@@ -43,7 +41,6 @@ public class BallotBoxInformationUploadService {
 	public static final String ADMIN_BOARD_ID_PARAM = "adminBoardId";
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxInformationUploadService.class);
 	private static final String ENDPOINT_BALLOT_BOX_CONTENTS = "/ballotboxdata/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/adminboard/{adminBoardId}";
-	private static final String ENDPOINT_CHECK_IF_BALLOT_BOXES_EMPTY = "/ballotboxes/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/status";
 	private static final String CONSTANT_BALLOT_BOX_DATA = "ballotBox";
 	private static final String TENANT_ID_PARAM = "tenantId";
 	private static final String ELECTION_EVENT_ID_PARAM = "electionEventId";
@@ -86,22 +83,16 @@ public class BallotBoxInformationUploadService {
 
 			final String adminBoardId = adminBoard.getString(JsonConstants.ID);
 
-			if (isBallotBoxEmpty(electionEventId, ballotBoxId)) {
-				final String ballotId = ballotBox.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
+			final String ballotId = ballotBox.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
 
-				try {
-					final boolean uploadResultBBInformation = uploadBallotBoxConfiguration(electionEventId, ballotBoxId, ballotId, adminBoardId);
-
-					uploadResultBallotBoxInformation(uploadResultBBInformation, ballotBoxId);
-
-				} catch (final IOException e) {
-					LOGGER.error(MessageFormat.format("Error trying to find ballot box configuration to upload for ballot box id {0}, skipping: {1} ",
-							ballotBoxId, e));
-				}
-			} else {
-				LOGGER.info("Updating the synchronization status of the ballot box");
-				ballotBoxService.updateSynchronizationStatus(ballotBoxId, false);
+			boolean uploadResultBBInformation = false;
+			try {
+				uploadResultBBInformation = uploadBallotBoxConfiguration(electionEventId, ballotBoxId, ballotId, adminBoardId);
+			} catch (final IOException e) {
+				LOGGER.error(MessageFormat.format("Error trying to find ballot box configuration to upload for ballot box id {0}, skipping: {1} ",
+						ballotBoxId, e));
 			}
+			uploadResultBallotBoxInformation(uploadResultBBInformation, ballotBoxId);
 		}
 	}
 
@@ -155,25 +146,4 @@ public class BallotBoxInformationUploadService {
 				.resolve(Constants.CONFIG_DIR_NAME_BALLOTBOXES).resolve(ballotBoxId);
 	}
 
-	private boolean isBallotBoxEmpty(final String electionEvent, final String ballotBoxId) {
-
-		boolean result = Boolean.FALSE;
-		final WebTarget target = ClientBuilder.newClient().target(electionInformationBaseURL + ENDPOINT_CHECK_IF_BALLOT_BOXES_EMPTY);
-
-		final Response response = target.resolveTemplate(TENANT_ID_PARAM, tenantId).resolveTemplate(ELECTION_EVENT_ID_PARAM, electionEvent)
-				.resolveTemplate(BALLOT_BOX_ID_PARAM, ballotBoxId).request(MediaType.APPLICATION_JSON).get();
-
-		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		if (response.getStatus() == Response.Status.OK.getStatusCode()) {
-			final String json = response.readEntity(String.class);
-			ValidationResult validationResult = new ValidationResult();
-			try {
-				validationResult = objectMapper.readValue(json, ValidationResult.class);
-			} catch (final IOException e) {
-				LOGGER.error("Error checking if a ballot box is empty", e);
-			}
-			result = validationResult.isResult();
-		}
-		return result;
-	}
 }

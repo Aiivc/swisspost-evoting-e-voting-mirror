@@ -6,8 +6,6 @@ package ch.post.it.evoting.votingserver.commons.messaging;
 import java.util.concurrent.Executor;
 import java.util.function.Consumer;
 
-import ch.post.it.evoting.domain.election.model.messaging.StreamSerializable;
-
 /**
  * Messaging service.
  */

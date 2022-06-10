@@ -11,7 +11,7 @@ import javax.ws.rs.ext.Provider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.domain.election.payload.verify.ValidationException;
+import ch.post.it.evoting.domain.election.validation.ValidationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SemanticErrorException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SyntaxErrorException;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.HTTPStatus;

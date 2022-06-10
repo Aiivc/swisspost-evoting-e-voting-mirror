@@ -7,7 +7,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.json.JsonArray;
@@ -125,8 +124,10 @@ public class VoteCorrectnessRule implements AbstractRule<Vote> {
 	}
 
 	private List<String> getCorrectnessIds(final Vote vote) {
-		return JsonUtils.getJsonArray(vote.getCorrectnessIds()).stream().flatMap(x -> ((JsonArray) x).stream())
-				.map(value -> ((JsonString) value).getString()).collect(Collectors.toList());
+		return JsonUtils.getJsonArray(vote.getCorrectnessIds()).stream()
+				.flatMap(x -> ((JsonArray) x).stream())
+				.map(value -> ((JsonString) value).getString())
+				.toList();
 	}
 
 	public ch.post.it.evoting.cryptoprimitives.domain.election.Ballot getBallot(final String ballotAsJson) throws JsonProcessingException {

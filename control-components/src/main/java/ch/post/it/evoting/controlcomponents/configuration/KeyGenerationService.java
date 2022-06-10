@@ -4,10 +4,6 @@
 package ch.post.it.evoting.controlcomponents.configuration;
 
 import static ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRService.GenKeysCCROutput;
-import static com.google.common.base.Preconditions.checkNotNull;
-
-import java.security.KeyManagementException;
-import java.time.ZonedDateTime;
 
 import javax.transaction.Transactional;
 
@@ -21,8 +17,6 @@ import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyC
 import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMOutput;
 import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMService;
 import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRService;
-import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeys;
-import ch.post.it.evoting.controlcomponents.keymanagement.ElectionSigningKeysService;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -35,7 +29,6 @@ class KeyGenerationService {
 	private final SetupTallyCCMService setupTallyCCMService;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
-	private final ElectionSigningKeysService electionSigningKeysService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -44,13 +37,11 @@ class KeyGenerationService {
 			final GenKeysCCRService genKeysCCRService,
 			final SetupTallyCCMService setupTallyCCMService,
 			final CcmjElectionKeysService ccmjElectionKeysService,
-			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
-			final ElectionSigningKeysService electionSigningKeysService) {
+			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService) {
 		this.genKeysCCRService = genKeysCCRService;
 		this.setupTallyCCMService = setupTallyCCMService;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
-		this.electionSigningKeysService = electionSigningKeysService;
 	}
 
 	@Transactional
@@ -77,16 +68,6 @@ class KeyGenerationService {
 
 		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey(),
 				setupTallyCCMOutput.getCcmjElectionKeyPair().getPublicKey(), setupTallyCCMOutput.getSchnorrProofs());
-	}
-
-	ElectionSigningKeys generateElectionSigningKeys(final String electionEventId) throws KeyManagementException {
-		checkNotNull(electionEventId);
-
-		// Generate election signing keys used to sign payloads created by the control-components.
-		final ZonedDateTime from = ZonedDateTime.now();
-		final ZonedDateTime to = from.plusMonths(6);
-
-		return electionSigningKeysService.createElectionSigningKeys(electionEventId, from, to);
 	}
 
 }

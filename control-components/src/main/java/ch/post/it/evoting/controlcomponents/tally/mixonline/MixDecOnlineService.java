@@ -101,7 +101,7 @@ public class MixDecOnlineService {
 				Streams.concat(EL_pk_prime.subList(j - 1, EL_pk_prime.size()).stream(), Stream.of(EB_pk)).collect(GroupVector.toGroupVector()));
 		final List<String> i_aux = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(j));
 		final VerifiableShuffle cAndPi_mix_j = mixnet.genVerifiableShuffle(c_dec_j_minus_one, EL_pk_bar);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_j = cAndPi_mix_j.getShuffledCiphertexts();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_j = cAndPi_mix_j.shuffledCiphertexts();
 		final VerifiableDecryptions cAndPi_dec_j = zeroKnowledgeProof.genVerifiableDecryptions(c_mix_j, EL_pk_j_EL_sk_j, i_aux);
 		ballotBoxService.setMixed(bb);
 

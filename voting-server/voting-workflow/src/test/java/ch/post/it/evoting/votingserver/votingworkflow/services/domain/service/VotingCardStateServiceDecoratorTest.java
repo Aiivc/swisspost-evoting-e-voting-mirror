@@ -4,10 +4,10 @@
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.service;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
 import java.io.OutputStream;
 
 import org.junit.BeforeClass;
@@ -20,7 +20,6 @@ import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardState;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStates;
@@ -33,22 +32,19 @@ public class VotingCardStateServiceDecoratorTest {
 
 		// Need to implement empty unused functions
 		@Override
-		public void writeIdAndStateOfInactiveVotingCards(String tenantId, String electionEventId, OutputStream stream) throws IOException {
+		public void writeIdAndStateOfInactiveVotingCards(String tenantId, String electionEventId, OutputStream stream) {
 		}
 
 		@Override
-		public void incrementVotingCardAttempts(String tenantId, String electionEventId, String votingCardId)
-				throws ResourceNotFoundException, ApplicationException, DuplicateEntryException {
+		public void incrementVotingCardAttempts(String tenantId, String electionEventId, String votingCardId) {
 		}
 
 		@Override
-		public void initializeVotingCardState(VotingCardState votingCardState)
-				throws DuplicateEntryException, EntryPersistenceException, ResourceNotFoundException {
+		public void initializeVotingCardState(VotingCardState votingCardState) {
 		}
 
 		@Override
-		public void blockVotingCardIgnoreUnable(String tenantId, String electionEventId, String votingCardId)
-				throws ResourceNotFoundException, ApplicationException, DuplicateEntryException {
+		public void blockVotingCardIgnoreUnable(String tenantId, String electionEventId, String votingCardId) {
 		}
 	};
 	@Mock
@@ -60,7 +56,7 @@ public class VotingCardStateServiceDecoratorTest {
 	}
 
 	@Test
-	public void testGetVotingCardStateSuccessful() throws ResourceNotFoundException, ApplicationException, DuplicateEntryException {
+	public void testGetVotingCardStateSuccessful() throws ApplicationException {
 		String tenantId = "1";
 		String electionEventId = "1";
 		String votingCardId = "1";
@@ -75,25 +71,26 @@ public class VotingCardStateServiceDecoratorTest {
 	}
 
 	@Test(expected = ApplicationException.class)
-	public void testGetVotingCardStateApplicationException() throws ResourceNotFoundException, ApplicationException, DuplicateEntryException {
+	public void testGetVotingCardStateApplicationException() throws ApplicationException {
 		String tenantId = "1";
 		String electionEventId = "1";
 		String votingCardId = "1";
-
-		VotingCardState votingCardStateMock = new VotingCardState();
-		votingCardStateMock.setState(VotingCardStates.SENT_BUT_NOT_CAST);
 
 		when(votingCardStateService.getVotingCardState(tenantId, electionEventId, votingCardId)).thenThrow(new ApplicationException("exception"));
 		sut.getVotingCardState(tenantId, electionEventId, votingCardId);
 	}
 
 	@Test
-	public void updateVotingCardStateSuccessful() throws ResourceNotFoundException, ApplicationException, DuplicateEntryException {
+	public void updateVotingCardStateSuccessful() {
 		String tenantId = "1";
 		String electionEventId = "1";
 		String votingCardId = "1";
 
-		sut.updateVotingCardState(tenantId, electionEventId, votingCardId, VotingCardStates.NOT_SENT);
+		try {
+			sut.updateVotingCardState(tenantId, electionEventId, votingCardId, VotingCardStates.NOT_SENT);
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test(expected = ResourceNotFoundException.class)

@@ -24,7 +24,7 @@ import javax.ws.rs.core.StreamingOutput;
 
 import org.slf4j.Logger;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationRequestPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
@@ -79,7 +79,7 @@ public class ChoiceCodesResource {
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId,
 			@NotNull
-			final ReturnCodeGenerationRequestPayload payload,
+			final SetupComponentVerificationDataPayload payload,
 			@Context
 			final HttpServletRequest request) throws ApplicationException, DuplicateEntryException, ResourceNotFoundException {
 

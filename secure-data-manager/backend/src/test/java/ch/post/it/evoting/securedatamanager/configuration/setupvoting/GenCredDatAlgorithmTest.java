@@ -1,0 +1,128 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+
+package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.security.SecureRandom;
+import java.util.List;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import com.google.common.collect.ImmutableList;
+
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
+
+import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+
+@DisplayName("GenCredDatAlgorithm")
+@ExtendWith({ SystemStubsExtension.class })
+class GenCredDatAlgorithmTest {
+
+	private final static int bound = 12;
+	private final static int maxSize = 4;
+
+	private final RandomService rand = new RandomService();
+	private final SecureRandom srand = new SecureRandom();
+	private final int size = srand.nextInt(bound) + 1;
+	private final int delta = srand.nextInt(bound) + 1;
+	private final int psi = srand.nextInt(bound) + 1;
+
+	private final GqGroup gqGroup = GroupTestData.getGqGroup();
+	private final ZqGroup zqGroup = new ZqGroup(gqGroup.getQ());// GroupTestData.getZqGroup();
+	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
+	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+
+	private final String electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+	private final String verificationCardSetId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+	private final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
+	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
+	final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
+	private final GroupVector<GqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genMember)
+			.filter(e -> BigIntegerOperationsService.isSmallPrime(e.getValue()))
+			.filter(e -> !e.equals(gqGroup.getGenerator())).limit(maxSize).collect(GroupVector.toGroupVector());
+	private final ImmutableList<String> actualVotingOptions = ImmutableList.copyOf(
+			Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList());
+
+	private final List<String> verificationCardIds = ImmutableList.copyOf(
+			Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(size).toList());
+	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys =
+			Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size).collect(GroupVector.toGroupVector());
+	private final List<String> startVotingKeys = ImmutableList.copyOf(
+			Stream.generate(() -> rand.genRandomBase32String(Constants.SVK_LENGTH).toLowerCase()).limit(size).toList());
+
+	private GenCredDatContext context;
+	private GenCredDatInput input;
+
+	private final HashService hashService = HashService.getInstance();
+	private final SymmetricService symmetricService = new SymmetricService();
+
+	private GenCredDatAlgorithm genCredDatAlgorithm;
+
+	@BeforeEach
+	void setup() {
+
+		context = new GenCredDatContext
+				.Builder()
+				.electionEventId(electionEventId)
+				.verificationCardSetId(verificationCardSetId)
+				.electionPublicKey(electionPublicKey)
+				.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+				.encodedVotingOptions(encodedVotingOptions)
+				.actualVotingOptions(actualVotingOptions)
+				.build();
+		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
+
+		assertNotNull(hashService, "hashService");
+		assertNotNull(symmetricService, "symmetricService");
+
+		genCredDatAlgorithm = new GenCredDatAlgorithm(hashService, symmetricService);
+	}
+
+	@Test
+	void happyPath() {
+
+		GenCredDatOutput output = genCredDatAlgorithm.genCredDat(context, input);
+
+		assertNotNull(output, "output is null");
+		assertNotNull(output.verificationCardKeystores(), "output.verificationCardKeystores() is null");
+		assertEquals(output.verificationCardKeystores().size(), input.verificationCardIds().size());
+	}
+
+	@Test
+	void nullContextArgument() {
+
+		assertThrows(NullPointerException.class, () -> genCredDatAlgorithm.genCredDat(null, input));
+
+	}
+
+	@Test
+	void nullInputArgument() {
+
+		assertThrows(NullPointerException.class, () -> genCredDatAlgorithm.genCredDat(context, null));
+
+	}
+
+}

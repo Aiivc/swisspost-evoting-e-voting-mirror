@@ -17,6 +17,7 @@ import java.util.stream.IntStream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -27,10 +28,10 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayl
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -38,6 +39,7 @@ import ch.post.it.evoting.securedatamanager.task.ExecutionTaskService;
 import ch.post.it.evoting.securedatamanager.task.ExecutionTaskType;
 
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class ReturnCodesPayloadsGeneratedService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ReturnCodesPayloadsGeneratedService.class);
@@ -74,9 +76,9 @@ public class ReturnCodesPayloadsGeneratedService {
 	/**
 	 * Generates and persists on the file system the following payloads:
 	 * <ul>
-	 *     <li>Return Codes Mapping Table payload</li>
+	 *     <li>Setup component CMTable payload</li>
 	 *     <li>Voter Return Codes payload</li>
-	 *     <li>Long vote cast return codes allow list payload</li>
+	 *     <li>Setup component LVCC allow list payload</li>
 	 * </ul>
 	 *
 	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
@@ -101,31 +103,34 @@ public class ReturnCodesPayloadsGeneratedService {
 		// ReturnCodesGenerationOutput
 		final ReturnCodesGenerationOutput returnCodesGenerationOutput = votingCardSetDataGenerationService.generate(electionEventId, votingCardSetId);
 
-		// Return Codes Mapping Table payload
-		final ReturnCodesMappingTablePayload returnCodesMappingTablePayload = new ReturnCodesMappingTablePayload.Builder()
+		// Setup component CMTable payload
+		final SetupComponentCMTablePayload setupComponentCMTablePayload = new SetupComponentCMTablePayload.Builder()
 				.setElectionEventId(returnCodesGenerationOutput.getElectionEventId())
 				.setVerificationCardSetId(returnCodesGenerationOutput.getVerificationCardSetId())
 				.setReturnCodesMappingTable(returnCodesGenerationOutput.getReturnCodesMappingTable())
 				.build();
 
 		final CryptoPrimitivesPayloadSignature signature =
-				signPayload(returnCodesMappingTablePayload, electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
+				signPayload(setupComponentCMTablePayload, electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
 
-		returnCodesMappingTablePayload.setSignature(signature);
+		setupComponentCMTablePayload.setSignature(signature);
 
-		LOGGER.info("Successfully signed return codes mapping table payload [electionEventId: {}, verificationCardSetId: {}]",
+		LOGGER.debug("Successfully signed setup component CMTable payload [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
 
 		// Voter Return Codes payload
 		final VoterReturnCodesPayload voterReturnCodesPayload = generateVoterReturnCodesPayload(votingCardSetId, returnCodesGenerationOutput);
 
-		// Long vote cast return codes allow list payload
-		final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload =
+		// Setup component LVCC allow list payload
+		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
 				generateLongVoteCastReturnCodesAllowListPayload(returnCodesGenerationOutput);
 
 		// Persist the payloads
-		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), votingCardSetId, returnCodesMappingTablePayload,
-				voterReturnCodesPayload, longVoteCastReturnCodesAllowListPayload);
+		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), votingCardSetId, setupComponentCMTablePayload,
+				voterReturnCodesPayload, setupComponentLVCCAllowListPayload);
+
+		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]",
+				returnCodesGenerationOutput.getElectionEventId(), votingCardSetId);
 
 		final VotingCardSetGenerationStatusEvent votingCardSetGenerationStatusEvent = new VotingCardSetGenerationStatusEvent.Builder()
 				.setElectionEventId(electionEventId)
@@ -133,9 +138,6 @@ public class ReturnCodesPayloadsGeneratedService {
 				.setGenerationType(GenerationType.EXECUTION_TASK).build();
 		applicationEventPublisher.publishEvent(votingCardSetGenerationStatusEvent);
 		LOGGER.debug("ExecutionTask generation event is published. [votingCardSetId: {}]", votingCardSetId);
-
-		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]",
-				returnCodesGenerationOutput.getElectionEventId(), votingCardSetId);
 	}
 
 	private VoterReturnCodesPayload generateVoterReturnCodesPayload(final String votingCardSetId,
@@ -172,34 +174,34 @@ public class ReturnCodesPayloadsGeneratedService {
 				.build();
 	}
 
-	private LongVoteCastReturnCodesAllowListPayload generateLongVoteCastReturnCodesAllowListPayload(
+	private SetupComponentLVCCAllowListPayload generateLongVoteCastReturnCodesAllowListPayload(
 			final ReturnCodesGenerationOutput returnCodesGenerationOutput) {
 
 		final String electionEventId = returnCodesGenerationOutput.getElectionEventId();
 		final String verificationCardSetId = returnCodesGenerationOutput.getVerificationCardSetId();
 		final List<String> longVoteCastReturnCodesAllowList = returnCodesGenerationOutput.getLongVoteCastReturnCodesAllowList();
 
-		final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload =
-				new LongVoteCastReturnCodesAllowListPayload(electionEventId, verificationCardSetId, longVoteCastReturnCodesAllowList);
-		final Hashable additionalContextData = ChannelSecurityContextData.longVoteCastReturnCodesAllowList(electionEventId, verificationCardSetId);
+		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
+				new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, longVoteCastReturnCodesAllowList);
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, verificationCardSetId);
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(longVoteCastReturnCodesAllowListPayload, additionalContextData);
-			longVoteCastReturnCodesAllowListPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			final byte[] signature = signatureKeystoreService.generateSignature(setupComponentLVCCAllowListPayload, additionalContextData);
+			setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format(
-					"Failed to sign long vote cast return codes allow list payload. [electionEventId: %s, verificationCardSetId: %s]",
+					"Failed to sign setup component LVCC allow list payload. [electionEventId: %s, verificationCardSetId: %s]",
 					electionEventId, verificationCardSetId), e);
 		}
 
-		LOGGER.debug("Successfully signed long vote cast return codes allow list payload. [electionEventId: {}, verificationCardSetId: {}]",
+		LOGGER.debug("Successfully signed setup component LVCC allow list payload. [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, verificationCardSetId);
 
-		return longVoteCastReturnCodesAllowListPayload;
+		return setupComponentLVCCAllowListPayload;
 	}
 
-	private CryptoPrimitivesPayloadSignature signPayload(final ReturnCodesMappingTablePayload payload, final String electionEventId,
+	private CryptoPrimitivesPayloadSignature signPayload(final SetupComponentCMTablePayload payload, final String electionEventId,
 			final String verificationCardSetId) {
-		final Hashable additionalContextData = ChannelSecurityContextData.cmTable(electionEventId, verificationCardSetId);
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId);
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
@@ -208,7 +210,7 @@ public class ReturnCodesPayloadsGeneratedService {
 
 		} catch (final SignatureException se) {
 			final String message = String.format(
-					"Failed to sign the return codes mapping table payload [electionEventId: %s, verificationCardSetId: %s]",
+					"Failed to sign the setup component CMTable payload [electionEventId: %s, verificationCardSetId: %s]",
 					electionEventId, verificationCardSetId);
 			throw new IllegalStateException(message, se);
 		}

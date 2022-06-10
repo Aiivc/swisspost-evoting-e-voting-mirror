@@ -15,8 +15,8 @@ import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.api.ConfigurationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedNodeLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.PrintingDataGenerationService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesMappingTablePayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentCMTablePayloadService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotBoxDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.BallotDataGeneratorService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
@@ -26,7 +26,7 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.utils.Public
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.ReturnCodeGenerationRequestPayloadFileSystemRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -106,8 +106,8 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository() {
-		return mock(ReturnCodeGenerationRequestPayloadFileSystemRepository.class);
+	public SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository() {
+		return mock(SetupComponentVerificationDataPayloadFileSystemRepository.class);
 	}
 
 	@Bean
@@ -170,9 +170,9 @@ public class VotingCardSetServiceTestSpringConfig {
 			final IdleStatusService idleStatusService,
 			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final ReturnCodeGenerationRequestPayloadFileSystemRepository returnCodeGenerationRequestPayloadRepository) {
+			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
 		return new VotingCardSetDownloadService(idleStatusService, votingCardSetChoiceCodesService, configurationEntityStatusService,
-				returnCodeGenerationRequestPayloadRepository);
+				setupComponentVerificationDataPayloadFileSystemRepository);
 	}
 
 	@Bean
@@ -209,8 +209,8 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public ReturnCodesMappingTablePayloadService returnCodesMappingTablePayloadService() {
-		return mock(ReturnCodesMappingTablePayloadService.class);
+	public SetupComponentCMTablePayloadService returnCodesMappingTablePayloadService() {
+		return mock(SetupComponentCMTablePayloadService.class);
 	}
 
 	@Bean

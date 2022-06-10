@@ -120,18 +120,8 @@ export default angular
 					} else {
 						$mdToast.show(
 							toastCustom.topCenter(
-								gettextCatalog.getString('Import') +
-								': ' +
-								gettextCatalog.getString(
-									'Something went wrong. Contact with Support',
-								) +
-								'. ' +
-								gettextCatalog.getString('Error code') +
-								': ' +
-								e.data.error +
-								', ' +
-								gettextCatalog.getString(ErrorsDict(e.data.error)),
-								'error',
+								`${gettextCatalog.getString('Import')}: ${gettextCatalog.getString('Something went wrong. Contact with Support')}. ${gettextCatalog.getString('Error code')}: ${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`,
+								'error'
 							),
 						);
 					}

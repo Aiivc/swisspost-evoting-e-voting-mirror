@@ -13,13 +13,11 @@ import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.controlcomponents.VerificationCard;
@@ -91,7 +89,7 @@ public class GenEncLongCodeSharesService {
 		final List<ElGamalMultiRecipientPublicKey> vcPublicKeys = input.getVerificationCardPublicKeys();
 		final List<String> ids = IntStream.range(0, N_E)
 				.mapToObj(vc::get)
-				.collect(Collectors.toList());
+				.toList();
 
 		// Require
 		checkArgument(!verificationCardService.exist(ids), "Voting cards have already been generated.");
@@ -103,13 +101,13 @@ public class GenEncLongCodeSharesService {
 
 			final String vc_id = vc.get(id);
 
-			final ImmutableList<String> info = ImmutableList.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
+			final List<String> info = List.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
 
 			final ZqElement k_j_id = kdfService.KDFToZq(PRK, info, q);
 
 			final GqElement K_j_id = g.exponentiate(k_j_id);
 
-			final ImmutableList<String> info_CK = ImmutableList.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
+			final List<String> info_CK = List.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
 
 			final ZqElement kc_j_id = kdfService.KDFToZq(PRK, info_CK, q);
 
@@ -121,7 +119,7 @@ public class GenEncLongCodeSharesService {
 			final List<String> i_aux = Arrays.asList(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
 
 			final GroupVector<GqElement, GqGroup> basesPCC = Streams.concat(Stream.of(g), c_pCC_id.stream()).collect(toGroupVector());
-			List<GqElement> exponentiations = Streams.concat(Stream.of(K_j_id), c_expPCC_j_id.stream()).collect(Collectors.toList());
+			List<GqElement> exponentiations = Streams.concat(Stream.of(K_j_id), c_expPCC_j_id.stream()).toList();
 			final GroupVector<GqElement, GqGroup> exponentiationsPCC = GroupVector.from(exponentiations);
 			final ExponentiationProof pi_expPCC_j_id = zeroKnowledgeProofService.genExponentiationProof(basesPCC, k_j_id, exponentiationsPCC, i_aux);
 
@@ -129,7 +127,7 @@ public class GenEncLongCodeSharesService {
 			final ElGamalMultiRecipientCiphertext c_expCK_j_id = c_ck_id.exponentiate(kc_j_id);
 
 			final GroupVector<GqElement, GqGroup> basesCK = Streams.concat(Stream.of(g), c_ck_id.stream()).collect(toGroupVector());
-			exponentiations = Streams.concat(Stream.of(Kc_j_id), c_expCK_j_id.stream()).collect(Collectors.toList());
+			exponentiations = Streams.concat(Stream.of(Kc_j_id), c_expCK_j_id.stream()).toList();
 			final GroupVector<GqElement, GqGroup> exponentiationsCK = GroupVector.from(exponentiations);
 			final ExponentiationProof pi_expCK_j_id = zeroKnowledgeProofService.genExponentiationProof(basesCK, kc_j_id, exponentiationsCK, i_aux);
 

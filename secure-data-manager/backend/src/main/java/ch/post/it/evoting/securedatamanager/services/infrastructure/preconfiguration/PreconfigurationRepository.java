@@ -32,7 +32,6 @@ import org.apache.commons.io.output.FileWriterWithEncoding;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
@@ -44,8 +43,6 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.annotations.VisibleForTesting;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
@@ -111,14 +108,6 @@ public class PreconfigurationRepository {
 
 	@Autowired
 	private ObjectReader jsonReader;
-
-	@Autowired
-	@Qualifier("keystoreServiceSdmConfig")
-	private SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfig;
-
-	@Autowired
-	@Qualifier("keystoreServiceSdmTally")
-	private SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
 
 	@Value("${tenantID}")
 	private String tenantId;

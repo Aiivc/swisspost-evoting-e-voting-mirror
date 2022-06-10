@@ -615,7 +615,7 @@ describe('Contest Service', () => {
 					id: selectedCandidate.id,
 					prime: selectedCandidate.prime,
 				}],
-				writeIns: [selectedCandidate.prime + '#' + selectedCandidate.name],
+				writeIns: [`${selectedCandidate.prime}#${selectedCandidate.name}`],
 			});
 
 		});

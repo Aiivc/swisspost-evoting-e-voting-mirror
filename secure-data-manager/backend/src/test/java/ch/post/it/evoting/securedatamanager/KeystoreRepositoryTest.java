@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager;
 
@@ -18,8 +18,10 @@ import org.junit.jupiter.api.io.TempDir;
 
 class KeystoreRepositoryTest {
 
-	private static final String KEYSTORE_CONTENT = "keystore-content";
-	private static final String KEYSTORE_PASSWORD_CONTENT = "keystore-password-content";
+	private static final String KEYSTORE_CONTENT_CONFIG = "keystore-content-config";
+	private static final String KEYSTORE_PASSWORD_CONTENT_CONFIG = "keystore-password-content-config";
+	private static final String KEYSTORE_CONTENT_TALLY = "keystore-content-tally";
+	private static final String KEYSTORE_PASSWORD_CONTENT_TALLY = "keystore-password-content-tally";
 	@TempDir
 	static Path tempKeystorePath;
 
@@ -28,17 +30,22 @@ class KeystoreRepositoryTest {
 	@BeforeAll
 	static void setUp() {
 
-		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.jks").toString();
-		final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
+		final String keystoreLocationConfig = tempKeystorePath.resolve("signing_keystore_test_config.jks").toString();
+		final String keystorePasswordLocationConfig = tempKeystorePath.resolve("signing_pw_test_config.txt").toString();
+		final String keystoreLocationTally = tempKeystorePath.resolve("signing_keystore_test_tally.jks").toString();
+		final String keystorePasswordLocationTally = tempKeystorePath.resolve("signing_pw_test_tally.txt").toString();
 
 		try {
-			Files.write(Paths.get(keystoreLocation), KEYSTORE_CONTENT.getBytes(StandardCharsets.UTF_8));
-			Files.write(Paths.get(keystorePasswordLocation), KEYSTORE_PASSWORD_CONTENT.getBytes(StandardCharsets.UTF_8));
+			Files.writeString(Paths.get(keystoreLocationConfig), KEYSTORE_CONTENT_CONFIG);
+			Files.writeString(Paths.get(keystorePasswordLocationConfig), KEYSTORE_PASSWORD_CONTENT_CONFIG);
+			Files.writeString(Paths.get(keystoreLocationTally), KEYSTORE_CONTENT_TALLY);
+			Files.writeString(Paths.get(keystorePasswordLocationTally), KEYSTORE_PASSWORD_CONTENT_TALLY);
 		} catch (IOException e) {
 			throw new RuntimeException(e);
 		}
 
-		keystoreRepository = new KeystoreRepository(keystoreLocation, keystorePasswordLocation);
+		keystoreRepository = new KeystoreRepository(keystoreLocationConfig, keystorePasswordLocationConfig, keystoreLocationTally,
+				keystorePasswordLocationTally);
 	}
 
 	@Test
@@ -46,10 +53,12 @@ class KeystoreRepositoryTest {
 		// given
 
 		// when
-		String keyStoreContent = IOUtils.toString(keystoreRepository.getKeyStore(), StandardCharsets.UTF_8);
+		String keyStoreContentConfig = IOUtils.toString(keystoreRepository.getConfigKeyStore(), StandardCharsets.UTF_8);
+		String keyStoreContentTally = IOUtils.toString(keystoreRepository.getTallyKeyStore(), StandardCharsets.UTF_8);
 
 		// then
-		assertThat(keyStoreContent).isEqualTo(KEYSTORE_CONTENT);
+		assertThat(keyStoreContentConfig).isEqualTo(KEYSTORE_CONTENT_CONFIG);
+		assertThat(keyStoreContentTally).isEqualTo(KEYSTORE_CONTENT_TALLY);
 	}
 
 	@Test
@@ -57,9 +66,11 @@ class KeystoreRepositoryTest {
 		// given
 
 		// when
-		char[] passwordContent = keystoreRepository.getKeystorePassword();
+		char[] passwordContentConfig = keystoreRepository.getConfigKeystorePassword();
+		char[] passwordContentTally = keystoreRepository.getTallyKeystorePassword();
 
 		// then
-		assertThat(passwordContent).isEqualTo(KEYSTORE_PASSWORD_CONTENT.toCharArray());
+		assertThat(passwordContentConfig).isEqualTo(KEYSTORE_PASSWORD_CONTENT_CONFIG.toCharArray());
+		assertThat(passwordContentTally).isEqualTo(KEYSTORE_PASSWORD_CONTENT_TALLY.toCharArray());
 	}
 }

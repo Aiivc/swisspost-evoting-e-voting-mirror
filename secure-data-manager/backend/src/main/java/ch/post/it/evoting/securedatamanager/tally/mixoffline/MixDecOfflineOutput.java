@@ -37,7 +37,7 @@ public class MixDecOfflineOutput {
 		checkNotNull(decryptionProofs);
 
 		// Cross-group checks
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> shuffledCiphertexts = verifiableShuffle.getShuffledCiphertexts();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> shuffledCiphertexts = verifiableShuffle.shuffledCiphertexts();
 		checkArgument(shuffledCiphertexts.getGroup().equals(decryptedVotes.getGroup()),
 				"The shuffled votes must have the same group as the decrypted votes.");
 		checkArgument(decryptedVotes.getGroup().hasSameOrderAs(decryptionProofs.getGroup()),

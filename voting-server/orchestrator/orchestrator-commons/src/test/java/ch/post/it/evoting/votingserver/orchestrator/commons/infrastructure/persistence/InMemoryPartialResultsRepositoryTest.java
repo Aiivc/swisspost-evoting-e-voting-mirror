@@ -60,8 +60,8 @@ public class InMemoryPartialResultsRepositoryTest {
 		assertTrue(optional.isPresent());
 		List<Object> results = optional.get();
 		assertEquals(2, results.size());
-		assertEquals(results.get(0), RESULT1);
-		assertEquals(results.get(1), RESULT2);
+		assertEquals(RESULT1, results.get(0));
+		assertEquals(RESULT2, results.get(1));
 	}
 
 	@Test
@@ -72,8 +72,8 @@ public class InMemoryPartialResultsRepositoryTest {
 		assertTrue(optionalt.isPresent());
 		List<Object> results = optionalt.get();
 		assertEquals(2, results.size());
-		assertEquals(results.get(0), RESULT1);
-		assertEquals(results.get(1), RESULT2);
+		assertEquals(RESULT1, results.get(0));
+		assertEquals(RESULT2, results.get(1));
 	}
 
 	@Test
@@ -83,12 +83,12 @@ public class InMemoryPartialResultsRepositoryTest {
 		repository.save(CORRELATION_ID1, RESULT1);
 		List<Object> results = repository.listAll(CORRELATION_ID1);
 		assertEquals(1, results.size());
-		assertEquals(results.get(0), RESULT1);
+		assertEquals(RESULT1, results.get(0));
 
 		repository.save(CORRELATION_ID1, RESULT2);
 		results = repository.listAll(CORRELATION_ID1);
 		assertEquals(2, results.size());
-		assertEquals(results.get(0), RESULT1);
-		assertEquals(results.get(1), RESULT2);
+		assertEquals(RESULT1, results.get(0));
+		assertEquals(RESULT2, results.get(1));
 	}
 }

@@ -18,7 +18,7 @@ import java.util.function.Function;
 
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.commandmessaging.Context;
 
 class BroadcastCommandTest {
 

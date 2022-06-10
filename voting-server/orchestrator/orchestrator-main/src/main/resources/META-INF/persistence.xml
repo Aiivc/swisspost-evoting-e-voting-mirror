@@ -7,7 +7,6 @@
 		<provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 		<jta-data-source>or</jta-data-source>
 		<class>ch.post.it.evoting.votingserver.orchestrator.choicecodes.domain.model.computedvalues.ComputedValues</class>
-		<class>ch.post.it.evoting.votingserver.orchestrator.domain.model.tenant.TenantKeystore</class>
 		<class>ch.post.it.evoting.votingserver.orchestrator.domain.platform.PlatformCertificate</class>
 		<exclude-unlisted-classes>false</exclude-unlisted-classes>
 		<properties>

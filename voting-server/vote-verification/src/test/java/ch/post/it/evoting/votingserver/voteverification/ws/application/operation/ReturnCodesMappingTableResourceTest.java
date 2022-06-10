@@ -42,7 +42,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.configuration.ReturnCodesMappingTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
@@ -54,7 +54,7 @@ import ch.post.it.evoting.votingserver.voteverification.service.ReturnCodesMappi
 class ReturnCodesMappingTableResourceTest {
 
 	private static final String NOT_MATCHING_ID = "0123456789abcdef0123456789abcdef";
-	private static ReturnCodesMappingTablePayload returnCodesMappingTablePayload;
+	private static SetupComponentCMTablePayload setupComponentCMTablePayload;
 	private static String electionEventId;
 	private static String verificationCardSetId;
 	private final String trackingId = new TrackIdInstance().getTrackId();
@@ -82,9 +82,9 @@ class ReturnCodesMappingTableResourceTest {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL returnCodesMappingTablePayloadUrl = ReturnCodesMappingTableResourceTest.class.getResource(
 				"/returnCodesMappingTableResourceTest/returnCodesMappingTablePayload.json");
-		returnCodesMappingTablePayload = mapper.readValue(returnCodesMappingTablePayloadUrl, ReturnCodesMappingTablePayload.class);
-		electionEventId = returnCodesMappingTablePayload.getElectionEventId();
-		verificationCardSetId = returnCodesMappingTablePayload.getVerificationCardSetId();
+		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTablePayloadUrl, SetupComponentCMTablePayload.class);
+		electionEventId = setupComponentCMTablePayload.getElectionEventId();
+		verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
 	}
 
 	@Test
@@ -92,7 +92,7 @@ class ReturnCodesMappingTableResourceTest {
 	void saveReturnCodesMappingTableHappyPath() throws DuplicateEntryException, ApplicationException, SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		final Response response = returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
-				returnCodesMappingTablePayload, httpServletRequest);
+				setupComponentCMTablePayload, httpServletRequest);
 
 		verify(returnCodesMappingTableService, times(1)).saveReturnCodesMappingTable(any());
 		assertNotNull(response);
@@ -105,7 +105,7 @@ class ReturnCodesMappingTableResourceTest {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		doThrow(DuplicateEntryException.class).when(returnCodesMappingTableService).saveReturnCodesMappingTable(any());
 		final Response response = returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
-				returnCodesMappingTablePayload, httpServletRequest);
+				setupComponentCMTablePayload, httpServletRequest);
 
 		assertNotNull(response);
 		assertEquals(204, response.getStatus());
@@ -118,11 +118,11 @@ class ReturnCodesMappingTableResourceTest {
 
 		final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
 				() -> returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
-						returnCodesMappingTablePayload, httpServletRequest));
+						setupComponentCMTablePayload, httpServletRequest));
 
 		final String errorMessage = String.format("Signature of payload %s is invalid. [electionEventId: %s, verificationCardSetId: : %s]",
-				ReturnCodesMappingTablePayload.class.getSimpleName(), returnCodesMappingTablePayload.getElectionEventId(),
-				returnCodesMappingTablePayload.getVerificationCardSetId());
+				SetupComponentCMTablePayload.class.getSimpleName(), setupComponentCMTablePayload.getElectionEventId(),
+				setupComponentCMTablePayload.getVerificationCardSetId());
 
 		assertEquals(errorMessage, exception.getMessage());
 	}
@@ -134,10 +134,10 @@ class ReturnCodesMappingTableResourceTest {
 
 		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
-						returnCodesMappingTablePayload, httpServletRequest));
+						setupComponentCMTablePayload, httpServletRequest));
 
 		final String errorMessage = String.format("Couldn't verify the %s signature.",
-				ReturnCodesMappingTablePayload.class.getSimpleName());
+				SetupComponentCMTablePayload.class.getSimpleName());
 
 		assertEquals(errorMessage, exception.getMessage());
 	}

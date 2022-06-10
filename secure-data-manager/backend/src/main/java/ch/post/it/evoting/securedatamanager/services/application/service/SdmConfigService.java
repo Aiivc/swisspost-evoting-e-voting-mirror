@@ -16,7 +16,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.apache.commons.io.FilenameUtils;
@@ -121,7 +120,7 @@ public class SdmConfigService {
 		final Path languagesPath = Paths.get(workspace, SDM_DIR_NAME, SDM_LANGS_DIR_NAME);
 		try (final Stream<Path> streamPath = Files.list(languagesPath)) {
 			return streamPath.map(p -> p.toFile().getName()).filter(this::isValidNameOrDefault).map(FilenameUtils::getBaseName)
-					.collect(Collectors.toList());
+					.toList();
 		} catch (final IOException e) {
 			LOGGER.error("Error trying to discover available languages.", e);
 		}

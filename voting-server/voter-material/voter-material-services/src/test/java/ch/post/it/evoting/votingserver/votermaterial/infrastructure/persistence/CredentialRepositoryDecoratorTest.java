@@ -5,6 +5,7 @@ package ch.post.it.evoting.votingserver.votermaterial.infrastructure.persistence
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -14,7 +15,6 @@ import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
 
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.credential.Credential;
 import ch.post.it.evoting.votingserver.votermaterial.domain.model.credential.CredentialRepository;
@@ -32,7 +32,7 @@ public class CredentialRepositoryDecoratorTest {
 	CredentialRepositoryDecorator sut = new CredentialRepositoryDecorator() {
 
 		@Override
-		public Credential update(Credential entity) throws EntryPersistenceException {
+		public Credential update(Credential entity) {
 			return null;
 		}
 
@@ -58,19 +58,23 @@ public class CredentialRepositoryDecoratorTest {
 	}
 
 	@Test
-	public void testHasWithTenantIdElectionEventIdCredentialIdSuccessful() throws ResourceNotFoundException {
+	public void testHasWithTenantIdElectionEventIdCredentialIdSuccessful() {
 		Mockito.when(credentialRepository.hasWithTenantIdElectionEventIdCredentialId(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID)).thenReturn(true);
-		Boolean result = sut.hasWithTenantIdElectionEventIdCredentialId(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID);
+		boolean result = sut.hasWithTenantIdElectionEventIdCredentialId(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID);
 
 		assertTrue(result);
 	}
 
 	@Test
-	public void testSaveSuccessful() throws DuplicateEntryException {
+	public void testSaveSuccessful() {
 		Credential credentialMock = new Credential();
 		credentialMock.setCredentialId("credentialId");
 
-		sut.save(credentialMock);
+		try {
+			sut.save(credentialMock);
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test(expected = DuplicateEntryException.class)

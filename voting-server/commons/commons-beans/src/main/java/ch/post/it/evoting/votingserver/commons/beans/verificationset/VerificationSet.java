@@ -26,7 +26,7 @@ public class VerificationSet {
 		return id;
 	}
 
-	public void setId(String id) {
+	public void setId(final String id) {
 		this.id = id;
 	}
 
@@ -34,7 +34,7 @@ public class VerificationSet {
 		return data;
 	}
 
-	public void setData(VerificationSetData data) {
+	public void setData(final VerificationSetData data) {
 		this.data = data;
 	}
 
@@ -42,7 +42,7 @@ public class VerificationSet {
 		return signature;
 	}
 
-	public void setSignature(String signature) {
+	public void setSignature(final String signature) {
 		this.signature = signature;
 	}
 }

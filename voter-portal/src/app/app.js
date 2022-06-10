@@ -138,7 +138,7 @@ angular
 			if (lang.code !== 'xx') {
 				// 'xx' is the default (pseudo english) base lang
 
-				gettextCatalog.loadRemote('assets/lang/' + lang.code + '.json');
+				gettextCatalog.loadRemote(`assets/lang/${lang.code}.json`);
 			}
 
 			if ($rootScope.ballot) {
@@ -201,7 +201,7 @@ angular
 
 			try {
 				loadedConfig.languages.forEach(function (lang) {
-					gettextCatalog.loadRemote('assets/lang/' + lang.code + '.json');
+					gettextCatalog.loadRemote(`assets/lang/${lang.code}.json`);
 				});
 			} catch (e) {
 				console.error('Bad i18n config: ', e);

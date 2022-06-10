@@ -6,7 +6,6 @@ package ch.post.it.evoting.controlcomponents;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.controlcomponents.keymanagement.persistence.ElectionSigningKeysEntityRepository;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxRepository;
 import ch.post.it.evoting.controlcomponents.voting.confirmvote.LongVoteCastReturnCodesShareRepository;
 
@@ -38,9 +37,6 @@ public class TestDatabaseCleanUpService {
 	private ElectionEventRepository electionEventRepository;
 
 	@Autowired
-	private ElectionSigningKeysEntityRepository electionSigningKeysEntityRepository;
-
-	@Autowired
 	private LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository;
 
 	public void cleanUp() {
@@ -53,7 +49,6 @@ public class TestDatabaseCleanUpService {
 		ccmjElectionKeysRepository.deleteAll();
 		electionContextRepository.deleteAll();
 		electionEventRepository.deleteAll();
-		electionSigningKeysEntityRepository.deleteAll();
 	}
 
 }

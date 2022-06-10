@@ -3,16 +3,15 @@
  */
 package ch.post.it.evoting.cryptolib.stores.keystore.configuration;
 
-import java.io.IOException;
 import java.util.Properties;
 
 class KeystorePasswordsImpl extends AbstractKeystorePasswords {
 
-	private KeystorePasswordsImpl(final Properties properties) throws IOException {
+	private KeystorePasswordsImpl(final Properties properties) {
 		super(properties);
 	}
 
-	static KeystorePasswordsImpl getInstance(final Properties properties) throws IOException {
+	static KeystorePasswordsImpl getInstance(final Properties properties) {
 		return new KeystorePasswordsImpl(properties);
 	}
 

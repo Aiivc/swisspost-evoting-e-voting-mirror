@@ -18,11 +18,11 @@ import ch.post.it.evoting.securedatamanager.config.commons.config.model.authenti
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ExtendedAuthChallenge;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ExtendedAuthInformation;
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.StartVotingKey;
-import ch.post.it.evoting.securedatamanager.config.engine.SpringConfigTest;
+import ch.post.it.evoting.securedatamanager.config.engine.TestSpringConfig;
 import ch.post.it.evoting.securedatamanager.config.engine.actions.ExtendedAuthenticationService;
 
 @ExtendWith(SpringExtension.class)
-@ContextConfiguration(classes = SpringConfigTest.class, loader = AnnotationConfigContextLoader.class)
+@ContextConfiguration(classes = TestSpringConfig.class, loader = AnnotationConfigContextLoader.class)
 class ExtendedAuthenticationTest {
 
 	private static final StartVotingKey startVotingKey = StartVotingKey.ofValue("zpfrcmn28mcct4pf682w");

@@ -3,10 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.domain.validation;
 
-import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.KeyPair;
-import java.security.cert.CertificateException;
 
 import org.junit.Rule;
 import org.junit.Test;
@@ -20,11 +18,10 @@ import ch.post.it.evoting.cryptolib.certificates.bean.CertificateParameters;
 import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certificate;
 import ch.post.it.evoting.domain.election.model.authentication.AuthenticationToken;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ExtendedAuthValidationException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.extendedauthentication.domain.model.extendedauthentication.validation.rules.CredentialIdValidation;
 
 @RunWith(MockitoJUnitRunner.class)
-public class CertificateValidationTest extends ValidationTest {
+public class CertificateValidationTest extends ValidationTestBase {
 
 	public static final String TENANT_ID = "1";
 
@@ -39,7 +36,7 @@ public class CertificateValidationTest extends ValidationTest {
 	CredentialIdValidation validation = new CredentialIdValidation();
 
 	@Test
-	public void testCertificateOK() throws IOException, GeneralCryptoLibException, ResourceNotFoundException, CertificateException {
+	public void testCertificateOK() throws GeneralCryptoLibException {
 
 		final AuthenticationToken token = generateToken(TENANT_ID, ELECTION_EVENT_ID);
 		final AuthTokenCryptoInfo tokenKeys = getTokenKeys();
@@ -54,7 +51,7 @@ public class CertificateValidationTest extends ValidationTest {
 	}
 
 	@Test
-	public void testInvalidCredentialInCertificate() throws IOException, GeneralCryptoLibException {
+	public void testInvalidCredentialInCertificate() throws GeneralCryptoLibException {
 		expectedException.expect(ExtendedAuthValidationException.class);
 		final AuthenticationToken token = generateToken(TENANT_ID, ELECTION_EVENT_ID);
 		final AuthTokenCryptoInfo tokenKeys = getTokenKeys();
@@ -70,7 +67,7 @@ public class CertificateValidationTest extends ValidationTest {
 	}
 
 	@Test
-	public void testThrowingCryptoLibException() throws IOException, GeneralCryptoLibException {
+	public void testThrowingCryptoLibException() {
 		expectedException.expect(ExtendedAuthValidationException.class);
 		final AuthenticationToken token = generateToken(TENANT_ID, ELECTION_EVENT_ID);
 		final String wronCertificate = "THIS_IS_NOT_A_CERTICATE_BUT_OTHER_THING";

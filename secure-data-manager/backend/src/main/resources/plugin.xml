@@ -60,7 +60,7 @@
 	<Phase name="decryption">
 		<!--sdf-->
 		<Plugin type="cmd" order="1">
-			<![CDATA[java -XX:+UseConcMarkSweepGC -Xms4g -Xmx4g
+			<![CDATA[java -XX:+UseZGC -Xms4g -Xmx4g
 					-jar #SDM_PATH#/integration/file_converter_tool/file-converter.jar
 					-action sdf
 					-folder #SDM_PATH#/config/#EE_ID#/ONLINE/electionInformation/ballots
@@ -77,7 +77,7 @@
 		</Plugin>
 		<!-- counting -->
 		<Plugin type="cmd" order="3">
-			<![CDATA[java -XX:+UseConcMarkSweepGC -Xms4g -Xmx4g
+			<![CDATA[java -XX:+UseZGC -Xms4g -Xmx4g
 				-jar #SDM_PATH#/integration/eCH_counter_tool/ech-counter.jar
 				-eVconfig_in #SDM_PATH#/config/#EE_ID#/CUSTOMER/input/configuration-anonymized.xml
 				-eVdecrypt_in #SDM_PATH#/config/#EE_ID#/CUSTOMER/output/evoting-decrypt_#EE_ALIAS#.xml

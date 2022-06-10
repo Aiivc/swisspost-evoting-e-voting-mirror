@@ -1,3 +1,7 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+
 (function() {
     const _hasProp = {}.hasOwnProperty;
 
@@ -32,7 +36,7 @@
 
         newBallotItem.prototype.getQualifiedId = function() {
             if (this.parent) {
-                return this.parent.getQualifiedId() + '_' + this.id;
+                return `${this.parent.getQualifiedId()}_${this.id}`;
             } else {
                 return this.id;
             }

@@ -10,11 +10,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.security.SignatureException;
 import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
@@ -28,10 +28,11 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 /**
- * Allows saving, retrieving and finding existing control component public keys. The control components list is defined by
- * {@link Constants#NODE_IDS}.
+ * Allows saving, retrieving and finding existing control component public keys. The control components list is defined by {@link
+ * Constants#NODE_IDS}.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class ControlComponentPublicKeysService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ControlComponentPublicKeysService.class);
@@ -111,17 +112,17 @@ public class ControlComponentPublicKeysService {
 		LOGGER.info("Signature of all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
 
 		return controlComponentPublicKeysPayloads.stream().map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
-				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::nodeId)).collect(Collectors.toList());
+				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::nodeId)).toList();
 	}
 
 	private void validateSignature(final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload, final String electionEventId) {
 
-		int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
+		final int nodeId = controlComponentPublicKeysPayload.getControlComponentPublicKeys().nodeId();
 
 		try {
 			final boolean signaturesValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId),
-					controlComponentPublicKeysPayload, ChannelSecurityContextData.onlineCCKeys(nodeId, electionEventId),
-					controlComponentPublicKeysPayload.getSignature().getSignatureContents());
+					controlComponentPublicKeysPayload, ChannelSecurityContextData.controlComponentKeys(nodeId, electionEventId),
+					controlComponentPublicKeysPayload.getSignature().signatureContents());
 
 			if (!signaturesValid) {
 				throw new InvalidPayloadSignatureException(ControlComponentPublicKeysPayload.class,

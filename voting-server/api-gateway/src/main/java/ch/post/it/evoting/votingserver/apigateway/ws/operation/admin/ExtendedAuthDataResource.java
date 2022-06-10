@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.admin;
 
-import java.io.IOException;
 import java.io.InputStream;
 
 import javax.ejb.Stateless;
@@ -116,7 +115,7 @@ public class ExtendedAuthDataResource {
 			@PathParam(RestApplication.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Context
-			final HttpServletRequest request) throws IOException {
+			final HttpServletRequest request) {
 
 		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		String trackingId = trackIdGenerator.generate();

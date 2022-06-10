@@ -14,9 +14,9 @@ import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.Context;
+import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
-import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesSharePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.aggregator.AggregatorService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 
@@ -41,10 +41,10 @@ public class ReturnCodesLCCShareContributionsConsumer {
 		final String correlationId = checkNotNull(message.getMessageProperties().getCorrelationId());
 
 		final byte[] encodedResponse = message.getBody();
-		final LongChoiceReturnCodesSharePayload longChoiceReturnCodesSharePayload = objectMapper.readValue(encodedResponse,
-				LongChoiceReturnCodesSharePayload.class);
+		final ControlComponentLCCSharePayload controlComponentLCCSharePayload = objectMapper.readValue(encodedResponse,
+				ControlComponentLCCSharePayload.class);
 
-		final LongChoiceReturnCodesShare longChoiceReturnCodesShare = longChoiceReturnCodesSharePayload.getLongChoiceReturnCodesShare();
+		final LongChoiceReturnCodesShare longChoiceReturnCodesShare = controlComponentLCCSharePayload.getLongChoiceReturnCodesShare();
 		final String contextId = String.join("-", Arrays.asList(longChoiceReturnCodesShare.electionEventId(),
 				longChoiceReturnCodesShare.verificationCardSetId(),
 				longChoiceReturnCodesShare.verificationCardId()));

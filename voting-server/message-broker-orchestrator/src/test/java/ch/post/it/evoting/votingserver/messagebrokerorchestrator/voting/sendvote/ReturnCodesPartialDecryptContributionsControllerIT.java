@@ -29,9 +29,9 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.domain.Context;
-import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVotePayload;
-import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCCPayload;
+import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
+import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.BroadcastIntegrationTestService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.IntegrationTestSupport;
 
@@ -53,7 +53,7 @@ class ReturnCodesPartialDecryptContributionsControllerIT extends IntegrationTest
 	}
 
 	@Test
-	@DisplayName("Process EncryptedVerifiableVotePayload, happy path")
+	@DisplayName("Process VotingServerEncryptedVotePayload, happy path")
 	void firstTimeCommand() throws IOException, InterruptedException {
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
@@ -63,8 +63,8 @@ class ReturnCodesPartialDecryptContributionsControllerIT extends IntegrationTest
 
 		final Resource payloadsResource = new ClassPathResource("voting/sendvote/encrypted-verifiable-vote-payload.json");
 
-		final EncryptedVerifiableVotePayload requestPayload = objectMapper.readValue(payloadsResource.getFile(),
-				EncryptedVerifiableVotePayload.class);
+		final VotingServerEncryptedVotePayload requestPayload = objectMapper.readValue(payloadsResource.getFile(),
+				VotingServerEncryptedVotePayload.class);
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
@@ -89,8 +89,8 @@ class ReturnCodesPartialDecryptContributionsControllerIT extends IntegrationTest
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 30, SECONDS);
 
 		final Resource ccPayloadsResource = new ClassPathResource("voting/sendvote/partially-decrypted-encrypted-pcc-payloads.json");
-		final List<PartiallyDecryptedEncryptedPCCPayload> responsePayloads = objectMapper
-				.readValue(ccPayloadsResource.getFile(), new TypeReference<List<PartiallyDecryptedEncryptedPCCPayload>>() {
+		final List<ControlComponentPartialDecryptPayload> responsePayloads = objectMapper
+				.readValue(ccPayloadsResource.getFile(), new TypeReference<List<ControlComponentPartialDecryptPayload>>() {
 				});
 
 		broadcastIntegrationTestService

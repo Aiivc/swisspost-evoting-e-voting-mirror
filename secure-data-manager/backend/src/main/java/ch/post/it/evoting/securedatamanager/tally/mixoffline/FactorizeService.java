@@ -13,33 +13,16 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupElement;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
 
 @Service
 class FactorizeService {
-
-	/**
-	 * Factorize a collection of elements.
-	 * <p>
-	 * {@link FactorizeService#factorize(GqElement, List, int)} for more details on inputs.
-	 *
-	 * @param voteOptions    the elements to factorize
-	 * @param encodingPrimes the set of potential prime factors
-	 * @param psi            the expected number of factors
-	 * @return an immutable list of prime factors, one prime factors collection per input element.
-	 */
-	ImmutableList<PrimeFactors> factorize(final GroupVector<GqElement, GqGroup> voteOptions, final List<GqElement> encodingPrimes, final int psi) {
-		checkNotNull(voteOptions);
-		return voteOptions.stream().map(element -> factorize(element, encodingPrimes, psi)).collect(toImmutableList());
-	}
 
 	/**
 	 * Factorizes a group element {@code x} into its prime factors. Factorizing the element is efficient since the primes are small and the set of
@@ -53,7 +36,6 @@ class FactorizeService {
 	 * @param psi            the expected number of factors of {@code x}. In the range [1, 120].
 	 * @return a list of size {@code psi} containing the prime factors, picked from {@code encodingPrimes}, of message {@code x}.
 	 */
-	@VisibleForTesting
 	PrimeFactors factorize(final GqElement x, final List<GqElement> encodingPrimes, final int psi) {
 		checkNotNull(x);
 		checkNotNull(encodingPrimes);

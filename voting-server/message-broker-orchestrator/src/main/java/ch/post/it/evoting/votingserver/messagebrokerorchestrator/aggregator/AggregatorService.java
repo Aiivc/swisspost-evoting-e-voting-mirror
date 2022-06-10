@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.github.benmanes.caffeine.cache.Cache;
 
-import ch.post.it.evoting.distributedprocessing.commands.CommandService;
+import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 
 @Service

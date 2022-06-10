@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.commons.messaging;
 
+import static org.junit.Assert.fail;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -139,6 +140,10 @@ public class MessagingServiceImplTest {
 	@Test
 	public void testShutdownException() throws MessagingException {
 		doThrow(new MessagingException("test")).when(connectionManager).destroy();
-		service.shutdown();
+		try {
+			service.shutdown();
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 }

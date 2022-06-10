@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.commons.messaging;
 
-import ch.post.it.evoting.domain.election.model.messaging.StreamSerializable;
-
 /**
  * Sender.
  */

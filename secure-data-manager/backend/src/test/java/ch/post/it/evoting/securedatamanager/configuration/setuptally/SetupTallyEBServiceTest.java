@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeAll;
@@ -21,8 +22,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -47,7 +46,7 @@ class SetupTallyEBServiceTest {
 	private static final int MU = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
 	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 1;
 	private static final int DELTA = MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS + 1;
-	private static final ImmutableList<char[]> PW = ImmutableList.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray());
+	private static final List<char[]> PW = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 
 	private static final String ELECTION_EVENT_ID = "b5f8fddd30234a12bb3b544af46d4fc4";
 	private static final String SETUP_TALLY_CCM = "SetupTallyCCM";
@@ -240,8 +239,7 @@ class SetupTallyEBServiceTest {
 		@Test
 		@DisplayName("less than 2 electoral board members throws an IllegalArgumentException.")
 		void nonValidNumberOfElectoralBoardMembersThrowsAnIllegalArgument() {
-			final ImmutableList<char[]> nonValidK = ImmutableList.builder().add("Password_EB1_2".toCharArray()).build()
-					.stream().map(char[].class::cast).collect(ImmutableList.toImmutableList());
+			final List<char[]> nonValidK = Stream.of("Password_EB1".toCharArray()).map(char[].class::cast).toList();
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, nonValidK));

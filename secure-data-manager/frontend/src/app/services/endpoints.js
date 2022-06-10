@@ -45,22 +45,10 @@ angular
 				'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}', // PUT
 			votingCardSet:
 				'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}',
-			electoralAuthorities:
-				'electoralauthorities/electionevent/{electionEventId}',
-			electoralAuthoritySign:
-				'electoralauthorities/electionevent/{electionEventId}/electoralauthority/' +
-				'{electoralAuthorityId}', // PUT
-			electoralAuthorityConstitute:
-				'electoralauthorities/constitute/{electionEventId}/{electoralAuthorityId}',
-			checkElectoralAuthorityShareStatus: 'electoralauthorities/shares/status',
-			writeElectoralAuthorityShare:
-				'electoralauthorities/{electionEventId}/{electoralAuthorityId}/shares/{shareNum}',
-			activateElectoralAuthorityShare:
-				'electoralauthorities/{electionEventId}/{electoralAuthorityId}/activate',
-			readElectoralAuthorityShare:
-				'electoralauthorities/{electionEventId}/{electoralAuthorityId}/read/{shareNum}',
-			reconstructElectoralAuthorityShare:
-				'electoralauthorities/{electionEventId}/{electoralAuthorityId}/reconstruct',
+			electoralAuthorities: 'electoralauthorities/electionevent/{electionEventId}',
+			electoralAuthoritySign: 'electoralauthorities/electionevent/{electionEventId}/electoralauthority/{electoralAuthorityId}', // PUT
+			electoralAuthorityConstitute: 'electoralauthorities/electionevent/{electionEventId}/electoralauthority/{electoralAuthorityId}/constitute',
+			electoralAuthorityPasswordValidate: 'electoralauthorities/electionevent/{electionEventId}/electoralauthority/{electoralAuthorityId}/index/{memberIndex}/validate',
 			ballotboxes: 'ballotboxes/electionevent/{electionEventId}',
 			ballotBoxSign: 'ballotboxes/electionevent/{electionEventId}/ballotbox/{ballotBoxId}', // PUT
 			mixingOnline: 'mixing/electionevent/{electionEventId}/ballotbox/{ballotBoxId}/mixonline',

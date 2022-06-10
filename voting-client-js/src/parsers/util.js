@@ -13,9 +13,7 @@ const getDefaultTranslation = function (
 	context,
 ) {
 	if (OV.config('debug')) {
-		return (
-			context + '_' + attributeId + '_' + attributeProperty + '_' + propertyKey
-		);
+		return `${context}_${attributeId}_${attributeProperty}_${propertyKey}`;
 	}
 
 	return '';

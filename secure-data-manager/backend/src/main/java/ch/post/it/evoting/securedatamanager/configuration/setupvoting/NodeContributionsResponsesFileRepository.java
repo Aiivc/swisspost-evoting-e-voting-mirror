@@ -13,7 +13,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
@@ -25,7 +24,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ReturnCodeGenerationResponsePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
@@ -50,7 +49,7 @@ public class NodeContributionsResponsesFileRepository {
 	/**
 	 * Retrieves all node contributions responses corresponding to the given election event id and verification card set id. As the node contributions
 	 * responses are separated in chunk files, it returns a {@link List} of node contributions response represented by a
-	 * List&lt;ChoiceCodeGenerationDTO&lt;ReturnCodeGenerationResponsePayload&gt;&gt;.
+	 * List&lt;ChoiceCodeGenerationDTO&lt;ControlComponentCodeSharesPayload&gt;&gt;.
 	 *
 	 * @param electionEventId       the node contributions responses' election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the node contributions responses' verification card set id. Must be non-null and a valid UUID.
@@ -58,7 +57,7 @@ public class NodeContributionsResponsesFileRepository {
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 * @throws UncheckedIOException      if the deserialization of the payload fails.
 	 */
-	public List<List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>>> findAll(final String electionEventId,
+	public List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> findAll(final String electionEventId,
 			final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -78,7 +77,7 @@ public class NodeContributionsResponsesFileRepository {
 					.map(chunkFilePath -> {
 						try {
 							return objectMapper.readValue(chunkFilePath.toFile(),
-									new TypeReference<List<ChoiceCodeGenerationDTO<ReturnCodeGenerationResponsePayload>>>() {
+									new TypeReference<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>>() {
 									});
 						} catch (final IOException e) {
 							throw new UncheckedIOException(
@@ -86,7 +85,7 @@ public class NodeContributionsResponsesFileRepository {
 											"Failed to deserialize the node contributions. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
 											electionEventId, verificationCardSetId, chunkFilePath), e);
 						}
-					}).collect(Collectors.toList());
+					}).toList();
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to walk verification card set directory. [electionEventId: %s, verificationCardSetId: %s, path: %s]",

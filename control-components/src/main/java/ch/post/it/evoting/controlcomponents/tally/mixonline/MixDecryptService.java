@@ -19,8 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -41,7 +41,7 @@ class MixDecryptService {
 	private final MixDecOnlineService mixDecOnlineService;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final VerifyMixDecOnlineService verifyMixDecOnlineService;
-	private final MixnetInitialPayloadService mixnetInitialPayloadService;
+	private final ControlComponentBallotBoxPayloadService controlComponentBallotBoxPayloadService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 
 	@Value("${nodeID}")
@@ -53,20 +53,20 @@ class MixDecryptService {
 			final MixDecOnlineService mixDecOnlineService,
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final VerifyMixDecOnlineService verifyMixDecOnlineService,
-			final MixnetInitialPayloadService mixnetInitialPayloadService,
+			final ControlComponentBallotBoxPayloadService controlComponentBallotBoxPayloadService,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
 		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
 		this.mixDecOnlineService = mixDecOnlineService;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
 		this.verifyMixDecOnlineService = verifyMixDecOnlineService;
-		this.mixnetInitialPayloadService = mixnetInitialPayloadService;
+		this.controlComponentBallotBoxPayloadService = controlComponentBallotBoxPayloadService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 	}
 
 	@Transactional
 	public MixDecryptServiceOutput performMixDecrypt(final String electionEventId, final String ballotBoxId,
-			final List<MixnetShufflePayload> shufflePayloads) {
+			final List<ControlComponentShufflePayload> shufflePayloads) {
 
 		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 		final int numberOfWriteInsPlusOne = ballotBoxEntity.getNumberOfWriteInsPlusOne();
@@ -74,15 +74,16 @@ class MixDecryptService {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionContextService.getElectionPublicKey(electionEventId);
 		final List<String> confirmedVotes = encryptedVerifiableVoteService.getConfirmedVotes(verificationCardSetId);
 
-		final MixnetInitialPayload mixnetInitialPayload = mixnetInitialPayloadService.getMixnetInitialPayload(electionEventId, ballotBoxId,
+		final ControlComponentBallotBoxPayload mixnetInitialPayload = controlComponentBallotBoxPayloadService.getControlComponentBallotBoxPayload(
+				electionEventId, ballotBoxId,
 				numberOfWriteInsPlusOne, confirmedVotes, electionPublicKey);
-		LOGGER.info("Mixnet initial payload retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+		LOGGER.info("Control component ballot box payload retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionContextService.getElectoralBoardPublicKey(electionEventId);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionContextService.getCcmElectionPublicKeys(
 				electionEventId);
 		final List<VerifiableDecryptions> precedingVerifiableDecryptions = shufflePayloads.stream()
-				.map(MixnetShufflePayload::getVerifiableDecryptions)
+				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
 				.toList();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = GroupVector.from(
 				mixnetInitialPayload.getEncryptedVotes());
@@ -93,7 +94,7 @@ class MixDecryptService {
 					numberOfWriteInsPlusOne);
 
 			final List<VerifiableShuffle> precedingVerifiableShuffledVotes = shufflePayloads.stream()
-					.map(MixnetShufflePayload::getVerifiableShuffle)
+					.map(ControlComponentShufflePayload::getVerifiableShuffle)
 					.toList();
 			final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
 					precedingVerifiableDecryptions, electionPublicKey, ccmElectionPublicKeys, electoralBoardPublicKey);
@@ -126,18 +127,19 @@ class MixDecryptService {
 		final VerifiableShuffle verifiableShuffle = mixDecryptOutput.verifiableShuffle();
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, encryptionGroup);
 		final ElGamalMultiRecipientPublicKey dummyKey = new ElGamalMultiRecipientPublicKey(Collections.singletonList(identity));
-		final MixnetShufflePayload mixnetShufflePayload = new MixnetShufflePayload(electionEventId, ballotBoxId, encryptionGroup,
+		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayload(electionEventId, ballotBoxId, encryptionGroup,
 				verifiableDecryptions, verifiableShuffle, dummyKey, dummyKey, dummyKey, nodeId);
-		LOGGER.info("Mixnet shuffle payload retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
+		LOGGER.info("Control component shuffle payload retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		return new MixDecryptServiceOutput(mixnetInitialPayload, mixnetShufflePayload);
+		return new MixDecryptServiceOutput(mixnetInitialPayload, controlComponentShufflePayload);
 	}
 
-	record MixDecryptServiceOutput(MixnetInitialPayload mixnetInitialPayload, MixnetShufflePayload mixnetShufflePayload) {
+	record MixDecryptServiceOutput(ControlComponentBallotBoxPayload controlComponentBallotBoxPayload, ControlComponentShufflePayload controlComponentShufflePayload) {
 
-		MixDecryptServiceOutput(final MixnetInitialPayload mixnetInitialPayload, final MixnetShufflePayload mixnetShufflePayload) {
-			this.mixnetInitialPayload = checkNotNull(mixnetInitialPayload);
-			this.mixnetShufflePayload = checkNotNull(mixnetShufflePayload);
+		MixDecryptServiceOutput(final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload,
+				final ControlComponentShufflePayload controlComponentShufflePayload) {
+			this.controlComponentBallotBoxPayload = checkNotNull(controlComponentBallotBoxPayload);
+			this.controlComponentShufflePayload = checkNotNull(controlComponentShufflePayload);
 		}
 
 	}

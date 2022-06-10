@@ -5,7 +5,7 @@ package ch.post.it.evoting.votingserver.commons.beans.exceptions;
 
 import java.util.Set;
 
-import ch.post.it.evoting.domain.election.payload.verify.ValidationException;
+import ch.post.it.evoting.domain.election.validation.ValidationException;
 
 import jakarta.validation.ConstraintViolation;
 

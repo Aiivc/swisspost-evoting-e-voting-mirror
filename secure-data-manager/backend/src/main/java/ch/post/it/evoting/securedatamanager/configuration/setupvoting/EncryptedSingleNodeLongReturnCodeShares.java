@@ -91,6 +91,7 @@ public class EncryptedSingleNodeLongReturnCodeShares {
 		 *                                   <ul>
 		 *                                       <li>the return codes contributions node ids are invalid (size or values).</li>
 		 *                                       <li>the {@code verificationCardIds}, {@code exponentiatedEncryptedPartialChoiceReturnCodes} and {@code exponentiatedEncryptedConfirmationKey} do not have the same size.</li>
+		 *                                       <li>the {@code verificationCardIds} do not only contains distinct elements.</li>
 		 *                                   </ul>
 		 * @throws FailedValidationException if
 		 *                                   <ul>
@@ -112,6 +113,9 @@ public class EncryptedSingleNodeLongReturnCodeShares {
 					.collect(toSet())
 					.size()
 					== 1, "The flattened contributions of a single control component node must the same size.");
+
+			checkArgument(this.verificationCardIds.stream().distinct().count() == this.verificationCardIds.size(),
+					"All verification card ids must be distinct.");
 
 			return new EncryptedSingleNodeLongReturnCodeShares(nodeId, verificationCardIds, exponentiatedEncryptedPartialChoiceReturnCodes,
 					exponentiatedEncryptedConfirmationKeys);

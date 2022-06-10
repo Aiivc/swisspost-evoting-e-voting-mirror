@@ -147,15 +147,11 @@ function checkZpGroupElement(element, label, p, q) {
 
 	const pFound = element.p;
 	if (!pFound.equals(p)) {
-        throw new Error(
-            'Expected ' + label + ' to belong to Zp subgroup with modulus p: ' + p +
-            ' ; Found p: ' + pFound);
+        throw new Error(`Expected ${label} to belong to Zp subgroup with modulus p: ${p}; Found p: ${pFound}`);
     }
 
 	const qFound = element.q;
 	if (!qFound.equals(q)) {
-        throw new Error(
-            'Expected ' + label + ' to belong to Zp subgroup of order q: ' + q +
-            ' ; Found q: ' + qFound);
+		throw new Error(`Expected ${label} to belong to Zp subgroup of order q: ${q}; Found q: ${qFound}`);
     }
 }

@@ -5,7 +5,6 @@ package ch.post.it.evoting.votingserver.apigateway.ws.operation.admin;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -24,8 +23,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.AuthenticationAdminClient;
-import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.ElectionInformationAdminClient;
-import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
 import okhttp3.Request;
@@ -34,7 +31,7 @@ import retrofit2.Call;
 import retrofit2.Callback;
 
 @ExtendWith(MockitoExtension.class)
-public class AgTenantDataResourceTest {
+class AgTenantDataResourceTest {
 
 	private static final String TRACK_ID = "trackId";
 	private static final String TENANT_ID = "100";
@@ -45,36 +42,25 @@ public class AgTenantDataResourceTest {
 	HttpServletRequest servletRequest;
 	@Mock
 	AuthenticationAdminClient authenticationAdminClient;
-	@Mock
-	VoteVerificationAdminClient voteVerificationAdminClient;
-	@Mock
-	ElectionInformationAdminClient electionInformationAdminClient;
 
 	@InjectMocks
 	AgTenantDataResource agTenantDataResource;
 
 	@Test
-	public void checkTenantActivation() {
+	void checkTenantActivation() {
 		when(servletRequest.getHeader(anyString())).thenReturn("");
 		when(servletRequest.getLocalAddr()).thenReturn("");
 		when(trackIdGenerator.generate()).thenReturn(TRACK_ID);
 
 		final MockedCall mockedCall = new MockedCall();
 
-		when(electionInformationAdminClient.checkTenantActivation(eq(AgTenantDataResource.PATH_TENANT_DATA), eq(TENANT_ID), eq(","),
-				eq(TRACK_ID))).thenReturn(mockedCall);
-		when(voteVerificationAdminClient.checkTenantActivation(eq(AgTenantDataResource.PATH_TENANT_DATA), eq(TENANT_ID), eq(","),
-				eq(TRACK_ID))).thenReturn(mockedCall);
-		when(authenticationAdminClient.checkTenantActivation(eq(AgTenantDataResource.PATH_TENANT_DATA), eq(TENANT_ID), eq(","),
-				eq(TRACK_ID))).thenReturn(mockedCall);
+		when(authenticationAdminClient.checkTenantActivation(AgTenantDataResource.PATH_TENANT_DATA, TENANT_ID, ",", TRACK_ID)).thenReturn(mockedCall);
 
 		final Response response = agTenantDataResource.checkTenantActivation(TENANT_ID, servletRequest);
 
 		assertEquals(200, response.getStatus());
 
 		final JsonArray expectedArray = new JsonArray();
-		expectedArray.add(getJsonObject());
-		expectedArray.add(getJsonObject());
 		expectedArray.add(getJsonObject());
 
 		assertEquals(expectedArray.toString(), ((OutboundJaxrsResponse) response).getContext().getEntity().toString());

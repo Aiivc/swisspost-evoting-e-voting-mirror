@@ -3,6 +3,7 @@
  */
 
 import dialogShowMembersTemplate from '../dialogs/dialog-show-members.html';
+import membersPasswordsTemplate from '../electoral-authorities-passwords/electoral-authorities-passwords.html';
 
 export default angular
 	.module('electoral-authorities', [])
@@ -149,22 +150,37 @@ export default angular
 					.show();
 			};
 
-			const url = (endpoints.host() + endpoints.electoralAuthorityConstitute)
-				.replace(electionEventIdPattern, $scope.selectedElectionEventId)
-				.replace(electoralAuthorityIdPattern, $scope.selectedAuthority.id);
+			// Electoral authorities passwords modal config
+			$scope.membersPasswordsMode = 'setup';
+			$scope.listOfElectoralAuthorityMembers = $scope.electoralAuthorityMembers;
+			$scope.selectedElectoralAuthorityId = $scope.selectedAuthority.id;
 
-			$http.post(url).then(successCallback, errorCallback);
+			$mdDialog.show({
+				controller: 'membersPasswords',
+				template: membersPasswordsTemplate,
+				parent: angular.element(document.body),
+				clickOutsideToClose: false,
+				scope: $scope,
+				sessionService: sessionService,
+				escapeToClose: false,
+				preserveScope: true,
+			}).then(function (membersPasswords) {
+				if (membersPasswords.length === $scope.listOfElectoralAuthorityMembers.length) {
+					const url = (endpoints.host() + endpoints.electoralAuthorityConstitute)
+						.replace(electionEventIdPattern, $scope.selectedElectionEventId)
+						.replace(electoralAuthorityIdPattern, $scope.selectedElectoralAuthorityId);
+					const passwords = [];
+					membersPasswords.forEach(pwd => passwords.push([...pwd]));
+					$http.post(url, passwords).then(successCallback, errorCallback);
+				}
+			});
 		};
 
 		$scope.showMembers = function (electoralAuthorityId, ev) {
 			$scope.electoralAuthorityMembers = [];
 			$scope.electoralAuthorities.forEach(function (electoralAuthority) {
 				if (electoralAuthority.id === electoralAuthorityId) {
-					electoralAuthority.electoralBoard.forEach(function (
-						electoralAuthorityMember,
-					) {
-						$scope.electoralAuthorityMembers.push(electoralAuthorityMember);
-					});
+					$scope.electoralAuthorityMembers = electoralAuthority.electoralBoard;
 				}
 			});
 			$scope.showMembersDialogTitle = gettextCatalog.getString(ELECTORAL_AUTH_MEMBERS_MSG_ID);
@@ -254,7 +270,7 @@ export default angular
 						$mdDialog.customAlert({
 							locals: {
 								title: gettextCatalog.getString(ADMIN_BOARD_WRONG_ACTIVATED_MSG_ID),
-								content: gettextCatalog.getString(ADMIN_BOARD_WRONG_ACTIVATED_EXPLANATION_MSG_ID) + ' ' + electionEvent.defaultTitle + '.'
+								content: `${gettextCatalog.getString(ADMIN_BOARD_WRONG_ACTIVATED_EXPLANATION_MSG_ID)} ${electionEvent.defaultTitle}.`
 							},
 						}),
 					);
@@ -280,6 +296,7 @@ export default angular
 							),
 						);
 						$scope.listElectoralAuthorities();
+						$scope.unselectAll();
 					});
 				},
 				function () {

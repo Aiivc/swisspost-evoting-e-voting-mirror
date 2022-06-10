@@ -20,6 +20,7 @@ import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -64,7 +65,8 @@ public class VotePrimeFactorsFileRepository {
 	 * @param electionEventId              the election event id. Must be non-null and a valid UUID.
 	 * @param ballotId                     the ballot id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                  the ballot box id. Must be non-null and a valid UUID.
-	 * @throws IllegalArgumentException if the ballot id, the ballot box id or the election event id is not a valid UUID.
+	 * @throws NullPointerException      if any input is null.
+	 * @throws FailedValidationException if the ballot id, the ballot box id or the election event id is not a valid UUID.
 	 */
 	public void saveDecompressedVotes(final List<PrimeFactors> selectedEncodedVotingOptions, final String electionEventId, final String ballotId,
 			final String ballotBoxId) {

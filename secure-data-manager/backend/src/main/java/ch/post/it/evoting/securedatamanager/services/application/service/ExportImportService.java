@@ -153,6 +153,11 @@ public class ExportImportService {
 				Constants.CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD);
 	}
 
+	private static boolean isSetupComponentTallyDataPayload(final Path file) {
+		final String name = file.getFileName().toString();
+		return name.equals(Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD);
+	}
+
 	private static boolean isControlComponentPublicKeysPayload(final Path file) {
 		final String name = file.getFileName().toString();
 		return name.startsWith(Constants.CONFIG_FILE_NAME_PREFIX_CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD) && name.endsWith(Constants.JSON);
@@ -617,14 +622,15 @@ public class ExportImportService {
 	}
 
 	/**
-	 * Exports pre-computed choice codes for given USB drive, election event and election event alias.
+	 * Exports pre-computed choice codes and setup component tally data payload for given USB drive, election event and election event alias.
 	 *
 	 * @param usbDrive        the USB drive
 	 * @param electionEventId the election event identifier
 	 * @param eeAlias         the election event alias
 	 * @throws IOException I/O error occurred.
 	 */
-	public void exportPreComputedChoiceCodes(final String usbDrive, final String electionEventId, final String eeAlias) throws IOException {
+	public void exportPreComputedChoiceCodesAndSetupComponentTallyData(final String usbDrive, final String electionEventId, final String eeAlias)
+			throws IOException {
 		final Path sourceFolder = pathResolver.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId,
 				Constants.CONFIG_DIR_NAME_ONLINE, Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
 		final Path destinationFolder = absolutePathResolver.resolve(usbDrive, SDM + eeAlias, Constants.CONFIG_DIR_NAME, electionEventId,
@@ -644,7 +650,7 @@ public class ExportImportService {
 			attribute = votingCardSet.getJsonString(JsonConstants.VERIFICATION_CARD_SET_ID);
 			final String verificationCardSetId = attribute.getString();
 			final Path verificationCardSetFolder = sourceFolder.resolve(verificationCardSetId);
-			final Filter<Path> filter = ExportImportService::isChoiceCodeGenerationPayload;
+			final Filter<Path> filter = file -> isChoiceCodeGenerationPayload(file) || isSetupComponentTallyDataPayload(file);
 			try (final DirectoryStream<Path> files = newDirectoryStream(verificationCardSetFolder, filter)) {
 				for (final Path source : files) {
 					final Path path = sourceFolder.relativize(source);

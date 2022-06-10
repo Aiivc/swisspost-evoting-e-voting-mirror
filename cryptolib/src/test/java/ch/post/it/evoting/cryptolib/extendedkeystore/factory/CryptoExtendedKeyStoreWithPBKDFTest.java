@@ -40,14 +40,14 @@ import ch.post.it.evoting.cryptolib.api.derivation.CryptoAPIDerivedKey;
 import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.extendedkeystore.configuration.ConfigExtendedKeyStoreTypeAndProvider;
-import ch.post.it.evoting.cryptolib.extendedkeystore.tests.BaseExtendedKeyStoreTests;
+import ch.post.it.evoting.cryptolib.extendedkeystore.tests.BaseExtendedKeyStoreTestBase;
 import ch.post.it.evoting.cryptolib.primitives.derivation.factory.CryptoPBKDFDeriver;
 import ch.post.it.evoting.cryptolib.symmetric.cipher.factory.SymmetricAuthenticatedCipher;
 import ch.post.it.evoting.cryptolib.symmetric.cipher.factory.SymmetricAuthenticatedCipherFactory;
 import ch.post.it.evoting.cryptolib.symmetric.key.configuration.ConfigSecretKeyAlgorithmAndSpec;
 
 @ExtendWith(MockitoExtension.class)
-class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTests {
+class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTestBase {
 
 	private final byte[] okSalt = new byte[] { 1 };
 	private final PasswordProtection okPassword = new PasswordProtection("01234567890abcdefghijk".toCharArray());
@@ -85,8 +85,8 @@ class CryptoExtendedKeyStoreWithPBKDFTest extends BaseExtendedKeyStoreTests {
 	@BeforeEach
 	void setup() throws GeneralSecurityException, IOException, NoSuchFieldException, IllegalAccessException {
 
-		okPrivateKey = BaseExtendedKeyStoreTests.loadPrivateKey("privateKey.pem");
-		final X509Certificate okCert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
+		okPrivateKey = BaseExtendedKeyStoreTestBase.loadPrivateKey("privateKey.pem");
+		final X509Certificate okCert = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert.pem");
 		okChain = new Certificate[1];
 		okChain[0] = okCert;
 		okDerived = new byte[] { 1, 2, 3, 4, 5 };

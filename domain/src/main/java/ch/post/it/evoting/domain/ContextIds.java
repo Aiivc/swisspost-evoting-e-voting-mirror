@@ -5,7 +5,7 @@ package ch.post.it.evoting.domain;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 
-import com.google.common.collect.ImmutableList;
+import java.util.List;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -26,8 +26,8 @@ public record ContextIds(String electionEventId,
 	}
 
 	@Override
-	public ImmutableList<Hashable> toHashableForm() {
-		return ImmutableList.of(
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(
 				HashableString.from(electionEventId),
 				HashableString.from(verificationCardSetId),
 				HashableString.from(verificationCardId));

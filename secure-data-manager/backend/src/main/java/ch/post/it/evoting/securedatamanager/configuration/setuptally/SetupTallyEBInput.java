@@ -9,7 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 
 import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -38,7 +37,7 @@ public class SetupTallyEBInput {
 	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey4;
 	private final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs;
 	private final int maxWriteInsInAllVerificationCardSets;
-	private final ImmutableList<char[]> electoralBoardMembersPasswords;
+	private final List<char[]> electoralBoardMembersPasswords;
 
 	/**
 	 * Constructor for a SetupTallyEBInput.
@@ -66,16 +65,17 @@ public class SetupTallyEBInput {
 			final List<char[]> electoralBoardMembersPasswords) {
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(schnorrProofs);
-		final ImmutableList<char[]> immutablePasswords = ImmutableList.copyOf(
-				checkNotNull(electoralBoardMembersPasswords).stream().map(char[]::clone).toList());
-		immutablePasswords.forEach(Preconditions::checkNotNull);
+		checkNotNull(electoralBoardMembersPasswords);
+		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
+
 		checkArgument(ccmElectionPublicKeys.size() == 4, "There must be exactly 4 CCM election public keys.");
 		checkArgument(schnorrProofs.size() == 4, "There must be exactly 4 Schnorr proofs.");
 		checkArgument(ccmElectionPublicKeys.getElementSize() == MU, "The CCM election public keys must all be of size mu.");
 		checkArgument(maxWriteInsInAllVerificationCardSets >= 0,
 				"The maximum number of write-ins in all verification card sets must be a non-negative number.");
-		checkArgument(immutablePasswords.size() >= 2, "There must be at least 2 electoral board members.");
-		immutablePasswords.forEach(ElectoralBoardPasswordValidation::validate);
+		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
+		checkArgument(passwords.size() >= 2, "There must be at least 2 electoral board members.");
+		passwords.forEach(ElectoralBoardPasswordValidation::validate);
 
 		this.ccmElectionPublicKey1 = ccmElectionPublicKeys.get(0);
 		this.ccmElectionPublicKey2 = ccmElectionPublicKeys.get(1);
@@ -83,7 +83,7 @@ public class SetupTallyEBInput {
 		this.ccmElectionPublicKey4 = ccmElectionPublicKeys.get(3);
 		this.schnorrProofs = schnorrProofs;
 		this.maxWriteInsInAllVerificationCardSets = maxWriteInsInAllVerificationCardSets;
-		this.electoralBoardMembersPasswords = immutablePasswords;
+		this.electoralBoardMembersPasswords = passwords;
 	}
 
 	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey1() {

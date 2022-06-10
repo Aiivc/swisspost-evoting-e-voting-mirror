@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.slf4j.Logger;
@@ -166,7 +165,7 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 						}
 					})
 					.sorted(Comparator.comparingInt(e -> e.getControlComponentPublicKeys().nodeId()))
-					.collect(Collectors.toList());
+					.toList();
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to walk election event directory. [electionEventId: %s, path: %s]", electionEventId, electionEventPath), e);

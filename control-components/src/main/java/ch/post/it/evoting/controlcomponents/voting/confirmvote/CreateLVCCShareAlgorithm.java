@@ -11,13 +11,11 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.math.BigInteger;
 import java.util.Base64;
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
@@ -39,7 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @Service
 public class CreateLVCCShareAlgorithm {
 
-	@VisibleForTesting
 	static final int MAX_CONFIRMATION_ATTEMPTS = 5;
 
 	private final int nodeId;
@@ -115,14 +112,14 @@ public class CreateLVCCShareAlgorithm {
 		checkArgument(attempts_id < MAX_CONFIRMATION_ATTEMPTS, String.format("Max confirmation attempts of %s exceeded.", MAX_CONFIRMATION_ATTEMPTS));
 
 		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
-		final ImmutableList<String> info_CK = ImmutableList.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
+		final List<String> info_CK = List.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
 		final BigInteger q = k_prime_j.getGroup().getQ();
 		final ZqElement kc_j_id = kdfService.KDFToZq(PRK, info_CK, q);
 		final GqElement Kc_j_id = g.exponentiate(kc_j_id);
 		final GqElement hCK_id = hashService.hashAndSquare(CK_id.getValue(), CK_id.getGroup());
 		final GqElement lVCC_id_j = hCK_id.exponentiate(kc_j_id);
-		final List<String> i_aux_1 = ImmutableList.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(nodeId));
-		final HashableList i_aux_1_hashable = HashableList.from(i_aux_1.stream().map(HashableString::from).collect(Collectors.toList()));
+		final List<String> i_aux_1 = List.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(nodeId));
+		final HashableList i_aux_1_hashable = HashableList.from(i_aux_1.stream().map(HashableString::from).toList());
 		final String hlVCC_id_j = Base64.getEncoder().encodeToString(hashService.recursiveHash(i_aux_1_hashable, lVCC_id_j));
 		final List<String> i_aux_2 = Stream.concat(i_aux_1.stream(), Stream.of(integerToString(attempts_id)))
 				.collect(ImmutableList.toImmutableList());

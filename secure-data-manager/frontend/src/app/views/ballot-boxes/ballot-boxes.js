@@ -4,6 +4,7 @@
 /*jshint maxparams: 12 */
 
 import confirmMixingTemplate from './confirm-mixing.html';
+import membersPasswordsTemplate from "../electoral-authorities-passwords/electoral-authorities-passwords.html";
 
 export default angular
 	.module('ballot-boxes', ['app.dialogs'])
@@ -564,7 +565,7 @@ export default angular
 								);
 							} else {
 								boardActivation.openBoardAdmin().then(function () {
-									mix();
+									setElectoralBoardPasswords();
 								});
 							}
 						});
@@ -575,12 +576,43 @@ export default angular
 				);
 
 			} else {
-				mix();
+				setElectoralBoardPasswords();
 			}
 
-			function mix() {
+			function setElectoralBoardPasswords() {
 				$scope.selectedAuthority = boardActivation.getSelectedAuthority();
+				const electoralAuthorities = sessionService.getElectoralAuthorities();
+				$scope.listOfElectoralAuthorityMembers = [];
+				electoralAuthorities.forEach(function (electoralAuthority) {
+					if (electoralAuthority.id === electoralAuthorityId) {
+						$scope.listOfElectoralAuthorityMembers = electoralAuthority.electoralBoard;
+					}
+				});
 
+				// Electoral authorities passwords modal config
+				$scope.membersPasswordsMode = 'tally';
+				$scope.selectedElectoralAuthorityId = electoralAuthorityId;
+
+				$mdDialog.show({
+					controller: 'membersPasswords',
+					template: membersPasswordsTemplate,
+					parent: angular.element(document.body),
+					clickOutsideToClose: false,
+					scope: $scope,
+					sessionService: sessionService,
+					escapeToClose: false,
+					preserveScope: true,
+				}).then(function (membersPasswords) {
+					if (membersPasswords.length === $scope.listOfElectoralAuthorityMembers.length) {
+						const passwords = [];
+						membersPasswords.forEach(pwd => passwords.push([...pwd]));
+						$scope.membersPasswords = [];
+						mix(passwords);
+					}
+				});
+			}
+
+			function mix(passwords) {
 				$q.allSettled(
 					boxesToDecrypt.map(function (ballotBox) {
 						const url =
@@ -588,7 +620,7 @@ export default angular
 							endpoints.mixingOffline
 								.replace(electionEventIdPattern, $scope.selectedElectionEventId)
 								.replace(ballotBoxIdPattern, ballotBox.id);
-						return $http.put(url);
+						return $http.put(url, passwords);
 					}),
 				).then(function (responses) {
 					const settled = settler.settle(responses);
@@ -835,16 +867,8 @@ export default angular
 						} else {
 							$mdToast.show(
 								toastCustom.topCenter(
-									gettextCatalog.getString(CUSTOM_FILES_MSG_ID) +
-									': ' +
-									gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID) +
-									'. ' +
-									gettextCatalog.getString(ERROR_CODE_MSG_ID) +
-									': ' +
-									e.data.error +
-									', ' +
-									gettextCatalog.getString(ErrorsDict(e.data.error)),
-									'error',
+									`${gettextCatalog.getString(CUSTOM_FILES_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}. ${gettextCatalog.getString(ERROR_CODE_MSG_ID)}: ${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`
+									, 'error'
 								),
 							);
 						}
@@ -870,7 +894,7 @@ export default angular
 					function () {
 						boardActivation.init('adminBoard');
 						boardActivation.adminBoardActivate().then(function (response) {
-							if (response && response.data && response.data.error != '') {
+							if (response && response.data && response.data.error !== '') {
 								$mdToast.show(
 									toastCustom.topCenter(gettextCatalog.getString(ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID), 'error'),
 								);

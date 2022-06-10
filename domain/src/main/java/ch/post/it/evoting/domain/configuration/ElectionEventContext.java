@@ -17,7 +17,6 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -182,8 +181,8 @@ public class ElectionEventContext implements HashableList {
 	}
 
 	@Override
-	public ImmutableList<? extends Hashable> toHashableForm() {
-		return ImmutableList.of(HashableString.from(electionEventId),
+	public List<? extends Hashable> toHashableForm() {
+		return List.of(HashableString.from(electionEventId),
 				HashableList.from(verificationCardSetContexts),
 				HashableList.from(combinedControlComponentPublicKeys),
 				electoralBoardPublicKey,

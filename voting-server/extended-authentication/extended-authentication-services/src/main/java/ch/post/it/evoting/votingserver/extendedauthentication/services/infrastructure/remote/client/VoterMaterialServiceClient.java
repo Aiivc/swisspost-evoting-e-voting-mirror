@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.remote.client;
 
-import ch.post.it.evoting.domain.election.model.Information.VoterInformation;
+import ch.post.it.evoting.domain.election.model.information.VoterInformation;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
 import jakarta.validation.constraints.NotNull;

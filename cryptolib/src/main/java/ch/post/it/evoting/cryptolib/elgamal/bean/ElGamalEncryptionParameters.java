@@ -106,7 +106,7 @@ public class ElGamalEncryptionParameters extends AbstractJsonSerializable {
 		return g;
 	}
 
-	public MathematicalGroup<?> getGroup() {
+	public MathematicalGroup<ZpGroupElement> getGroup() {
 		return group;
 	}
 

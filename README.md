@@ -178,7 +178,7 @@ Moreover, we plan to address the following issues in future releases:
 
 We plan the following work for future releases.
 
-* Explicitly implement the DecodePlaintexts algorithm. Currently, the output of the system consists of the encoded voting options (prime numbers).
+* Explicitly implement the ProcessPlaintexts algorithm. Currently, the output of the system consists of the encoded voting options (prime numbers).
   Please note that the verifier checks the decoding of the prime numbers.
 * Reduce the number of code smells and increase test coverage. We will prioritize code that implements important elements of the cryptographic
   protocol.

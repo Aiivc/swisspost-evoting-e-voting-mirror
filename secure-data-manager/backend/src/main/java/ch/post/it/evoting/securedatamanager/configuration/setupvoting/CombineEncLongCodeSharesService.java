@@ -94,7 +94,7 @@ public class CombineEncLongCodeSharesService {
 				final GqElement lVCC_id_j = getMessage(C_expCK_j_id, sk_setup);
 
 				final HashableList i_aux_1 = HashableList.of(from("CreateLVCCShare"), from(ee), from(vcs), HashableString.from(vc_id),
-						from(integerToString(j)));
+						from(integerToString(j + 1)));
 
 				final HashableString hlVCC_id_j = from(Base64.getEncoder().encodeToString(hashService.recursiveHash(i_aux_1, lVCC_id_j)));
 
@@ -106,7 +106,8 @@ public class CombineEncLongCodeSharesService {
 
 			final HashableList i_aux_2 = HashableList.of(from("VerifyLVCCHash"), from(ee), from(vcs), from(vc_id));
 
-			final String hhlVCC_id = Base64.getEncoder().encodeToString(hashService.recursiveHash(i_aux_2, HashableList.from(hlVCC_id)));
+			final String hhlVCC_id = Base64.getEncoder().encodeToString(hashService.recursiveHash(i_aux_2, hlVCC_id.get(0), hlVCC_id.get(1),
+					hlVCC_id.get(2), hlVCC_id.get(3)));
 
 			c_pC.add(c_pC_id);
 			pVCC.add(pVCC_id);

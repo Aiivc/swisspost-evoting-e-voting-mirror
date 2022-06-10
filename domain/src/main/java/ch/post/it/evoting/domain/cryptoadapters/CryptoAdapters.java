@@ -51,7 +51,7 @@ public final class CryptoAdapters {
 	 */
 	public static ElGamalMultiRecipientPrivateKey convert(ElGamalPrivateKey cryptolibPrivateKey) {
 		checkNotNull(cryptolibPrivateKey);
-		List<ZqElement> privateKeyElements = cryptolibPrivateKey.getKeys().stream().map(CryptoAdapters::convert).collect(Collectors.toList());
+		List<ZqElement> privateKeyElements = cryptolibPrivateKey.getKeys().stream().map(CryptoAdapters::convert).toList();
 		return new ElGamalMultiRecipientPrivateKey(privateKeyElements);
 	}
 

@@ -8,7 +8,7 @@ import javax.ws.rs.core.MediaType;
 import org.apache.http.HttpHeaders;
 
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.services.domain.model.certificateRegistry.Certificate;
+import ch.post.it.evoting.securedatamanager.services.domain.model.certificateregistry.Certificate;
 
 import jakarta.validation.constraints.NotNull;
 import okhttp3.ResponseBody;

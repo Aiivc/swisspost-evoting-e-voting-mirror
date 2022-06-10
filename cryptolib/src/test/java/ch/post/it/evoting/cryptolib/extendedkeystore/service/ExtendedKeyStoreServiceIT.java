@@ -41,13 +41,13 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi.CryptoAPIExtendedKeyStore;
-import ch.post.it.evoting.cryptolib.extendedkeystore.tests.BaseExtendedKeyStoreTests;
+import ch.post.it.evoting.cryptolib.extendedkeystore.tests.BaseExtendedKeyStoreTestBase;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.Exponent;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 import ch.post.it.evoting.cryptolib.test.tools.configuration.GroupLoader;
 
 @ExtendWith(MockitoExtension.class)
-class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTests {
+class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTestBase {
 
 	private static final String ALIAS_1 = "alias1";
 	private static final String ALIAS_2 = "alias2";
@@ -92,8 +92,8 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTests {
 	@Test
 	void createP12WithPBKDF() throws GeneralSecurityException, IOException, GeneralCryptoLibException {
 
-		final X509Certificate cert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
-		final PrivateKey privateKey = BaseExtendedKeyStoreTests.loadPrivateKey("privateKey.pem");
+		final X509Certificate cert = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert.pem");
+		final PrivateKey privateKey = BaseExtendedKeyStoreTestBase.loadPrivateKey("privateKey.pem");
 
 		final Certificate[] chain = new Certificate[1];
 		chain[0] = cert;
@@ -122,8 +122,8 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTests {
 	@Test
 	void openSksWithSoreBiggerThan10k() throws GeneralSecurityException, IOException, GeneralCryptoLibException {
 
-		final X509Certificate cert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
-		final PrivateKey privateKey = BaseExtendedKeyStoreTests.loadPrivateKey("privateKey.pem");
+		final X509Certificate cert = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert.pem");
+		final PrivateKey privateKey = BaseExtendedKeyStoreTestBase.loadPrivateKey("privateKey.pem");
 
 		final Certificate[] chain = new Certificate[1];
 		chain[0] = cert;
@@ -153,8 +153,8 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTests {
 	@Test
 	void retrieveKeyWithoutStoreCall() throws GeneralSecurityException, IOException, GeneralCryptoLibException {
 
-		final X509Certificate cert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
-		final PrivateKey privateKey = BaseExtendedKeyStoreTests.loadPrivateKey("privateKey.pem");
+		final X509Certificate cert = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert.pem");
+		final PrivateKey privateKey = BaseExtendedKeyStoreTestBase.loadPrivateKey("privateKey.pem");
 
 		final Certificate[] chain = new Certificate[1];
 		chain[0] = cert;
@@ -213,11 +213,11 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTests {
 	@Test
 	void loadP12WithPBKDF() throws GeneralSecurityException, IOException, GeneralCryptoLibException {
 
-		final X509Certificate cert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
+		final X509Certificate cert = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert.pem");
 		final Certificate[] chain = new Certificate[1];
 		chain[0] = cert;
 
-		final PrivateKey privateKey = BaseExtendedKeyStoreTests.loadPrivateKey("privateKey.pem");
+		final PrivateKey privateKey = BaseExtendedKeyStoreTestBase.loadPrivateKey("privateKey.pem");
 
 		final String alias = "myalias_-";
 
@@ -242,9 +242,9 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTests {
 	@Test
 	void secretKeyTest() throws GeneralSecurityException, IOException, GeneralCryptoLibException {
 
-		final SecretKey secretKey = BaseExtendedKeyStoreTests.loadSecretKey("secretKey.bin");
-		final PrivateKey privateKey = BaseExtendedKeyStoreTests.loadPrivateKey("privateKey.pem");
-		final X509Certificate cert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
+		final SecretKey secretKey = BaseExtendedKeyStoreTestBase.loadSecretKey("secretKey.bin");
+		final PrivateKey privateKey = BaseExtendedKeyStoreTestBase.loadPrivateKey("privateKey.pem");
+		final X509Certificate cert = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert.pem");
 		final Certificate[] chain = new Certificate[1];
 		chain[0] = cert;
 		List<String> privateKeyAliases;
@@ -370,9 +370,9 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTests {
 	@Test
 	void jsonTest() throws GeneralSecurityException, IOException, GeneralCryptoLibException {
 
-		final SecretKey secretKey = BaseExtendedKeyStoreTests.loadSecretKey("secretKey.bin");
-		final PrivateKey privateKey = BaseExtendedKeyStoreTests.loadPrivateKey("privateKey.pem");
-		final X509Certificate cert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
+		final SecretKey secretKey = BaseExtendedKeyStoreTestBase.loadSecretKey("secretKey.bin");
+		final PrivateKey privateKey = BaseExtendedKeyStoreTestBase.loadPrivateKey("privateKey.pem");
+		final X509Certificate cert = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert.pem");
 		final Certificate[] chain = new Certificate[1];
 		chain[0] = cert;
 		final List<String> privateKeyAliases;
@@ -405,9 +405,9 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTests {
 	@Test
 	void formatKeystoreToJsonTest() throws GeneralSecurityException, IOException, GeneralCryptoLibException {
 
-		final SecretKey secretKey = BaseExtendedKeyStoreTests.loadSecretKey("secretKey.bin");
-		final PrivateKey privateKey = BaseExtendedKeyStoreTests.loadPrivateKey("privateKey.pem");
-		final X509Certificate cert = BaseExtendedKeyStoreTests.loadX509Certificate("cert.pem");
+		final SecretKey secretKey = BaseExtendedKeyStoreTestBase.loadSecretKey("secretKey.bin");
+		final PrivateKey privateKey = BaseExtendedKeyStoreTestBase.loadPrivateKey("privateKey.pem");
+		final X509Certificate cert = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert.pem");
 		final Certificate[] chain = new Certificate[1];
 		chain[0] = cert;
 

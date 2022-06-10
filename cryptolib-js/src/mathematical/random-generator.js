@@ -63,9 +63,7 @@ function MathematicalRandomGenerator(secureRandomService) {
 		let randomExponentBitLength;
 		if (useShortExponent) {
 			if (qBitLength < constants.SHORT_EXPONENT_BIT_LENGTH) {
-				throw new Error(
-					'Zp subgroup order bit length must be greater than or equal to short exponent bit length : ' +
-					constants.SHORT_EXPONENT_BIT_LENGTH + '; Found ' + qBitLength);
+				throw new Error(`Zp subgroup order bit length must be greater than or equal to short exponent bit length: ${constants.SHORT_EXPONENT_BIT_LENGTH}; Found ${qBitLength}`);
 			}
 			randomExponentBitLength = constants.SHORT_EXPONENT_BIT_LENGTH;
 		} else {

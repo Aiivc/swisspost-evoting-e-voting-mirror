@@ -72,8 +72,8 @@ public class ConsistencyCheckService {
 			final Ballot ballotObject = new ObjectMapper().readValue(json, Ballot.class);
 
 			// Validate the representations used are assigned to the electionEvent
-			if (ballotObject.getContests() != null && !ballotObject.getContests().isEmpty()) {
-				final Set<String> representationsUsedForElectionEvent = ballotObject.getContests().stream().map(Contest::getOptions)
+			if (ballotObject.contests() != null && !ballotObject.contests().isEmpty()) {
+				final Set<String> representationsUsedForElectionEvent = ballotObject.contests().stream().map(Contest::options)
 						.flatMap(Collection::stream).map(ElectionOption::getRepresentation).collect(Collectors.toSet());
 
 				consistent = representationsSet.containsAll(representationsUsedForElectionEvent);

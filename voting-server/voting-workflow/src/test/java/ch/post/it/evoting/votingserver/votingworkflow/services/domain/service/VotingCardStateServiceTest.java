@@ -6,6 +6,7 @@ package ch.post.it.evoting.votingserver.votingworkflow.services.domain.service;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.fail;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doReturn;
@@ -79,11 +80,6 @@ public class VotingCardStateServiceTest {
 		String electionEventId = "1";
 		String votingCardId = "1";
 
-		VotingCardState votingCardStateMock = new VotingCardState();
-		votingCardStateMock.setTenantId(tenantId);
-		votingCardStateMock.setElectionEventId(electionEventId);
-		votingCardStateMock.setVotingCardId(votingCardId);
-		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 		when(votingCardRepositoryMock.acquire(tenantId, electionEventId, votingCardId)).thenReturn(Optional.empty());
 
 		VotingCardState result = votingCardStateService.getVotingCardState(tenantId, electionEventId, votingCardId);
@@ -270,7 +266,11 @@ public class VotingCardStateServiceTest {
 				.thenReturn(new VoterInformation());
 		when(votingCardRepositoryMock.acquire(tenantId, electionEventId, votingCardId)).thenReturn(Optional.empty());
 
-		votingCardStateService.blockVotingCardIgnoreUnable(tenantId, electionEventId, votingCardId);
+		try {
+			votingCardStateService.blockVotingCardIgnoreUnable(tenantId, electionEventId, votingCardId);
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test
@@ -312,7 +312,11 @@ public class VotingCardStateServiceTest {
 				.thenReturn(new VoterInformation());
 		when(votingCardRepositoryMock.acquire(tenantId, electionEventId, votingCardId)).thenReturn(Optional.of(votingCardStateMock));
 
-		votingCardStateService.blockVotingCardIgnoreUnable(tenantId, electionEventId, votingCardId);
+		try {
+			votingCardStateService.blockVotingCardIgnoreUnable(tenantId, electionEventId, votingCardId);
+		} catch (final Exception e) {
+			fail(e.getMessage());
+		}
 	}
 
 	@Test

@@ -11,7 +11,6 @@ import java.io.UncheckedIOException;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,8 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetInitialPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.MixnetShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 
 @Service
@@ -37,7 +36,7 @@ public class MixnetPayloadService {
 	}
 
 	@Transactional
-	public void saveShufflePayload(final MixnetShufflePayload mixnetShufflePayload) {
+	public void saveShufflePayload(final ControlComponentShufflePayload mixnetShufflePayload) {
 
 		checkNotNull(mixnetShufflePayload);
 
@@ -50,7 +49,9 @@ public class MixnetPayloadService {
 
 			final InitialPayloadEntity initialPayloadEntity =
 					initialPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId)
-							.orElseThrow(() -> new IllegalStateException("MixnetInitialPayload hasn't been saved before saving MixnetShufflePayload."));
+							.orElseThrow(
+									() -> new IllegalStateException(
+									"ControlComponentBallotBoxPayload hasn't been saved before saving ControlComponentShufflePayload."));
 			final ShufflePayloadEntity shufflePayloadEntity =
 					new ShufflePayloadEntity(electionEventId, ballotBoxId, nodeId, payload, initialPayloadEntity);
 
@@ -61,21 +62,21 @@ public class MixnetPayloadService {
 	}
 
 	@Transactional
-	public void saveInitialPayload(final MixnetInitialPayload mixnetInitialPayload) {
+	public void saveControlComponentBallotBoxPayload(final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload) {
 
-		checkNotNull(mixnetInitialPayload);
+		checkNotNull(controlComponentBallotBoxPayload);
 
-		final String electionEventId = mixnetInitialPayload.getElectionEventId();
-		final String ballotBoxId = mixnetInitialPayload.getBallotBoxId();
+		final String electionEventId = controlComponentBallotBoxPayload.getElectionEventId();
+		final String ballotBoxId = controlComponentBallotBoxPayload.getBallotBoxId();
 
 		try {
-			final byte[] initialPayload = objectMapper.writeValueAsBytes(mixnetInitialPayload);
+			final byte[] initialPayload = objectMapper.writeValueAsBytes(controlComponentBallotBoxPayload);
 
 			InitialPayloadEntity initialPayloadEntity = new InitialPayloadEntity(electionEventId, ballotBoxId, initialPayload);
 
 			initialPayloadRepository.save(initialPayloadEntity);
 		} catch (JsonProcessingException e) {
-			throw new UncheckedIOException("Could not serialize mixnet initial payload", e);
+			throw new UncheckedIOException("Could not serialize control component ballot box payload", e);
 		}
 	}
 
@@ -89,7 +90,7 @@ public class MixnetPayloadService {
 		final Optional<InitialPayloadEntity> optionalInitialPayloadEntity =
 				initialPayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId);
 
-		if (!optionalInitialPayloadEntity.isPresent()){
+		if (optionalInitialPayloadEntity.isEmpty()) {
 			return Optional.empty();
 		}
 
@@ -98,7 +99,7 @@ public class MixnetPayloadService {
 		final List<ShufflePayloadEntity> shufflePayloadEntities =
 				shufflePayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId).stream()
 						.sorted(Comparator.comparingInt(ShufflePayloadEntity::getNodeId))
-						.collect(Collectors.toList());
+						.toList();
 
 		if (shufflePayloadEntities.size() != 4) {
 			return Optional.empty();
@@ -109,24 +110,24 @@ public class MixnetPayloadService {
 
 	private MixDecryptOnlinePayload createMixDecryptOnlinePayload(final InitialPayloadEntity initialPayloadEntity,
 			final List<ShufflePayloadEntity> shufflePayloadEntities) {
-		final MixnetInitialPayload mixnetInitialPayload;
+		final ControlComponentBallotBoxPayload mixnetInitialPayload;
 
 		try {
-			mixnetInitialPayload = objectMapper.readValue(initialPayloadEntity.getInitialPayload(), MixnetInitialPayload.class);
+			mixnetInitialPayload = objectMapper.readValue(initialPayloadEntity.getInitialPayload(), ControlComponentBallotBoxPayload.class);
 		} catch (IOException e) {
-			throw new UncheckedIOException("Error deserialiazing MixnetInitialPayload", e);
+			throw new UncheckedIOException("Error deserializing ControlComponentBallotBoxPayload", e);
 		}
 
-		final List<MixnetShufflePayload> mixnetShufflePayloads =
+		final List<ControlComponentShufflePayload> mixnetShufflePayloads =
 				shufflePayloadEntities.stream()
 						.map(bytes -> {
 							try {
-								return objectMapper.readValue(bytes.getShufflePayload(), MixnetShufflePayload.class);
+								return objectMapper.readValue(bytes.getShufflePayload(), ControlComponentShufflePayload.class);
 							} catch (final IOException e) {
-								throw new UncheckedIOException("Error deserialiazing MixnetShufflePayload", e);
+								throw new UncheckedIOException("Error deserializing ControlComponentShufflePayload", e);
 							}
 						})
-						.collect(Collectors.toList());
+						.toList();
 
 		final String electionEventId = initialPayloadEntity.getElectionEventId();
 		final String ballotBoxId = initialPayloadEntity.getBallotBoxId();
@@ -136,7 +137,7 @@ public class MixnetPayloadService {
 	}
 
 	@Transactional
-	public List<MixnetShufflePayload> getMixnetShufflePayloads(final String electionEventId, final String ballotBoxId) {
+	public List<ControlComponentShufflePayload> getControlComponentShufflePayloads(final String electionEventId, final String ballotBoxId) {
 		checkNotNull(electionEventId);
 		checkNotNull(ballotBoxId);
 
@@ -145,11 +146,11 @@ public class MixnetPayloadService {
 				.map(ShufflePayloadEntity::getShufflePayload)
 				.map(bytes -> {
 					try {
-						return objectMapper.readValue(bytes, MixnetShufflePayload.class);
+						return objectMapper.readValue(bytes, ControlComponentShufflePayload.class);
 					} catch (IOException e) {
-						throw new UncheckedIOException("Couldn't deserialize a MixnetShufflePayload", e);
+						throw new UncheckedIOException("Couldn't deserialize a ControlComponentShufflePayload", e);
 					}
 				})
-				.collect(Collectors.toList());
+				.toList();
 	}
 }

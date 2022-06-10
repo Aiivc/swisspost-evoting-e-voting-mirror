@@ -20,7 +20,6 @@ import org.slf4j.Logger;
 import ch.post.it.evoting.domain.election.model.vote.Vote;
 import ch.post.it.evoting.domain.election.validation.ValidationError;
 import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SemanticErrorException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.SyntaxErrorException;
 
@@ -39,7 +38,7 @@ public class VoteIdsRuleImplTest {
 	private Logger LOGGER;
 
 	@Test
-	public void validVoteAndToken() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void validVoteAndToken() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -56,11 +55,11 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.SUCCESS);
+		assertEquals(ValidationErrorType.SUCCESS, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidAuthTokenJson() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidAuthTokenJson() {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -74,11 +73,11 @@ public class VoteIdsRuleImplTest {
 		vote.setAuthenticationToken(authTokenString);
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidAuthToken() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidAuthToken() {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -92,11 +91,11 @@ public class VoteIdsRuleImplTest {
 		vote.setAuthenticationToken(authTokenString);
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidAuthToken2() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidAuthToken2() {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -111,19 +110,19 @@ public class VoteIdsRuleImplTest {
 		vote.setAuthenticationToken(authTokenString);
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidNullVote() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidNullVote() {
 		Vote vote = null;
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidNullAuthToken() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidNullAuthToken() {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -136,11 +135,11 @@ public class VoteIdsRuleImplTest {
 		vote.setAuthenticationToken(authTokenString);
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidNullVoterInformation() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidNullVoterInformation() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -155,11 +154,11 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidTenantId() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidTenantId() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("XXXX");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -176,11 +175,11 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidNullElectionEventIdInVote() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidNullElectionEventIdInVote() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId(null);
@@ -197,11 +196,11 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidNullElectionEventIdInAuthToken() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidNullElectionEventIdInAuthToken() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -217,11 +216,11 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidEmptyElectionEventIdInAuthToken() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidEmptyElectionEventIdInAuthToken() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -237,11 +236,11 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidVotingCardId() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidVotingCardId() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -258,11 +257,11 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidBallotBoxId() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidBallotBoxId() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -279,11 +278,11 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidBallotId() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidBallotId() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -300,11 +299,11 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 
 	@Test
-	public void invalidCredentialId() throws ApplicationException, SyntaxErrorException, SemanticErrorException {
+	public void invalidCredentialId() throws SyntaxErrorException, SemanticErrorException {
 		Vote vote = new Vote();
 		vote.setTenantId("100");
 		vote.setElectionEventId("f86b9967f5f14a01b9f70c6277c38329");
@@ -321,6 +320,6 @@ public class VoteIdsRuleImplTest {
 		doNothing().when(voteIdsRule).validateAuthToken(any());
 
 		ValidationError result = voteIdsRule.execute(vote);
-		assertEquals(result.getValidationErrorType(), ValidationErrorType.FAILED);
+		assertEquals(ValidationErrorType.FAILED, result.getValidationErrorType());
 	}
 }

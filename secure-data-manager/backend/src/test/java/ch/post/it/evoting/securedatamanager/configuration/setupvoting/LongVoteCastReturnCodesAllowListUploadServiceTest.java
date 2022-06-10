@@ -28,14 +28,14 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomService;
 import ch.post.it.evoting.domain.SerializationUtils;
-import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
 
@@ -52,7 +52,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 	private static final HashService hashService = HashService.getInstance();
-	private static LongVoteCastReturnCodesAllowListPayloadService longVoteCastReturnCodesAllowListPayloadService;
+	private static SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService;
 
 	@BeforeAll
 	static void setUpAll(
@@ -64,13 +64,13 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 						.resolve(VERIFICATION_CARD_SET_ID));
 		final PathResolver pathResolver = new PathResolver(tempDir.toString());
 
-		final LongVoteCastReturnCodesAllowListPayloadFileRepository longVoteCastReturnCodesAllowListPayloadFileRepository = new LongVoteCastReturnCodesAllowListPayloadFileRepository(
+		final SetupComponentLVCCAllowListPayloadFileRepository setupComponentLVCCAllowListPayloadFileRepository = new SetupComponentLVCCAllowListPayloadFileRepository(
 				objectMapper, pathResolver);
 
-		longVoteCastReturnCodesAllowListPayloadService =
-				new LongVoteCastReturnCodesAllowListPayloadService(longVoteCastReturnCodesAllowListPayloadFileRepository);
+		setupComponentLVCCAllowListPayloadService =
+				new SetupComponentLVCCAllowListPayloadService(setupComponentLVCCAllowListPayloadFileRepository);
 
-		longVoteCastReturnCodesAllowListPayloadService.save(validLongVoteCastReturnCodesAllowListPayload());
+		setupComponentLVCCAllowListPayloadService.save(validLongVoteCastReturnCodesAllowListPayload());
 	}
 
 	@DisplayName("uploads successfully and does not throw.")
@@ -85,7 +85,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(messageBrokerOrchestratorClientMock.uploadLongVoteCastReturnCodesAllowList(any(), any(), any())).thenReturn(responseBody);
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				longVoteCastReturnCodesAllowListPayloadService, messageBrokerOrchestratorClientMock);
+				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock);
 
 		assertDoesNotThrow(() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 	}
@@ -102,7 +102,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(messageBrokerOrchestratorClientMock.uploadLongVoteCastReturnCodesAllowList(any(), any(), any())).thenReturn(responseBody);
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				longVoteCastReturnCodesAllowListPayloadService, messageBrokerOrchestratorClientMock);
+				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock);
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
@@ -117,7 +117,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	void differentInputsThrowing() {
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				mock(LongVoteCastReturnCodesAllowListPayloadService.class), mock(MessageBrokerOrchestratorClient.class));
+				mock(SetupComponentLVCCAllowListPayloadService.class), mock(MessageBrokerOrchestratorClient.class));
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
@@ -134,16 +134,16 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 						() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, "invalidVerificationCardSetId")));
 	}
 
-	private static LongVoteCastReturnCodesAllowListPayload validLongVoteCastReturnCodesAllowListPayload() {
-		final LongVoteCastReturnCodesAllowListPayload longVoteCastReturnCodesAllowListPayload =
-				new LongVoteCastReturnCodesAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Collections.singletonList("A"));
+	private static SetupComponentLVCCAllowListPayload validLongVoteCastReturnCodesAllowListPayload() {
+		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
+				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Collections.singletonList("A"));
 
-		byte[] payloadHash = hashService.recursiveHash(longVoteCastReturnCodesAllowListPayload);
+		byte[] payloadHash = hashService.recursiveHash(setupComponentLVCCAllowListPayload);
 		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
 
-		longVoteCastReturnCodesAllowListPayload.setSignature(
+		setupComponentLVCCAllowListPayload.setSignature(
 				new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate }));
 
-		return longVoteCastReturnCodesAllowListPayload;
+		return setupComponentLVCCAllowListPayload;
 	}
 }

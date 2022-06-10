@@ -595,9 +595,7 @@ export default angular
                         $mdDialog.customAlert({
                             locals: {
                                 title: gettextCatalog.getString('Wrong Administration Board activated'),
-                                content: gettextCatalog.getString('The active Administration Board does not belong to the Election Event that you a' +
-                                    're trying to operate. Please deactivate it and activate the corresponding Administration Board for the Electio' +
-                                    'n Event') + ' ' + electionEvent.defaultTitle + '.'
+                                content: `${gettextCatalog.getString('The active Administration Board does not belong to the Election Event that you are trying to operate. Please deactivate it and activate the corresponding Administration Board for the Election Event')} ${electionEvent.defaultTitle}.`
                             },
                         }),
                     );
@@ -737,19 +735,9 @@ export default angular
                         } else {
                             $mdToast.show(
                                 toastCustom.topCenter(
-                                    gettextCatalog.getString(CUSTOM_FILES_MSG_ID) +
-                                    ': ' +
-                                    gettextCatalog.getString(
-                                        'Something went wrong. Contact with Support',
-                                    ) +
-                                    '. ' +
-                                    gettextCatalog.getString('Error code') +
-                                    ': ' +
-                                    e.data.error +
-                                    ', ' +
-                                    gettextCatalog.getString(ErrorsDict(e.data.error)),
-                                    'error',
-                                ),
+									`${gettextCatalog.getString(CUSTOM_FILES_MSG_ID)}: ${gettextCatalog.getString('Something went wrong. Contact with Support')}. ${gettextCatalog.getString('Error code')}: ${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`,
+									'error',
+								),
                             );
                         }
                     });
@@ -779,9 +767,7 @@ export default angular
                         $mdDialog.customAlert({
                             locals: {
                                 title: gettextCatalog.getString('Wrong Administration Board activated'),
-                                content: gettextCatalog.getString('The active Administration Board does not belong to the Election Event that you a' +
-                                    're trying to operate. Please deactivate it and activate the corresponding Administration Board for the Electio' +
-                                    'n Event') + ' ' + electionEvent.defaultTitle + '.'
+								content: `${gettextCatalog.getString('The active Administration Board does not belong to the Election Event that you are trying to operate. Please deactivate it and activate the corresponding Administration Board for the Election Event')} ${electionEvent.defaultTitle}.`
                             },
                         }),
                     );
@@ -841,17 +827,17 @@ export default angular
             }
 
             if (days > 1) {
-                return days + ' ' + gettextCatalog.getString('days');
+				return `${days} ${gettextCatalog.getString('days')}`;
             } else if (hours > 1) {
-                return hours + ' ' + gettextCatalog.getString('hours');
+				return `${hours} ${gettextCatalog.getString('hours')}`;
             } else if (hours === 1) {
-                return 1 + ' ' + gettextCatalog.getString('hour');
+				return `1 ${gettextCatalog.getString('hour')}`;
             } else if (minutes > 1) {
-                return minutes + ' ' + gettextCatalog.getString('minutes');
+				return `${minutes} ${gettextCatalog.getString('minutes')}`;
             } else if (minutes === 1) {
-                return 1 + ' ' + gettextCatalog.getString('minute');
+				return `1 ${gettextCatalog.getString('minute')}`;
             } else {
-                return seconds + ' ' + gettextCatalog.getString('seconds');
+				return `${seconds} ${gettextCatalog.getString('seconds')}`;
             }
         };
     });

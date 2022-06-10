@@ -5,13 +5,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.14.2.1</version>
+		<version>0.14.3.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.controlcomponents</groupId>
 	<artifactId>control-components</artifactId>
-	<version>0.14.2.1</version>
+	<version>0.14.3.0</version>
 	<packaging>jar</packaging>
 	<name>Control Components</name>
 
@@ -67,6 +67,12 @@
 			<artifactId>domain</artifactId>
 			<type>test-jar</type>
 			<scope>test</scope>
+			<exclusions>
+				<exclusion>
+					<artifactId>cryptolib</artifactId>
+					<groupId>ch.post.it.evoting.cryptolib</groupId>
+				</exclusion>
+			</exclusions>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptolib</groupId>
@@ -77,8 +83,8 @@
 			<artifactId>crypto-primitives-domain</artifactId>
 		</dependency>
 		<dependency>
-			<groupId>ch.post.it.evoting.distributedprocessing</groupId>
-			<artifactId>distributed-processing</artifactId>
+			<groupId>ch.post.it.evoting.commandmessaging</groupId>
+			<artifactId>command-messaging</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>

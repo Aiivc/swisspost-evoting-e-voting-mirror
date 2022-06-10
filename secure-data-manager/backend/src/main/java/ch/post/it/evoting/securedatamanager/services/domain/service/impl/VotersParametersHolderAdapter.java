@@ -135,8 +135,8 @@ public class VotersParametersHolderAdapter {
 	}
 
 	private void validateBallotAndBallotIDMatch(final Ballot ballot, final String ballotID) {
-		if (!ballot.getId().equals(ballotID)) {
-			throw new IllegalArgumentException("The given Ballot with ID: " + ballot.getId() + " and the given ballotID: " + ballotID
+		if (!ballot.id().equals(ballotID)) {
+			throw new IllegalArgumentException("The given Ballot with ID: " + ballot.id() + " and the given ballotID: " + ballotID
 					+ " are different. They must be the same.");
 		}
 	}

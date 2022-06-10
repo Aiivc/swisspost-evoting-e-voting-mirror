@@ -75,7 +75,7 @@ public class RestClientInterceptor implements Interceptor {
 	}
 
 	private String getEncodedSignatureString(final Request request, final NodeIdentifier nodeIdentifier)
-			throws IOException, GeneralCryptoLibException, OvCommonsSignException {
+			throws GeneralCryptoLibException, OvCommonsSignException {
 		RequestSigner requestSigner = new RequestSigner();
 
 		String body = "";

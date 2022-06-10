@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.monitoring;
 
-import java.io.IOException;
 import java.io.InputStream;
 
 import javax.ejb.Stateless;
@@ -114,7 +113,7 @@ public class VotingCardsResource {
 			@PathParam(RestApplication.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Context
-			final HttpServletRequest request) throws IOException {
+			final HttpServletRequest request) {
 		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		String signature = request.getHeader(RestClientInterceptor.HEADER_SIGNATURE);
 		String originator = request.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);

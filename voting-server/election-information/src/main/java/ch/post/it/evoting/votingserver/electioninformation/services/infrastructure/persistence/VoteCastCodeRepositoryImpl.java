@@ -4,15 +4,9 @@
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
 import javax.ejb.Stateless;
-import javax.inject.Inject;
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 
-import org.hibernate.LockMode;
-import org.hibernate.ScrollMode;
-import org.hibernate.ScrollableResults;
-import org.hibernate.Session;
-import org.hibernate.query.Query;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -21,8 +15,6 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFound
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImpl;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.castcode.VoteCastCode;
 import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.castcode.VoteCastCodeRepository;
-import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.votingcard.VotingCard;
-import ch.post.it.evoting.votingserver.electioninformation.services.domain.model.votingcard.VotingCardWriter;
 
 /**
  * Implementation of VoteCastCodeRepository.
@@ -77,37 +69,6 @@ public class VoteCastCodeRepositoryImpl extends BaseRepositoryImpl<VoteCastCode,
 		voteCastCode.setElectionEventId(electionEventId);
 		voteCastCode.setVotingCardId(votingCardId);
 		super.save(voteCastCode);
-	}
-
-	/**
-	 * Find and write voting cards that had been casted.
-	 *
-	 * @param tenantId        the tenant id
-	 * @param electionEventId the election event id
-	 * @param writer          the writer
-	 */
-	@Override
-	public void findAndWriteCastVotingCards(String tenantId, String electionEventId, VotingCardWriter writer) {
-
-		final Session session = entityManager.unwrap(Session.class);
-		final Query query = session.createQuery("SELECT vcc.votingCardId FROM VoteCastCode vcc " + "WHERE vcc.tenantId = ?1 "
-				+ "AND vcc.electionEventId = ?2 ORDER BY vcc.votingCardId");
-		query.setParameter(1, tenantId);
-		query.setParameter(2, electionEventId);
-		query.setFetchSize(1000);
-		query.setReadOnly(true);
-		query.setLockMode("vcc", LockMode.NONE);
-		ScrollableResults results = query.scroll(ScrollMode.FORWARD_ONLY);
-
-		try {
-			while (results.next()) {
-				writer.write(new VotingCard((String) results.get(0)));
-			}
-			results.close();
-		} catch (NoResultException nrE) {
-			LOGGER.info("No result trying to find and write cast voting card for tenant: {} and and election event: {}.", tenantId, electionEventId,
-					nrE);
-		}
 	}
 
 }

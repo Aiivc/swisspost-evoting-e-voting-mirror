@@ -180,7 +180,7 @@ class ExportImportServiceTest {
 	}
 
 	@Test
-	void exportPreComputedChoiceCodes() throws URISyntaxException, IOException {
+	void exportPreComputedChoiceCodesAndSetupComponentTallyData() throws URISyntaxException, IOException {
 		Path export = getPathOfFileInResources(EXPORT);
 		Path source = export.resolve(VOTING_CARD_SETS_FOLDER_NAME);
 		when(pathResolver.resolve(any())).thenReturn(source);
@@ -189,12 +189,13 @@ class ExportImportServiceTest {
 		when(absolutePathResolver.resolve(any())).thenReturn(usbDrive);
 
 		when(votingCardSetRepository.listByElectionEvent(anyString())).thenReturn(getVotingCardSetJson());
-		doCallRealMethod().when(exportImportService).exportPreComputedChoiceCodes(anyString(), anyString(), anyString());
+		doCallRealMethod().when(exportImportService).exportPreComputedChoiceCodesAndSetupComponentTallyData(anyString(), anyString(), anyString());
 
-		exportImportService.exportPreComputedChoiceCodes(USB_DRIVE, EE_ID, ALIAS);
+		exportImportService.exportPreComputedChoiceCodesAndSetupComponentTallyData(USB_DRIVE, EE_ID, ALIAS);
 
 		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD + 0
 				+ Constants.CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD, usbDrive));
+		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD, usbDrive));
 
 		assertFalse(checkIfExists(Constants.CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY, usbDrive));
 		assertFalse(checkIfExists(Constants.CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY + Constants.CSV, usbDrive));

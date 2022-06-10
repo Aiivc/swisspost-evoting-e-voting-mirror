@@ -9,11 +9,7 @@ module.exports = function (config) {
 		restrict: 'A',
 		require: 'ngModel',
 		templateUrl: function () {
-			return (
-				'views/identification/auth-challenge-' +
-				config.identification +
-				'.tpl.html'
-			);
+			return `views/identification/auth-challenge-${config.identification}.tpl.html`;
 		},
 		link: function (scope, iElement, iAttrs, ngModelCtrl) {
 			/**

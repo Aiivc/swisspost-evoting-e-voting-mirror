@@ -28,15 +28,20 @@ import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
-import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
+
 
 @Configuration
 public class ControlComponentsConfig {
@@ -62,23 +67,23 @@ public class ControlComponentsConfig {
 	}
 
 	@Bean
-	public HashService hashService() {
-		return HashService.getInstance();
+	public Hash hash() {
+		return HashFactory.createHash();
 	}
 
 	@Bean
 	public ZeroKnowledgeProof zeroKnowledgeProof() {
-		return new ZeroKnowledgeProofService();
+		return ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
 	}
 
 	@Bean
-	public ElGamal elGamalService() {
-		return new ElGamalService();
+	public ElGamal elGamal() {
+		return ElGamalFactory.createElGamal();
 	}
 
 	@Bean
-	public RandomService randomService() {
-		return new RandomService();
+	public Random randomService() {
+		return RandomFactory.createRandom();
 	}
 
 	@Bean
@@ -88,7 +93,7 @@ public class ControlComponentsConfig {
 
 	@Bean
 	Mixnet mixnet() {
-		return new MixnetService();
+		return MixnetFactory.createMixnet();
 	}
 
 	@Bean
@@ -107,13 +112,13 @@ public class ControlComponentsConfig {
 	}
 
 	@Bean
-	KDFService kdfService() {
-		return KDFService.getInstance();
+	KeyDerivation keyDerivation() {
+		return KeyDerivationFactory.createKeyDerivation();
 	}
 
 	@Bean
-	SignatureKeystoreService<Alias> keystoreService(final KeystoreRepository repository, HashService hashService) throws IOException {
-		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
-				keystore -> KeyStoreValidator.validateKeyStore(keystore, repository.getKeystoreAlias()), repository.getKeystoreAlias(), hashService);
+	SignatureKeystore<Alias> keystoreService(final KeystoreRepository repository) throws IOException {
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+				keystore -> KeyStoreValidator.validateKeyStore(keystore, repository.getKeystoreAlias()), repository.getKeystoreAlias());
 	}
 }

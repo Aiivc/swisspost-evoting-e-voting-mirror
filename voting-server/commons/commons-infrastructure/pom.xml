@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 		<artifactId>commons</artifactId>
-		<version>0.14.3.0</version>
+		<version>0.15.0.0</version>
 	</parent>
 
 	<artifactId>commons-infrastructure</artifactId>
@@ -20,12 +20,6 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 			<artifactId>commons-sign</artifactId>
-		</dependency>
-
-		<!-- CSV PARSER -->
-		<dependency>
-			<groupId>com.opencsv</groupId>
-			<artifactId>opencsv</artifactId>
 		</dependency>
 
 		<!-- Apache HTTP Components -->
@@ -65,7 +59,7 @@
 		<!-- Bouncy Castle -->
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
-			<artifactId>bcprov-jdk15on</artifactId>
+			<artifactId>bcprov-jdk18on</artifactId>
 			<scope>test</scope>
 		</dependency>
 

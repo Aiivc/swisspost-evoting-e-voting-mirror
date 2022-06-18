@@ -3,8 +3,9 @@
  */
 package ch.post.it.evoting.controlcomponents.configuration.setuptally;
 
-import static org.junit.Assert.assertEquals;
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -13,13 +14,14 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
 @DisplayName("A SetupTallyCCMService")
 class SetupTallyCCMServiceTest extends TestGroupSetup {
@@ -30,16 +32,16 @@ class SetupTallyCCMServiceTest extends TestGroupSetup {
 	private static final int NODE_ID = 1;
 	private static SetupTallyCCMService setupTallyCCMService;
 	private static ZqGroup group;
-	private static RandomService randomService;
-	private static ZeroKnowledgeProofService zeroKnowledgeProofService;
+	private static Random random;
+	private static ZeroKnowledgeProof zeroKnowledgeProof;
 	private static SetupTallyCCMContext context;
 
 	@BeforeAll
 	static void setUpAll() {
-		randomService = new RandomService();
+		random = RandomFactory.createRandom();
 		gqGroup = GroupTestData.getLargeGqGroup();
-		zeroKnowledgeProofService = new ZeroKnowledgeProofService();
-		setupTallyCCMService = new SetupTallyCCMService(randomService, zeroKnowledgeProofService);
+		zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
+		setupTallyCCMService = new SetupTallyCCMService(random, zeroKnowledgeProof);
 	}
 
 	@BeforeEach
@@ -66,7 +68,7 @@ class SetupTallyCCMServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("with a valid parameter returns a non-null keypair with expected size.")
 	void nonNullOutput() {
-		final int mu = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+		final int mu = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
 
 		final SetupTallyCCMOutput setupTallyCCMOutput = setupTallyCCMService.setupTallyCCM(context);
 

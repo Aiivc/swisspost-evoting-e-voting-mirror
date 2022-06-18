@@ -4,7 +4,6 @@
 package ch.post.it.evoting.domain.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -21,10 +20,9 @@ public record ElectionContextResponsePayload(@JsonProperty int nodeId, @JsonProp
 			final int nodeId,
 			@JsonProperty("electionEventId")
 			final String electionEventId) {
-		validateUUID(electionEventId);
 
 		this.nodeId = nodeId;
-		this.electionEventId = checkNotNull(electionEventId);
+		this.electionEventId = validateUUID(electionEventId);
 	}
 
 }

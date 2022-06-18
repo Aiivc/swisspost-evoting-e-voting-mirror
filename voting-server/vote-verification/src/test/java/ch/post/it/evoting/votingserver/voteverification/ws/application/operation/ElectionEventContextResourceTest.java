@@ -37,7 +37,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
@@ -72,7 +72,7 @@ class ElectionEventContextResourceTest {
 	private ElectionEventService encryptionParametersService;
 
 	@Mock
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Mock
 	private TrackIdInstance trackIdInstance;

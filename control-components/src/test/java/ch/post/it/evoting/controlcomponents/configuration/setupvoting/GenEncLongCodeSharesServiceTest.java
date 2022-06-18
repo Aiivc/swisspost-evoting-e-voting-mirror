@@ -37,15 +37,15 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 
 @DisplayName("A GenEncLongCodeSharesService")
 class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
@@ -70,11 +70,11 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedPartialChoiceReturnCodes;
 	private static GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedHashedConfirmationKeys;
 
-	private final ZeroKnowledgeProof zeroKnowledgeProofService = mock(ZeroKnowledgeProofService.class);
-	private final KDFService kdfService = mock(KDFService.class);
+	private final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
+	private final KeyDerivation keyDerivation = mock(KeyDerivation.class);
 	private final VerificationCardService verificationCardService = mock(VerificationCardService.class);
-	private final RandomService randomService = new RandomService();
-	private final ElGamalMultiRecipientKeyPair ccmKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(GQ_GROUP, NUM_KEY_ELEMENTS, randomService);
+	private final Random random = RandomFactory.createRandom();
+	private final ElGamalMultiRecipientKeyPair ccmKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(GQ_GROUP, NUM_KEY_ELEMENTS, random);
 
 	private GenEncLongCodeSharesService genEncLongCodeSharesService;
 	private GenEncLongCodeSharesContext context;
@@ -87,7 +87,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setup() {
-		genEncLongCodeSharesService = new GenEncLongCodeSharesService(kdfService, zeroKnowledgeProofService, verificationCardService);
+		genEncLongCodeSharesService = new GenEncLongCodeSharesService(keyDerivation, zeroKnowledgeProof, verificationCardService);
 
 		returnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 		verificationCardIDs = VERIFICATION_CARD_IDS;
@@ -111,8 +111,8 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 				.build();
 
 		when(verificationCardService.exist(any())).thenReturn(false);
-		when(kdfService.KDFToZq(any(), any(), any())).thenReturn(zqGroupGenerator.genRandomZqElementMember());
-		when(zeroKnowledgeProofService.genExponentiationProof(any(), any(), any(), any()))
+		when(keyDerivation.KDFToZq(any(), any(), any())).thenReturn(zqGroupGenerator.genRandomZqElementMember());
+		when(zeroKnowledgeProof.genExponentiationProof(any(), any(), any(), any()))
 				.thenReturn(new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember()));
 	}
 
@@ -204,7 +204,7 @@ class GenEncLongCodeSharesServiceTest extends TestGroupSetup {
 		}
 
 		@Test
-		@DisplayName("null gqGroup parameter throws NullPointerException")
+		@DisplayName("null encryptionGroup parameter throws NullPointerException")
 		void gqGroup_nullParamThrows() {
 			final GenEncLongCodeSharesContext.Builder builder = new GenEncLongCodeSharesContext.Builder()
 					.electionEventId(ELECTION_EVENT_ID)

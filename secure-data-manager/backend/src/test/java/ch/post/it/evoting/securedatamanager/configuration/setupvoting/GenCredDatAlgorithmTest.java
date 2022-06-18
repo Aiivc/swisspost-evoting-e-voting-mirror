@@ -20,15 +20,18 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Primes;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
+import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
+import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
@@ -44,7 +47,7 @@ class GenCredDatAlgorithmTest {
 	private final static int bound = 12;
 	private final static int maxSize = 4;
 
-	private final RandomService rand = new RandomService();
+	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final int size = srand.nextInt(bound) + 1;
 	private final int delta = srand.nextInt(bound) + 1;
@@ -61,7 +64,7 @@ class GenCredDatAlgorithmTest {
 	private final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 	final GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
 	private final GroupVector<GqElement, GqGroup> encodedVotingOptions = Stream.generate(generator::genMember)
-			.filter(e -> BigIntegerOperationsService.isSmallPrime(e.getValue()))
+			.filter(e -> Primes.isSmallPrime(e.getValue()))
 			.filter(e -> !e.equals(gqGroup.getGenerator())).limit(maxSize).collect(GroupVector.toGroupVector());
 	private final ImmutableList<String> actualVotingOptions = ImmutableList.copyOf(
 			Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList());
@@ -76,8 +79,8 @@ class GenCredDatAlgorithmTest {
 	private GenCredDatContext context;
 	private GenCredDatInput input;
 
-	private final HashService hashService = HashService.getInstance();
-	private final SymmetricService symmetricService = new SymmetricService();
+	private final Hash hash = HashFactory.createHash();
+	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
 
 	private GenCredDatAlgorithm genCredDatAlgorithm;
 
@@ -95,10 +98,10 @@ class GenCredDatAlgorithmTest {
 				.build();
 		input = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
 
-		assertNotNull(hashService, "hashService");
-		assertNotNull(symmetricService, "symmetricService");
+		assertNotNull(hash, "hashService");
+		assertNotNull(symmetric, "symmetricService");
 
-		genCredDatAlgorithm = new GenCredDatAlgorithm(hashService, symmetricService);
+		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric);
 	}
 
 	@Test

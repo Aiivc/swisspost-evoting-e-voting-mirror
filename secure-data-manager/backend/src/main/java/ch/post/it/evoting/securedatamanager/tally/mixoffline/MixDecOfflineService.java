@@ -24,14 +24,14 @@ import com.google.common.base.Preconditions;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 
 /**
@@ -45,12 +45,12 @@ public class MixDecOfflineService {
 
 	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
 	private final MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
-	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
+	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 
 	public MixDecOfflineService(final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository,
 			final MixDecOfflineAlgorithm mixDecOfflineAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally) {
+			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally) {
 		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
 		this.mixDecOfflineAlgorithm = mixDecOfflineAlgorithm;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
@@ -70,7 +70,8 @@ public class MixDecOfflineService {
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1.
 	 */
 	public TallyComponentShufflePayload mixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int numberOfAllowedWriteInsPlusOne, final ControlComponentShufflePayload lastNodePayload, final List<char[]> electoralBoardMembersPasswords) {
+			final int numberOfAllowedWriteInsPlusOne, final ControlComponentShufflePayload lastNodePayload,
+			final List<char[]> electoralBoardMembersPasswords) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
@@ -86,8 +87,7 @@ public class MixDecOfflineService {
 
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 		final GqGroup encryptionGroup = lastNodePayload.getEncryptionGroup();
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = GroupVector.from(lastNodePayload.getEncryptedVotes());
-		final ElGamalMultiRecipientPublicKey remainingElectionPublicKey = lastNodePayload.getRemainingElectionPublicKey();
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = lastNodePayload.getVerifiableDecryptions().getCiphertexts();
 
 		final Instant start = Instant.now();
 
@@ -98,8 +98,7 @@ public class MixDecOfflineService {
 				ballotId, ballotBoxId);
 
 		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup,
-				mixDecOfflineOutput.getVerifiableShuffle(),
-				mixDecOfflineOutput.getVerifiablePlaintextDecryption(), remainingElectionPublicKey);
+				mixDecOfflineOutput.getVerifiableShuffle(), mixDecOfflineOutput.getVerifiablePlaintextDecryption());
 		finalPayload.setSignature(signature(finalPayload, electionEventId, ballotBoxId));
 
 		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, finalPayload);
@@ -108,14 +107,14 @@ public class MixDecOfflineService {
 		return finalPayload;
 	}
 
-	private CryptoPrimitivesPayloadSignature signature(final Hashable payload, final String electionEventId, final String ballotBoxId) {
+	private CryptoPrimitivesSignature signature(final SignedPayload payload, final String electionEventId, final String ballotBoxId) {
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentShuffle(electionEventId, ballotBoxId);
 
 		try {
 
 			final byte[] signature = signatureKeystoreServiceSdmTally.generateSignature(payload, additionalContextData);
 
-			return new CryptoPrimitivesPayloadSignature(signature, null);
+			return new CryptoPrimitivesSignature(signature);
 
 		} catch (final SignatureException se) {
 			throw new IllegalStateException(

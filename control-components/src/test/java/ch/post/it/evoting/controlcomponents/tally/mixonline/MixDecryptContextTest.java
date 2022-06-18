@@ -13,13 +13,14 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @DisplayName("Constructing a MixDecryptContext with ")
 class MixDecryptContextTest {
 
 	private static final SecureRandom RANDOM = new SecureRandom();
-	private static final RandomService RANDOM_SERVICE = new RandomService();
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final int UUID_LENGTH = 32;
 
 	private String electionEventId;

@@ -10,11 +10,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 class BallotBoxEntityTest {
 
-	private static final RandomService RANDOM_SERVICE = new RandomService();
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 
 	@Test
 	void constructWithoutParametersDoesNotThrow() {
@@ -27,7 +28,7 @@ class BallotBoxEntityTest {
 	void constructWithValidParametersDoesNotThrow() {
 		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, true, 1);
+		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, true, 1, 10, 900);
 		assertEquals(ballotBoxId, ballotBoxEntity.getBallotBoxId());
 		assertEquals(verificationCardSetEntity, ballotBoxEntity.getVerificationCardSetEntity());
 		assertFalse(ballotBoxEntity.isMixed());

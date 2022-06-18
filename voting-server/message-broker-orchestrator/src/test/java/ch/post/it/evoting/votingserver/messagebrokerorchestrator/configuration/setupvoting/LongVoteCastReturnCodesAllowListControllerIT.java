@@ -9,7 +9,6 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
-import java.security.cert.X509Certificate;
 import java.util.Arrays;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
@@ -25,7 +24,7 @@ import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.BroadcastIntegrationTestService;
@@ -84,6 +83,6 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 				electionEventId,
 				verificationCardSetId,
 				Arrays.asList("1", "2"),
-				new CryptoPrimitivesPayloadSignature("".getBytes(StandardCharsets.UTF_8), new X509Certificate[] {}));
+				new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8)));
 	}
 }

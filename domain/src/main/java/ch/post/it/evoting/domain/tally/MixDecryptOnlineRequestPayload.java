@@ -11,7 +11,6 @@ import java.util.List;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 
@@ -32,11 +31,11 @@ public record MixDecryptOnlineRequestPayload(@JsonProperty String electionEventI
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.nodeId = nodeId;
-		this.shufflePayloads = checkNotNull(ImmutableList.copyOf(shufflePayloads));
+		this.shufflePayloads = checkNotNull(List.copyOf(shufflePayloads));
 	}
 
 	@Override
 	public List<ControlComponentShufflePayload> shufflePayloads() {
-		return ImmutableList.copyOf(shufflePayloads);
+		return List.copyOf(shufflePayloads);
 	}
 }

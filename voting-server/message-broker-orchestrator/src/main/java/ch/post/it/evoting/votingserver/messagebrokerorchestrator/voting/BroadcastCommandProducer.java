@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.UncheckedIOException;
@@ -28,7 +29,6 @@ import com.github.benmanes.caffeine.cache.Cache;
 import ch.post.it.evoting.commandmessaging.Command;
 import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 
 /**
  * Provides functionality for sending requests and collecting the contributions.
@@ -125,15 +125,14 @@ public class BroadcastCommandProducer {
 			throw new UncheckedIOException(e);
 		}
 
-		MessageBrokerOrchestratorApplication.NODE_IDS
-				.forEach(nodeId -> {
-					commandFacade.saveRequest(payload, correlationId, contextId, context, nodeId);
-					MessageProperties messageProperties = new MessageProperties();
-					messageProperties.setCorrelationId(correlationId);
-					Message message = new Message(payload, messageProperties);
-					rabbitTemplate.send(RABBITMQ_EXCHANGE, queuePattern + nodeId, message);
-					LOGGER.debug("Message sent. [contextId: {}, context: {}, nodeId: {}]", contextId, context, nodeId);
-				});
+		NODE_IDS.forEach(nodeId -> {
+			commandFacade.saveRequest(payload, correlationId, contextId, context, nodeId);
+			MessageProperties messageProperties = new MessageProperties();
+			messageProperties.setCorrelationId(correlationId);
+			Message message = new Message(payload, messageProperties);
+			rabbitTemplate.send(RABBITMQ_EXCHANGE, queuePattern + nodeId, message);
+			LOGGER.debug("Message sent. [contextId: {}, context: {}, nodeId: {}]", contextId, context, nodeId);
+		});
 	}
 
 }

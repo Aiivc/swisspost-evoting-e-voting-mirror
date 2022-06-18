@@ -1,13 +1,13 @@
 /*
- * (c) Copyright 2022. Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.securedatamanager.commons.Constants.NODE_IDS;
-import static org.junit.Assert.assertThrows;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Arrays;
 import java.util.Collections;

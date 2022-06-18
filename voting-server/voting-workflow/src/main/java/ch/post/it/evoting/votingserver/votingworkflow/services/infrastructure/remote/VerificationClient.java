@@ -14,6 +14,7 @@ import ch.post.it.evoting.votingserver.commons.beans.verificationset.Verificatio
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.verification.Verification;
 
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
@@ -150,5 +151,26 @@ public interface VerificationClient {
 			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId) throws ResourceNotFoundException;
+
+	/**
+	 * Find verification card keystore by election event, verification card set and verification card.
+	 *
+	 * @param trackId               the track id for logging purposes
+	 * @param electionEventId       the election event id
+	 * @param verificationCardSetId the verification card set id
+	 * @param verificationCardId    the verification card id
+	 * @return the verification card keystore for the given parameters.
+	 * @throws ResourceNotFoundException when the webservice fails
+	 */
+	@GET("api/v1/voting/sendvote/verificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/verificationcard/{verificationCardId}")
+	Call<ResponseBody> findVerificationCardKeystore(
+			@Header(Constants.PARAMETER_X_REQUEST_ID)
+					String trackId,
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+					String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+					String verificationCardSetId,
+			@Path(Constants.VERIFICATION_CARD_ID)
+					String verificationCardId) throws ResourceNotFoundException;
 
 }

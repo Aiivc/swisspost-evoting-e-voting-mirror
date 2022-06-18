@@ -7,6 +7,7 @@ import javax.ws.rs.core.MediaType;
 
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 import jakarta.validation.constraints.NotNull;
@@ -51,4 +52,14 @@ public interface VoteVerificationClient {
 			final String verificationCardSetId,
 			@Body
 			final SetupComponentCMTablePayload setupComponentCMTablePayload);
+
+	@POST("verificationcarddata/api/v1/configuration/setupcomponentverificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<ResponseBody> uploadSetupComponentVerificationCardKeystores(
+			@Path(Constants.ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.VERIFICATION_CARD_SET_ID_PARAM)
+			final String verificationCardSetId,
+			@Body
+			final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload);
 }

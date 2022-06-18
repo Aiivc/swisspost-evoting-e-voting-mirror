@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.security.cert.X509Certificate;
 import java.util.Collections;
 import java.util.List;
 
@@ -23,21 +22,20 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.domain.SerializationUtils;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @DisplayName("A setupComponentLVCCAllowListPayload")
 class SetupComponentLVCCAllowListPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final HashService hashService = HashService.getInstance();
-	private static final String electionEventId = new RandomService().genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
+	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private static final List<String> longVoteCastReturnCodesAllowList = Collections.singletonList("singleElement");
 	private static SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload;
-	private static CryptoPrimitivesPayloadSignature signature;
+	private static CryptoPrimitivesSignature signature;
 	private static ObjectNode rootNode;
 
 	@BeforeAll
@@ -47,9 +45,9 @@ class SetupComponentLVCCAllowListPayloadTest {
 		setupComponentLVCCAllowListPayload = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
 				longVoteCastReturnCodesAllowList);
 
-		byte[] payloadHash = hashService.recursiveHash(setupComponentLVCCAllowListPayload);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-		signature = new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate });
+		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
+
+		signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentLVCCAllowListPayload.setSignature(signature);
 
 		// Create expected Json.
@@ -127,7 +125,7 @@ class SetupComponentLVCCAllowListPayloadTest {
 		final SetupComponentLVCCAllowListPayload same = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
 				longVoteCastReturnCodesAllowList, signature);
 		final SetupComponentLVCCAllowListPayload different = new SetupComponentLVCCAllowListPayload(
-				new RandomService().genRandomBase16String(32).toLowerCase(), verificationCardSetId,
+				RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(), verificationCardSetId,
 				longVoteCastReturnCodesAllowList, signature);
 
 		assertAll(

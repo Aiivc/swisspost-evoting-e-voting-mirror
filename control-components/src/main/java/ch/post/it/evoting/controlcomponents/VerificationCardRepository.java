@@ -17,4 +17,6 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 
 	boolean existsAllByVerificationCardIdIn(final Set<String> verificationCardIds);
 
+	int countAllByVerificationCardSetEntity_VerificationCardSetIdAndVerificationCardSetEntity_ElectionEventEntity_ElectionEventId(
+			final String verificationCardSetId, final String electionEventId);
 }

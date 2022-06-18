@@ -18,7 +18,6 @@ import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.Exponent;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpGroupElement;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -81,21 +80,6 @@ public final class CryptoAdapters {
 		checkNotNull(gqGroup);
 
 		return GqElementFactory.fromValue(cryptolibElement.getValue(), gqGroup);
-	}
-
-	/*
-		Converts a cryptolib ElGamalPrivateKey to an ElGamalMultiRecipientKeyPair
-	*/
-	public static ElGamalMultiRecipientKeyPair toElGamalMultiRecipientKeyPair(final ElGamalPrivateKey cryptolibPrivateKey) {
-		checkNotNull(cryptolibPrivateKey);
-
-		final ZpGroupElement generatorCryptolib = cryptolibPrivateKey.getGroup().getGenerator();
-		final GqGroup gqGroup = new GqGroup(generatorCryptolib.getP(), generatorCryptolib.getQ(), generatorCryptolib.getValue());
-		final GqElement generator = convert(generatorCryptolib, gqGroup);
-
-		final ElGamalMultiRecipientPrivateKey privateKey = convert(cryptolibPrivateKey);
-
-		return ElGamalMultiRecipientKeyPair.from(privateKey, generator);
 	}
 
 	// -----------------------------------------------------------------------------------------------------------------------------------------------

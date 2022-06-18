@@ -17,12 +17,12 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 class ElectionContextResponsePayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static ElectionContextResponsePayload electionContextResponsePayload;
 	private static ObjectNode rootNode;
 

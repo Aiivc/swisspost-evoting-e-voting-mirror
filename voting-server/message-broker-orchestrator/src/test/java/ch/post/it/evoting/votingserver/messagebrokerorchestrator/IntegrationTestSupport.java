@@ -7,8 +7,6 @@ import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_REQUEST_PAT
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
@@ -60,15 +58,6 @@ public abstract class IntegrationTestSupport {
 	protected static final String LCC_RESPONSE_QUEUE_3 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "3";
 	protected static final String LCC_REQUEST_QUEUE_4 = CREATE_LCC_SHARE_REQUEST_PATTERN + "4";
 	protected static final String LCC_RESPONSE_QUEUE_4 = CREATE_LCC_SHARE_RESPONSE_PATTERN + "4";
-
-	protected static final String LVCC_REQUEST_QUEUE_1 = CREATE_LVCC_SHARE_REQUEST_PATTERN + "1";
-	protected static final String LVCC_RESPONSE_QUEUE_1 = CREATE_LVCC_SHARE_RESPONSE_PATTERN + "1";
-	protected static final String LVCC_REQUEST_QUEUE_2 = CREATE_LVCC_SHARE_REQUEST_PATTERN + "2";
-	protected static final String LVCC_RESPONSE_QUEUE_2 = CREATE_LVCC_SHARE_RESPONSE_PATTERN + "2";
-	protected static final String LVCC_REQUEST_QUEUE_3 = CREATE_LVCC_SHARE_REQUEST_PATTERN + "3";
-	protected static final String LVCC_RESPONSE_QUEUE_3 = CREATE_LVCC_SHARE_RESPONSE_PATTERN + "3";
-	protected static final String LVCC_REQUEST_QUEUE_4 = CREATE_LVCC_SHARE_REQUEST_PATTERN + "4";
-	protected static final String LVCC_RESPONSE_QUEUE_4 = CREATE_LVCC_SHARE_RESPONSE_PATTERN + "4";
 
 	protected static final String GEN_ENC_REQUEST_QUEUE_1 = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "1";
 	protected static final String GEN_ENC_RESPONSE_QUEUE_1 = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "1";
@@ -155,15 +144,6 @@ public abstract class IntegrationTestSupport {
 			.withQueue(LCC_RESPONSE_QUEUE_3, false, true, new HashMap<>())
 			.withQueue(LCC_REQUEST_QUEUE_4, false, true, new HashMap<>())
 			.withQueue(LCC_RESPONSE_QUEUE_4, false, true, new HashMap<>())
-
-			.withQueue(LVCC_REQUEST_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(LVCC_RESPONSE_QUEUE_1, false, true, new HashMap<>())
-			.withQueue(LVCC_REQUEST_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(LVCC_RESPONSE_QUEUE_2, false, true, new HashMap<>())
-			.withQueue(LVCC_REQUEST_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(LVCC_RESPONSE_QUEUE_3, false, true, new HashMap<>())
-			.withQueue(LVCC_REQUEST_QUEUE_4, false, true, new HashMap<>())
-			.withQueue(LVCC_RESPONSE_QUEUE_4, false, true, new HashMap<>())
 
 			.withQueue(GEN_ENC_REQUEST_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(GEN_ENC_RESPONSE_QUEUE_1, false, true, new HashMap<>())

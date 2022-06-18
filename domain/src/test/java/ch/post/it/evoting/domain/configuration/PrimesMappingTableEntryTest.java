@@ -10,8 +10,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.Primes;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 
 @DisplayName("A PrimesMappingTableEntry")
@@ -25,7 +25,7 @@ class PrimesMappingTableEntryTest extends TestGroupSetup {
 		do {
 			encodedVotingOption = gqGroupGenerator.genMember();
 		} while (encodedVotingOption.equals(gqGroup.getGenerator()) ||
-				!BigIntegerOperationsService.isSmallPrime(encodedVotingOption.getValue()));
+				!Primes.isSmallPrime(encodedVotingOption.getValue()));
 	}
 
 	@Test

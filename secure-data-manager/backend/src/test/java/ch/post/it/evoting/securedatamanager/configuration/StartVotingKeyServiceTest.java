@@ -17,14 +17,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-@DisplayName("An StartVotingKeyRepository")
+@DisplayName("An StartVotingKeyFileRepository")
 class StartVotingKeyServiceTest {
 
-	private final Random random = new RandomService();
+	private final Random random = RandomFactory.createRandom();
 
 	private final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
@@ -43,11 +43,14 @@ class StartVotingKeyServiceTest {
 		storePath = pathResolver.resolveOfflinePath(ELECTION_EVENT_ID)
 				.resolve(Constants.CONFIG_START_VOTING_KEYS_DIRECTORY)
 				.resolve(VERIFICATION_CARD_SET_ID);
-		startVotingKeyService = new StartVotingKeyService(new StartVotingKeyRepository(pathResolver));
+
+		storePath.toFile().mkdirs();
+
+		startVotingKeyService = new StartVotingKeyService(new StartVotingKeyFileRepository(pathResolver));
 	}
 
 	@Test
-	void saveTest() {
+	void saveTest() throws IOException {
 		final String KEY_VALUE = "key-value";
 		final Path startVotingKeyFile = storePath.resolve(VERIFICATION_CARD_ID + Constants.KEY);
 
@@ -56,28 +59,17 @@ class StartVotingKeyServiceTest {
 		assertTrue(storePath.toFile().isDirectory(), "storePath of StartVotingKey is not a directory");
 		assertTrue(startVotingKeyFile.toFile().isFile(), "file of saved StartVotingKey not a file");
 
-		final String value;
-		try {
-			value = Files.readString(startVotingKeyFile);
-		} catch (final IOException e) {
-			throw new IllegalStateException(
-					String.format("Error retrieving the start voting key for the path %s.", startVotingKeyFile), e);
-		}
+		final String value = Files.readString(startVotingKeyFile);
 
 		assertEquals(KEY_VALUE, value, "saved StartVotingKey is invalid");
 	}
 
 	@Test
-	void findByIdTest() {
+	void findByIdTest() throws IOException {
 		final String KEY_VALUE = "key-value";
 		final Path startVotingKeyFile = storePath.resolve(VERIFICATION_CARD_ID + Constants.KEY);
 
-		try {
-			storePath.toFile().mkdirs();
-			Files.writeString(startVotingKeyFile, KEY_VALUE);
-		} catch (final IOException e) {
-			throw new IllegalStateException(String.format("An error occurred while saving start voting key  for the path %s.", storePath), e);
-		}
+		Files.writeString(startVotingKeyFile, KEY_VALUE);
 
 		final String key = startVotingKeyService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 
@@ -85,16 +77,11 @@ class StartVotingKeyServiceTest {
 	}
 
 	@Test
-	void loadTest() {
+	void loadTest() throws IOException {
 		final String KEY_VALUE = "key-value";
 		final Path startVotingKeyFile = storePath.resolve(VERIFICATION_CARD_ID + Constants.KEY);
 
-		try {
-			storePath.toFile().mkdirs();
-			Files.writeString(startVotingKeyFile, KEY_VALUE);
-		} catch (final IOException e) {
-			throw new IllegalStateException(String.format("An error occurred while saving start voting key  for the path %s.", storePath), e);
-		}
+		Files.writeString(startVotingKeyFile, KEY_VALUE);
 
 		final String key = startVotingKeyService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID);
 

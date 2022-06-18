@@ -4,9 +4,13 @@
 package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigInteger;
+import java.time.LocalDateTime;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,11 +20,16 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponents.ElectionContextEntity;
+import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -42,6 +51,8 @@ public class LongVoteCastReturnCodesShareService {
 	private final VerificationCardService verificationCardService;
 	private final ElectionEventService electionEventService;
 	private final ObjectMapper objectMapper;
+	private final BallotBoxService ballotBoxService;
+	private final ElectionContextService electionContextService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -52,21 +63,29 @@ public class LongVoteCastReturnCodesShareService {
 			final LongVoteCastReturnCodesShareRepository longVoteCastReturnCodesShareRepository,
 			final VerificationCardService verificationCardService,
 			final ElectionEventService electionEventService,
-			final ObjectMapper objectMapper) {
+			final ObjectMapper objectMapper,
+			final BallotBoxService ballotBoxService,
+			final ElectionContextService electionContextService) {
 		this.createLVCCShareAlgorithm = createLVCCShareAlgorithm;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.longVoteCastReturnCodesShareRepository = longVoteCastReturnCodesShareRepository;
 		this.verificationCardService = verificationCardService;
 		this.electionEventService = electionEventService;
 		this.objectMapper = objectMapper;
+		this.ballotBoxService = ballotBoxService;
+		this.electionContextService = electionContextService;
 	}
 
 	LongVoteCastReturnCodesShare computeLVCCShare(final ConfirmationKey confirmationKey) {
+
+		checkNotNull(confirmationKey);
 
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
+
+		validateConfirmationIsAllowed(electionEventId, verificationCardId, LocalDateTime::now);
 
 		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).ccrjReturnCodesGenerationSecretKey();
 
@@ -83,10 +102,11 @@ public class LongVoteCastReturnCodesShareService {
 	}
 
 	@Transactional
-	public void saveLVCCShare(ContextIds contextIds, CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput) {
-		checkNotNull(contextIds);
+	public void saveLVCCShare(ConfirmationKey confirmationKey, CreateLVCCShareAlgorithmOutput createLVCCShareAlgorithmOutput) {
+		checkNotNull(confirmationKey);
 		checkNotNull(createLVCCShareAlgorithmOutput);
 
+		final ContextIds contextIds = confirmationKey.contextIds();
 		final VerificationCardEntity verificationCardEntity = verificationCardService.getVerificationCardEntity(contextIds.verificationCardId());
 
 		final byte[] longVoteCastReturnCodeShareSerialised;
@@ -101,22 +121,28 @@ public class LongVoteCastReturnCodesShareService {
 			throw new UncheckedIOException("Failed to serialize long Vote Cast Return Code Share.", e);
 		}
 
+		final BigInteger confirmationKeySerialised = confirmationKey.element().getValue();
+
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
-				longVoteCastReturnCodeShareSerialised, voterVoteCastReturnCodeGenerationPublicKeySerialised, exponentiationProofSerialised);
+				longVoteCastReturnCodeShareSerialised, voterVoteCastReturnCodeGenerationPublicKeySerialised, exponentiationProofSerialised,
+				confirmationKeySerialised);
 		longVoteCastReturnCodesShareRepository.save(longVoteCastReturnCodesShareEntity);
 		LOGGER.info("Saved the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
 	}
 
 	@Transactional
-	public LongVoteCastReturnCodesShare load(final ContextIds contextIds, final int nodeId) {
-		checkNotNull(contextIds);
+	public LongVoteCastReturnCodesShare load(final ConfirmationKey confirmationKey, final int nodeId) {
+		checkNotNull(confirmationKey);
+		checkNotNull(nodeId);
 
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardId = contextIds.verificationCardId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final ContextIds contextIds = confirmationKey.contextIds();
+		final String electionEventId = confirmationKey.contextIds().electionEventId();
+		final String verificationCardId = confirmationKey.contextIds().verificationCardId();
+		final String verificationCardSetId = confirmationKey.contextIds().verificationCardSetId();
 
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity =
-				longVoteCastReturnCodesShareRepository.findByVerificationCardId(verificationCardId)
+				longVoteCastReturnCodesShareRepository.findByVerificationCardIdAndConfirmationKey(verificationCardId, confirmationKey.element()
+								.getValue())
 						.orElseThrow(() -> new IllegalStateException(
 								String.format("Long Vote Cast Return Codes Share not found. [verificationCardId: %s]", verificationCardId)));
 
@@ -172,4 +198,26 @@ public class LongVoteCastReturnCodesShareService {
 		return exponentiationProof;
 	}
 
+	@VisibleForTesting
+	void validateConfirmationIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now) {
+		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
+		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(
+				verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity());
+
+		final LocalDateTime electionStartTime = electionContextEntity.getStartTime();
+		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
+		final LocalDateTime currentTime = now.get();
+
+		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);
+		final boolean beforeEndTime = currentTime.isBefore(electionEndTime.plusSeconds(ballotBox.getGracePeriod())) || currentTime
+				.isEqual(electionEndTime.plusSeconds(ballotBox.getGracePeriod()));
+
+		checkState(afterStartTime && beforeEndTime,
+				"Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, "
+						+ "startTime: %s, finishTime: %s, gracePeriod: %s]",
+				electionEventId, ballotBox.getBallotBoxId(), verificationCardId, electionStartTime, electionEndTime, ballotBox.getGracePeriod());
+		checkState(!ballotBox.isMixed(),
+				"Impossible to confirm vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
+				electionEventId, ballotBox.getBallotBoxId(), verificationCardId);
+	}
 }

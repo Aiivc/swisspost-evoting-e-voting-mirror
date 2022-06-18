@@ -40,10 +40,11 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
@@ -54,7 +55,7 @@ import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAll
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestBase {
 
-	private static final String VERIFICATION_CARD_SET_ID = new RandomService().genRandomBase16String(32).toLowerCase();
+	private static final String VERIFICATION_CARD_SET_ID = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private static final List<String> LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST = Arrays.asList("A", "B");
 
 	private static SetupComponentLVCCAllowListPayload signedSetupComponentLVCCAllowListPayload;
@@ -80,7 +81,7 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 			@Autowired
 			final KeystoreRepository repository,
 			@Autowired
-			final HashService hashService) throws SignatureException, IOException {
+			final Hash hash) throws SignatureException, IOException {
 
 		// Save election event.
 		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, GroupTestData.getGqGroup());
@@ -94,11 +95,11 @@ class LongVoteCastReturnCodesAllowListProcessorIT extends VotingIntegrationTestB
 		// Request payload.
 		signedSetupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(electionEventId, VERIFICATION_CARD_SET_ID, LONG_VOTE_CAST_RETURN_CODES_ALLOW_LIST);
-		final SignatureKeystoreService<Alias> sdmSignatureKeystoreService = new SignatureKeystoreService<>(repository.getKeyStore(), "JKS",
-				repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG, hashService);
+		final SignatureKeystore<Alias> sdmSignatureKeystoreService = SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "JKS",
+				repository.getKeystorePassword(), keystore -> true, Alias.SDM_CONFIG);
 		final byte[] signature = sdmSignatureKeystoreService.generateSignature(signedSetupComponentLVCCAllowListPayload,
 				ChannelSecurityContextData.setupComponentLVCCAllowList(electionEventId, VERIFICATION_CARD_SET_ID));
-		signedSetupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+		signedSetupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(signature));
 	}
 
 	@AfterAll

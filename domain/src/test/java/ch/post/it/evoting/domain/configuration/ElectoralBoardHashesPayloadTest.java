@@ -8,7 +8,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.security.cert.X509Certificate;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -21,17 +20,17 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.SerializationUtils;
 
 @DisplayName("An electoralBoardHashesPayload")
 class ElectoralBoardHashesPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final HashService hashService = HashService.getInstance();
-	private static final String electionEventId = new RandomService().genRandomBase16String(32).toLowerCase();
+	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private static ElectoralBoardHashesPayload electoralBoardHashesPayload;
 	private static ImmutableList<byte[]> hashes;
 	private static ObjectNode rootNode;
@@ -43,9 +42,8 @@ class ElectoralBoardHashesPayloadTest {
 		hashes = ImmutableList.of(new byte[] { 1, 2 }, new byte[] { 3, 4 });
 		electoralBoardHashesPayload = new ElectoralBoardHashesPayload(electionEventId, hashes);
 
-		final byte[] payloadHash = hashService.recursiveHash(electoralBoardHashesPayload);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate });
+		final byte[] payloadHash = hash.recursiveHash(electoralBoardHashesPayload);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		electoralBoardHashesPayload.setSignature(signature);
 
 		// Create expected Json.

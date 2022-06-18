@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
@@ -21,7 +22,7 @@ public record ControlComponentKeyGenerationRequestPayload(@JsonProperty String e
 			@JsonProperty("encryptionParameters")
 			final GqGroup encryptionParameters) {
 
-		this.electionEventId = checkNotNull(electionEventId);
+		this.electionEventId = validateUUID(electionEventId);
 		this.encryptionParameters = checkNotNull(encryptionParameters);
 	}
 }

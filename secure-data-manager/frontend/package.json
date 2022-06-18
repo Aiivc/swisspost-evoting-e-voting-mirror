@@ -1,6 +1,6 @@
 {
 	"name": "secure-data-manager",
-	"version": "0.14.3-0",
+	"version": "0.15.0-0",
 	"license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved except the Material Design resources, which were developed by Google",
 	"private": true,
 	"scripts": {

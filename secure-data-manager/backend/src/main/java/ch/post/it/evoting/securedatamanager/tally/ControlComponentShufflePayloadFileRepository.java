@@ -4,15 +4,15 @@
 package ch.post.it.evoting.securedatamanager.tally;
 
 import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -22,17 +22,21 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @Repository
-public class ControlComponentShufflePayloadFileRepository extends MixnetPayloadFileRepository {
+public class ControlComponentShufflePayloadFileRepository {
 
-	@Autowired
-	public ControlComponentShufflePayloadFileRepository(
-			@Value("${shufflePayload.filePrefix:controlComponentShufflePayload_}")
-			final String filePrefix, final ObjectMapper objectMapper, final PathResolver payloadResolver) {
-		super(filePrefix, objectMapper, payloadResolver);
+	private static final String FILE_PREFIX = "controlComponentShufflePayload_";
+
+	private final ObjectMapper objectMapper;
+	private final PathResolver payloadResolver;
+
+	public ControlComponentShufflePayloadFileRepository(final ObjectMapper objectMapper, final PathResolver payloadResolver) {
+		this.objectMapper = objectMapper;
+		this.payloadResolver = payloadResolver;
 	}
 
 	/**
-	 * Gets the control component shuffle payload stored on the filesystem for the given election event, ballot, ballot box, control component combination.
+	 * Gets the control component shuffle payload stored on the filesystem for the given election event, ballot, ballot box, control component
+	 * combination.
 	 *
 	 * @return the ControlComponentShufflePayload object read from the stored file.
 	 * @throws NullPointerException     if any of the inputs is null.
@@ -40,23 +44,21 @@ public class ControlComponentShufflePayloadFileRepository extends MixnetPayloadF
 	 * @see PathResolver to get the resolved file Path.
 	 */
 	public ControlComponentShufflePayload getPayload(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final int controlComponentNodeId) {
-		checkNotNull(electionEventId);
-		checkNotNull(ballotId);
-		checkNotNull(ballotBoxId);
+			final int nodeId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
-		checkArgument(controlComponentNodeId >= Constants.NODE_IDS.first() && controlComponentNodeId <= Constants.NODE_IDS.last());
+		checkArgument(nodeId >= NODE_IDS.first() && nodeId <= NODE_IDS.last());
 
-		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, controlComponentNodeId);
+		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, nodeId);
 
 		try {
 			return objectMapper.readValue(payloadPath.toFile(), ControlComponentShufflePayload.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
-					String.format("Unable to read the control component shuffle payload file. [electionEventId: %s, ballotId: %s, ballotBoxId: %s, nodeId: %d]",
-							electionEventId, ballotId, ballotBoxId, controlComponentNodeId), e);
+					String.format(
+							"Unable to read the control component shuffle payload file. [electionEventId: %s, ballotId: %s, ballotBoxId: %s, nodeId: %d]",
+							electionEventId, ballotId, ballotBoxId, nodeId), e);
 		}
 	}
 
@@ -68,8 +70,27 @@ public class ControlComponentShufflePayloadFileRepository extends MixnetPayloadF
 	 * @throws IllegalArgumentException if any of the inputs is not valid.
 	 * @see PathResolver to get the resolved file Path.
 	 */
-	public Path savePayload(final String electionEventId, final String ballotId, final String ballotBoxId,
-			final ControlComponentShufflePayload payload) {
-		return super.savePayload(electionEventId, ballotId, ballotBoxId, payload, payload.getNodeId());
+	public Path savePayload(final String ballotId, final ControlComponentShufflePayload payload) {
+		validateUUID(ballotId);
+		checkNotNull(payload);
+
+		final String electionEventId = payload.getElectionEventId();
+		final String ballotBoxId = payload.getBallotBoxId();
+		final int nodeId = payload.getNodeId();
+
+		final Path payloadPath = payloadPath(electionEventId, ballotId, ballotBoxId, nodeId);
+
+		try {
+			final Path filePath = Files.createFile(payloadPath);
+			objectMapper.writeValue(filePath.toFile(), payload);
+			return filePath;
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Unable to write the mixnet payload file", e);
+		}
+	}
+
+	private Path payloadPath(final String electionEventId, final String ballotId, final String ballotBoxId, final int nodeId) {
+		final Path ballotBoxPath = payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
+		return ballotBoxPath.resolve(FILE_PREFIX + nodeId + Constants.JSON);
 	}
 }

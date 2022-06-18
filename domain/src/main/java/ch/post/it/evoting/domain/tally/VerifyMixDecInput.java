@@ -13,9 +13,9 @@ import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
@@ -98,7 +98,7 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 										ccmElectionPublicKey.getKeyElements().subList(0, electoralBoardPublicKey.size()))),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
-		checkArgument(electionPublicKey.equals(new ElGamalService().combinePublicKeys(publicKeys)),
+		checkArgument(electionPublicKey.equals(ElGamalFactory.createElGamal().combinePublicKeys(publicKeys)),
 				"Multiplication of the ccmElectionPublicKeys times the electoralBoardPublicKey must equal the electionPublicKey.");
 
 	}

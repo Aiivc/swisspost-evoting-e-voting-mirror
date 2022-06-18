@@ -6,7 +6,6 @@ package ch.post.it.evoting.domain.voting.sendvote;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.security.cert.X509Certificate;
 import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,13 +22,14 @@ import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
@@ -41,12 +41,12 @@ import ch.post.it.evoting.domain.SerializationUtils;
 
 @DisplayName("A ControlComponentPartialDecryptPayload")
 class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
 	private static final String requestId = "4";
-	private static final HashService hashService = HashService.getInstance();
+	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
 	private static CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload;
@@ -54,7 +54,6 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 	private static ContextIds contextIds;
 	private static GroupVector<GqElement, GqGroup> exponentiatedGammas;
 	private static GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs;
-	private static X509Certificate certificate;
 
 	@BeforeAll
 	static void setUpAll() {
@@ -70,9 +69,8 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 				.limit(2)
 				.collect(GroupVector.toGroupVector());
 
-		certificate = SerializationUtils.generateTestCertificate();
 		final List<ControlComponentPartialDecryptPayload> payloads = IntStream.range(0, 4)
-				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup, certificate))
+				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup))
 				.collect(Collectors.toList());
 
 		// Create combined payloads.
@@ -154,9 +152,9 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 	@DisplayName("inconsistent groups throws IllegalArgumentException")
 	void inconsistentGroups() {
 		final List<ControlComponentPartialDecryptPayload> payloads = IntStream.range(0, 3)
-				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup, certificate))
+				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup))
 				.collect(Collectors.toList());
-		payloads.add(buildPayload(contextIds, 4, exponentiatedGammas, exponentiationProofs, GroupTestData.getDifferentGqGroup(gqGroup), certificate));
+		payloads.add(buildPayload(contextIds, 4, exponentiatedGammas, exponentiationProofs, GroupTestData.getDifferentGqGroup(gqGroup)));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
@@ -167,11 +165,11 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 	@DisplayName("inconsistent contextIds throws IllegalArgumentException")
 	void inconsistentContextIds() {
 		final List<ControlComponentPartialDecryptPayload> payloads = IntStream.range(0, 3)
-				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup, certificate))
+				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup))
 				.collect(Collectors.toList());
 		final String otherVerificationCardId = random.genRandomBase16String(32).toLowerCase();
 		final ContextIds otherContextIds = new ContextIds(electionEventId, verificationCardSetId, otherVerificationCardId);
-		payloads.add(buildPayload(otherContextIds, 4, exponentiatedGammas, exponentiationProofs, gqGroup, certificate));
+		payloads.add(buildPayload(otherContextIds, 4, exponentiatedGammas, exponentiationProofs, gqGroup));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
@@ -182,9 +180,9 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 	@DisplayName("inconsistent nodeIds throws IllegalArgumentException")
 	void inconsistentNodeIds() {
 		final List<ControlComponentPartialDecryptPayload> payloads = IntStream.range(0, 3)
-				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup, certificate))
+				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup))
 				.collect(Collectors.toList());
-		payloads.add(buildPayload(contextIds, 1, exponentiatedGammas, exponentiationProofs, gqGroup, certificate));
+		payloads.add(buildPayload(contextIds, 1, exponentiatedGammas, exponentiationProofs, gqGroup));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
@@ -193,7 +191,7 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 	private static ControlComponentPartialDecryptPayload buildPayload(final ContextIds contextIds, final int nodeId,
 			final GroupVector<GqElement, GqGroup> exponentiatedGammas, final GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs,
-			final GqGroup gqGroup, final X509Certificate certificate) {
+			final GqGroup gqGroup) {
 
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = new PartiallyDecryptedEncryptedPCC(contextIds, nodeId,
 				exponentiatedGammas, exponentiationProofs);
@@ -201,9 +199,8 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		// Create and sign payload.
 		final ControlComponentPartialDecryptPayload payload = new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC,
 				requestId);
-		final byte[] payloadBytes = hashService.recursiveHash(payload);
-		final CryptoPrimitivesPayloadSignature payloadSignature = new CryptoPrimitivesPayloadSignature(payloadBytes,
-				new X509Certificate[] { certificate });
+		final byte[] payloadBytes = hash.recursiveHash(payload);
+		final CryptoPrimitivesSignature payloadSignature = new CryptoPrimitivesSignature(payloadBytes);
 		payload.setSignature(payloadSignature);
 
 		return payload;

@@ -4,8 +4,8 @@
 package ch.post.it.evoting.controlcomponents.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToByteArray;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -28,7 +28,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
@@ -36,16 +36,16 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @Service
 public class GenEncLongCodeSharesService {
 
-	private final KDFService kdfService;
-	private final ZeroKnowledgeProof zeroKnowledgeProofService;
+	private final KeyDerivation keyDerivation;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardService verificationCardService;
 
 	public GenEncLongCodeSharesService(
-			final KDFService kdfService,
-			final ZeroKnowledgeProof zeroKnowledgeProofService,
+			final KeyDerivation keyDerivation,
+			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardService verificationCardService) {
-		this.kdfService = kdfService;
-		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
+		this.keyDerivation = keyDerivation;
+		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verificationCardService = verificationCardService;
 	}
 
@@ -103,33 +103,33 @@ public class GenEncLongCodeSharesService {
 
 			final List<String> info = List.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
 
-			final ZqElement k_j_id = kdfService.KDFToZq(PRK, info, q);
+			final ZqElement k_j_id = keyDerivation.KDFToZq(PRK, info, q);
 
 			final GqElement K_j_id = g.exponentiate(k_j_id);
 
 			final List<String> info_CK = List.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
 
-			final ZqElement kc_j_id = kdfService.KDFToZq(PRK, info_CK, q);
+			final ZqElement kc_j_id = keyDerivation.KDFToZq(PRK, info_CK, q);
 
 			final GqElement Kc_j_id = g.exponentiate(kc_j_id);
 
 			final ElGamalMultiRecipientCiphertext c_pCC_id = c_pCC.get(id);
-			final ElGamalMultiRecipientCiphertext c_expPCC_j_id = c_pCC_id.exponentiate(k_j_id);
+			final ElGamalMultiRecipientCiphertext c_expPCC_j_id = c_pCC_id.getCiphertextExponentiation(k_j_id);
 
 			final List<String> i_aux = Arrays.asList(ee, vc_id, "GenEncLongCodeShares", integerToString(j));
 
 			final GroupVector<GqElement, GqGroup> basesPCC = Streams.concat(Stream.of(g), c_pCC_id.stream()).collect(toGroupVector());
 			List<GqElement> exponentiations = Streams.concat(Stream.of(K_j_id), c_expPCC_j_id.stream()).toList();
 			final GroupVector<GqElement, GqGroup> exponentiationsPCC = GroupVector.from(exponentiations);
-			final ExponentiationProof pi_expPCC_j_id = zeroKnowledgeProofService.genExponentiationProof(basesPCC, k_j_id, exponentiationsPCC, i_aux);
+			final ExponentiationProof pi_expPCC_j_id = zeroKnowledgeProof.genExponentiationProof(basesPCC, k_j_id, exponentiationsPCC, i_aux);
 
 			final ElGamalMultiRecipientCiphertext c_ck_id = c_ck.get(id);
-			final ElGamalMultiRecipientCiphertext c_expCK_j_id = c_ck_id.exponentiate(kc_j_id);
+			final ElGamalMultiRecipientCiphertext c_expCK_j_id = c_ck_id.getCiphertextExponentiation(kc_j_id);
 
 			final GroupVector<GqElement, GqGroup> basesCK = Streams.concat(Stream.of(g), c_ck_id.stream()).collect(toGroupVector());
 			exponentiations = Streams.concat(Stream.of(Kc_j_id), c_expCK_j_id.stream()).toList();
 			final GroupVector<GqElement, GqGroup> exponentiationsCK = GroupVector.from(exponentiations);
-			final ExponentiationProof pi_expCK_j_id = zeroKnowledgeProofService.genExponentiationProof(basesCK, kc_j_id, exponentiationsCK, i_aux);
+			final ExponentiationProof pi_expCK_j_id = zeroKnowledgeProof.genExponentiationProof(basesCK, kc_j_id, exponentiationsCK, i_aux);
 
 			L_genVC_j.add(new VerificationCard(vc_id, vcs, vcPublicKeys.get(id)));
 

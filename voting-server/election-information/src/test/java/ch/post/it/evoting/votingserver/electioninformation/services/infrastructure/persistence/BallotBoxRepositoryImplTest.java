@@ -42,7 +42,7 @@ import org.mockito.Spy;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.slf4j.Logger;
 
-import com.opencsv.CSVWriter;
+import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 
 import ch.post.it.evoting.domain.election.model.vote.Vote;
 import ch.post.it.evoting.domain.returncodes.ComputeResults;
@@ -79,7 +79,7 @@ public class BallotBoxRepositoryImplTest {
 	@Spy
 	private BallotBoxFactory ballotBoxFactory = new BallotBoxFactory();
 	@Mock
-	private VoteHashService voteHashService;
+	private VoteHashService voteHash;
 	@Mock
 	private Logger LOGGER;
 
@@ -259,7 +259,7 @@ public class BallotBoxRepositoryImplTest {
 
 		// given
 		final Session mockSession = mock(Session.class);
-		when(entityManagerMock.unwrap(eq(Session.class))).thenReturn(mockSession);
+		when(entityManagerMock.unwrap(Session.class)).thenReturn(mockSession);
 		final NativeQuery mockQuery = mock(NativeQuery.class);
 		when(mockQuery.setParameter(anyInt(), any())).thenReturn(mockQuery);
 		final ScrollableResults mockResults = mock(ScrollableResults.class);
@@ -277,9 +277,8 @@ public class BallotBoxRepositoryImplTest {
 
 		// then (check that we didn't write anything)
 		verify(writer, times(0)).write(any());
-		final byte[] bytes = baos.toByteArray();
 		// i'm assuming that we write text data (csv)
-		Assert.assertEquals("", new String(bytes, StandardCharsets.UTF_8));
+		Assert.assertEquals("", baos.toString(StandardCharsets.UTF_8));
 
 	}
 
@@ -288,12 +287,12 @@ public class BallotBoxRepositoryImplTest {
 
 		// given
 		final Session mockSession = mock(Session.class);
-		when(entityManagerMock.unwrap(eq(Session.class))).thenReturn(mockSession);
+		when(entityManagerMock.unwrap(Session.class)).thenReturn(mockSession);
 		final NativeQuery mockQuery = mock(NativeQuery.class);
 		when(mockQuery.setParameter(anyInt(), any())).thenReturn(mockQuery);
 		final ScrollableResults mockResults = mock(ScrollableResults.class);
 		when(mockResults.next()).thenReturn(true).thenReturn(false);
-		when(mockResults.get(eq(0))).thenReturn(VOTING_CARD_ID);
+		when(mockResults.get(0)).thenReturn(VOTING_CARD_ID);
 		when(mockQuery.scroll(any(ScrollMode.class))).thenReturn(mockResults);
 		when(mockSession.createQuery(anyString())).thenReturn(mockQuery);
 
@@ -305,13 +304,12 @@ public class BallotBoxRepositoryImplTest {
 		// when
 		ballotBoxRepository.findAndWriteUsedVotingCards(tenantId, electionEventId, writer);
 		writer.close();
-		final byte[] bytes = baos.toByteArray();
 		// i'm assuming that we write text data (csv)
-		final String actualVotingCardId = new String(bytes, StandardCharsets.UTF_8);
+		final String actualVotingCardId = baos.toString(StandardCharsets.UTF_8);
 
 		// then (csv writer always writes value + newline)
 		verify(writer, times(1)).write(any());
-		Assert.assertEquals(VOTING_CARD_ID + CSVWriter.DEFAULT_LINE_END, actualVotingCardId);
+		Assert.assertEquals(VOTING_CARD_ID + String.valueOf(CsvSchema.DEFAULT_LINEFEED), actualVotingCardId);
 
 	}
 }

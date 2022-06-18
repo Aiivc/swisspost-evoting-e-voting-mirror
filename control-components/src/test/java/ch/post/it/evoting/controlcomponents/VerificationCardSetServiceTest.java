@@ -24,7 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformatio
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
@@ -34,7 +34,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("A verificationCardSetService")
 class VerificationCardSetServiceTest extends WithTestKeyStore {
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();

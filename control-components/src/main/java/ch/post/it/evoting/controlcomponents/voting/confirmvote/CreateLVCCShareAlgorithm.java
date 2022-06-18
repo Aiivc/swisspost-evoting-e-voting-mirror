@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToByteArray;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -20,14 +20,14 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
@@ -40,22 +40,22 @@ public class CreateLVCCShareAlgorithm {
 	static final int MAX_CONFIRMATION_ATTEMPTS = 5;
 
 	private final int nodeId;
-	private final KDFService kdfService;
-	private final HashService hashService;
-	private final ZeroKnowledgeProof zeroKnowledgeProofService;
+	private final KeyDerivation keyDerivation;
+	private final Hash hash;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardStateService verificationCardStateService;
 
 	public CreateLVCCShareAlgorithm(
 			@Value("${nodeID}")
 			final int nodeId,
-			final KDFService kdfService,
-			final HashService hashService,
-			final ZeroKnowledgeProof zeroKnowledgeProofService,
+			final KeyDerivation keyDerivation,
+			final Hash hash,
+			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardStateService verificationCardStateService) {
 		this.nodeId = nodeId;
-		this.kdfService = kdfService;
-		this.hashService = hashService;
-		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
+		this.keyDerivation = keyDerivation;
+		this.hash = hash;
+		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verificationCardStateService = verificationCardStateService;
 	}
 
@@ -114,18 +114,18 @@ public class CreateLVCCShareAlgorithm {
 		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
 		final List<String> info_CK = List.of("VoterVoteCastReturnCodeGeneration", ee, vcs, vc_id);
 		final BigInteger q = k_prime_j.getGroup().getQ();
-		final ZqElement kc_j_id = kdfService.KDFToZq(PRK, info_CK, q);
+		final ZqElement kc_j_id = keyDerivation.KDFToZq(PRK, info_CK, q);
 		final GqElement Kc_j_id = g.exponentiate(kc_j_id);
-		final GqElement hCK_id = hashService.hashAndSquare(CK_id.getValue(), CK_id.getGroup());
+		final GqElement hCK_id = hash.hashAndSquare(CK_id.getValue(), CK_id.getGroup());
 		final GqElement lVCC_id_j = hCK_id.exponentiate(kc_j_id);
 		final List<String> i_aux_1 = List.of("CreateLVCCShare", ee, vcs, vc_id, integerToString(nodeId));
 		final HashableList i_aux_1_hashable = HashableList.from(i_aux_1.stream().map(HashableString::from).toList());
-		final String hlVCC_id_j = Base64.getEncoder().encodeToString(hashService.recursiveHash(i_aux_1_hashable, lVCC_id_j));
+		final String hlVCC_id_j = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_1_hashable, lVCC_id_j));
 		final List<String> i_aux_2 = Stream.concat(i_aux_1.stream(), Stream.of(integerToString(attempts_id)))
 				.collect(ImmutableList.toImmutableList());
 		final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, hCK_id);
 		final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(Kc_j_id, lVCC_id_j);
-		final ExponentiationProof pi_expLVCC_j_id = zeroKnowledgeProofService.genExponentiationProof(bases, kc_j_id, exponentiations, i_aux_2);
+		final ExponentiationProof pi_expLVCC_j_id = zeroKnowledgeProof.genExponentiationProof(bases, kc_j_id, exponentiations, i_aux_2);
 
 		verificationCardStateService.incrementConfirmationAttempts(verificationCardId);
 

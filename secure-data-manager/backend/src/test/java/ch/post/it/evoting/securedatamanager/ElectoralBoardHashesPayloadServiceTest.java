@@ -32,7 +32,7 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -79,7 +79,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 				new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, electoralBoardHashes);
 
 		final byte[] signature = new byte[] { 1, 2 };
-		final CryptoPrimitivesPayloadSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesPayloadSignature(signature, null);
+		final CryptoPrimitivesSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electoralBoardHashesPayload.setSignature(electoralBoardHashesPayloadSignature);
 
 		return electoralBoardHashesPayload;

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -16,7 +18,6 @@ import ch.post.it.evoting.commandmessaging.Command;
 import ch.post.it.evoting.commandmessaging.CommandId;
 import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 
 /**
  * Provides reusability and transactionality for command service.
@@ -71,9 +72,9 @@ public class CommandFacade {
 	@Transactional(isolation = Isolation.SERIALIZABLE)
 	public List<Command> getAllNodesResponses(String correlationId) {
 		final List<Command> allMessagesWithCorrelationId = commandService.findAllCommandsWithResponsePayload(correlationId);
-		if (allMessagesWithCorrelationId.size() != MessageBrokerOrchestratorApplication.NODE_IDS.size()) {
+		if (allMessagesWithCorrelationId.size() != NODE_IDS.size()) {
 			throw new IllegalStateException(String.format("The number of node response is invalid. [expected: %s, actual: %s]",
-					MessageBrokerOrchestratorApplication.NODE_IDS.size(), allMessagesWithCorrelationId.size()));
+					NODE_IDS.size(), allMessagesWithCorrelationId.size()));
 		}
 		return allMessagesWithCorrelationId;
 	}

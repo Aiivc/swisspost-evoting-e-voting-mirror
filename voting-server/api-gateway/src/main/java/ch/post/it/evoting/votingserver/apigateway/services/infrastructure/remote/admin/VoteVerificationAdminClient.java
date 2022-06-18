@@ -100,4 +100,22 @@ public interface VoteVerificationAdminClient {
 			final String xForwardedFor,
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId);
+
+	@POST("api/v1/configuration/setupcomponentverificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<Void> uploadSetupComponentVerificationCardKeystores(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
+			final String verificationCardSetId,
+			@Body
+			final RequestBody setupComponentVerificationCardKeystoresPayload,
+			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
+			final String originator,
+			@Header(RestClientInterceptor.HEADER_SIGNATURE)
+			final String signature,
+			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
+			final String xForwardedFor,
+			@Header(Constants.PARAMETER_X_REQUEST_ID)
+			final String trackingId);
 }

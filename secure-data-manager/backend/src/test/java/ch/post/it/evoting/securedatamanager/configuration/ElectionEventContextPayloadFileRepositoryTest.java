@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -35,12 +36,13 @@ import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.SerializationUtils;
@@ -48,7 +50,6 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @DisplayName("ElectionEventContextPayloadFileRepository")
@@ -57,7 +58,7 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	private static final String NON_EXISTING_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String EXISTING_ELECTION_EVENT_ID = "a4b65058255041658506196e826f7a86";
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
-	private static final Random RANDOM = new RandomService();
+	private static final Random RANDOM = RandomFactory.createRandom();
 
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
@@ -82,22 +83,22 @@ class ElectionEventContextPayloadFileRepositoryTest {
 
 		IntStream.rangeClosed(1, 2).forEach((i) -> verificationCardSetContexts.add(generatedVerificationCardSetContext()));
 
-		Constants.NODE_IDS.forEach((nodeId) -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId)));
+		NODE_IDS.forEach((nodeId) -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId)));
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = SerializationUtils.getPublicKey();
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
-		final ElGamalService elGamalService = new ElGamalService();
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
+		final ElGamal elGamal = ElGamalFactory.createElGamal();
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
 						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmElectionPublicKeys);
+		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmElectionPublicKeys);
 
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
@@ -109,11 +110,14 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	}
 
 	private VerificationCardSetContext generatedVerificationCardSetContext() {
-		final String verificationCardSetId = RANDOM.genRandomBase16String(32);
-		final String ballotBoxId = RANDOM.genRandomBase16String(32);
+		final String verificationCardSetId = RANDOM.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId = RANDOM.genRandomBase16String(32).toLowerCase();
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
-		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);
+		final int numberOfVotingCards = 10;
+		final int gracePeriod = 900;
+		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberOfVotingCards,
+				gracePeriod);
 	}
 
 	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId) {

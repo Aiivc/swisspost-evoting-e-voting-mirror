@@ -3,10 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.commons;
 
-import java.util.SortedSet;
-
-import com.google.common.collect.ImmutableSortedSet;
-
 public final class Constants {
 
 	public static final String HUNDRED = "100";
@@ -81,6 +77,10 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD = "setupComponentTallyDataPayload.json";
 
+	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_VERIFICATION_CARD_KEYSTORES_PAYLOAD = "setupComponentVerificationCardKeystoresPayload.json";
+
+	public static final String CONFIG_FILE_NAME_VERIFICATION_CARD_SECRET_KEY = "verificationCardSecretKey-%s.json";
+
 	public static final String CONFIG_FILE_NAME_PREFIX_CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD = "controlComponentPublicKeysPayload.";
 
 	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "ElectionEventContextPayload.json";
@@ -110,6 +110,8 @@ public final class Constants {
 	public static final String CONFIG_FILE_NAME_VERIFICATIONSET_DATA = "verificationCardSetData.json";
 
 	public static final String CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY = "verificationCardsKeyPairs";
+
+	public static final String CONFIG_VERIFICATION_CARD_SECRET_KEYS_DIRECTORY = "verificationCardSecretKeys";
 
 	public static final String CONFIG_BALLOT_CASTING_KEYS_DIRECTORY = "ballotCastingKeys";
 
@@ -342,8 +344,6 @@ public final class Constants {
 	public static final String MIX_DEC_KEY_LABEL = "mixDecKey";
 
 	public static final String NULL_ELECTION_EVENT_ID = "";
-
-	public static final SortedSet<Integer> NODE_IDS = ImmutableSortedSet.of(1, 2, 3, 4);
 
 	// ////////////////////////////////////
 	//

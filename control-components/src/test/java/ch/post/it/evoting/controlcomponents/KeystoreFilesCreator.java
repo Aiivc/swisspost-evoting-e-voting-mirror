@@ -16,16 +16,16 @@ import java.security.cert.CertificateException;
 import java.util.stream.Stream;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.AuthorityInformation;
-import ch.post.it.evoting.cryptoprimitives.signing.DigitalSignatureFactory;
-import ch.post.it.evoting.cryptoprimitives.signing.DigitalSignatures;
-import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCertOutput;
-import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCertService;
+import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCert;
+import ch.post.it.evoting.cryptoprimitives.signing.KeysAndCert;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureFactory;
 
 public final class KeystoreFilesCreator {
 
-	private static final RandomService randomService = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 
 	private KeystoreFilesCreator() {
 		// utility class should not be instantiated
@@ -33,7 +33,7 @@ public final class KeystoreFilesCreator {
 
 	public static void create(final String keystoreLocation, final String keystorePasswordLocation, final String alias) {
 		try {
-			final String password = randomService.genRandomBase64String(20);
+			final String password = random.genRandomBase64String(20);
 			final KeyStore keystore = createKeystore(password, alias);
 
 			try (final FileOutputStream fosPassword = new FileOutputStream(keystorePasswordLocation);
@@ -50,7 +50,7 @@ public final class KeystoreFilesCreator {
 	private static KeyStore createKeystore(final String password, final String alias)
 			throws KeyStoreException, IOException, NoSuchAlgorithmException, CertificateException {
 
-		final GenKeysAndCertOutput keyAndCertificate = generatePrivateKeyAndCertificate();
+		final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate();
 		final KeyStore keyStore = KeyStore.getInstance("JKS");
 		keyStore.load(null, password.toCharArray());
 		keyStore.setKeyEntry(alias, keyAndCertificate.privateKey(), "".toCharArray(), new Certificate[] { keyAndCertificate.certificate() });
@@ -62,7 +62,7 @@ public final class KeystoreFilesCreator {
 
 	private static void createEntriesForOtherComponents(final KeyStore keyStore, final String excludedAlias) {
 		Stream.of(Alias.values()).filter(alias -> !alias.get().equals(excludedAlias)).forEach(alias -> {
-			final GenKeysAndCertOutput keyAndCertificate = generatePrivateKeyAndCertificate();
+			final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate();
 			try {
 				keyStore.setKeyEntry(alias.get(), keyAndCertificate.privateKey(), "".toCharArray(),
 						new Certificate[] { keyAndCertificate.certificate() });
@@ -72,9 +72,9 @@ public final class KeystoreFilesCreator {
 		});
 	}
 
-	static GenKeysAndCertOutput generatePrivateKeyAndCertificate() {
-		final DigitalSignatures factory = DigitalSignatureFactory.getInstance();
-		final GenKeysAndCertService digitalSignatures = factory.createGenKeysAndCertService(
+	static KeysAndCert generatePrivateKeyAndCertificate() {
+		final SignatureFactory factory = SignatureFactory.getInstance();
+		final GenKeysAndCert digitalSignatures = factory.createGenKeysAndCert(
 				AuthorityInformation.builder().setCountry("dummy-C").setCommonName("dummy-Cn").setOrganisation("dummy-O").setLocality("dummy-L")
 						.setState("dummy-St").build());
 		return digitalSignatures.genKeysAndCert(now(), now().plusDays(1));

@@ -18,12 +18,11 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
@@ -31,14 +30,13 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 public class FileSignerService {
 
 	private final AsymmetricServiceAPI signer;
-	private final HashService hashService;
+	private final Hash hash;
 
 	@Autowired
 	public FileSignerService(final AsymmetricServiceAPI signer,
-			@Qualifier("cryptoPrimitivesHashService")
-			final HashService hashService) {
+			final Hash hash) {
 		this.signer = signer;
-		this.hashService = hashService;
+		this.hash = hash;
 	}
 
 	/**
@@ -60,7 +58,7 @@ public class FileSignerService {
 
 		// Build a hash of the fields to sign
 		final List<HashableString> hashableFields = fieldsToSign.values().stream().map(HashableString::from).toList();
-		final byte[] fieldsBytes = hashService.recursiveHash(HashableList.from(hashableFields));
+		final byte[] fieldsBytes = hash.recursiveHash(HashableList.from(hashableFields));
 
 		final byte[] signature;
 		try (final InputStream originalStream = Files.newInputStream(originalPath)) {
@@ -92,7 +90,7 @@ public class FileSignerService {
 		// Build a hash of the fields to sign
 		final List<HashableString> hashableFields = fileSignature.getSigned().values().stream().map(HashableString::from)
 				.toList();
-		final byte[] fieldsBytes = hashService.recursiveHash(HashableList.from(hashableFields));
+		final byte[] fieldsBytes = hash.recursiveHash(HashableList.from(hashableFields));
 
 		try (final InputStream sourceStream = Files.newInputStream(sourcePath)) {
 			final InputStream fieldsStream = new ByteArrayInputStream(fieldsBytes);

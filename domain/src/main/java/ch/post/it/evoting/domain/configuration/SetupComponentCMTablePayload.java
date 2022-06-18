@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022. Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
@@ -16,7 +16,7 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import com.fasterxml.jackson.databind.annotation.JsonPOJOBuilder;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -28,10 +28,10 @@ public class SetupComponentCMTablePayload implements SignedPayload {
 	private final String electionEventId;
 	private final String verificationCardSetId;
 	private final SortedMap<String, String> returnCodesMappingTable;
-	private CryptoPrimitivesPayloadSignature signature;
+	private CryptoPrimitivesSignature signature;
 
 	private SetupComponentCMTablePayload(final String electionEventId, final String verificationCardSetId,
-			final SortedMap<String, String> returnCodesMappingTable, final CryptoPrimitivesPayloadSignature signature) {
+			final SortedMap<String, String> returnCodesMappingTable, final CryptoPrimitivesSignature signature) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.returnCodesMappingTable = checkNotNull(returnCodesMappingTable, "returnCodesMappingTable must not be null");
@@ -50,12 +50,12 @@ public class SetupComponentCMTablePayload implements SignedPayload {
 		return returnCodesMappingTable;
 	}
 
-	public CryptoPrimitivesPayloadSignature getSignature() {
+	public CryptoPrimitivesSignature getSignature() {
 		return signature;
 	}
 
 	@Override
-	public void setSignature(final CryptoPrimitivesPayloadSignature signature) {
+	public void setSignature(final CryptoPrimitivesSignature signature) {
 		this.signature = signature;
 	}
 
@@ -100,7 +100,7 @@ public class SetupComponentCMTablePayload implements SignedPayload {
 		private String electionEventId;
 		private String verificationCardSetId;
 		private SortedMap<String, String> returnCodesMappingTable;
-		private CryptoPrimitivesPayloadSignature signature;
+		private CryptoPrimitivesSignature signature;
 
 		@JsonProperty("electionEventId")
 		public Builder setElectionEventId(final String electionEventId) {
@@ -121,7 +121,7 @@ public class SetupComponentCMTablePayload implements SignedPayload {
 		}
 
 		@JsonProperty("signature")
-		public Builder setSignature(final CryptoPrimitivesPayloadSignature signature) {
+		public Builder setSignature(final CryptoPrimitivesSignature signature) {
 			this.signature = signature;
 			return this;
 		}

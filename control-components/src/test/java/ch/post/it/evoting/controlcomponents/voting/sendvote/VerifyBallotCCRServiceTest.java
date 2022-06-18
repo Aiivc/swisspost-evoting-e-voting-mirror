@@ -5,6 +5,7 @@ package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.VerifyBallotCCRService.VerifyBallotCCRInput;
 import static ch.post.it.evoting.controlcomponents.voting.sendvote.VerifyBallotCCRService.VerifyBallotCCRInputBuilder;
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -35,31 +36,30 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 
 @DisplayName("VerifyBallotCCRService")
 public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 
 	private static final int NODE_ID = 1;
 	private static final int PSI = 5;
-	private static final int PHI = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 	private static final int DELTA = 1;
 	private static final int l_ID = 32;
 	private static final String CORRECTNESS_ID = "1";
-	private static final ZeroKnowledgeProof zeroKnowledgeProofService = mock(ZeroKnowledgeProofService.class);
+	private static final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
 	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
@@ -67,14 +67,14 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		verifyBallotCCRService = new VerifyBallotCCRService(zeroKnowledgeProofService, verificationCardSetServiceMock, ballotBoxService);
+		verifyBallotCCRService = new VerifyBallotCCRService(zeroKnowledgeProof, verificationCardSetServiceMock, ballotBoxService);
 	}
 
 	@Nested
 	@DisplayName("calling verifyBallotCCR with")
 	class VerifyBallotCCRTest {
 
-		private final RandomService randomService = new RandomService();
+		private final Random random = RandomFactory.createRandom();
 		private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 
 		private ReturnCodesNodeContext context;
@@ -85,15 +85,15 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			electionEventId = randomService.genRandomBase16String(l_ID).toLowerCase();
-			verificationCardSetId = randomService.genRandomBase16String(l_ID).toLowerCase();
+			electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
+			verificationCardSetId = random.genRandomBase16String(l_ID).toLowerCase();
 			context = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, gqGroup);
 
 			builder = new VerifyBallotCCRInputBuilder();
-			final String verificationCardId = randomService.genRandomBase16String(l_ID).toLowerCase();
+			final String verificationCardId = random.genRandomBase16String(l_ID).toLowerCase();
 			final ElGamalMultiRecipientCiphertext encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
-			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.exponentiate(k_id);
+			final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 			final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 			final GqElement verificationCardPublicKey = gqGroupGenerator.genMember();
 			final ElGamalMultiRecipientPublicKey electionPublicKey = new ElGamalMultiRecipientPublicKey(
@@ -127,12 +127,12 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, DELTA);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, DELTA, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
-			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
-			when(zeroKnowledgeProofService.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
+			when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
+			when(zeroKnowledgeProof.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
 
 			assertTrue(verifyBallotCCRService.verifyBallotCCR(context, input));
 		}
@@ -146,20 +146,20 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(
 					verificationCardSetEntity);
-			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, DELTA);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, DELTA, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
-			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
-			when(zeroKnowledgeProofService.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
+			when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
+			when(zeroKnowledgeProof.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
 			assertFalse(verifyBallotCCRService.verifyBallotCCR(context, input));
 
-			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
-			when(zeroKnowledgeProofService.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(false);
+			when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
+			when(zeroKnowledgeProof.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(false);
 			assertFalse(verifyBallotCCRService.verifyBallotCCR(context, input));
 
-			when(zeroKnowledgeProofService.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
-			when(zeroKnowledgeProofService.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(false);
+			when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
+			when(zeroKnowledgeProof.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(false);
 			assertFalse(verifyBallotCCRService.verifyBallotCCR(context, input));
 		}
 
@@ -204,8 +204,8 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, DELTA);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, DELTA, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			final ElGamalMultiRecipientCiphertext diff = elGamalGenerator.genRandomCiphertext(PHI + 1);
@@ -226,8 +226,8 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(randomService.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, DELTA + 1);
+			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
+					verificationCardSetEntity, false, DELTA + 1, 10, 900);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -243,7 +243,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class VerifyBallotCCRInputBuilderTest {
 
-		private final RandomService randomService = new RandomService();
+		private final Random random = RandomFactory.createRandom();
 		private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
 		private final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGqGroup);
 
@@ -259,10 +259,10 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			verificationCardId = randomService.genRandomBase16String(l_ID).toLowerCase();
+			verificationCardId = random.genRandomBase16String(l_ID).toLowerCase();
 			encryptedVote = elGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = zqGroupGenerator.genRandomZqElementMember();
-			exponentiatedEncryptedVote = encryptedVote.exponentiate(k_id);
+			exponentiatedEncryptedVote = encryptedVote.getCiphertextExponentiation(k_id);
 			encryptedPartialChoiceReturnCodes = elGamalGenerator.genRandomCiphertext(PSI);
 			verificationCardPublicKey = gqGroupGenerator.genMember();
 			electionPublicKey = new ElGamalMultiRecipientPublicKey(gqGroupGenerator.genRandomGqElementVector(DELTA));
@@ -410,7 +410,7 @@ public class VerifyBallotCCRServiceTest extends TestGroupSetup {
 		private Stream<Arguments> differentGroupArgumentProvider() {
 			final ElGamalMultiRecipientCiphertext otherEncryptedVote = otherElGamalGenerator.genRandomCiphertext(1);
 			final ZqElement k_id = otherZqGroupGenerator.genRandomZqElementMember();
-			final ElGamalMultiRecipientCiphertext otherExponentiatedEncryptedVote = otherEncryptedVote.exponentiate(k_id);
+			final ElGamalMultiRecipientCiphertext otherExponentiatedEncryptedVote = otherEncryptedVote.getCiphertextExponentiation(k_id);
 			final ElGamalMultiRecipientCiphertext otherEncryptedPartialChoiceReturnCodes = otherElGamalGenerator.genRandomCiphertext(PSI);
 			final GqElement otherVerificationCardPublicKey = otherGqGroupGenerator.genMember();
 			final ElGamalMultiRecipientPublicKey otherElectionPublicKey = new ElGamalMultiRecipientPublicKey(

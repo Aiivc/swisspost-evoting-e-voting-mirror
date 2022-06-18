@@ -1,0 +1,148 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+
+package ch.post.it.evoting.controlcomponents.voting.confirmvote;
+
+import static java.lang.String.format;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.time.LocalDateTime;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.Answers;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import ch.post.it.evoting.controlcomponents.ElectionContextEntity;
+import ch.post.it.evoting.controlcomponents.ElectionContextService;
+import ch.post.it.evoting.controlcomponents.VerificationCardService;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
+
+@ExtendWith(MockitoExtension.class)
+class LongVoteCastReturnCodesShareServiceTest {
+
+	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
+	private VerificationCardService verificationCardService;
+	@Mock
+	private ElectionContextService electionContextService;
+	@Mock
+	private BallotBoxService ballotBoxService;
+	@InjectMocks
+	private LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
+
+	@Nested
+	class validateConfirmationIsAllowed {
+		private static final String ANY_ID = "53";
+		private static final int GRACE_PERIOD = 3600;
+		private BallotBoxEntity ballotBoxEntity;
+		private LocalDateTime electionStartTime;
+		private LocalDateTime electionEndTime;
+		private LocalDateTime currentTime;
+
+		@BeforeEach
+		void setUp() {
+			currentTime = LocalDateTime.now();
+			electionStartTime = currentTime.minusSeconds(3600);
+			electionEndTime = currentTime.plusSeconds(3600);
+			ballotBoxEntity = mock(BallotBoxEntity.class);
+			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
+
+			when(electionContextEntity.getStartTime()).thenReturn(electionStartTime);
+			when(electionContextEntity.getFinishTime()).thenReturn(electionEndTime);
+			when(ballotBoxService.getBallotBox(any(VerificationCardSetEntity.class))).thenReturn(ballotBoxEntity);
+			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
+			when(verificationCardService.getVerificationCardEntity(anyString()).getVerificationCardSetEntity()).thenReturn(
+					new VerificationCardSetEntity());
+		}
+
+		@Test
+		@DisplayName("Voting at the start of the election event works.")
+		void votingAtTheBeginOfElectionWorks() {
+			// given
+			when(ballotBoxEntity.isMixed()).thenReturn(false);
+			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
+
+			// when / then
+			assertDoesNotThrow(() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime));
+		}
+
+		@Test
+		@DisplayName("Voting at the end of the election event works.")
+		void votingAtTheEndOfElectionWorks() {
+			// given
+			when(ballotBoxEntity.isMixed()).thenReturn(false);
+			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
+
+			// when / then
+			assertDoesNotThrow(() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime));
+		}
+
+		@Test
+		@DisplayName("Voting before the election event fails.")
+		void votingBeforeElectionFails() {
+			// given
+			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
+			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
+
+			// when
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime.minusSeconds(1)));
+
+			// then
+			assertThat(exception.getMessage()).isEqualTo(
+					format("Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, "
+									+ "startTime: %s, finishTime: %s, gracePeriod: %s]", ANY_ID, ANY_ID, ANY_ID, electionStartTime, electionEndTime,
+							GRACE_PERIOD));
+		}
+
+		@Test
+		@DisplayName("Voting after the election event period fails.")
+		void votingAfterElectionFails() {
+			// given
+			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
+			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
+
+			// when
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID,
+							() -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1)));
+
+			// then
+			assertThat(exception.getMessage()).isEqualTo(
+					format("Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, "
+									+ "startTime: %s, finishTime: %s, gracePeriod: %s]", ANY_ID, ANY_ID, ANY_ID, electionStartTime, electionEndTime,
+							GRACE_PERIOD));
+		}
+
+		@Test
+		@DisplayName("Voting in a mixed ballot box fails.")
+		void votingInMixedBallotBoxFails() {
+			// given
+			when(ballotBoxEntity.isMixed()).thenReturn(true);
+			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
+
+			// when
+			final IllegalStateException exception = assertThrows(IllegalStateException.class,
+					() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> currentTime));
+
+			// then
+			assertThat(exception.getMessage()).isEqualTo(
+					format("Impossible to confirm vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
+							ANY_ID, ANY_ID, ANY_ID));
+		}
+	}
+}

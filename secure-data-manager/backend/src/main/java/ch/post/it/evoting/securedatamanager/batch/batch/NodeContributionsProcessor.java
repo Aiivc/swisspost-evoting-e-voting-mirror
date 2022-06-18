@@ -13,13 +13,14 @@ import java.util.List;
 import org.springframework.batch.core.configuration.annotation.JobScope;
 import org.springframework.batch.item.ItemProcessor;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
@@ -29,13 +30,14 @@ import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdVal
  */
 @Service
 @JobScope
+@ConditionalOnProperty("role.isConfig")
 public class NodeContributionsProcessor implements ItemProcessor<NodeContributions, List<VerificationCardIdValues>> {
 
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	public NodeContributionsProcessor(
 			@Qualifier("keystoreServiceSdmConfig")
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 
 		this.signatureKeystoreService = signatureKeystoreService;
 

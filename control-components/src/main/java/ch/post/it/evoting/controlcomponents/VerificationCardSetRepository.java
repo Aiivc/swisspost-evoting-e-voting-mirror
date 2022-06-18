@@ -18,4 +18,5 @@ public interface VerificationCardSetRepository extends CrudRepository<Verificati
 
 	boolean existsByVerificationCardSetId(final String verificationCardSetId);
 
+	int countAllByElectionEventEntity_ElectionEventId(final String electionEventId);
 }

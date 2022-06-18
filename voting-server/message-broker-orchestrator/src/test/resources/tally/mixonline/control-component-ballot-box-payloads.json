@@ -1,0 +1,58 @@
+[
+	{
+		"encryptionGroup": {
+			"p": "0x3B",
+			"q": "0x1D",
+			"g": "0x3"
+		},
+		"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",
+		"ballotBoxId": "e3e3c2fd8a16489291c5c2222222222e",
+		"nodeId": 1,
+		"confirmedEncryptedVotes": [],
+		"signature": {
+			"signatureContents": "BaWZPzvnlaxcKRX25x4Q4t6D1z96ltSUYeJoLA5T0ic="
+		}
+	},
+	{
+		"encryptionGroup": {
+			"p": "0x3B",
+			"q": "0x1D",
+			"g": "0x3"
+		},
+		"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",
+		"ballotBoxId": "e3e3c2fd8a16489291c5c2222222222e",
+		"nodeId": 2,
+		"confirmedEncryptedVotes": [],
+		"signature": {
+			"signatureContents": "BaWZPzvnlaxcKRX25x4Q4t6D1z96ltSUYeJoLA5T0ic="
+		}
+	},
+	{
+		"encryptionGroup": {
+			"p": "0x3B",
+			"q": "0x1D",
+			"g": "0x3"
+		},
+		"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",
+		"ballotBoxId": "e3e3c2fd8a16489291c5c2222222222e",
+		"nodeId": 3,
+		"confirmedEncryptedVotes": [],
+		"signature": {
+			"signatureContents": "BaWZPzvnlaxcKRX25x4Q4t6D1z96ltSUYeJoLA5T0ic="
+		}
+	},
+	{
+		"encryptionGroup": {
+			"p": "0x3B",
+			"q": "0x1D",
+			"g": "0x3"
+		},
+		"electionEventId": "e3e3c2fd8a16489291c5c24e7b74b26e",
+		"ballotBoxId": "e3e3c2fd8a16489291c5c2222222222e",
+		"nodeId": 4,
+		"confirmedEncryptedVotes": [],
+		"signature": {
+			"signatureContents": "BaWZPzvnlaxcKRX25x4Q4t6D1z96ltSUYeJoLA5T0ic="
+		}
+	}
+]

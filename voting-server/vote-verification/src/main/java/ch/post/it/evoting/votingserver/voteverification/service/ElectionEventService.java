@@ -24,18 +24,18 @@ import ch.post.it.evoting.votingserver.voteverification.infrastructure.persisten
 @Stateless
 public class ElectionEventService {
 
-	private final ElectionEventRepository electionEventEncryptionParametersRepository;
+	private final ElectionEventRepository electionEventRepository;
 	private final ObjectMapper objectMapper;
 
 	@Inject
 	ElectionEventService(final ElectionEventRepository electionEventRepository,
 			final ObjectMapper objectMapper) {
-		this.electionEventEncryptionParametersRepository = electionEventRepository;
+		this.electionEventRepository = electionEventRepository;
 		this.objectMapper = objectMapper;
 	}
 
 	/**
-	 * Saves the given election event encryption parameters.
+	 * Saves the given election event.
 	 *
 	 * @param electionEventId the election event identifier. Must be non-null.
 	 * @param encryptionGroup the G<sub>q</sub> group. Must be non-null.
@@ -46,32 +46,32 @@ public class ElectionEventService {
 		checkNotNull(electionEventId);
 		checkNotNull(encryptionGroup);
 
-		final ElectionEventEntity encryptionParametersEntity = new ElectionEventEntity();
-		encryptionParametersEntity.setElectionEventId(electionEventId);
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity();
+		electionEventEntity.setElectionEventId(electionEventId);
 
 		final byte[] encryptionGroupBytes;
 		try {
 			encryptionGroupBytes = objectMapper.writeValueAsBytes(encryptionGroup);
-		} catch (JsonProcessingException e) {
+		} catch (final JsonProcessingException e) {
 			throw new IllegalArgumentException("Encryption group could not be deserialized.", e);
 		}
-		encryptionParametersEntity.setEncryptionGroup(encryptionGroupBytes);
+		electionEventEntity.setEncryptionGroup(encryptionGroupBytes);
 
-		return electionEventEncryptionParametersRepository.save(encryptionParametersEntity);
+		return electionEventRepository.save(electionEventEntity);
 	}
 
 	/**
-	 * Retrieves the election event encryption parameters for a given election event id.
+	 * Retrieves the election event entity for a given election event id.
 	 *
 	 * @param electionEventId the election event id.
 	 * @return the election event context.
 	 * @throws ResourceNotFoundException if the election event context does not exist for the given id.
 	 */
-	public ElectionEventEntity retrieveElectionEventEncryptionParameters(final String electionEventId)
+	public ElectionEventEntity retrieveElectionEventEntity(final String electionEventId)
 			throws ResourceNotFoundException {
 		validateUUID(electionEventId);
 
 		// retrieve the election event context
-		return electionEventEncryptionParametersRepository.findByElectionEventId(electionEventId);
+		return electionEventRepository.findByElectionEventId(electionEventId);
 	}
 }

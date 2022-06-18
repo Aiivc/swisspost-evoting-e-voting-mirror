@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.stringToByteArray;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -17,27 +16,27 @@ import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
 
-import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Service;
 
 import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
-import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 
 /**
@@ -53,26 +52,24 @@ public class GenCMTableService {
 
 	private static final int KEY_DERIVATION_BYTE_LENGTH = 32;
 
-	private final KDFService kdfService;
-	private final HashService hashService;
+	private final KeyDerivation keyDerivation;
+	private final Hash hash;
 	private final BallotService ballotService;
 	private final Random random;
-	private final ElGamalService elGamalService;
-	private final SymmetricService symmetricService;
-
-	public GenCMTableService(final KDFService kdfService,
-			@Qualifier("cryptoPrimitivesHashService")
-			final HashService hashService,
+	private final ElGamal elGamal;
+	private final Symmetric symmetric;
+	public GenCMTableService(final KeyDerivation keyDerivation,
+			final Hash hash,
 			final BallotService ballotService,
 			final Random random,
-			final ElGamalService elGamalService,
-			final SymmetricService symmetricService) {
-		this.kdfService = kdfService;
-		this.hashService = hashService;
+			final ElGamal elGamal,
+			final Symmetric symmetric) {
+		this.keyDerivation = keyDerivation;
+		this.hash = hash;
 		this.ballotService = ballotService;
 		this.random = random;
-		this.elGamalService = elGamalService;
-		this.symmetricService = symmetricService;
+		this.elGamal = elGamal;
+		this.symmetric = symmetric;
 	}
 
 	/**
@@ -127,37 +124,37 @@ public class GenCMTableService {
 		for (int id = 0; id < N_E; id++) {
 
 			final List<String> CC_id = random.genUniqueDecimalStrings(L_CC, n);
-			final ElGamalMultiRecipientMessage pC_id = elGamalService.getMessage(c_pC.get(id), sk_setup);
+			final ElGamalMultiRecipientMessage pC_id = elGamal.getMessage(c_pC.get(id), sk_setup);
 
 			final String vc_id = vc.get(id);
 
 			for (int k = 0; k < n; k++) {
 				final GqElement pC_id_k = pC_id.get(k);
-				final byte[] lCC_id_k = hashService.recursiveHash(pC_id_k, HashableString.from(vc_id), HashableString.from(ee),
+				final byte[] lCC_id_k = hash.recursiveHash(pC_id_k, HashableString.from(vc_id), HashableString.from(ee),
 						HashableString.from(combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k)));
 
-				final byte[] skcc_id_k = kdfService.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTE_LENGTH);
+				final byte[] skcc_id_k = keyDerivation.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTE_LENGTH);
 
-				final SymmetricCiphertext ctCC_id_k = symmetricService.genCiphertextSymmetric(skcc_id_k, stringToByteArray(CC_id.get(k)),
+				final SymmetricCiphertext ctCC_id_k = symmetric.genCiphertextSymmetric(skcc_id_k, Conversions.stringToByteArray(CC_id.get(k)),
 						Collections.emptyList());
 
-				final String lCC_id_k_HB64 = Base64.getEncoder().encodeToString(hashService.recursiveHash(HashableByteArray.from(lCC_id_k)));
+				final String lCC_id_k_HB64 = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lCC_id_k)));
 				final String ctCC_id_k_B64 = Base64.getEncoder().encodeToString(Bytes.concat(ctCC_id_k.getCiphertext(), ctCC_id_k.getNonce()));
 				CMtable.put(lCC_id_k_HB64, ctCC_id_k_B64);
 			}
 
 			final GqElement pVCC_id = pVCC.get(id);
 
-			final byte[] lVCC_id = hashService.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
+			final byte[] lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
 
 			final String VCC_id = random.genUniqueDecimalStrings(L_VCC, 1).get(0);
 
-			final byte[] skvcc_id = kdfService.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTE_LENGTH);
+			final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTE_LENGTH);
 
-			final SymmetricCiphertext ctVCC_id = symmetricService.genCiphertextSymmetric(skvcc_id, stringToByteArray(VCC_id),
+			final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id),
 					Collections.emptyList());
 
-			final String lVCC_id_HB64 = Base64.getEncoder().encodeToString(hashService.recursiveHash(HashableByteArray.from(lVCC_id)));
+			final String lVCC_id_HB64 = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
 			final String ctVCC_id_B64 = Base64.getEncoder().encodeToString(Bytes.concat(ctVCC_id.getCiphertext(), ctVCC_id.getNonce()));
 			CMtable.put(lVCC_id_HB64, ctVCC_id_B64);
 

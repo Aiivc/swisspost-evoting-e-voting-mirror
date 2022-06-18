@@ -6,13 +6,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.14.3.0</version>
+		<version>0.15.0.0</version>
 		<relativePath>../evoting-dependencies</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.cryptolib</groupId>
 	<artifactId>cryptolib</artifactId>
-	<version>0.14.3.0</version>
+	<version>0.15.0.0</version>
 	<packaging>jar</packaging>
 	<name>CryptoLib</name>
 
@@ -27,7 +27,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
-			<artifactId>bcpkix-jdk15on</artifactId>
+			<artifactId>bcpkix-jdk18on</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
@@ -39,7 +39,7 @@
 		</dependency>
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
-			<artifactId>bcprov-jdk15on</artifactId>
+			<artifactId>bcprov-jdk18on</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>commons-io</groupId>

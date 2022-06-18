@@ -33,7 +33,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
 import ch.post.it.evoting.config.Application;
 import ch.post.it.evoting.config.ConfigurationCommandLine;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 
 @SpringJUnitConfig(classes = Application.class)
 class KeyStoreTest {
@@ -42,7 +42,7 @@ class KeyStoreTest {
 	Path tempDir;
 
 	@Autowired
-	RandomService randomService;
+	Random random;
 
 	@Autowired
 	private ConfigurationCommandLine commandLine;
@@ -97,7 +97,8 @@ class KeyStoreTest {
 			assertThat(privateKey).isNotNull();
 			assertThat(publicKey).isNotNull();
 
-			final byte[] challenge = randomService.randomBytes(1000);
+			final byte[] challenge = new byte[1000];
+			new java.util.Random().nextBytes(challenge);
 
 			final Signature sig = Signature.getInstance("SHA256withRSA");
 			sig.initSign(privateKey);

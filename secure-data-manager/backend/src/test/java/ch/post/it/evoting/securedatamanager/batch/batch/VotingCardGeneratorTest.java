@@ -47,6 +47,8 @@ import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalKeyPair;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -55,7 +57,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
@@ -101,6 +103,9 @@ class VotingCardGeneratorTest {
 
 	private static Path tempDir;
 
+	@Autowired
+	private ElGamal elGamal;
+
 	@BeforeAll
 	static void setup(
 			@TempDir
@@ -118,11 +123,11 @@ class VotingCardGeneratorTest {
 		final GqElement powerOfPrime = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
 		final ZqElement r1 = ZqElement.create(random.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
-		final ElGamalMultiRecipientCiphertext preChoiceReturnCodes = ElGamalMultiRecipientCiphertext.getCiphertext(
+		final ElGamalMultiRecipientCiphertext preChoiceReturnCodes = elGamal.getCiphertext(
 				new ElGamalMultiRecipientMessage(singletonList(powerOfPrime)), r1, publicKey);
 		final GqElement computedBck = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
 		final ZqElement r2 = ZqElement.create(random.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
-		final ElGamalMultiRecipientCiphertext castReturnCode = ElGamalMultiRecipientCiphertext.getCiphertext(
+		final ElGamalMultiRecipientCiphertext castReturnCode = elGamal.getCiphertext(
 				new ElGamalMultiRecipientMessage(singletonList(computedBck)), r2, publicKey);
 
 		when(verificationCardIdValuesMock.getVerificationCardId()).thenReturn(VERIFICATION_CARD_ID);
@@ -318,7 +323,12 @@ class VotingCardGeneratorTest {
 
 		@Bean
 		Random random() {
-			return new RandomService();
+			return RandomFactory.createRandom();
+		}
+
+		@Bean
+		ElGamal elGamal() {
+			return ElGamalFactory.createElGamal();
 		}
 	}
 }

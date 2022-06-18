@@ -3,14 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
@@ -20,10 +20,10 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 @Service
 public class GenerateVerificationCardSetKeysService {
 
-	private final ElGamalService elGamalService;
+	private final ElGamal elGamal;
 
-	public GenerateVerificationCardSetKeysService(final ElGamalService elGamalService) {
-		this.elGamalService = elGamalService;
+	public GenerateVerificationCardSetKeysService(final ElGamal elGamal) {
+		this.elGamal = elGamal;
 	}
 
 	/**
@@ -43,11 +43,11 @@ public class GenerateVerificationCardSetKeysService {
 		checkArgument(ccrjChoiceReturnCodesEncryptionPublicKeys.size() == 4,
 				"There must be exactly 4 CCR_j Choice Return Codes encryption public keys.");
 
-		final int phi = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+		final int phi = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 		checkArgument(ccrjChoiceReturnCodesEncryptionPublicKeys.getElementSize() == phi,
 				"The CCR_j Choice Return Codes encryption public keys must be of size %s", phi);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> pk_CCR_vector = ccrjChoiceReturnCodesEncryptionPublicKeys;
 
-		return elGamalService.combinePublicKeys(pk_CCR_vector);
+		return elGamal.combinePublicKeys(pk_CCR_vector);
 	}
 }

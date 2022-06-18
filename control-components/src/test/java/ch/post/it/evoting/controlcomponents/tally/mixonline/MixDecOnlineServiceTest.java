@@ -21,25 +21,26 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
 @DisplayName("mixDecOnline with")
 class MixDecOnlineServiceTest {
 
 	private static final int UUID_LENGTH = 32;
 	private static final SecureRandom RANDOM = new SecureRandom();
-	private static final RandomService RANDOM_SERVICE = new RandomService();
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
 	private static final GqGroup GQ_GROUP = GroupTestData.getLargeGqGroup();
 
 	private BallotBoxService ballotBoxService;
@@ -60,8 +61,8 @@ class MixDecOnlineServiceTest {
 		mu = delta + RANDOM.nextInt(5);
 		nodeId = RANDOM.nextInt(4) + 1;
 		ballotBoxService = mock(BallotBoxService.class);
-		mixDecOnlineService = new MixDecOnlineService(ballotBoxService, new MixnetService(), new ZeroKnowledgeProofService(),
-				new ElGamalService(), nodeId);
+		mixDecOnlineService = new MixDecOnlineService(ballotBoxService, MixnetFactory.createMixnet(), ZeroKnowledgeProofFactory.createZeroKnowledgeProof(),
+				ElGamalFactory.createElGamal(), nodeId);
 		mixDecryptContext = generateMixDecryptContext(l);
 		mixDecryptInput = generateMixDecryptInput(n, l, mu, delta, nodeId);
 	}

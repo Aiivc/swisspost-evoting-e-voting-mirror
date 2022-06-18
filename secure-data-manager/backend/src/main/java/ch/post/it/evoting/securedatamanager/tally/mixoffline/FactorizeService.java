@@ -15,10 +15,10 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupElement;
+import ch.post.it.evoting.cryptoprimitives.math.Primes;
 import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
 
 @Service
@@ -53,7 +53,7 @@ class FactorizeService {
 		final HashSet<GqElement> distinctEncodingPrimes = new HashSet<>(encodingPrimes);
 		checkArgument(distinctEncodingPrimes.size() == encodingPrimes.size(), "The encoding primes must not contain duplicates.");
 
-		final boolean areAllPrimes = encodingPrimes.stream().map(GqElement::getValue).allMatch(BigIntegerOperationsService::isSmallPrime);
+		final boolean areAllPrimes = encodingPrimes.stream().map(GqElement::getValue).allMatch(Primes::isSmallPrime);
 		checkArgument(areAllPrimes, "The encoding primes must contain only prime numbers.");
 
 		// Cross group checking.

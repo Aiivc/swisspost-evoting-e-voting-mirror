@@ -9,7 +9,6 @@
     "defaultTitle": "Election Authority legislative2017T2",
     "defaultDescription": "Election Authority legislative2017T2",
     "alias": "EA_legislative2017T2",
-    "minimumThreshold": "1",
     "electoralBoard": [
       "MEMBER 1",
       "MEMBER 2"
@@ -29,7 +28,6 @@
     "defaultTitle": "Election Authority legislative2017T2",
     "defaultDescription": "Election Authority legislative2017T2",
     "alias": "EA_legislative2017T2",
-    "minimumThreshold": "1",
     "electoralBoard": [
       "MEMBER 1",
       "MEMBER 2"
@@ -49,7 +47,6 @@
     "defaultTitle": "Election Authority legislative2017T2",
     "defaultDescription": "Election Authority legislative2017T2",
     "alias": "EA_legislative2017T2",
-    "minimumThreshold": "1",
     "electoralBoard": [
       "MEMBER 1",
       "MEMBER 2"

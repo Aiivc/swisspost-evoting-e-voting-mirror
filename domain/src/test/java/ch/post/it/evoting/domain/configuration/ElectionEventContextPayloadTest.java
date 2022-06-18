@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
-import java.security.cert.X509Certificate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,15 +25,17 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.SerializationUtils;
@@ -42,9 +43,9 @@ import ch.post.it.evoting.domain.SerializationUtils;
 class ElectionEventContextPayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
-	private static final HashService hashService = HashService.getInstance();
+	private static final Hash hash = HashFactory.createHash();
 	private final static GqGroup encryptionGroup = SerializationUtils.getGqGroup();
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static ElectionEventContextPayload electionEventContextPayload;
 	private static ObjectNode rootNode;
 
@@ -66,15 +67,15 @@ class ElectionEventContextPayloadTest {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
-		final ElGamalService elGamalService = new ElGamalService();
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
+		final ElGamal elGamal = ElGamalFactory.createElGamal();
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
 						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmElectionPublicKeys);
+		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmElectionPublicKeys);
 
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
@@ -84,10 +85,9 @@ class ElectionEventContextPayloadTest {
 
 		electionEventContextPayload = new ElectionEventContextPayload(encryptionGroup, electionEventContext);
 
-		final byte[] payloadHash = hashService.recursiveHash(electionEventContextPayload);
+		final byte[] payloadHash = hash.recursiveHash(electionEventContextPayload);
 
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate });
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		electionEventContextPayload.setSignature(signature);
 
 		// Create expected Json.
@@ -101,10 +101,12 @@ class ElectionEventContextPayloadTest {
 		final ArrayNode verificationCardSetContextsNodes = mapper.createArrayNode();
 		for (final VerificationCardSetContext verificationCardSetContext : verificationCardSetContexts) {
 			final ObjectNode verificationCardSetContextNode = mapper.createObjectNode();
-			verificationCardSetContextNode.put("verificationCardSetId", verificationCardSetContext.getVerificationCardSetId());
-			verificationCardSetContextNode.put("ballotBoxId", verificationCardSetContext.getBallotBoxId());
-			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.getTestBallotBox());
-			verificationCardSetContextNode.put("numberOfWriteInFields", verificationCardSetContext.getNumberOfWriteInFields());
+			verificationCardSetContextNode.put("verificationCardSetId", verificationCardSetContext.verificationCardSetId());
+			verificationCardSetContextNode.put("ballotBoxId", verificationCardSetContext.ballotBoxId());
+			verificationCardSetContextNode.put("testBallotBox", verificationCardSetContext.testBallotBox());
+			verificationCardSetContextNode.put("numberOfWriteInFields", verificationCardSetContext.numberOfWriteInFields());
+			verificationCardSetContextNode.put("numberOfVotingCards", verificationCardSetContext.numberOfVotingCards());
+			verificationCardSetContextNode.put("gracePeriod", verificationCardSetContext.gracePeriod());
 			verificationCardSetContextsNodes.add(verificationCardSetContextNode);
 		}
 		electionEventContextNode.set("verificationCardSetContexts", verificationCardSetContextsNodes);
@@ -225,22 +227,31 @@ class ElectionEventContextPayloadTest {
 		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
 		final boolean testBallotBox = Math.random() < 0.5;
 		final int numberOfWriteInFields = 1;
-		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);
+		final int numberOfVotingCards = 10;
+		final int gracePeriod = 900;
+		return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberOfVotingCards,
+				gracePeriod);
 	}
 
 	@Test
 	@DisplayName("test ElectionEventContext constructor validation")
 	void testInvalidElectionEventContext() {
-		final VerificationCardSetContext verificationCardSetContextOne = new VerificationCardSetContext("verificationCardSetId1", "ballotBoxId1",
-				false, 0);
-		final VerificationCardSetContext verificationCardSetContextTwo = new VerificationCardSetContext("verificationCardSetId1", "ballotBoxId2",
-				true, 0);
-		final VerificationCardSetContext verificationCardSetContextThree = new VerificationCardSetContext("verificationCardSetId2", "ballotBoxId1",
-				false, 2);
-		final VerificationCardSetContext verificationCardSetContextFour = new VerificationCardSetContext("verificationCardSetId2", "ballotBoxId4",
-				true, 2);
-		final VerificationCardSetContext verificationCardSetContextFive = new VerificationCardSetContext("verificationCardSetId2", "ballotBoxId4",
-				true, -2);
+		final String verificationCardSetId1 = random.genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId2 = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId1 = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId2 = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxId4 = random.genRandomBase16String(32).toLowerCase();
+
+		final VerificationCardSetContext verificationCardSetContextOne = new VerificationCardSetContext(verificationCardSetId1, ballotBoxId1,
+				false, 0, 10, 900);
+		final VerificationCardSetContext verificationCardSetContextTwo = new VerificationCardSetContext(verificationCardSetId1, ballotBoxId2,
+				true, 0, 10, 900);
+		final VerificationCardSetContext verificationCardSetContextThree = new VerificationCardSetContext(verificationCardSetId2, ballotBoxId1,
+				false, 2, 10, 900);
+		final VerificationCardSetContext verificationCardSetContextFour = new VerificationCardSetContext(verificationCardSetId2, ballotBoxId4,
+				true, 2, 10, 900);
+		final VerificationCardSetContext verificationCardSetContextFive = new VerificationCardSetContext(verificationCardSetId2, ballotBoxId4,
+				true, -2, 10, 900);
 
 		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 

@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2022. Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.byteArrayToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -17,13 +17,13 @@ import java.util.TreeMap;
 
 import javax.inject.Inject;
 
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 
 /**
@@ -34,13 +34,15 @@ public class ExtractVCCService {
 	public static final int NUMBER_OF_CONTROL_COMPONENTS = 4;
 	private static final int KEY_DERIVATION_BYTES_LENGTH = 32;
 
-	private final HashService hashService;
-	private final SymmetricService symmetricService;
+	private final Hash hash;
+	private final Symmetric symmetric;
+	private final KeyDerivation keyDerivation;
 
 	@Inject
-	public ExtractVCCService(final HashService hashService, final SymmetricService symmetricService) {
-		this.hashService = hashService;
-		this.symmetricService = symmetricService;
+	public ExtractVCCService(final Hash hash, final Symmetric symmetric, KeyDerivation keyDerivation) {
+		this.hash = hash;
+		this.keyDerivation = keyDerivation;
+		this.symmetric = symmetric;
 	}
 
 	/**
@@ -72,9 +74,9 @@ public class ExtractVCCService {
 		// Operations.
 		final GqElement pVCC_id = input.getLongVoteCastReturnCodeShares().stream().reduce(identity, GqElement::multiply);
 
-		final byte[] lVCC_id = hashService.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
+		final byte[] lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
 
-		final String key = Base64.getEncoder().encodeToString(hashService.recursiveHash(HashableByteArray.from(lVCC_id)));
+		final String key = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
 
 		if (!CMtable.containsKey(key)) {
 			throw new ResourceNotFoundException(
@@ -88,15 +90,15 @@ public class ExtractVCCService {
 
 			final int length = ctVCC_id_combined.length;
 
-			final int split = length - symmetricService.getNonceLength();
+			final int split = length - symmetric.getNonceLength();
 
 			final byte[] ctVCC_id_ciphertext = Arrays.copyOfRange(ctVCC_id_combined, 0, split);
 
 			final byte[] ctVCC_id_nonce = Arrays.copyOfRange(ctVCC_id_combined, split, length);
 
-			final byte[] skvcc_id = KDFService.getInstance().KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
+			final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
-			final byte[] VCC_id_plaintext = symmetricService.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce,
+			final byte[] VCC_id_plaintext = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce,
 					Collections.emptyList());
 
 			final String VCC_id = byteArrayToString(VCC_id_plaintext);

@@ -66,17 +66,13 @@ const OV = {
 	},
 
 	// message processing API / vote cycle
-	processInformationsResponse: require('./client/request-ballot.js')
-		.processInformationsResponse,
-	processTokensResponse: require('./client/request-ballot.js')
-		.processTokensResponse,
+	processInformationsResponse: require('./client/request-ballot.js').processInformationsResponse,
+	processTokensResponse: require('./client/request-ballot.js').processTokensResponse,
 	createConfirmRequest: require('./client/confirm-vote.js').createConfirmRequest,
-	processConfirmResponse: require('./client/confirm-vote.js')
-		.processConfirmResponse,
+	processConfirmResponse: require('./client/confirm-vote.js').processConfirmResponse,
 
 	// message processing API / cycle completions
-	processCastCodeResponse: require('./client/confirm-vote.js')
-		.processConfirmResponse,
+	processCastCodeResponse: require('./client/confirm-vote.js').processConfirmResponse,
 
 	// parsers
 
@@ -86,8 +82,7 @@ const OV = {
 	parseStartVotingKey: require('./parsers/start-voting-key.js'),
 	parseServerChallenge: require('./parsers/challenge.js'),
 	parseBallotResponse: require('./parsers/ballot-response.js'),
-	parseTokenResponse: require('./parsers/auth-token.js')
-		.validateAuthTokenResponse,
+	parseTokenResponse: require('./parsers/auth-token.js').validateAuthTokenResponse,
 	parseToken: require('./parsers/auth-token.js').validateAuthToken,
 	parseCastResponse: require('./parsers/cast-response.js'),
 	parseVerificationCard: require('./parsers/verification-card.js'),

@@ -10,17 +10,11 @@ import java.security.SignatureException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -32,26 +26,24 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
  * This is an application service that deals with the computation of voting card data.
  */
 @Service
-@ConditionalOnProperty("role.isConfig")
 public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetComputationService.class);
 
-	@Autowired
-	IdleStatusService idleStatusService;
+	private final IdleStatusService idleStatusService;
+	private final ConfigurationEntityStatusService configurationEntityStatusService;
+	private final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService;
+	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 
-	@Autowired
-	private ConfigurationEntityStatusService configurationEntityStatusService;
-
-	@Autowired
-	private VotingCardSetChoiceCodesService votingCardSetChoiceCodesService;
-
-	@Autowired
-	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
-
-	@Autowired
-	@Qualifier("keystoreServiceSdmConfig")
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	public VotingCardSetComputationService(final IdleStatusService idleStatusService,
+			final ConfigurationEntityStatusService configurationEntityStatusService,
+			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
+			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
+		this.idleStatusService = idleStatusService;
+		this.configurationEntityStatusService = configurationEntityStatusService;
+		this.votingCardSetChoiceCodesService = votingCardSetChoiceCodesService;
+		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
+	}
 
 	/**
 	 * Compute a voting card set.
@@ -87,25 +79,11 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 			final int chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
 			for (int i = 0; i < chunkCount; i++) {
 				// Retrieve the payload.
-				final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileSystemRepository.retrieve(electionEventId,
-						verificationCardSetId, i);
+				final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileSystemRepository.retrieve(
+						electionEventId, verificationCardSetId, i);
 
-				// Validate the signature.
-
-				final boolean isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload,
-						ChannelSecurityContextData.setupComponentVerificationData(electionEventId, verificationCardSetId),
-						payload.getSignature().signatureContents());
-
-				if (isSignatureValid) {
-					// The signature is valid, send chunk for processing.
-					votingCardSetChoiceCodesService.sendToCompute(payload);
-					LOGGER.info("Chunk {}/{} from voting card set {} was sent", i + 1, chunkCount, votingCardSetId);
-				} else {
-					// The signature is not valid: do not send.
-					final String cause = String.format("Chunk %s/%s from voting card set %s was NOT sent: signature is not valid", i + 1, chunkCount,
-							votingCardSetId);
-					throw new SignatureException(cause);
-				}
+				// Send chunk for processing.
+				votingCardSetChoiceCodesService.sendToCompute(payload);
 			}
 
 			// All chunks have been sent, update status.

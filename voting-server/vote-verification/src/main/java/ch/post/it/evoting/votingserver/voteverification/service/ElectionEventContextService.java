@@ -45,17 +45,17 @@ public class ElectionEventContextService {
 
 	private final ObjectMapper objectMapper;
 	private final ElectionEventContextRepository electionEventContextRepository;
-	private final ElectionEventService encryptionParametersService;
+	private final ElectionEventService electionEventService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 
 	@Inject
 	ElectionEventContextService(final ObjectMapper objectMapper,
 			final ElectionEventContextRepository electionEventContextRepository,
-			final ElectionEventService encryptionParametersService,
+			final ElectionEventService electionEventService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
 		this.objectMapper = objectMapper;
 		this.electionEventContextRepository = electionEventContextRepository;
-		this.encryptionParametersService = encryptionParametersService;
+		this.electionEventService = electionEventService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 	}
 
@@ -103,8 +103,7 @@ public class ElectionEventContextService {
 			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectoralBoardPublicKey());
 			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectionPublicKey());
 			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getChoiceReturnCodesEncryptionPublicKey());
-			electionEventEntity = encryptionParametersService.retrieveElectionEventEncryptionParameters(
-					electionEventContext.getElectionEventId());
+			electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.getElectionEventId());
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize election event context.", e);
 		} catch (final ResourceNotFoundException e) {
@@ -143,9 +142,9 @@ public class ElectionEventContextService {
 
 		// retrieve the election event context
 		final ElectionEventContextEntity electionEventContextEntity;
-		final ElectionEventEntity encryptionParametersEntity = encryptionParametersService.retrieveElectionEventEncryptionParameters(electionEventId);
+		final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
 		try {
-			electionEventContextEntity = electionEventContextRepository.findByElectionEventId(encryptionParametersEntity);
+			electionEventContextEntity = electionEventContextRepository.findByElectionEvent(electionEventEntity);
 			LOGGER.info("Election event context found. [electionEventId: {}]", electionEventId);
 		} catch (final ResourceNotFoundException e) {
 			LOGGER.error("Election event context not found. [electionEventId: {}]", electionEventId);
@@ -153,11 +152,11 @@ public class ElectionEventContextService {
 		}
 
 		// retrieve group
-		final byte[] encryptionGroupBytes = encryptionParametersEntity.getEncryptionGroup();
+		final byte[] encryptionGroupBytes = electionEventEntity.getEncryptionGroup();
 		final GqGroup gqGroup;
 		try {
 			gqGroup = objectMapper.readValue(encryptionGroupBytes, GqGroup.class);
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException("Could not retrieve the group.", e);
 		}
 		LOGGER.info("Successfully retrieved the group.");

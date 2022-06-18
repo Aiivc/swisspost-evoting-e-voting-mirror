@@ -21,7 +21,7 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
@@ -29,18 +29,18 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 public class VerifyLVCCHashAlgorithm {
 
 	private final int nodeId;
-	private final HashService hashService;
+	private final Hash hash;
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 
 	public VerifyLVCCHashAlgorithm(
 			@Value("${nodeID}")
 			final int nodeId,
-			final HashService hashService,
+			final Hash hash,
 			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardStateService verificationCardStateService) {
 		this.nodeId = nodeId;
-		this.hashService = hashService;
+		this.hash = hash;
 		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
 	}
@@ -75,7 +75,7 @@ public class VerifyLVCCHashAlgorithm {
 		final HashableString hlVCC_id_2 = HashableString.from(hlVCC.get(1));
 		final HashableString hlVCC_id_3 = HashableString.from(hlVCC.get(2));
 		final HashableString hlVCC_id_4 = HashableString.from(hlVCC.get(3));
-		final String hhlVCC_id = Base64.getEncoder().encodeToString(hashService.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
+		final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
 		if (L_lVCC.contains(hhlVCC_id)) {
 			verificationCardStateService.setConfirmed(vc_id);
 			return true;

@@ -13,7 +13,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.cert.X509Certificate;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -30,14 +29,15 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.Primes;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
@@ -52,8 +52,8 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("A SetupComponentTallyDataPayloadService")
 class SetupComponentTallyDataPayloadServiceTest {
-	private static final Random random = new RandomService();
-	private static final HashService hashService = HashService.getInstance();
+	private static final Random random = RandomFactory.createRandom();
+	private static final Hash hashService = HashFactory.createHash();
 
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String MISSING_ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
@@ -105,7 +105,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 		do {
 			encodedVotingOption = gqGroupGenerator.genMember();
 		} while (encodedVotingOption.equals(encryptionGroup.getGenerator()) ||
-				!BigIntegerOperationsService.isSmallPrime(encodedVotingOption.getValue()));
+				!Primes.isSmallPrime(encodedVotingOption.getValue()));
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", encodedVotingOption)));
 
@@ -113,8 +113,7 @@ class SetupComponentTallyDataPayloadServiceTest {
 				verificationCardSetId, encryptionGroup, verificationCardIds, verificationCardPublicKeys, primesMappingTable);
 
 		final byte[] payloadHash = hashService.recursiveHash(setupComponentTallyDataPayload);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate });
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		setupComponentTallyDataPayload.setSignature(signature);
 
 		return setupComponentTallyDataPayload;

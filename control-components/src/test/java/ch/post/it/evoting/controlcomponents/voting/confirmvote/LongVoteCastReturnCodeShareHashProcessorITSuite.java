@@ -58,14 +58,11 @@ import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationTestBase {
 
 	private static ContextIds contextIds;
-
+	private static VotingServerConfirmPayload votingServerConfirmPayload;
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
-
 	@Autowired
 	private ObjectMapper objectMapper;
-
-	private static VotingServerConfirmPayload votingServerConfirmPayload;
 
 	@BeforeAll
 	static void setUpAll(
@@ -144,7 +141,7 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 		final ControlComponenthlVCCPayload responsePayload =
 				objectMapper.readValue(response.getBody(), ControlComponenthlVCCPayload.class);
 
-		assertEquals(contextIds, responsePayload.getContextIds());
+		assertEquals(contextIds, responsePayload.getConfirmationKey().contextIds());
 		assertNotNull(responsePayload.getHashLongVoteCastCodeShare());
 	}
 }

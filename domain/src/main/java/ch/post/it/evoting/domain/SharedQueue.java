@@ -4,9 +4,6 @@
 package ch.post.it.evoting.domain;
 
 public class SharedQueue {
-	public static final String CREATE_LVCC_SHARE_REQUEST_PATTERN = "voting.return-codes.CreateLVCCShareRequest.";
-	public static final String CREATE_LVCC_SHARE_RESPONSE_PATTERN = "voting.return-codes.CreateLVCCShareResponse.";
-
 	public static final String CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN = "voting.return-codes.CreateLVCCShareHashRequest.";
 	public static final String CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN = "voting.return-codes.CreateLVCCShareHashResponse.";
 
@@ -40,7 +37,6 @@ public class SharedQueue {
 
 	public static String fromName(final String name) {
 		return switch (name) {
-			case "CREATE_LVCC_SHARE_RESPONSE_PATTERN" -> CREATE_LVCC_SHARE_RESPONSE_PATTERN;
 			case "CREATE_LCC_SHARE_RESPONSE_PATTERN" -> CREATE_LCC_SHARE_RESPONSE_PATTERN;
 			case "GEN_KEYS_CCR_RESPONSE_PATTERN" -> GEN_KEYS_CCR_RESPONSE_PATTERN;
 			case "PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN" -> PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN;

@@ -28,12 +28,13 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -46,8 +47,8 @@ import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
 public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 
 	private static final Map<Integer, MixDecryptResponse> responseMessages = new HashMap<>();
-	private static final RandomService RANDOM_SERVICE = new RandomService();
-	private static final ElGamal elGamalService = new ElGamalService();
+	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
+	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
 	protected static GqGroup gqGroup;
 	protected static String ballotBoxIdToMix;
 	private static ElGamalGenerator elGamalGenerator;
@@ -79,7 +80,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 		// Save verification card sets.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.getVerificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
-			final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
 			verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
 			verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
@@ -89,7 +90,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 		// Save ballot boxes.
 		ballotBoxService.saveFromContexts(verificationCardSetContexts);
 
-		ballotBoxIdToMix = verificationCardSetContexts.get(0).getBallotBoxId();
+		ballotBoxIdToMix = verificationCardSetContexts.get(0).ballotBoxId();
 	}
 
 	@AfterAll
@@ -117,9 +118,9 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 			final int l) {
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = Stream.generate(() -> {
-					final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
-					final String ballotBoxId = new RandomService().genRandomBase16String(32).toLowerCase();
-					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1);
+					final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+					final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1, 10, 900);
 				})
 				.limit(verificationCardSetContextNbr)
 				.toList();
@@ -135,14 +136,14 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmEBElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
 						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmEBElectionPublicKeys);
+		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmEBElectionPublicKeys);
 
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusWeeks(1);

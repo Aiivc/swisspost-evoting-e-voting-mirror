@@ -14,7 +14,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -32,7 +32,7 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 	private final List<String> longVoteCastReturnCodesAllowList;
 
 	@JsonProperty
-	private CryptoPrimitivesPayloadSignature signature;
+	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
 	public SetupComponentLVCCAllowListPayload(
@@ -46,7 +46,7 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 			final List<String> longVoteCastReturnCodesAllowList,
 
 			@JsonProperty("signature")
-			final CryptoPrimitivesPayloadSignature signature) {
+			final CryptoPrimitivesSignature signature) {
 
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
@@ -73,11 +73,11 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 		return longVoteCastReturnCodesAllowList;
 	}
 
-	public CryptoPrimitivesPayloadSignature getSignature() {
+	public CryptoPrimitivesSignature getSignature() {
 		return signature;
 	}
 
-	public void setSignature(final CryptoPrimitivesPayloadSignature signature) {
+	public void setSignature(final CryptoPrimitivesSignature signature) {
 		this.signature = checkNotNull(signature);
 	}
 

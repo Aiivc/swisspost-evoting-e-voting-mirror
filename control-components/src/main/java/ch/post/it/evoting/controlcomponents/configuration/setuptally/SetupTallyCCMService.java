@@ -3,9 +3,10 @@
  */
 package ch.post.it.evoting.controlcomponents.configuration.setuptally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair.genKeyPair;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -15,14 +16,13 @@ import java.util.stream.IntStream;
 
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
@@ -34,15 +34,15 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @SuppressWarnings("java:S117")
 @Service
 public class SetupTallyCCMService {
-	private static final int MU = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+	private static final int MU = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
 	private static final String SETUP_TALLY_CCM = "SetupTallyCCM";
 
-	private final RandomService randomService;
-	private final ZeroKnowledgeProof zeroKnowledgeProofService;
+	private final Random random;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
 
-	public SetupTallyCCMService(final RandomService randomService, final ZeroKnowledgeProof zeroKnowledgeProofService) {
-		this.randomService = randomService;
-		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
+	public SetupTallyCCMService(final Random random, final ZeroKnowledgeProof zeroKnowledgeProof) {
+		this.random = random;
+		this.zeroKnowledgeProof = zeroKnowledgeProof;
 	}
 
 	/**
@@ -63,7 +63,7 @@ public class SetupTallyCCMService {
 		final int j = context.getNodeId();
 
 		// Operation.
-		final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair = genKeyPair(group, MU, randomService);
+		final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair = genKeyPair(group, MU, random);
 
 		final ElGamalMultiRecipientPrivateKey EL_sk_j = ccmjElectionKeyPair.getPrivateKey();
 		final ElGamalMultiRecipientPublicKey EL_pk_j = ccmjElectionKeyPair.getPublicKey();
@@ -72,7 +72,7 @@ public class SetupTallyCCMService {
 		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = IntStream.range(0, MU).mapToObj(i -> {
 			final ZqElement EL_sk_j_i = EL_sk_j.get(i);
 			final GqElement EL_pk_j_i = EL_pk_j.get(i);
-			return zeroKnowledgeProofService.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
+			return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
 		}).collect(toGroupVector());
 
 		return new SetupTallyCCMOutput.Builder()

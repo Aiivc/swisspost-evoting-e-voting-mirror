@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.batch.batch.writers;
 
-import static org.junit.Assert.assertEquals;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.file.Files;
 import java.nio.file.Path;

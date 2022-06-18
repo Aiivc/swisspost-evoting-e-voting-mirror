@@ -1,0 +1,187 @@
+{
+	"encryptionGroup": {
+		"p": "0xB",
+		"q": "0x5",
+		"g": "0x3"
+	},
+	"electionEventContext": {
+		"electionEventId": "1821675c52bc996ffb4e80fa148928ff",
+		"verificationCardSetContexts": [
+			{
+				"verificationCardSetId": "0e7b8bf2e03e07696c8d1a741866e7c8",
+				"ballotBoxId": "75a3be6549588b8d739f709c7a4afb75",
+				"testBallotBox": false,
+				"numberOfWriteInFields": 1,
+				"numberOfVotingCards": 1,
+				"gracePeriod": 900
+			}
+		],
+		"combinedControlComponentPublicKeys": [
+			{
+				"nodeId": 1,
+				"ccrChoiceReturnCodesEncryptionPublicKey": [
+					"0x4",
+					"0x9"
+				],
+				"ccmElectionPublicKey": [
+					"0x4",
+					"0x9"
+				],
+				"schnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
+				]
+			},
+			{
+				"nodeId": 2,
+				"ccrChoiceReturnCodesEncryptionPublicKey": [
+					"0x4",
+					"0x9"
+				],
+				"ccmElectionPublicKey": [
+					"0x4",
+					"0x9"
+				],
+				"schnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
+				]
+			},
+			{
+				"nodeId": 3,
+				"ccrChoiceReturnCodesEncryptionPublicKey": [
+					"0x4",
+					"0x9"
+				],
+				"ccmElectionPublicKey": [
+					"0x4",
+					"0x9"
+				],
+				"schnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
+				]
+			},
+			{
+				"nodeId": 4,
+				"ccrChoiceReturnCodesEncryptionPublicKey": [
+					"0x4",
+					"0x9"
+				],
+				"ccmElectionPublicKey": [
+					"0x4",
+					"0x9"
+				],
+				"schnorrProofs": [
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					},
+					{
+						"_e": "0x2",
+						"_z": "0x2"
+					}
+				]
+			}
+		],
+		"electoralBoardPublicKey": [
+			"0x4",
+			"0x9"
+		],
+		"electionPublicKey": [
+			"0x1",
+			"0x1"
+		],
+		"choiceReturnCodesEncryptionPublicKey": [
+			"0x3",
+			"0x5"
+		],
+		"startTime": [
+			2022,
+			4,
+			1,
+			14,
+			40,
+			44,
+			669000000
+		],
+		"finishTime": [
+			2035,
+			4,
+			8,
+			14,
+			40,
+			44,
+			669000000
+		]
+	},
+	"signature": {
+		"signatureContents": "gB7TjUWV/Wh8NBale/mhsmOGJErBwM5xsFV0xalTMT8="
+	}
+}

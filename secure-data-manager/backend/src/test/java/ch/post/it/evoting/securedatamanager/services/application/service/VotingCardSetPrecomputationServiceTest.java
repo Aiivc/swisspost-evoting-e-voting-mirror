@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022. Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
@@ -55,14 +55,16 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
 import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
@@ -72,8 +74,9 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatOutput;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerDatService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -84,7 +87,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 
 @ExtendWith(MockitoExtension.class)
 class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBase {
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final String RESOURCES_FOLDER_NAME = "GenerateVerificationDataTest";
 	private static final String ADMIN_BOARD_ID = "ADMIN_BOARD_ID";
 	private static final String BALLOT_ID = "BALLOT_ID";
@@ -112,7 +115,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@Mock
 	private BallotService ballotService;
 	@Mock
-	private GenVerDatService genVerDatService;
+	private GenVerDatAlgorithm genVerDatAlgorithm;
 	@Mock
 	private IdleStatusService idleStatusService;
 	@Mock
@@ -120,13 +123,15 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@Mock
 	private EncryptionParametersService encryptionParametersService;
 	@Mock
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 	@Mock
 	private ConfigurationEntityStatusService configurationEntityStatusService;
 	@Mock
 	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 	@Mock
 	private StartVotingKeyService startVotingKeyService;
+	@Mock
+	private VerificationCardSecretKeyService verificationCardSecretKeyService;
 
 	@InjectMocks
 	private VotingCardSetPrecomputationService votingCardSetPrecomputationService;
@@ -135,6 +140,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private PathResolver pathResolver;
 	@Mock
 	private VotingCardSetRepository votingCardSetRepository;
+	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	@Mock
 	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
@@ -171,7 +177,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		when(pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, ELECTION_EVENT_ID, Constants.CONFIG_DIR_NAME_OFFLINE,
 				Constants.SETUP_SECRET_KEY_FILE_NAME)).thenReturn(setupKeyPath);
 
-		when(genVerDatService.genVerDat(anyInt(), any(), any(), any(), any()))
+		when(genVerDatAlgorithm.genVerDat(anyInt(), any(), any(), any(), any()))
 				.thenReturn(getGenVerDatOutput(
 						random.genRandomBase16String(32).toLowerCase(),
 						random.genRandomBase16String(32).toLowerCase(),
@@ -281,7 +287,22 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 			final String startVotingKey = Files.readString(file);
 			assertEquals(startVotingKeyPairs.get(file.getFileName().toString().split("\\.")[0]), startVotingKey);
 		}
+	}
 
+	@Test
+	void persistVerificationCardSecretKeys(
+			@TempDir
+			final Path tempDir) {
+
+		when(pathResolver.resolve(any())).thenReturn(tempDir);
+
+		final GenVerDatOutput genVerDatOutput = getGenVerDatOutput(VERIFICATION_CARD_ID_1, VERIFICATION_CARD_ID_2, VERIFICATION_CARD_ID_3);
+
+		final VerificationCardSet precomputeContext = new VerificationCardSet(ELECTION_EVENT_ID, "", VOTING_CARD_SET_ID,
+				random.genRandomBase16String(32).toLowerCase(), ADMIN_BOARD_ID);
+		assertDoesNotThrow(() -> votingCardSetPrecomputationService.persistVerificationCardSecretKeys(precomputeContext, genVerDatOutput));
+
+		verify(verificationCardSecretKeyService, times(genVerDatOutput.getVerificationCardKeyPairs().size())).save(any());
 	}
 
 	private void setUpService() throws URISyntaxException, ResourceNotFoundException, IOException {
@@ -301,11 +322,12 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				Ballot.class);
 	}
 
+
 	private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {
 		final List<String> verificationCardIds = List.of(verificationCardId1, verificationCardId2, verificationCardId3);
 		final List<String> startVotingKeys = List.of("startVotingKey1", "startVotingKey2", "startVotingKey3");
 		final List<String> ballotCastingKeys = List.of("ballotCastingKey1", "ballotCastingKey2", "ballotCastingKey3");
-		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 3, new RandomService());
+		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 3, RandomFactory.createRandom());
 		final List<ElGamalMultiRecipientKeyPair> keyPairs = Collections.nCopies(3, keyPair);
 		final List<String> allowList = List.of("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=", "+oICJQGqd+n1qyxRmfgfZZkw4+HpR7wxMXlzeXu5yXY=",
 				"/G9WM/QYtDypeTX145qZBSvu3d6n9xE6nqFzh1hCq80=", "/HJU7k/zhGihPP6izDvl3Xtax0Uhh9vNwH8JbCg9gWU=",
@@ -313,7 +335,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				"/gjPZIPxnPFpZh/UrfK3mLs6RyMNq5WL9jVYCaRnW/M=", "/jLd+Zs5hJw7HXe3r8qCSVW/UTA1cSYr2krm+Bua1dU=",
 				"/mFIunEisguqvYDgzFkVsbFhX2/jooRmWv/C/4d+vDw=");
 
-		final ElGamalMultiRecipientCiphertext ciphertext = ElGamalMultiRecipientCiphertext.neutralElement(3, gqGroup);
+		final ElGamalMultiRecipientCiphertext ciphertext = elGamal.neutralElement(3, gqGroup);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> returnCodes = GroupVector.of(ciphertext, ciphertext, ciphertext);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKey = GroupVector.of(ciphertext, ciphertext, ciphertext);
 		GroupVector<GqElement, GqGroup> smallPrimeGroupMembers;

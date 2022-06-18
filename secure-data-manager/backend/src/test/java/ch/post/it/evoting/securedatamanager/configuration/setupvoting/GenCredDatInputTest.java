@@ -22,7 +22,8 @@ import com.google.common.collect.ImmutableList;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -33,7 +34,7 @@ class GenCredDatInputTest {
 
 	private final static int bound = 12;
 
-	private final RandomService rand = new RandomService();
+	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 	private final GqGroup gqGroup = GroupTestData.getGqGroup();
 	private final ZqGroup zqGroup = GroupTestData.getZqGroup();

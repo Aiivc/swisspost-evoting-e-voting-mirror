@@ -17,19 +17,14 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.mixnet.MultiExponentiationArgument;
-import ch.post.it.evoting.cryptoprimitives.mixnet.ProductArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
-import ch.post.it.evoting.cryptoprimitives.mixnet.SingleValueProductArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 
@@ -135,49 +130,6 @@ class MixDecOfflineOutputTest {
 	}
 
 	private ShuffleArgument createShuffleArgument(final GqGroup gqGroup, final int N, final int l) {
-		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(gqGroup);
-		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-
-		// N = m*n
-		final GqElement randomGqElement = gqGroupGenerator.genMember();
-		final ZqElement randomZqElement = zqGroupGenerator.genRandomZqElementMember();
-		final GroupVector<ZqElement, ZqGroup> randomZqElementVector = zqGroupGenerator.genRandomZqElementVector(N);
-
-		// SingleValueProductArgument.
-		final SingleValueProductArgument singleValueProductArgument = new SingleValueProductArgument.Builder()
-				.with_c_d(randomGqElement)
-				.with_c_delta(randomGqElement)
-				.with_c_Delta(randomGqElement)
-				.with_a_tilde(randomZqElementVector)
-				.with_b_tilde(randomZqElementVector)
-				.with_r_tilde(randomZqElement)
-				.with_s_tilde(randomZqElement)
-				.build();
-
-		// ProductArgument.
-		final ProductArgument productArgument = new ProductArgument(singleValueProductArgument);
-
-		// MultiExponentiationArgument
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> randomEVector = elGamalGenerator.genRandomCiphertextVector(2, l);
-		final GroupVector<GqElement, GqGroup> randomCBVector = gqGroupGenerator.genRandomGqElementVector(2);
-		final MultiExponentiationArgument multiExponentiationArgument = new MultiExponentiationArgument.Builder()
-				.with_c_A_0(randomGqElement)
-				.with_c_B(randomCBVector)
-				.with_E(randomEVector)
-				.with_a(randomZqElementVector)
-				.with_r(randomZqElement)
-				.with_b(randomZqElement)
-				.with_s(randomZqElement)
-				.with_tau(randomZqElement)
-				.build();
-
-		// ShuffleArgument.
-		return new ShuffleArgument.Builder()
-				.with_c_A(GroupVector.of(randomGqElement)) // m = 1
-				.with_c_B(GroupVector.of(randomGqElement))
-				.with_productArgument(productArgument)
-				.with_multiExponentiationArgument(multiExponentiationArgument)
-				.build();
+		return new VerifiableShuffleGenerator(gqGroup).genVerifiableShuffle(N, l).shuffleArgument();
 	}
 }

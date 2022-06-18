@@ -4,7 +4,7 @@
 package ch.post.it.evoting.controlcomponents.tally.mixonline;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -36,17 +36,17 @@ class VerifyMixDecOnlineService {
 
 	private static final String MIX_DEC_ONLINE = "MixDecOnline";
 
-	private final Mixnet mixnetService;
-	private final ElGamal elGamalService;
-	private final ZeroKnowledgeProof zeroKnowledgeProofService;
+	private final Mixnet mixnet;
+	private final ElGamal elGamal;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
 
 	VerifyMixDecOnlineService(
-			final Mixnet mixnetService,
-			final ElGamal elGamalService,
-			final ZeroKnowledgeProof zeroKnowledgeProofService) {
-		this.mixnetService = mixnetService;
-		this.elGamalService = elGamalService;
-		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
+			final Mixnet mixnet,
+			final ElGamal elGamal,
+			final ZeroKnowledgeProof zeroKnowledgeProof) {
+		this.mixnet = mixnet;
+		this.elGamal = elGamal;
+		this.zeroKnowledgeProof = zeroKnowledgeProof;
 	}
 
 	/**
@@ -110,10 +110,10 @@ class VerifyMixDecOnlineService {
 				.map(ElGamalMultiRecipientPublicKey::new)
 				.toList();
 
-		final boolean shuffleVerif_1 = mixnetService.verifyShuffle(c_init_j, c_mix_1, pi_mix_1, EL_pk).isVerified();
+		final boolean shuffleVerif_1 = mixnet.verifyShuffle(c_init_j, c_mix_1, pi_mix_1, EL_pk).isVerified();
 
 		final List<String> i_aux_1 = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(1));
-		final boolean decryptVerif_1 = zeroKnowledgeProofService.verifyDecryptions(c_mix_1, EL_pk_1, dec_1, i_aux_1).isVerified();
+		final boolean decryptVerif_1 = zeroKnowledgeProof.verifyDecryptions(c_mix_1, EL_pk_1, dec_1, i_aux_1).isVerified();
 
 		boolean shuffleVerif = shuffleVerif_1;
 		boolean decryptVerif = decryptVerif_1;
@@ -122,19 +122,19 @@ class VerifyMixDecOnlineService {
 							EL_pk_prime.subList(k, EL_pk_prime.size()).stream(),
 							Stream.of(EB_pk))
 					.collect(GroupVector.toGroupVector());
-			final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamalService.combinePublicKeys(publicKeys);
+			final ElGamalMultiRecipientPublicKey EL_pk_bar = elGamal.combinePublicKeys(publicKeys);
 
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_k_minus_one = input.precedingVerifiableDecryptedVotes()
 					.get(k - 1).getCiphertexts();
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_mix_k = input.precedingVerifiableShuffledVotes().get(k)
 					.shuffledCiphertexts();
 			final ShuffleArgument pi_mix_k = input.precedingVerifiableShuffledVotes().get(k).shuffleArgument();
-			final boolean shuffleVerif_k = mixnetService.verifyShuffle(c_dec_k_minus_one, c_mix_k, pi_mix_k, EL_pk_bar).isVerified();
+			final boolean shuffleVerif_k = mixnet.verifyShuffle(c_dec_k_minus_one, c_mix_k, pi_mix_k, EL_pk_bar).isVerified();
 
 			final List<String> i_aux_k = Arrays.asList(ee, bb, MIX_DEC_ONLINE, integerToString(k + 1));
 			final VerifiableDecryptions dec_k = input.precedingVerifiableDecryptedVotes().get(k);
 			final ElGamalMultiRecipientPublicKey EL_pk_k = ccmElectionPublicKeys.get(k);
-			final boolean decryptVerif_k = zeroKnowledgeProofService.verifyDecryptions(c_mix_k, EL_pk_k, dec_k, i_aux_k).isVerified();
+			final boolean decryptVerif_k = zeroKnowledgeProof.verifyDecryptions(c_mix_k, EL_pk_k, dec_k, i_aux_k).isVerified();
 
 			shuffleVerif = shuffleVerif && shuffleVerif_k;
 			decryptVerif = decryptVerif && decryptVerif_k;

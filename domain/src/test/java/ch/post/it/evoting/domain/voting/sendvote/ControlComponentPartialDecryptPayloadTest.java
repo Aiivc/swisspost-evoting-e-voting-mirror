@@ -5,7 +5,6 @@ package ch.post.it.evoting.domain.voting.sendvote;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import java.security.cert.X509Certificate;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -17,13 +16,14 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
@@ -36,13 +36,13 @@ import ch.post.it.evoting.domain.SerializationUtils;
 @DisplayName("A ControlComponentPartialDecryptPayload")
 class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
 	private static final String requestId = "4";
 	private static final int nodeId = 1;
-	private static final HashService hashService = HashService.getInstance();
+	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
 	private static ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload;
@@ -66,9 +66,8 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 		final ControlComponentPartialDecryptPayload payload = new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC,
 				requestId);
-		final byte[] payloadBytes = hashService.recursiveHash(payload);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(payloadBytes, new X509Certificate[] { certificate });
+		final byte[] payloadBytes = hash.recursiveHash(payload);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadBytes);
 		payload.setSignature(signature);
 
 		controlComponentPartialDecryptPayload = payload;

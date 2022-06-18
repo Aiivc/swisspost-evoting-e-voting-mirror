@@ -17,7 +17,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.VerifiableElGamalEncryptionParameters;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 /**
@@ -26,11 +26,11 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 @Service
 public final class ConfigEncryptionParametersGenerator {
 
-	private final ElGamalService elGamalService;
+	private final ElGamal elGamal;
 
 	@Autowired
-	public ConfigEncryptionParametersGenerator(final ElGamalService elGamalService) {
-		this.elGamalService = elGamalService;
+	public ConfigEncryptionParametersGenerator(final ElGamal elGamal) {
+		this.elGamal = elGamal;
 	}
 
 	/**
@@ -43,7 +43,7 @@ public final class ConfigEncryptionParametersGenerator {
 		checkNotNull(seedPath);
 
 		final String seed = readSeedFromFile(seedPath);
-		final GqGroup encryptionParameters = elGamalService.getEncryptionParameters(seed);
+		final GqGroup encryptionParameters = elGamal.getEncryptionParameters(seed);
 
 		try {
 			return new VerifiableElGamalEncryptionParameters(encryptionParameters.getP(), encryptionParameters.getQ(),

@@ -23,8 +23,10 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 
 /**
  * Validate that the SDM context can be booted with a combination of direct trust key stores.
@@ -80,26 +82,26 @@ class DirectTrustConfigurationTest {
 		}
 
 		@Bean
-		HashService getHashService() {
-			return HashService.getInstance();
+		Hash getHash() {
+			return HashFactory.createHash();
 		}
 
 		@Bean(name = "sdmConfig")
 		@ConditionalOnProperty("role.isConfig")
-		SignatureKeystoreService<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository, final HashService hashService) throws
+		SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws
 				IOException {
 			final Alias sdmConfig = Alias.SDM_CONFIG;
-			return new SignatureKeystoreService<>(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
-					keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig, hashService);
+			return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
+					keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig);
 		}
 
 		@Bean(name = "sdmTally")
 		@ConditionalOnProperty("role.isTally")
-		SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository, final HashService hashService)
+		SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository)
 				throws IOException {
 			final Alias sdmTally = Alias.SDM_TALLY;
-			return new SignatureKeystoreService<>(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
-					keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally, hashService);
+			return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
+					keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally);
 		}
 	}
 
@@ -114,7 +116,7 @@ class DirectTrustConfigurationTest {
 				.run(context -> assertThat(context)
 						.hasBean("sdmConfig")
 						.doesNotHaveBean("sdmTally")
-						.hasSingleBean(SignatureKeystoreService.class));
+						.hasSingleBean(SignatureKeystore.class));
 	}
 
 	@Test
@@ -124,7 +126,7 @@ class DirectTrustConfigurationTest {
 				.run(context -> assertThat(context)
 						.hasBean("sdmTally")
 						.doesNotHaveBean("sdmConfig")
-						.hasSingleBean(SignatureKeystoreService.class));
+						.hasSingleBean(SignatureKeystore.class));
 	}
 
 	@Test
@@ -143,6 +145,6 @@ class DirectTrustConfigurationTest {
 				.run(context -> assertThat(context)
 						.doesNotHaveBean("sdmConfig")
 						.doesNotHaveBean("sdmTally")
-						.doesNotHaveBean(SignatureKeystoreService.class));
+						.doesNotHaveBean(SignatureKeystore.class));
 	}
 }

@@ -22,10 +22,12 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.domain.ContextIds;
-import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
+import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 
 @Service
 public class EncryptedVerifiableVoteService {
+
+	private static final String GROUP = "group";
 
 	private final ObjectMapper objectMapper;
 	private final ElectionEventService electionEventService;
@@ -94,36 +96,10 @@ public class EncryptedVerifiableVoteService {
 		final VerificationCardSetEntity verificationCardSetEntity = encryptedVerifiableVoteEntity.getVerificationCardEntity()
 				.getVerificationCardSetEntity();
 		final String electionEventId = verificationCardSetEntity.getElectionEventEntity().getElectionEventId();
-		final String verificationCardSetId = verificationCardSetEntity.getVerificationCardSetId();
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
-		final ObjectReader reader = objectMapper.reader().withAttribute("group", encryptionGroup);
 
-		final ElGamalMultiRecipientCiphertext encryptedVote;
-		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
-		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-		final ExponentiationProof exponentiationProof;
-		final PlaintextEqualityProof plaintextEqualityProof;
-		try {
-			encryptedVote = reader.readValue(encryptedVerifiableVoteEntity.getEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
-			exponentiatedEncryptedVote = reader.readValue(encryptedVerifiableVoteEntity.getExponentiatedEncryptedVote(),
-					ElGamalMultiRecipientCiphertext.class);
-			encryptedPartialChoiceReturnCodes = reader.readValue(encryptedVerifiableVoteEntity.getEncryptedPartialChoiceReturnCodes(),
-					ElGamalMultiRecipientCiphertext.class);
-			exponentiationProof = reader.readValue(encryptedVerifiableVoteEntity.getExponentiationProof(), ExponentiationProof.class);
-			plaintextEqualityProof = reader.readValue(encryptedVerifiableVoteEntity.getPlaintextEqualityProof(), PlaintextEqualityProof.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Failed to deserialize encrypted verifiable vote.", e);
-		}
-
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-
-		return new EncryptedVerifiableVote(contextIds,
-				encryptedVote,
-				exponentiatedEncryptedVote,
-				encryptedPartialChoiceReturnCodes,
-				exponentiationProof,
-				plaintextEqualityProof);
+		return deserializeEncryptedVerifiableVote(encryptedVerifiableVoteEntity, encryptionGroup);
 	}
 
 	@Transactional
@@ -143,7 +119,7 @@ public class EncryptedVerifiableVoteService {
 
 		try {
 			return objectMapper.reader()
-					.withAttribute("group", encryptionGroup)
+					.withAttribute(GROUP, encryptionGroup)
 					.readValue(encryptedVerifiableVoteEntity.getEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
 		} catch (final IOException e) {
 			throw new UncheckedIOException("Failed to deserialize encrypted vote.", e);
@@ -151,10 +127,52 @@ public class EncryptedVerifiableVoteService {
 	}
 
 	@Transactional
-	public List<String> getConfirmedVotes(final String verificationCardSetId) {
+	public List<EncryptedVerifiableVote> getConfirmedVotes(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 
-		return encryptedVerifiableVoteRepository.findAllConfirmedByVerificationCardSetId(verificationCardSetId);
+		final List<EncryptedVerifiableVoteEntity> confirmedVoteEntities = encryptedVerifiableVoteRepository.findAllConfirmedByVerificationCardSetId(
+				verificationCardSetId);
+
+		if (confirmedVoteEntities.isEmpty()) {
+			return List.of();
+		}
+
+		final VerificationCardSetEntity verificationCardSetEntity = confirmedVoteEntities.get(0).getVerificationCardEntity()
+				.getVerificationCardSetEntity();
+		final String electionEventId = verificationCardSetEntity.getElectionEventEntity().getElectionEventId();
+
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		return confirmedVoteEntities.stream()
+				.map(encryptedVerifiableVoteEntity -> deserializeEncryptedVerifiableVote(encryptedVerifiableVoteEntity, encryptionGroup))
+				.toList();
+	}
+
+	private EncryptedVerifiableVote deserializeEncryptedVerifiableVote(final EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity,
+			final GqGroup encryptionGroup) {
+		final ObjectReader reader = objectMapper.reader().withAttribute(GROUP, encryptionGroup);
+
+		final ContextIds contextIds;
+		final ElGamalMultiRecipientCiphertext encryptedVote;
+		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
+		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
+		final ExponentiationProof exponentiationProof;
+		final PlaintextEqualityProof plaintextEqualityProof;
+		try {
+			contextIds = reader.readValue(encryptedVerifiableVoteEntity.getContextIds(), ContextIds.class);
+			encryptedVote = reader.readValue(encryptedVerifiableVoteEntity.getEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
+			exponentiatedEncryptedVote = reader.readValue(encryptedVerifiableVoteEntity.getExponentiatedEncryptedVote(),
+					ElGamalMultiRecipientCiphertext.class);
+			encryptedPartialChoiceReturnCodes = reader.readValue(encryptedVerifiableVoteEntity.getEncryptedPartialChoiceReturnCodes(),
+					ElGamalMultiRecipientCiphertext.class);
+			exponentiationProof = reader.readValue(encryptedVerifiableVoteEntity.getExponentiationProof(), ExponentiationProof.class);
+			plaintextEqualityProof = reader.readValue(encryptedVerifiableVoteEntity.getPlaintextEqualityProof(), PlaintextEqualityProof.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException("Failed to deserialize encrypted verifiable vote.", e);
+		}
+
+		return new EncryptedVerifiableVote(contextIds, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes,
+				exponentiationProof, plaintextEqualityProof);
 	}
 
 }

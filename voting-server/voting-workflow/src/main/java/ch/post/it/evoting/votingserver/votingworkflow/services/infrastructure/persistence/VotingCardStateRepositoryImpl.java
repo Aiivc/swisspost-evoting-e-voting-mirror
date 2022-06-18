@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.persistence;
 
+import java.io.IOException;
 import java.util.Optional;
 
 import javax.ejb.Stateless;
@@ -28,8 +29,7 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.stat
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.state.VotingCardStateRepository;
 
 /**
- * The implementation of the operations on the credential repository. The implementation uses JPA as
- * data layer to access database.
+ * The implementation of the operations on the credential repository. The implementation uses JPA as data layer to access database.
  */
 @Stateless
 public class VotingCardStateRepositoryImpl extends BaseRepositoryImpl<VotingCardState, Long> implements VotingCardStateRepository {
@@ -37,9 +37,8 @@ public class VotingCardStateRepositoryImpl extends BaseRepositoryImpl<VotingCard
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardStateRepositoryImpl.class);
 
 	/**
-	 * Returns a voting card state for a given tenant, election event and voting card. In this
-	 * implementation, we use a database query to obtain credential data taking into account the input
-	 * parameters.
+	 * Returns a voting card state for a given tenant, election event and voting card. In this implementation, we use a database query to obtain
+	 * credential data taking into account the input parameters.
 	 *
 	 * @param tenantId        - the tenant identifier.
 	 * @param electionEventId - the election event identifier.
@@ -81,7 +80,7 @@ public class VotingCardStateRepositoryImpl extends BaseRepositoryImpl<VotingCard
 
 		final Session session = entityManager.unwrap(Session.class);
 
-		final  Query  query = session.createQuery("SELECT v FROM VotingCardState v " + "WHERE v.tenantId = ?1 " + "AND v.electionEventId = ?2 "
+		final Query query = session.createQuery("SELECT v FROM VotingCardState v " + "WHERE v.tenantId = ?1 " + "AND v.electionEventId = ?2 "
 				+ "AND v.state IN ('BLOCKED','CAST','CHOICE_CODES_FAILED','WRONG_BALLOT_CASTING_KEY') " + "ORDER BY v.state, v.votingCardId");
 		query.setParameter(1, tenantId);
 		query.setParameter(2, electionEventId);
@@ -97,6 +96,8 @@ public class VotingCardStateRepositoryImpl extends BaseRepositoryImpl<VotingCard
 				item.setState(state.getState().name());
 				writer.write(item);
 			}
+		} catch (final IOException e) {
+			LOGGER.error("Error writing voting card state in csv file.", e);
 		} finally {
 			results.close();
 		}

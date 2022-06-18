@@ -6,7 +6,8 @@
 
 const codec = require('cryptolib-js/src/codec');
 const XMLHttpRequest = XMLHttpRequest || require('xhr2');
-const parsePrimitivesParams = require("../parsers/primitives-params");
+const primitivesParamsParser = require("../parsers/primitives-params");
+const getKeyAlgorithm = require("../algorithm/get-key");
 
 module.exports = (function () {
 	'use strict';
@@ -72,19 +73,30 @@ module.exports = (function () {
 		session('authenticationToken', tokensResponse.authenticationToken);
 		session('verificationCardId', tokensResponse.authenticationToken.voterInformation.verificationCardId);
 
-		// parse credentials from verification card data
-		session(
-			'verificationCardSecret',
-			OV.parseVerificationCard(
-				tokensResponse.verificationCard.verificationCardKeystore,
-				session('keystoreSymmetricEncryptionKey'),
-			),
+		// Primitives params
+		const primitivesParams = primitivesParamsParser.parsePrimitivesParams(tokensResponse);
+		session('primitivesParams', primitivesParams);
+
+		// Retrieve the verification card secret key
+		getKeyAlgorithm.getKey(
+			session('startVotingKey'),
+			tokensResponse.verificationCard.verificationCardKeystore,
+			tokensResponse.verificationCard.id,
+			{
+				electionEventId: tokensResponse.authenticationToken.voterInformation.electionEventId,
+				verificationCardSetId: tokensResponse.authenticationToken.voterInformation.verificationCardSetId,
+				electionPublicKey: primitivesParams.electionPublicKey,
+				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
+				encodedVotingOptions: primitivesParams.encodedVotingOptions,
+				actualVotingOptions: primitivesParams.actualVotingOptions
+			}
+		).then(
+			verificationCardSecretKey => session('verificationCardSecretKey', verificationCardSecretKey)
 		);
 
 		// parse ballot as it comes in string format
 		const ballot = JSON.parse(
-			jsrsasign.jws.JWS.parse(tokensResponse.ballot.signature).payloadObj
-				.objectToSign,
+			jsrsasign.jws.JWS.parse(tokensResponse.ballot.signature).payloadObj.objectToSign,
 		);
 
 		// store the ballot box alphabet decoded
@@ -100,9 +112,6 @@ module.exports = (function () {
 				jsrsasign.jws.JWS.parse(item.signedObject).payloadObj.objectToSign,
 			);
 		});
-
-		// Primitives params
-		session('primitivesParams', parsePrimitivesParams(tokensResponse, session('keystoreSymmetricEncryptionKey')));
 
 		return {
 			ballot: ballot,
@@ -190,6 +199,7 @@ module.exports = (function () {
 				derived.keystoreSymmetricEncryptionKey,
 			);
 			session('credentialId', derived.credentialId);
+			session('startVotingKey', startVotingKey);
 
 			// request 'informations'
 

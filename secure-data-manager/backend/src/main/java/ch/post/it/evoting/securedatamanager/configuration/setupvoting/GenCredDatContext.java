@@ -14,10 +14,10 @@
 	import com.google.common.collect.ImmutableList;
 
 	import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-	import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 	import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 	import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 	import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+	import ch.post.it.evoting.cryptoprimitives.math.Primes;
 
 	public final class GenCredDatContext {
 		private final String electionEventId;
@@ -141,7 +141,7 @@
 				checkArgument(encodedVotingOptions.size() == actualVotingOptions.size(),
 						"Vectors encodedVotingOptions and actualVotingOptions must have the same size.");
 
-				checkArgument(encodedVotingOptions.stream().map(GqElement::getValue).allMatch(BigIntegerOperationsService::isSmallPrime),
+				checkArgument(encodedVotingOptions.stream().map(GqElement::getValue).allMatch(Primes::isSmallPrime),
 						"Vectors encodedVotingOptions elements must be prime.");
 
 				checkArgument(!encodedVotingOptions.contains(gqGroup.getGenerator()),

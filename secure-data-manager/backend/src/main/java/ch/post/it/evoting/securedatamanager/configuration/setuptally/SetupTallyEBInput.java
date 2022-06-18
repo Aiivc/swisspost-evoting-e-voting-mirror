@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setuptally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -10,7 +11,6 @@ import java.util.List;
 
 import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -29,7 +29,7 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardPasswordValidation;
  */
 public class SetupTallyEBInput {
 
-	private static final int MU = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+	private static final int MU = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
 
 	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey1;
 	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey2;

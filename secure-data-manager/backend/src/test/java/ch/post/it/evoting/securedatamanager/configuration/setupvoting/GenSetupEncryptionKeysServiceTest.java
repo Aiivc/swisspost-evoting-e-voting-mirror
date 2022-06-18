@@ -14,7 +14,7 @@ import org.mockito.MockedStatic;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 @DisplayName("GenSetupEncryptionKeysService")
 class GenSetupEncryptionKeysServiceTest {
 
-	private final GenSetupEncryptionKeysService genSetupEncryptionKeysService = new GenSetupEncryptionKeysService(new RandomService());
+	private final GenSetupEncryptionKeysService genSetupEncryptionKeysService = new GenSetupEncryptionKeysService(RandomFactory.createRandom());
 
 	@Test
 	@DisplayName("calling genSetupEncryptionKeys with null argument throws a NullPointerException.")

@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.votermaterial.infrastructure.persistence;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -70,6 +70,7 @@ public class CredentialRepositoryImplTest extends BaseRepositoryImplTest<Credent
 	}
 
 	@Test
+
 	public void testFindByTenantIdElectionEventIdVotingCardIdNotFound() throws ResourceNotFoundException {
 		String tenantId = "2";
 		String electionEventId = "2";

@@ -4,6 +4,7 @@
 
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_RESPONSE_PATTERN;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -20,10 +21,10 @@ class QueueNameResolverTest {
 	void testGet() {
 		final String[] lcc = queueNameResolver.get("CREATE_LCC_SHARE_RESPONSE_PATTERN");
 
-		assertEquals(MessageBrokerOrchestratorApplication.NODE_IDS.size(), lcc.length);
+		assertEquals(NODE_IDS.size(), lcc.length);
 		Arrays.stream(lcc).forEach(q -> {
 			assertTrue(q.startsWith(CREATE_LCC_SHARE_RESPONSE_PATTERN));
-			assertTrue(MessageBrokerOrchestratorApplication.NODE_IDS.contains(Integer.parseInt(q.substring(q.lastIndexOf('.') + 1))));
+			assertTrue(NODE_IDS.contains(Integer.parseInt(q.substring(q.lastIndexOf('.') + 1))));
 		});
 	}
 }

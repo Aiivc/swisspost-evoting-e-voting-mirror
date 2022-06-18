@@ -31,7 +31,7 @@ import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 
@@ -57,7 +57,7 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 	private MixDecryptProcessor mixDecryptProcessor;
 
 	@SpyBean
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@SpyBean
 	private VerifyMixDecOnlineService verifyMixDecOnlineService;

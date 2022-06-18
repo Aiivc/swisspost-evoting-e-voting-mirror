@@ -23,17 +23,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.ContextIds;
+import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.election.model.vote.Vote;
 import ch.post.it.evoting.domain.returncodes.ComputeResults;
@@ -42,7 +43,6 @@ import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
-import ch.post.it.evoting.domain.voting.sendvote.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.voting.sendvote.LongChoiceReturnCodesShare;
 import ch.post.it.evoting.domain.voting.sendvote.PartiallyDecryptedEncryptedPCC;
 import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayload;
@@ -70,7 +70,7 @@ public class ChoiceReturnCodesService {
 	private final ObjectMapper objectMapper;
 	private final ExtractCRCService extractCRCService;
 	private final VerificationRepository verificationRepository;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final ElectionEventService electionEventEncryptionParametersService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
@@ -81,7 +81,7 @@ public class ChoiceReturnCodesService {
 			final ObjectMapper objectMapper,
 			final ExtractCRCService extractCRCService,
 			final VerificationRepository verificationRepository,
-			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventService electionEventEncryptionParametersService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
@@ -144,7 +144,8 @@ public class ChoiceReturnCodesService {
 			// Create and sign VotingServerEncryptedVotePayload with secret signing key.
 			final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 			final String requestId = random.genRandomBase32String(32);
-			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup, encryptedVerifiableVote,
+			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
+					encryptedVerifiableVote,
 					requestId);
 			final byte[] signature;
 			try {
@@ -153,7 +154,7 @@ public class ChoiceReturnCodesService {
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(String.format("Could not sign voting server encrypted vote payload. [contextIds: %s]", contextIds));
 			}
-			votingServerEncryptedVotePayload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			votingServerEncryptedVotePayload.setSignature(new CryptoPrimitivesSignature(signature));
 
 			// Ask the control components to partially decrypt the pCC.
 			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = decryptEncryptedPartialChoiceReturnCodes(
@@ -220,7 +221,7 @@ public class ChoiceReturnCodesService {
 			final String verificationCardId, final Vote vote) throws IOException, ResourceNotFoundException {
 
 		// Retrieve group.
-		final ElectionEventEntity electionEventEncryptionParametersEntity = electionEventEncryptionParametersService.retrieveElectionEventEncryptionParameters(
+		final ElectionEventEntity electionEventEncryptionParametersEntity = electionEventEncryptionParametersService.retrieveElectionEventEntity(
 				electionEventId);
 		final GqGroup gqGroup = objectMapper.readValue(electionEventEncryptionParametersEntity.getEncryptionGroup(), GqGroup.class);
 

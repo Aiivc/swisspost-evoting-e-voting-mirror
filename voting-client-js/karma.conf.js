@@ -25,7 +25,6 @@ module.exports = function (config) {
 
 		files: [
 			paths.js.entryFile,
-			`${paths.unitTests.baseDir}/tools/data/testdata.js`,
 			`${paths.unitTests.baseDir}/**/*.spec.js`,
 		],
 

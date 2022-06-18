@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022. Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.ws.application.operation;
 
@@ -40,7 +40,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
@@ -72,7 +72,7 @@ class ReturnCodesMappingTableResourceTest {
 	private ReturnCodesMappingTableRepository returnCodesMappingTableRepository;
 
 	@Mock
-	private final SignatureKeystoreService<Alias> signatureKeystoreService = mock(SignatureKeystoreService.class);
+	private final SignatureKeystore<Alias> signatureKeystoreService = mock(SignatureKeystore.class);
 
 	@Mock
 	private TrackIdInstance trackIdInstance;

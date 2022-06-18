@@ -13,7 +13,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
@@ -37,7 +37,7 @@ public class SetupComponentTallyDataPayloadDeserializer extends JsonDeserializer
 		final PrimesMappingTable primesMappingTable = mapper.reader()
 				.withAttribute("group", encryptionGroup)
 				.readValue(node.get("primesMappingTable").toString(), PrimesMappingTable.class);
-		final CryptoPrimitivesPayloadSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesPayloadSignature.class);
+		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
 		return new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, encryptionGroup, List.of(verificationCardIds),
 				List.of(verificationCardPublicKeys), primesMappingTable, signature);

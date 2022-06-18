@@ -23,7 +23,8 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 import ch.post.it.evoting.securedatamanager.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
@@ -105,7 +106,7 @@ public class Config {
 	}
 
 	@Bean
-	HashService getHashService() {
+	HashService getHash() {
 		return new HashService();
 	}
 
@@ -130,15 +131,15 @@ public class Config {
 
 	@Bean
 	@Qualifier("keystoreServiceSdmConfig")
-	SignatureKeystoreService<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
-		return new SignatureKeystoreService<>(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
-				Objects::nonNull, Alias.SDM_CONFIG, ch.post.it.evoting.cryptoprimitives.hashing.HashService.getInstance());
+	SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
+				Objects::nonNull, Alias.SDM_CONFIG);
 	}
 
 	@Bean
 	@Qualifier("keystoreServiceSdmTally")
-	SignatureKeystoreService<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
-		return new SignatureKeystoreService<>(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
-				Objects::nonNull, Alias.SDM_TALLY, ch.post.it.evoting.cryptoprimitives.hashing.HashService.getInstance());
+	SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
+				Objects::nonNull, Alias.SDM_TALLY);
 	}
 }

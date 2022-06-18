@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
-import java.security.cert.X509Certificate;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -25,8 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.SerializationTestData;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.VerifiablePlaintextDecryption;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
@@ -56,17 +54,14 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 		final int nbrMessage = 4;
 
 		final VerifiableShuffle verifiableShuffle = SerializationTestData.getVerifiableShuffle(nbrMessage);
-		final ElGamalMultiRecipientPublicKey previousRemainingPublicKey = SerializationTestData.getPublicKey();
 		final VerifiablePlaintextDecryption verifiablePlaintextDecryption = SerializationTestData.getVerifiablePlaintextDecryption(nbrMessage);
 
 		// Generate random bytes for signature content and create payload signature.
 		final byte[] randomBytes = new byte[10];
 		new SecureRandom().nextBytes(randomBytes);
-		final X509Certificate certificate = SerializationTestData.generateTestCertificate();
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(randomBytes, new X509Certificate[] { certificate });
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
-		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, verifiableShuffle, verifiablePlaintextDecryption, previousRemainingPublicKey,
-				signature);
+		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, verifiableShuffle, verifiablePlaintextDecryption, signature);
 
 		payloadResolver = Mockito.mock(PathResolver.class);
 		tallyComponentShufflePayloadFileRepository = new TallyComponentShufflePayloadFileRepository(FILE_NAME, DomainObjectMapper.getNewInstance(),
@@ -83,7 +78,8 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
 			// Read payload and check
-			final TallyComponentShufflePayload actualMixnetPayload = tallyComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId, ballotBoxId);
+			final TallyComponentShufflePayload actualMixnetPayload = tallyComponentShufflePayloadFileRepository.getPayload(electionEventId, ballotId,
+					ballotBoxId);
 
 			assertEquals(expectedTallyComponentShufflePayload, actualMixnetPayload);
 		}

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
@@ -57,6 +59,8 @@ public class PartiallyDecryptedEncryptedPCC implements HashableList {
 		this.nodeId = nodeId;
 		this.exponentiatedGammas = checkNotNull(exponentiatedGamma);
 		this.exponentiationProofs = checkNotNull(exponentiationProofs);
+
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 	}
 
 	public ContextIds getContextIds() {
@@ -89,8 +93,10 @@ public class PartiallyDecryptedEncryptedPCC implements HashableList {
 			return false;
 		}
 		final PartiallyDecryptedEncryptedPCC that = (PartiallyDecryptedEncryptedPCC) o;
-		return nodeId == that.nodeId && contextIds.equals(that.contextIds) && exponentiatedGammas.equals(that.exponentiatedGammas)
-				&& exponentiationProofs.equals(that.exponentiationProofs);
+		return nodeId == that.nodeId &&
+				contextIds.equals(that.contextIds) &&
+				exponentiatedGammas.equals(that.exponentiatedGammas) &&
+				exponentiationProofs.equals(that.exponentiationProofs);
 	}
 
 	@Override

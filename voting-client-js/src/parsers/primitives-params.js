@@ -3,17 +3,12 @@
  */
 /* global OV */
 
-const jsrsasign = require('jsrsasign');
-const codec = require('cryptolib-js/src/codec');
-const {byteArrayToInteger} = require("crypto-primitives-ts/lib/cjs/conversions");
 const {ElGamalMultiRecipientPublicKey} = require("crypto-primitives-ts/lib/cjs/elgamal/elgamal_multi_recipient_public_key");
-const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {GqGroup} = require("crypto-primitives-ts/lib/cjs/math/gq_group");
 const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
-const {ImmutableUint8Array} = require("crypto-primitives-ts/lib/cjs/immutable_uint8Array");
-const {ZqElement} = require("crypto-primitives-ts/lib/cjs/math/zq_element");
-const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
 const {deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup} = require("../model/primitives-deserializer");
+const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
+const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 
 module.exports = (function () {
 	'use strict';
@@ -22,44 +17,53 @@ module.exports = (function () {
 	 * Computes the primitives parameters.
 	 *
 	 * @param {string} tokenResponse, the JSON containing the serialized parameters.
-	 * @param {string} keystoreSymmetricEncryptionKey, the password to load the Extended key store.
 	 * @returns {PrimitivesParams}, the primitives params object.
 	 */
-	function parsePrimitivesParams(tokenResponse, keystoreSymmetricEncryptionKey) {
-		// Encryption group, we assume the signature has been checked and verified
+	function parsePrimitivesParams(tokenResponse) {
 		const votingClientPublicKeys = tokenResponse.votingClientPublicKeys;
-		const encryptionParameters = deserializeGqGroup(votingClientPublicKeys.encryptionParameters)
+
+		// Encryption group, we assume the signature has been checked and verified
+		const encryptionParameters = deserializeGqGroup(votingClientPublicKeys.encryptionParameters);
 
 		// Election public key
-		const electionPublicKey = deserializeElGamalMultiRecipientPublicKey(votingClientPublicKeys.electionPublicKey, encryptionParameters);
+		const electionPublicKey = deserializeElGamalMultiRecipientPublicKey(
+			votingClientPublicKeys.electionPublicKey,
+			encryptionParameters
+		);
 
 		// Choice return codes encryption public key
-		const choiceReturnCodesEncryptionPublicKey = deserializeElGamalMultiRecipientPublicKey(votingClientPublicKeys.choiceReturnCodesEncryptionPublicKey, encryptionParameters);
+		const choiceReturnCodesEncryptionPublicKey = deserializeElGamalMultiRecipientPublicKey(
+			votingClientPublicKeys.choiceReturnCodesEncryptionPublicKey,
+			encryptionParameters
+		);
 
-		// Verification card secret key
-		const parsedVerificationCard = OV.parseVerificationCard(
-			tokenResponse.verificationCard.verificationCardKeystore,
-			keystoreSymmetricEncryptionKey
-		);
-		const verificationCardSecretKey = ZqElement.create(
-			ImmutableBigInteger.fromString(parsedVerificationCard.toString()),
-			ZqGroup.sameOrderAs(encryptionParameters)
-		);
+		// Encoded voting options
+		const encodedVotingOptionsList = tokenResponse.verificationCard.encodedVotingOptions.map(encodedVotingOptionString => {
+			const encodedVotingOption = ImmutableBigInteger.fromNumber(parseInt(encodedVotingOptionString, 10));
+			return GqElement.fromValue(encodedVotingOption, encryptionParameters);
+		});
+		const encodedVotingOptions = GroupVector.from(encodedVotingOptionsList);
+
 
 		/**
 		 * @typedef {object} PrimitivesParams
-		 * @property {ElGamalMultiRecipientPublicKey} electionPublicKey, the election public key
-		 * @property {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey, the CCR encryption public key
-		 * @property {ZqElement} verificationCardSecretKey, the verification card secret key
-		 * @property {GqGroup} encryptionGroup, the encryption group
+		 * @property {ElGamalMultiRecipientPublicKey} electionPublicKey electionPublicKey, the election public key.
+		 * @property {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey choiceReturnCodesEncryptionPublicKey, the CCR encryption public key.
+		 * @property {GqGroup} encryptionGroup encryptionGroup, the encryption group.
+		 * @property {GroupVector<GqElement>} encodedVotingOptions encodedVotingOptions, the ballot encoded voting options.
+		 * @property {string[]} actualVotingOptions actualVotingOptions, the ballot actual voting options.
 		 */
 		return {
 			electionPublicKey: electionPublicKey,
 			choiceReturnCodesEncryptionPublicKey: choiceReturnCodesEncryptionPublicKey,
-			verificationCardSecretKey: verificationCardSecretKey,
-			encryptionGroup: encryptionParameters
+			encryptionGroup: encryptionParameters,
+			encodedVotingOptions: encodedVotingOptions,
+			actualVotingOptions: tokenResponse.verificationCard.actualVotingOptions
 		};
 	}
 
-	return parsePrimitivesParams;
+
+	return {
+		parsePrimitivesParams: parsePrimitivesParams
+	}
 })();

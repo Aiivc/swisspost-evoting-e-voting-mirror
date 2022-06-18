@@ -34,7 +34,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.securedatamanager.services.application.service.AliasSignatureConstants;
 
 @DisplayName("Use MetadataFileSigner to")
@@ -49,7 +50,7 @@ class FileSignerServiceTest {
 	private final static String PUBLIC_KEY_EXPONENT = "65537";
 
 	private final AsymmetricService asymmetricService = new AsymmetricService();
-	private final HashService hashService = HashService.getInstance();
+	private final Hash hash = HashFactory.createHash();
 
 	private PrivateKey privateKey;
 	private PublicKey publicKey;
@@ -57,7 +58,7 @@ class FileSignerServiceTest {
 
 	@BeforeEach
 	void setUp() throws NoSuchAlgorithmException, InvalidKeySpecException {
-		fileSignerService = new FileSignerService(asymmetricService, hashService);
+		fileSignerService = new FileSignerService(asymmetricService, hash);
 
 		SIGNED_FIELDS.put(AliasSignatureConstants.TIMESTAMP, DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochSecond(1550000001)));
 		SIGNED_FIELDS.put(AliasSignatureConstants.COMPONENT, "Secure Data Manager");

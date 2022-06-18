@@ -7,8 +7,6 @@ import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_REQUEST_PAT
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LCC_SHARE_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_REQUEST_PATTERN;
-import static ch.post.it.evoting.domain.SharedQueue.CREATE_LVCC_SHARE_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_REQUEST_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_RESPONSE_PATTERN;
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN;
@@ -62,8 +60,6 @@ public abstract class VotingIntegrationTestBase extends WithTestKeyStore {
 	protected static final String PARTIAL_DECRYPT_RESPONSE_QUEUE = PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN + "1";
 	protected static final String LCC_REQUEST_QUEUE = CREATE_LCC_SHARE_REQUEST_PATTERN + "1";
 	protected static final String LCC_RESPONSE_QUEUE = CREATE_LCC_SHARE_RESPONSE_PATTERN + "1";
-	protected static final String LVCC_REQUEST_QUEUE = CREATE_LVCC_SHARE_REQUEST_PATTERN + "1";
-	protected static final String LVCC_RESPONSE_QUEUE = CREATE_LVCC_SHARE_RESPONSE_PATTERN + "1";
 	protected static final String GEN_ENC_REQUEST_QUEUE = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "1";
 	protected static final String GEN_ENC_RESPONSE_QUEUE = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "1";
 	protected static final String GEN_KEYS_REQUEST_QUEUE = GEN_KEYS_CCR_REQUEST_PATTERN + "1";
@@ -111,8 +107,6 @@ public abstract class VotingIntegrationTestBase extends WithTestKeyStore {
 			.withQueue(PARTIAL_DECRYPT_RESPONSE_QUEUE, false, true, new HashMap<>())
 			.withQueue(LCC_REQUEST_QUEUE, false, true, new HashMap<>())
 			.withQueue(LCC_RESPONSE_QUEUE, false, true, new HashMap<>())
-			.withQueue(LVCC_REQUEST_QUEUE, false, true, new HashMap<>())
-			.withQueue(LVCC_RESPONSE_QUEUE, false, true, new HashMap<>())
 			.withQueue(GEN_ENC_REQUEST_QUEUE, false, true, new HashMap<>())
 			.withQueue(GEN_ENC_RESPONSE_QUEUE, false, true, new HashMap<>())
 			.withQueue(GEN_KEYS_REQUEST_QUEUE, false, true, new HashMap<>())

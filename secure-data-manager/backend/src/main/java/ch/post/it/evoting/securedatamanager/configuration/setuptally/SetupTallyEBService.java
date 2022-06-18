@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.configuration.setuptally;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -17,9 +17,9 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -39,15 +39,15 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 public class SetupTallyEBService {
 
 	private static final String SETUP_TALLY_CCM = "SetupTallyCCM";
-	private final HashService hashService;
-	private final ElGamalService elGamalService;
-	private final ZeroKnowledgeProof zeroKnowledgeProofService;
+	private final Hash hash;
+	private final ElGamal elGamal;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
 
-	public SetupTallyEBService(final HashService hashService, final ElGamalService elGamalService,
-			final ZeroKnowledgeProof zeroKnowledgeProofService) {
-		this.hashService = hashService;
-		this.elGamalService = elGamalService;
-		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
+	public SetupTallyEBService(final Hash hash, final ElGamal elGamal,
+			final ZeroKnowledgeProof zeroKnowledgeProof) {
+		this.hash = hash;
+		this.elGamal = elGamal;
+		this.zeroKnowledgeProof = zeroKnowledgeProof;
 	}
 
 	/**
@@ -108,10 +108,10 @@ public class SetupTallyEBService {
 
 		final List<GqElement> publicKeyElements = new ArrayList<>();
 		for (int i = 0; i < delta; i++) {
-			final boolean verifSch_1 = zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_1.get(i), EL_pk_1_prime.get(i), i_aux_1);
-			final boolean verifSch_2 = zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_2.get(i), EL_pk_2_prime.get(i), i_aux_2);
-			final boolean verifSch_3 = zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_3.get(i), EL_pk_3_prime.get(i), i_aux_3);
-			final boolean verifSch_4 = zeroKnowledgeProofService.verifySchnorrProof(pi_EL_pk_4.get(i), EL_pk_4_prime.get(i), i_aux_4);
+			final boolean verifSch_1 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_1.get(i), EL_pk_1_prime.get(i), i_aux_1);
+			final boolean verifSch_2 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_2.get(i), EL_pk_2_prime.get(i), i_aux_2);
+			final boolean verifSch_3 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_3.get(i), EL_pk_3_prime.get(i), i_aux_3);
+			final boolean verifSch_4 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_4.get(i), EL_pk_4_prime.get(i), i_aux_4);
 
 			if (!(verifSch_1 && verifSch_2 && verifSch_3 && verifSch_4)) {
 				throw new IllegalStateException(String.format(
@@ -119,7 +119,7 @@ public class SetupTallyEBService {
 						ee, verifSch_1, verifSch_2, verifSch_3, verifSch_4));
 			}
 
-			final ZqElement EB_sk_i = hashService.recursiveHashToZq(q,
+			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
 					(HashableList.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
 							HashableBigInteger.from(BigInteger.valueOf(i)), PW)));
 			final GqElement EB_pk_i = group.getGenerator().exponentiate(EB_sk_i);
@@ -129,7 +129,7 @@ public class SetupTallyEBService {
 		final ElGamalMultiRecipientPublicKey EB_pk = new ElGamalMultiRecipientPublicKey(publicKeyElements);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_prime_vector_EB_pk = GroupVector.of(EL_pk_1_prime, EL_pk_2_prime,
 				EL_pk_3_prime, EL_pk_4_prime, EB_pk);
-		final ElGamalMultiRecipientPublicKey EL_pk = elGamalService.combinePublicKeys(EL_pk_prime_vector_EB_pk);
+		final ElGamalMultiRecipientPublicKey EL_pk = elGamal.combinePublicKeys(EL_pk_prime_vector_EB_pk);
 
 		// Wipe the passwords after usage
 		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));

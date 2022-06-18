@@ -31,8 +31,8 @@ import org.slf4j.LoggerFactory;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
@@ -65,7 +65,7 @@ public class ElectionEventContextResource {
 	private ElectionEventService encryptionParametersService;
 
 	@Inject
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Inject
 	private TrackIdInstance tackIdInstance;
@@ -159,7 +159,7 @@ public class ElectionEventContextResource {
 	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
 
-		final CryptoPrimitivesPayloadSignature signature = electionEventContextPayload.getSignature();
+		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
 
 		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
 

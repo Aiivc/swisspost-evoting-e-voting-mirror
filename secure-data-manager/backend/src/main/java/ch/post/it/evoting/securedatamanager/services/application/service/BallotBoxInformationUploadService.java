@@ -56,7 +56,8 @@ public class BallotBoxInformationUploadService {
 	@Value("${tenantID}")
 	private String tenantId;
 
-	public BallotBoxInformationUploadService(final ElectionEventRepository electionEventRepository,
+	public BallotBoxInformationUploadService(
+			final ElectionEventRepository electionEventRepository,
 			final BallotBoxService ballotBoxService,
 			final PathResolver pathResolver) {
 		this.electionEventRepository = electionEventRepository;

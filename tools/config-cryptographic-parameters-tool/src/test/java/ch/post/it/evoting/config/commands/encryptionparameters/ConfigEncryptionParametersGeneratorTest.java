@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.VerifiableElGamalEncryptionParameters;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 
 @DisplayName("A ConfigEncryptionParametersGenerator")
 class ConfigEncryptionParametersGeneratorTest {
@@ -39,7 +39,7 @@ class ConfigEncryptionParametersGeneratorTest {
 
 	@BeforeAll
 	static void setUpAll() throws GeneralCryptoLibException {
-		configEncryptionParametersGenerator = new ConfigEncryptionParametersGenerator(new ElGamalService());
+		configEncryptionParametersGenerator = new ConfigEncryptionParametersGenerator(ElGamalFactory.createElGamal());
 		expectedParameters = new VerifiableElGamalEncryptionParameters(expectedP, expectedQ, expectedG, "4106");
 	}
 

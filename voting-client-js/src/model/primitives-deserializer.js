@@ -70,7 +70,7 @@ module.exports = (function () {
 	return {
 		deserializeImmutableBigInteger: deserializeImmutableBigInteger,
 		deserializeGqGroup: deserializeGqGroup,
-		deserializeGroupElement: deserializeGqElement,
+		deserializeGqElement: deserializeGqElement,
 		deserializeElGamalMultiRecipientPublicKey: deserializeElGamalMultiRecipientPublicKey
 	}
 })();

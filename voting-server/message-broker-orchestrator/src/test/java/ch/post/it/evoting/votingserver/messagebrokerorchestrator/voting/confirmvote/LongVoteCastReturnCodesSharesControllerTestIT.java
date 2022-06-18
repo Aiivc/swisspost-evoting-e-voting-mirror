@@ -10,14 +10,17 @@ import static ch.post.it.evoting.domain.SharedQueue.VERIFY_LVCC_SHARE_HASH_RESPO
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.math.BigInteger;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,7 +29,9 @@ import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.web.reactive.server.WebTestClient;
 
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -47,16 +52,29 @@ import ch.post.it.evoting.votingserver.messagebrokerorchestrator.IntegrationTest
 class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSupport {
 
 	private static final String requestId = "random";
+	private static GqGroup encryptionGroup;
 
 	@Autowired
 	private BroadcastIntegrationTestService broadcastIntegrationTestService;
 
 	@Autowired
 	private WebTestClient webTestClient;
+	private static ConfirmationKey confirmationKey;
+	@Autowired
+	private Hash hash;
 
 	@AfterEach
 	void cleanUp() {
 		broadcastIntegrationTestService.cleanUpMessageBrokerOrchestrator();
+	}
+
+	@BeforeAll
+	static void setUpAll() {
+		encryptionGroup = GroupTestData.getGqGroup();
+		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
+		ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
+
 	}
 
 	@Test
@@ -66,11 +84,16 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 		final Context firstContext = Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH;
 		final Context secondContext = Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH;
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
 
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
 
 		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
+
+		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
+		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
+
+
+		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(1, new CustomizableThreadFactory("http-pool-"));
 
@@ -104,33 +127,26 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 
 	@NotNull
 	private ControlComponenthlVCCPayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
-		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
-				"randomSignatureContents".getBytes(StandardCharsets.UTF_8), null);
-		return new ControlComponenthlVCCPayload(contextIds, nodeId, "randomHash", requestId, signature);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
+		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", requestId, confirmationKey, signature);
 	}
 
 	@NotNull
 	private VotingServerConfirmPayload genRequestPayload() {
-		final GqGroup gqGroup = GroupTestData.getGqGroup();
-		final GqElement randomGqElement = new GqGroupGenerator(gqGroup).genMember();
-		final ConfirmationKey confirmationKey = new ConfirmationKey(
-				new ContextIds(electionEventId, verificationCardSetId, verificationCardId), randomGqElement);
-		final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature("".getBytes(StandardCharsets.UTF_8), null);
-		return new VotingServerConfirmPayload(gqGroup, confirmationKey, requestId, signature);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8));
+		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, requestId, signature);
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(final Integer nodeId) {
-		final GqGroup gqGroup = GroupTestData.getGqGroup();
-		final GqElement randomGqElement = new GqGroupGenerator(gqGroup).genMember();
-		final ZqElement randomZqElement = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup)).genRandomZqElementMember();
+		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
+		final ZqElement randomZqElement = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup)).genRandomZqElementMember();
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(randomZqElement, randomZqElement);
 		final String requestId = "5";
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
 				verificationCardId, nodeId, randomGqElement, randomGqElement, exponentiationProof);
-		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(gqGroup,
-				longVoteCastReturnCodesShare, requestId);
-		CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(new byte[] {}, null);
+		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
+				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, requestId, confirmationKey, true);
+		CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}

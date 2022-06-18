@@ -27,7 +27,7 @@ import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
@@ -55,13 +55,13 @@ public class ReturnCodesMappingTableResource {
 
 	private final TrackIdInstance trackIdInstance;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Inject
 	public ReturnCodesMappingTableResource(
 			final TrackIdInstance trackIdInstance,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.trackIdInstance = trackIdInstance;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.signatureKeystoreService = signatureKeystoreService;

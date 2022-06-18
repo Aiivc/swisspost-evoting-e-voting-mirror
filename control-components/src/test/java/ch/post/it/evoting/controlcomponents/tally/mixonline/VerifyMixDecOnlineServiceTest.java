@@ -22,21 +22,22 @@ import org.junit.jupiter.api.Test;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineService.VerifyMixDecOnlineContext;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.mixnet.MixnetService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.tally.VerifyMixDecHelper;
@@ -52,28 +53,28 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 	private static final int l_ID = 32;
 	private static VerifyMixDecOnlineService verifyMixDecOnlineService;
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private final Random randomService = new RandomService();
+	private final Random random = RandomFactory.createRandom();
 	private final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
 	private VerifyMixDecOnlineContext context;
 	private VerifyMixDecInput input;
 
 	@BeforeAll
 	static void setUpAll() {
-		final MixnetService mixnetService = mock(MixnetService.class);
-		when(mixnetService.verifyShuffle(any(), any(), any(), any())).thenReturn(new VerificationSuccessTest());
+		final Mixnet mixnet = mock(Mixnet.class);
+		when(mixnet.verifyShuffle(any(), any(), any(), any())).thenReturn(new VerificationSuccessTest());
 
-		final ElGamalService elGamalService = new ElGamalService();
+		final ElGamal elGamal = ElGamalFactory.createElGamal();
 
-		final ZeroKnowledgeProofService zeroKnowledgeProofService = mock(ZeroKnowledgeProofService.class);
-		when(zeroKnowledgeProofService.verifyDecryptions(any(), any(), any(), any())).thenReturn(new VerificationSuccessTest());
+		final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
+		when(zeroKnowledgeProof.verifyDecryptions(any(), any(), any(), any())).thenReturn(new VerificationSuccessTest());
 
-		verifyMixDecOnlineService = new VerifyMixDecOnlineService(mixnetService, elGamalService, zeroKnowledgeProofService);
+		verifyMixDecOnlineService = new VerifyMixDecOnlineService(mixnet, elGamal, zeroKnowledgeProof);
 	}
 
 	@BeforeEach
 	void setUp() {
-		final String electionEventId = randomService.genRandomBase16String(l_ID).toLowerCase();
-		final String ballotBoxId = randomService.genRandomBase16String(l_ID).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
+		final String ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase();
 		context = new VerifyMixDecOnlineContext(NODE_ID, electionEventId, ballotBoxId, NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
@@ -103,8 +104,8 @@ class VerifyMixDecOnlineServiceTest extends TestGroupSetup {
 	@Test
 	@DisplayName("valid parameters for node 3 does not throw")
 	void validParamsNode3() {
-		final String electionEventId = randomService.genRandomBase16String(l_ID).toLowerCase();
-		final String ballotBoxId = randomService.genRandomBase16String(l_ID).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
+		final String ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase();
 		final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(3, electionEventId, ballotBoxId,
 				NUMBER_OF_ALLOWED_WRITE_INS_PLUS_ONE);
 

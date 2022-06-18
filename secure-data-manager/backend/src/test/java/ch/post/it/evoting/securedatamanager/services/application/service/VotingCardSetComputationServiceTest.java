@@ -20,7 +20,6 @@ import java.math.BigInteger;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.SignatureException;
 import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
@@ -33,11 +32,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -56,7 +55,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
 
 	@InjectMocks
-	private final VotingCardSetComputationService votingCardSetComputationService = new VotingCardSetComputationService();
+	private VotingCardSetComputationService votingCardSetComputationService;
 
 	@Mock
 	private IdleStatusService idleStatusServiceMock;
@@ -74,10 +73,10 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepositoryMock;
 
 	@Mock
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@Test
-	void compute() throws ResourceNotFoundException, IOException, URISyntaxException, PayloadStorageException, SignatureException {
+	void compute() throws ResourceNotFoundException, IOException, URISyntaxException, PayloadStorageException {
 		setStatusForVotingCardSetFromRepository(Status.PRECOMPUTED.name(), votingCardSetRepositoryMock);
 
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
@@ -85,14 +84,13 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 			final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload("tenantId", ELECTION_EVENT_ID,
 					VERIFICATION_CARD_SET_ID, emptyList(), 0, new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3)),
 					emptyList(), new CombinedCorrectnessInformation(Collections.emptyList()));
-			payload.setSignature(new CryptoPrimitivesPayloadSignature(new byte[] {}, null));
+			payload.setSignature(new CryptoPrimitivesSignature(new byte[] {}));
 
 			when(votingCardSetRepositoryMock.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 			when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 			when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
 			when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(payload);
 			when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
-			when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 			final Path representationsFile = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH)).resolve(ELECTION_EVENT_ID)
 					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(VERIFICATION_CARD_SET_ID)

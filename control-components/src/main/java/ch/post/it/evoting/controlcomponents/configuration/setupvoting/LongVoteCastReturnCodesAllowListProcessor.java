@@ -34,8 +34,8 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.setupvoting.LongVoteCastReturnCodesAllowListResponsePayload;
@@ -50,7 +50,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 	private final RabbitTemplate rabbitTemplate;
 	private final VerificationCardSetService verificationCardSetService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	private String responseQueue;
 
@@ -59,7 +59,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 
 	public LongVoteCastReturnCodesAllowListProcessor(final ObjectMapper objectMapper, final RabbitTemplate rabbitTemplate,
 			final VerificationCardSetService verificationCardSetService, final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
@@ -115,7 +115,7 @@ public class LongVoteCastReturnCodesAllowListProcessor {
 	private void verifyPayloadSignature(final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
 		final String electionEventId = setupComponentLVCCAllowListPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentLVCCAllowListPayload.getVerificationCardSetId();
-		final CryptoPrimitivesPayloadSignature signature = setupComponentLVCCAllowListPayload.getSignature();
+		final CryptoPrimitivesSignature signature = setupComponentLVCCAllowListPayload.getSignature();
 
 		checkState(signature != null,
 				"The signature of setup component LVCC allow list payload is null. [electionEventId: %s, verificationCardSetId: %s]",

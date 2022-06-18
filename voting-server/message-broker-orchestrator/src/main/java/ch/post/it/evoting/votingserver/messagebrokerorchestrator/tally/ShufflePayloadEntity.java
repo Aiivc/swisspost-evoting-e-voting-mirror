@@ -9,12 +9,9 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import javax.persistence.Column;
 import javax.persistence.Entity;
-import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
-import javax.persistence.JoinColumn;
-import javax.persistence.ManyToOne;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Version;
@@ -41,25 +38,19 @@ public class ShufflePayloadEntity {
 	@Column(name = "PAYLOAD")
 	private byte[] shufflePayload;
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "INITIAL_PAYLOAD_FK_ID")
-	InitialPayloadEntity initialPayload;
-
 	@Version
 	@Column(name = "CHANGE_CONTROL_ID")
 	private int version;
 
-	@SuppressWarnings("unused") // No-argument constructor to keep JPA happy.
 	protected ShufflePayloadEntity() {
+		// No-argument constructor to keep JPA happy.
 	}
 
-	public ShufflePayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId,
-			final byte[] shufflePayload, final InitialPayloadEntity initialPayloadEntity) {
+	public ShufflePayloadEntity(final String electionEventId, final String ballotBoxId, final int nodeId, final byte[] shufflePayload) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.nodeId = nodeId;
 		this.shufflePayload = checkNotNull(shufflePayload);
-		this.initialPayload = initialPayloadEntity;
 	}
 
 	public String getElectionEventId() {
@@ -78,7 +69,4 @@ public class ShufflePayloadEntity {
 		return shufflePayload;
 	}
 
-	public InitialPayloadEntity getInitialPayload() {
-		return initialPayload;
-	}
 }

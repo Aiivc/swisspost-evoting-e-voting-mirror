@@ -14,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -28,7 +28,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @DisplayName("CcrjReturnCodesKeysService")
 class CcrjReturnCodesKeysServiceTest extends WithTestKeyStore {
 
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;
@@ -56,7 +56,7 @@ class CcrjReturnCodesKeysServiceTest extends WithTestKeyStore {
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
 		final ZqElement ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
 		final ElGamalMultiRecipientKeyPair ccrjChoiceReturnCodesEncryptionKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(encryptionGroup, 1,
-				new RandomService());
+				RandomFactory.createRandom());
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = new CcrjReturnCodesKeys(electionEventId, ccrjReturnCodesGenerationSecretKey,
 				ccrjChoiceReturnCodesEncryptionKeyPair);
 

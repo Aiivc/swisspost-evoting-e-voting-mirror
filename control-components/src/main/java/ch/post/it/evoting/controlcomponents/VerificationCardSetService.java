@@ -58,6 +58,13 @@ public class VerificationCardSetService {
 	}
 
 	@Transactional
+	public int numberOfVotingCardSets(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return verificationCardSetRepository.countAllByElectionEventEntity_ElectionEventId(electionEventId);
+	}
+
+	@Transactional
 	public VerificationCardSetEntity getVerificationCardSet(final String verificationCardSetId) {
 		validateUUID(verificationCardSetId);
 

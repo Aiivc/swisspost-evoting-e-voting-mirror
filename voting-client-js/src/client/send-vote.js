@@ -5,11 +5,12 @@
 /* zglobal require */
 /* zglobal OV */
 
-const createVote = require('../protocol/create-vote');
+const createVoteAlgorithm = require('../algorithm/create-vote');
 const {serializeElGamalCiphertext, serializeExponentiationProof, serializePlaintextEqualityProof} = require("../model/primitives-serializer");
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
+const session = require("./session");
 
 module.exports = (function () {
 	'use strict';
@@ -32,15 +33,15 @@ module.exports = (function () {
 	// create a vote request
 
 	const createVoteRequest = function (
-		encodedVotingOptionsInt,
+		selectedEncodedVotingOptionsInt,
 		encodedWriteIns,
 		correctness
 	) {
 
 		const primitivesParams = session('primitivesParams');
-		const gqGroup = primitivesParams.electionPublicKey.group;
+		const gqGroup = primitivesParams.encryptionGroup;
 
-		const encodedVotingOptions = encodedVotingOptionsInt.map(function(o) {
+		const selectedEncodedVotingOptions = selectedEncodedVotingOptionsInt.map(function (o) {
 			// Avoid type coercion in the voter's selections
 			const votersSelection = ImmutableBigInteger.fromNumber(parseInt(o, 10));
 			return GqElement.fromValue(votersSelection, gqGroup);
@@ -53,17 +54,17 @@ module.exports = (function () {
 
 		const writeIns = GroupVector.from(writeInsList);
 
-		const createVoteOutput = createVote(
+		const createVoteOutput = createVoteAlgorithm.createVote(
 			session('verificationCardId'),
-			encodedVotingOptions,
+			selectedEncodedVotingOptions,
 			writeIns,
 			primitivesParams.electionPublicKey,
 			primitivesParams.choiceReturnCodesEncryptionPublicKey,
-			primitivesParams.verificationCardSecretKey,
+			session('verificationCardSecretKey'),
 			config('electionEventId')
 		);
 
-		const correctnessIds = encodedVotingOptionsInt.map(function (o) {
+		const correctnessIds = selectedEncodedVotingOptionsInt.map(function (o) {
 			return correctness[o] || [];
 		});
 

@@ -16,7 +16,6 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.cert.X509Certificate;
 import java.util.Arrays;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -31,24 +30,23 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.domain.SerializationUtils;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @DisplayName("A SetupComponentLVCCAllowListPayloadFileRepository")
 class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 
-	private static final HashService hashService = HashService.getInstance();
+	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
 
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;
@@ -82,11 +80,10 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Arrays.asList("A", "B", "C"));
 
-		byte[] payloadHash = hashService.recursiveHash(setupComponentLVCCAllowListPayload);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
+		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
 		setupComponentLVCCAllowListPayload.setSignature(
-				new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate }));
+				new CryptoPrimitivesSignature(payloadHash));
 
 		return setupComponentLVCCAllowListPayload;
 	}

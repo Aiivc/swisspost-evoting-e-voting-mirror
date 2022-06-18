@@ -18,7 +18,7 @@ import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -33,7 +33,7 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 	private final List<String> electoralBoardHashes;
 
 	@JsonProperty
-	private CryptoPrimitivesPayloadSignature signature;
+	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
 	public ElectoralBoardHashesPayload(
@@ -44,7 +44,7 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 			final List<String> electoralBoardHashes,
 
 			@JsonProperty("signature")
-			final CryptoPrimitivesPayloadSignature signature
+			final CryptoPrimitivesSignature signature
 	) {
 		final ImmutableList<String> immutableHashes = ImmutableList.copyOf(checkNotNull(electoralBoardHashes));
 		immutableHashes.forEach(Preconditions::checkNotNull);
@@ -70,11 +70,11 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 		return ImmutableList.copyOf(electoralBoardHashes.stream().map(hash -> Base64.getDecoder().decode(hash)).toList());
 	}
 
-	public CryptoPrimitivesPayloadSignature getSignature() {
+	public CryptoPrimitivesSignature getSignature() {
 		return signature;
 	}
 
-	public void setSignature(final CryptoPrimitivesPayloadSignature signature) {
+	public void setSignature(final CryptoPrimitivesSignature signature) {
 		this.signature = checkNotNull(signature);
 	}
 

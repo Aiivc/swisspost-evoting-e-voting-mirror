@@ -4,6 +4,7 @@
 package ch.post.it.evoting.controlcomponents.configuration.setupvoting;
 
 import static ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRService.GenKeysCCROutput;
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,10 +18,10 @@ import org.junit.jupiter.api.TestInstance;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -29,14 +30,14 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator
 @DisplayName("A GenKeysCCRService")
 class GenKeysCCRServiceTest {
 
-	private static final int PHI = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 
 	private static GenKeysCCRService genKeysCCRService;
 	private static GqGroup group;
 
 	@BeforeAll
 	static void setUpAll() {
-		genKeysCCRService = new GenKeysCCRService(new RandomService());
+		genKeysCCRService = new GenKeysCCRService(RandomFactory.createRandom());
 		group = GroupTestData.getGqGroup();
 	}
 
@@ -57,14 +58,14 @@ class GenKeysCCRServiceTest {
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class GenKeysCCROutputTest {
 
-		private final RandomService randomService = new RandomService();
+		private final Random random = RandomFactory.createRandom();
 
 		private ElGamalMultiRecipientKeyPair keyPair;
 		private ZqElement generationSecretKey;
 
 		@BeforeAll
 		void setUpAll() {
-			keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, PHI, randomService);
+			keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, PHI, random);
 			generationSecretKey = new ZqGroupGenerator(ZqGroup.sameOrderAs(group)).genRandomZqElementMember();
 		}
 
@@ -88,7 +89,7 @@ class GenKeysCCRServiceTest {
 		@Test
 		@DisplayName("wrong size keypair throws IllegalArgumentException")
 		void wrongSizeKeyPairThrows() {
-			final ElGamalMultiRecipientKeyPair wrongSizeKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, 1, randomService);
+			final ElGamalMultiRecipientKeyPair wrongSizeKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(group, 1, random);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> new GenKeysCCROutput(wrongSizeKeyPair, generationSecretKey));

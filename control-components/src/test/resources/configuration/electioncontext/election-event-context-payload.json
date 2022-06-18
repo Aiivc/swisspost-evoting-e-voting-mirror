@@ -11,7 +11,9 @@
 				"verificationCardSetId": "e77dbe3c70874ea584c490a0c6ac0ca4",
 				"ballotBoxId": "75a3be6549588b8d739f709c7a4afb75",
 				"testBallotBox": false,
-				"numberOfWriteInFields": 1
+				"numberOfWriteInFields": 1,
+				"numberOfVotingCards": 10,
+				"gracePeriod": 900
 			}
 		],
 		"combinedControlComponentPublicKeys": [
@@ -170,7 +172,7 @@
 			669000000
 		],
 		"finishTime": [
-			2022,
+			2035,
 			4,
 			8,
 			14,
@@ -180,7 +182,6 @@
 		]
 	},
 	"signature": {
-		"signatureContents": "gB7TjUWV/Wh8NBale/mhsmOGJErBwM5xsFV0xalTMT8=",
-		"certificateChain": []
+		"signatureContents": "gB7TjUWV/Wh8NBale/mhsmOGJErBwM5xsFV0xalTMT8="
 	}
 }

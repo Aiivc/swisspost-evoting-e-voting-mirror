@@ -76,31 +76,9 @@ public interface MessageBrokerOrchestratorClient {
 	 * @param votingServerConfirmPayload the payload with the confirmation key.
 	 * @return the list of LongReturnCodesSharePayload (one per control component).
 	 */
-	@POST("api/v1/voting/confirmvote/lvccshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
-	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	@Deprecated
-	Call<List<ControlComponentlVCCSharePayload>> getLongVoteCastReturnCodeContributions(
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
-			final String verificationCardSetId,
-			@Path(Constants.VERIFICATION_CARD_ID)
-			final String verificationCardId,
-			@Body
-			final VotingServerConfirmPayload votingServerConfirmPayload);
-
-	/**
-	 * Requests the Control Components contributions for the computation of the Long Vote Cast Return Code.
-	 *
-	 * @param electionEventId        the election event id.
-	 * @param verificationCardSetId  the verification card set id.
-	 * @param verificationCardId     the verification card id.
-	 * @param votingServerConfirmPayload the payload with the confirmation key.
-	 * @return the list of LongReturnCodesSharePayload (one per control component).
-	 */
 	@POST("api/v1.1/voting/confirmvote/longvotecastreturncodeshare/electionevent/{electionEventId}/verificationCardSetId/{verificationCardSetId}/verificationCardId/{verificationCardId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
-	Call<List<ControlComponentlVCCSharePayload>> getLongVoteCastReturnCodesContributionsNew(
+	Call<List<ControlComponentlVCCSharePayload>> getLongVoteCastReturnCodesContributions(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,
 			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
@@ -113,7 +91,7 @@ public interface MessageBrokerOrchestratorClient {
 	/**
 	 * Requests the Control Components to save the election event context.
 	 *
-	 * @param electionEventId                 the election event id.
+	 * @param electionEventId             the election event id.
 	 * @param electionEventContextPayload the payload with the election event context.
 	 * @return the list of ElectionContextResponsePayload (one per control component)
 	 */

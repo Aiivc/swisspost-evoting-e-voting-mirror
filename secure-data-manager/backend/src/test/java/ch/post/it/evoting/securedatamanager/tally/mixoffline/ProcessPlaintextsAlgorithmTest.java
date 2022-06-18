@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -38,7 +39,7 @@ class ProcessPlaintextsAlgorithmTest {
 
 	@BeforeAll
 	static void setupAll() {
-		processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(new FactorizeService());
+		processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(new FactorizeService(), ElGamalFactory.createElGamal());
 	}
 
 	@BeforeEach

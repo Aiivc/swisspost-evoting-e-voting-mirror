@@ -19,7 +19,6 @@ import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
@@ -64,18 +63,13 @@ public class AuthenticationTokenResource {
 	 * @param tenantId             - the tenant identifier.
 	 * @param electionEventId      - the election event identifier.
 	 * @param credentialId         - the credential Identifier.
-	 * @param challengeInformation - the challenge information including client challenge, server
-	 *                             challenge, and server timestamp.
+	 * @param challengeInformation - the challenge information including client challenge, server challenge, and server timestamp.
 	 * @param request              - the http servlet request.
 	 * @return if the operation is successfully performed, the associated authentication token
 	 * @throws ApplicationException      if parameter validation fails
 	 * @throws ResourceNotFoundException if the voter information is not found
-	 * @throws GeneralCryptoLibException if length is out of the range for this generator during
-	 *                                   creation of token or in requestId generation.
-	 * @throws SemanticErrorException    if there are semantic problems during validation of input
-	 *                                   parameters.
-	 * @throws SyntaxErrorException      if there are syntax problems during validation of input
-	 *                                   parameters.
+	 * @throws SemanticErrorException    if there are semantic problems during validation of input parameters.
+	 * @throws SyntaxErrorException      if there are syntax problems during validation of input parameters.
 	 * @throws DuplicateEntryException   if the unique constraint is violated.
 	 * @throws EntryPersistenceException if fails trying to update an entity.
 	 */
@@ -85,19 +79,19 @@ public class AuthenticationTokenResource {
 	@Consumes(MediaType.APPLICATION_JSON)
 	public Response getAuthenticationInformation(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			final String trackingId,
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
-					String tenantId,
+			final String tenantId,
 			@PathParam(PARAMETER_VALUE_ELECTION_EVENT_ID)
-					String electionEventId,
+			final String electionEventId,
 			@PathParam(PARAMETER_VALUE_CREDENTIAL_ID)
-					String credentialId,
+			final String credentialId,
 			@NotNull
-					ChallengeInformation challengeInformation,
+			final ChallengeInformation challengeInformation,
 			@Context
-					HttpServletRequest request)
-			throws ApplicationException, ResourceNotFoundException, GeneralCryptoLibException, IOException, SyntaxErrorException,
-			SemanticErrorException, DuplicateEntryException, EntryPersistenceException {
+			final HttpServletRequest request)
+			throws ApplicationException, ResourceNotFoundException, IOException, SyntaxErrorException, SemanticErrorException,
+			DuplicateEntryException, EntryPersistenceException {
 
 		trackIdInstance.setTrackId(trackingId);
 
@@ -108,7 +102,7 @@ public class AuthenticationTokenResource {
 
 		// generates the authentication token message with auth token and
 		// validation error
-		JsonObject authTokenMessage = authenticationTokenService
+		final JsonObject authTokenMessage = authenticationTokenService
 				.getAuthenticationToken(tenantId, electionEventId, credentialId, challengeInformation);
 
 		// Returns authentication token
@@ -117,7 +111,7 @@ public class AuthenticationTokenResource {
 
 	// Does a basic validation of the input. In case something is wrong, just
 	// throws an exception.
-	private void validateInput(String tenantId, String electionEventId, String credentialId) throws ApplicationException {
+	private void validateInput(final String tenantId, final String electionEventId, final String credentialId) throws ApplicationException {
 		if (tenantId == null || "".equals(tenantId)) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_TENANT_ID_IS_NULL);
 		}

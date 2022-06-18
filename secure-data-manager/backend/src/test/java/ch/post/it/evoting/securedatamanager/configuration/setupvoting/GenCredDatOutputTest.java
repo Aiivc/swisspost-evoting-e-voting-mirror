@@ -19,10 +19,11 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.collect.ImmutableList;
 
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 class GenCredDatOutputTest {
-	private final RandomService RAND = new RandomService();
+	private final Random RAND = RandomFactory.createRandom();
 	private final SecureRandom SRAND = new SecureRandom();
 	private final int SIZE = SRAND.nextInt(12) + 1;
 

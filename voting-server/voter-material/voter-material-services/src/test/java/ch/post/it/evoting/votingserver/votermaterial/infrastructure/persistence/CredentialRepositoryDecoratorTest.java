@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.votermaterial.infrastructure.persistence;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

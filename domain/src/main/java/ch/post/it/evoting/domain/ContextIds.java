@@ -7,14 +7,18 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidat
 
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonProperty;
+
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 
-public record ContextIds(String electionEventId,
-						 String verificationCardSetId,
-						 String verificationCardId) implements HashableList {
+public record ContextIds(@JsonProperty String electionEventId,
+						 @JsonProperty String verificationCardSetId,
+						 @JsonProperty String verificationCardId) implements HashableList {
 
+	@JsonCreator
 	public ContextIds(
 			final String electionEventId,
 			final String verificationCardSetId,

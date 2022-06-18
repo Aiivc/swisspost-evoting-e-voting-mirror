@@ -4,11 +4,6 @@
 package ch.post.it.evoting.securedatamanager.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.HASH_LENGTH;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.ITERATIONS;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.MEMORY;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.PARALLELISM;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.SALT_LENGTH;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_AUTHENTICATION;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_DIR_NAME_ONLINE;
 import static ch.post.it.evoting.securedatamanager.commons.Constants.CONFIG_FILES_BASE_DIR;
@@ -70,13 +65,14 @@ public class ElectoralBoardConfigService {
 
 	public ElectoralBoardConfigService(final ElectoralAuthorityRepository electoralAuthorityRepository,
 			final ConfigurationEntityStatusService statusService, final PathResolver pathResolver, final ConfigObjectMapper configObjectMapper,
-			final ElectoralBoardConstitutionService electoralBoardConstitutionService) {
+			final ElectoralBoardConstitutionService electoralBoardConstitutionService,
+			final Argon2PasswordEncoder argon2PasswordEncoder) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.statusService = statusService;
 		this.pathResolver = pathResolver;
 		this.configObjectMapper = configObjectMapper;
 		this.electoralBoardConstitutionService = electoralBoardConstitutionService;
-		this.argon2PasswordEncoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, PARALLELISM, MEMORY, ITERATIONS);
+		this.argon2PasswordEncoder = argon2PasswordEncoder;
 	}
 
 	/**
@@ -131,7 +127,7 @@ public class ElectoralBoardConfigService {
 	}
 
 	/**
-	 * Hashes a password using the Argon2id algorithm with 16 MiB of memory, an iteration count of 2, and 1 degree of parallelism.
+	 * Hashes a password using the Argon2id algorithm.
 	 *
 	 * @param password the password of an electoral board member. Must be non-null.
 	 * @return the hash of the electoral board member's password.

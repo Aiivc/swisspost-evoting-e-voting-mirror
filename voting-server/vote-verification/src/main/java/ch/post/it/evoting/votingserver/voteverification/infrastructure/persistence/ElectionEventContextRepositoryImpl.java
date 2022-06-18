@@ -18,7 +18,7 @@ import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncon
 public class ElectionEventContextRepositoryImpl extends BaseRepositoryImpl<ElectionEventContextEntity, Integer> implements ElectionEventContextRepository {
 
 	@Override
-	public ElectionEventContextEntity findByElectionEventId(final ElectionEventEntity electionEventEntity) throws ResourceNotFoundException {
+	public ElectionEventContextEntity findByElectionEvent(final ElectionEventEntity electionEventEntity) throws ResourceNotFoundException {
 		TypedQuery<ElectionEventContextEntity> query = entityManager.createQuery(
 				"SELECT a FROM ElectionEventContextEntity a WHERE a.electionEventEntity = :electionEventEntity", ElectionEventContextEntity.class);
 		query.setParameter("electionEventEntity", electionEventEntity);

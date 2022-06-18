@@ -3,7 +3,6 @@
  * (c) Copyright 2022 Swiss Post Ltd.
 *
 */
-
 @Library('pipeline-library@master') _
 
 def BUILD_INFO = Artifactory.newBuildInfo()

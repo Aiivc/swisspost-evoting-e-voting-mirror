@@ -5,7 +5,7 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableString.from;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToByteArray;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -21,7 +21,7 @@ import com.google.common.collect.Streams;
 import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
@@ -30,7 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
+import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 
 /**
  * Implements the GenCredDat algorithm described in the cryptographic protocol.
@@ -38,12 +38,12 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
 @Service
 public class GenCredDatAlgorithm {
 
-	private final HashService hashService;
-	private final SymmetricService symmetricService;
+	private final Hash hash;
+	private final Symmetric symmetric;
 
-	public GenCredDatAlgorithm(final HashService hashService, final SymmetricService symmetricService) {
-		this.hashService = hashService;
-		this.symmetricService = symmetricService;
+	public GenCredDatAlgorithm(final Hash hash, final Symmetric symmetric) {
+		this.hash = hash;
+		this.symmetric = symmetric;
 	}
 
 	/**
@@ -90,15 +90,15 @@ public class GenCredDatAlgorithm {
 				Stream.of(from("VotingOptions")), v_tilde.stream().map(HashableString::from)
 		).collect(HashableList.toHashableList());
 
-		final String i_aux = Base64.getEncoder().encodeToString(hashService.recursiveHash(h_aux));
+		final String i_aux = Base64.getEncoder().encodeToString(hash.recursiveHash(h_aux));
 
 		final List<String> VCks = IntStream.range(0, N_E)
 				.boxed()
 				.flatMap(id ->
 						Stream.of(id)
-								.map(__ -> hashService.recursiveHash(
+								.map(__ -> hash.recursiveHash(
 										HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)), from(SVK.get(id)))))
-								.map(KSkey_id -> symmetricService.genCiphertextSymmetric(KSkey_id, integerToByteArray(k.get(id).getValue()),
+								.map(KSkey_id -> symmetric.genCiphertextSymmetric(KSkey_id, integerToByteArray(k.get(id).getValue()),
 										List.of(i_aux)))
 								.map(VCks_id -> Base64.getEncoder().encodeToString(Bytes.concat(VCks_id.getCiphertext(), VCks_id.getNonce())))
 				).toList();

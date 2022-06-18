@@ -4,11 +4,6 @@
 package ch.post.it.evoting.securedatamanager.tally;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.HASH_LENGTH;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.ITERATIONS;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.MEMORY;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.PARALLELISM;
-import static ch.post.it.evoting.securedatamanager.commons.Argon2idConstants.SALT_LENGTH;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -28,8 +23,8 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
@@ -42,14 +37,15 @@ public class ElectoralBoardTallyService {
 
 	private final Argon2PasswordEncoder argon2PasswordEncoder;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
+	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 
 	public ElectoralBoardTallyService(final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally) {
-		this.argon2PasswordEncoder = new Argon2PasswordEncoder(SALT_LENGTH, HASH_LENGTH, PARALLELISM, MEMORY, ITERATIONS);
+			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
+			final Argon2PasswordEncoder argon2PasswordEncoder) {
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		this.argon2PasswordEncoder = argon2PasswordEncoder;
 	}
 
 	/**
@@ -74,7 +70,7 @@ public class ElectoralBoardTallyService {
 
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload = electoralBoardHashesPayloadService.load(electionEventId);
 
-		final CryptoPrimitivesPayloadSignature signature = electoralBoardHashesPayload.getSignature();
+		final CryptoPrimitivesSignature signature = electoralBoardHashesPayload.getSignature();
 
 		checkState(signature != null, "The signature of the electoral board hashes payload is null. [electionEventId: %s]",
 				electionEventId);

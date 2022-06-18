@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.14.3.0</version>
+		<version>0.15.0.0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.certificateregistry</groupId>
@@ -62,7 +62,7 @@
 		<!-- Local dependencies -->
 		<dependency>
 			<groupId>org.bouncycastle</groupId>
-			<artifactId>bcprov-jdk15on</artifactId>
+			<artifactId>bcprov-jdk18on</artifactId>
 		</dependency>
 
 		<!-- VOTING SERVER COMMONS -->

@@ -68,10 +68,11 @@ public class MixDecryptOnlineController {
 			final String electionEventId,
 			@PathVariable
 			final String ballotBoxId) {
+
 		LOGGER.info("Download MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 		try {
 
-			return mixnetPayloadService.getFinalPayload(electionEventId, ballotBoxId)
+			return mixnetPayloadService.getMixnetPayloads(electionEventId, ballotBoxId)
 					.map(mixDecryptOnlinePayload -> new ResponseEntity<>(mixDecryptOnlinePayload, HttpStatus.OK))
 					.orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
 

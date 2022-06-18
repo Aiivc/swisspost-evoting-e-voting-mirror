@@ -32,22 +32,23 @@ import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 
 @DisplayName("CreateLCCShareService")
 class CreateLCCShareServiceTest extends TestGroupSetup {
@@ -56,17 +57,16 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 	private static final int PSI = 5;
 	private static final int l_ID = 32;
 	private static final String CORRECTNESS_ID = "1";
-	private static final HashService hashService = spy(HashService.class);
-	private static final ZeroKnowledgeProof zeroKnowledgeProofService = spy(ZeroKnowledgeProofService.class);
+	private static final Hash hash = spy(HashFactory.createHash());
+	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
 	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 	private static final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
-	private static final KDFService kdfService = spy(KDFService.getInstance());
-
+	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
 	private static CreateLCCShareService createLCCShareService;
 
 	@BeforeAll
 	static void setUpAll() {
-		createLCCShareService = new CreateLCCShareService(kdfService, hashService, zeroKnowledgeProofService, verificationCardSetServiceMock,
+		createLCCShareService = new CreateLCCShareService(keyDerivation, hash, zeroKnowledgeProof, verificationCardSetServiceMock,
 				verificationCardStateServiceMock);
 	}
 
@@ -90,10 +90,10 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			while (!allDistinct);
 
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
-			verificationCardId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
+			verificationCardId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase();
 
-			final String electionEventId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
-			final String verificationCardSetId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
+			final String electionEventId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase();
+			final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase();
 			context = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, gqGroup);
 
 			reset(verificationCardSetServiceMock);
@@ -110,11 +110,11 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			final String electionEventId = context.electionEventId();
 			final String verificationCardSetId = context.verificationCardSetId();
 
-			doReturn(new byte[] { 0x4 }).when(hashService).recursiveHash(any());
+			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
 
 			final List<String> allowList = partialChoiceReturnCodes.stream()
-					.map(pCC_id_i -> hashService.hashAndSquare(pCC_id_i.getValue(), gqGroup))
-					.map(hpCC_id_i -> hashService.recursiveHash(hpCC_id_i, HashableString.from(verificationCardId),
+					.map(pCC_id_i -> hash.hashAndSquare(pCC_id_i.getValue(), gqGroup))
+					.map(hpCC_id_i -> hash.recursiveHash(hpCC_id_i, HashableString.from(verificationCardId),
 							HashableString.from(electionEventId)))
 					.map(lpCC_id_id -> Base64.getEncoder().encodeToString(lpCC_id_id))
 					.toList();
@@ -140,7 +140,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 
 			final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 					zqGroupGenerator.genRandomZqElementMember());
-			doReturn(exponentiationProof).when(zeroKnowledgeProofService).genExponentiationProof(any(), any(), any(), any());
+			doReturn(exponentiationProof).when(zeroKnowledgeProof).genExponentiationProof(any(), any(), any(), any());
 
 			final CreateLCCShareOutput output = createLCCShareService
 					.createLCCShare(partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId, context);
@@ -271,7 +271,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 
 			final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 					zqGroupGenerator.genRandomZqElementMember());
-			doReturn(exponentiationProof).when(zeroKnowledgeProofService).genExponentiationProof(any(), any(), any(), any());
+			doReturn(exponentiationProof).when(zeroKnowledgeProof).genExponentiationProof(any(), any(), any(), any());
 
 			final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> createLCCShareService
 					.createLCCShare(partialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey, verificationCardId, context));
@@ -293,8 +293,7 @@ class CreateLCCShareServiceTest extends TestGroupSetup {
 			when(verificationCardStateServiceMock.isPartiallyDecrypted(verificationCardId)).thenReturn(true);
 			when(verificationCardStateServiceMock.isLCCShareNotCreated(verificationCardId)).thenReturn(true);
 
-			doReturn(0).when(hashService).getHashLength();
-			doReturn(new byte[] { 0x4 }).when(hashService).recursiveHash(any());
+			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
 
 			final String errorMessage = String.format(
 					"The partial Choice Return Codes allow list must exist for verification card set. [verificationCardSetId: %s]",

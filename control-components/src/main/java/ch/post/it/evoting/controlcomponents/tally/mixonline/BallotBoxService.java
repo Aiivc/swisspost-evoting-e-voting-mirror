@@ -32,14 +32,17 @@ public class BallotBoxService {
 
 	@Transactional
 	public BallotBoxEntity save(final String ballotBoxId, final String verificationCardSetId, final boolean testBallotBox,
-			final int numberOfWriteInsPlusOne) {
+			final int numberOfWriteInsPlusOne, final int numberOfVotingCards, final int gracePeriod) {
 		validateUUID(ballotBoxId);
 		validateUUID(verificationCardSetId);
 		checkArgument(numberOfWriteInsPlusOne > 0);
+		checkArgument(numberOfVotingCards > 0);
+		checkArgument(gracePeriod > 0);
 
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(
 				verificationCardSetId);
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, testBallotBox, numberOfWriteInsPlusOne);
+		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, testBallotBox, numberOfWriteInsPlusOne,
+				numberOfVotingCards, gracePeriod);
 		return ballotBoxRepository.save(ballotBoxEntity);
 	}
 
@@ -49,12 +52,13 @@ public class BallotBoxService {
 
 		final List<BallotBoxEntity> ballotBoxEntities = verificationCardSetContexts.stream()
 				.map(verificationCardSetContext -> {
-					final String verificationCardSetId = verificationCardSetContext.getVerificationCardSetId();
+					final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 					final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(
 							verificationCardSetId);
 
-					return new BallotBoxEntity(verificationCardSetContext.getBallotBoxId(), verificationCardSetEntity,
-							verificationCardSetContext.getTestBallotBox(), verificationCardSetContext.getNumberOfWriteInFields() + 1);
+					return new BallotBoxEntity(verificationCardSetContext.ballotBoxId(), verificationCardSetEntity,
+							verificationCardSetContext.testBallotBox(), verificationCardSetContext.numberOfWriteInFields() + 1,
+							verificationCardSetContext.numberOfVotingCards(), verificationCardSetContext.gracePeriod());
 				}).toList();
 
 		return Lists.newArrayList(ballotBoxRepository.saveAll(ballotBoxEntities));

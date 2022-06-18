@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.aggregator;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+
 import java.util.concurrent.CompletableFuture;
 
 import org.slf4j.Logger;
@@ -15,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 import com.github.benmanes.caffeine.cache.Cache;
 
 import ch.post.it.evoting.commandmessaging.CommandService;
-import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 
 @Service
 public class AggregatorService {
@@ -43,7 +44,7 @@ public class AggregatorService {
 
 	@Transactional
 	public void notifyPartialResponseReceived(final String correlationId, final String contextId) {
-		if (commandService.countAllCommandsWithResponsePayload(correlationId) == MessageBrokerOrchestratorApplication.NODE_IDS.size()) {
+		if (commandService.countAllCommandsWithResponsePayload(correlationId) == NODE_IDS.size()) {
 			LOGGER.info("All nodes have returned their contributions. [contextId: {}, correlationId: {}]", contextId, correlationId);
 			applicationEventPublisher.publishEvent(new LocalAggregatorApplicationEvent(this, correlationId));
 		}

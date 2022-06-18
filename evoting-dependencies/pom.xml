@@ -6,11 +6,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>0.14.3.0</version>
+		<version>0.15.0.0</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>0.14.3.0</version>
+	<version>0.15.0.0</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -39,16 +39,17 @@
 
 		<!-- Other properties -->
 		<awaitility.version>4.2.0</awaitility.version>
-		<bouncycastle.version>1.70</bouncycastle.version>
+		<bouncycastle.version>1.71</bouncycastle.version>
 		<build.version>${project.version}</build.version>
-		<crypto-primitives.version>0.14.3.0</crypto-primitives.version>
-		<crypto-primitives-domain.version>0.14.3.0</crypto-primitives-domain.version>
-		<crypto-primitives-ts.version>0.14.3.0</crypto-primitives-ts.version>
+		<crypto-primitives.version>0.15.0.0</crypto-primitives.version>
+		<crypto-primitives-domain.version>0.15.0.0</crypto-primitives-domain.version>
+		<crypto-primitives-ts.version>0.15.0.0</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.5.0</commons-cli.version>
 		<commons-codec.version>1.15</commons-codec.version>
 		<commons-io.version>2.11.0</commons-io.version>
 		<commons-lang3.version>3.12.0</commons-lang3.version>
+		<commons-text.version>1.9</commons-text.version>
 		<commons-pool2.version>2.11.1</commons-pool2.version>
 		<download-maven-plugin.version>1.6.8</download-maven-plugin.version>
 		<exec-maven-plugin.version>3.0.0</exec-maven-plugin.version>
@@ -96,7 +97,6 @@
 		<mockito.version>4.3.1</mockito.version>
 		<ojdbc8.version>21.5.0.0</ojdbc8.version>
 		<okhttp.version>4.9.3</okhttp.version>
-		<opencsv.version>5.6</opencsv.version>
 		<reproducible-build-maven-plugin.version>0.15</reproducible-build-maven-plugin.version>
 		<retrofit.version>2.9.0</retrofit.version>
 		<slf4j.version>1.7.36</slf4j.version>
@@ -371,6 +371,11 @@
 			</dependency>
 			<dependency>
 				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-text</artifactId>
+				<version>${commons-text.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.apache.commons</groupId>
 				<artifactId>commons-pool2</artifactId>
 				<version>${commons-pool2.version}</version>
 			</dependency>
@@ -403,17 +408,17 @@
 			<!-- org.bouncycastle -->
 			<dependency>
 				<groupId>org.bouncycastle</groupId>
-				<artifactId>bcmail-jdk15on</artifactId>
+				<artifactId>bcmail-jdk18on</artifactId>
 				<version>${bouncycastle.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.bouncycastle</groupId>
-				<artifactId>bcprov-jdk15on</artifactId>
+				<artifactId>bcprov-jdk18on</artifactId>
 				<version>${bouncycastle.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.bouncycastle</groupId>
-				<artifactId>bcpkix-jdk15on</artifactId>
+				<artifactId>bcpkix-jdk18on</artifactId>
 				<version>${bouncycastle.version}</version>
 			</dependency>
 
@@ -545,11 +550,6 @@
 				<groupId>com.h2database</groupId>
 				<artifactId>h2</artifactId>
 				<version>${h2.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>com.opencsv</groupId>
-				<artifactId>opencsv</artifactId>
-				<version>${opencsv.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>com.oracle.database.jdbc</groupId>

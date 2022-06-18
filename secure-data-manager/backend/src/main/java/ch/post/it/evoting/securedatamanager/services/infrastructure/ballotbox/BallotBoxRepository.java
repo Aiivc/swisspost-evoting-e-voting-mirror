@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Collections.singletonMap;
 
 import java.util.ArrayList;
@@ -39,8 +40,10 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	// The name of the json parameter ballot.
 	private static final String JSON_NAME_PARAM_BALLOT = "ballot";
 
-	// the name of the ballot alias
+	// The name of the json parameter ballot alias.
 	private static final String JSON_NAME_PARAM_BALLOT_ALIAS = "ballotAlias";
+
+	private static final String EMPTY_BALLOT_BOX_FOUND = "Found an empty ballot box object. [ballotBoxId: %s]";
 
 	@Autowired
 	@Lazy
@@ -63,20 +66,41 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	}
 
 	/**
-	 * Returns the ballot id from the ballot box identified by the given ballotBoxId.
+	 * Returns the ballot id of the ballot box identified by the given ballotBoxId.
 	 *
-	 * @param ballotBoxId identifies the ballot box where to search.
+	 * @param ballotBoxId identifies the ballot box where to search. Must be non-null and a valid UUID.
 	 * @return the ballot identifier.
+	 * @throws FailedValidationException if the given ballot box is null or not a valid UUID.
+	 * @throws IllegalArgumentException  if the found ballot box is a {@link JsonConstants#EMPTY_OBJECT}.
+	 * @throws DatabaseException         if no ballot box is found.
 	 */
 	public String getBallotId(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
 		final String ballotBoxAsJson = find(ballotBoxId);
-		// simple check if there is a voting card set data returned
-		if (JsonConstants.EMPTY_OBJECT.equals(ballotBoxAsJson)) {
-			return "";
-		}
+		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
 
 		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
 		return ballotBox.getJsonObject(JSON_NAME_PARAM_BALLOT).getString(JsonConstants.ID);
+	}
+
+	/**
+	 * Returns the grace period of the ballot box identified by the given ballotBoxId.
+	 *
+	 * @param ballotBoxId identifies the ballot box where to search. Must be non-null and a valid UUID.
+	 * @return the grace period.
+	 * @throws FailedValidationException if the given ballot box is null or not a valid UUID.
+	 * @throws IllegalArgumentException  if the found ballot box is a {@link JsonConstants#EMPTY_OBJECT}.
+	 * @throws DatabaseException         if no ballot box is found.
+	 */
+	public int getGracePeriod(final String ballotBoxId) {
+		validateUUID(ballotBoxId);
+
+		final String ballotBoxAsJson = find(ballotBoxId);
+		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
+
+		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
+		return Integer.parseInt(ballotBox.getString(JsonConstants.GRACE_PERIOD));
 	}
 
 	/**
@@ -92,10 +116,7 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 		validateUUID(ballotBoxId);
 
 		final String ballotBoxAsJson = find(ballotBoxId);
-
-		if (JsonConstants.EMPTY_OBJECT.equals(ballotBoxAsJson)) {
-			throw new IllegalArgumentException(String.format("Found an empty ballot box object. [ballotBoxId: %s]", ballotBoxId));
-		}
+		checkArgument(!ballotBoxAsJson.equals(JsonConstants.EMPTY_OBJECT), EMPTY_BALLOT_BOX_FOUND, ballotBoxId);
 
 		final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
 		return Boolean.parseBoolean(ballotBox.getString(JsonConstants.TEST));
@@ -104,8 +125,8 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	/**
 	 * Lists the aliases of the ballot boxes which belongs to the specified ballot.
 	 *
-	 * @param ballotId the ballot identifier
-	 * @return the aliases
+	 * @param ballotId the ballot identifier.
+	 * @return the aliases.
 	 * @throws DatabaseException failed to list aliases.
 	 */
 	public List<String> listAliases(final String ballotId) {
@@ -125,9 +146,9 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	}
 
 	/**
-	 * Updates the content of a ballotBox with the alias of its related ballot
+	 * Updates the content of a ballotBox with the alias of its related ballot.
 	 *
-	 * @param ballotBoxIds - the list of ballotboxes to update
+	 * @param ballotBoxIds - the list of ballotboxes to update.
 	 */
 	public void updateRelatedBallotAlias(final List<String> ballotBoxIds) {
 		try {
@@ -147,10 +168,10 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	}
 
 	/**
-	 * Returns the ballot boxes corresponding to a specific electoral authority ID
+	 * Returns the ballot boxes corresponding to a specific electoral authority ID.
 	 *
-	 * @param id the electoralAuthorityId
-	 * @return the ballot boxes in JSON format
+	 * @param id the electoralAuthorityId.
+	 * @return the ballot boxes in JSON format.
 	 */
 	public String findByElectoralAuthority(final String id) {
 		final Map<String, Object> attributes = singletonMap(JsonConstants.ELECTORAL_AUTHORITY_DOT_ID, id);
@@ -158,11 +179,11 @@ public class BallotBoxRepository extends AbstractEntityRepository {
 	}
 
 	/**
-	 * Lists the ballot boxes corresponding to a specific election event ID
+	 * Lists the ballot boxes corresponding to a specific election event ID.
 	 *
-	 * @param electionEventId the election event identifier
-	 * @return the ballot boxes in JSON format
-	 * @throws DatabaseException failed to list the ballot boxes
+	 * @param electionEventId the election event identifier.
+	 * @return the ballot boxes in JSON format.
+	 * @throws DatabaseException failed to list the ballot boxes.
 	 */
 	public String listByElectionEvent(final String electionEventId) {
 		return list(singletonMap("electionEvent.id", electionEventId));

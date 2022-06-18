@@ -45,7 +45,7 @@ public class ElectionEventContextRepositoryImplTest extends BaseRepositoryImplTe
 		when(entityManagerMock.createQuery(anyString(), eq(ElectionEventContextEntity.class))).thenReturn(queryMock);
 		when(queryMock.getSingleResult()).thenReturn(electionEventContextEntity);
 
-		assertNotNull(electionEventContextRepository.findByElectionEventId(electionEventEntity));
+		assertNotNull(electionEventContextRepository.findByElectionEvent(electionEventEntity));
 	}
 
 	@Test
@@ -57,6 +57,6 @@ public class ElectionEventContextRepositoryImplTest extends BaseRepositoryImplTe
 
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity();
 		electionEventEntity.setElectionEventId(electionEventId);
-		assertNotNull(electionEventContextRepository.findByElectionEventId(electionEventEntity));
+		assertNotNull(electionEventContextRepository.findByElectionEvent(electionEventEntity));
 	}
 }

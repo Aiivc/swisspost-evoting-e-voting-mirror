@@ -34,8 +34,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.returncodes.ShortChoiceReturnCodeAndComputeResults;
 import ch.post.it.evoting.domain.returncodes.VoteAndComputeResults;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentLCCSharePayload;
@@ -64,7 +64,7 @@ class ChoiceReturnCodesServiceTest {
 	private ExtractCRCService mockExtractCRCService;
 	private ChoiceReturnCodesService choiceReturnCodesService;
 	private VerificationRepository mockVerificationRepository;
-	private SignatureKeystoreService<Alias> mockSignatureKeystoreService;
+	private SignatureKeystore<Alias> mockSignatureKeystoreService;
 	private MessageBrokerOrchestratorClient mockMessageBrokerOrchestratorClient;
 	private VoteAndComputeResults voteAndComputeResults;
 
@@ -76,7 +76,7 @@ class ChoiceReturnCodesServiceTest {
 	void setUp() throws SignatureException, ResourceNotFoundException, IOException {
 		mockExtractCRCService = mock(ExtractCRCService.class);
 		mockVerificationRepository = mock(VerificationRepository.class);
-		mockSignatureKeystoreService = mock(SignatureKeystoreService.class);
+		mockSignatureKeystoreService = mock(SignatureKeystore.class);
 		ElectionEventService mockElectionEventService = mock(ElectionEventService.class);
 		final ReturnCodesMappingTableService mockReturnCodesMappingTableService = mock(ReturnCodesMappingTableService.class);
 		mockMessageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
@@ -89,7 +89,7 @@ class ChoiceReturnCodesServiceTest {
 				mockElectionEventService,
 				mockReturnCodesMappingTableService,
 				mockMessageBrokerOrchestratorClient,
-				new RandomService()
+				RandomFactory.createRandom()
 		);
 
 		final String dummySignature = "dummySignature";
@@ -104,7 +104,7 @@ class ChoiceReturnCodesServiceTest {
 		final ElectionEventEntity electionEventEncryptionParametersEntity = new ElectionEventEntity();
 		electionEventEncryptionParametersEntity.setElectionEventId(electionEventId);
 		electionEventEncryptionParametersEntity.setEncryptionGroup(objectMapper.writeValueAsBytes(gqGroup));
-		when(mockElectionEventService.retrieveElectionEventEncryptionParameters(electionEventId))
+		when(mockElectionEventService.retrieveElectionEventEntity(electionEventId))
 				.thenReturn(electionEventEncryptionParametersEntity);
 
 		final Verification verification = new Verification();

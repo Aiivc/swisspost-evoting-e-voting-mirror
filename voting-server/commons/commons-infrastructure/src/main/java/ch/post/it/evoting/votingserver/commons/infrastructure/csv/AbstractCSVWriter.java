@@ -7,11 +7,13 @@ import java.io.Closeable;
 import java.io.Flushable;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
 import java.nio.charset.Charset;
 
-import com.opencsv.CSVWriter;
-import com.opencsv.ICSVWriter;
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.ObjectWriter;
+import com.fasterxml.jackson.dataformat.csv.CsvFactory;
+import com.fasterxml.jackson.dataformat.csv.CsvMapper;
+import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 
 /**
  * Abstract CSV writer for a generic Class
@@ -20,7 +22,9 @@ import com.opencsv.ICSVWriter;
  */
 public abstract class AbstractCSVWriter<T> implements Closeable, Flushable {
 
-	protected CSVWriter csvWriter;
+	protected ObjectWriter csvWriter;
+
+	protected OutputStream outputStream;
 
 	/**
 	 * Creates a CSVWriter for a given outputStream
@@ -52,7 +56,17 @@ public abstract class AbstractCSVWriter<T> implements Closeable, Flushable {
 	 */
 	protected void createCSVWriter(final OutputStream outputStream, final Charset charset, final char separator, final char quote,
 			final char escape) {
-		csvWriter = new CSVWriter(new OutputStreamWriter(outputStream, charset), separator, quote, escape, ICSVWriter.DEFAULT_LINE_END);
+		final CsvSchema csvSchema = CsvSchema.builder()
+				.setColumnSeparator(separator)
+				.disableQuoteChar()
+				.setEscapeChar(escape)
+				.setLineSeparator(String.valueOf(CsvSchema.DEFAULT_LINEFEED))
+				.build();
+
+		final CsvFactory csvFactory = new CsvFactory();
+		csvFactory.configure(JsonGenerator.Feature.AUTO_CLOSE_TARGET, false);
+		this.csvWriter = new CsvMapper(csvFactory).writer(csvSchema);
+		this.outputStream = outputStream;
 	}
 
 	/**
@@ -60,9 +74,9 @@ public abstract class AbstractCSVWriter<T> implements Closeable, Flushable {
 	 *
 	 * @param object
 	 */
-	public void write(final T object) {
+	public void write(final T object) throws IOException {
 		final String[] line = extractValues(object);
-		csvWriter.writeNext(line, false);
+		csvWriter.writeValue(outputStream, line);
 	}
 
 	/**
@@ -81,7 +95,7 @@ public abstract class AbstractCSVWriter<T> implements Closeable, Flushable {
 	@Override
 	public void close() throws IOException {
 		// close already flushes
-		csvWriter.close();
+		outputStream.close();
 	}
 
 	/**
@@ -91,7 +105,7 @@ public abstract class AbstractCSVWriter<T> implements Closeable, Flushable {
 	 */
 	@Override
 	public void flush() throws IOException {
-		csvWriter.flush();
+		outputStream.flush();
 	}
 
 }

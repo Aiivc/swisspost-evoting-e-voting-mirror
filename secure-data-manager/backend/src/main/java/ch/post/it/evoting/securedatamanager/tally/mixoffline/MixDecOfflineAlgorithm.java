@@ -26,7 +26,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -48,12 +48,12 @@ public class MixDecOfflineAlgorithm {
 	private static final String MIX_DEC_OFFLINE = "MixDecOffline";
 	private final Mixnet mixnet;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final HashService hashService;
+	private final Hash hash;
 
-	public MixDecOfflineAlgorithm(final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof, final HashService hashService) {
+	public MixDecOfflineAlgorithm(final Mixnet mixnet, final ZeroKnowledgeProof zeroKnowledgeProof, final Hash hash) {
 		this.mixnet = mixnet;
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
-		this.hashService = hashService;
+		this.hash = hash;
 	}
 
 	/**
@@ -113,7 +113,7 @@ public class MixDecOfflineAlgorithm {
 		// Operation
 		final List<ZqElement> secretKeyElements = new ArrayList<>();
 		for (int i = 0; i < delta_hat; i++) {
-			final ZqElement EB_sk_i = hashService.recursiveHashToZq(q,
+			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
 					(HashableList.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
 							HashableBigInteger.from(BigInteger.valueOf(i)), PW)));
 			secretKeyElements.add(EB_sk_i);

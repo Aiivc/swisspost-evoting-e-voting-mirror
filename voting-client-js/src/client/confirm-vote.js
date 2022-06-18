@@ -4,7 +4,7 @@
 /* global require */
 /* global OV */
 
-const createConfirmMessage = require("../protocol/create-confirm-message");
+const createConfirmMessageAlgorithm = require("../algorithm/create-confirm-message");
 
 module.exports = (function () {
 	'use strict';
@@ -20,9 +20,9 @@ module.exports = (function () {
 		// generate confirmation key
 		const primitivesParams = session('primitivesParams');
 
-		const confirmationKey = createConfirmMessage(
+		const confirmationKey = createConfirmMessageAlgorithm.createConfirmMessage(
 			ballotCastingKey,
-			primitivesParams.verificationCardSecretKey,
+			session('verificationCardSecretKey'),
 			primitivesParams.encryptionGroup
 		);
 

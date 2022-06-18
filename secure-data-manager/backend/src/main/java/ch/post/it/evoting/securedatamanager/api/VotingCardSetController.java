@@ -10,11 +10,13 @@ import java.security.SignatureException;
 import java.util.HashMap;
 import java.util.Map;
 
+import javax.annotation.PostConstruct;
 import javax.json.JsonObject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationContext;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -52,7 +54,6 @@ import io.swagger.annotations.ApiResponses;
 @RestController
 @RequestMapping("/sdm-backend/votingcardsets")
 @Api(value = "Voting card set REST API")
-@ConditionalOnProperty("role.isConfig")
 public class VotingCardSetController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetController.class);
@@ -61,23 +62,39 @@ public class VotingCardSetController {
 
 	private final IdleStatusService idleStatusService;
 	private final VotingCardSetRepository votingCardSetRepository;
-	private final VotingCardSetPrecomputationService votingCardSetPrecomputationService;
 	private final VotingCardSetSignService votingCardSetSignService;
 	private final VotingCardSetDownloadService votingCardSetDownloadService;
 	private final VotingCardSetComputationService votingCardSetComputationService;
 	private final VotingCardSetPreparationService votingCardSetPreparationService;
+	private final ApplicationContext applicationContext;
 
-	public VotingCardSetController(final IdleStatusService idleStatusService, final VotingCardSetRepository votingCardSetRepository,
-			final VotingCardSetPrecomputationService votingCardSetPrecomputationService, final VotingCardSetSignService votingCardSetSignService,
-			final VotingCardSetDownloadService votingCardSetDownloadService, final VotingCardSetComputationService votingCardSetComputationService,
-			final VotingCardSetPreparationService votingCardSetPreparationService) {
+	private VotingCardSetPrecomputationService votingCardSetPrecomputationService;
+
+	@Value("${role.isConfig}")
+	private boolean isConfig;
+
+	public VotingCardSetController(final IdleStatusService idleStatusService,
+			final VotingCardSetRepository votingCardSetRepository,
+			final VotingCardSetSignService votingCardSetSignService,
+			final VotingCardSetDownloadService votingCardSetDownloadService,
+			final VotingCardSetComputationService votingCardSetComputationService,
+			final VotingCardSetPreparationService votingCardSetPreparationService,
+			final ApplicationContext applicationContext) {
 		this.idleStatusService = idleStatusService;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.votingCardSetPrecomputationService = votingCardSetPrecomputationService;
 		this.votingCardSetSignService = votingCardSetSignService;
 		this.votingCardSetDownloadService = votingCardSetDownloadService;
 		this.votingCardSetComputationService = votingCardSetComputationService;
 		this.votingCardSetPreparationService = votingCardSetPreparationService;
+		this.applicationContext = applicationContext;
+	}
+
+	@PostConstruct
+	public void postConstruct() {
+		if (isConfig) {
+			this.votingCardSetPrecomputationService = applicationContext.getBean(VotingCardSetPrecomputationService.class);
+			LOGGER.debug("VotingCardSetController loaded a setup component specific service.");
+		}
 	}
 
 	/**

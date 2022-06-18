@@ -7,13 +7,13 @@ import javax.enterprise.context.Dependent;
 import javax.enterprise.inject.Produces;
 
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @Dependent
 public class BeanProducer {
 
 	@Produces
 	public Random getRandom() {
-		return new RandomService();
+		return RandomFactory.createRandom();
 	}
 }

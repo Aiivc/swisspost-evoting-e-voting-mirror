@@ -198,7 +198,7 @@ public class ExtendedAuthenticationServiceImpl implements ExtendedAuthentication
 		Optional<ExtendedAuthentication> extendedAuthentication;
 		try {
 			extendedAuthentication = extendedAuthenticationRepository.getForUpdate(tenantId, authId, electionEventId);
-			if (!extendedAuthentication.isPresent()) {
+			if (extendedAuthentication.isEmpty()) {
 				String errorMsg = String
 						.format("Not found Extended Authentication with Id=%s, Tenant Id=%s and Election Event Id= %s.", authId, tenantId,
 								electionEventId);
@@ -222,7 +222,7 @@ public class ExtendedAuthenticationServiceImpl implements ExtendedAuthentication
 			final String electionEventId) throws ResourceNotFoundException {
 		Optional<ExtendedAuthentication> extendedAuthentication;
 		extendedAuthentication = extendedAuthenticationRepository.getForRead(tenantId, authId, electionEventId);
-		if (!extendedAuthentication.isPresent()) {
+		if (extendedAuthentication.isEmpty()) {
 			String errorMsg = String.format("Not found Extended Authentication with Id=%s, Tenant Id=%s and Election Event Id= %s.", authId, tenantId,
 					electionEventId);
 			LOGGER.error(errorMsg);
@@ -317,7 +317,13 @@ public class ExtendedAuthenticationServiceImpl implements ExtendedAuthentication
 				.findAllExceededExtendedAuthentication(tenantId, electionEventId, MAX_ALLOWED_NUMBER_OF_ATTEMPTS);
 
 		try (FailedAuthenticationVotingCardsItemWriter writer = new FailedAuthenticationVotingCardsItemWriter(stream)) {
-			extendedAuthentications.stream().map(this::getAssociatedVotingCard).filter(Objects::nonNull).forEach(writer::write);
+			extendedAuthentications.stream().map(this::getAssociatedVotingCard).filter(Objects::nonNull).forEach(a -> {
+				try {
+					writer.write(a);
+				} catch (final IOException e) {
+					LOGGER.error("Error writing associated voting card in csv file.", e);
+				}
+			});
 		}
 	}
 

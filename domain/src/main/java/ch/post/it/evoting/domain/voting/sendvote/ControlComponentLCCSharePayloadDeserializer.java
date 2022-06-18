@@ -12,7 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 public class ControlComponentLCCSharePayloadDeserializer extends JsonDeserializer<ControlComponentLCCSharePayload> {
@@ -29,7 +29,7 @@ public class ControlComponentLCCSharePayloadDeserializer extends JsonDeserialize
 		final LongChoiceReturnCodesShare payload = mapper.reader().withAttribute("group", gqGroup)
 				.readValue(node.get("longChoiceReturnCodesShare"), LongChoiceReturnCodesShare.class);
 
-		final CryptoPrimitivesPayloadSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesPayloadSignature.class);
+		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
 		return new ControlComponentLCCSharePayload(gqGroup, payload, node.get("requestId").asText(), signature);
 	}

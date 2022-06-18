@@ -4,6 +4,7 @@
 
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.tally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static ch.post.it.evoting.domain.SharedQueue.MIX_DEC_ONLINE_REQUEST_PATTERN;
 import static com.google.common.base.Preconditions.checkArgument;
@@ -21,17 +22,16 @@ import org.slf4j.LoggerFactory;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
-import org.springframework.stereotype.Controller;
+import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
-import ch.post.it.evoting.votingserver.messagebrokerorchestrator.MessageBrokerOrchestratorApplication;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.CommandFacade;
 
-@Controller
+@Service
 public class MixDecryptOnlineProducer {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineProducer.class);
@@ -53,8 +53,8 @@ public class MixDecryptOnlineProducer {
 		final String correlationId = UUID.randomUUID().toString();
 		final int initialNodeId = 1;
 
-		validateUUID(electionEventId); // Election event Id must not be null
-		validateUUID(ballotBoxId); // Ballot Box Id should not be null
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
 
 		send(electionEventId, ballotBoxId, correlationId, initialNodeId, Collections.emptyList());
 	}
@@ -62,11 +62,11 @@ public class MixDecryptOnlineProducer {
 	public void send(final String electionEventId, final String ballotBoxId, final String correlationId, final int nodeId,
 			final List<ControlComponentShufflePayload> shufflePayloads) {
 
-		validateUUID(electionEventId); // Election event Id must not be null
-		validateUUID(ballotBoxId); // Ballot Box Id should not be null
-		checkNotNull(correlationId, "correlationId should not be null");
-		checkNotNull(shufflePayloads, "shufflePayloads should not be null");
-		checkArgument(MessageBrokerOrchestratorApplication.NODE_IDS.contains(nodeId), "nodeId is not valid");
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
+		checkNotNull(correlationId);
+		checkNotNull(shufflePayloads);
+		checkArgument(NODE_IDS.contains(nodeId));
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
 

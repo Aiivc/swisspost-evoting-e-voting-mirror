@@ -7,10 +7,10 @@ import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.Gen
 import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableService.CHOICE_RETURN_CODES_LENGTH;
 import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableService.OMEGA;
 import static ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenCMTableService.VOTE_CAST_RETURN_CODE_LENGTH;
-import static org.junit.Assert.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -41,20 +41,25 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
+import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
+import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 
 @DisplayName("GenCMTableService")
@@ -65,7 +70,7 @@ class GenCMTableServiceTest {
 	private static final String VERIFICATION_CARD_SET_ID = "1de81acb944d4161a7148a2240edea47";
 	private static final List<String> VERIFICATION_CARD_IDS = Arrays.asList("e3318008e47d439a92577fcb2c738192", "4f51188102c2421385d250bf48b8b8dd",
 			"9b5be5f5068a499d9998d48cb394aee1");
-	private static final RandomService randomService = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static GqGroup group;
 	private static GqGroup otherGroup;
 	private static ZqElement zqElement;
@@ -95,19 +100,19 @@ class GenCMTableServiceTest {
 				.stream().map(ElGamalMultiRecipientCiphertext::getGamma).collect(Collectors.toList()));
 
 		CMtable = new TreeMap<>();
-		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash1");
-		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash2");
-		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash3");
-		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash4");
-		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash5");
-		CMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash6");
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash1");
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash2");
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash3");
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash4");
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash5");
+		CMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash6");
 
-		final List<String> choiceCodes = Arrays.asList(randomService.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH),
-				randomService.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH));
+		final List<String> choiceCodes = Arrays.asList(random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH),
+				random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH));
 		shortCC = Arrays.asList(choiceCodes, choiceCodes);
 
-		shortVCC = Arrays.asList(randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH),
-				randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH));
+		shortVCC = Arrays.asList(random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH),
+				random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH));
 
 		genCMTableContext = new GenCMTableContext.Builder().setEncryptionGroup(group).setElectionEventId(ELECTION_EVENT_ID).setBallotId(BALLOT_ID)
 				.setVerificationCardSetId(VERIFICATION_CARD_SET_ID).setSetupSecretKey(setupSecretKey).build();
@@ -381,8 +386,8 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableOutput constructor with invalid key length throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidKeyLengthThrows() {
 			final SortedMap<String, String> invalidCMtable = new TreeMap<>();
-			invalidCMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash");
-			invalidCMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH + 1), "hash");
+			invalidCMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash");
+			invalidCMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH + 1), "hash");
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(invalidCMtable)
 					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVCC);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
@@ -393,8 +398,8 @@ class GenCMTableServiceTest {
 		@Test
 		@DisplayName("calling GenCMTableOutput constructor with invalid choice code length throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidChoiceCodeLengthThrows() {
-			final List<String> choiceCodes = Arrays.asList(randomService.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH),
-					randomService.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH + 1));
+			final List<String> choiceCodes = Arrays.asList(random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH),
+					random.genRandomBase64String(CHOICE_RETURN_CODES_LENGTH + 1));
 			final List<List<String>> invalidShortCC = Arrays.asList(choiceCodes, choiceCodes);
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
 					.setShortChoiceReturnCodes(invalidShortCC).setShortVoteCastReturnCodes(shortVCC);
@@ -406,8 +411,8 @@ class GenCMTableServiceTest {
 		@Test
 		@DisplayName("calling GenCMTableOutput constructor with invalid vote cast code length throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidVoteCastCodeLengthThrows() {
-			final List<String> invalidShortVCC = Arrays.asList(randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH),
-					randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH + 1));
+			final List<String> invalidShortVCC = Arrays.asList(random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH),
+					random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH + 1));
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
 					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(invalidShortVCC);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
@@ -419,7 +424,7 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableOutput constructor with invalid short code list size throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidShortCodeListSizeThrows() {
 			final List<String> invalidShortVCC = new ArrayList<>(shortVCC);
-			invalidShortVCC.add(randomService.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH));
+			invalidShortVCC.add(random.genRandomBase64String(VOTE_CAST_RETURN_CODE_LENGTH));
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(CMtable)
 					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(invalidShortVCC);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
@@ -430,7 +435,7 @@ class GenCMTableServiceTest {
 		@DisplayName("calling GenCMTableOutput constructor with invalid code mapping table size throws IllegalArgumentException")
 		void genCMTableOutputWithInvalidCodeMappingTableSizeThrows() {
 			final SortedMap<String, String> invalidCMtable = new TreeMap<>(CMtable);
-			invalidCMtable.put(randomService.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash7");
+			invalidCMtable.put(random.genRandomBase64String(BASE64_ENCODE_HASH_OUTPUT_LENGTH), "hash7");
 			final int expectedReturnCodesMappingTableSize = shortCC.size() * (shortCC.get(0).size() + 1);
 			final GenCMTableOutput.Builder builder = new GenCMTableOutput.Builder().setReturnCodesMappingTable(invalidCMtable)
 					.setShortChoiceReturnCodes(shortCC).setShortVoteCastReturnCodes(shortVCC);
@@ -466,14 +471,14 @@ class GenCMTableServiceTest {
 
 		@BeforeAll
 		void setup() {
-			final KDFService kdfService = KDFService.getInstance();
-			final HashService hashService = HashService.getInstance();
-			final ElGamalService elGamalService = new ElGamalService();
-			final SymmetricService symmetricService = new SymmetricService();
+			final KeyDerivation keyDerivation = KeyDerivationFactory.createKeyDerivation();
+			final Hash hash = HashFactory.createHash();
+			final ElGamal elGamal = ElGamalFactory.createElGamal();
+			final Symmetric symmetric = SymmetricFactory.createSymmetric();
 
 			ballotService = mock(BallotService.class);
 
-			genCMTableService = new GenCMTableService(kdfService, hashService, ballotService, randomService, elGamalService, symmetricService);
+			genCMTableService = new GenCMTableService(keyDerivation, hash, ballotService, random, elGamal, symmetric);
 		}
 
 		@Test

@@ -35,7 +35,7 @@ import com.orientechnologies.orient.core.metadata.schema.OClass;
 import com.orientechnologies.orient.core.metadata.schema.OSchema;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.securedatamanager.WithKeyStoreTest;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.domain.config.Config;
@@ -63,7 +63,7 @@ class PreconfigurationRepositoryTest extends WithKeyStoreTest {
 
 	@Autowired
 	@Qualifier("keystoreServiceSdmConfig")
-	private SignatureKeystoreService<Alias> sdmSignatureKeystoreServiceSdmConfig;
+	private SignatureKeystore<Alias> sdmSignatureKeystoreServiceSdmConfig;
 
 	@AfterEach
 	void tearDown() throws IOException {

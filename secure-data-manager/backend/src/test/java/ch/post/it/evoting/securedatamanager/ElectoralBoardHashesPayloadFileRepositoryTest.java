@@ -14,7 +14,6 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.cert.X509Certificate;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,9 +28,8 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.domain.SerializationUtils;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -73,7 +71,7 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 				new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID, ELECTORAL_BOARD_HASHES);
 
 		final byte[] signature = new byte[] { 1, 2 };
-		final CryptoPrimitivesPayloadSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesPayloadSignature(signature, null);
+		final CryptoPrimitivesSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electoralBoardHashesPayload.setSignature(electoralBoardHashesPayloadSignature);
 
 		return electoralBoardHashesPayload;
@@ -144,10 +142,8 @@ class ElectoralBoardHashesPayloadFileRepositoryTest {
 			final ElectoralBoardHashesPayload electoralBoardHashesPayload =
 					new ElectoralBoardHashesPayload(EXISTING_ELECTION_EVENT_ID, ELECTORAL_BOARD_HASHES);
 
-			final byte[] payloadHash = HashService.getInstance().recursiveHash(electoralBoardHashesPayload);
-			final X509Certificate certificate = SerializationUtils.generateTestCertificate();
-			final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(payloadHash,
-					new X509Certificate[] { certificate });
+			final byte[] payloadHash = HashFactory.createHash().recursiveHash(electoralBoardHashesPayload);
+			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 			electoralBoardHashesPayload.setSignature(signature);
 
 			return electoralBoardHashesPayload;

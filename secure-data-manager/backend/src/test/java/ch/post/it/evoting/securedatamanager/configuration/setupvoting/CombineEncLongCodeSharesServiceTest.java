@@ -22,10 +22,12 @@ import org.junit.jupiter.api.Test;
 import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
@@ -46,6 +48,7 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 	private final GqGroup gqGroup2 = GroupTestData.getDifferentGqGroup(gqGroup1);
 	private final ElGamalGenerator elGamalGeneratorGrp2 = new ElGamalGenerator(gqGroup2);
 	private final ElGamalGenerator elGamalGeneratorGrp1 = new ElGamalGenerator(gqGroup1);
+	private ElGamal elGamal = ElGamalFactory.createElGamal();
 
 	@Nested
 	@DisplayName("calling combineEncLongCodeShares with")
@@ -62,10 +65,10 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 						.setExponentiatedEncryptedConfirmationKeysMatrix(exponentiatedEncryptedConfirmationKeysMatrix)
 						.setVerificationCardIds(VERIFICATION_CARD_IDS)
 						.build();
-		private final HashService hashService = HashService.getInstance();
-		private final ElGamalService elGamalService = new ElGamalService();
-		private final CombineEncLongCodeSharesService combineEncLongCodeSharesService = new CombineEncLongCodeSharesService(hashService,
-				elGamalService);
+		private final Hash hash = HashFactory.createHash();
+		private final ElGamal elGamal = ElGamalFactory.createElGamal();
+		private final CombineEncLongCodeSharesService combineEncLongCodeSharesService = new CombineEncLongCodeSharesService(hash,
+				elGamal);
 		private final String electionEventId = "0123456789abcdef0123456789abcdef";
 		private final String verificationCardSetId = "abcdef0123456789abcdef0123456789";
 		private final ElGamalMultiRecipientPrivateKey setupSecretKey = elGamalGeneratorGrp1.genRandomPrivateKey(1);
@@ -424,10 +427,10 @@ class CombineEncLongCodeSharesServiceTest extends TestGroupSetup {
 
 		@BeforeEach
 		void setUp() {
-			encryptedPreChoiceReturnCodesVector_4 = GroupVector.of(ElGamalMultiRecipientCiphertext.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup1),
-					ElGamalMultiRecipientCiphertext.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup1),
-					ElGamalMultiRecipientCiphertext.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup1),
-					ElGamalMultiRecipientCiphertext.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup1));
+			encryptedPreChoiceReturnCodesVector_4 = GroupVector.of(elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup1),
+					elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup1),
+					elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup1),
+					elGamal.neutralElement(NUMBER_OF_VOTING_OPTIONS, gqGroup1));
 
 			preVoteCastReturnCodes4G1 = GroupVector.of(gqGroup1.getGenerator(), gqGroup1.getGenerator(), gqGroup1.getGenerator(),
 					gqGroup1.getGenerator());

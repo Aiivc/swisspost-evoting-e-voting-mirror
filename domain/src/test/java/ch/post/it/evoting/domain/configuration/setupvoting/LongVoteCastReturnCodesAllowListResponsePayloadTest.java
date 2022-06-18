@@ -20,15 +20,15 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @DisplayName("A longVoteCastReturnCodesAllowListResponsePayload")
 class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 
 	private static final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 	private static final int NODE_ID = 1;
-	private static final String electionEventId = new RandomService().genRandomBase16String(32).toLowerCase();
-	private static final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
+	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private static LongVoteCastReturnCodesAllowListResponsePayload longVoteCastReturnCodesAllowListResponsePayload;
 	private static ObjectNode rootNode;
 
@@ -93,7 +93,7 @@ class LongVoteCastReturnCodesAllowListResponsePayloadTest {
 		final LongVoteCastReturnCodesAllowListResponsePayload same = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID, electionEventId,
 				verificationCardSetId);
 		final LongVoteCastReturnCodesAllowListResponsePayload different = new LongVoteCastReturnCodesAllowListResponsePayload(NODE_ID,
-				new RandomService().genRandomBase16String(32).toLowerCase(), verificationCardSetId);
+				RandomFactory.createRandom().genRandomBase16String(32).toLowerCase(), verificationCardSetId);
 
 		assertAll(
 				() -> assertEquals(longVoteCastReturnCodesAllowListResponsePayload, longVoteCastReturnCodesAllowListResponsePayload),

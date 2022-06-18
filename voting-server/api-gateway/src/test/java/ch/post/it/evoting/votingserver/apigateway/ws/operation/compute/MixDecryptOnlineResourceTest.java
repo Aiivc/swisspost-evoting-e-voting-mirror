@@ -7,7 +7,6 @@ package ch.post.it.evoting.votingserver.apigateway.ws.operation.compute;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -41,9 +40,9 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
@@ -77,7 +76,7 @@ class MixDecryptOnlineResourceTest extends JerseyTest {
 	private MixDecryptOnlineResource sut;
 
 	private static ObjectMapper domainMapper;
-	private static ControlComponentBallotBoxPayload responseControlComponentBallotBoxPayload;
+	private static List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
 	private static List<ControlComponentShufflePayload> responseControlComponentShufflePayloads;
 	@SystemStub
 	private final EnvironmentVariables environmentVariables = new EnvironmentVariables()
@@ -87,22 +86,19 @@ class MixDecryptOnlineResourceTest extends JerseyTest {
 	private SystemProperties systemProperties;
 
 	@BeforeEach
-	void setup() {
+	void setup() throws IOException {
 		assertEquals("TESTING_ONLY", System.getenv("SECURITY_LEVEL"));
-		try {
-			domainMapper = DomainObjectMapper.getNewInstance();
+		domainMapper = DomainObjectMapper.getNewInstance();
 
-			// Responses for each node
-			final URL initialPayloadResource = getClass().getClassLoader().getResource(MIX_DEC_ONLINE_PATH + "/mixnet-initial-payload.json");
-			responseControlComponentBallotBoxPayload = domainMapper.readValue(initialPayloadResource, ControlComponentBallotBoxPayload.class);
+		// Responses for each node
+		final URL controlComponentBallotBoxPayloadResource = getClass().getClassLoader()
+				.getResource(MIX_DEC_ONLINE_PATH + "/control-component-ballot-box-payload.json");
+		controlComponentBallotBoxPayloads = domainMapper.readValue(controlComponentBallotBoxPayloadResource, new TypeReference<>() {
+		});
 
-			final URL shufflePayloadsResource = getClass().getClassLoader().getResource(MIX_DEC_ONLINE_PATH + "/mixnet-shuffle-payloads.json");
-			responseControlComponentShufflePayloads = domainMapper.readValue(shufflePayloadsResource,
-					new TypeReference<>() {
-					});
-		} catch (final Exception ex) {
-			fail("Error loading payloads files: " + ex.getMessage());
-		}
+		final URL shufflePayloadsResource = getClass().getClassLoader().getResource(MIX_DEC_ONLINE_PATH + "/mixnet-shuffle-payloads.json");
+		responseControlComponentShufflePayloads = domainMapper.readValue(shufflePayloadsResource, new TypeReference<>() {
+		});
 	}
 
 	@Override
@@ -206,9 +202,8 @@ class MixDecryptOnlineResourceTest extends JerseyTest {
 		final String ballotBoxId = "e3e3c2fd8a16489291c5c2222222222e";
 		final Call<MixDecryptOnlinePayload> call = (Call<MixDecryptOnlinePayload>) Mockito.mock(Call.class);
 
-		final MixDecryptOnlinePayload mixDecryptOnlinePayload =
-				new MixDecryptOnlinePayload(electionEventId, ballotBoxId, responseControlComponentBallotBoxPayload,
-						responseControlComponentShufflePayloads);
+		final MixDecryptOnlinePayload mixDecryptOnlinePayload = new MixDecryptOnlinePayload(electionEventId, ballotBoxId,
+				controlComponentBallotBoxPayloads, responseControlComponentShufflePayloads);
 		final String jsonResult = domainMapper.writeValueAsString(mixDecryptOnlinePayload);
 
 		commonMockPreparation();

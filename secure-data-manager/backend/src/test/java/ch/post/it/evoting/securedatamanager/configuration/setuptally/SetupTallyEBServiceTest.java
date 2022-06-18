@@ -3,9 +3,10 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setuptally;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS;
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair.genKeyPair;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -23,63 +24,62 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
 @DisplayName("A SetupTallyEBService calling setupTallyEB with")
 class SetupTallyEBServiceTest {
 
-	private static final int MU = VotingOptionsConstants.MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
+	private static final int MU = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
 	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 1;
 	private static final int DELTA = MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS + 1;
 	private static final List<char[]> PW = List.of("Password_EB1".toCharArray(), "Password_EB2".toCharArray());
 
 	private static final String ELECTION_EVENT_ID = "b5f8fddd30234a12bb3b544af46d4fc4";
 	private static final String SETUP_TALLY_CCM = "SetupTallyCCM";
-	private static final int NODE_ID = 1;
 	private static SetupTallyEBService setupTallyEBService;
 	private static GqGroup gqGroup;
 	private static GqGroupGenerator gqGroupGenerator;
 	private static GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys;
-	private static ZqElement e;
-	private static ZqElement z;
 	private static GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs;
-	private static ZeroKnowledgeProofService zeroKnowledgeProofService;
-	private static RandomService randomService;
+	private static ZeroKnowledgeProof zeroKnowledgeProof;
+	private static Random random;
 
 	@BeforeAll
 	static void setUpAll() {
-		randomService = new RandomService();
+		random = RandomFactory.createRandom();
 		gqGroup = GroupTestData.getLargeGqGroup();
-		zeroKnowledgeProofService = new ZeroKnowledgeProofService();
-		final ElGamalService elGamalService = new ElGamalService();
-		setupTallyEBService = new SetupTallyEBService(HashService.getInstance(), elGamalService, zeroKnowledgeProofService);
+		zeroKnowledgeProof = ZeroKnowledgeProofFactory.createZeroKnowledgeProof();
+		final ElGamal elGamal = ElGamalFactory.createElGamal();
+		setupTallyEBService = new SetupTallyEBService(HashFactory.createHash(), elGamal, zeroKnowledgeProof);
 		gqGroupGenerator = new GqGroupGenerator(gqGroup);
 
-		final ElGamalMultiRecipientKeyPair keypair1 = genKeyPair(gqGroup, MU, randomService);
+		final ElGamalMultiRecipientKeyPair keypair1 = genKeyPair(gqGroup, MU, random);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey1 = keypair1.getPublicKey();
 
-		final ElGamalMultiRecipientKeyPair keypair2 = genKeyPair(gqGroup, MU, randomService);
+		final ElGamalMultiRecipientKeyPair keypair2 = genKeyPair(gqGroup, MU, random);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey2 = keypair2.getPublicKey();
 
-		final ElGamalMultiRecipientKeyPair keypair3 = genKeyPair(gqGroup, MU, randomService);
+		final ElGamalMultiRecipientKeyPair keypair3 = genKeyPair(gqGroup, MU, random);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey3 = keypair3.getPublicKey();
 
-		final ElGamalMultiRecipientKeyPair keypair4 = genKeyPair(gqGroup, MU, randomService);
+		final ElGamalMultiRecipientKeyPair keypair4 = genKeyPair(gqGroup, MU, random);
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey4 = keypair4.getPublicKey();
 
 		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs1 = generateSchnorrProofs(ELECTION_EVENT_ID, 1, keypair1);
@@ -106,7 +106,7 @@ class SetupTallyEBServiceTest {
 	void invalidParamThrowIllegalStateException() {
 
 		final GroupVector<SchnorrProof, ZqGroup> invalidSchnorrProof = generateSchnorrProofs("8bh8257gc32142bb8ee0ed1bb70f362g", 55,
-				genKeyPair(gqGroup, MU, randomService));
+				genKeyPair(gqGroup, MU, random));
 
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> invalidSchnorrProofs = GroupVector.of(schnorrProofs.get(0),
 				schnorrProofs.get(1),
@@ -153,13 +153,11 @@ class SetupTallyEBServiceTest {
 		final ElGamalMultiRecipientPublicKey EL_pk_j = elGamalMultiRecipientKeyPair.getPublicKey();
 		final List<String> i_aux = Arrays.asList(electionEventId, SETUP_TALLY_CCM, integerToString(nodeId));
 
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = IntStream.range(0, MU).mapToObj(i -> {
+		return IntStream.range(0, MU).mapToObj(i -> {
 			final ZqElement EL_sk_j_i = EL_sk_j.get(i);
 			final GqElement EL_pk_j_i = EL_pk_j.get(i);
-			return zeroKnowledgeProofService.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
+			return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
 		}).collect(toGroupVector());
-
-		return schnorrProofs;
 	}
 
 	@Nested

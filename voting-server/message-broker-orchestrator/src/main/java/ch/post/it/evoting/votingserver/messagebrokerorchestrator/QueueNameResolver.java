@@ -4,6 +4,8 @@
 
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+
 import org.springframework.stereotype.Component;
 
 import ch.post.it.evoting.domain.SharedQueue;
@@ -12,7 +14,7 @@ import ch.post.it.evoting.domain.SharedQueue;
 public class QueueNameResolver {
 
 	public String[] get(final String name) {
-		return MessageBrokerOrchestratorApplication.NODE_IDS.stream()
+		return NODE_IDS.stream()
 				.map(nodeId -> String.format("%s%s", SharedQueue.fromName(name), nodeId))
 				.toArray(String[]::new);
 	}

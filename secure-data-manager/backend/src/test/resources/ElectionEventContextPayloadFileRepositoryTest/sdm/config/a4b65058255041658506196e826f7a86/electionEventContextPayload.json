@@ -11,25 +11,33 @@
 				"verificationCardSetId": "6ffc1ce4df33412fb3bc4b07a5a3940c",
 				"ballotBoxId": "de4a5379776f4b02995921b1486a25be",
 				"testBallotBox": true,
-				"numberOfWriteInFields": 0
+				"numberOfWriteInFields": 0,
+				"numberOfVotingCards": 10,
+				"gracePeriod": 900
 			},
 			{
 				"verificationCardSetId": "18ac22d749ea4e319af94ca63bb7b1c0",
 				"ballotBoxId": "c30fe0bb5afd4fc2bdf29fc44420836a",
 				"testBallotBox": true,
-				"numberOfWriteInFields": 0
+				"numberOfWriteInFields": 0,
+				"numberOfVotingCards": 10,
+				"gracePeriod": 900
 			},
 			{
 				"verificationCardSetId": "1d243730c5ce4694901bb75bfe641145",
 				"ballotBoxId": "c3a76d9153a5420a9c2087aae8ee1a19",
 				"testBallotBox": true,
-				"numberOfWriteInFields": 0
+				"numberOfWriteInFields": 0,
+				"numberOfVotingCards": 10,
+				"gracePeriod": 900
 			},
 			{
 				"verificationCardSetId": "d42f869bf5fa4653a3efe8897a09b7de",
 				"ballotBoxId": "afa5524a627f42a7a9dd14e1b2996c0a",
 				"testBallotBox": true,
-				"numberOfWriteInFields": 0
+				"numberOfWriteInFields": 0,
+				"numberOfVotingCards": 10,
+				"gracePeriod": 900
 			}
 		],
 		"combinedControlComponentPublicKeys": [
@@ -838,7 +846,6 @@
 		]
 	},
 	"signature": {
-		"signatureContents": "",
-		"certificateChain": []
+		"signatureContents": ""
 	}
 }

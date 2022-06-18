@@ -8,15 +8,17 @@ import org.springframework.context.annotation.Configuration;
 
 import ch.post.it.evoting.cryptolib.api.stores.StoresServiceAPI;
 import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @Configuration
 public class ApplicationConfig {
 
 	@Bean
-	public ElGamalService elGamalService() {
-		return new ElGamalService();
+	public ElGamal elGamal() {
+		return ElGamalFactory.createElGamal();
 	}
 
 	@Bean
@@ -25,7 +27,7 @@ public class ApplicationConfig {
 	}
 
 	@Bean
-	public RandomService randomservice() {
-		return new RandomService();
+	public Random randomservice() {
+		return RandomFactory.createRandom();
 	}
 }

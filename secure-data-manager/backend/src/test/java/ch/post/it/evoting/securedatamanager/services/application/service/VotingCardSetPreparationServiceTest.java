@@ -30,7 +30,8 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.securedatamanager.services.application.sign.FileSignerService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -121,13 +122,13 @@ class VotingCardSetPreparationServiceTest {
 		}
 
 		@Bean
-		HashService hashService() {
-			return HashService.getInstance();
+		Hash hash() {
+			return HashFactory.createHash();
 		}
 
 		@Bean
-		FileSignerService metadataFileSigner(final AsymmetricServiceAPI asymmetricServiceAPI, final HashService hashService) {
-			return new FileSignerService(asymmetricServiceAPI, hashService);
+		FileSignerService metadataFileSigner(final AsymmetricServiceAPI asymmetricServiceAPI, final Hash hash) {
+			return new FileSignerService(asymmetricServiceAPI, hash);
 		}
 
 		@Bean

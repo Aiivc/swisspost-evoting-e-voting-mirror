@@ -16,7 +16,6 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.security.cert.X509Certificate;
 import java.util.Collections;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -30,11 +29,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.domain.SerializationUtils;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.MessageBrokerOrchestratorClient;
@@ -47,11 +46,11 @@ import retrofit2.Response;
 @ExtendWith(MockitoExtension.class)
 class LongVoteCastReturnCodesAllowListUploadServiceTest {
 
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-	private static final HashService hashService = HashService.getInstance();
+	private static final Hash hash = HashFactory.createHash();
 	private static SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService;
 
 	@BeforeAll
@@ -138,11 +137,9 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Collections.singletonList("A"));
 
-		byte[] payloadHash = hashService.recursiveHash(setupComponentLVCCAllowListPayload);
-		final X509Certificate certificate = SerializationUtils.generateTestCertificate();
+		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
-		setupComponentLVCCAllowListPayload.setSignature(
-				new CryptoPrimitivesPayloadSignature(payloadHash, new X509Certificate[] { certificate }));
+		setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
 
 		return setupComponentLVCCAllowListPayload;
 	}

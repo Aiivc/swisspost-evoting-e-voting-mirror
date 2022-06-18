@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -24,7 +25,6 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -41,15 +41,15 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @Service
 public class VerifyBallotCCRService {
 
-	private final ZeroKnowledgeProof zeroKnowledgeProofService;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardSetService verificationCardSetService;
 	private final BallotBoxService ballotBoxService;
 
 	public VerifyBallotCCRService(
-			final ZeroKnowledgeProof zeroKnowledgeProofService,
+			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardSetService verificationCardSetService,
 			final BallotBoxService ballotBoxService) {
-		this.zeroKnowledgeProofService = checkNotNull(zeroKnowledgeProofService);
+		this.zeroKnowledgeProof = checkNotNull(zeroKnowledgeProof);
 		this.verificationCardSetService = verificationCardSetService;
 		this.ballotBoxService = ballotBoxService;
 	}
@@ -124,9 +124,9 @@ public class VerifyBallotCCRService {
 
 		final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, gamma_1, Phi_1_0);
 		final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(K_id, gamma_1_k_id, Phi_1_0_k_id);
-		final boolean verifExp = zeroKnowledgeProofService.verifyExponentiation(bases, exponentiations, pi_Exp, i_aux);
+		final boolean verifExp = zeroKnowledgeProof.verifyExponentiation(bases, exponentiations, pi_Exp, i_aux);
 
-		final boolean verifEqEnc = zeroKnowledgeProofService.verifyPlaintextEquality(E1_tilde, E2_tilde, EL_pk.get(0), pk_CCR_tilde, pi_EqEnc, i_aux);
+		final boolean verifEqEnc = zeroKnowledgeProof.verifyPlaintextEquality(E1_tilde, E2_tilde, EL_pk.get(0), pk_CCR_tilde, pi_EqEnc, i_aux);
 
 		return verifExp && verifEqEnc;
 	}
@@ -309,7 +309,7 @@ public class VerifyBallotCCRService {
 			checkArgument(encryptedVote.size() == exponentiatedEncryptedVote.size(),
 					"The encrypted vote must have the same size as the exponentiated encrypted vote.");
 
-			final int phi = VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+			final int phi = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 			checkArgument(choiceReturnCodesEncryptionPublicKey.size() == phi,
 					"The choice return codes encryption public key must be of size phi. [phi: %s]", phi);
 

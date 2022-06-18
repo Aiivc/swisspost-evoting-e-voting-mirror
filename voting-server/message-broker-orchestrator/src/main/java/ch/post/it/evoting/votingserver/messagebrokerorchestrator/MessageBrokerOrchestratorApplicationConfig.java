@@ -18,6 +18,8 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 
 @Configuration
 public class MessageBrokerOrchestratorApplicationConfig {
@@ -39,5 +41,10 @@ public class MessageBrokerOrchestratorApplicationConfig {
 						LOGGER.debug("In flight request evicted from cache. [correlationId : {}]", key);
 					}
 				}).build();
+	}
+
+	@Bean
+	public Hash hash() {
+		return HashFactory.createHash();
 	}
 }

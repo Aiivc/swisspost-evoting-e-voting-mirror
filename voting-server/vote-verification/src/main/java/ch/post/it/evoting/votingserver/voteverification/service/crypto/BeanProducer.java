@@ -9,9 +9,12 @@ import javax.enterprise.inject.Produces;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 
 @Dependent
 public class BeanProducer {
@@ -22,13 +25,18 @@ public class BeanProducer {
 	}
 
 	@Produces
-	public Random random() {
-		return new RandomService();
+	public Random getRandom() {
+		return RandomFactory.createRandom();
 	}
 
 	@Produces
-	public HashService hashService() {
-		return HashService.getInstance();
+	public Hash hash(){
+		return HashFactory.createHash();
+	}
+
+	@Produces
+	public KeyDerivation keyDerivation() {
+		return KeyDerivationFactory.createKeyDerivation();
 	}
 
 }

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.api;
 
+import static ch.post.it.evoting.securedatamanager.services.domain.model.status.Status.PRECOMPUTED;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.doThrow;
@@ -21,6 +22,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
@@ -43,6 +45,9 @@ class VotingCardSetControllerTest {
 	private final String VALID_VOTING_CARD_SET_ID = "17ccbe962cf341bc93208c26e911090c";
 
 	@Mock
+	VotingCardSetDownloadService votingCardSetDownloadService;
+
+	@Mock
 	IdleStatusService idleStatusService;
 
 	@Mock
@@ -55,9 +60,6 @@ class VotingCardSetControllerTest {
 	VotingCardSetSignService votingCardSetSignService;
 
 	@Mock
-	VotingCardSetDownloadService votingCardSetDownloadService;
-
-	@Mock
 	VotingCardSetComputationService votingCardSetComputationService;
 
 	@Mock
@@ -67,13 +69,17 @@ class VotingCardSetControllerTest {
 	VotingCardSetController votingCardSetController;
 
 	static Stream<Arguments> correctStatusProvider() {
-		return Stream.of(Arguments.of(Status.PRECOMPUTED), Arguments.of(Status.COMPUTING), Arguments.of(Status.VCS_DOWNLOADED));
+		return Stream.of(Arguments.of(PRECOMPUTED), Arguments.of(Status.COMPUTING), Arguments.of(Status.VCS_DOWNLOADED));
 	}
 
 	@ParameterizedTest
 	@MethodSource("correctStatusProvider")
 	void testCorrectStatusTransition(final Status status)
 			throws IOException, PayloadStorageException, ResourceNotFoundException, SignatureException {
+
+		if (PRECOMPUTED.equals(status)) {
+			ReflectionTestUtils.setField(votingCardSetController, "votingCardSetPrecomputationService", votingCardSetPrecomputationService);
+		}
 
 		final HttpStatus statusCode = votingCardSetController.setVotingCardSetStatus(VALID_ELECTION_EVENT_ID, VALID_VOTING_CARD_SET_ID,
 				new VotingCardSetUpdateInputData(status, null, null)).getStatusCode();

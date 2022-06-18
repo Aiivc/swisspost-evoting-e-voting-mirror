@@ -3,11 +3,9 @@
  * (c) Copyright 2022 Swiss Post Ltd.
 *
 */
-
 /***************************************************************/
 /****************** JENKINS-EVOTING-RELEASE LIB ****************/
 /***************************************************************/
-
 import java.util.regex.Matcher
 import java.util.regex.Pattern
 
@@ -71,9 +69,10 @@ public performRelease(projectName, gitUrl, branchName, autoMerge, mavenGoals, ma
 		sh "cd ${EVOTING_HOME}/voter-portal/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/voting-client-js/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/admin-portal/admin-frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
-		sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/admin-portal/admin-frontend/server/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
+		sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 		sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/src/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
+		sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/app/ && npm version ${npmReleaseVersion} --no-git-tag-version --allow-same-version"
 
 		sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'
 		sh 'sed -i "/\\"resolved\\":/d" **/package-lock.json **/**/package-lock.json'

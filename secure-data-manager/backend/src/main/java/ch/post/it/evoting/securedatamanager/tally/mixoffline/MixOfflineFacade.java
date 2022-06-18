@@ -21,9 +21,9 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
@@ -50,7 +50,7 @@ public class MixOfflineFacade {
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final TallyComponentVotesService tallyComponentVotesService;
 	private final MixDecOfflineService mixDecOfflineService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally;
+	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 	private final VerifyMixDecOfflineService verifyMixDecOfflineService;
 
 	@Autowired
@@ -60,7 +60,7 @@ public class MixOfflineFacade {
 			final TallyComponentVotesService tallyComponentVotesService,
 			final MixDecOfflineService mixDecOfflineService,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmTally,
+			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
 			final VerifyMixDecOfflineService verifyMixDecOfflineService) {
 		this.ballotBoxService = ballotBoxService;
 		this.processPlaintextsService = processPlaintextsService;
@@ -126,7 +126,7 @@ public class MixOfflineFacade {
 				electionEventId, ballotId, ballotBoxId);
 
 		final List<PrimeFactors> voterSelections = processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne, payload);
+				numberOfAllowedWriteInsPlusOne, payload, electionEventContext);
 		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
 		final List<List<BigInteger>> votes = voterSelections.stream()
@@ -147,9 +147,9 @@ public class MixOfflineFacade {
 			final List<List<BigInteger>> votes) {
 		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
 		try {
-			final CryptoPrimitivesPayloadSignature signature = new CryptoPrimitivesPayloadSignature(
+			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
 					signatureKeystoreServiceSdmTally.generateSignature(tallyComponentVotesPayload,
-							ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId)), null);
+							ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId)));
 			tallyComponentVotesPayload.setSignature(signature);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(

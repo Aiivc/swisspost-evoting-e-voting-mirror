@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.orchestrator.commons.polling;
 
-import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 

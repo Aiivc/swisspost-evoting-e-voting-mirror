@@ -8,7 +8,7 @@ The commands it provides are:
 - `primeGroupMembers` to generate the small prime group members to encode voting options.
 - `keystore` to generate a keystore and the related files for a voting components.
 
-## genEncryptionParameters
+## Generate the ElGamal Encryption Parameters (Command `genEncryptionParameters`)
 
 This command should be run before the actual configuration phase and generates the ElGamal encryption parameters in a verifiable manner.
 
@@ -33,7 +33,7 @@ Parameters help:
 - `trusted_ca_path` is the path to the trusted certificate for verifying the signature.
 - `out` is the optional path where the tool persists the output files. Default value is `./output/`.
 
-## primeGroupMembers
+## Generate the Small Primes Encoding the Voting Options (Command `primeGroupMembers`)
 
 This command provides a list of prime numbers (which have to be members of the group) that can encode the voting options. This command need a set of
 encryption parameters generated with the command `genEncryptionParameters`.
@@ -57,7 +57,7 @@ Parameters help:
 - `trusted_ca_path` is the path to the trusted certificate for verifying the signature.
 - `out` is the optional path where the tool persists the output files. Default value is `./output/`.
 
-## keystore
+## Generating Direct Trust Keystores to Implement Channel Security (Command `keystore`)
 
 This command creates three files in the wanted directory (must be empty):
 
@@ -167,7 +167,7 @@ Switch to the `./output/` folder and import all the certificates received into t
 keytool -import \
         -alias <Alias of the component you are importing> \
         -file <Alias of the component you are importing>.crt \
-		-keystore <Alias of the component you manage>.jks
+        -keystore <Alias of the component you manage>.jks
 ```
 
 Now run `keytool -list -keystore <Alias of the component you manage>.jks` and check you have all the entries listed.

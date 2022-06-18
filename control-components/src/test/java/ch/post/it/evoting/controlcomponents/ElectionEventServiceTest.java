@@ -23,7 +23,7 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
 import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
@@ -34,7 +34,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 @DisplayName("ElectionEventService")
 class ElectionEventServiceTest extends WithTestKeyStore {
 
-	private static final Random random = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 
 	@SystemStub
 	private static EnvironmentVariables environmentVariables;

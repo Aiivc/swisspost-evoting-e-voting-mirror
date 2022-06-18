@@ -13,23 +13,18 @@ import java.util.stream.Stream;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalService;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
-import ch.post.it.evoting.cryptoprimitives.mixnet.MultiExponentiationArgument;
-import ch.post.it.evoting.cryptoprimitives.mixnet.ProductArgument;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
-import ch.post.it.evoting.cryptoprimitives.mixnet.SingleValueProductArgument;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
@@ -38,24 +33,23 @@ import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
 public class VerifyMixDecHelper {
 
 	private static final int l_ID = 32;
-	private static final Random randomService = new RandomService();
-	private static final ElGamalService elGamalService = new ElGamalService();
+
+	private static final Random random = RandomFactory.createRandom();
+	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
 
 	private final GqGroup gqGroup;
 	private final ElGamalGenerator elGamalGenerator;
-	private final GqGroupGenerator gqGroupGenerator;
-	private final ZqGroupGenerator zqGroupGenerator;
+	private final VerifiableShuffleGenerator verifiableShuffleGenerator;
 
 	public VerifyMixDecHelper(final GqGroup gqGroup) {
 		this.gqGroup = gqGroup;
 		this.elGamalGenerator = new ElGamalGenerator(gqGroup);
-		this.gqGroupGenerator = new GqGroupGenerator(gqGroup);
-		this.zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(gqGroup));
+		this.verifiableShuffleGenerator = new VerifiableShuffleGenerator(gqGroup);
 	}
 
 	public ElectionEventContext createElectionEventContext(final String electionEventId, final String ballotBoxId, final int l) {
-		final String verificationCardSetId = randomService.genRandomBase16String(l_ID).toLowerCase();
-		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, l - 1);
+		final String verificationCardSetId = random.genRandomBase16String(l_ID).toLowerCase();
+		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, l - 1, 10, 900);
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
 
 		IntStream.rangeClosed(1, 4)
@@ -66,14 +60,14 @@ public class VerifyMixDecHelper {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
 						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmElectionPublicKeys);
+		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmElectionPublicKeys);
 
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
@@ -85,9 +79,9 @@ public class VerifyMixDecHelper {
 	ElectionEventContext createElectionEventContext(final String electionEventId, final int verificationCardSetContextNbr, final int l) {
 
 		final List<VerificationCardSetContext> verificationCardSetContexts = Stream.generate(() -> {
-					final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
-					final String ballotBoxId = new RandomService().genRandomBase16String(32).toLowerCase();
-					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1);
+					final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+					final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1, 10, 900);
 				})
 				.limit(5)
 				.collect(Collectors.toList());
@@ -102,14 +96,14 @@ public class VerifyMixDecHelper {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
 
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamalService.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
 						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamalService.combinePublicKeys(ccmElectionPublicKeys);
+		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmElectionPublicKeys);
 
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
@@ -119,46 +113,7 @@ public class VerifyMixDecHelper {
 	}
 
 	public ShuffleArgument createShuffleArgument(final int N, final int l) {
-		// N = m*n
-		final GqElement randomGqElement = gqGroupGenerator.genMember();
-		final ZqElement randomZqElement = zqGroupGenerator.genRandomZqElementMember();
-		final GroupVector<ZqElement, ZqGroup> randomZqElementVector = zqGroupGenerator.genRandomZqElementVector(N);
-
-		// SingleValueProductArgument.
-		final SingleValueProductArgument singleValueProductArgument = new SingleValueProductArgument.Builder()
-				.with_c_d(randomGqElement)
-				.with_c_delta(randomGqElement)
-				.with_c_Delta(randomGqElement)
-				.with_a_tilde(randomZqElementVector)
-				.with_b_tilde(randomZqElementVector)
-				.with_r_tilde(randomZqElement)
-				.with_s_tilde(randomZqElement)
-				.build();
-
-		// ProductArgument.
-		final ProductArgument productArgument = new ProductArgument(singleValueProductArgument);
-
-		// MultiExponentiationArgument
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> randomEVector = elGamalGenerator.genRandomCiphertextVector(2, l);
-		final GroupVector<GqElement, GqGroup> randomCBVector = gqGroupGenerator.genRandomGqElementVector(2);
-		final MultiExponentiationArgument multiExponentiationArgument = new MultiExponentiationArgument.Builder()
-				.with_c_A_0(randomGqElement)
-				.with_c_B(randomCBVector)
-				.with_E(randomEVector)
-				.with_a(randomZqElementVector)
-				.with_r(randomZqElement)
-				.with_b(randomZqElement)
-				.with_s(randomZqElement)
-				.with_tau(randomZqElement)
-				.build();
-
-		// ShuffleArgument.
-		return new ShuffleArgument.Builder()
-				.with_c_A(GroupVector.of(randomGqElement)) // m = 1
-				.with_c_B(GroupVector.of(randomGqElement))
-				.with_productArgument(productArgument)
-				.with_multiExponentiationArgument(multiExponentiationArgument)
-				.build();
+		return verifiableShuffleGenerator.genVerifiableShuffle(N, l).shuffleArgument();
 	}
 
 	private ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId, final int l) {

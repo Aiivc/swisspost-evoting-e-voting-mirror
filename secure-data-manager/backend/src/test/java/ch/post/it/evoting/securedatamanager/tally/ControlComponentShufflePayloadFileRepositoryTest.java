@@ -30,13 +30,10 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-@DisplayName("Use MixnetPayloadPersistenceService to ")
+@DisplayName("Use ControlComponentShufflePayloadFileRepository to ")
 class ControlComponentShufflePayloadFileRepositoryTest {
 
-	private static final String FILE_PREFIX = "mixnetShufflePayload_";
-	private static final String electionEventId = "f28493b098604663b6a6969f53f51b56";
 	private static final String ballotId = "f0642fdfe4864f4985ac07c057da54b7";
-	private static final String ballotBoxId = "672b1b49ed0341a3baa953d611b90b74";
 	private static final int nodeId = 1;
 	private static final Random random = new SecureRandom();
 
@@ -49,22 +46,23 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		final int numVotes = random.nextInt(10) + 1;
+		final int numVotes = random.nextInt(10) + 2; // Should be at least 2
 		final int voteSize = random.nextInt(10) + 1;
 		final GqGroup group = GroupTestData.getGqGroup();
 		expectedControlComponentShufflePayload = new ControlComponentShufflePayloadGenerator(group).genPayload(numVotes, voteSize, nodeId);
 		payloadResolver = Mockito.mock(PathResolver.class);
-		controlComponentShufflePayloadFileRepository = new ControlComponentShufflePayloadFileRepository(FILE_PREFIX,
-				DomainObjectMapper.getNewInstance(),
+		controlComponentShufflePayloadFileRepository = new ControlComponentShufflePayloadFileRepository(DomainObjectMapper.getNewInstance(),
 				payloadResolver);
 	}
 
 	@Test
-	@DisplayName("read MixnetPayload file")
-	void readMixnetPayload() {
+	@DisplayName("read ControlComponentShufflePayload file")
+	void readControlComponentShufflePayload() {
 		// Mock payloadResolver path and write payload
+		final String electionEventId = expectedControlComponentShufflePayload.getElectionEventId();
+		final String ballotBoxId = expectedControlComponentShufflePayload.getBallotBoxId();
 		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId)).thenReturn(tempDir);
-		controlComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, expectedControlComponentShufflePayload);
+		controlComponentShufflePayloadFileRepository.savePayload(ballotId, expectedControlComponentShufflePayload);
 
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
@@ -78,17 +76,18 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 	}
 
 	@Test
-	@DisplayName("save MixnetPayload file")
-	void saveMixnetPayload() {
+	@DisplayName("save ControlComponentShufflePayload file")
+	void saveControlComponentShufflePayload() {
 		// Mock payloadResolver path
+		final String electionEventId = expectedControlComponentShufflePayload.getElectionEventId();
+		final String ballotBoxId = expectedControlComponentShufflePayload.getBallotBoxId();
 		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId)).thenReturn(tempDir);
-		final Path expectedPayloadPath = tempDir.resolve("mixnetShufflePayload_" + nodeId + Constants.JSON);
+		final Path expectedPayloadPath = tempDir.resolve("controlComponentShufflePayload_" + nodeId + Constants.JSON);
 
 		assertFalse(Files.exists(expectedPayloadPath), "The mixnet payload file should not exist at this point");
 
 		// Write payload
-		final Path actualPayloadPath = controlComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId,
-				expectedControlComponentShufflePayload);
+		final Path actualPayloadPath = controlComponentShufflePayloadFileRepository.savePayload(ballotId, expectedControlComponentShufflePayload);
 
 		assertTrue(Files.exists(actualPayloadPath), "The mixnet payload file should exist at this point");
 		assertEquals(expectedPayloadPath, actualPayloadPath, "Both payload paths should resolve to the same file");

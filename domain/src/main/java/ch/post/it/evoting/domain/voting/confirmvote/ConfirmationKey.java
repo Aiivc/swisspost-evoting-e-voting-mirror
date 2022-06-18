@@ -7,26 +7,16 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
-
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.domain.ContextIds;
 
-@JsonPropertyOrder({ "contextIds", "element" })
-public record ConfirmationKey(@JsonProperty ContextIds contextIds, @JsonProperty GqElement element) implements HashableList {
+public record ConfirmationKey(ContextIds contextIds, GqElement element) implements HashableList {
 
-	@JsonCreator
-	public ConfirmationKey(
-			@JsonProperty("contextIds")
-			final ContextIds contextIds,
-			@JsonProperty("element")
-			final GqElement element) {
-		this.contextIds = checkNotNull(contextIds);
-		this.element = checkNotNull(element);
+	public ConfirmationKey {
+		checkNotNull(contextIds);
+		checkNotNull(element);
 	}
 
 	@Override

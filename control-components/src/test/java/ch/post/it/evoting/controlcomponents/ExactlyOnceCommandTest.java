@@ -12,17 +12,18 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 class ExactlyOnceCommandTest {
-	private static final RandomService randomService = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final int RANDOM_SIZE = 32;
 
 	private static Stream<Arguments> nullArgumentProvider() {
-		final String correlationId = randomService.genRandomBase64String(RANDOM_SIZE);
+		final String correlationId = random.genRandomBase64String(RANDOM_SIZE);
 
-		final String contextId = randomService.genRandomBase32String(RANDOM_SIZE);
-		final String context = randomService.genRandomBase16String(RANDOM_SIZE);
+		final String contextId = random.genRandomBase32String(RANDOM_SIZE);
+		final String context = random.genRandomBase16String(RANDOM_SIZE);
 
 		final Callable<byte[]> callable = () -> new byte[] { 0b0000001 };
 

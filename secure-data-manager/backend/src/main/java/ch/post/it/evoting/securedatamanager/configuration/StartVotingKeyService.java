@@ -7,16 +7,12 @@ package ch.post.it.evoting.securedatamanager.configuration;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.io.File;
-import java.nio.file.Path;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 /**
  * Allows saving, retrieving and finding start voting keys
@@ -25,10 +21,10 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 public class StartVotingKeyService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(StartVotingKeyService.class);
 
-	private final StartVotingKeyRepository startVotingKeyRepository;
+	private final StartVotingKeyFileRepository startVotingKeyFileRepository;
 
-	public StartVotingKeyService(final StartVotingKeyRepository startVotingKeyRepository) {
-		this.startVotingKeyRepository = startVotingKeyRepository;
+	public StartVotingKeyService(final StartVotingKeyFileRepository startVotingKeyFileRepository) {
+		this.startVotingKeyFileRepository = startVotingKeyFileRepository;
 	}
 
 	/**
@@ -48,9 +44,7 @@ public class StartVotingKeyService {
 		validateUUID(verificationCardId);
 		checkNotNull(value);
 
-		createPath(electionEventId, verificationCardSetId);
-
-		startVotingKeyRepository.save(electionEventId, verificationCardSetId, verificationCardId, value);
+		startVotingKeyFileRepository.save(electionEventId, verificationCardSetId, verificationCardId, value);
 		LOGGER.info("Saved start voting key. [electionEventId: {}, verificationCardSetId: {}, verificationCardId: {}]", electionEventId,
 				verificationCardSetId, verificationCardId);
 	}
@@ -70,7 +64,7 @@ public class StartVotingKeyService {
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 
-		return startVotingKeyRepository.existsById(electionEventId, verificationCardSetId, verificationCardId);
+		return startVotingKeyFileRepository.existsById(electionEventId, verificationCardSetId, verificationCardId);
 	}
 
 	/**
@@ -91,7 +85,7 @@ public class StartVotingKeyService {
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 
-		final String value = startVotingKeyRepository.findById(electionEventId, verificationCardSetId, verificationCardId)
+		final String value = startVotingKeyFileRepository.findById(electionEventId, verificationCardSetId, verificationCardId)
 				.orElseThrow(() -> new IllegalStateException(
 						String.format(
 								"Requested start voting key is not present. [electionEventId: %s, verificationCardSetId: %s, verificationCardId: %s]",
@@ -101,21 +95,5 @@ public class StartVotingKeyService {
 				electionEventId, verificationCardSetId, verificationCardId);
 
 		return value;
-	}
-
-	private void createPath(final String electionEventId, final String verificationCardSetId) {
-		final Path startVotingKeyDirPath = this.startVotingKeyRepository.pathResolver
-				.resolveOfflinePath(electionEventId)
-				.resolve(Constants.CONFIG_START_VOTING_KEYS_DIRECTORY)
-				.resolve(verificationCardSetId);
-
-		final File startVotingKeyDirPathFile = startVotingKeyDirPath.toFile();
-
-		if (!startVotingKeyDirPathFile.exists() && !startVotingKeyDirPathFile.mkdirs()) {
-			throw new IllegalStateException(String.format(
-					"An error occurred while creating the directory for saving the start voting key. [electionEventId %s, verificationCardSetId %s]",
-					electionEventId, verificationCardSetId));
-		}
-
 	}
 }

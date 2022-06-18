@@ -33,14 +33,14 @@ import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 
@@ -53,7 +53,7 @@ class MixDecryptProcessor {
 	private final RabbitTemplate rabbitTemplate;
 	private final MixDecryptService mixDecryptService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 
 	private String responseQueue;
 
@@ -65,7 +65,7 @@ class MixDecryptProcessor {
 			final RabbitTemplate rabbitTemplate,
 			final MixDecryptService mixDecryptService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
-			final SignatureKeystoreService<Alias> signatureKeystoreService) {
+			final SignatureKeystore<Alias> signatureKeystoreService) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.mixDecryptService = mixDecryptService;
@@ -121,18 +121,18 @@ class MixDecryptProcessor {
 
 		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId, shufflePayloads);
 
-		final ControlComponentBallotBoxPayload ballotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
+		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
 		final ControlComponentShufflePayload shufflePayload = mixDecryptServiceOutput.controlComponentShufflePayload();
 
-		ballotBoxPayload.setSignature(
-				generatePayloadSignature(ballotBoxPayload, ChannelSecurityContextData.controlComponentBallotbox(electionEventId, ballotBoxId)));
+		controlComponentBallotBoxPayload.setSignature(generatePayloadSignature(controlComponentBallotBoxPayload,
+				ChannelSecurityContextData.controlComponentBallotBox(nodeId, electionEventId, ballotBoxId)));
 
 		shufflePayload.setSignature(
 				generatePayloadSignature(shufflePayload,
 						ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, ballotBoxId)));
 
-		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = new MixDecryptOnlineResponsePayload(
-				ballotBoxPayload, shufflePayload);
+		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload,
+				shufflePayload);
 
 		try {
 			return objectMapper.writeValueAsBytes(mixDecryptOnlineResponsePayload);
@@ -142,12 +142,12 @@ class MixDecryptProcessor {
 		}
 	}
 
-	private CryptoPrimitivesPayloadSignature generatePayloadSignature(final Hashable payload, final Hashable additionalContextData) {
+	private CryptoPrimitivesSignature generatePayloadSignature(final Hashable payload, final Hashable additionalContextData) {
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
-			return new CryptoPrimitivesPayloadSignature(signature, null);
+			return new CryptoPrimitivesSignature(signature);
 
 		} catch (final SignatureException se) {
 			throw new IllegalStateException(
@@ -162,7 +162,7 @@ class MixDecryptProcessor {
 		final String contextMessage = String.format("[nodeId: %s, electionEventId: %s, ballotBoxId: %s]", payloadNodeId, electionEventId,
 				ballotBoxId);
 
-		final CryptoPrimitivesPayloadSignature signature = payload.getSignature();
+		final CryptoPrimitivesSignature signature = payload.getSignature();
 
 		checkState(signature != null, "The signature of the control component shuffle payload is null. [electionEventId: %s, ballotBoxId: %s]",
 				electionEventId, ballotBoxId);

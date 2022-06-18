@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 import java.util.Set;
 
 import javax.json.JsonArray;
@@ -56,8 +57,8 @@ class BallotBoxRepositoryTest {
 		repository = new BallotBoxRepository(manager);
 		repository.ballotRepository = ballotRepository;
 		repository.initialize();
-		URL resource = getClass().getResource(getClass().getSimpleName() + ".json");
-		fixture.createDocuments(repository.entityName(), resource);
+		final URL resource = getClass().getResource(getClass().getSimpleName() + ".json");
+		fixture.createDocuments(repository.entityName(), Objects.requireNonNull(resource));
 	}
 
 	@AfterEach
@@ -67,10 +68,11 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testFindByElectoralAuthority() {
-		String json = repository.findByElectoralAuthority("331279febbb0423298d44ee58702d581");
-		JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
+		final String json = repository.findByElectoralAuthority("331279febbb0423298d44ee58702d581");
+		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(2, array.size());
-		Set<String> ids = new HashSet<>();
+
+		final Set<String> ids = new HashSet<>();
 		for (JsonValue value : array) {
 			ids.add(((JsonObject) value).getString(JsonConstants.ID));
 		}
@@ -79,25 +81,31 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testFindByElectoralAuthorityNotFound() {
-		String json = repository.findByElectoralAuthority("unknownElectoralAuthority");
-		JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
+		final String json = repository.findByElectoralAuthority("unknownElectoralAuthority");
+		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertTrue(array.isEmpty());
 	}
 
 	@Test
 	void testGetBallotId() {
-		String ballotId = repository.getBallotId("03bbc588d0b04d9bbfe60df81b94943e");
+		final String ballotId = repository.getBallotId("03bbc588d0b04d9bbfe60df81b94943e");
 		assertEquals("6db73a32b0ec4f72b259ed5b70945267", ballotId);
 	}
 
 	@Test
+	void testGetGracePeriod() {
+		final int gracePeriod = repository.getGracePeriod("03bbc588d0b04d9bbfe60df81b94943e");
+		assertEquals(600, gracePeriod);
+	}
+
+	@Test
 	void testGetBallotIdNotFound() {
-		assertTrue(repository.getBallotId("unknownBallotBox").isEmpty());
+		assertThrows(IllegalArgumentException.class, () -> repository.getBallotId("3dbed6dd9684a50592bf411ab6bc7648"));
 	}
 
 	@Test
 	void testListAliases() {
-		List<String> aliases = repository.listAliases("bf411ab6bc76483dbed6dd9684a50592");
+		final List<String> aliases = repository.listAliases("bf411ab6bc76483dbed6dd9684a50592");
 		assertEquals(2, aliases.size());
 		assertTrue(aliases.containsAll(asList("2", "3")));
 	}
@@ -109,10 +117,11 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testListByElectionEvent() {
-		String json = repository.listByElectionEvent("101549c5a4a04c7b88a0cb9be8ab3df6");
-		JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
+		final String json = repository.listByElectionEvent("101549c5a4a04c7b88a0cb9be8ab3df6");
+		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertEquals(2, array.size());
-		Set<String> ids = new HashSet<>();
+
+		final Set<String> ids = new HashSet<>();
 		for (JsonValue value : array) {
 			ids.add(((JsonObject) value).getString(JsonConstants.ID));
 		}
@@ -121,8 +130,8 @@ class BallotBoxRepositoryTest {
 
 	@Test
 	void testListByElectionEventNotFound() {
-		String json = repository.listByElectionEvent("unknownElectionEvent");
-		JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
+		final String json = repository.listByElectionEvent("unknownElectionEvent");
+		final JsonArray array = JsonUtils.getJsonObject(json).getJsonArray(JsonConstants.RESULT);
 		assertTrue(array.isEmpty());
 	}
 
@@ -132,20 +141,15 @@ class BallotBoxRepositoryTest {
 		when(ballotRepository.listAliases("bf411ab6bc76483dbed6dd9684a50592")).thenReturn(asList("alias3", "alias4"));
 		repository.updateRelatedBallotAlias(asList("03bbc588d0b04d9bbfe60df81b94943e", "eb6ed778b44c463f8b54c95e846dfe49"));
 		try (ODatabaseDocument database = manager.openDatabase()) {
-			ORecordIteratorClass<ODocument> iterator = database.browseClass(repository.entityName());
+			final ORecordIteratorClass<ODocument> iterator = database.browseClass(repository.entityName());
 			while (iterator.hasNext()) {
-				ODocument document = iterator.next();
-				String id = document.field(JsonConstants.ID, String.class);
-				String alias = document.field("ballotAlias", String.class);
+				final ODocument document = iterator.next();
+				final String id = document.field(JsonConstants.ID, String.class);
+				final String alias = document.field("ballotAlias", String.class);
 				switch (id) {
-				case "03bbc588d0b04d9bbfe60df81b94943e":
-					assertEquals("alias1,alias2", alias);
-					break;
-				case "eb6ed778b44c463f8b54c95e846dfe49":
-					assertEquals("alias3,alias4", alias);
-					break;
-				default:
-					assertEquals("352", alias);
+				case "03bbc588d0b04d9bbfe60df81b94943e" -> assertEquals("alias1,alias2", alias);
+				case "eb6ed778b44c463f8b54c95e846dfe49" -> assertEquals("alias3,alias4", alias);
+				default -> assertEquals("352", alias);
 				}
 			}
 		}

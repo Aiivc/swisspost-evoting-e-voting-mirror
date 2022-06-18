@@ -70,8 +70,9 @@ const prepareWindow = function () {
 		height: 800,
 		webPreferences: {
 			plugins: true
-		}
+		},
 	});
+	win.webContents.on('did-finish-load', () => win.setTitle(`Secure Data Manager (${app.getVersion()})`));
 	const menu = Menu.buildFromTemplate([
 		{
 			label: 'File',

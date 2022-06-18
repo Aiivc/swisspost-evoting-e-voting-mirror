@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022. Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.domain.configuration;
 
@@ -14,10 +14,10 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.BigIntegerOperationsService;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVectorElement;
+import ch.post.it.evoting.cryptoprimitives.math.Primes;
 
 /**
  * Represents an entry, say the i-th entry, of the primes mapping table - pTable.
@@ -31,7 +31,7 @@ public record PrimesMappingTableEntry(String actualVotingOption,
 	public PrimesMappingTableEntry {
 		checkNotNull(actualVotingOption);
 		checkNotNull(encodedVotingOption);
-		checkArgument(BigIntegerOperationsService.isSmallPrime(encodedVotingOption.getValue()), "The encoded voting option must be a prime.");
+		checkArgument(Primes.isSmallPrime(encodedVotingOption.getValue()), "The encoded voting option must be a prime.");
 		checkArgument(!encodedVotingOption.equals(encodedVotingOption.getGroup().getGenerator()),
 				"The encoded voting option must be different from the group generator g.");
 	}

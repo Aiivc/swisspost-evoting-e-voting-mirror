@@ -39,14 +39,14 @@ import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCo
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -63,7 +63,7 @@ public class ReturnCodesGenerationConsumer {
 	private static final int l_HB64 = 44;
 
 	private final RabbitTemplate rabbitTemplate;
-	private final SignatureKeystoreService<Alias> signatureKeystoreService;
+	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ObjectMapper objectMapper;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final GenEncLongCodeSharesService genEncLongCodeSharesService;
@@ -74,7 +74,7 @@ public class ReturnCodesGenerationConsumer {
 
 	public ReturnCodesGenerationConsumer(
 			final RabbitTemplate rabbitTemplate,
-			final SignatureKeystoreService<Alias> signatureKeystoreService,
+			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ObjectMapper objectMapper,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final GenEncLongCodeSharesService genEncLongCodeSharesService,
@@ -289,7 +289,7 @@ public class ReturnCodesGenerationConsumer {
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
-			payload.setSignature(new CryptoPrimitivesPayloadSignature(signature, null));
+			payload.setSignature(new CryptoPrimitivesSignature(signature));
 
 			LOGGER.info("Successfully signed control component code shares payload [nodeId {}, electionEventId: {}, verificationCardSetId: {}]",
 					nodeId, electionEventId, verificationCardSetId);

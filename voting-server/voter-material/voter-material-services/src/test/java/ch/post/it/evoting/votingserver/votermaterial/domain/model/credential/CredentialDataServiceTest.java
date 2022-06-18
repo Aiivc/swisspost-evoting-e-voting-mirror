@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.votermaterial.domain.model.credential;
 
-import static org.junit.Assert.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;

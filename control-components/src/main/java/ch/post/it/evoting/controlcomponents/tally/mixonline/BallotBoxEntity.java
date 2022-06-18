@@ -42,6 +42,11 @@ public class BallotBoxEntity {
 
 	private int numberOfWriteInsPlusOne;
 
+	private int numberOfVotingCards;
+
+	// The grace period in seconds.
+	private int gracePeriod;
+
 	@Version
 	private Integer changeControlId;
 
@@ -51,13 +56,17 @@ public class BallotBoxEntity {
 	}
 
 	public BallotBoxEntity(final String ballotBoxId, final VerificationCardSetEntity verificationCardSetEntity, final boolean testBallotBox,
-			final int numberOfWriteInsPlusOne) {
+			final int numberOfWriteInsPlusOne, final int numberOfVotingCards, final int gracePeriod) {
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.verificationCardSetEntity = checkNotNull(verificationCardSetEntity);
 		this.mixed = false;
 		this.testBallotBox = testBallotBox;
 		checkArgument(numberOfWriteInsPlusOne > 0);
 		this.numberOfWriteInsPlusOne = numberOfWriteInsPlusOne;
+		checkArgument(numberOfVotingCards >= 0);
+		this.numberOfVotingCards = numberOfVotingCards;
+		checkArgument(gracePeriod >= 0);
+		this.gracePeriod = gracePeriod;
 	}
 
 	public Long getId() {
@@ -90,5 +99,13 @@ public class BallotBoxEntity {
 
 	public int getNumberOfWriteInsPlusOne() {
 		return numberOfWriteInsPlusOne;
+	}
+
+	public int getNumberOfVotingCards() {
+		return numberOfVotingCards;
+	}
+
+	public int getGracePeriod() {
+		return gracePeriod;
 	}
 }

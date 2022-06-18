@@ -23,22 +23,21 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.config.Parameters;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
-import ch.post.it.evoting.cryptoprimitives.signing.DigitalSignatureFactory;
-import ch.post.it.evoting.cryptoprimitives.signing.DigitalSignatures;
-import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCertOutput;
-import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCertService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.signing.GenKeysAndCert;
+import ch.post.it.evoting.cryptoprimitives.signing.KeysAndCert;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureFactory;
 
 @Service
 public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(KeyStoreCommandProcessor.class);
 
-	private final RandomService randomService;
+	private final Random random;
 	private final KeyStoreParametersAdapter keyStoreParametersAdapter;
 
-	public KeyStoreCommandProcessor(final RandomService randomService, final KeyStoreParametersAdapter keyStoreParametersAdapter) {
-		this.randomService = randomService;
+	public KeyStoreCommandProcessor(final Random random, final KeyStoreParametersAdapter keyStoreParametersAdapter) {
+		this.random = random;
 		this.keyStoreParametersAdapter = keyStoreParametersAdapter;
 	}
 
@@ -48,8 +47,8 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 		LOGGER.info("Starting the generation of key store");
 
 		final KeyStoreParametersContainer container = keyStoreParametersAdapter.adapt(parameters);
-		final DigitalSignatures signatureFactory = DigitalSignatureFactory.getInstance();
-		final GenKeysAndCertService genKeysAndCertService = signatureFactory.createGenKeysAndCertService(container.getAuthorityInformation());
+		final SignatureFactory signatureFactory = SignatureFactory.getInstance();
+		final GenKeysAndCert genKeysAndCertService = signatureFactory.createGenKeysAndCert(container.getAuthorityInformation());
 
 		final Path keystorePath = container.getOutputPath().resolve("signing_keystore_" + container.getAlias() + ".jks");
 		final Path passwordFilePath = container.getOutputPath().resolve("signing_pw_" + container.getAlias() + ".txt");
@@ -61,11 +60,11 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 
 		LOGGER.info("File structure created");
 
-		final GenKeysAndCertOutput output = genKeysAndCertService.genKeysAndCert(container.getValidFrom(), container.getValidUntil());
+		final KeysAndCert output = genKeysAndCertService.genKeysAndCert(container.getValidFrom(), container.getValidUntil());
 
 		LOGGER.info("Key and cert generated");
 
-		final String password = randomService.genRandomBase64String(container.getPasswordLength());
+		final String password = random.genRandomBase64String(container.getPasswordLength());
 
 		LOGGER.info("Password generated");
 
@@ -79,7 +78,7 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 	}
 
 	private void writeOutputsToFile(final Path keystorePath, final Path passwordFilePath, final Path certificatePath,
-			final GenKeysAndCertOutput output, final String password, final KeyStore keyStore) {
+			final KeysAndCert output, final String password, final KeyStore keyStore) {
 		try (final FileOutputStream keyStoreFos = new FileOutputStream(keystorePath.toFile());
 				final FileOutputStream passwordFileFos = new FileOutputStream(passwordFilePath.toFile());
 				final FileOutputStream certificateFos = new FileOutputStream(certificatePath.toFile())) {
@@ -109,7 +108,7 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 		});
 	}
 
-	private KeyStore createKeyStore(final KeyStoreParametersContainer parameters, final GenKeysAndCertOutput output, final String password) {
+	private KeyStore createKeyStore(final KeyStoreParametersContainer parameters, final KeysAndCert output, final String password) {
 		try {
 			final KeyStore keyStore = KeyStore.getInstance("JKS");
 			keyStore.load(null, password.toCharArray());

@@ -16,7 +16,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -38,7 +38,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	private final List<List<BigInteger>> votes;
 
 	@JsonProperty
-	private CryptoPrimitivesPayloadSignature signature;
+	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
 	public TallyComponentVotesPayload(
@@ -55,7 +55,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			final List<List<BigInteger>> votes,
 
 			@JsonProperty(value = "signature", required = true)
-			final CryptoPrimitivesPayloadSignature signature
+			final CryptoPrimitivesSignature signature
 	) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.ballotId = validateUUID(ballotId);
@@ -93,12 +93,12 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	}
 
 	@Override
-	public CryptoPrimitivesPayloadSignature getSignature() {
+	public CryptoPrimitivesSignature getSignature() {
 		return signature;
 	}
 
 	@Override
-	public void setSignature(CryptoPrimitivesPayloadSignature signature) {
+	public void setSignature(CryptoPrimitivesSignature signature) {
 		this.signature = signature;
 	}
 

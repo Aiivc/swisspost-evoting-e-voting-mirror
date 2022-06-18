@@ -11,7 +11,6 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.security.cert.X509Certificate;
 import java.util.Arrays;
 
 import javax.servlet.http.HttpServletRequest;
@@ -33,8 +32,8 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.slf4j.Logger;
 
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.domain.configuration.setupvoting.SetupComponentLVCCAllowListPayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
@@ -101,11 +100,11 @@ class LongVoteCastReturnCodesAllowListResourceTest extends JerseyTest {
 	@Test
 	void uploadLongVoteCastReturnCodesAllowList() throws IOException {
 		final String path = "/mo/" + LongVoteCastReturnCodesAllowListResource.LONG_VOTE_ALLOW_LIST_PATH;
-		final String electionEventId = new RandomService().genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = new RandomService().genRandomBase16String(32).toLowerCase();
+		final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
+		final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 
 		final SetupComponentLVCCAllowListPayload request = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
-				Arrays.asList("1", "2"), new CryptoPrimitivesPayloadSignature(new byte[0], new X509Certificate[0]));
+				Arrays.asList("1", "2"), new CryptoPrimitivesSignature(new byte[0]));
 
 		@SuppressWarnings("unchecked")
 		final Call<Void> callMock = (Call<Void>) Mockito.mock(Call.class);

@@ -29,13 +29,14 @@ import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.commandmessaging.CommandId;
 import ch.post.it.evoting.commandmessaging.CommandService;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
 @DisplayName("ExactlyOnceCommandExecutor calling")
 class ExactlyOnceCommandExecutorTest extends WithTestKeyStore {
 
 	private static final String BAD_INPUT_ID = "Bad input";
-	private static final RandomService randomService = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 	private static final int RANDOM_SIZE = 32;
 
 	@Value("${nodeID}")
@@ -56,10 +57,10 @@ class ExactlyOnceCommandExecutorTest extends WithTestKeyStore {
 
 	@BeforeEach
 	void setup() {
-		correlationId = randomService.genRandomBase64String(RANDOM_SIZE);
+		correlationId = random.genRandomBase64String(RANDOM_SIZE);
 
-		contextId = randomService.genRandomBase32String(RANDOM_SIZE);
-		context = randomService.genRandomBase16String(RANDOM_SIZE);
+		contextId = random.genRandomBase32String(RANDOM_SIZE);
+		context = random.genRandomBase16String(RANDOM_SIZE);
 	}
 
 	@Test

@@ -25,7 +25,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
@@ -43,7 +43,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 	private static final int l_ID = 32;
 
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private final Random randomService = new RandomService();
+	private final Random random = RandomFactory.createRandom();
 	private final VerifyMixDecHelper verifyMixDecOnlineHelper = new VerifyMixDecHelper(gqGroup);
 
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts;
@@ -57,8 +57,8 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 
 	@BeforeEach
 	void setUp() {
-		electionEventId = randomService.genRandomBase16String(l_ID).toLowerCase();
-		ballotBoxId = randomService.genRandomBase16String(l_ID).toLowerCase();
+		electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
+		ballotBoxId = random.genRandomBase16String(l_ID).toLowerCase();
 		initialCiphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(N, l);
 		verifiableShuffle = new VerifiableShuffle(ciphertexts, verifyMixDecOnlineHelper.createShuffleArgument(N, l));

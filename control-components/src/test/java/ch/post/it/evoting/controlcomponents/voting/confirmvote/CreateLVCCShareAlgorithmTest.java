@@ -22,36 +22,36 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofService;
 
 @DisplayName("CreateLVCCShareService")
 class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 
 	private static final int NODE_ID = 1;
 	private static final int l_ID = 32;
-	private static final HashService hashService = spy(HashService.class);
-	private static final ZeroKnowledgeProof zeroKnowledgeProofService = spy(ZeroKnowledgeProofService.class);
-	private static final KDFService kdfService = spy(KDFService.getInstance());
+	private static final Hash hash = spy(Hash.class);
+	private static final ZeroKnowledgeProof zeroKnowledgeProof = spy(ZeroKnowledgeProof.class);
+	private static final KeyDerivation keyDerivation = spy(KeyDerivationFactory.createKeyDerivation());
 	private static final VerificationCardStateService verificationCardStateService = mock(VerificationCardStateService.class);
 
 	private static CreateLVCCShareAlgorithm createLVCCShareAlgorithm;
 
 	@BeforeAll
 	static void setUpAll() {
-		createLVCCShareAlgorithm = new CreateLVCCShareAlgorithm(NODE_ID, kdfService, hashService, zeroKnowledgeProofService,
+		createLVCCShareAlgorithm = new CreateLVCCShareAlgorithm(NODE_ID, keyDerivation, hash, zeroKnowledgeProof,
 				verificationCardStateService);
 	}
 
@@ -68,9 +68,9 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 		void setUp() {
 			confirmationKey = gqGroupGenerator.genMember();
 			ccrjReturnCodesGenerationSecretKey = zqGroupGenerator.genRandomZqElementMember();
-			final String electionEventId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
-			final String verificationCardSetId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
-			verificationCardId = new RandomService().genRandomBase16String(l_ID).toLowerCase();
+			final String electionEventId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase();
+			final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase();
+			verificationCardId = RandomFactory.createRandom().genRandomBase16String(l_ID).toLowerCase();
 
 			returnCodesNodeContext = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, gqGroup);
 		}
@@ -89,11 +89,12 @@ class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 			when(verificationCardStateService.isLCCShareCreated(verificationCardId)).thenReturn(true);
 			when(verificationCardStateService.isNotConfirmed(verificationCardId)).thenReturn(true);
 
-			doReturn(new byte[] { 0x4 }).when(hashService).recursiveHash(any());
+			doReturn(new byte[] { 0x4 }).when(hash).recursiveHash(any());
+			doReturn(gqGroupGenerator.genMember()).when(hash).hashAndSquare(any(), any());
 
 			final ExponentiationProof exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(),
 					zqGroupGenerator.genRandomZqElementMember());
-			doReturn(exponentiationProof).when(zeroKnowledgeProofService).genExponentiationProof(any(), any(), any(), any());
+			doReturn(exponentiationProof).when(zeroKnowledgeProof).genExponentiationProof(any(), any(), any(), any());
 
 			final CreateLVCCShareAlgorithmOutput output = createLVCCShareAlgorithm.createLVCCShare(confirmationKey, ccrjReturnCodesGenerationSecretKey,
 					verificationCardId, returnCodesNodeContext);

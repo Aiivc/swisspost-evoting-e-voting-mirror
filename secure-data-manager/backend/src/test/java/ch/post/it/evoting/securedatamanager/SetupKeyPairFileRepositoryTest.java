@@ -36,7 +36,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.RandomService;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
@@ -49,7 +50,7 @@ class SetupKeyPairFileRepositoryTest {
 	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String INVALID_ELECTION_EVENT_ID = "invalidId";
 	private static final SecureRandom secureRandom = new SecureRandom();
-	private static final RandomService randomService = new RandomService();
+	private static final Random random = RandomFactory.createRandom();
 
 	private static GqGroup gqGroup;
 	private static ObjectMapper objectMapper;
@@ -93,7 +94,7 @@ class SetupKeyPairFileRepositoryTest {
 		@BeforeEach
 		void setUp() {
 			final int numElements = secureRandom.nextInt(10) + 1;
-			setupKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, numElements, randomService);
+			setupKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, numElements, random);
 		}
 
 		@Test

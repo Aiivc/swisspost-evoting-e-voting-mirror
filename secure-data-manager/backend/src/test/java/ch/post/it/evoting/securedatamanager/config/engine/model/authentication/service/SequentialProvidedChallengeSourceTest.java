@@ -10,6 +10,7 @@ import java.io.File;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
@@ -30,6 +31,7 @@ class SequentialProvidedChallengeSourceTest {
 		final ProvidedChallenges challenges = source.next();
 		final String alias = challenges.alias();
 		assertEquals("alias1", alias);
+		assertEquals(List.of("1978"), challenges.challenges());
 	}
 
 	@Test

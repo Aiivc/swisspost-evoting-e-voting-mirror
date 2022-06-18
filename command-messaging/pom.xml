@@ -6,13 +6,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.14.3.0</version>
+		<version>0.15.0.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.commandmessaging</groupId>
 	<artifactId>command-messaging</artifactId>
-	<version>0.14.3.0</version>
+	<version>0.15.0.0</version>
 	<packaging>jar</packaging>
 	<name>Command Messaging</name>
 

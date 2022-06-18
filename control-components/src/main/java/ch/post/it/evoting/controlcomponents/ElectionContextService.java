@@ -168,7 +168,8 @@ public class ElectionContextService {
 		return choiceReturnCodesEncryptionPublicKey;
 	}
 
-	private ElectionContextEntity getElectionContextEntity(final String electionEventId) {
+	@Transactional
+	public ElectionContextEntity getElectionContextEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final Optional<ElectionContextEntity> electionContextEntity = electionContextRepository.findByElectionEventId(electionEventId);

@@ -22,10 +22,10 @@ import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesPayloadSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
@@ -33,6 +33,7 @@ import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
+import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -49,7 +50,7 @@ public class ElectoralBoardPersistenceService {
 	private final BallotBoxRepository ballotBoxRepository;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final ElectionEventService electionEventService;
-	private final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfig;
+	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
 
 	public ElectoralBoardPersistenceService(
@@ -58,7 +59,7 @@ public class ElectoralBoardPersistenceService {
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final ElectionEventService electionEventService,
 			@Qualifier("keystoreServiceSdmConfig")
-			final SignatureKeystoreService<Alias> signatureKeystoreServiceSdmConfig,
+			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig,
 			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
@@ -125,7 +126,7 @@ public class ElectoralBoardPersistenceService {
 			throw new IllegalStateException(String.format("Could not sign electoral board hashes payload. [electionEventId: %s]", electionEventId));
 		}
 
-		final CryptoPrimitivesPayloadSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesPayloadSignature(signature, null);
+		final CryptoPrimitivesSignature electoralBoardHashesPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electoralBoardHashesPayload.setSignature(electoralBoardHashesPayloadSignature);
 		return electoralBoardHashesPayload;
 	}
@@ -140,7 +141,7 @@ public class ElectoralBoardPersistenceService {
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign election event context payload. [electionEventId: %s]", electionEventId));
 		}
-		final CryptoPrimitivesPayloadSignature electionEventContextPayloadSignature = new CryptoPrimitivesPayloadSignature(signature, null);
+		final CryptoPrimitivesSignature electionEventContextPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electionEventContextPayload.setSignature(electionEventContextPayloadSignature);
 		return electionEventContextPayload;
 	}
@@ -153,7 +154,15 @@ public class ElectoralBoardPersistenceService {
 			final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
 			final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
 			final int numberOfWriteInFields = MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS;
-			return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields);
+			final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
+			try {
+				final int numberOfVotingCards = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
+				return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields, numberOfVotingCards,
+						gracePeriod);
+			} catch (final ResourceNotFoundException e) {
+				LOGGER.error("Number of voting cards not found. [electionEventId: {}, votingCardSetId: {}]", electionEventId, votingCardSetId, e);
+				return null;
+			}
 		}).toList();
 	}
 

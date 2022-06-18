@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToByteArray;
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
@@ -23,13 +21,14 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
@@ -39,21 +38,21 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @Service
 public class CreateLCCShareService {
 
-	private final KDFService kdfService;
-	private final HashService hashService;
-	private final ZeroKnowledgeProof zeroKnowledgeProofService;
+	private final KeyDerivation keyDerivation;
+	private final Hash hash;
+	private final ZeroKnowledgeProof zeroKnowledgeProof;
 	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
 
 	public CreateLCCShareService(
-			final KDFService kdfService,
-			final HashService hashService,
-			final ZeroKnowledgeProof zeroKnowledgeProofService,
+			final KeyDerivation keyDerivation,
+			final Hash hash,
+			final ZeroKnowledgeProof zeroKnowledgeProof,
 			final VerificationCardSetService verificationCardSetService,
 			final VerificationCardStateService verificationCardStateService) {
-		this.kdfService = kdfService;
-		this.hashService = hashService;
-		this.zeroKnowledgeProofService = zeroKnowledgeProofService;
+		this.keyDerivation = keyDerivation;
+		this.hash = hash;
+		this.zeroKnowledgeProof = zeroKnowledgeProof;
 		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
 	}
@@ -132,19 +131,19 @@ public class CreateLCCShareService {
 		final List<String> L_pCC = getpCCAllowList(vcs_id);
 
 		// Operation.
-		final byte[] PRK = integerToByteArray(k_prime_j.getValue());
+		final byte[] PRK = Conversions.integerToByteArray(k_prime_j.getValue());
 		final List<String> info = List.of("VoterChoiceReturnCodeGeneration", ee, vcs, vc_id);
 		final BigInteger q = k_prime_j.getGroup().getQ();
-		final ZqElement k_j_id = kdfService.KDFToZq(PRK, info, q);
+		final ZqElement k_j_id = keyDerivation.KDFToZq(PRK, info, q);
 		final GqElement K_j_id = g.exponentiate(k_j_id);
 
 		final List<GqElement> hpCC_id_elements = new ArrayList<>();
 		final List<GqElement> lCC_j_id_elements = new ArrayList<>();
 		for (int i = 0; i < psi; i++) {
 			final GqElement pCC_id_i = pCC_id.get(i);
-			final GqElement hpCC_id_i = hashService.hashAndSquare(pCC_id_i.getValue(), pCC_id_i.getGroup());
+			final GqElement hpCC_id_i = hash.hashAndSquare(pCC_id_i.getValue(), pCC_id_i.getGroup());
 			final String ci = combinedCorrectnessInformation.getCorrectnessIdForSelectionIndex(i);
-			final byte[] lpCC_id_i = hashService.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee),
+			final byte[] lpCC_id_i = hash.recursiveHash(hpCC_id_i, HashableString.from(vc_id), HashableString.from(ee),
 					HashableString.from(ci));
 			if (!L_pCC.contains(Base64.getEncoder().encodeToString(lpCC_id_i))) {
 				throw new IllegalStateException("The partial Choice Return Codes allow list does not contain the partial Choice Return Code.");
@@ -158,10 +157,10 @@ public class CreateLCCShareService {
 		final GroupVector<GqElement, GqGroup> hpCC_id = GroupVector.from(hpCC_id_elements);
 		final GroupVector<GqElement, GqGroup> lCC_j_id = GroupVector.from(lCC_j_id_elements);
 
-		final List<String> i_aux = Arrays.asList(ee, vc_id, "CreateLCCShare", integerToString(nodeId));
+		final List<String> i_aux = Arrays.asList(ee, vc_id, "CreateLCCShare", Conversions.integerToString(nodeId));
 		final GroupVector<GqElement, GqGroup> bases = hpCC_id.prepend(g);
 		final GroupVector<GqElement, GqGroup> exponentiations = lCC_j_id.prepend(K_j_id);
-		final ExponentiationProof pi_expLCC_j_id = zeroKnowledgeProofService.genExponentiationProof(bases, k_j_id, exponentiations, i_aux);
+		final ExponentiationProof pi_expLCC_j_id = zeroKnowledgeProof.genExponentiationProof(bases, k_j_id, exponentiations, i_aux);
 
 		verificationCardStateService.setLCCShareCreated(verificationCardId);
 

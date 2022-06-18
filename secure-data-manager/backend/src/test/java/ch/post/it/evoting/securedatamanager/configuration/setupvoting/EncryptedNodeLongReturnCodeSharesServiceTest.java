@@ -1,5 +1,5 @@
 /*
- * (c) Copyright 2022. Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
@@ -21,10 +21,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -38,7 +39,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 
 	private EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
-	private SignatureKeystoreService<Alias> sdmSignatureKeystoreServiceSdmConfig;
+	private SignatureKeystore<Alias> sdmSignatureKeystoreServiceSdmConfig;
 	private VotingCardSetRepository votingCardSetRepository;
 
 	@BeforeEach
@@ -46,7 +47,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		prepare("valid");
 	}
 
-	private void prepare(String dataset) throws URISyntaxException {
+	private void prepare(final String dataset) throws URISyntaxException {
 		final Path path = Paths.get(EncryptedNodeLongReturnCodeSharesService.class.getResource("/encryptedNodeLongCodeSharesServiceTest").toURI())
 				.resolve(dataset);
 		final PathResolver pathResolver = new PathResolver(path.toString());
@@ -56,7 +57,7 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		final NodeContributionsResponsesService nodeContributionsResponsesService = new NodeContributionsResponsesService(
 				nodeContributionsResponsesFileRepository);
 
-		sdmSignatureKeystoreServiceSdmConfig = mock(SignatureKeystoreService.class);
+		sdmSignatureKeystoreServiceSdmConfig = mock(SignatureKeystore.class);
 		votingCardSetRepository = mock(VotingCardSetRepository.class);
 
 		encryptedNodeLongReturnCodeSharesService = new EncryptedNodeLongReturnCodeSharesService(nodeContributionsResponsesService,
@@ -124,10 +125,13 @@ class EncryptedNodeLongReturnCodeSharesServiceTest {
 		when(sdmSignatureKeystoreServiceSdmConfig.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(votingCardSetRepository.getNumberOfVotingCards(any(), any())).thenReturn(expectedListSize);
 
-		final IllegalStateException ex1 = assertThrows(IllegalStateException.class,
+		final IllegalStateException exception = assertThrows(IllegalStateException.class,
 				() -> encryptedNodeLongReturnCodeSharesService.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
-		assertTrue(ex1.getMessage().startsWith(
-				"The number of verification card ids does not match the expected number of voting cards for this verification card set ID."));
+
+		final String errorMessage = String.format(
+				"The number of verification card ids does not match the expected number of voting cards for this verification card set ID. [electionEventId: %s, verificationCardSetId: %s, actualVerificationCardSetIdsCount: %s, expectedVerificationCardSetIdsCount: %s]",
+				ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 9, expectedListSize);
+		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test

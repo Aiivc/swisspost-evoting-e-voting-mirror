@@ -9,23 +9,20 @@ import javax.enterprise.inject.Produces;
 import javax.inject.Inject;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 
 /**
- * Produces a {@link SignatureKeystoreService} loaded with keystore.
+ * Produces a {@link SignatureKeystore} loaded with keystore.
  */
 public class SignatureKeystoreServiceProducer {
 
 	@Inject
 	private KeystoreRepository repository;
 
-	@Inject
-	private HashService hashService;
-
 	@Produces
-	public SignatureKeystoreService<Alias> getInstance() throws IOException {
-		return new SignatureKeystoreService<>(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
-				keystore -> KeyStoreValidator.validateKeyStore(keystore, repository.getKeystoreAlias()), repository.getKeystoreAlias(), hashService);
+	public SignatureKeystore<Alias> getInstance() throws IOException {
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+				keystore -> KeyStoreValidator.validateKeyStore(keystore, repository.getKeystoreAlias()), repository.getKeystoreAlias());
 	}
 }

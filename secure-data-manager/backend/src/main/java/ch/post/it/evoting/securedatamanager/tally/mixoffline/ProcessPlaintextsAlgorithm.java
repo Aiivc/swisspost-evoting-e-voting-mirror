@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import com.google.common.base.Preconditions;
 import com.google.common.collect.ImmutableList;
 
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -21,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
 
 @Service
-public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService) {
+public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService, ElGamal elGamal) {
 
 	/**
 	 * Factorizes each plaintext vote.
@@ -70,7 +71,7 @@ public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService) {
 				delta_hat, l);
 
 		// Operation
-		final ElGamalMultiRecipientMessage identity = ElGamalMultiRecipientMessage.ones(group, delta_hat);
+		final ElGamalMultiRecipientMessage identity = elGamal.ones(group, delta_hat);
 
 		return m.stream()
 				.filter(m_i -> !m_i.equals(identity))

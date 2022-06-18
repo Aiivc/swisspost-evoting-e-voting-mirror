@@ -30,7 +30,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreService;
+import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 
 @SpringBootTest(properties = { "nodeID=1" })
@@ -55,7 +55,7 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 	private VerifyMixDecOnlineService verifyMixDecOnlineService;
 
 	@SpyBean
-	private SignatureKeystoreService<Alias> signatureKeystoreService;
+	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@BeforeAll
 	static void setUpAll(

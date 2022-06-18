@@ -1,9 +1,9 @@
 /*
- * (c) Copyright 2022. Swiss Post Ltd
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 package ch.post.it.evoting.votingserver.voteverification.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.utils.ConversionService.byteArrayToString;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.byteArrayToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -21,13 +21,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashService;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricService;
-import ch.post.it.evoting.cryptoprimitives.utils.KDFService;
+import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
+import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.persistence.BallotRepository;
 
@@ -41,15 +41,17 @@ public class ExtractCRCService {
 
 	private static final int KEY_DERIVATION_BYTES_LENGTH = 32;
 
-	private final HashService hashService;
+	private final Hash hash;
 	private final BallotRepository ballotRepository;
-	private final SymmetricService symmetricService;
+	private final Symmetric symmetric;
+	private final KeyDerivation keyDerivation;
 
 	@Inject
-	public ExtractCRCService(final HashService hashService, final BallotRepository ballotRepository, final SymmetricService symmetricService) {
-		this.hashService = hashService;
+	public ExtractCRCService(final Hash hash, final BallotRepository ballotRepository, final Symmetric symmetric, final KeyDerivation keyDerivation) {
+		this.hash = hash;
 		this.ballotRepository = ballotRepository;
-		this.symmetricService = symmetricService;
+		this.keyDerivation = keyDerivation;
+		this.symmetric = symmetric;
 	}
 
 	/**
@@ -94,10 +96,10 @@ public class ExtractCRCService {
 			final GqElement pC_id_i = input.getLongChoiceReturnCodeShares().stream().map(lCC_j_id -> lCC_j_id.get(final_i))
 					.reduce(identity, GqElement::multiply);
 
-			final byte[] lCC_id_i = hashService.recursiveHash(pC_id_i, HashableString.from(vc_id), HashableString.from(ee),
+			final byte[] lCC_id_i = hash.recursiveHash(pC_id_i, HashableString.from(vc_id), HashableString.from(ee),
 					HashableString.from(combinedCorrectnessInformation.getCorrectnessIdForSelectionIndex(i)));
 
-			final String key = Base64.getEncoder().encodeToString(hashService.recursiveHash(HashableByteArray.from(lCC_id_i)));
+			final String key = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lCC_id_i)));
 
 			if (!CMtable.containsKey(key)) {
 				throw new ResourceNotFoundException(
@@ -112,15 +114,15 @@ public class ExtractCRCService {
 
 				final int length = ctCC_id_i_combined.length;
 
-				final int split = length - symmetricService.getNonceLength();
+				final int split = length - symmetric.getNonceLength();
 
 				final byte[] ctCC_id_i_ciphertext = Arrays.copyOfRange(ctCC_id_i_combined, 0, split);
 
 				final byte[] ctCC_id_i_nonce = Arrays.copyOfRange(ctCC_id_i_combined, split, length);
 
-				final byte[] skcc_id_i = KDFService.getInstance().KDF(lCC_id_i, List.of(), KEY_DERIVATION_BYTES_LENGTH);
+				final byte[] skcc_id_i = keyDerivation.KDF(lCC_id_i, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
-				final byte[] CC_id_i_plaintext = symmetricService.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce,
+				final byte[] CC_id_i_plaintext = symmetric.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce,
 						Collections.emptyList());
 
 				final String CC_id_i = byteArrayToString(CC_id_i_plaintext);

@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.electioninformation.services.infrastructure.persistence;
 
+import java.io.IOException;
 import java.util.List;
 
 import javax.ejb.Stateless;
@@ -14,6 +15,8 @@ import org.hibernate.ScrollMode;
 import org.hibernate.ScrollableResults;
 import org.hibernate.Session;
 import org.hibernate.query.Query;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.CryptoLibException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
@@ -28,6 +31,8 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
  */
 @Stateless
 public class BallotBoxRepositoryImpl extends BaseRepositoryImpl<BallotBox, Integer> implements BallotBoxRepository {
+
+	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxRepositoryImpl.class);
 
 	private static final String PARAMETER_VOTING_CARD_ID = "votingCardId";
 
@@ -120,6 +125,8 @@ public class BallotBoxRepositoryImpl extends BaseRepositoryImpl<BallotBox, Integ
 			results.close();
 		} catch (HibernateException e) {
 			throw new CryptoLibException("Error getting used voting cards", e);
+		} catch (final IOException e) {
+			LOGGER.error("Error writing used voting cards in csv file.", e);
 		}
 	}
 

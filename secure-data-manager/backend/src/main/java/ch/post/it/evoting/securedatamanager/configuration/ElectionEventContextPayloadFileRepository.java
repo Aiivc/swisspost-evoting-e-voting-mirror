@@ -21,6 +21,7 @@ import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
+import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
@@ -32,7 +33,7 @@ public class ElectionEventContextPayloadFileRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventContextPayloadFileRepository.class);
 
 	@VisibleForTesting
-	static final String PAYLOAD_FILE_NAME = "electionEventContextPayload.json";
+	static final String PAYLOAD_FILE_NAME = Constants.CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD;
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;

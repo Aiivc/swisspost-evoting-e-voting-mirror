@@ -212,6 +212,7 @@ def resetPomVersion(projectName, workspace, gitUrl, branchName, releaseVersion, 
 	sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/admin-portal/admin-frontend/server/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 	sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/src/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
+    sh "cd ${EVOTING_HOME}/secure-data-manager/frontend/app/ && npm version ${npmNewSnapshotVersion} --no-git-tag-version --allow-same-version"
 
 	sh 'sed -i "s/<project.build.outputTimestamp>\\(.*\\)<\\/project.build.outputTimestamp>/<project.build.outputTimestamp>$(date +\'%Y-%m-%dT%H:%M:%S+02:00\')<\\/project.build.outputTimestamp>/g" pom.xml'
 	sh 'sed -i "/\\"resolved\\":/d" **/package-lock.json **/**/package-lock.json'

@@ -45,12 +45,12 @@ public class LongVoteCastReturnCodesShareEntity {
 	private Integer changeControlId;
 
 	public LongVoteCastReturnCodesShareEntity(final VerificationCardEntity verificationCardEntity, final byte[] longVoteCastReturnCodeShare,
-			final byte[] voterVoteCastReturnCodeGenerationPublicKey, final byte[] exponentiationProof, final BigInteger confirmationKey) {
+			final byte[] voterVoteCastReturnCodeGenerationPublicKey, final byte[] exponentiationProof, final String confirmationKey) {
 		this.verificationCardEntity = checkNotNull(verificationCardEntity);
 		this.longVoteCastReturnCodeShare = checkNotNull(longVoteCastReturnCodeShare);
 		this.voterVoteCastReturnCodeGenerationPublicKey = checkNotNull(voterVoteCastReturnCodeGenerationPublicKey);
 		this.exponentiationProof = checkNotNull(exponentiationProof);
-		this.confirmationKey = checkNotNull(confirmationKey).toString();
+		this.confirmationKey = checkNotNull(confirmationKey);
 	}
 
 	public LongVoteCastReturnCodesShareEntity() {
@@ -72,7 +72,7 @@ public class LongVoteCastReturnCodesShareEntity {
 		return exponentiationProof;
 	}
 
-	public BigInteger getConfirmationKey() {
-		return new BigInteger(confirmationKey);
+	public String getConfirmationKey() {
+		return confirmationKey;
 	}
 }

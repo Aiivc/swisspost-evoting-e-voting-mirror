@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.15.0.3</version>
+		<version>0.15.0.4</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.votingworkflow</groupId>

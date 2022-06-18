@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.15.0.3</version>
+		<version>0.15.0.4</version>
 	</parent>
 
 	<artifactId>packaging</artifactId>
@@ -138,8 +138,23 @@
 			<plugin>
 				<groupId>io.github.zlika</groupId>
 				<artifactId>reproducible-build-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>strip-jar</id>
+						<phase>package</phase>
+						<goals>
+							<goal>strip-jar</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>strip-archive</id>
+						<phase>pre-integration-test</phase>
+						<goals>
+							<goal>strip-jar</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>
-
 </project>

@@ -147,7 +147,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 						objectMapper.writeValueAsBytes(longVoteCastReturnCodeShare),
 						objectMapper.writeValueAsBytes(voterVoteCastReturnCodeGenerationPublicKey),
 						objectMapper.writeValueAsBytes(exponentiationProof),
-						confirmationKey.element().getValue());
+						confirmationKey.element().getValue().toString());
 
 		longVoteCastReturnCodesShareRepository.save(longVoteCastReturnCodesShareEntity);
 		verificationCardStateRepository.save(verificationCardStateEntity);

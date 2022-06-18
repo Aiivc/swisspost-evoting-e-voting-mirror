@@ -125,7 +125,7 @@ public class LongVoteCastReturnCodesShareService {
 
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity = new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
 				longVoteCastReturnCodeShareSerialised, voterVoteCastReturnCodeGenerationPublicKeySerialised, exponentiationProofSerialised,
-				confirmationKeySerialised);
+				confirmationKeySerialised.toString());
 		longVoteCastReturnCodesShareRepository.save(longVoteCastReturnCodesShareEntity);
 		LOGGER.info("Saved the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
 	}

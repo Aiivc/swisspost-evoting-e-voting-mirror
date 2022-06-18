@@ -29,7 +29,7 @@ public class LongVoteCastReturnCodesShareEntity {
 	@SequenceGenerator(sequenceName = "LONG_VOTE_CAST_RETURN_CODES_SHARE_SEQ", allocationSize = 1, name = "LONG_VOTE_CAST_RETURN_CODES_SHARE_SEQ_GENERATOR")
 	private Long id;
 
-	private BigInteger confirmationKey;
+	private String confirmationKey;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "VERIFICATION_CARD_FK_ID", referencedColumnName = "ID")
@@ -50,7 +50,7 @@ public class LongVoteCastReturnCodesShareEntity {
 		this.longVoteCastReturnCodeShare = checkNotNull(longVoteCastReturnCodeShare);
 		this.voterVoteCastReturnCodeGenerationPublicKey = checkNotNull(voterVoteCastReturnCodeGenerationPublicKey);
 		this.exponentiationProof = checkNotNull(exponentiationProof);
-		this.confirmationKey = checkNotNull(confirmationKey);
+		this.confirmationKey = checkNotNull(confirmationKey).toString();
 	}
 
 	public LongVoteCastReturnCodesShareEntity() {
@@ -73,6 +73,6 @@ public class LongVoteCastReturnCodesShareEntity {
 	}
 
 	public BigInteger getConfirmationKey() {
-		return confirmationKey;
+		return new BigInteger(confirmationKey);
 	}
 }

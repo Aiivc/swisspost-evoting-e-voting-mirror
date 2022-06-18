@@ -2,7 +2,7 @@
 	"name": "cryptolib-js",
 	"license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
 	"private": true,
-	"version": "0.15.0-5",
+	"version": "0.15.0-6",
 	"scripts": {
 		"force-resolutions": "npx npm-force-resolutions",
 		"clean-package-lock": "shx sed -i '/\"resolved\":/d' package-lock.json",

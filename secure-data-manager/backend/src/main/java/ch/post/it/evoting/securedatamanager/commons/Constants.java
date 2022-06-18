@@ -85,6 +85,8 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload.json";
 
+	public static final String CONFIG_ELECTORAL_BOARD_HASHES_PAYLOAD = "electoralBoardHashesPayload.json";
+
 	public static final String CONFIG_FILE_NAME_REPRESENTATIONS_CSV = "primes.csv";
 
 	public static final String CONFIG_FILE_NAME_REPRESENTATIONS_CSV_SIGN = "primes.csv.p7";

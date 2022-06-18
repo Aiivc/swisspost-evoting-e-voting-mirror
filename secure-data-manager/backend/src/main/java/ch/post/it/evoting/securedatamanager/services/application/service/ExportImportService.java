@@ -360,8 +360,9 @@ public class ExportImportService {
 		files.add(Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_JSON);// Copy
 		// encryptionParameters.json
 		files.add(Constants.CONFIG_DIR_NAME_OFFLINE);
-		files.add(Constants.CONFIG_FILE_NAME_AUTHORITIESCA_PEM);// Copy
-		// authoritiesca.pem
+		files.add(Constants.CONFIG_FILE_NAME_AUTHORITIESCA_PEM);// Copy authoritiesca.pem
+		files.add(Constants.CONFIG_ELECTORAL_BOARD_HASHES_PAYLOAD);// Copy electoralBoardHashesPayload.json
+
 		// file
 		files.add(Constants.DBDUMP_FILE_NAME);// Copy db_dump.json file
 		files.add(Constants.DBDUMP_SIGNATURE_FILE_NAME);// Copy db_dump.json file signature

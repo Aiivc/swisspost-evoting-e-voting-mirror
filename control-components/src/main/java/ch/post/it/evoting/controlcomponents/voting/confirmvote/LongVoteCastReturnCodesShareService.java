@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
@@ -133,7 +135,7 @@ public class LongVoteCastReturnCodesShareService {
 	@Transactional
 	public LongVoteCastReturnCodesShare load(final ConfirmationKey confirmationKey, final int nodeId) {
 		checkNotNull(confirmationKey);
-		checkNotNull(nodeId);
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = confirmationKey.contextIds().electionEventId();
@@ -142,7 +144,7 @@ public class LongVoteCastReturnCodesShareService {
 
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity =
 				longVoteCastReturnCodesShareRepository.findByVerificationCardIdAndConfirmationKey(verificationCardId, confirmationKey.element()
-								.getValue())
+								.getValue().toString())
 						.orElseThrow(() -> new IllegalStateException(
 								String.format("Long Vote Cast Return Codes Share not found. [verificationCardId: %s]", verificationCardId)));
 

@@ -290,7 +290,8 @@ public abstract class IntegrationTestSupport {
 
 	@DynamicPropertySource
 	static void setup(final DynamicPropertyRegistry registry) {
-		registry.add("spring.rabbitmq.host=", rabbit::getContainerIpAddress);
+		rabbit.start(); // Ensure the rabbit is started
+		registry.add("spring.rabbitmq.host=", rabbit::getHost);
 		registry.add("spring.rabbitmq.port=", () -> rabbit.getMappedPort(5672));
 	}
 

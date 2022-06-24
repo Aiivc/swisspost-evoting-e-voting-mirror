@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants.EMPTY_OBJECT;
 import static com.google.common.base.Preconditions.checkState;
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
@@ -36,28 +36,28 @@ public class VotingCardSetDataGenerationService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDataGenerationService.class);
 
-	private final GenCMTableService genCMTableService;
+	private final GenCMTableAlgorithm genCMTableAlgorithm;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final SetupKeyPairService setupKeyPairService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final EncryptionParametersService encryptionParametersService;
-	private final CombineEncLongCodeSharesService combineEncLongCodeSharesService;
+	private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
 	public VotingCardSetDataGenerationService(
-			final GenCMTableService genCMTableService,
+			final GenCMTableAlgorithm genCMTableAlgorithm,
 			final BallotBoxRepository ballotBoxRepository,
 			final SetupKeyPairService setupKeyPairService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final EncryptionParametersService encryptionParametersService,
-			final CombineEncLongCodeSharesService combineEncLongCodeSharesService,
+			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService) {
-		this.genCMTableService = genCMTableService;
+		this.genCMTableAlgorithm = genCMTableAlgorithm;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.setupKeyPairService = setupKeyPairService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.encryptionParametersService = encryptionParametersService;
-		this.combineEncLongCodeSharesService = combineEncLongCodeSharesService;
+		this.combineEncLongCodeSharesAlgorithm = combineEncLongCodeSharesAlgorithm;
 		this.encryptedNodeLongReturnCodeSharesService = encryptedNodeLongReturnCodeSharesService;
 	}
 
@@ -93,7 +93,7 @@ public class VotingCardSetDataGenerationService {
 				.build();
 		final CombineEncLongCodeSharesInput combineEncLongCodeSharesInput = prepareCombineEncLongCodeSharesInput(
 				encryptedNodeLongReturnCodeShares);
-		final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput = combineEncLongCodeSharesService.combineEncLongCodeShares(
+		final CombineEncLongCodeSharesOutput combineEncLongCodeSharesOutput = combineEncLongCodeSharesAlgorithm.combineEncLongCodeShares(
 				combineEncLongCodeSharesContext, combineEncLongCodeSharesInput);
 		LOGGER.info("Encrypted long return code shares successfully combined. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
 				electionEventId, votingCardSetId, verificationCardSetId);
@@ -113,7 +113,7 @@ public class VotingCardSetDataGenerationService {
 				.setEncryptedPreChoiceReturnCodes(combineEncLongCodeSharesOutput.getEncryptedPreChoiceReturnCodesVector())
 				.setPreVoteCastReturnCodes(GroupVector.from(combineEncLongCodeSharesOutput.getPreVoteCastReturnCodesVector()))
 				.build();
-		final GenCMTableOutput genCMTableOutput = genCMTableService.genCMTable(genCMTableContext, genCMTableInput);
+		final GenCMTableOutput genCMTableOutput = genCMTableAlgorithm.genCMTable(genCMTableContext, genCMTableInput);
 		LOGGER.info("Return codes mapping table successfully generated. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
 				electionEventId, votingCardSetId, verificationCardSetId);
 

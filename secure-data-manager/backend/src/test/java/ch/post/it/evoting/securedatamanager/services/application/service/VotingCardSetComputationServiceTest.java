@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static java.nio.file.Files.write;
-import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -20,7 +19,8 @@ import java.math.BigInteger;
 import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Collections;
+import java.util.List;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,14 +29,22 @@ import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
@@ -51,8 +59,12 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 	private static final String ELECTION_EVENT_ID = "a3d790fd1ac543f9b0a05ca79a20c9e2";
-	private static final String VERIFICATION_CARD_SET_ID = "9a0";
+	private static final String VERIFICATION_CARD_SET_ID = "e8c82c55701c4bbdbef2cd8a675549d1";
+	private static final String VERIFICATION_CARD_ID_1 = "bef2cd8a675549d1e8c82c55701c4bbd";
+	private static final String VERIFICATION_CARD_ID_2 = "a675549d1e8c82c557bef2cd801c4bbd";
 	private static final String PRECOMPUTED_VALUES_PATH = "computeTest";
+
+	private static Ballot ballot;
 
 	@InjectMocks
 	private VotingCardSetComputationService votingCardSetComputationService;
@@ -77,19 +89,43 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 	@Test
 	void compute() throws ResourceNotFoundException, IOException, URISyntaxException, PayloadStorageException {
+		ballot = DomainObjectMapper.getNewInstance()
+				.readValue(VotingCardSetComputationServiceTest.class.getClassLoader().getResource("ballot.json"), Ballot.class);
 		setStatusForVotingCardSetFromRepository(Status.PRECOMPUTED.name(), votingCardSetRepositoryMock);
 
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
+			final GqGroup gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
+
+			final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
+			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertextsConfirmationKey = elGamalGenerator.genRandomCiphertextVector(2, 1);
+
+			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = elGamalGenerator.genRandomCiphertextVector(
+					2, combinedCorrectnessInformation.getTotalNumberOfVotingOptions());
+
+			final ElGamalMultiRecipientPublicKey verificationCardPublicKey = new ElGamalMultiRecipientPublicKey(
+					List.of(GqElement.GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup)));
+
+			final List<SetupComponentVerificationData> setupComponentVerificationData = List.of(
+					new SetupComponentVerificationData(VERIFICATION_CARD_ID_1, ciphertextsConfirmationKey.get(0), ciphertexts.get(1), verificationCardPublicKey),
+					new SetupComponentVerificationData(VERIFICATION_CARD_ID_2, ciphertextsConfirmationKey.get(0), ciphertexts.get(1), verificationCardPublicKey));
+
+			final List<String> partialChoiceReturnCodesAllowList = IntStream.range(0,
+							combinedCorrectnessInformation.getTotalNumberOfVotingOptions() * setupComponentVerificationData.size())
+					.mapToObj(Integer::toString).toList();
+
 			final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload("tenantId", ELECTION_EVENT_ID,
-					VERIFICATION_CARD_SET_ID, emptyList(), 0, new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3)),
-					emptyList(), new CombinedCorrectnessInformation(Collections.emptyList()));
+					VERIFICATION_CARD_SET_ID, partialChoiceReturnCodesAllowList, 1, gqGroup, setupComponentVerificationData,
+					combinedCorrectnessInformation);
 			payload.setSignature(new CryptoPrimitivesSignature(new byte[] {}));
 
 			when(votingCardSetRepositoryMock.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 			when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
 			when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
-			when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(payload);
+			when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(
+					payload);
 			when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
 
 			final Path representationsFile = getPathOfFileInResources(Paths.get(PRECOMPUTED_VALUES_PATH)).resolve(ELECTION_EVENT_ID)

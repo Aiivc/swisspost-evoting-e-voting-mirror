@@ -3,12 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.math.BigInteger;
 import java.nio.file.Path;
 import java.util.List;
 
@@ -18,11 +19,11 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import com.fasterxml.jackson.dataformat.csv.CsvMapper;
 import com.fasterxml.jackson.dataformat.csv.CsvSchema;
 import com.google.common.annotations.VisibleForTesting;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
-import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
@@ -39,9 +40,9 @@ public class VotePrimeFactorsFileRepository {
 	static final char SEMICOLON_SEPARATOR = ';';
 
 	private static final CsvMapper CSV_MAPPER = new CsvMapper();
-	private static final CsvSchema CSV_SCHEMA_WITH_QUOTE_CHAR = CSV_MAPPER.schemaFor(ImmutableList.class).withColumnSeparator(SEMICOLON_SEPARATOR);
+	private static final CsvSchema CSV_SCHEMA_WITH_QUOTE_CHAR = CSV_MAPPER.schemaFor(List.class).withColumnSeparator(SEMICOLON_SEPARATOR);
 	private static final ObjectWriter CSV_OBJECT_WRITER_WITH_QUOTE_CHAR = CSV_MAPPER.writer(CSV_SCHEMA_WITH_QUOTE_CHAR);
-	private static final CsvSchema CSV_SCHEMA_WITHOUT_QUOTE_CHAR = CSV_MAPPER.schemaFor(ImmutableList.class).withColumnSeparator(SEMICOLON_SEPARATOR)
+	private static final CsvSchema CSV_SCHEMA_WITHOUT_QUOTE_CHAR = CSV_MAPPER.schemaFor(List.class).withColumnSeparator(SEMICOLON_SEPARATOR)
 			.withoutQuoteChar();
 	private static final ObjectWriter CSV_OBJECT_WRITER_WITHOUT_QUOTE_CHAR = CSV_MAPPER.writer(CSV_SCHEMA_WITHOUT_QUOTE_CHAR);
 
@@ -52,38 +53,40 @@ public class VotePrimeFactorsFileRepository {
 	}
 
 	/**
-	 * Persists the decompressed votes to {@value DECOMPRESSED_VOTES_FILENAME} in the corresponding ballot box directory {@link
-	 * PathResolver#resolveBallotBoxPath}.
+	 * Persists the decompressed votes to {@value DECOMPRESSED_VOTES_FILENAME} in the corresponding ballot box directory
+	 * {@link PathResolver#resolveBallotBoxPath}.
 	 * <p>
 	 * The content of {@value DECOMPRESSED_VOTES_FILENAME} is printed separated with a semicolon (";").
 	 * <p>
 	 * If the files do not exist, they will be created and filled with the expected content. If the files already exist, their content will be
 	 * overridden by this call.
 	 *
-	 * @param selectedEncodedVotingOptions the list containing the selections of all votes in the ballot box. One vote contains a list of GqElements:
-	 *                                     the prime numbers representing each selected voting option. Must be non-null.
+	 * @param selectedEncodedVotingOptions the {@code GroupVector} containing the selections of all votes in the ballot box. One vote contains a list of
+	 *                                     PrimeGqElements: the prime numbers representing each selected voting option. Must be non-null.
 	 * @param electionEventId              the election event id. Must be non-null and a valid UUID.
 	 * @param ballotId                     the ballot id. Must be non-null and a valid UUID.
 	 * @param ballotBoxId                  the ballot box id. Must be non-null and a valid UUID.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if the ballot id, the ballot box id or the election event id is not a valid UUID.
 	 */
-	public void saveDecompressedVotes(final List<PrimeFactors> selectedEncodedVotingOptions, final String electionEventId, final String ballotId,
-			final String ballotBoxId) {
+	public void saveDecompressedVotes(final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions, final String electionEventId,
+			final String ballotId, final String ballotBoxId) {
 		checkNotNull(selectedEncodedVotingOptions);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		validateUUID(electionEventId);
 
-		final ImmutableList<ImmutableList<GqElement>> immutableSelectedEncodedVotingOptions = selectedEncodedVotingOptions.stream()
-				.map(PrimeFactors::getFactors).map(ImmutableList::copyOf).collect(ImmutableList.toImmutableList());
+		final List<List<String>> immutableSelectedEncodedVotingOptions = selectedEncodedVotingOptions.stream()
+				.map(groupVector -> groupVector.stream()
+						.map(PrimeGqElement::getValue)
+						.map(BigInteger::toString)
+						.toList())
+				.toList();
 
 		final Path ballotBoxPath = pathResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId);
 		final Path decompressedVotesFilePath = ballotBoxPath.resolve(DECOMPRESSED_VOTES_FILENAME);
 
-		saveContent(decompressedVotesFilePath.toFile(), immutableSelectedEncodedVotingOptions.stream()
-				.map(list -> list.stream().map(factor -> factor.getValue().toString()).collect(ImmutableList.toImmutableList()))
-				.collect(ImmutableList.toImmutableList()), false);
+		saveContent(decompressedVotesFilePath.toFile(), immutableSelectedEncodedVotingOptions, false);
 	}
 
 	/**
@@ -99,7 +102,7 @@ public class VotePrimeFactorsFileRepository {
 	 * @param content       the content to be written. Must be non-null.
 	 * @param withQuoteChar a boolean to indicate whether the content must be wrapped in quotes or not.
 	 */
-	private void saveContent(final File file, final ImmutableList<ImmutableList<String>> content, final boolean withQuoteChar) {
+	private void saveContent(final File file, final List<List<String>> content, final boolean withQuoteChar) {
 		checkNotNull(content);
 		checkNotNull(file);
 

@@ -35,6 +35,6 @@ class OutputQueueWriterTest {
 	}
 
 	private GeneratedVotingCardOutput createOutput() {
-		return GeneratedVotingCardOutput.success(null, null, null, null, null, null, null, null, null, null, null, null, null);
+		return GeneratedVotingCardOutput.success(null, null, null, null, null, null, null, null, null, null, null, null);
 	}
 }

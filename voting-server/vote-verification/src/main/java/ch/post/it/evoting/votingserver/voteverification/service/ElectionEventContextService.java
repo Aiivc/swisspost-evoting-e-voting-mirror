@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.service;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -74,7 +74,7 @@ public class ElectionEventContextService {
 			throws DuplicateEntryException, RetrofitException {
 		checkNotNull(electionEventContextPayload);
 
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		// save election event context in vote verification
 		electionEventContextRepository.save(getElectionEventContextEntity(electionEventContextPayload.getElectionEventContext()));
@@ -89,8 +89,8 @@ public class ElectionEventContextService {
 
 	private ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventContext electionEventContext) {
 		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity();
-		electionEventContextEntity.setStartTime(electionEventContext.getStartTime());
-		electionEventContextEntity.setFinishTime(electionEventContext.getFinishTime());
+		electionEventContextEntity.setStartTime(electionEventContext.startTime());
+		electionEventContextEntity.setFinishTime(electionEventContext.finishTime());
 
 		final byte[] serializedCombinedControlComponentPublicKeys;
 		final byte[] serializedElectoralBoardPublicKey;
@@ -99,16 +99,16 @@ public class ElectionEventContextService {
 		final ElectionEventEntity electionEventEntity;
 		try {
 			serializedCombinedControlComponentPublicKeys = objectMapper.writeValueAsBytes(
-					electionEventContext.getCombinedControlComponentPublicKeys());
-			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectoralBoardPublicKey());
-			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectionPublicKey());
-			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getChoiceReturnCodesEncryptionPublicKey());
-			electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.getElectionEventId());
+					electionEventContext.combinedControlComponentPublicKeys());
+			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electoralBoardPublicKey());
+			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electionPublicKey());
+			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey());
+			electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize election event context.", e);
 		} catch (final ResourceNotFoundException e) {
 			throw new IllegalStateException(
-					String.format("Election event encryption parameters not found. [electionEventId: %s]", electionEventContext.getElectionEventId()),
+					String.format("Election event encryption parameters not found. [electionEventId: %s]", electionEventContext.electionEventId()),
 					e);
 		}
 		electionEventContextEntity.setCombinedControlComponentPublicKeys(serializedCombinedControlComponentPublicKeys);

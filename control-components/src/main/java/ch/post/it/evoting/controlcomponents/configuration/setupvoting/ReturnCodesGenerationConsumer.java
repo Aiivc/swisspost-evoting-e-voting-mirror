@@ -7,6 +7,7 @@ import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_REQ
 import static ch.post.it.evoting.domain.SharedQueue.GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -66,7 +67,7 @@ public class ReturnCodesGenerationConsumer {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ObjectMapper objectMapper;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
-	private final GenEncLongCodeSharesService genEncLongCodeSharesService;
+	private final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 	private final VerificationCardSetService verificationCardSetService;
 
 	@Value("${nodeID}")
@@ -77,14 +78,14 @@ public class ReturnCodesGenerationConsumer {
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ObjectMapper objectMapper,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
-			final GenEncLongCodeSharesService genEncLongCodeSharesService,
+			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm,
 			final VerificationCardSetService verificationCardSetService) {
 
 		this.rabbitTemplate = rabbitTemplate;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.objectMapper = objectMapper;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
-		this.genEncLongCodeSharesService = genEncLongCodeSharesService;
+		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
 		this.verificationCardSetService = verificationCardSetService;
 	}
 
@@ -116,21 +117,21 @@ public class ReturnCodesGenerationConsumer {
 					payload.getCombinedCorrectnessInformation());
 
 			final GenEncLongCodeSharesContext context = new GenEncLongCodeSharesContext.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.gqGroup(gqGroup)
-					.nodeID(nodeId)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setGqGroup(gqGroup)
+					.setNodeID(nodeId)
 					.build();
 
 			final GenEncLongCodeSharesInput input = new GenEncLongCodeSharesInput.Builder()
 					.returnCodesGenerationSecretKey(ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey())
-					.verificationCardIDs(getVerificationCardIDs(payload))
+					.verificationCardIds(getVerificationCardIDs(payload))
 					.verificationCardPublicKeys(getVerificationCardPublicKeys(payload))
 					.encryptedHashedPartialChoiceReturnCodes(getEncryptedHashedPartialChoiceReturnCodes(payload))
 					.encryptedHashedConfirmationKeys(getEncryptedHashedConfirmationKeys(payload))
 					.build();
 
-			final GenEncLongCodeSharesOutput output = genEncLongCodeSharesService.genEncLongCodeShares(context, input);
+			final GenEncLongCodeSharesOutput output = genEncLongCodeSharesAlgorithm.genEncLongCodeShares(context, input);
 
 			final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload =
 					toControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, gqGroup, payload, output);
@@ -190,10 +191,10 @@ public class ReturnCodesGenerationConsumer {
 		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::verificationCardId).toList();
 	}
 
-	private List<ElGamalMultiRecipientPublicKey> getVerificationCardPublicKeys(final SetupComponentVerificationDataPayload payload) {
+	private GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getVerificationCardPublicKeys(final SetupComponentVerificationDataPayload payload) {
 		final List<SetupComponentVerificationData> returnCodeGenerationInputs = payload.getSetupComponentVerificationData();
 
-		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::verificationCardPublicKey).toList();
+		return returnCodeGenerationInputs.stream().map(SetupComponentVerificationData::verificationCardPublicKey).collect(GroupVector.toGroupVector());
 	}
 
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedHashedPartialChoiceReturnCodes(
@@ -214,31 +215,34 @@ public class ReturnCodesGenerationConsumer {
 
 	private void validateSignature(final SetupComponentVerificationDataPayload payload) {
 
-		final String payloadId = String.format("[electionEventId:%s, verificationCardSetId:%s, chunkID:%s, nodeId:%s]", payload.getElectionEventId(),
-				payload.getVerificationCardSetId(), payload.getChunkId(), nodeId);
+		final String electionEventId = payload.getElectionEventId();
+		final String verificationCardSetId = payload.getVerificationCardSetId();
+		final String payloadId = String.format("[electionEventId: %s, verificationCardSetId: %s, chunkID: %s, nodeId: %s]",
+				electionEventId, verificationCardSetId, payload.getChunkId(), nodeId);
 
-		LOGGER.info("Checking the signature of payload {}...", payloadId);
+		final CryptoPrimitivesSignature signature = payload.getSignature();
+		checkState(signature != null, "The signature of the setup component verification data payload is null. %s", payloadId);
 
-		if (payload.getSignature() == null) {
-			LOGGER.warn("REJECTED payload {} because it is not signed", payloadId);
-			throw new InvalidPayloadSignatureException(SetupComponentVerificationDataPayload.class, payloadId);
-		}
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentVerificationData(electionEventId,
+				verificationCardSetId);
 
-		final boolean isPayloadSignatureValid;
+		LOGGER.info("Checking the signature of payload... {}", payloadId);
+
+		final boolean isSignatureValid;
 		try {
-			isPayloadSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload,
-					ChannelSecurityContextData.setupComponentVerificationData(payload.getElectionEventId(), payload.getVerificationCardSetId()),
-					payload.getSignature().signatureContents());
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, payload,
+					additionalContextData,
+					signature.signatureContents());
 		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Unable to verify signature %s", payloadId), e);
+			throw new IllegalStateException(String.format("Unable to verify the setup component verification data payload signature. %s", payloadId),
+					e);
 		}
 
-		if (!isPayloadSignatureValid) {
-			LOGGER.warn("REJECTED payload {} because the signature is not valid.", payloadId);
+		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(SetupComponentVerificationDataPayload.class, payloadId);
 		}
 
-		LOGGER.info("Signature of payload accepted for generation [payloadId : {}].", payloadId);
+		LOGGER.info("Successfully verified the signature of the setup component verification data payload. {}", payloadId);
 	}
 
 	private List<String> validateAllowList(final SetupComponentVerificationDataPayload payload) {
@@ -282,8 +286,7 @@ public class ReturnCodesGenerationConsumer {
 		rabbitTemplate.convertAndSend(GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + nodeId, byteContent);
 	}
 
-	private void signPayload(final ControlComponentCodeSharesPayload payload, final String electionEventId,
-			final String verificationCardSetId) {
+	private void signPayload(final ControlComponentCodeSharesPayload payload, final String electionEventId, final String verificationCardSetId) {
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId);
 
 		try {
@@ -291,11 +294,11 @@ public class ReturnCodesGenerationConsumer {
 
 			payload.setSignature(new CryptoPrimitivesSignature(signature));
 
-			LOGGER.info("Successfully signed control component code shares payload [nodeId {}, electionEventId: {}, verificationCardSetId: {}]",
+			LOGGER.info("Successfully signed control component code shares payload [nodeId: {}, electionEventId: {}, verificationCardSetId: {}]",
 					nodeId, electionEventId, verificationCardSetId);
 		} catch (final SignatureException se) {
 			final String message = String.format(
-					"Failed to sign the control component code shares payload [nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
+					"Failed to sign the control component code shares payload [nodeId: %s, electionEventId: %s, verificationCardSetId: %s]",
 					nodeId, electionEventId, verificationCardSetId);
 			throw new IllegalStateException(message, se);
 		}

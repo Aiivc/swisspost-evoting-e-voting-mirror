@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.ws.application.operation;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 
@@ -27,6 +28,8 @@ import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -124,24 +127,29 @@ public class ReturnCodesMappingTableResource {
 
 		final String electionEventId = setupComponentCMTablePayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
-		final boolean signatureValid;
 
+		final CryptoPrimitivesSignature signature = setupComponentCMTablePayload.getSignature();
+		checkState(signature != null,
+				"The signature of the setup component CMTable payload is null. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
+				verificationCardSetId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId);
+
+		final boolean isSignatureValid;
 		try {
-			signatureValid = signatureKeystoreService.verifySignature(
-					Alias.SDM_CONFIG,
-					setupComponentCMTablePayload,
-					ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId),
-					setupComponentCMTablePayload.getSignature().signatureContents());
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, setupComponentCMTablePayload, additionalContextData,
+					signature.signatureContents());
 
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Couldn't verify the %s signature.",
-							SetupComponentCMTablePayload.class.getSimpleName()), e);
+					String.format(
+							"Couldn't verify the signature of the setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",
+							electionEventId, verificationCardSetId), e);
 		}
 
-		if (!signatureValid) {
+		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(SetupComponentCMTablePayload.class,
-					String.format("[electionEventId: %s, verificationCardSetId: : %s]", electionEventId, verificationCardSetId));
+					String.format("[electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId));
 		}
 	}
 }

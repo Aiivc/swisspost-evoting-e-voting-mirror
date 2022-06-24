@@ -4,10 +4,8 @@
 
 package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
-import static java.lang.String.format;
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
@@ -15,6 +13,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDateTime;
 
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -56,8 +55,8 @@ class LongVoteCastReturnCodesShareServiceTest {
 		@BeforeEach
 		void setUp() {
 			currentTime = LocalDateTime.now();
-			electionStartTime = currentTime.minusSeconds(3600);
-			electionEndTime = currentTime.plusSeconds(3600);
+			electionStartTime = currentTime.minusSeconds(GRACE_PERIOD);
+			electionEndTime = currentTime.plusSeconds(GRACE_PERIOD);
 			ballotBoxEntity = mock(BallotBoxEntity.class);
 			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
 
@@ -76,8 +75,12 @@ class LongVoteCastReturnCodesShareServiceTest {
 			when(ballotBoxEntity.isMixed()).thenReturn(false);
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 
-			// when / then
-			assertDoesNotThrow(() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime));
+			// when
+			final ThrowingCallable validation = () -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID,
+					() -> electionStartTime);
+
+			// then
+			assertThatCode(validation).doesNotThrowAnyException();
 		}
 
 		@Test
@@ -87,8 +90,12 @@ class LongVoteCastReturnCodesShareServiceTest {
 			when(ballotBoxEntity.isMixed()).thenReturn(false);
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 
-			// when / then
-			assertDoesNotThrow(() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime));
+			// when
+			final ThrowingCallable validation = () -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID,
+					() -> electionEndTime);
+
+			// then
+			assertThatCode(validation).doesNotThrowAnyException();
 		}
 
 		@Test
@@ -99,14 +106,16 @@ class LongVoteCastReturnCodesShareServiceTest {
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
 			// when
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime.minusSeconds(1)));
+			final ThrowingCallable validation = () -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID,
+					() -> electionStartTime.minusSeconds(1));
 
 			// then
-			assertThat(exception.getMessage()).isEqualTo(
-					format("Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, "
+			assertThatThrownBy(validation)
+					.isInstanceOf(IllegalStateException.class)
+					.hasMessage(
+							"Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, "
 									+ "startTime: %s, finishTime: %s, gracePeriod: %s]", ANY_ID, ANY_ID, ANY_ID, electionStartTime, electionEndTime,
-							GRACE_PERIOD));
+							GRACE_PERIOD);
 		}
 
 		@Test
@@ -117,15 +126,16 @@ class LongVoteCastReturnCodesShareServiceTest {
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
 			// when
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID,
-							() -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1)));
+			final ThrowingCallable validation = () -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID,
+					() -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1));
 
 			// then
-			assertThat(exception.getMessage()).isEqualTo(
-					format("Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, "
-									+ "startTime: %s, finishTime: %s, gracePeriod: %s]", ANY_ID, ANY_ID, ANY_ID, electionStartTime, electionEndTime,
-							GRACE_PERIOD));
+			assertThatThrownBy(validation)
+					.isInstanceOf(IllegalStateException.class)
+					.hasMessage("Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, "
+									+ "verificationCardId: %s, startTime: %s, finishTime: %s, gracePeriod: %s]", ANY_ID, ANY_ID, ANY_ID, electionStartTime,
+							electionEndTime,
+							GRACE_PERIOD);
 		}
 
 		@Test
@@ -136,13 +146,15 @@ class LongVoteCastReturnCodesShareServiceTest {
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
 			// when
-			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID, () -> currentTime));
+			final ThrowingCallable validation = () -> longVoteCastReturnCodesShareService.validateConfirmationIsAllowed(ANY_ID, ANY_ID,
+					() -> currentTime);
 
 			// then
-			assertThat(exception.getMessage()).isEqualTo(
-					format("Impossible to confirm vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
-							ANY_ID, ANY_ID, ANY_ID));
+			assertThatThrownBy(validation)
+					.isInstanceOf(IllegalStateException.class)
+					.hasMessage("Impossible to confirm vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, "
+									+ "verificationCardId: %s]",
+							ANY_ID, ANY_ID, ANY_ID);
 		}
 	}
 }

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents.configuration.setupvoting;
 
-import static ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRService.GenKeysCCROutput;
+import static ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRAlgorithm.GenKeysCCROutput;
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -32,25 +32,25 @@ class GenKeysCCRServiceTest {
 
 	private static final int PHI = MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
 
-	private static GenKeysCCRService genKeysCCRService;
+	private static GenKeysCCRAlgorithm genKeysCCRAlgorithm;
 	private static GqGroup group;
 
 	@BeforeAll
 	static void setUpAll() {
-		genKeysCCRService = new GenKeysCCRService(RandomFactory.createRandom());
+		genKeysCCRAlgorithm = new GenKeysCCRAlgorithm(RandomFactory.createRandom());
 		group = GroupTestData.getGqGroup();
 	}
 
 	@Test
 	@DisplayName("valid parameter does not throw")
 	void validParamDoesNotThrow() {
-		assertDoesNotThrow(() -> genKeysCCRService.genKeysCCR(group));
+		assertDoesNotThrow(() -> genKeysCCRAlgorithm.genKeysCCR(group));
 	}
 
 	@Test
 	@DisplayName("null parameter throws NullPointerException")
 	void nullParamThrows() {
-		assertThrows(NullPointerException.class, () -> genKeysCCRService.genKeysCCR(null));
+		assertThrows(NullPointerException.class, () -> genKeysCCRAlgorithm.genKeysCCR(null));
 	}
 
 	@Nested

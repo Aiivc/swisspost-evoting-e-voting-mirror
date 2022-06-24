@@ -3,8 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.batch.batch;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
 import java.util.ArrayList;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -40,7 +42,6 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 			final SignatureKeystore<Alias> signatureKeystoreService) {
 
 		this.signatureKeystoreService = signatureKeystoreService;
-
 	}
 
 	@Override
@@ -74,32 +75,38 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 	}
 
 	private void verifySignatures(final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributions) {
-
-		for (final ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload> returnCodeNoteContribution : nodeContributions) {
+		nodeContributions.forEach(returnCodeNoteContribution -> {
 			final ControlComponentCodeSharesPayload responsePayload = returnCodeNoteContribution.getPayload();
 
-			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentCodeShares(responsePayload.getNodeId(),
-					responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId());
+			final CryptoPrimitivesSignature signature = responsePayload.getSignature();
 
-			final byte[] signature = responsePayload.getSignature().signatureContents();
+			final int nodeId = responsePayload.getNodeId();
+			final String electionEventId = responsePayload.getElectionEventId();
+			final String verificationCardSetId = responsePayload.getVerificationCardSetId();
+
+			checkState(signature != null,
+					"The signature of the control component code shares payload is null. [nodeId: %s, electionEventId: %s, verificationCardSetId: %s]",
+					nodeId, electionEventId, verificationCardSetId);
+
+			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId,
+					verificationCardSetId);
 
 			final boolean isSignatureValid;
 			try {
-				isSignatureValid = signatureKeystoreService.verifySignature(
-						Alias.getControlComponentByNodeId(responsePayload.getNodeId()), responsePayload, additionalContextData,
-						signature);
+				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), responsePayload,
+						additionalContextData, signature.signatureContents());
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(
-						String.format("Unable to verify signature [nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
-								responsePayload.getNodeId(), responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId()), e);
+						String.format("Unable to verify signature [nodeId: %s, electionEventId: %s, verificationCardSetId: %s]",
+								nodeId, electionEventId, verificationCardSetId), e);
 			}
 
 			if (!isSignatureValid) {
 				throw new InvalidPayloadSignatureException(ControlComponentCodeSharesPayload.class,
-						String.format("[nodeId %s, electionEventId: %s, verificationCardSetId: %s]",
-								responsePayload.getNodeId(), responsePayload.getElectionEventId(), responsePayload.getVerificationCardSetId()));
+						String.format("[nodeId: %s, electionEventId: %s, verificationCardSetId: %s]", nodeId, electionEventId,
+								verificationCardSetId));
 			}
-		}
+		});
 	}
 
 	private List<VerificationCardIdValues> buildResponse(

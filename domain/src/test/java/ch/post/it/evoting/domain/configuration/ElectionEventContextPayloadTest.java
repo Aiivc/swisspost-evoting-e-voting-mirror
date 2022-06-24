@@ -304,7 +304,7 @@ class ElectionEventContextPayloadTest {
 		final IllegalArgumentException emptyCombinedControlComponentPublicKeysIllegalArgumentException = assertThrows(IllegalArgumentException.class,
 				() -> new ElectionEventContext(electionEventId, correctVerificationCardSetContexts, controlComponentPublicKeys,
 						testElectoralBoardPublicKey, testElectionPublicKey, testChoiceReturnCodesPublicKey, start, finish));
-		assertEquals("CombinedControlComponentPublicKeys cannot be empty.",
+		assertEquals("CombinedControlComponentPublicKeys must contain the expected number of ControlComponentPublicKeys.",
 				emptyCombinedControlComponentPublicKeysIllegalArgumentException.getMessage());
 
 		assertThrows(NullPointerException.class,

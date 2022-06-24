@@ -4,7 +4,6 @@
 package ch.post.it.evoting.controlcomponents;
 
 import java.util.Optional;
-import java.util.Set;
 
 import org.springframework.data.repository.CrudRepository;
 import org.springframework.transaction.annotation.Propagation;
@@ -15,7 +14,7 @@ public interface VerificationCardRepository extends CrudRepository<VerificationC
 
 	Optional<VerificationCardEntity> findByVerificationCardId(final String verificationCardId);
 
-	boolean existsAllByVerificationCardIdIn(final Set<String> verificationCardIds);
+	boolean existsByVerificationCardId(final String verificationCardId);
 
 	int countAllByVerificationCardSetEntity_VerificationCardSetIdAndVerificationCardSetEntity_ElectionEventEntity_ElectionEventId(
 			final String verificationCardSetId, final String electionEventId);

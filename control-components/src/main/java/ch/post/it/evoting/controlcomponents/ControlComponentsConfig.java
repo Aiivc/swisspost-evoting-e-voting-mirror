@@ -17,14 +17,6 @@ import org.springframework.integration.support.locks.LockRegistry;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.api.certificates.CertificatesServiceAPI;
-import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
-import ch.post.it.evoting.cryptolib.api.stores.StoresServiceAPI;
-import ch.post.it.evoting.cryptolib.asymmetric.service.PollingAsymmetricServiceFactory;
-import ch.post.it.evoting.cryptolib.certificates.service.PollingCertificatesServiceFactory;
-import ch.post.it.evoting.cryptolib.primitives.service.PollingPrimitivesServiceFactory;
-import ch.post.it.evoting.cryptolib.stores.service.PollingStoresServiceFactory;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
@@ -45,26 +37,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 
 @Configuration
 public class ControlComponentsConfig {
-
-	@Bean
-	public AsymmetricServiceAPI asymmetricService() {
-		return new PollingAsymmetricServiceFactory().create();
-	}
-
-	@Bean
-	public CertificatesServiceAPI certificatesService() {
-		return new PollingCertificatesServiceFactory().create();
-	}
-
-	@Bean
-	public PrimitivesServiceAPI primitivesService() {
-		return new PollingPrimitivesServiceFactory().create();
-	}
-
-	@Bean
-	public StoresServiceAPI storesService() {
-		return new PollingStoresServiceFactory().create();
-	}
 
 	@Bean
 	public Hash hash() {

@@ -3,22 +3,19 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.voting.confirmvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
-import static ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCService.NUMBER_OF_CONTROL_COMPONENTS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.votingserver.voteverification.voting.confirmvote.ExtractVCCAlgorithm.NUMBER_OF_CONTROL_COMPONENTS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
-import java.util.function.Function;
-
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
 /**
  * Regroups the inputs needed by the ExtractVCC algorithm.
@@ -26,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 @SuppressWarnings("java:S115")
 public class ExtractVCCInput {
 	private static final int l_HB64 = 44;
-	private final ImmutableList<GqElement> longVoteCastReturnCodeShares;
+	private final GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares;
 	private final String verificationCardId;
 	private final TreeMap<String, String> returnCodesMappingTable;
 
@@ -39,32 +36,27 @@ public class ExtractVCCInput {
 	 * @throws IllegalArgumentException  if
 	 *                                   <ul>
 	 *                                       <li>The {@code longVoteCastReturnCodeShares} size is not {@value NUMBER_OF_CONTROL_COMPONENTS}.</li>
-	 *                                       <li>The GqGroups of {@code longVoteCastReturnCodeShares} are not equal.</li>
 	 *                                       <li>The {@code returnCodesMappingTable} keys length are not {@value l_HB64}</li>
 	 *                                   </ul>
 	 * @throws FailedValidationException if the {@code verificationCardId} do not comply the UUID format.
 	 */
-	private ExtractVCCInput(final List<GqElement> longVoteCastReturnCodeShares, final String verificationCardId,
+	private ExtractVCCInput(final GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares, final String verificationCardId,
 			final SortedMap<String, String> returnCodesMappingTable) {
 		checkNotNull(longVoteCastReturnCodeShares);
 		validateUUID(verificationCardId);
 		checkNotNull(returnCodesMappingTable);
 
-		final ImmutableList<GqElement> longVoteCastReturnCodeSharesCopy = ImmutableList.copyOf(longVoteCastReturnCodeShares);
+		final List<GqElement> longVoteCastReturnCodeSharesCopy = List.copyOf(longVoteCastReturnCodeShares);
 		final TreeMap<String, String> returnCodesMappingTableCopy = new TreeMap<>(returnCodesMappingTable);
 
 		checkArgument(longVoteCastReturnCodeSharesCopy.size() == NUMBER_OF_CONTROL_COMPONENTS,
 				String.format("There must be long Vote Cast Return Code shares from %s control-components.", NUMBER_OF_CONTROL_COMPONENTS));
 
-		// Cross group checks.
-		final List<GqGroup> gqGroups = longVoteCastReturnCodeSharesCopy.stream().map(GqElement::getGroup).toList();
-		checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All inputs must have the same GqGroup.");
-
 		// Values length check
 		checkArgument(returnCodesMappingTableCopy.keySet().stream().allMatch(key -> key.length() == l_HB64),
 				"Return Codes Mapping table keys must have a length of " + l_HB64);
 
-		this.longVoteCastReturnCodeShares = longVoteCastReturnCodeSharesCopy;
+		this.longVoteCastReturnCodeShares = longVoteCastReturnCodeShares;
 		this.verificationCardId = verificationCardId;
 		this.returnCodesMappingTable = returnCodesMappingTableCopy;
 	}
@@ -86,11 +78,11 @@ public class ExtractVCCInput {
 	}
 
 	public static class Builder {
-		private List<GqElement> longVoteCastReturnCodeShares;
+		private GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares;
 		private String verificationCardId;
 		private SortedMap<String, String> returnCodesMappingTable;
 
-		public Builder setLongVoteCastReturnCodeShares(final List<GqElement> longVoteCastReturnCodeShares) {
+		public Builder setLongVoteCastReturnCodeShares(final GroupVector<GqElement, GqGroup> longVoteCastReturnCodeShares) {
 			this.longVoteCastReturnCodeShares = longVoteCastReturnCodeShares;
 			return this;
 		}

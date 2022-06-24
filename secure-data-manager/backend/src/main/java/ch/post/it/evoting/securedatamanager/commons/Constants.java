@@ -109,10 +109,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_TRUSTED_CHAIN_PEM = "trustedChain.pem";
 
-	public static final String CONFIG_FILE_NAME_VERIFICATIONSET_DATA = "verificationCardSetData.json";
-
-	public static final String CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY = "verificationCardsKeyPairs";
-
 	public static final String CONFIG_VERIFICATION_CARD_SECRET_KEYS_DIRECTORY = "verificationCardSecretKeys";
 
 	public static final String CONFIG_BALLOT_CASTING_KEYS_DIRECTORY = "ballotCastingKeys";
@@ -239,8 +235,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_VOTER_INFORMATION = "voterInformation";
 
-	public static final String CONFIG_FILE_VERIFICATION_CARD_DATA = "verificationCardData";
-
 	public static final String CONFIGURATION_ADMINBOARD_CA_JSON_TAG = "adminboard";
 
 	public static final String CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG = "authTokenSigner";
@@ -258,8 +252,6 @@ public final class Constants {
 	public static final String CONFIGURATION_SERVICES_CA_JSON_TAG = "servicesca";
 
 	public static final String CONFIGURATION_SERVICES_CA_PRIVATE_KEY_JSON_TAG = "privateKey";
-
-	public static final String CONFIGURATION_VERIFICATION_CARD_PRIVATE_KEY_JSON_TAG = "privateKey";
 
 	public static final String CREDENTIAL_ID = "credentialid";
 
@@ -310,10 +302,6 @@ public final class Constants {
 	public static final String VALIDITY_PERIOD_END = "validityPeriodEnd";
 
 	public static final String VALIDITY_PERIOD_START = "validityPeriodStart";
-
-	public static final String VERIFC_ID = "verifc_id";
-
-	public static final String VERIFCS_ID = "verifcs_id";
 
 	public static final String VERIFICATION_CARD_SET_ID = "verificationCardSetID";
 

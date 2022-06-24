@@ -40,7 +40,6 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 
 	private GqGroup encryptionGroup;
 	private ConfirmationKey confirmationKey;
-	private String requestId;
 	private VotingServerConfirmPayload votingServerConfirmPayload;
 	private ObjectNode rootNode;
 
@@ -55,13 +54,12 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 		final GqElement element = new GqGroupGenerator(encryptionGroup).genMember();
 
 		confirmationKey = new ConfirmationKey(contextIds, element);
-		requestId = random.genRandomBase16String(ID_SIZE);
 
 		// Generate random bytes for signature content and create payload signature.
 		SECURE_RANDOM.nextBytes(randomBytes);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
-		votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey, requestId, signature);
+		votingServerConfirmPayload = new VotingServerConfirmPayload(encryptionGroup, confirmationKey, signature);
 
 		// Create expected json
 		rootNode = mapper.createObjectNode();
@@ -79,8 +77,6 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 		confirmationKeyNode.put("element", "0x" + element.getValue().toString(16).toUpperCase());
 		rootNode.set("confirmationKey", confirmationKeyNode);
 
-		rootNode.put("requestId", requestId);
-
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);
 	}
@@ -88,9 +84,8 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 	@Test
 	@DisplayName("construction with null parameters throws a NullPointerException")
 	void constructWithNullParametersThrows() {
-		assertThrows(NullPointerException.class, () -> new VotingServerConfirmPayload(null, confirmationKey, requestId));
-		assertThrows(NullPointerException.class, () -> new VotingServerConfirmPayload(encryptionGroup, null, requestId));
-		assertThrows(NullPointerException.class, () -> new VotingServerConfirmPayload(encryptionGroup, confirmationKey, null));
+		assertThrows(NullPointerException.class, () -> new VotingServerConfirmPayload(null, confirmationKey));
+		assertThrows(NullPointerException.class, () -> new VotingServerConfirmPayload(encryptionGroup, null));
 	}
 
 	@Test
@@ -98,7 +93,7 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 	void constructWithConfirmationKeyNotInEncryptionGroupThrows() {
 		final GqGroup differentEncryptionGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> new VotingServerConfirmPayload(differentEncryptionGroup, confirmationKey, requestId));
+				() -> new VotingServerConfirmPayload(differentEncryptionGroup, confirmationKey));
 		assertEquals("The confirmation key must be in the encryption group", Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -112,7 +107,8 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 	@Test
 	@DisplayName("deserializing a ConfirmationKey gives the expected ConfirmationKey")
 	void deserializeConfirmationKey() throws IOException {
-		final VotingServerConfirmPayload deserializedVotingServerConfirmPayload = mapper.readValue(rootNode.toString(), VotingServerConfirmPayload.class);
+		final VotingServerConfirmPayload deserializedVotingServerConfirmPayload = mapper.readValue(rootNode.toString(),
+				VotingServerConfirmPayload.class);
 		assertEquals(votingServerConfirmPayload, deserializedVotingServerConfirmPayload);
 	}
 
@@ -120,7 +116,8 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 	@DisplayName("serializing then deserializing a ConfirmationKey gives the original ConfirmationKey")
 	void cycle() throws IOException {
 		final String serializedVotingServerConfirmPayload = mapper.writeValueAsString(votingServerConfirmPayload);
-		final VotingServerConfirmPayload deserializedVotingServerConfirmPayload = mapper.readValue(serializedVotingServerConfirmPayload, VotingServerConfirmPayload.class);
+		final VotingServerConfirmPayload deserializedVotingServerConfirmPayload = mapper.readValue(serializedVotingServerConfirmPayload,
+				VotingServerConfirmPayload.class);
 		assertEquals(votingServerConfirmPayload, deserializedVotingServerConfirmPayload);
 	}
 
@@ -132,28 +129,26 @@ class VotingServerConfirmPayloadTest extends MapperSetUp {
 		final GqElement element1 = gqGroupGenerator.genMember();
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final ConfirmationKey confirmationKey1 = new ConfirmationKey(contextIds, element1);
-		final String requestId1 = "requestId1";
 
-		final VotingServerConfirmPayload payload1 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1, requestId1);
+		final VotingServerConfirmPayload payload1 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1);
 		final GqElement element2 = gqGroupGenerator.otherElement(element1);
 		final ConfirmationKey confirmationKey2 = new ConfirmationKey(contextIds, element2);
-		final VotingServerConfirmPayload payload2 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey2, requestId1);
+		final VotingServerConfirmPayload payload2 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey2);
 
-		final VotingServerConfirmPayload payload3 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1, "requestId2");
+		final VotingServerConfirmPayload payload3 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1);
 
-		final VotingServerConfirmPayload payload4 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1, requestId1);
+		final VotingServerConfirmPayload payload4 = new VotingServerConfirmPayload(encryptionGroup, confirmationKey1);
 
 		assertEquals(payload1, payload1);
 		assertNotEquals(null, payload1);
 		assertNotEquals(payload1, payload2);
-		assertNotEquals(payload1, payload3);
 		assertEquals(payload1, payload4);
 	}
 
 	@Test
 	@DisplayName("hashCode of equal VotingServerConfirmPayloads is equal")
 	void testHashCode() {
-		final VotingServerConfirmPayload payload = new VotingServerConfirmPayload(votingServerConfirmPayload.getEncryptionGroup(), confirmationKey, requestId,
+		final VotingServerConfirmPayload payload = new VotingServerConfirmPayload(votingServerConfirmPayload.getEncryptionGroup(), confirmationKey,
 				votingServerConfirmPayload.getSignature());
 
 		assertEquals(votingServerConfirmPayload.hashCode(), payload.hashCode());

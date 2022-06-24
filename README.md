@@ -40,7 +40,7 @@ To improve code quality, we focus on the following tools:
 
 We parametrize SonarQube with the built-in Sonar way quality profile. The SonarQube analysis of the evoting code reveals 0 bugs and 0 vulnerabilities.
 Moreover, we manually reviewed the security hotspots and identified no security issues. While we significantly reduced the number from the source code
-of 2019, we still have >1'000 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are
+of 2019, we still have >500 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are
 maintainability-related issues that might increase the likelihood of errors in future code changes but do not directly impact the code's security and
 robustness. An example would be a method that contains too many if/else statements, therefore has a high cognitive complexity, hence is difficult to
 maintain. We plan to fix code smells continuously in future versions of the e-voting solution.
@@ -49,18 +49,41 @@ maintain. We plan to fix code smells continuously in future versions of the e-vo
 
 ### JFrog X-Ray Analysis
 
-At the time of writing (April 2022), the published source code contains no directly dependent Java component with known vulnerabilities.
+At the time of writing (June 2022), the published source code contains no directly dependent Java component with known vulnerabilities.
+However, the voter portal and the Secure Data Manager Frontend use AngularJS, which contains a known vulnerability (see [GitLab issue #7](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/7)). Based on our analysis, the vulnerability cannot be exploited in the Swiss Post Voting System. We will migrate the Voter Portal and the Secure Data Manager frontend from AngularJS to Angular (see known issues), making the issue obsolete.
 
-## Change Log Release 0.14
+## Change Log Release 0.15
 
-Release 0.14 fixes the following known issues and incorporates feedback from the Federal Chancellery's mandated experts. We want to thank the experts
+Release 0.15 fixes the following known issues and incorporates feedback from the Federal Chancellery's mandated experts. We want to thank the experts
 for their high-quality, constructive remarks:
 
 * Vanessa Teague (Thinking Cybersecurity), Olivier Pereira (Université catholique Louvain), Thomas Edmund Haines (Australian National University)
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
 
-Release 0.14 includes the following functionalities and improvements:
+Release 0.15 includes the following functionalities and improvements:
+
+* Implemented the new confirmation phase protocol, enabling the control components to determine the confirmation status of each voter. This issue is part of the solution to fix [Gitlab issue #11](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/11).
+* Implemented the new tally phase algorithms. Each control component verifies the shuffle and decryption proofs of the preceding control components before mixing and decrypting the votes. This issue is part of the solution to fix [Gitlab issue #11](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/11).
+* Implemented the Tally control component validations of the voting client proofs. This issue is part of the solution to fix [Gitlab issue #11](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/11).
+* Implemented a new way for digitally signing messages using a direct-trust-based approach with a predefined set of certificates and keys  (feedback from Vanessa Teague, Olivier Pereira, and Thomas
+  Haines).
+* Improved the alignment of implementation to specification for all algorithms. (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric
+  Dubuis).
+* Implemented the possibility for electoral board members to enter passwords for deriving the electoral board secret key.
+* Ensured that the setup component sends the correct election public key to the control components and added the verification of Schnorr proofs in the SetupTallyEB algorithm (feedback from Vanessa Teague, Olivier Pereira, and Thomas
+  Haines).
+* Added consistency checks in methods and domain objects.
+* Removed Spring Batch from the methods implementing the cryptographic protocol to increase auditability. (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric
+  Dubuis).
+* Updated the system to Java 17.
+* Updated dependencies and third-party libraries.
+* Ensured reproducible builds.
+
+## Change Log Release 0.14
+
+Release 0.14 incorporates feedback from the Federal Chancellery's mandated experts (see above), improves the alignment of the Swiss Post Voting
+System, and contains the following changes:
 
 * Allowed the SDM to request the control component keys generated in the algorithms GenKeysCCR and SetupTallyCCM.
 * Enforce exactly-once processing in the control components (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
@@ -146,47 +169,22 @@ Moreover, release 0.12 contains the following bug fixes and improvements. These 
 
 ## Known Issues
 
-IMPORTANT: We are currently doing a major refactoring in release 0.14 of the source code and we replaced the
-actual election public key and Choice Return Codes encryption public key with dummy keys.
-We are going to replace the dummy keys with the actual keys in release 0.15.
-Therefore, release 0.14 must be considered as an intermediary release that is not fully
-aligned to the system specification.
+Release 0.15 contains the following known issues:
 
-Moreover, we highlight the following non-exhaustive list of missing functionalities.
-
-* The setup component does not verify the control components' Schnorr proofs of knowledge
-  of correct key generation in the SetupTallyEB algorithm.
-* The control components do not yet implement the new ConfirmVote protocol.
-* The control components and the Tally control component do not yet implement the new Tally protocol.
-* The control components and voting server omit many signature and consistency checks during the voting phase.
-* The control components do not yet have a robust way for handling certificates and verifying signatures.
-* The control components do not check the zero-knowledge proofs in the DecryptPCC algorithm (due to missing public keys).
-* The control components do not check the list of ballot boxes that they already partially decrypted. This refers
-  to [Gitlab issue #11](https://gitlab.com/swisspost-evoting/e-voting/e-voting-documentation/-/issues/11)
-
-Moreover, we plan to address the following issues in future releases:
-
+* The implementation of the algorithms GenCredDat and GetKey omit the invocation of the memory-hard key derivation function Argon2id due to browser-specific problems with WebAssembly code.
+* Support write-in elections.
+* The voter portal (a component considered untrustworthy in our threat model) and the Secure Data Manager frontend are built using AngularJS. We will migrate these components from AngularJS to Angular.
 * Implement an allow list when copying files from USB keys (
   fixes [Gitlab issue #5](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/5))
-* The voter portal (a component considered untrustworthy in our threat model) is built using AngularJS. Even though there are long-term support
-  options, covering both security weaknesses and future browser compatibility support, ideally, the frontend would be migrated to / rewritten in
-  Angular.
-* In some cases, publicly writable directories are used as temporary storage. The security risk associated is mitigated as we run such services in a
-  containerized environment, where we control all the running processes. We plan to remove the use of temporary storage completely.
-
+  
 ## Future Work
 
 We plan the following work for future releases.
 
-* Explicitly implement the ProcessPlaintexts algorithm. Currently, the output of the system consists of the encoded voting options (prime numbers).
-  Please note that the verifier checks the decoding of the prime numbers.
-* Reduce the number of code smells and increase test coverage. We will prioritize code that implements important elements of the cryptographic
-  protocol.
 * The voting server is *untrusted*: we distributed many functionalities to the mutually independent control components in the current protocol.
   However, for historical reasons, the voting server still performs additional validations not strictly necessary from the protocol point of view.
   Moreover, the voting server uses the JavaEE framework, while the other parts of the solution use SpringBoot. To improve maintainability, we want to
   reduce the voting server's responsibility to the strict minimum and align it to SpringBoot.
-* Ensure reproducible builds, see the [section on reproducible builds](#reproducible-builds).
 
 ## Limitations
 
@@ -238,7 +236,7 @@ You must install the following tools to build the e-voting solution. We recommen
 | **Node** | 14.17.5  | [https://nodejs.org/dist/v14.17.5/](https://nodejs.org/dist/v14.17.5/) | C:\work\jrepo-local\tools\node\node-v14.17.5-x64 ||
 | **Maven** | 3.8.5  | [https://archive.apache.org/dist/maven/maven-3/3.8.5/binaries/](https://archive.apache.org/dist/maven/maven-3/3.8.5/binaries/) | C:\work\jrepo-local\tools\maven\maven-3.8.5 ||
 | **PhantomJS** | 2.1.1 | [https://bitbucket.org/ariya/phantomjs/downloads/phantomjs-2.1.1-windows.zip](https://bitbucket.org/ariya/phantomjs/downloads/phantomjs-2.1.1-windows.zip) | C:\work\jrepo-local\tools\phantomjs\phantomjs-2.1.1-windows ||
-| **Docker** | 4.5.1 | [https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe](https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe) | Default | Docker is only needed if you want to execute the integration tests. You can also disable them by adding `-DskipITs` to mvn build command
+| **Docker Desktop** | 4.9.1 | [https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe](https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe) | Default | Docker is only needed if you want to execute the integration tests. You can also disable them by adding `-DskipITs` to mvn build command
 
 #### Prepare Environment Variables
 
@@ -366,9 +364,7 @@ If you want to build partially the solution (only a module) :
 
 ### Reproducible Builds
 
-We aim to provide [reproducible builds](https://reproducible-builds.org/), allowing researchers to verify the path from source code to binaries.
-Currently, the build pipeline for the frontend artifacts is not entirely deterministic; we are evaluating different solutions to make the frontend
-build reproducible (see [future work](#future-work)).
+We provide [reproducible builds](https://reproducible-builds.org/), allowing researchers to verify the path from source code to binaries. We publish the hashes of a Linux-based build.
 
 ## Run
 

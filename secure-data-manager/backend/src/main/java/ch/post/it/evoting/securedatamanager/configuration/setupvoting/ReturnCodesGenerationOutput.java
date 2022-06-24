@@ -3,14 +3,13 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.SortedMap;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSortedMap;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -23,11 +22,11 @@ public class ReturnCodesGenerationOutput {
 
 	private final String electionEventId;
 	private final String verificationCardSetId;
-	private final ImmutableList<String> verificationCardIds;
-	private final ImmutableList<String> shortVoteCastReturnCodes;
-	private final ImmutableList<String> longVoteCastReturnCodesAllowList;
+	private final List<String> verificationCardIds;
+	private final List<String> shortVoteCastReturnCodes;
+	private final List<String> longVoteCastReturnCodesAllowList;
 	private final ImmutableSortedMap<String, String> returnCodesMappingTable;
-	private final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
+	private final List<List<String>> shortChoiceReturnCodes;
 
 	/**
 	 * @throws NullPointerException      if any of the fields is null.
@@ -47,13 +46,13 @@ public class ReturnCodesGenerationOutput {
 
 		this.electionEventId = electionEventId;
 		this.verificationCardSetId = verificationCardSetId;
-		this.verificationCardIds = ImmutableList.copyOf(verificationCardIds);
-		this.shortVoteCastReturnCodes = ImmutableList.copyOf(shortVoteCastReturnCodes);
-		this.longVoteCastReturnCodesAllowList = ImmutableList.copyOf(longVoteCastReturnCodesAllowList);
+		this.verificationCardIds = List.copyOf(verificationCardIds);
+		this.shortVoteCastReturnCodes = List.copyOf(shortVoteCastReturnCodes);
+		this.longVoteCastReturnCodesAllowList = List.copyOf(longVoteCastReturnCodesAllowList);
 		this.returnCodesMappingTable = ImmutableSortedMap.copyOf(returnCodesMappingTable);
 		this.shortChoiceReturnCodes = shortChoiceReturnCodes.stream()
-				.map(ImmutableList::copyOf)
-				.collect(ImmutableList.toImmutableList());
+				.map(List::copyOf)
+				.toList();
 	}
 
 	public String getElectionEventId() {
@@ -72,7 +71,7 @@ public class ReturnCodesGenerationOutput {
 		return shortVoteCastReturnCodes;
 	}
 
-	public ImmutableList<String> getLongVoteCastReturnCodesAllowList() {
+	public List<String> getLongVoteCastReturnCodesAllowList() {
 		return longVoteCastReturnCodesAllowList;
 	}
 

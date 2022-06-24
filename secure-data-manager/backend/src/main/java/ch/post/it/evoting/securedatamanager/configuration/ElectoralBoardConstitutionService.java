@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -25,10 +25,10 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
+import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBInput;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBOutput;
-import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerateVerificationCardSetKeysService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm ;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
 
 @Service
@@ -38,18 +38,18 @@ public class ElectoralBoardConstitutionService {
 	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 0;
 
 	private final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;
-	private final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService;
-	private final SetupTallyEBService setupTallyEBService;
+	private final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm;
+	private final SetupTallyEBAlgorithm setupTallyEBAlgorithm;
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
 	public ElectoralBoardConstitutionService(final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
-			final GenerateVerificationCardSetKeysService generateVerificationCardSetKeysService, final SetupTallyEBService setupTallyEBService,
+			final GenVerCardSetKeysAlgorithm  genVerCardSetKeysAlgorithm, final SetupTallyEBAlgorithm setupTallyEBAlgorithm,
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
-		this.generateVerificationCardSetKeysService = generateVerificationCardSetKeysService;
-		this.setupTallyEBService = setupTallyEBService;
+		this.genVerCardSetKeysAlgorithm = genVerCardSetKeysAlgorithm;
+		this.setupTallyEBAlgorithm = setupTallyEBAlgorithm;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
 		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
 	}
@@ -90,7 +90,7 @@ public class ElectoralBoardConstitutionService {
 				.collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey =
-				generateVerificationCardSetKeysService.genVerCardSetKeys(ccrjChoiceReturnCodesEncryptionPublicKeys);
+				genVerCardSetKeysAlgorithm.genVerCardSetKeys(ccrjChoiceReturnCodesEncryptionPublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
@@ -101,7 +101,7 @@ public class ElectoralBoardConstitutionService {
 				.collect(GroupVector.toGroupVector());
 
 		final SetupTallyEBOutput setupTallyEBOutput =
-				setupTallyEBService.setupTallyEB(
+				setupTallyEBAlgorithm.setupTallyEB(
 						new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
 								passwords), electionEventId);
 

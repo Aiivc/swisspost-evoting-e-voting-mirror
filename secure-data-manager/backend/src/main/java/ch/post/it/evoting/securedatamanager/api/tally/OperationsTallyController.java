@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.api.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -76,22 +76,23 @@ public class OperationsTallyController {
 	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found"), @ApiResponse(code = 403, message = "Forbidden"),
 			@ApiResponse(code = 500, message = "Internal Server Error") })
 	public ResponseEntity<OperationResult> generatePostVotingOutputsOperation(
+
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final
-			String electionEventId,
+			final String electionEventId,
+
 			@ApiParam(value = "String", required = true)
 			@PathVariable
-			final
-			String ballotBoxStatus,
+			final String ballotBoxStatus,
+
 			@RequestBody
 			final OperationsData request) {
 
 		validateUUID(electionEventId);
-
 		if (StringUtils.isEmpty(request.getPrivateKeyInBase64())) {
 			throw new IllegalArgumentException("PrivateKey parameter is required");
 		}
+
 		final PhaseName phaseName;
 		final Parameters parameters;
 		try {

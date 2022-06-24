@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.mixnet.ConversionUtils.bigIntegerToHex;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.security.SecureRandom;
@@ -48,7 +47,6 @@ class ControlComponentLCCSharePayloadTest extends MapperSetUp {
 		final String requestId = "4";
 		final GqGroup gqGroup = SerializationUtils.getGqGroup();
 		final GroupVector<GqElement, GqGroup> longChoiceCodes = SerializationUtils.getLongChoiceCodes(2);
-		final GqElement publicKey = SerializationUtils.getPublicKey().get(0);
 		final ExponentiationProof exponentiationProof = SerializationUtils.createExponentiationProof();
 
 		// Generate random bytes for signature content and create payload signature.
@@ -57,7 +55,7 @@ class ControlComponentLCCSharePayloadTest extends MapperSetUp {
 
 		// Create payload.
 		final LongChoiceReturnCodesShare payload = new LongChoiceReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, NODE_ID, longChoiceCodes, publicKey, exponentiationProof);
+				verificationCardId, NODE_ID, longChoiceCodes, exponentiationProof);
 
 		controlComponentLCCSharePayload = new ControlComponentLCCSharePayload(gqGroup, payload, requestId, signature);
 
@@ -75,8 +73,6 @@ class ControlComponentLCCSharePayloadTest extends MapperSetUp {
 
 		final ArrayNode electionPublicKeyNode = SerializationUtils.createGqGroupVectorNode(longChoiceCodes);
 		payloadNode.set("longChoiceReturnCodeShare", electionPublicKeyNode);
-
-		payloadNode.put("voterChoiceReturnCodeGenerationPublicKey", bigIntegerToHex(publicKey.getValue()));
 
 		final JsonNode exponentiationProofNode = SerializationUtils.createExponentiationProofNode(exponentiationProof);
 		payloadNode.set("exponentiationProof", exponentiationProofNode);

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.ws.application.operation;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.io.IOException;
 
@@ -24,7 +24,7 @@ import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
-import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentVerificationCardKeystoresService;
+import ch.post.it.evoting.votingserver.voteverification.service.SetupComponentVerificationCardKeystoreService;
 
 import jakarta.validation.constraints.NotNull;
 
@@ -38,14 +38,14 @@ public class VerificationCardKeystoreResource {
 	private static final String PARAMETER_VALUE_ELECTION_EVENT_ID = "electionEventId";
 	private static final String PARAMETER_VALUE_VERIFICATION_CARD_ID = "verificationCardId";
 	private static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
-	private final SetupComponentVerificationCardKeystoresService setupComponentVerificationCardKeystoresService;
-	private TrackIdInstance trackIdInstance;
+	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
+	private final TrackIdInstance trackIdInstance;
 
 	@Inject
 	public VerificationCardKeystoreResource(final TrackIdInstance trackIdInstance,
-			final SetupComponentVerificationCardKeystoresService setupComponentVerificationCardKeystoresService) {
+			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 		this.trackIdInstance = trackIdInstance;
-		this.setupComponentVerificationCardKeystoresService = setupComponentVerificationCardKeystoresService;
+		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
 	/**
@@ -82,7 +82,7 @@ public class VerificationCardKeystoreResource {
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
 
-		final VerificationCardKeystore verificationCardKeystore = setupComponentVerificationCardKeystoresService.loadVerificationCardKeystore(
+		final VerificationCardKeystore verificationCardKeystore = setupComponentVerificationCardKeystoreService.loadVerificationCardKeystore(
 				electionEventId, verificationCardSetId, verificationCardId);
 
 		final String verificationCardKeystoreJson = DomainObjectMapper.getNewInstance().writeValueAsString(verificationCardKeystore);

@@ -20,8 +20,7 @@
 	"exponentiatedEncryptedVote": {
 	  "gamma": "0x2E",
 	  "phis": [
-		"0x7",
-		"0x19"
+		"0x7"
 	  ]
 	},
 	"encryptedPartialChoiceReturnCodes": {

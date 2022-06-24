@@ -15,9 +15,10 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
 @DisplayName("A PrimesMappingTable")
@@ -31,11 +32,10 @@ class PrimesMappingTableTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		GroupVector<GqElement, GqGroup> smallPrimeGroupMembers;
+		GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers;
 		do {
-			smallPrimeGroupMembers = GqElement.GqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
-		} while (smallPrimeGroupMembers.contains(gqGroup.getGenerator()) || // avoid generator g
-				new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
+			smallPrimeGroupMembers = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
+		} while (new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
 
 		primesMappingTableEntries = List.of(
 				new PrimesMappingTableEntry(actualVotingOption, smallPrimeGroupMembers.get(0)),

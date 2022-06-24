@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;
@@ -36,7 +36,7 @@ public class ElectionEventContextPayloadService {
 	public void save(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
 
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		electionEventContextPayloadFileRepository.save(electionEventContextPayload);
 		LOGGER.info("Saved election event context payload. [electionEventId: {}]", electionEventId);

@@ -4,8 +4,8 @@
 
 package ch.post.it.evoting.controlcomponents.tally.mixonline;
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatCode;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -19,6 +19,8 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.apache.commons.lang3.reflect.FieldUtils;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -38,6 +40,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShuffle
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.VerifiableShuffleGenerator;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptionGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
 @ExtendWith(MockitoExtension.class)
@@ -54,56 +58,66 @@ class MixDecryptServiceTest {
 	class ValidateMixIsAllowed {
 		private static final String ANY_ID = "53";
 		private static final int GRACE_PERIOD = 3600;
+		private BallotBoxEntity ballotBoxEntity;
+
+		private LocalDateTime electionEndTime;
+		private LocalDateTime currentTime;
+
+		@BeforeEach
+		void setUp() {
+			currentTime = LocalDateTime.now();
+			electionEndTime = currentTime.plusSeconds(3600);
+			ballotBoxEntity = mock(BallotBoxEntity.class);
+			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
+
+			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
+			when(electionContextEntity.getFinishTime()).thenReturn(electionEndTime);
+			when(ballotBoxService.getBallotBox(anyString())).thenReturn(ballotBoxEntity);
+			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
+		}
 
 		@Test
 		@DisplayName("Test ballot box can be mixed at any time.")
 		void testBallotBox() {
 			// given
-			final LocalDateTime now = LocalDateTime.now();
-			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
-			when(electionContextEntity.getFinishTime()).thenReturn(now.minusSeconds(GRACE_PERIOD));
-			final BallotBoxEntity ballotBoxEntity = mock(BallotBoxEntity.class);
 			when(ballotBoxEntity.isTestBallotBox()).thenReturn(true);
 
-			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
-			when(ballotBoxService.getBallotBox(anyString())).thenReturn(ballotBoxEntity);
+			// when
+			final ThrowingCallable validation = () -> mixDecryptService.validateMixIsAllowed(ANY_ID, ANY_ID, () -> currentTime);
 
-			// when / then
-			assertDoesNotThrow(() -> mixDecryptService.validateMixIsAllowed(ANY_ID, ANY_ID, () -> now));
+			// then
+			assertThatCode(validation).doesNotThrowAnyException();
 		}
 
 		@Test
 		@DisplayName("Possible to mix after the grace period has expired.")
 		void prodBallotBoxWithElectionFinished() {
 			// given
-			final LocalDateTime now = LocalDateTime.now();
-			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
-			when(electionContextEntity.getFinishTime()).thenReturn(now.minusSeconds(GRACE_PERIOD).minusMinutes(1));
-			final BallotBoxEntity ballotBoxEntity = mock(BallotBoxEntity.class);
 			when(ballotBoxEntity.isTestBallotBox()).thenReturn(false);
 
-			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
-			when(ballotBoxService.getBallotBox(anyString())).thenReturn(ballotBoxEntity);
+			// when
+			final ThrowingCallable validation = () -> mixDecryptService.validateMixIsAllowed(ANY_ID, ANY_ID,
+					() -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1));
 
-			// when / then
-			assertDoesNotThrow(() -> mixDecryptService.validateMixIsAllowed(ANY_ID, ANY_ID, () -> now));
+			// then
+			assertThatCode(validation).doesNotThrowAnyException();
 		}
 
 		@Test
 		@DisplayName("Not possible to mix before the election finish, including grace period has expired")
 		void prodBallotBoxWithElectionNotFinished() {
 			// given
-			final LocalDateTime now = LocalDateTime.now();
-			final ElectionContextEntity electionContextEntity = mock(ElectionContextEntity.class);
-			when(electionContextEntity.getFinishTime()).thenReturn(now.minusSeconds(GRACE_PERIOD));
-			final BallotBoxEntity ballotBoxEntity = mock(BallotBoxEntity.class);
 			when(ballotBoxEntity.isTestBallotBox()).thenReturn(false);
 
-			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
-			when(ballotBoxService.getBallotBox(anyString())).thenReturn(ballotBoxEntity);
+			// when
+			final ThrowingCallable validation = () -> mixDecryptService.validateMixIsAllowed(ANY_ID, ANY_ID,
+					() -> electionEndTime.plusSeconds(GRACE_PERIOD));
 
-			// when / then
-			assertThrows(IllegalStateException.class, () -> mixDecryptService.validateMixIsAllowed(ANY_ID, ANY_ID, () -> now));
+			// then
+			assertThatThrownBy(validation)
+					.isInstanceOf(IllegalStateException.class)
+					.hasMessage("The ballot box can not be mixed. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+							ballotBoxEntity.isTestBallotBox(), electionEndTime, ANY_ID, ANY_ID);
 		}
 	}
 
@@ -114,17 +128,24 @@ class MixDecryptServiceTest {
 		private static final String BALLOT_BOX_ID = "11111111111111111111111111111111";
 		private static final GqGroup GQ_GROUP = GroupTestData.getGqGroup();
 
+		@BeforeEach
+		void setUp() {
+			when(electionContextService.getElectionPublicKey(anyString()).getGroup()).thenReturn(GQ_GROUP);
+		}
+
 		@ParameterizedTest
 		@DisplayName("Valid payload pass validation")
 		@ValueSource(ints = { 1, 2, 3, 4 })
 		void validPayloadPassValidation(final int nodeId) throws IllegalAccessException {
 			// given
 			FieldUtils.writeField(mixDecryptService, "nodeId", nodeId, true);
-			when(electionContextService.getElectionPublicKey(anyString()).getGroup()).thenReturn(GQ_GROUP);
 			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId);
 
-			// when / then
-			assertDoesNotThrow(() -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads));
+			// when
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+
+			// then
+			assertThatCode(validation).doesNotThrowAnyException();
 		}
 
 		@ParameterizedTest
@@ -133,16 +154,18 @@ class MixDecryptServiceTest {
 		void incorrectPayloadCountAccordingNodeId(final int nodeId, final int payloadCount) throws IllegalAccessException {
 			// given
 			FieldUtils.writeField(mixDecryptService, "nodeId", nodeId, true);
-			when(electionContextService.getElectionPublicKey(anyString()).getGroup()).thenReturn(GQ_GROUP);
 			final List<ControlComponentShufflePayload> shufflePayloads = new ArrayList<>();
 			IntStream.range(0, payloadCount)
-					.forEach(value -> shufflePayloads.add(createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId - 1)));
+					.forEach(value -> shufflePayloads.add(createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId)));
 
-			// when / then
-			assertThrows(IllegalArgumentException.class,
-					() -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads),
-					String.format("There must be exactly the expected number of shuffle payloads. [expected: %s, actual: %s]", nodeId - 1,
-							shufflePayloads.size()));
+			// when
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+
+			// then
+			assertThatThrownBy(validation)
+					.isInstanceOf(IllegalArgumentException.class)
+					.hasMessage("There must be exactly the expected number of shuffle payloads. [expected: %s, actual: %s]", nodeId - 1,
+							shufflePayloads.size());
 		}
 
 		static Stream<Arguments> incorrectPayloadCountAccordingNodeIdProvider() {
@@ -165,13 +188,15 @@ class MixDecryptServiceTest {
 			FieldUtils.writeField(mixDecryptService, "nodeId", nodeId, true);
 			final String wrongElectionEventId = "22222222222222222222222222222222";
 			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, wrongElectionEventId, BALLOT_BOX_ID, nodeId);
-			when(electionContextService.getElectionPublicKey(anyString()).getGroup()).thenReturn(GQ_GROUP);
 
-			// when / then
-			assertThrows(IllegalStateException.class,
-					() -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads),
-					String.format("Election event ID must be identical in shuffle payload. [expected: %s, actual: %s]", ELECTION_EVENT_ID,
-							wrongElectionEventId));
+			// when
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+
+			// then
+			assertThatThrownBy(validation)
+					.isInstanceOf(IllegalStateException.class)
+					.hasMessage("Election event ID must be identical in shuffle payload. [expected: %s, actual: %s]", ELECTION_EVENT_ID,
+							wrongElectionEventId);
 		}
 
 		@ParameterizedTest
@@ -182,13 +207,15 @@ class MixDecryptServiceTest {
 			FieldUtils.writeField(mixDecryptService, "nodeId", nodeId, true);
 			final String wrongBallotBoxId = "22222222222222222222222222222222";
 			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(GQ_GROUP, ELECTION_EVENT_ID, wrongBallotBoxId, nodeId);
-			when(electionContextService.getElectionPublicKey(anyString()).getGroup()).thenReturn(GQ_GROUP);
 
-			// when / then
-			assertThrows(IllegalStateException.class,
-					() -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads),
-					String.format("Ballot box ID must be identical in shuffle payload. [expected: %s, actual: %s]", BALLOT_BOX_ID,
-							wrongBallotBoxId));
+			// when
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+
+			// then
+			assertThatThrownBy(validation)
+					.isInstanceOf(IllegalStateException.class)
+					.hasMessage("Ballot box ID must be identical in shuffle payload. [expected: %s, actual: %s]", BALLOT_BOX_ID,
+							wrongBallotBoxId);
 		}
 
 		@ParameterizedTest
@@ -199,13 +226,15 @@ class MixDecryptServiceTest {
 			FieldUtils.writeField(mixDecryptService, "nodeId", nodeId, true);
 			final GqGroup wrongGqGroup = GroupTestData.getLargeGqGroup();
 			final List<ControlComponentShufflePayload> shufflePayloads = createPayloads(wrongGqGroup, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId);
-			when(electionContextService.getElectionPublicKey(anyString()).getGroup()).thenReturn(GQ_GROUP);
 
-			// when / then
-			assertThrows(IllegalStateException.class,
-					() -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads),
-					String.format("Gq groups must be identical in shuffle payload. [expected: %s, actual: %s]", GQ_GROUP,
-							wrongGqGroup));
+			// when
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+
+			// then
+			assertThatThrownBy(validation)
+					.isInstanceOf(IllegalStateException.class)
+					.hasMessage("Gq groups must be identical in shuffle payload. [expected: %s, actual: %s]", GQ_GROUP,
+							wrongGqGroup);
 		}
 
 		@ParameterizedTest
@@ -215,16 +244,18 @@ class MixDecryptServiceTest {
 			// given
 			FieldUtils.writeField(mixDecryptService, "nodeId", nodeId, true);
 			final List<ControlComponentShufflePayload> shufflePayloads = Collections.nCopies(nodeId - 1,
-					createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, 0));
-			when(electionContextService.getElectionPublicKey(anyString()).getGroup()).thenReturn(GQ_GROUP);
+					createPayload(GQ_GROUP, ELECTION_EVENT_ID, BALLOT_BOX_ID, nodeId));
 			final int[] expectedNodeIds = IntStream.range(1, nodeId).toArray();
-			final int[] actualNodeIds = IntStream.range(1, nodeId).map(operand -> nodeId - 1).toArray();
+			final int[] actualNodeIds = new int[] { nodeId };
 
-			// when / then
-			assertThrows(IllegalStateException.class,
-					() -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads),
-					String.format("Payloads must come from expected nodes. [expected: %s, actual: %s]", Arrays.toString(expectedNodeIds),
-							Arrays.toString(actualNodeIds)));
+			// when
+			final ThrowingCallable validation = () -> mixDecryptService.validateShufflePayload(ELECTION_EVENT_ID, BALLOT_BOX_ID, shufflePayloads);
+
+			// then
+			assertThatThrownBy(validation)
+					.isInstanceOf(IllegalStateException.class)
+					.hasMessage("Payloads must come from expected nodes. [expected: %s, actual: %s]", Arrays.toString(expectedNodeIds),
+							Arrays.toString(actualNodeIds));
 		}
 
 		private List<ControlComponentShufflePayload> createPayloads(final GqGroup gqGroup, final String electionEventId, final String ballotBoxId,
@@ -242,8 +273,8 @@ class MixDecryptServiceTest {
 
 		private ControlComponentShufflePayload createPayload(final GqGroup gqGroup, final String electionEventId, final String ballotBoxId,
 				final int nodeId) {
-			final VerifiableDecryptions verifiableDecryptions = mock(VerifiableDecryptions.class);
-			final VerifiableShuffle verifiableShuffle = mock(VerifiableShuffle.class);
+			final VerifiableDecryptions verifiableDecryptions = new VerifiableDecryptionGenerator(gqGroup).genVerifiableDecryption(5, 5);
+			final VerifiableShuffle verifiableShuffle = new VerifiableShuffleGenerator(gqGroup).genVerifiableShuffle(5, 5);
 			return new ControlComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, nodeId, verifiableDecryptions, verifiableShuffle);
 		}
 	}

@@ -395,8 +395,6 @@ public class ExportImportService {
 		final Set<String> requiredFiles = new HashSet<>();
 		requiredFiles.add(Constants.CONFIG_FILE_NAME_VOTER_INFORMATION + Constants.CSV);
 		requiredFiles.add(Constants.CONFIG_FILE_NAME_VOTER_INFORMATION + Constants.CSV + Constants.SIGN);
-		requiredFiles.add(Constants.CONFIG_FILE_NAME_VERIFICATIONSET_DATA);
-		requiredFiles.add(Constants.CONFIG_FILE_NAME_VERIFICATIONSET_DATA + Constants.SIGN);
 		filter = file -> Files.isDirectory(file) || requiredFiles.contains(file.getFileName().toString());
 
 		// Copy voterInformation.csv
@@ -405,14 +403,6 @@ public class ExportImportService {
 		final Path voterMaterialUsbFolder = toConfigFolder.resolve(eeId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
 				.resolve(Constants.CONFIG_DIR_NAME_VOTERMATERIAL);
 		copyFolder(voterMaterialFolder, voterMaterialUsbFolder, filter, false);
-
-		// Copy verificationCardSetData.json
-		final Path voteVerificationFolder = configFolder.resolve(eeId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
-		final Path voteVerificationUsbFolder = toConfigFolder.resolve(eeId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
-				.resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION);
-		copyFolder(voteVerificationFolder, voteVerificationUsbFolder, filter, false);
-
 	}
 
 	/**
@@ -458,8 +448,6 @@ public class ExportImportService {
 		final Set<String> exceptions = new HashSet<>();
 		exceptions.add(Constants.CONFIG_FILE_NAME_VOTER_INFORMATION + Constants.CSV);
 		exceptions.add(Constants.CONFIG_FILE_NAME_VOTER_INFORMATION + Constants.CSV + Constants.SIGN);
-		exceptions.add(Constants.CONFIG_FILE_NAME_VERIFICATIONSET_DATA);
-		exceptions.add(Constants.CONFIG_FILE_NAME_VERIFICATIONSET_DATA + Constants.SIGN);
 		final Filter<Path> filter = file -> !exceptions.contains(file.getFileName().toString());
 		final Path voterMaterialFolder = sdmOnlineFolder.resolve(Constants.CONFIG_DIR_NAME_VOTERMATERIAL);
 		final Path usbVoterMaterialFolder = usbOnlineFolder.resolve(Constants.CONFIG_DIR_NAME_VOTERMATERIAL);

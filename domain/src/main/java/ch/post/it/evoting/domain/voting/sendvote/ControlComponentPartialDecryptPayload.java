@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -45,20 +46,18 @@ public class ControlComponentPartialDecryptPayload implements SignedPayload {
 			final String requestId,
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.partiallyDecryptedEncryptedPCC = checkNotNull(partiallyDecryptedEncryptedPCC);
-		this.requestId = checkNotNull(requestId);
+		this(encryptionGroup, partiallyDecryptedEncryptedPCC, requestId);
 		this.signature = checkNotNull(signature);
 	}
 
-	/**
-	 * Creates an unsigned payload.
-	 */
 	public ControlComponentPartialDecryptPayload(final GqGroup encryptionGroup, final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC,
 			final String requestId) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.partiallyDecryptedEncryptedPCC = checkNotNull(partiallyDecryptedEncryptedPCC);
 		this.requestId = checkNotNull(requestId);
+
+		checkArgument(this.partiallyDecryptedEncryptedPCC.exponentiatedGammas().getGroup().equals(encryptionGroup),
+				"The group of the exponentiated gammas of the partially decrypted encrypted PCC and of the control component partial decrypt payload must be the same.");
 	}
 
 	public GqGroup getEncryptionGroup() {
@@ -95,8 +94,10 @@ public class ControlComponentPartialDecryptPayload implements SignedPayload {
 			return false;
 		}
 		final ControlComponentPartialDecryptPayload that = (ControlComponentPartialDecryptPayload) o;
-		return encryptionGroup.equals(that.encryptionGroup) && partiallyDecryptedEncryptedPCC.equals(that.partiallyDecryptedEncryptedPCC)
-				&& requestId.equals(that.requestId) && Objects.equals(signature, that.signature);
+		return encryptionGroup.equals(that.encryptionGroup) &&
+				partiallyDecryptedEncryptedPCC.equals(that.partiallyDecryptedEncryptedPCC) &&
+				requestId.equals(that.requestId) &&
+				Objects.equals(signature, that.signature);
 	}
 
 	@Override

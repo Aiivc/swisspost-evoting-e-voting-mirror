@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.security.SignatureException;
@@ -44,10 +44,11 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 	private final VotingCardSetRepository votingCardSetRepository;
 
-	public EncryptedNodeLongReturnCodeSharesService(final NodeContributionsResponsesService nodeContributionsResponsesService,
+	public EncryptedNodeLongReturnCodeSharesService(
+			final NodeContributionsResponsesService nodeContributionsResponsesService,
 			@Qualifier("keystoreServiceSdmConfig")
-			final
-			SignatureKeystore<Alias> signatureKeystoreService, final VotingCardSetRepository votingCardSetRepository) {
+			final SignatureKeystore<Alias> signatureKeystoreService,
+			final VotingCardSetRepository votingCardSetRepository) {
 		this.nodeContributionsResponsesService = nodeContributionsResponsesService;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.votingCardSetRepository = votingCardSetRepository;

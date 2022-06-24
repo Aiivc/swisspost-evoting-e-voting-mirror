@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.controlcomponents.configuration.setuptally;
 
 import static com.google.common.base.Preconditions.checkArgument;
@@ -13,12 +12,12 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 /**
- * Regroups the output values returned by the SetupTallyCCMOutput algorithm.
+ * Regroups the output values returned by the SetupTallyCCM<sub>j</sub> algorithm.
  *
  * <ul>
- * <li>EL<sub>pk,j</sub> the election public key.</li>
- * <li>EL<sub>sk,j</sub> the election secret key.</li>
- * <li>&pi;EL<sub>pk,j</sub> the Schnoor proofs of knowledge.</li>
+ * <li>EL<sub>pk,j</sub>, the CCM<sub>j</sub> election public key. Not null.</li>
+ * <li>EL<sub>sk,j</sub>, the CCM<sub>j</sub> election secret key. Not null.</li>
+ * <li>pi<sub>EL<sub>pk,j</sub></sub>, the CCM<sub>j</sub> Schnorr proofs of knowledge. Not null.</li>
  * </ul>
  */
 public class SetupTallyCCMOutput {
@@ -26,8 +25,7 @@ public class SetupTallyCCMOutput {
 	private final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair;
 	private final GroupVector<SchnorrProof, ZqGroup> schnorrProofs;
 
-	private SetupTallyCCMOutput(final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair,
-			final GroupVector<SchnorrProof, ZqGroup> schnorrProofs) {
+	private SetupTallyCCMOutput(final ElGamalMultiRecipientKeyPair ccmjElectionKeyPair, final GroupVector<SchnorrProof, ZqGroup> schnorrProofs) {
 		this.ccmjElectionKeyPair = ccmjElectionKeyPair;
 		this.schnorrProofs = schnorrProofs;
 	}
@@ -58,23 +56,26 @@ public class SetupTallyCCMOutput {
 		}
 
 		/**
-		 * Creates the SetupTallyCCMOutput. All fields must have been set and be non-null.
+		 * Creates the SetupTallyCCMOutput object.
 		 *
-		 * @return a new SetupTallyCCMOutput.
-		 * @throws NullPointerException if any of the fields is null.
+		 * @throws NullPointerException     if any of the fields are null.
+		 * @throws IllegalArgumentException if
+		 *                                  <ul>
+		 *                                      <li>the schnorr proof of knowledge and election public key do not have the same group order.</li>
+		 *                                      <li>the number of Schnorr proofs of knowledge and key elements are not same.</li>
+		 *                                  </ul>
 		 */
 		public SetupTallyCCMOutput build() {
-
-			checkNotNull(elGamalMultiRecipientKeyPair, "The election key pair is null.");
-			checkNotNull(schnorrProofs, "The Schnoor proofs of knowledge is null.");
+			checkNotNull(elGamalMultiRecipientKeyPair);
+			checkNotNull(schnorrProofs);
 
 			// Cross group checks.
 			checkArgument(schnorrProofs.getGroup()
 							.hasSameOrderAs(elGamalMultiRecipientKeyPair.getGroup()),
-					"The schnoor proof of knowledge and election public key do not have the same group order.");
+					"The schnorr proof of knowledge and election public key do not have the same group order.");
 
 			checkArgument(schnorrProofs.size() == elGamalMultiRecipientKeyPair.getPublicKey().getKeyElements().size(),
-					"The number of Schnoor proof of knowledge and key elements are not same");
+					"The number of Schnorr proof of knowledge and key elements are not same.");
 
 			return new SetupTallyCCMOutput(elGamalMultiRecipientKeyPair, schnorrProofs);
 		}

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.domain.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
@@ -57,10 +57,7 @@ public class TallyComponentVotesPayload implements SignedPayload {
 			@JsonProperty(value = "signature", required = true)
 			final CryptoPrimitivesSignature signature
 	) {
-		this.electionEventId = validateUUID(electionEventId);
-		this.ballotId = validateUUID(ballotId);
-		this.ballotBoxId = validateUUID(ballotBoxId);
-		this.votes = checkNotNull(votes);
+		this(electionEventId, ballotId, ballotBoxId, votes);
 		this.signature = checkNotNull(signature);
 	}
 
@@ -98,12 +95,12 @@ public class TallyComponentVotesPayload implements SignedPayload {
 	}
 
 	@Override
-	public void setSignature(CryptoPrimitivesSignature signature) {
+	public void setSignature(final CryptoPrimitivesSignature signature) {
 		this.signature = signature;
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 
 		if (!votes.isEmpty()) {
 			return List.of(

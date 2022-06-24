@@ -8,6 +8,7 @@ import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_REQUEST_PAT
 import static ch.post.it.evoting.domain.SharedQueue.ELECTION_CONTEXT_RESPONSE_PATTERN;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -36,6 +37,8 @@ import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -99,12 +102,12 @@ public class ElectionContextProcessor {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		verifyElectionEventContext(electionEventContext);
 
-		final String electionEventId = electionEventContext.getElectionEventId();
-		LOGGER.info("Received election event context request. [electionEventId: {}, correlationId: {}, nodeId: {}]", electionEventId, correlationId,
-				nodeId);
+		final String contextId = electionEventContext.electionEventId();
+		LOGGER.info("Received election event context request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
-				.setCorrelationId(correlationId).setContextId(electionEventId)
+				.setCorrelationId(correlationId)
+				.setContextId(contextId)
 				.setContext(Context.CONFIGURATION_ELECTION_CONTEXT.toString())
 				.setTask(() -> createElectionContextResponse(electionEventContext)).setRequestContent(messageBytes)
 				.build();
@@ -113,28 +116,36 @@ public class ElectionContextProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("Election event context response sent. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Election event context response sent. [contextId: {}]", contextId);
 	}
 
 	private void verifyPayloadSignature(final ElectionEventContextPayload electionEventContextPayload) {
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
+
+		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
+
+		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+
+		final boolean isSignatureValid;
 		try {
-			final boolean signatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
-					ChannelSecurityContextData.setupComponentPublicKeys(electionEventId),
-					electionEventContextPayload.getSignature().signatureContents());
-			if (!signatureValid) {
-				throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
-						String.format("[electionEventId: %s]", electionEventId));
-			}
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context payload. [electionEventId: %s]", electionEventId));
 		}
+
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
+					String.format("[electionEventId: %s]", electionEventId));
+		}
 	}
 
 	private void verifyElectionEventContext(final ElectionEventContext electionEventContext) {
-		final String electionEventId = electionEventContext.getElectionEventId();
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.getVerificationCardSetContexts();
+		final String electionEventId = electionEventContext.electionEventId();
+		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 
 		// The foreign key relation in the database ensures every verificationCardSetId in BALLOT_BOX has a matching entry in VERIFICATION_CARD_SET.
 		// Checking the number of verificationCardSetIds is needed.
@@ -155,12 +166,12 @@ public class ElectionContextProcessor {
 					electionEventId, verificationCardSetId, numberOfVerificationCardIds, savedNumberOfVerificationCardIds);
 		});
 
-		checkArgument(electionEventContext.getFinishTime().isAfter(LocalDateTime.now()),
+		checkArgument(electionEventContext.finishTime().isAfter(LocalDateTime.now()),
 				"The election event period should not be finished yet. [electionEventId: %s]", electionEventId);
 	}
 
 	private byte[] createElectionContextResponse(final ElectionEventContext electionEventContext) {
-		final String electionEventId = electionEventContext.getElectionEventId();
+		final String electionEventId = electionEventContext.electionEventId();
 
 		electionContextService.save(electionEventContext);
 

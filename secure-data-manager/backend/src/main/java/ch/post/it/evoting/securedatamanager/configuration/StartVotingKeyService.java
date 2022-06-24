@@ -4,7 +4,7 @@
 
 package ch.post.it.evoting.securedatamanager.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.slf4j.Logger;

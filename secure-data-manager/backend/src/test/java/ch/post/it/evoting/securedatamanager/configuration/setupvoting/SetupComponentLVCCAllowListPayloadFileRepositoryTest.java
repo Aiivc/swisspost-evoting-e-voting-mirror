@@ -31,6 +31,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -46,7 +47,7 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 	private static final String CORRUPTED_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String NON_EXISTING_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 
-	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
+	private static final Hash hash = HashFactory.createHash();
 
 	private static PathResolver pathResolver;
 	private static ObjectMapper objectMapper;

@@ -81,7 +81,7 @@ const prepareWindow = function () {
 					label: 'Toggle developer tools', click() {
 						win.webContents.toggleDevTools();
 					},
-					accelerator: process.platform === 'darwin' ? 'F12' : 'F12'
+					accelerator: 'F12'
 				},
 				{
 					label: 'Exit', click() {

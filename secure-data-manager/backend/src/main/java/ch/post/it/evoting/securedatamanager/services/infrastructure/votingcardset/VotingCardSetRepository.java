@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static java.util.Collections.singletonMap;
 
 import java.util.HashMap;

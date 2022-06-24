@@ -1,0 +1,135 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+
+package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
+
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkNotNull;
+
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+
+/**
+ * Implements the CombineEncLongCodeShares algorithm.
+ */
+@Service
+public class CombineEncLongCodeSharesAlgorithm {
+
+	private final Hash hash;
+	private final ElGamal elGamal;
+
+	public CombineEncLongCodeSharesAlgorithm(
+			final Hash hash,
+			final ElGamal elGamal) {
+		this.hash = hash;
+		this.elGamal = elGamal;
+	}
+
+	/**
+	 * Combines the control components’ encrypted long return code shares.
+	 *
+	 * @param context the {@link CombineEncLongCodeSharesContext}. Non-null.
+	 * @param input   the {@link CombineEncLongCodeSharesInput} containing all needed inputs. Non-null.
+	 * @return the combined control components’ encrypted long return code shares in a {@link CombineEncLongCodeSharesOutput}.
+	 * @throws NullPointerException if the context or input is null.
+	 */
+	@SuppressWarnings("java:S117")
+	public CombineEncLongCodeSharesOutput combineEncLongCodeShares(final CombineEncLongCodeSharesContext context,
+			final CombineEncLongCodeSharesInput input) {
+		checkNotNull(context, "The context cannot be null.");
+		checkNotNull(input, "The input cannot be null.");
+
+		// Context
+		final String ee = context.getElectionEventId();
+		final String vcs = context.getVerificationCardSetId();
+		final ElGamalMultiRecipientPrivateKey sk_setup = context.getSetupSecretKey();
+
+		// Input
+		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> C_expPCC = input.getExponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix();
+		final GroupMatrix<ElGamalMultiRecipientCiphertext, GqGroup> C_expCK = input.getExponentiatedEncryptedHashedConfirmationKeysMatrix();
+		final List<String> vc = input.getVerificationCardIds();
+
+		// Variables
+		final int N_E = C_expPCC.numRows();
+		final int n = C_expPCC.get(0, 0).size();
+		final GqGroup group = C_expPCC.getGroup();
+		final List<ElGamalMultiRecipientCiphertext> c_pC = new ArrayList<>();
+		final List<GqElement> pVCC = new ArrayList<>();
+
+		// Operation
+		final List<String> L_lVCC = new ArrayList<>();
+
+		for (int id = 0; id < N_E; id++) {
+
+			ElGamalMultiRecipientCiphertext c_pC_id = elGamal.neutralElement(n, group);
+			final String vc_id = vc.get(id);
+
+			final List<GqElement> lVCC_id = new ArrayList<>();
+			final List<HashableString> hlVCC_id = new ArrayList<>();
+
+			// The specification uses 1 indexing, but we are bound to 0 indexing
+			for (int j = 0; j < 4; j++) {
+				c_pC_id = c_pC_id.getCiphertextProduct(C_expPCC.get(id, j));
+
+				final ElGamalMultiRecipientCiphertext C_expCK_j_id = C_expCK.get(id, j);
+
+				final GqElement lVCC_id_j = getMessage(C_expCK_j_id, sk_setup);
+
+				final HashableList i_aux_1 = HashableList.of(HashableString.from("CreateLVCCShare"), HashableString.from(ee),
+						HashableString.from(vcs), HashableString.from(vc_id), HashableString.from(integerToString(j + 1)));
+
+				final HashableString hlVCC_id_j = HashableString.from(Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_1, lVCC_id_j)));
+
+				lVCC_id.add(lVCC_id_j);
+				hlVCC_id.add(hlVCC_id_j);
+			}
+
+			// pVCC_id ← ∏ lVCC_id_j
+			final GqElement pVCC_id = lVCC_id.stream().reduce(group.getIdentity(), GqElement::multiply);
+
+			final HashableList i_aux_2 = HashableList.of(HashableString.from("VerifyLVCCHash"), HashableString.from(ee), HashableString.from(vcs),
+					HashableString.from(vc_id));
+
+			final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_2, hlVCC_id.get(0), hlVCC_id.get(1),
+					hlVCC_id.get(2), hlVCC_id.get(3)));
+
+			c_pC.add(c_pC_id);
+			pVCC.add(pVCC_id);
+
+			// L_lVCC ← L_lVCC ∪ (hhlVCC_id)
+			L_lVCC.add(hhlVCC_id);
+		}
+
+		return new CombineEncLongCodeSharesOutput.Builder()
+				.setEncryptedPreChoiceReturnCodesVector(GroupVector.from(c_pC))
+				.setPreVoteCastReturnCodesVector(GroupVector.from(pVCC))
+				.setLongVoteCastReturnCodesAllowList(L_lVCC)
+				.build();
+	}
+
+	private GqElement getMessage(final ElGamalMultiRecipientCiphertext ciphertext, final ElGamalMultiRecipientPrivateKey secretKey) {
+		final ElGamalMultiRecipientMessage message = elGamal.getMessage(ciphertext, secretKey);
+
+		checkArgument(message.getElements().size() == 1, "The message must have only one element.");
+
+		return message.getElements().get(0);
+	}
+
+}

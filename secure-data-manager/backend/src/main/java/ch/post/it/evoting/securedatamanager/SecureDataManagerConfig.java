@@ -48,7 +48,6 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricServiceFactoryH
 import ch.post.it.evoting.cryptolib.certificates.factory.X509CertificateGenerator;
 import ch.post.it.evoting.cryptolib.certificates.factory.builders.CertificateDataBuilder;
 import ch.post.it.evoting.cryptolib.certificates.service.CertificatesServiceFactoryHelper;
-import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreServiceFactoryHelper;
 import ch.post.it.evoting.cryptolib.keystore.KeyStoreReader;
 import ch.post.it.evoting.cryptolib.primitives.service.PrimitivesServiceFactoryHelper;
@@ -73,7 +72,6 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenerationStatus;
 import ch.post.it.evoting.securedatamanager.services.application.config.SmartCardConfig;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
@@ -191,17 +189,6 @@ public class SecureDataManagerConfig {
 	@Bean
 	public static PropertySourcesPlaceholderConfigurer propertyPlaceholderConfigurer() {
 		return new PropertySourcesPlaceholderConfigurer();
-	}
-
-	@Bean
-	public VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGenerator(final PrimitivesServiceAPI primitivesService,
-			@Qualifier("asymmetricServiceAPI")
-			final AsymmetricServiceAPI asymmetricService, final X509CertificateGenerator certificatesGenerator) {
-
-		final ExtendedKeyStoreService keyStoreService = new ExtendedKeyStoreService();
-		final CryptoAPIRandomString cryptoRandomString = primitivesService.get32CharAlphabetCryptoRandomString();
-
-		return new VerificationCardCredentialDataPackGenerator(asymmetricService, cryptoRandomString, certificatesGenerator, keyStoreService);
 	}
 
 	@Bean

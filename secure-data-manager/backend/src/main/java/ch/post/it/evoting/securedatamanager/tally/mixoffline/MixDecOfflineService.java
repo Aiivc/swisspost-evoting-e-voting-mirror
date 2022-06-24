@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -91,13 +91,12 @@ public class MixDecOfflineService {
 
 		final Instant start = Instant.now();
 
-		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm
-				.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, ciphertexts, passwords);
-		LOGGER.info("Mixing duration was {}. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", Duration.between(start, Instant.now()),
-				electionEventId,
-				ballotId, ballotBoxId);
+		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId,
+				numberOfAllowedWriteInsPlusOne, ciphertexts, passwords);
+		LOGGER.info("Ballot box mixed and decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}, duration: {}]", electionEventId, ballotId,
+				ballotBoxId, Duration.between(start, Instant.now()));
 
-		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup,
+		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId,
 				mixDecOfflineOutput.getVerifiableShuffle(), mixDecOfflineOutput.getVerifiablePlaintextDecryption());
 		finalPayload.setSignature(signature(finalPayload, electionEventId, ballotBoxId));
 

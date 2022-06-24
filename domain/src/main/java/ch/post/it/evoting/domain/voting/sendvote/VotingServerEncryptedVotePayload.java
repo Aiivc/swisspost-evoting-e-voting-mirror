@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.voting.sendvote;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -38,17 +39,19 @@ public class VotingServerEncryptedVotePayload implements SignedPayload {
 
 	@JsonCreator
 	public VotingServerEncryptedVotePayload(
+
 			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
+
 			@JsonProperty("encryptedVerifiableVote")
 			final EncryptedVerifiableVote encryptedVerifiableVote,
+
 			@JsonProperty("requestId")
 			final String requestId,
+
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.encryptedVerifiableVote = checkNotNull(encryptedVerifiableVote);
-		this.requestId = checkNotNull(requestId);
+		this(encryptionGroup, encryptedVerifiableVote, requestId);
 		this.signature = checkNotNull(signature);
 	}
 
@@ -60,6 +63,8 @@ public class VotingServerEncryptedVotePayload implements SignedPayload {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.encryptedVerifiableVote = checkNotNull(encryptedVerifiableVote);
 		this.requestId = checkNotNull(requestId);
+		checkArgument(encryptionGroup.equals(encryptedVerifiableVote.encryptedVote().getGroup()),
+				"The groups of the voting server encrypted vote payload and the encrypted vote of the encrypted verifiable vote must be equal.");
 	}
 
 	public GqGroup getEncryptionGroup() {

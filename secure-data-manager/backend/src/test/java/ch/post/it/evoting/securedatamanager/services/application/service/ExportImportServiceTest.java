@@ -196,9 +196,6 @@ class ExportImportServiceTest {
 		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD + 0
 				+ Constants.CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD, usbDrive));
 		assertTrue(checkIfExists(Constants.CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD, usbDrive));
-
-		assertFalse(checkIfExists(Constants.CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY, usbDrive));
-		assertFalse(checkIfExists(Constants.CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY + Constants.CSV, usbDrive));
 	}
 
 	@Test

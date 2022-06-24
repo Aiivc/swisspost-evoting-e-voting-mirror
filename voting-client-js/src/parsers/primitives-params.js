@@ -38,10 +38,11 @@ module.exports = (function () {
 		);
 
 		// Encoded voting options
-		const encodedVotingOptionsList = tokenResponse.verificationCard.encodedVotingOptions.map(encodedVotingOptionString => {
-			const encodedVotingOption = ImmutableBigInteger.fromNumber(parseInt(encodedVotingOptionString, 10));
-			return GqElement.fromValue(encodedVotingOption, encryptionParameters);
-		});
+		const encodedVotingOptionsList = tokenResponse.verificationCard.encodedVotingOptions
+			.map(encodedVotingOptionString => {
+				const encodedVotingOption = ImmutableBigInteger.fromNumber(parseInt(encodedVotingOptionString, 10));
+				return GqElement.fromValue(encodedVotingOption, encryptionParameters);
+			});
 		const encodedVotingOptions = GroupVector.from(encodedVotingOptionsList);
 
 
@@ -52,16 +53,19 @@ module.exports = (function () {
 		 * @property {GqGroup} encryptionGroup encryptionGroup, the encryption group.
 		 * @property {GroupVector<GqElement>} encodedVotingOptions encodedVotingOptions, the ballot encoded voting options.
 		 * @property {string[]} actualVotingOptions actualVotingOptions, the ballot actual voting options.
+		 * @property {string[]} correctnessInformationSelections ciSelections, the correctness information for selections.
+		 * @property {string[]} correctnessInformationVotingOptions ciVotingOptions, the correctness information for voting options.
 		 */
 		return {
 			electionPublicKey: electionPublicKey,
 			choiceReturnCodesEncryptionPublicKey: choiceReturnCodesEncryptionPublicKey,
 			encryptionGroup: encryptionParameters,
 			encodedVotingOptions: encodedVotingOptions,
-			actualVotingOptions: tokenResponse.verificationCard.actualVotingOptions
+			actualVotingOptions: tokenResponse.verificationCard.actualVotingOptions,
+			correctnessInformationSelections: tokenResponse.verificationCard.ciSelections,
+			correctnessInformationVotingOptions: tokenResponse.verificationCard.ciVotingOptions
 		};
 	}
-
 
 	return {
 		parsePrimitivesParams: parsePrimitivesParams

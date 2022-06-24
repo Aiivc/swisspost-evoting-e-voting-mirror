@@ -47,23 +47,18 @@ public class ControlComponentLCCSharePayload implements SignedPayload {
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this.encryptionGroup = checkNotNull(encryptionGroup);
-		this.longChoiceReturnCodesShare = checkNotNull(longChoiceReturnCodesShare);
-		this.requestId = checkNotNull(requestId);
+		this(encryptionGroup, longChoiceReturnCodesShare, requestId);
 		this.signature = checkNotNull(signature);
-
-		checkArgument(encryptionGroup.hasSameOrderAs(longChoiceReturnCodesShare.longChoiceReturnCodeShare().getGroup()),
-				"The longChoiceReturnCodesShare GqGroup must be of same order as the encryptionGroup.");
 	}
 
-	/**
-	 * Creates an unsigned payload.
-	 */
 	public ControlComponentLCCSharePayload(final GqGroup encryptionGroup, final LongChoiceReturnCodesShare longChoiceReturnCodesShare,
 			final String requestId) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.longChoiceReturnCodesShare = checkNotNull(longChoiceReturnCodesShare);
 		this.requestId = checkNotNull(requestId);
+
+		checkArgument(encryptionGroup.equals(longChoiceReturnCodesShare.longChoiceReturnCodeShare().getGroup()),
+				"The groups of the longChoiceReturnCodesShare and the control component LCC share must be equal.");
 	}
 
 	public GqGroup getEncryptionGroup() {
@@ -90,7 +85,9 @@ public class ControlComponentLCCSharePayload implements SignedPayload {
 
 	@Override
 	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup, longChoiceReturnCodesShare, HashableString.from(requestId));
+		return List.of(encryptionGroup,
+				longChoiceReturnCodesShare,
+				HashableString.from(requestId));
 	}
 
 	@Override

@@ -25,12 +25,13 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
+import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
 
 /**
  * Implements the GenCredDat algorithm described in the cryptographic protocol.
@@ -52,56 +53,60 @@ public class GenCredDatAlgorithm {
 	 * @param context the context data.
 	 * @param input   the input data.
 	 * @return the generated verification card key stores data as a {@link GenVerDatOutput}.
-	 * @throws NullPointerException if {@code GenCredDatContext} of {@code GenCredDatInput} is null.
+	 * @throws NullPointerException if {@code GenCredDatContext} or {@code GenCredDatInput} is null.
 	 */
 	@SuppressWarnings("java:S117")
 	public GenCredDatOutput genCredDat(final GenCredDatContext context, final GenCredDatInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		checkArgument(context.group().hasSameOrderAs(input.verificationCardSecretKeys().getGroup()),
+		checkArgument(context.encryptionGroup().hasSameOrderAs(input.verificationCardSecretKeys().getGroup()),
 				"The context and input must have the same GqGroup.");
 
-		final int N_E = input.verificationCardIds().size();
-
+		final GqGroup encryptionGroup = context.encryptionGroup();
+		final BigInteger p = encryptionGroup.getP();
+		final BigInteger q = encryptionGroup.getQ();
+		final BigInteger g = encryptionGroup.getGenerator().getValue();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
-		final GqGroup group = context.group();
-		final BigInteger p = group.getP();
-		final BigInteger q = group.getQ();
-		final BigInteger g = group.getGenerator().getValue();
-
 		final ElGamalMultiRecipientPublicKey EL_pk = context.electionPublicKey();
-		final List<String> v_tilde = context.actualVotingOptions();
 		final ElGamalMultiRecipientPublicKey pk_CCR = context.choiceReturnCodesEncryptionPublicKey();
-		final GroupVector<GqElement, GqGroup> p_tilde = context.encodedVotingOptions();
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = context.encodedVotingOptions();
+		final List<String> v_tilde = context.actualVotingOptions();
+		final List<String> ciSelections = context.correctnessInformationSelections();
+		final List<String> ciVotingOptions = context.correctnessInformationVotingOptions();
 
 		final List<String> vc = input.verificationCardIds();
 		final GroupVector<ZqElement, ZqGroup> k = input.verificationCardSecretKeys();
 		final List<String> SVK = input.startVotingKeys();
 
-		// Algorithm.
+		final int N_E = input.verificationCardIds().size();
 
+		// Algorithm.
 		final HashableList h_aux = Streams.concat(
 				Stream.of(from("Context"), HashableBigInteger.from(p), HashableBigInteger.from(q), HashableBigInteger.from(g), from(ee), from(vcs)),
 				Stream.of(from("ELpk")), EL_pk.toHashableForm().stream(),
 				Stream.of(from("pkCCR")), pk_CCR.toHashableForm().stream(),
 				Stream.of(from("EncodedVotingOptions")), p_tilde.toHashableForm().stream(),
-				Stream.of(from("VotingOptions")), v_tilde.stream().map(HashableString::from)
+				Stream.of(from("VotingOptions")), v_tilde.stream().map(HashableString::from),
+				Stream.of(from("ciSelections")), ciSelections.stream().map(HashableString::from),
+				Stream.of(from("ciVotingOptions")), ciVotingOptions.stream().map(HashableString::from)
 		).collect(HashableList.toHashableList());
 
 		final String i_aux = Base64.getEncoder().encodeToString(hash.recursiveHash(h_aux));
 
 		final List<String> VCks = IntStream.range(0, N_E)
 				.boxed()
-				.flatMap(id ->
-						Stream.of(id)
-								.map(__ -> hash.recursiveHash(
-										HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)), from(SVK.get(id)))))
-								.map(KSkey_id -> symmetric.genCiphertextSymmetric(KSkey_id, integerToByteArray(k.get(id).getValue()),
-										List.of(i_aux)))
-								.map(VCks_id -> Base64.getEncoder().encodeToString(Bytes.concat(VCks_id.getCiphertext(), VCks_id.getNonce())))
-				).toList();
+				.map(id -> {
+					final byte[] KSkey_id = hash.recursiveHash(
+							HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)), from(SVK.get(id))));
+					final SymmetricCiphertext VCks_id_ciphertextSymmetric = symmetric.genCiphertextSymmetric(KSkey_id,
+							integerToByteArray(k.get(id).getValue()),
+							List.of(i_aux));
+					return Base64.getEncoder()
+							.encodeToString(Bytes.concat(VCks_id_ciphertextSymmetric.getCiphertext(), VCks_id_ciphertextSymmetric.getNonce()));
+				})
+				.toList();
 
 		return new GenCredDatOutput(VCks);
 	}

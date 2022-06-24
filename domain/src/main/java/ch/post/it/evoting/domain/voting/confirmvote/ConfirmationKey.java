@@ -12,7 +12,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.domain.ContextIds;
 
-public record ConfirmationKey(ContextIds contextIds, GqElement element) implements HashableList {
+public record ConfirmationKey(ContextIds contextIds,
+							  GqElement element) implements HashableList {
 
 	public ConfirmationKey {
 		checkNotNull(contextIds);
@@ -20,7 +21,7 @@ public record ConfirmationKey(ContextIds contextIds, GqElement element) implemen
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		return List.of(contextIds, element);
 	}
 }

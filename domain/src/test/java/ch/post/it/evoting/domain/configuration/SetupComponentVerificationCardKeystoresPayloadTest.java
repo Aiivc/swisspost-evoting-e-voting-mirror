@@ -40,9 +40,9 @@ class SetupComponentVerificationCardKeystoresPayloadTest {
 		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
 
 		final List<VerificationCardKeystore> verificationCardKeystores = List.of(
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "verificationCardKeystore1"),
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "verificationCardKeystore2"),
-				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "verificationCardKeystore3")
+				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMQ=="),
+				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMg=="),
+				new VerificationCardKeystore(random.genRandomBase16String(32).toLowerCase(), "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3JlMw==")
 		);
 
 		setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(electionEventId, verificationCardSetId,

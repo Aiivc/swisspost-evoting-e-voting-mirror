@@ -106,8 +106,8 @@ public class VoteCastReturnCodeResource {
 		// Validate voter verification.
 		ValidationUtils.validate(traceableConfirmationMessage);
 
-		final ShortVoteCastReturnCodeAndComputeResults shortVoteCastReturnCodeMessage = castCodeService.retrieveShortVoteCastCode(tenantId,
-				electionEventId, verificationCardId, traceableConfirmationMessage);
+		final ShortVoteCastReturnCodeAndComputeResults shortVoteCastReturnCodeMessage = castCodeService.retrieveShortVoteCastCode(electionEventId,
+				verificationCardId, traceableConfirmationMessage);
 
 		return Response.ok().entity(shortVoteCastReturnCodeMessage).build();
 

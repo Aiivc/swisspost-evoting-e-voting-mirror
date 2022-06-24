@@ -1,33 +1,43 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.controlcomponents.configuration.setuptally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 /**
- * Regroups the context values needed by the SetupTallyCCM algorithm.
+ * Regroups the context values needed for the SetupTallyCCM<sub>j</sub> algorithm.
  *
  * <ul>
- * <li>ee, the election event ID. Not null.</li>
- * <li>g, a group generator. Not null.</li>
- * <li>j, the CCR<sub>’</sub>s index. Not null.</li>
+ * <li>encryptionGroup, the {@code GqGroup} with modulus p, cardinality q and generator g. Not null.</li>
+ * <li>j, the CCM's index.</li>
+ * <li>ee, the election event id. Not null and a valid UUID.</li>
+ * <li>mu, the maximum number of supported write-ins plus one. Strictly positive.</li>
  * </ul>
  */
 public class SetupTallyCCMContext {
-	private final String electionEventId;
-	private final GqGroup gqGroup;
-	private final int nodeId;
 
-	private SetupTallyCCMContext(final String electionEventId, final GqGroup gqGroup, final int nodeId) {
-		this.electionEventId = electionEventId;
-		this.gqGroup = gqGroup;
+	private final GqGroup encryptionGroup;
+	private final int nodeId;
+	private final String electionEventId;
+	private final int maximumNumberOfSupportedWriteInsPlusOne;
+
+	private SetupTallyCCMContext(final GqGroup encryptionGroup, final int nodeId, final String electionEventId,
+			final int maximumNumberOfSupportedWriteInsPlusOne) {
+		this.encryptionGroup = encryptionGroup;
 		this.nodeId = nodeId;
+		this.electionEventId = electionEventId;
+		this.maximumNumberOfSupportedWriteInsPlusOne = maximumNumberOfSupportedWriteInsPlusOne;
+	}
+
+	public GqGroup getEncryptionGroup() {
+		return encryptionGroup;
 	}
 
 	public int getNodeId() {
@@ -38,46 +48,58 @@ public class SetupTallyCCMContext {
 		return electionEventId;
 	}
 
-	public GqGroup getGqGroup() {
-		return gqGroup;
+	public int getMaximumNumberOfSupportedWriteInsPlusOne() {
+		return maximumNumberOfSupportedWriteInsPlusOne;
 	}
 
 	/**
 	 * Builder performing input validations before constructing a {@link SetupTallyCCMContext}.
 	 */
 	public static class Builder {
+
 		private String electionEventId;
-		private GqGroup gqGroup;
+		private GqGroup encryptionGroup;
 		private int nodeId;
+		private int maximumNumberOfSupportedWriteInsPlusOne;
 
-		public Builder electionEventId(final String electionEventId) {
-			this.electionEventId = electionEventId;
+		public Builder setEncryptionGroup(final GqGroup gqGroup) {
+			this.encryptionGroup = gqGroup;
 			return this;
 		}
 
-		public Builder gqGroup(final GqGroup gqGroup) {
-			this.gqGroup = gqGroup;
-			return this;
-		}
-
-		public Builder nodeId(final int nodeId) {
+		public Builder setNodeId(final int nodeId) {
 			this.nodeId = nodeId;
 			return this;
 		}
 
+		public Builder setElectionEventId(final String electionEventId) {
+			this.electionEventId = electionEventId;
+			return this;
+		}
+
+		public Builder setMaximumNumberOfSupportedWriteInsPlusOne(final int maximumNumberOfSupportedWriteInsPlusOne) {
+			this.maximumNumberOfSupportedWriteInsPlusOne = maximumNumberOfSupportedWriteInsPlusOne;
+			return this;
+		}
+
 		/**
-		 * Creates the SetupTallyCCMContext. All fields must have been set and be non-null.
+		 * Creates the SetupTallyCCMContext object.
 		 *
-		 * @return a new SetupTallyCCMContext.
-		 * @throws NullPointerException      if any of the fields is null.
-		 * @throws FailedValidationException if any of the election event Id and verification card Ids do not comply with the required UUID format
+		 * @throws NullPointerException      if any of the fields are null.
+		 * @throws FailedValidationException if the election event id is not a valid UUID.
+		 * @throws IllegalArgumentException  if
+		 *                                   <ul>
+		 *                                       <li>the node id is not part of the known node ids.</li>
+		 *                                       <li>the maximum number of supported write-ins plus one is strictly smaller than 1.</li>
+		 *                                   </ul>
 		 */
 		public SetupTallyCCMContext build() {
-			checkNotNull(gqGroup, "The GqGroup is null.");
-
+			checkNotNull(encryptionGroup);
+			checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %]", nodeId);
 			validateUUID(electionEventId);
-
-			return new SetupTallyCCMContext(electionEventId, gqGroup, nodeId);
+			checkArgument(maximumNumberOfSupportedWriteInsPlusOne > 0,
+					"The maximum number of supported write-ins plus one must be strictly positive.");
+			return new SetupTallyCCMContext(encryptionGroup, nodeId, electionEventId, maximumNumberOfSupportedWriteInsPlusOne);
 		}
 	}
 }

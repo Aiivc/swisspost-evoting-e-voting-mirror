@@ -27,17 +27,12 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardPasswordValidation;
  * <li>(PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members.</li>
  * </ul>
  */
-public class SetupTallyEBInput {
+public record SetupTallyEBInput(GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
+								GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs,
+								int maxWriteInsInAllVerificationCardSets,
+								List<char[]> electoralBoardMembersPasswords) {
 
 	private static final int MU = MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1;
-
-	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey1;
-	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey2;
-	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey3;
-	private final ElGamalMultiRecipientPublicKey ccmElectionPublicKey4;
-	private final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs;
-	private final int maxWriteInsInAllVerificationCardSets;
-	private final List<char[]> electoralBoardMembersPasswords;
 
 	/**
 	 * Constructor for a SetupTallyEBInput.
@@ -60,13 +55,14 @@ public class SetupTallyEBInput {
 	 *                                      <li>the passwords do not fulfill the policy.</li>
 	 *                                  </ul>
 	 */
-	public SetupTallyEBInput(final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
-			final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> schnorrProofs, final int maxWriteInsInAllVerificationCardSets,
-			final List<char[]> electoralBoardMembersPasswords) {
+	public SetupTallyEBInput {
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(schnorrProofs);
 		checkNotNull(electoralBoardMembersPasswords);
 		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
+
+		checkArgument(ccmElectionPublicKeys.getGroup().hasSameOrderAs(schnorrProofs.getGroup()),
+				"The CCM election public keys and the schnorr proofs must have the same group order.");
 
 		checkArgument(ccmElectionPublicKeys.size() == 4, "There must be exactly 4 CCM election public keys.");
 		checkArgument(schnorrProofs.size() == 4, "There must be exactly 4 Schnorr proofs.");
@@ -76,45 +72,5 @@ public class SetupTallyEBInput {
 		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
 		checkArgument(passwords.size() >= 2, "There must be at least 2 electoral board members.");
 		passwords.forEach(ElectoralBoardPasswordValidation::validate);
-
-		this.ccmElectionPublicKey1 = ccmElectionPublicKeys.get(0);
-		this.ccmElectionPublicKey2 = ccmElectionPublicKeys.get(1);
-		this.ccmElectionPublicKey3 = ccmElectionPublicKeys.get(2);
-		this.ccmElectionPublicKey4 = ccmElectionPublicKeys.get(3);
-		this.schnorrProofs = schnorrProofs;
-		this.maxWriteInsInAllVerificationCardSets = maxWriteInsInAllVerificationCardSets;
-		this.electoralBoardMembersPasswords = passwords;
-	}
-
-	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey1() {
-		return this.ccmElectionPublicKey1;
-	}
-
-	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey2() {
-		return this.ccmElectionPublicKey2;
-	}
-
-	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey3() {
-		return this.ccmElectionPublicKey3;
-	}
-
-	public ElGamalMultiRecipientPublicKey getCcmElectionPublicKey4() {
-		return ccmElectionPublicKey4;
-	}
-
-	public final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> getSchnorrProofs() {
-		return schnorrProofs;
-	}
-
-	public int getMaxWriteInsInAllVerificationCardSets() {
-		return this.maxWriteInsInAllVerificationCardSets;
-	}
-
-	public GqGroup getGroup() {
-		return this.ccmElectionPublicKey1.getGroup();
-	}
-
-	public List<char[]> getElectoralBoardMembersPasswords() {
-		return this.electoralBoardMembersPasswords;
 	}
 }

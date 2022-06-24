@@ -160,11 +160,6 @@ public class VotingCardSetServiceTestSpringConfig {
 		return mock(EncryptedNodeLongReturnCodeSharesService.class);
 	}
 
-	//	@Bean
-	//	public CombineEncLongCodeSharesService combineEncLongCodeSharesService() {
-	//		return new CombineEncLongCodeSharesService();
-	//	}
-
 	@Bean
 	public VotingCardSetDownloadService votingCardSetDownloadService(
 			final IdleStatusService idleStatusService,

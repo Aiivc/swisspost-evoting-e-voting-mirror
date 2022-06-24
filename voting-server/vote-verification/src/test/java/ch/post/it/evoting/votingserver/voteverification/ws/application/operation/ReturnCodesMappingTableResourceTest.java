@@ -120,7 +120,7 @@ class ReturnCodesMappingTableResourceTest {
 				() -> returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
 						setupComponentCMTablePayload, httpServletRequest));
 
-		final String errorMessage = String.format("Signature of payload %s is invalid. [electionEventId: %s, verificationCardSetId: : %s]",
+		final String errorMessage = String.format("Signature of payload %s is invalid. [electionEventId: %s, verificationCardSetId: %s]",
 				SetupComponentCMTablePayload.class.getSimpleName(), setupComponentCMTablePayload.getElectionEventId(),
 				setupComponentCMTablePayload.getVerificationCardSetId());
 
@@ -136,8 +136,9 @@ class ReturnCodesMappingTableResourceTest {
 				() -> returnCodesMappingTableResource.saveReturnCodesMappingTable(trackingId, electionEventId, verificationCardSetId,
 						setupComponentCMTablePayload, httpServletRequest));
 
-		final String errorMessage = String.format("Couldn't verify the %s signature.",
-				SetupComponentCMTablePayload.class.getSimpleName());
+		final String errorMessage = String.format(
+				"Couldn't verify the signature of the setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
 
 		assertEquals(errorMessage, exception.getMessage());
 	}

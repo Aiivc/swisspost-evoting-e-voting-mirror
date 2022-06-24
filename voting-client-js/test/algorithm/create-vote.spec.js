@@ -87,7 +87,7 @@ describe('Create vote algorithm', function () {
 		const EL_pk_pk_ccr_group_error = "The election public key and the choice return codes" +
 			" encryption public key must have the same group.";
 		const s_id_length_error = "The number of selectable voting options must be greater than zero and less than or" +
-			" equal to the maximum value of voting options";
+			" equal to the maximum value of voting options.";
 
 		it('an election public key and encryption public keys of different groups', function () {
 			const differentGroupGqElements = otherGqGroupGenerator.genRandomGqElements(2);

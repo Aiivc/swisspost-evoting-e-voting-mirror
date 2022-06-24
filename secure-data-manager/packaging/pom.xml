@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.15.0.6</version>
+		<version>0.15.1.0</version>
 	</parent>
 
 	<artifactId>packaging</artifactId>
@@ -38,8 +38,7 @@
 		<dependency>
 			<groupId>ch.post.it.evoting.securedatamanager</groupId>
 			<artifactId>backend</artifactId>
-			<version>${project.version}</version>
-			<type>pom</type>
+			<type>jar</type>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.securedatamanager</groupId>
@@ -117,6 +116,10 @@
 				</executions>
 			</plugin>
 			<plugin>
+				<groupId>io.github.zlika</groupId>
+				<artifactId>reproducible-build-maven-plugin</artifactId>
+			</plugin>
+			<plugin>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<configuration>
 					<descriptors>
@@ -132,26 +135,6 @@
 							<goal>single</goal>
 						</goals>
 						<phase>package</phase>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>io.github.zlika</groupId>
-				<artifactId>reproducible-build-maven-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>strip-jar</id>
-						<phase>package</phase>
-						<goals>
-							<goal>strip-jar</goal>
-						</goals>
-					</execution>
-					<execution>
-						<id>strip-archive</id>
-						<phase>pre-integration-test</phase>
-						<goals>
-							<goal>strip-jar</goal>
-						</goals>
 					</execution>
 				</executions>
 			</plugin>

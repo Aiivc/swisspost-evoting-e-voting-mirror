@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -54,7 +54,7 @@ public class ElectionEventContextPayloadFileRepository {
 	public Path save(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
 
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 
 		final Path electionEventPath = pathResolver.resolveElectionEventPath(electionEventId);
 		final Path payloadPath = electionEventPath.resolve(PAYLOAD_FILE_NAME);

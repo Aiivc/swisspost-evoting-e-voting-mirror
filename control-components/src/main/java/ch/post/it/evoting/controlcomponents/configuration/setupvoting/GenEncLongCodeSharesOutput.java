@@ -9,8 +9,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -45,12 +43,12 @@ public class GenEncLongCodeSharesOutput {
 			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> exponentiatedEncryptedHashedConfirmationKeys,
 			final List<ExponentiationProof> proofsCorrectExponentiationConfirmationKeys) {
 
-		this.voterChoiceReturnCodeGenerationPublicKeys = ImmutableList.copyOf(voterChoiceReturnCodeGenerationPublicKeys);
-		this.voterVoteCastReturnCodeGenerationPublicKeys = ImmutableList.copyOf(voterVoteCastReturnCodeGenerationPublicKeys);
+		this.voterChoiceReturnCodeGenerationPublicKeys = List.copyOf(voterChoiceReturnCodeGenerationPublicKeys);
+		this.voterVoteCastReturnCodeGenerationPublicKeys = List.copyOf(voterVoteCastReturnCodeGenerationPublicKeys);
 		this.exponentiatedEncryptedHashedPartialChoiceReturnCodes = GroupVector.from(exponentiatedEncryptedHashedPartialChoiceReturnCodes);
-		this.proofsCorrectExponentiationPartialChoiceReturnCodes = ImmutableList.copyOf(proofsCorrectExponentiationPartialChoiceReturnCodes);
+		this.proofsCorrectExponentiationPartialChoiceReturnCodes = List.copyOf(proofsCorrectExponentiationPartialChoiceReturnCodes);
 		this.exponentiatedEncryptedHashedConfirmationKeys = GroupVector.from(exponentiatedEncryptedHashedConfirmationKeys);
-		this.proofsCorrectExponentiationConfirmationKeys = ImmutableList.copyOf(proofsCorrectExponentiationConfirmationKeys);
+		this.proofsCorrectExponentiationConfirmationKeys = List.copyOf(proofsCorrectExponentiationConfirmationKeys);
 	}
 
 	public final List<GqElement> getVoterChoiceReturnCodeGenerationPublicKeys() {

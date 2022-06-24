@@ -67,7 +67,7 @@ class ControlComponentPublicKeysServiceTest {
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException {
 		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-		gqGroup = GroupTestData.getGqGroup();
+		gqGroup = SerializationUtils.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(

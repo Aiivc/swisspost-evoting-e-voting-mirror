@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -18,14 +18,16 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -38,6 +40,7 @@ import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
+import ch.post.it.evoting.securedatamanager.services.application.service.EntityHelper;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
@@ -47,26 +50,29 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 @ConditionalOnProperty("role.isConfig")
 public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
-	private final VotingCardSetRepository votingCardSetRepository;
-	private final StartVotingKeyService startVotingKeyService;
-	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
+	private final EntityHelper entityHelper;
 	private final GenCredDatAlgorithm genCredDatAlgorithm;
+	private final StartVotingKeyService startVotingKeyService;
+	private final VotingCardSetRepository votingCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
+	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
 	public SetupComponentVerificationCardKeystoresPayloadGenerationService(
-			final VotingCardSetRepository votingCardSetRepository,
-			final StartVotingKeyService startVotingKeyService,
-			final VerificationCardSecretKeyService verificationCardSecretKeyService,
+			final EntityHelper entityHelper,
 			final GenCredDatAlgorithm genCredDatAlgorithm,
+			final StartVotingKeyService startVotingKeyService,
+			final VotingCardSetRepository votingCardSetRepository,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
+			final VerificationCardSecretKeyService verificationCardSecretKeyService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService) {
-		this.votingCardSetRepository = votingCardSetRepository;
-		this.startVotingKeyService = startVotingKeyService;
-		this.verificationCardSecretKeyService = verificationCardSecretKeyService;
+		this.entityHelper = entityHelper;
 		this.genCredDatAlgorithm = genCredDatAlgorithm;
+		this.startVotingKeyService = startVotingKeyService;
+		this.votingCardSetRepository = votingCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
+		this.verificationCardSecretKeyService = verificationCardSecretKeyService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 	}
 
@@ -99,7 +105,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 					loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId);
 			final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = setupComponentTallyDataPayload.getPrimesMappingTable().getPTable();
 
-			final GroupVector<GqElement, GqGroup> encodedVotingOptions = pTable.stream()
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.stream()
 					.map(PrimesMappingTableEntry::encodedVotingOption)
 					.collect(GroupVector.toGroupVector());
 
@@ -122,13 +128,18 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 					.map(verificationCardId -> startVotingKeyService.load(electionEventId, verificationCardSetId, verificationCardId))
 					.toList();
 
+			final Ballot ballot = entityHelper.getBallotFromVotingCardSet(electionEventId, votingCardSetId);
+			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+
 			final GenCredDatContext genCredDatContext = new GenCredDatContext.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions)
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions)
+					.setCorrectnessInformationSelections(getCorrectnessInformationSelections(combinedCorrectnessInformation))
+					.setCorrectnessInformationVotingOptions(getCorrectnessInformationVotingOptions(combinedCorrectnessInformation))
 					.build();
 
 			final GenCredDatInput genCredDatInput = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
@@ -149,10 +160,11 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload = new SetupComponentVerificationCardKeystoresPayload(
 				electionEventId, verificationCardSetId, verificationCardKeystores);
 
+		final Hashable hashable = ChannelSecurityContextData.setupComponentVerificationCardKeystores(electionEventId, verificationCardSetId);
+
 		final byte[] signature;
 		try {
-			signature = signatureKeystoreService.generateSignature(setupComponentVerificationCardKeystoresPayload,
-					ChannelSecurityContextData.setupComponentVerificationCardKeyStores(electionEventId, verificationCardSetId));
+			signature = signatureKeystoreService.generateSignature(setupComponentVerificationCardKeystoresPayload, hashable);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format(
@@ -195,5 +207,19 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		}
 
 		return setupComponentTallyDataPayload;
+	}
+
+	private List<String> getCorrectnessInformationSelections(final CombinedCorrectnessInformation combinedCorrectnessInformation) {
+		return IntStream.range(0, combinedCorrectnessInformation.getTotalNumberOfSelections())
+				.boxed()
+				.map(combinedCorrectnessInformation::getCorrectnessIdForSelectionIndex)
+				.toList();
+	}
+
+	private List<String> getCorrectnessInformationVotingOptions(final CombinedCorrectnessInformation combinedCorrectnessInformation) {
+		return IntStream.range(0, combinedCorrectnessInformation.getTotalNumberOfVotingOptions())
+				.boxed()
+				.map(combinedCorrectnessInformation::getCorrectnessIdForVotingOptionIndex)
+				.toList();
 	}
 }

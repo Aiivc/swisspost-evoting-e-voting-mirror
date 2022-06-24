@@ -129,9 +129,9 @@ public class PlatformHealthResource {
 				LOGGER.error(String.format("Error trying to consume error message for checking the health of context %s.", contextName));
 			}
 		} else {
-			LOGGER.error("Error trying to call to end-point for checking the health of context {}.", contextName);
+			LOGGER.debug("Error trying to call to end-point for checking the health of context {}.", contextName);
 		}
-		LOGGER.error("Error trying to call to end-point for checking the health of context {}.", contextName);
+		LOGGER.debug("Error trying to call to end-point for checking the health of context {}.", contextName);
 		return new HealthCheckStatus(
 				Collections.singletonMap(HealthCheckValidationType.STATUS, HealthCheck.HealthCheckResult.unhealthy(rfE.getMessage())));
 	}

@@ -78,7 +78,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 		electionContextService.save(electionEventContext);
 
 		// Save verification card sets.
-		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.getVerificationCardSetContexts();
+		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
 		verificationCardSetContexts.forEach(verificationCardSetContext -> {
 			final String verificationCardSetId = verificationCardSetContext.verificationCardSetId();
 			final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.admin;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.io.InputStream;
 
@@ -34,10 +34,8 @@ import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.Rest
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
-import ch.post.it.evoting.votingserver.commons.util.PropertiesFileReader;
 
 import okhttp3.RequestBody;
-import okhttp3.ResponseBody;
 
 /**
  * Web service for handling verification card data resources.
@@ -47,57 +45,20 @@ import okhttp3.ResponseBody;
 @Path(VerificationCardDataResource.RESOURCE_PATH)
 public class VerificationCardDataResource {
 
-	static final String SAVE_VERIFICATION_CARD_DATA = "tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/adminboard/{adminBoardId}";
-
 	static final String RESOURCE_PATH = "/vv/verificationcarddata";
-	private static final String QUERY_PARAMETER_TENANT_ID = "tenantId";
 	private static final String QUERY_PARAMETER_ELECTION_EVENT_ID = "electionEventId";
 	private static final String QUERY_PARAMETER_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
-	private static final String QUERY_PARAMETER_ADMIN_BOARD_ID = "adminBoardId";
-
-	private static final PropertiesFileReader PROPERTIES = PropertiesFileReader.getInstance();
-
-	static final String VERIFICATION_CARD_DATA_PATH = PROPERTIES.getPropertyValue("VERIFICATION_CARD_DATA_PATH");
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerificationCardDataResource.class);
-	private final XForwardedForFactory xForwardedForFactory = XForwardedForFactoryImpl.getInstance();
-	private final VoteVerificationAdminClient voteVerificationAdminClient;
+
 	private final TrackIdGenerator trackIdGenerator;
+	private final VoteVerificationAdminClient voteVerificationAdminClient;
+	private final XForwardedForFactory xForwardedForFactory = XForwardedForFactoryImpl.getInstance();
 
 	@Inject
-	VerificationCardDataResource(VoteVerificationAdminClient voteVerificationAdminClient, TrackIdGenerator trackIdGenerator) {
-		this.voteVerificationAdminClient = voteVerificationAdminClient;
+	VerificationCardDataResource(final TrackIdGenerator trackIdGenerator,
+			final VoteVerificationAdminClient voteVerificationAdminClient) {
 		this.trackIdGenerator = trackIdGenerator;
-	}
-
-	@POST
-	@Path(SAVE_VERIFICATION_CARD_DATA)
-	@Consumes("text/csv")
-	public Response saveVerificationCardData(
-			@PathParam(QUERY_PARAMETER_TENANT_ID)
-			final String tenantId,
-			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@PathParam(QUERY_PARAMETER_VERIFICATION_CARD_SET_ID)
-			final String verificationCardSetId,
-			@PathParam(QUERY_PARAMETER_ADMIN_BOARD_ID)
-			final String adminBoardId,
-			@NotNull
-			final InputStream data,
-			@Context
-			final HttpServletRequest request) {
-		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
-		String trackingId = trackIdGenerator.generate();
-
-		RequestBody body = new InputStreamTypedOutput("text/csv", data);
-
-		try (ResponseBody responseBody = RetrofitConsumer.processResponse(voteVerificationAdminClient
-				.saveVerificationCardData(VERIFICATION_CARD_DATA_PATH, tenantId, electionEventId, verificationCardSetId, adminBoardId, xForwardedFor,
-						trackingId, body))) {
-			return Response.ok().build();
-		} catch (RetrofitException rfE) {
-			LOGGER.error("Error trying to save verification card data.", rfE);
-			return Response.status(rfE.getHttpCode()).build();
-		}
+		this.voteVerificationAdminClient = voteVerificationAdminClient;
 	}
 
 	@POST

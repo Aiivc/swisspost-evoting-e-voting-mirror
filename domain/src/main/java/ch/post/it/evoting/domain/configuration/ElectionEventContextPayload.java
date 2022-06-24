@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -53,6 +54,8 @@ public class ElectionEventContextPayload implements SignedPayload {
 	public ElectionEventContextPayload(final GqGroup encryptionGroup, final ElectionEventContext electionEventContext) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.electionEventContext = checkNotNull(electionEventContext);
+		checkArgument(encryptionGroup.equals(electionEventContext.choiceReturnCodesEncryptionPublicKey().getGroup()),
+				"The groups of the election event context payload and the choice return codes encryption public key of the election event context must be equal.");
 	}
 
 	public GqGroup getEncryptionGroup() {
@@ -72,12 +75,12 @@ public class ElectionEventContextPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		return List.of(encryptionGroup, electionEventContext);
 	}
 
 	@Override
-	public boolean equals(Object o) {
+	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
 		}

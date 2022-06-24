@@ -35,7 +35,7 @@ public class ControlComponenthlVCCSharePayloadDeserializer extends JsonDeseriali
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ControlComponenthlVCCPayload(gqGroup, nodeId, hashLongVoteCastCodeShare, node.get("requestId").asText(), confirmationKey,
+		return new ControlComponenthlVCCPayload(gqGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey,
 				signature);
 	}
 }

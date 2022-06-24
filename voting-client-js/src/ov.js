@@ -85,7 +85,6 @@ const OV = {
 	parseTokenResponse: require('./parsers/auth-token.js').validateAuthTokenResponse,
 	parseToken: require('./parsers/auth-token.js').validateAuthToken,
 	parseCastResponse: require('./parsers/cast-response.js'),
-	parseVerificationCard: require('./parsers/verification-card.js'),
 	parseCredentials: require('./parsers/credential-extractor.js'),
 
 	// certificate chain validation

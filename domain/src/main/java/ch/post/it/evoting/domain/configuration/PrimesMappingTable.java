@@ -19,9 +19,9 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 /**
  * Represents the primes mapping table - pTable = ((v<sub>0</sub>, p&#771;<sub>0</sub>),...,(v<sub>n-1</sub>, p&#771;<sub>n-1</sub>)) - an ordered
@@ -57,7 +57,7 @@ public class PrimesMappingTable implements HashableList {
 	public static PrimesMappingTable from(final List<PrimesMappingTableEntry> primesMappingTableEntries) {
 		final List<PrimesMappingTableEntry> primesMappingTableEntriesCopy = List.copyOf(checkNotNull(primesMappingTableEntries));
 
-		final Set<GqElement> encodedVotingOptions = primesMappingTableEntriesCopy.stream()
+		final Set<PrimeGqElement> encodedVotingOptions = primesMappingTableEntriesCopy.stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(Collectors.toSet());
 

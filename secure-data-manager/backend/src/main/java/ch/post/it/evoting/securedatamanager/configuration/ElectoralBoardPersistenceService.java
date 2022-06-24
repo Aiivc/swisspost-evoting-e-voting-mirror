@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -18,12 +18,12 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -91,8 +91,7 @@ public class ElectoralBoardPersistenceService {
 		checkNotNull(choiceReturnCodesEncryptionPublicKey);
 		checkNotNull(electionPublicKey);
 		checkNotNull(electoralBoardPublicKey);
-		final ImmutableList<byte[]> immutableHashes = ImmutableList.copyOf(
-				checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList());
+		final List<byte[]> immutableHashes = List.copyOf(checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList());
 		immutableHashes.forEach(Preconditions::checkNotNull);
 		immutableHashes.forEach(hash -> checkArgument(hash.length > 0));
 
@@ -116,12 +115,14 @@ public class ElectoralBoardPersistenceService {
 		LOGGER.info("Election event context payload successfully persisted. [electionEventId: {}]", electionEventId);
 	}
 
-	private ElectoralBoardHashesPayload createElectoralBoardHashesPayload(final String electionEventId, final ImmutableList<byte[]> immutableHashes) {
+	private ElectoralBoardHashesPayload createElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> immutableHashes) {
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload = new ElectoralBoardHashesPayload(electionEventId, immutableHashes);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.electoralBoardHashes(electionEventId);
+
 		final byte[] signature;
 		try {
-			signature = signatureKeystoreServiceSdmConfig.generateSignature(electoralBoardHashesPayload,
-					ChannelSecurityContextData.electoralBoardHashes(electionEventId));
+			signature = signatureKeystoreServiceSdmConfig.generateSignature(electoralBoardHashesPayload, additionalContextData);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign electoral board hashes payload. [electionEventId: %s]", electionEventId));
 		}
@@ -132,17 +133,21 @@ public class ElectoralBoardPersistenceService {
 	}
 
 	private ElectionEventContextPayload createElectionEventContextPayload(final GqGroup group, final ElectionEventContext electionEventContext) {
-		final String electionEventId = electionEventContext.getElectionEventId();
+		final String electionEventId = electionEventContext.electionEventId();
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(group, electionEventContext);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+
 		final byte[] signature;
 		try {
-			signature = signatureKeystoreServiceSdmConfig.generateSignature(electionEventContextPayload,
-					ChannelSecurityContextData.setupComponentPublicKeys(electionEventId));
+			signature = signatureKeystoreServiceSdmConfig.generateSignature(electionEventContextPayload, additionalContextData);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign election event context payload. [electionEventId: %s]", electionEventId));
 		}
+
 		final CryptoPrimitivesSignature electionEventContextPayloadSignature = new CryptoPrimitivesSignature(signature);
 		electionEventContextPayload.setSignature(electionEventContextPayloadSignature);
+
 		return electionEventContextPayload;
 	}
 

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -51,12 +51,12 @@ public class EncryptedVerifiableVoteService {
 
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
 
-		byte[] serializedEncodeEncryptedVote;
-		byte[] serializedExponentiatedEncryptedVote;
-		byte[] serializedEncryptedPartialChoiceReturnCodes;
-		byte[] serializedExponentiationProof;
-		byte[] serializedPlaintextEqualityProof;
-		byte[] serializedContextIds;
+		final byte[] serializedEncodeEncryptedVote;
+		final byte[] serializedExponentiatedEncryptedVote;
+		final byte[] serializedEncryptedPartialChoiceReturnCodes;
+		final byte[] serializedExponentiationProof;
+		final byte[] serializedPlaintextEqualityProof;
+		final byte[] serializedContextIds;
 		try {
 			serializedContextIds = objectMapper.writeValueAsBytes(contextIds);
 			serializedEncodeEncryptedVote = objectMapper.writeValueAsBytes(encryptedVerifiableVote.encryptedVote());
@@ -100,30 +100,6 @@ public class EncryptedVerifiableVoteService {
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		return deserializeEncryptedVerifiableVote(encryptedVerifiableVoteEntity, encryptionGroup);
-	}
-
-	@Transactional
-	public ElGamalMultiRecipientCiphertext getEncryptedVote(final String verificationCardId) {
-		validateUUID(verificationCardId);
-
-		final EncryptedVerifiableVoteEntity encryptedVerifiableVoteEntity = encryptedVerifiableVoteRepository.findByVerificationCardId(
-						verificationCardId)
-				.orElseThrow(() -> new IllegalStateException(
-						String.format("Encrypted verifiable vote not found. [verificationCardId: %s]", verificationCardId)));
-
-		final VerificationCardSetEntity verificationCardSetEntity = encryptedVerifiableVoteEntity.getVerificationCardEntity()
-				.getVerificationCardSetEntity();
-		final String electionEventId = verificationCardSetEntity.getElectionEventEntity().getElectionEventId();
-
-		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
-
-		try {
-			return objectMapper.reader()
-					.withAttribute(GROUP, encryptionGroup)
-					.readValue(encryptedVerifiableVoteEntity.getEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
-		} catch (final IOException e) {
-			throw new UncheckedIOException("Failed to deserialize encrypted vote.", e);
-		}
 	}
 
 	@Transactional

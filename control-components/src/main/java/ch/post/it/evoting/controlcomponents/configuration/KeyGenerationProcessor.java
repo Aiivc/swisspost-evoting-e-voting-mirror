@@ -32,6 +32,7 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -86,13 +87,13 @@ public class KeyGenerationProcessor {
 		final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload = objectMapper.readValue(messageBytes,
 				ControlComponentKeyGenerationRequestPayload.class);
 
-		final String electionEventId = controlComponentKeyGenerationRequestPayload.electionEventId();
-		LOGGER.info("Received key generation request. [contextId: {}, correlationId: {}, nodeId {}]", electionEventId, correlationId, nodeId);
+		final String contextId = controlComponentKeyGenerationRequestPayload.electionEventId();
+		LOGGER.info("Received key generation request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		// Process key generation payload.
 		final ExactlyOnceCommand exactlyOnceCommand = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
-				.setContextId(electionEventId)
+				.setContextId(contextId)
 				.setContext(Context.CONFIGURATION_RETURN_CODES_GEN_KEYS_CCR.toString())
 				.setTask(() -> generateKeysPayload(controlComponentKeyGenerationRequestPayload))
 				.setRequestContent(messageBytes)
@@ -102,7 +103,7 @@ public class KeyGenerationProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("CCR generation key response sent. [contextIds: {}]", electionEventId);
+		LOGGER.info("CCR generation key response sent. [contextId: {}]", contextId);
 	}
 
 	private byte[] generateKeysPayload(final ControlComponentKeyGenerationRequestPayload controlComponentKeyGenerationRequestPayload) {
@@ -119,9 +120,9 @@ public class KeyGenerationProcessor {
 		// Create and sign payload.
 		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionParameters,
 				electionEventId, controlComponentPublicKeys);
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPublicKeys(nodeId, electionEventId);
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentPublicKeysPayload,
-					ChannelSecurityContextData.controlComponentKeys(nodeId, electionEventId));
+			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentPublicKeysPayload, additionalContextData);
 			controlComponentPublicKeysPayload.setSignature(new CryptoPrimitivesSignature(signature));
 
 			LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}]", electionEventId);

@@ -88,13 +88,12 @@ class MixDecryptProcessor {
 		final MixDecryptOnlineRequestPayload mixDecryptOnlineRequestPayload = objectMapper.readValue(messageBytes,
 				MixDecryptOnlineRequestPayload.class);
 
+		mixDecryptOnlineRequestPayload.controlComponentShufflePayloads().forEach(this::verifySignature);
+
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
 		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 
-		// Verify shufflePayloads signature
-		mixDecryptOnlineRequestPayload.shufflePayloads().forEach(this::verifySignature);
-
-		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
+		final String contextId = String.join("-", electionEventId, ballotBoxId);
 		LOGGER.info("Received mix decrypt request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		final ExactlyOnceCommand exactlyOnceTask = new ExactlyOnceCommand.Builder()
@@ -117,9 +116,10 @@ class MixDecryptProcessor {
 		final String electionEventId = mixDecryptOnlineRequestPayload.electionEventId();
 		final String ballotBoxId = mixDecryptOnlineRequestPayload.ballotBoxId();
 		final String contextId = String.join("-", Arrays.asList(electionEventId, ballotBoxId));
-		final List<ControlComponentShufflePayload> shufflePayloads = mixDecryptOnlineRequestPayload.shufflePayloads();
+		final List<ControlComponentShufflePayload> controlComponentShufflePayloads = mixDecryptOnlineRequestPayload.controlComponentShufflePayloads();
 
-		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId, shufflePayloads);
+		final MixDecryptServiceOutput mixDecryptServiceOutput = mixDecryptService.performMixDecrypt(electionEventId, ballotBoxId,
+				controlComponentShufflePayloads);
 
 		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
 		final ControlComponentShufflePayload shufflePayload = mixDecryptServiceOutput.controlComponentShufflePayload();
@@ -164,21 +164,20 @@ class MixDecryptProcessor {
 
 		final CryptoPrimitivesSignature signature = payload.getSignature();
 
-		checkState(signature != null, "The signature of the control component shuffle payload is null. [electionEventId: %s, ballotBoxId: %s]",
-				electionEventId, ballotBoxId);
+		checkState(signature != null, "The signature of the control component shuffle payload is null. %s", contextMessage);
 
-		final boolean signatureValid;
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentShuffle(payloadNodeId, electionEventId, ballotBoxId);
+
+		final boolean isSignatureValid;
 		try {
-			signatureValid = signatureKeystoreService.verifySignature(
-					Alias.getControlComponentByNodeId(payloadNodeId),
-					payload,
-					ChannelSecurityContextData.controlComponentShuffle(payloadNodeId, electionEventId, ballotBoxId),
-					signature.signatureContents());
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(payloadNodeId), payload,
+					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of %s. %s", payload.getClass().getSimpleName(), contextMessage));
 		}
-		if (!signatureValid) {
+
+		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(ControlComponentShufflePayload.class, contextMessage);
 		}
 	}

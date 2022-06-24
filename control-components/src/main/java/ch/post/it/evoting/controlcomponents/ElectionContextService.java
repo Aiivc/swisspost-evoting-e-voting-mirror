@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.io.IOException;
@@ -51,22 +51,22 @@ public class ElectionContextService {
 		checkNotNull(electionEventContext);
 
 		// Save election event context entity.
-		byte[] serializedCombinedControlComponentPublicKeys;
-		byte[] serializedElectoralBoardPublicKey;
-		byte[] serializedElectionPublicKey;
-		byte[] serializedChoiceReturnCodesPublicKey;
+		final byte[] serializedCombinedControlComponentPublicKeys;
+		final byte[] serializedElectoralBoardPublicKey;
+		final byte[] serializedElectionPublicKey;
+		final byte[] serializedChoiceReturnCodesPublicKey;
 		try {
 			serializedCombinedControlComponentPublicKeys = objectMapper.writeValueAsBytes(
-					electionEventContext.getCombinedControlComponentPublicKeys());
-			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectoralBoardPublicKey());
-			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getElectionPublicKey());
-			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.getChoiceReturnCodesEncryptionPublicKey());
+					electionEventContext.combinedControlComponentPublicKeys());
+			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electoralBoardPublicKey());
+			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electionPublicKey());
+			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey());
 
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to serialize election event context.", e);
 		}
 
-		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventContext.getElectionEventId());
+		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventContext.electionEventId());
 
 		final ElectionContextEntity electionContextEntity = new ElectionContextEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
@@ -74,13 +74,13 @@ public class ElectionContextService {
 				.setElectoralBoardPublicKey(serializedElectoralBoardPublicKey)
 				.setElectionPublicKey(serializedElectionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(serializedChoiceReturnCodesPublicKey)
-				.setStartTime(electionEventContext.getStartTime())
-				.setFinishTime(electionEventContext.getFinishTime())
+				.setStartTime(electionEventContext.startTime())
+				.setFinishTime(electionEventContext.finishTime())
 				.build();
 		electionContextRepository.save(electionContextEntity);
 
 		// Save ballot box entities.
-		ballotBoxService.saveFromContexts(electionEventContext.getVerificationCardSetContexts());
+		ballotBoxService.saveFromContexts(electionEventContext.verificationCardSetContexts());
 	}
 
 	@Transactional

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.batch.batch.writers;
 
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.nio.file.Files;
@@ -87,7 +86,7 @@ public class VoterInformationWriterTest {
 	private GeneratedVotingCardOutput createOutput() {
 		return GeneratedVotingCardOutput
 				.success(votingCardId, votingCardSetId, ballotId, ballotBoxId, credentialId, electionEventId, verificationCardId,
-						verificationCardSetId, null, null, null, null, null);
+						verificationCardSetId, null, null, null, null);
 	}
 
 }

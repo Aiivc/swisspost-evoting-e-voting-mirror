@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -48,9 +48,7 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this.electionEventId = validateUUID(electionEventId);
-		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.longVoteCastReturnCodesAllowList = checkNotNull(longVoteCastReturnCodesAllowList);
+		this(electionEventId, verificationCardSetId, longVoteCastReturnCodesAllowList);
 		this.signature = checkNotNull(signature);
 	}
 
@@ -58,7 +56,7 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 			final List<String> longVoteCastReturnCodesAllowList) {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
-		this.longVoteCastReturnCodesAllowList = checkNotNull(longVoteCastReturnCodesAllowList);
+		this.longVoteCastReturnCodesAllowList = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
 	}
 
 	public String getElectionEventId() {
@@ -70,7 +68,7 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 	}
 
 	public List<String> getLongVoteCastReturnCodesAllowList() {
-		return longVoteCastReturnCodesAllowList;
+		return List.copyOf(longVoteCastReturnCodesAllowList);
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -82,12 +80,14 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
+	public List<Hashable> toHashableForm() {
 		final List<HashableString> hashableLongVoteCastReturnCodesAllowList = longVoteCastReturnCodesAllowList.stream()
 				.map(HashableString::from)
 				.toList();
 
-		return List.of(HashableString.from(electionEventId), HashableString.from(verificationCardSetId),
+		return List.of(
+				HashableString.from(electionEventId),
+				HashableString.from(verificationCardSetId),
 				HashableList.from(hashableLongVoteCastReturnCodesAllowList));
 	}
 

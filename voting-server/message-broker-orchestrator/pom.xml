@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.15.0.6</version>
+		<version>0.15.1.0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.messagebrokerorchestrator</groupId>
@@ -167,7 +167,10 @@
 			<type>test-jar</type>
 			<scope>test</scope>
 		</dependency>
-
+		<dependency>
+			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
+			<artifactId>commons-infrastructure</artifactId>
+		</dependency>
 	</dependencies>
 
 	<build>

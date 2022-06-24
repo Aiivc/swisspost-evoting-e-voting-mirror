@@ -87,7 +87,7 @@ class ElectionEventContextResourceTest {
 			electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
 		}
 
-		electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		tenantId = electionEventId;
 		verificationCardSetId = electionEventId;
 	}
@@ -134,7 +134,7 @@ class ElectionEventContextResourceTest {
 	void retrieveVotingClientPublicKeysHappyPath() throws ResourceNotFoundException, ApplicationException, IOException {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(electionEventContextPayload.getEncryptionGroup(),
-				electionEventContext.getElectionPublicKey(), electionEventContext.getChoiceReturnCodesEncryptionPublicKey());
+				electionEventContext.electionPublicKey(), electionEventContext.choiceReturnCodesEncryptionPublicKey());
 
 		final String expected = DomainObjectMapper.getNewInstance().writeValueAsString(votingClientPublicKeys);
 

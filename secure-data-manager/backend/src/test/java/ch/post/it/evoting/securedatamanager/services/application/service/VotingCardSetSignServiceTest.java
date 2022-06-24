@@ -85,7 +85,7 @@ class VotingCardSetSignServiceTest extends VotingCardSetServiceTestBase {
 	}
 
 	private void verifyVoteVerificationCSVs(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {
-		verifyDataCSVs(publicKey, outputPath, "voteVerification", "9a0");
+		verifyDataCSVs(publicKey, outputPath, "voteVerification", "e8c82c55701c4bbdbef2cd8a675549d1");
 	}
 
 	private void verifyVoterMaterialCSVs(final PublicKey publicKey, final Path outputPath) throws IOException, GeneralCryptoLibException {

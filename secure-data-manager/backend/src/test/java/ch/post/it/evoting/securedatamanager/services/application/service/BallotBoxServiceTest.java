@@ -17,7 +17,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.PublicKey;
+import java.util.List;
 
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -40,6 +42,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
 
 class BallotBoxServiceTest {
 
+	public static final String BALLOT_BOX_READY = "{\"result\": [{\"id\": \"96e\", \"ballot\" : { " + "\"id\": \"96f\"}, \"status\": \"READY\"}]}";
 	private static final String BALLOT_BOX_ID = "96e";
 	private static final String BALLOT_ID = "96f";
 	private static final String ELECTION_EVENT_ID = "989";
@@ -64,9 +67,28 @@ class BallotBoxServiceTest {
 	}
 
 	@Test
+	void getBallotBoxesId() {
+		// given
+		when(ballotBoxRepositoryMock.list(anyMap())).thenReturn(BALLOT_BOX_READY);
+		when(pathResolver.resolveBallotBoxPath(any(), any(), any())).thenReturn(Paths.get(
+				"src/test/resources/ballotboxservice/" + ELECTION_EVENT_ID + "/ONLINE/electionInformation/ballots/" + BALLOT_ID + "/ballotBoxes/"
+						+ BALLOT_BOX_ID));
+		when(statusServiceMock.updateWithSynchronizedStatus(Status.SIGNED.name(), BALLOT_BOX_ID, ballotBoxRepositoryMock, SynchronizeStatus.PENDING))
+				.thenReturn("");
+
+		// when
+		final List<String> ballotBoxes = ballotBoxService.getBallotBoxesId("12e590cc85ad49af96b15ca761dfe49d");
+
+		// then
+		Assertions.assertThat(ballotBoxes)
+				.isNotNull()
+				.hasSize(1)
+				.containsExactly("96e");
+	}
+
+	@Test
 	void sign() throws IOException, GeneralCryptoLibException {
-		final String ballotBoxREADY = "{\"result\": [{\"id\": \"96e\", \"ballot\" : { " + "\"id\": \"96f\"}, \"status\": \"READY\"}]}";
-		when(ballotBoxRepositoryMock.list(anyMap())).thenReturn(ballotBoxREADY);
+		when(ballotBoxRepositoryMock.list(anyMap())).thenReturn(BALLOT_BOX_READY);
 		when(pathResolver.resolveBallotBoxPath(any(), any(), any())).thenReturn(Paths.get(
 				"src/test/resources/ballotboxservice/" + ELECTION_EVENT_ID + "/ONLINE/electionInformation/ballots/" + BALLOT_ID + "/ballotBoxes/"
 						+ BALLOT_BOX_ID));

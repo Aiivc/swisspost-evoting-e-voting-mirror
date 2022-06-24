@@ -17,48 +17,42 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
-@JsonPropertyOrder({ "encryptionGroup", "confirmationKey", "requestId", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "confirmationKey", "signature" })
 @JsonDeserialize(using = VotingServerConfirmPayloadDeserializer.class)
 public class VotingServerConfirmPayload implements SignedPayload {
 
 	@JsonProperty
 	private final GqGroup encryptionGroup;
+
 	@JsonProperty
 	private final ConfirmationKey confirmationKey;
-	@JsonProperty
-	private final String requestId;
+
 	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
 	public VotingServerConfirmPayload(
+
 			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
+
 			@JsonProperty("confirmationKey")
 			final ConfirmationKey confirmationKey,
-			@JsonProperty("requestId")
-			final String requestId,
+
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 
-		this(encryptionGroup, confirmationKey, requestId);
-
+		this(encryptionGroup, confirmationKey);
 		this.signature = checkNotNull(signature);
 	}
 
-	public VotingServerConfirmPayload(final GqGroup encryptionGroup, ConfirmationKey confirmationKey, final String requestId) {
-		checkNotNull(encryptionGroup);
-		checkNotNull(confirmationKey);
-		checkNotNull(requestId);
+	public VotingServerConfirmPayload(final GqGroup encryptionGroup, final ConfirmationKey confirmationKey) {
+		this.encryptionGroup = checkNotNull(encryptionGroup);
+		this.confirmationKey = checkNotNull(confirmationKey);
 
 		checkArgument(encryptionGroup.equals(confirmationKey.element().getGroup()), "The confirmation key must be in the encryption group");
-
-		this.encryptionGroup = encryptionGroup;
-		this.confirmationKey = confirmationKey;
-		this.requestId = requestId;
 	}
 
 	public GqGroup getEncryptionGroup() {
@@ -67,10 +61,6 @@ public class VotingServerConfirmPayload implements SignedPayload {
 
 	public ConfirmationKey getConfirmationKey() {
 		return confirmationKey;
-	}
-
-	public String getRequestId() {
-		return requestId;
 	}
 
 	public CryptoPrimitivesSignature getSignature() {
@@ -82,25 +72,25 @@ public class VotingServerConfirmPayload implements SignedPayload {
 	}
 
 	@Override
-	public boolean equals(Object o) {
+	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
 		}
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		VotingServerConfirmPayload that = (VotingServerConfirmPayload) o;
-		return encryptionGroup.equals(that.encryptionGroup) && confirmationKey.equals(that.confirmationKey) && requestId.equals(that.requestId)
+		final VotingServerConfirmPayload that = (VotingServerConfirmPayload) o;
+		return encryptionGroup.equals(that.encryptionGroup) && confirmationKey.equals(that.confirmationKey)
 				&& Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, confirmationKey, requestId, signature);
+		return Objects.hash(encryptionGroup, confirmationKey, signature);
 	}
 
 	@Override
-	public List<? extends Hashable> toHashableForm() {
-		return List.of(encryptionGroup, confirmationKey, HashableString.from(requestId));
+	public List<Hashable> toHashableForm() {
+		return List.of(encryptionGroup, confirmationKey);
 	}
 }

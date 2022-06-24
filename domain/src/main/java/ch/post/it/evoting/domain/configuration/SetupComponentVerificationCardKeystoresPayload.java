@@ -4,7 +4,7 @@
 
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -36,10 +36,13 @@ public class SetupComponentVerificationCardKeystoresPayload implements SignedPay
 	public SetupComponentVerificationCardKeystoresPayload(
 			@JsonProperty("electionEventId")
 			final String electionEventId,
+
 			@JsonProperty("verificationCardSetId")
 			final String verificationCardSetId,
+
 			@JsonProperty("verificationCardKeystores")
 			final List<VerificationCardKeystore> verificationCardKeystores,
+
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
 		this(electionEventId, verificationCardSetId, verificationCardKeystores);
@@ -85,7 +88,7 @@ public class SetupComponentVerificationCardKeystoresPayload implements SignedPay
 	}
 
 	@Override
-	public boolean equals(Object o) {
+	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
 		}

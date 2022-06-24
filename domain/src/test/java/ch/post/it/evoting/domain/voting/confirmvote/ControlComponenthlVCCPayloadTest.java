@@ -18,6 +18,7 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -36,7 +37,6 @@ class ControlComponenthlVCCPayloadTest {
 	private final String verificationCardSetId = random.genRandomBase16String(LENGTH).toLowerCase();
 	private final String verificationCardId = random.genRandomBase16String(LENGTH).toLowerCase();
 	private final String hashLongVoteCastCodeShare = random.genRandomBase64String(LENGTH);
-	private final String requestId = random.genRandomBase16String(5).toLowerCase();
 
 	@Nested
 	@DisplayName("Check constructor validation")
@@ -46,7 +46,7 @@ class ControlComponenthlVCCPayloadTest {
 		private final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("signature".getBytes(StandardCharsets.UTF_8));
 		private final Integer nodeId = 1;
 
-		private final GqGroup encryptionGroup =  GroupTestData.getGqGroup();
+		private final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 
 		private final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, new GqGroupGenerator(encryptionGroup).genMember());
 
@@ -56,51 +56,27 @@ class ControlComponenthlVCCPayloadTest {
 
 			assertAll(
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponenthlVCCPayload(null, nodeId, hashLongVoteCastCodeShare, requestId, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(null, nodeId, hashLongVoteCastCodeShare, confirmationKey, signature)),
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, null, requestId, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, null, confirmationKey, signature)),
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, null, confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, null, signature)),
 					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, requestId, null, signature)),
-					() -> assertThrows(NullPointerException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, requestId, confirmationKey, null))
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey, null))
 			);
 		}
 
 		@Test
 		@DisplayName("Check hashLongVoteCastCodeShare in format Base64")
 		void formatBase64() {
-			final String validBase64Value = "Ax/6" + "A+2w"; // Valid Base64 2 groups of 4 char in [A-Za-z0-9+/]
+			final String validBase64Value = "Ax/6A+2w";
+			final String invalidBase64Value = "$$";
 
 			assertAll(
-					// We have valid chars and in multiple of 4! OK
 					() -> assertDoesNotThrow(
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, validBase64Value, requestId, confirmationKey, signature)),
-
-					// Add one char [0-9] -> not multiple of 4! NOK
-					() -> assertThrows(IllegalArgumentException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, validBase64Value + "1", requestId, confirmationKey, signature)),
-
-					// Add 2 chars: a char [0-9] and one [a-z] -> not multiple of 4! NOK
-					() -> assertThrows(IllegalArgumentException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, validBase64Value + "1a", requestId, confirmationKey,signature)),
-
-					// Add 3 chars: a char [0-9], one [a-z], and one [A-Z] -> not multiple of 4! NOK
-					() -> assertThrows(IllegalArgumentException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, validBase64Value + "1ab", requestId, confirmationKey, signature)),
-
-					// Add 2 chars in [0-9] and 2 == as filling -> Is a multiple of 4! OK
-					() -> assertDoesNotThrow(
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, validBase64Value + "12==", requestId, confirmationKey, signature)),
-
-					// Add 3 chars in [0-9] and 1 = as filling -> Is a multiple of 4! OK
-					() -> assertDoesNotThrow(
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, validBase64Value + "123=", requestId, confirmationKey, signature)),
-
-					// A genRandomBase64String is OK
-					() -> assertDoesNotThrow(
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, requestId, confirmationKey, signature))
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, validBase64Value, confirmationKey, signature)),
+					() -> assertThrows(FailedValidationException.class,
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, nodeId, invalidBase64Value, confirmationKey, signature))
 			);
 		}
 
@@ -110,13 +86,17 @@ class ControlComponenthlVCCPayloadTest {
 
 			assertAll(
 					() -> assertThrows(IllegalArgumentException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, 0, hashLongVoteCastCodeShare, requestId, confirmationKey, signature)),
-					() -> assertDoesNotThrow(() -> new ControlComponenthlVCCPayload(encryptionGroup, 1, hashLongVoteCastCodeShare, requestId, confirmationKey, signature)),
-					() -> assertDoesNotThrow(() -> new ControlComponenthlVCCPayload(encryptionGroup, 2, hashLongVoteCastCodeShare, requestId, confirmationKey, signature)),
-					() -> assertDoesNotThrow(() -> new ControlComponenthlVCCPayload(encryptionGroup, 3, hashLongVoteCastCodeShare, requestId, confirmationKey, signature)),
-					() -> assertDoesNotThrow(() -> new ControlComponenthlVCCPayload(encryptionGroup, 4, hashLongVoteCastCodeShare, requestId,confirmationKey, signature)),
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 0, hashLongVoteCastCodeShare, confirmationKey, signature)),
+					() -> assertDoesNotThrow(
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 1, hashLongVoteCastCodeShare, confirmationKey, signature)),
+					() -> assertDoesNotThrow(
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 2, hashLongVoteCastCodeShare, confirmationKey, signature)),
+					() -> assertDoesNotThrow(
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 3, hashLongVoteCastCodeShare, confirmationKey, signature)),
+					() -> assertDoesNotThrow(
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 4, hashLongVoteCastCodeShare, confirmationKey, signature)),
 					() -> assertThrows(IllegalArgumentException.class,
-							() -> new ControlComponenthlVCCPayload(encryptionGroup, 5, hashLongVoteCastCodeShare, requestId, confirmationKey, signature))
+							() -> new ControlComponenthlVCCPayload(encryptionGroup, 5, hashLongVoteCastCodeShare, confirmationKey, signature))
 			);
 		}
 	}
@@ -126,12 +106,12 @@ class ControlComponenthlVCCPayloadTest {
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		final int nodeId = 1;
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-		GqElement gqElement = new GqGroupGenerator(encryptionGroup).genMember();
+		final GqElement gqElement = new GqGroupGenerator(encryptionGroup).genMember();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, gqElement);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
 		final ControlComponenthlVCCPayload responsePayload = new ControlComponenthlVCCPayload(encryptionGroup,
-				nodeId, hashLongVoteCastCodeShare, requestId, confirmationKey, signature);
-		ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+				nodeId, hashLongVoteCastCodeShare, confirmationKey, signature);
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final ControlComponenthlVCCPayload responsePayloadCycled = objectMapper.readValue(
 				objectMapper.writeValueAsBytes(responsePayload), ControlComponenthlVCCPayload.class);
 		assertEquals(responsePayload, responsePayloadCycled);

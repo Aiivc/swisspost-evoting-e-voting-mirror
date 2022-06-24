@@ -59,9 +59,10 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -111,7 +112,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 	@Spy
 	private final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-
+	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	@Mock
 	private BallotService ballotService;
 	@Mock
@@ -132,15 +133,12 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	private StartVotingKeyService startVotingKeyService;
 	@Mock
 	private VerificationCardSecretKeyService verificationCardSecretKeyService;
-
 	@InjectMocks
 	private VotingCardSetPrecomputationService votingCardSetPrecomputationService;
-
 	@Mock
 	private PathResolver pathResolver;
 	@Mock
 	private VotingCardSetRepository votingCardSetRepository;
-	private final ElGamal elGamal = ElGamalFactory.createElGamal();
 	@Mock
 	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 
@@ -322,12 +320,11 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 				Ballot.class);
 	}
 
-
 	private GenVerDatOutput getGenVerDatOutput(final String verificationCardId1, final String verificationCardId2, final String verificationCardId3) {
 		final List<String> verificationCardIds = List.of(verificationCardId1, verificationCardId2, verificationCardId3);
 		final List<String> startVotingKeys = List.of("startVotingKey1", "startVotingKey2", "startVotingKey3");
 		final List<String> ballotCastingKeys = List.of("ballotCastingKey1", "ballotCastingKey2", "ballotCastingKey3");
-		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 3, RandomFactory.createRandom());
+		final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, RandomFactory.createRandom());
 		final List<ElGamalMultiRecipientKeyPair> keyPairs = Collections.nCopies(3, keyPair);
 		final List<String> allowList = List.of("+ivmzla8ALXHkq4ssfQU9wlE8GvwUOHFDik3MYW5D4I=", "+oICJQGqd+n1qyxRmfgfZZkw4+HpR7wxMXlzeXu5yXY=",
 				"/G9WM/QYtDypeTX145qZBSvu3d6n9xE6nqFzh1hCq80=", "/HJU7k/zhGihPP6izDvl3Xtax0Uhh9vNwH8JbCg9gWU=",
@@ -337,13 +334,14 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 
 		final ElGamalMultiRecipientCiphertext ciphertext = elGamal.neutralElement(3, gqGroup);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> returnCodes = GroupVector.of(ciphertext, ciphertext, ciphertext);
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKey = GroupVector.of(ciphertext, ciphertext, ciphertext);
-		GroupVector<GqElement, GqGroup> smallPrimeGroupMembers;
+		final ElGamalMultiRecipientCiphertext ciphertextConfirmationKey = elGamal.neutralElement(1, gqGroup);
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> confirmationKey = GroupVector.of(ciphertextConfirmationKey, ciphertextConfirmationKey, ciphertextConfirmationKey);
+		GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers;
 		do {
-			smallPrimeGroupMembers = GqElement.GqElementFactory.getSmallPrimeGroupMembers(gqGroup, 3);
+			smallPrimeGroupMembers = PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, 3);
 		} while (smallPrimeGroupMembers.contains(gqGroup.getGenerator()) || // avoid generator g
 				new HashSet<>(smallPrimeGroupMembers).size() != smallPrimeGroupMembers.size()); // avoid duplicates.
-		final GroupVector<GqElement, GqGroup> finalSmallPrimeGroupMembers = smallPrimeGroupMembers;
+		final GroupVector<PrimeGqElement, GqGroup> finalSmallPrimeGroupMembers = smallPrimeGroupMembers;
 		final PrimesMappingTable pTable = IntStream.range(0, 3)
 				.mapToObj(i -> new PrimesMappingTableEntry("actualVotingOption" + i, finalSmallPrimeGroupMembers.get(i)))
 				.collect(Collectors.collectingAndThen(Collectors.toList(), PrimesMappingTable::from));

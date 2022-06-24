@@ -4,16 +4,13 @@
 
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase32NoPadAlphabet;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
-import java.util.regex.Pattern;
 
-import com.google.common.base.Preconditions;
-
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -33,8 +30,8 @@ public record GenCredDatInput(List<String> verificationCardIds, GroupVector<ZqEl
 		final List<String> verificationCardIdsCopy = List.copyOf(verificationCardIds);
 		final List<String> startVotingKeysCopy = List.copyOf(startVotingKeys);
 
-		verificationCardIdsCopy.forEach(UUIDValidations::validateUUID);
-		startVotingKeysCopy.forEach(GenCredDatInput::validateSVK);
+		verificationCardIdsCopy.forEach(Validations::validateUUID);
+		startVotingKeysCopy.forEach(startVotingKey -> validateBase32NoPadAlphabet(startVotingKey, Constants.SVK_LENGTH));
 
 		checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card ID must not be empty.");
 		checkArgument(!verificationCardSecretKeys.isEmpty(), "The vector of verification card secret key must not be empty.");
@@ -50,25 +47,4 @@ public record GenCredDatInput(List<String> verificationCardIds, GroupVector<ZqEl
 		this.verificationCardSecretKeys = verificationCardSecretKeys;
 		this.startVotingKeys = startVotingKeysCopy;
 	}
-
-	static final int SVK_LENGTH = Constants.SVK_LENGTH;
-	static final String SVK_ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567".toLowerCase();
-	private static final String SVK_REGEX = String.format("^[%s]{%d}$", SVK_ALPHABET, SVK_LENGTH);
-	private static final Pattern SVK_PATTERN;
-
-	private static String validateSVK(String toValidate) {
-		Preconditions.checkNotNull(toValidate);
-		if (!SVK_PATTERN.matcher(toValidate).matches()) {
-			throw new FailedValidationException(
-					String.format("The given string does not comply with the required UUID format. [string: %s, format: %s].", toValidate,
-							SVK_REGEX));
-		} else {
-			return toValidate;
-		}
-	}
-
-	static {
-		SVK_PATTERN = Pattern.compile(SVK_REGEX);
-	}
-
 }

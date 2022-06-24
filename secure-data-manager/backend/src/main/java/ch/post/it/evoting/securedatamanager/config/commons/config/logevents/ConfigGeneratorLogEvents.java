@@ -37,10 +37,6 @@ public enum ConfigGeneratorLogEvents {
 			"success - credentialID authentication certificate correctly generated"),
 	GENCREDAT_ERROR_GENERATING_KEYSTORE("GENERATOR", "GENCREDAT", "532", "error - error creating keystore"),
 	GENCREDAT_SUCCESS_KEYSTORE_GENERATED("GENERATOR", "GENCREDAT", "000", "success - successfully  created and stored keystore"),
-	GENVCD_ERROR_GENERATING_VERIFICATION_CARD_KEYPAIR("GENERATOR", "GENVCD", "539", "error - error generating Verification Card key pair"),
-	GENVCD_SUCCESS_GENERATING_VERIFICATION_CARD_KEYPAIR("GENERATOR", "GENVCD", "000", "success - Verification Card key pair successfully generated"),
-	GENVCD_ERROR_GENERATING_VERIFICATION_KEYSTORE("GENERATOR", "GENVCD", "541", "error - error creating keystore"),
-	GENVCD_SUCCESS_GENERATING_VERIFICATION_CARD_KEYSTORE("GENERATOR", "GENVCD", "000", "success - successfully created and stored keystore"),
 
 	GENBB_SUCCESS_CREATED_AND_STORED("GENERATOR", "GENBB", "000", "Ballot box successfully created and stored"),
 	GENBB_SUCCESS_CERTIFICATE_GENERATED("GENERATOR", "GENBB", "000", "Ballot box certificate correctly generated"),

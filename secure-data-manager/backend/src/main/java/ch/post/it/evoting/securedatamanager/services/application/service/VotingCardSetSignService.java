@@ -73,9 +73,6 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 				LOGGER.info("Signing voting card set {}", votingCardSetId);
 				LOGGER.info("Signing voter material configuration");
 				signVoterMaterial(electionEventId, votingCardSetId, privateKey);
-				LOGGER.info("Signing verification card set {}", verificationCardSetId);
-				LOGGER.info("Signing vote verification configuration");
-				signVoteVerification(electionEventId, verificationCardSetId, votingCardSetId, privateKey);
 				LOGGER.info("Signing the extended authentication");
 				signExtendedAuthentication(electionEventId, votingCardSetId, verificationCardSetId, privateKey);
 				LOGGER.info("Signing the printing");
@@ -92,26 +89,6 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 
 	private static boolean evaluateUploadResult(final BooleanSupplier arg) {
 		return arg.getAsBoolean();
-	}
-
-	private void signVoteVerification(final String electionEventId, final String verificationCardSetId, final String votingCardSetId,
-			final PrivateKey privateKey) throws IOException {
-
-		final Path voteVerificationPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
-				.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(verificationCardSetId);
-
-		final boolean correctSigning = signAllVoteVerificationCSVFiles(privateKey, voteVerificationPath);
-
-		if (!correctSigning) {
-			LOGGER.error("An error occurred while signing the verification card set, rolling back to its original state");
-			signatureService.deleteSignaturesFromCSVs(voteVerificationPath);
-
-			final Path voterMaterialPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
-					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTERMATERIAL).resolve(votingCardSetId);
-
-			signatureService.deleteSignaturesFromCSVs(voterMaterialPath);
-		}
-
 	}
 
 	private void signExtendedAuthentication(final String electionEventId, final String votingCardSetId, final String verificationCardSetId,
@@ -132,34 +109,6 @@ public class VotingCardSetSignService extends BaseVotingCardSetService {
 			signatureService.deleteSignaturesFromCSVs(voterMaterialPath);
 		}
 
-	}
-
-	private boolean signAllVoteVerificationCSVFiles(final PrivateKey privateKey, final Path voteVerificationPath) {
-		return evaluateUploadResult(() -> {
-			final long numberFailed;
-			try {
-				numberFailed = Files.walk(voteVerificationPath, 1).filter(csvPath -> {
-					boolean failed = false;
-					try {
-						final String name = csvPath.getFileName().toString();
-						if ((name.startsWith(Constants.CONFIG_FILE_VERIFICATION_CARD_DATA) && name.endsWith(Constants.CSV))) {
-							LOGGER.info(TWO_PARAMETERS_LOGGER_STRING, Constants.SIGNING_FILE, name);
-							final String signatureB64 = signatureService.signCSV(privateKey, csvPath.toFile());
-							LOGGER.info(Constants.SAVING_SIGNATURE);
-							signatureService.saveCSVSignature(signatureB64, csvPath);
-						}
-					} catch (final IOException | GeneralCryptoLibException e) {
-						LOGGER.warn("Error trying to sign All Vote Verification CSV Files.", e);
-						failed = true;
-					}
-					return failed;
-				}).count();
-			} catch (final IOException e) {
-				LOGGER.warn("Error trying to sign All Vote Verification CSV Files.", e);
-				return Boolean.FALSE;
-			}
-			return numberFailed == 0;
-		});
 	}
 
 	private void signVoterMaterial(final String electionEventId, final String votingCardSetId, final PrivateKey privateKey) throws IOException {

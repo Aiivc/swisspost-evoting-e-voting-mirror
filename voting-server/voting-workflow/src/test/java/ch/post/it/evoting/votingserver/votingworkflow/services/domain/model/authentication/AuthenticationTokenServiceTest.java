@@ -137,7 +137,7 @@ public class AuthenticationTokenServiceTest {
 		final VotingCardState votingCardStateMock = new VotingCardState();
 		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 
-		final VerificationCardKeystore verificationCardKeystoreMock = new VerificationCardKeystore("0123456789abcdef0123456789abcdef", "1");
+		final VerificationCardKeystore verificationCardKeystoreMock = new VerificationCardKeystore("0123456789abcdef0123456789abcdef", "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3Jl");
 
 		final GqGroup gqGroup;
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {

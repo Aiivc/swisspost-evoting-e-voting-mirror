@@ -5,39 +5,37 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.collect.ImmutableList.toImmutableList;
-
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 @Service
-public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService, ElGamal elGamal) {
+public final class ProcessPlaintextsAlgorithm {
+
+	private final FactorizeService factorizeService;
+	private final ElGamal elGamal;
+
+	public ProcessPlaintextsAlgorithm(final FactorizeService factorizeService, final ElGamal elGamal) {
+		this.factorizeService = factorizeService;
+		this.elGamal = elGamal;
+	}
 
 	/**
 	 * Factorizes each plaintext vote.
 	 *
+	 * @param encodedVotingOptions            p_tile, the encoded voting options. Must be non-null.
 	 * @param plaintextVotes                  m, the list of plaintext votes. Must be non-null.
 	 * @param numberOfSelectableVotingOptions psi, the number of selectable voting options. Must be between 1 and 120 inclusive.
 	 * @param numberOfAllowedWriteInsPlusOne  delta_hat, the number of write-ins + 1. Must be strictly positive.
-	 * @param encodedVotingOptions            p_tile, the encoded voting options. Must be non-null.
 	 * @return the list of all selected encoded voting options L_votes.
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
-	 *                                      <li>the encoded voting options are not from the same group.</li>
-	 *                                      <li>the encoded voting options do not contain only prime elements.</li>
-	 *                                      <li>the encoded voting options contain the group generator.</li>
 	 *                                      <li>the number of selectable voting options is strictly smaller than 1.</li>
 	 *                                      <li>the number of selectable voting options is strictly greater than 120.</li>
 	 *                                      <li>the number of allowed write-ins + 1 is smaller or equal to 0.</li>
@@ -45,16 +43,15 @@ public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService, ElGa
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public List<PrimeFactors> processPlaintexts(final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes,
-			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final List<GqElement> encodedVotingOptions) {
+	public GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> processPlaintexts(
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions, final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes,
+			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
 		checkNotNull(plaintextVotes);
-		plaintextVotes.forEach(Preconditions::checkNotNull);
 		checkNotNull(encodedVotingOptions);
-		encodedVotingOptions.forEach(Preconditions::checkNotNull);
 
 		// Context
 		final GqGroup group = plaintextVotes.getGroup();
-		final ImmutableList<GqElement> p_tilde = ImmutableList.copyOf(encodedVotingOptions);
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = encodedVotingOptions;
 
 		// Input
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = plaintextVotes;
@@ -71,11 +68,12 @@ public record ProcessPlaintextsAlgorithm(FactorizeService factorizeService, ElGa
 				delta_hat, l);
 
 		// Operation
-		final ElGamalMultiRecipientMessage identity = elGamal.ones(group, delta_hat);
+		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(group, delta_hat);
 
 		return m.stream()
-				.filter(m_i -> !m_i.equals(identity))
+				.filter(m_i -> !m_i.equals(one_vector))
 				.map(m_i -> factorizeService.factorize(m_i.get(0), p_tilde, psi))
-				.collect(toImmutableList());
+				.collect(GroupVector.toGroupVector());
 	}
+
 }

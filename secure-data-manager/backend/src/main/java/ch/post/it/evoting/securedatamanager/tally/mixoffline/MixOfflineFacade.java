@@ -3,13 +3,17 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
-import java.math.BigInteger;
 import java.security.SignatureException;
+import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,23 +22,29 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import com.google.common.annotations.VisibleForTesting;
+
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionEventContext;
 import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
+import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
+import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
+import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
+import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 
 /**
  * Handles the offline mixing steps.
@@ -46,29 +56,32 @@ public class MixOfflineFacade {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixOfflineFacade.class);
 
 	private final BallotBoxService ballotBoxService;
-	private final ProcessPlaintextsService processPlaintextsService;
+	private final BallotService ballotService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
-	private final TallyComponentVotesService tallyComponentVotesService;
 	private final MixDecOfflineService mixDecOfflineService;
+	private final ProcessPlaintextsService processPlaintextsService;
+	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
-	private final VerifyMixDecOfflineService verifyMixDecOfflineService;
+	private final VerifyMixOfflineService verifyMixOfflineService;
 
 	@Autowired
 	MixOfflineFacade(final BallotBoxService ballotBoxService,
-			final ProcessPlaintextsService processPlaintextsService,
+			final BallotService ballotService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
-			final TallyComponentVotesService tallyComponentVotesService,
 			final MixDecOfflineService mixDecOfflineService,
+			final ProcessPlaintextsService processPlaintextsService,
+			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
-			final VerifyMixDecOfflineService verifyMixDecOfflineService) {
+			final VerifyMixOfflineService verifyMixOfflineService) {
 		this.ballotBoxService = ballotBoxService;
-		this.processPlaintextsService = processPlaintextsService;
+		this.ballotService = ballotService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
-		this.tallyComponentVotesService = tallyComponentVotesService;
 		this.mixDecOfflineService = mixDecOfflineService;
+		this.processPlaintextsService = processPlaintextsService;
+		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
-		this.verifyMixDecOfflineService = verifyMixDecOfflineService;
+		this.verifyMixOfflineService = verifyMixOfflineService;
 	}
 
 	/**
@@ -88,6 +101,47 @@ public class MixOfflineFacade {
 		checkArgument(electoralBoardMembersPasswords.size() >= 2);
 
 		final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
+		final ElectionEventContextPayload electionEventContextPayload = loadElectionEventContextPayload(electionEventId);
+
+		validateConsistency(electionEventId, ballotBoxId, ballotId);
+
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
+		checkArgument(electionEventContext.verificationCardSetContexts().stream()
+						.anyMatch(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId)),
+				"The ballotBoxId should be in the election event context. [ballotBoxId: %s]", ballotBoxId);
+
+		final int numberOfAllowedWriteInsPlusOne = electionEventContext.verificationCardSetContexts().stream()
+				.filter(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId))
+				.findAny().orElseThrow(IllegalArgumentException::new)
+				.numberOfWriteInFields() + 1;
+
+		final Ballot ballot = ballotService.getBallot(electionEventId, ballotId);
+		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+		final int numberOfSelectableVotingOptions = combinedCorrectnessInformation.getTotalNumberOfSelections();
+
+		final List<SetupComponentTallyDataPayload> setupComponentTallyDataPayloads = electionEventContext.verificationCardSetContexts().stream()
+				.map(VerificationCardSetContext::verificationCardSetId)
+				.map(verificationCardSetId -> loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId))
+				.toList();
+
+		final ControlComponentShufflePayload lastNodePayload = verifyMixOfflineService.verifyMixDecrypt(electionEventId, ballotId, ballotBoxId,
+				numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, electionEventContext, setupComponentTallyDataPayloads);
+
+		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
+		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
+
+		final TallyComponentShufflePayload tallyComponentShufflePayload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId,
+				numberOfAllowedWriteInsPlusOne, lastNodePayload, electoralBoardMembersPasswords);
+		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
+				electionEventId, ballotId, ballotBoxId);
+
+		processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId, numberOfSelectableVotingOptions,
+				numberOfAllowedWriteInsPlusOne, tallyComponentShufflePayload, setupComponentTallyDataPayloads.get(0));
+		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
+	}
+
+	private void validateConsistency(final String electionEventId, final String ballotBoxId, final String ballotId)
+			throws CheckedIllegalStateException {
 
 		if (!ballotBoxService.isDownloaded(ballotBoxId)) {
 			throw new CheckedIllegalStateException(String.format(
@@ -95,67 +149,105 @@ public class MixOfflineFacade {
 					electionEventId, ballotId, ballotBoxId));
 		}
 
+		validateMixIsAllowed(electionEventId, ballotBoxId, LocalDateTime::now);
+		validateBallotBoxConsistency(electionEventId);
+	}
+
+	@VisibleForTesting
+	void validateMixIsAllowed(final String electionEventId, final String ballotBoxId, final Supplier<LocalDateTime> now) {
+		final int gracePeriod = ballotBoxService.getGracePeriod(ballotBoxId);
+		final boolean isTestBallotBox = ballotBoxService.isTestBallotBox(ballotBoxId);
+		final ElectionEventContext electionEventContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext();
+
+		final boolean afterGracePeriod = now.get().isAfter(electionEventContext.finishTime().plusSeconds(gracePeriod));
+
+		// Test ballot boxes can be mixed and decrypted at any time. Real ballot boxes can be mixed and decrypted only after the election event period ended.
+		checkState(isTestBallotBox || afterGracePeriod,
+				"The ballot box can not be mixed. [isTestBallotBox: %s, finishTime: %s, electionEventId: %s, ballotBoxId: %s]",
+				isTestBallotBox, electionEventContext.finishTime(), electionEventId, ballotBoxId);
+	}
+
+	@VisibleForTesting
+	void validateBallotBoxConsistency(final String electionEventId) {
+		final List<String> ballotBoxIdsFromContext = electionEventContextPayloadService.load(electionEventId).getElectionEventContext()
+				.verificationCardSetContexts().stream()
+				.map(VerificationCardSetContext::ballotBoxId)
+				.toList();
+
+		final List<String> ballotBoxIdsFromDb = ballotBoxService.getBallotBoxesId(electionEventId);
+
+		final boolean isCountEquals = ballotBoxIdsFromDb.size() == ballotBoxIdsFromContext.size();
+		checkState(isCountEquals,
+				"The number of ballot boxes in the DB and in the context mismatch. [electionEventId: %s, dbCount: %s, contextCount: %s]",
+				electionEventId, ballotBoxIdsFromDb.size(), ballotBoxIdsFromContext.size());
+
+		final Set<String> uniqueBallotBoxIdsFromContext = new HashSet<>(ballotBoxIdsFromContext);
+		final Set<String> uniqueBallotBoxIdsFromDb = new HashSet<>(ballotBoxIdsFromDb);
+
+		final boolean isDuplicateValuePresent = ballotBoxIdsFromDb.size() == uniqueBallotBoxIdsFromContext.size()
+				&& uniqueBallotBoxIdsFromDb.size() == ballotBoxIdsFromContext.size();
+		checkState(isDuplicateValuePresent, "There are duplicate values. [electionEventId: %s, dbContent: %s, contextContent: %s]",
+				electionEventId, ballotBoxIdsFromDb, ballotBoxIdsFromContext);
+
+		final boolean isIdsStrictlyEqual = uniqueBallotBoxIdsFromContext.equals(uniqueBallotBoxIdsFromDb);
+		checkState(isIdsStrictlyEqual,
+				"The ballot boxes are not the same in the DB and in the context. [electionEventId: %s, dbContent: %s, contextContent: %s]",
+				electionEventId, uniqueBallotBoxIdsFromDb, uniqueBallotBoxIdsFromContext);
+	}
+
+	private ElectionEventContextPayload loadElectionEventContextPayload(final String electionEventId) {
 		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
-		final boolean signatureValid;
+
+		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
+
+		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+
+		final boolean isSignatureValid;
 		try {
-			signatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
-					ChannelSecurityContextData.setupComponentPublicKeys(electionEventId),
-					electionEventContextPayload.getSignature().signatureContents());
+			isSignatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the election event context. [electionEventId: %s]", electionEventId));
 		}
-		if (!signatureValid) {
+
+		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class,
 					String.format("[electionEventId: %s]", electionEventId));
 		}
-		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-		final int numberOfAllowedWriteInsPlusOne = electionEventContext.getMaxNumberOfWriteInFields() + 1;
-
-		final ControlComponentShufflePayload lastNodePayload = verifyMixDecOfflineService.verifyMixDecrypt(electionEventId, ballotId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne, electionEventContext);
-		LOGGER.info("The online control-component's mixing and decryption proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
-				electionEventId, ballotId, ballotBoxId);
-
-		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
-		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
-
-		final TallyComponentShufflePayload payload = mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
-				lastNodePayload, electoralBoardMembersPasswords);
-		LOGGER.info("Successfully mixed the votes and performed the final decryption. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
-				electionEventId, ballotId, ballotBoxId);
-
-		final List<PrimeFactors> voterSelections = processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne, payload, electionEventContext);
-		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
-
-		final List<List<BigInteger>> votes = voterSelections.stream()
-				.map(vs -> vs.getFactors().stream()
-						.map(GqElement::getValue)
-						.toList())
-				.toList();
-		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotBoxId, ballotId, votes);
-		tallyComponentVotesService.save(tallyComponentVotesPayload);
-		LOGGER.info("Persisted tally component votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
-
-		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTED);
-		LOGGER.info("Updated ballot box status to decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId,
-				ballotBoxId);
+		return electionEventContextPayload;
 	}
 
-	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,
-			final List<List<BigInteger>> votes) {
-		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
+	private SetupComponentTallyDataPayload loadSetupComponentTallyDataPayload(final String electionEventId, final String verificationCardSetId) {
+		final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
+				setupComponentTallyDataPayloadService.load(electionEventId, verificationCardSetId);
+
+		final CryptoPrimitivesSignature signature = setupComponentTallyDataPayload.getSignature();
+
+		checkState(signature != null,
+				"The signature of the setup component tally data payload is null. [electionEventId: %s, verificationCardSetId: %s]",
+				electionEventId, verificationCardSetId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId);
+
+		final boolean isSignatureValid;
 		try {
-			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
-					signatureKeystoreServiceSdmTally.generateSignature(tallyComponentVotesPayload,
-							ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId)));
-			tallyComponentVotesPayload.setSignature(signature);
+			isSignatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, setupComponentTallyDataPayload,
+					additionalContextData, setupComponentTallyDataPayload.getSignature().signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not sign tally component votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]", electionEventId,
-							ballotId, ballotBoxId));
+					String.format(
+							"Could not verify the signature of the setup component tally data payload. [electionEventId: %s, verificationCardSetId: %s]",
+							electionEventId, verificationCardSetId));
 		}
-		return tallyComponentVotesPayload;
+
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(SetupComponentTallyDataPayload.class,
+					String.format("[electionEventId: %s, verificationCardSetId: %s]", electionEventId, verificationCardSetId));
+		}
+
+		return setupComponentTallyDataPayload;
 	}
 }

@@ -4,13 +4,11 @@
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
 import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
-import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
@@ -19,7 +17,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
 
-import org.apache.commons.io.FileUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,9 +27,6 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
@@ -44,13 +38,13 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
-import ch.post.it.evoting.domain.cryptoadapters.CryptoAdapters;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -184,7 +178,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final Ballot ballot = getBallot(precomputeContext);
 
 		// Retrieve the prime numbers representing the voting options.
-		final GroupVector<GqElement, GqGroup> encodedVotingOptions = getEncodedVotingOptionsForBallot(ballot, electionGqGroup);
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = getEncodedVotingOptionsForBallot(ballot, electionGqGroup);
 
 		// Retrieve the actual voting options.
 		final List<String> actualVotingOptions = ballot.getActualVotingOptions();
@@ -218,7 +212,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	 * Generates the verification data with genVerData and creates the SetupComponentVerificationDataPayload for the request.
 	 */
 	private GenVerDatOutput generateRequestPayload(final VerificationCardSet precomputeContext,
-			final GroupVector<GqElement, GqGroup> encodedVotingOptions,
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
 			final List<String> actualVotingOptions, final int chunkId, final int chunkSize)
 			throws PayloadStorageException {
 
@@ -234,7 +228,6 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		persistBallotCastingKeys(precomputeContext, genVerDatOutput);
 		persistStartVotingKeys(precomputeContext, genVerDatOutput);
 		persistVerificationCardSecretKeys(precomputeContext, genVerDatOutput);
-		persistVerificationCardKeyPairs(precomputeContext, genVerDatOutput);
 
 		LOGGER.debug("Generation of verification data for verificationCardSet {} and chunk {} successful. Creating payload...", verificationCardSetId,
 				chunkId);
@@ -325,13 +318,13 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 								.map(GenVerDatOutput::getVerificationCardKeyPairs)
 								.flatMap(Collection::stream)
 								.map(ElGamalMultiRecipientKeyPair::getPublicKey)
-								.toList(),
+								.collect(GroupVector.toGroupVector()),
 						genVerDatOutputs.get(0).getPTable()
 				);
 
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId);
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(setupComponentTallyDataPayload,
-					ChannelSecurityContextData.setupComponentTallyData(electionEventId, verificationCardSetId));
+			final byte[] signature = signatureKeystoreService.generateSignature(setupComponentTallyDataPayload, additionalContextData);
 			setupComponentTallyDataPayload.setSignature(new CryptoPrimitivesSignature(signature));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
@@ -364,48 +357,6 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 			verificationCardSecretKeyService.save(verificationCardSecretKey);
 		});
 
-	}
-
-	private void persistVerificationCardKeyPairs(final VerificationCardSet precomputeContext, final GenVerDatOutput genVerDatOutput) {
-
-		final Path verificationCardSetKeyPairsPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR)
-				.resolve(precomputeContext.electionEventId()).resolve(Constants.CONFIG_DIR_NAME_OFFLINE)
-				.resolve(Constants.CONFIG_VERIFICATION_CARDS_KEY_PAIR_DIRECTORY).resolve(precomputeContext.verificationCardSetId());
-		try {
-			Files.createDirectories(verificationCardSetKeyPairsPath);
-		} catch (final IOException e) {
-			throw new UncheckedIOException(String.format("Failed to create all directories along the path %s.", verificationCardSetKeyPairsPath), e);
-		}
-
-		for (int i = 0; i < genVerDatOutput.size(); i++) {
-			final String verificationCardId = genVerDatOutput.getVerificationCardIds().get(i);
-			final ElGamalMultiRecipientKeyPair keyPair = genVerDatOutput.getVerificationCardKeyPairs().get(i);
-			final ElGamalMultiRecipientPublicKey publicKey = keyPair.getPublicKey();
-			final ElGamalMultiRecipientPrivateKey privateKey = keyPair.getPrivateKey();
-			final GqGroup gqGroup = keyPair.getGroup();
-
-			final String verificationCardSecretKey;
-			final String verificationCardPublicKey;
-
-			// Convert keys to cryptolib.
-			final ElGamalPublicKey elGamalPublicKey = CryptoAdapters.convert(publicKey);
-			final ElGamalPrivateKey elGamalPrivateKey = CryptoAdapters.convert(privateKey, gqGroup);
-			try {
-				verificationCardSecretKey = elGamalPrivateKey.toJson();
-				verificationCardPublicKey = elGamalPublicKey.toJson();
-			} catch (final GeneralCryptoLibException e) {
-				throw new IllegalArgumentException("Failed to convert keys to json.", e);
-			}
-
-			final Path verificationCardKeyPairFilePath = verificationCardSetKeyPairsPath.resolve(verificationCardId + Constants.KEY);
-
-			try {
-				FileUtils.writeByteArrayToFile(verificationCardKeyPairFilePath.toFile(),
-						(verificationCardSecretKey + System.lineSeparator() + verificationCardPublicKey).getBytes(StandardCharsets.UTF_8));
-			} catch (final IOException e) {
-				throw new IllegalStateException("Error saving verification cards key pairs", e);
-			}
-		}
 	}
 
 	@VisibleForTesting
@@ -476,15 +427,15 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	}
 
 	/**
-	 * Gets the ballot's encoded voting options (prime numbers) as {@link GqElement}s.
+	 * Gets the ballot's encoded voting options (prime numbers) as {@link PrimeGqElement}s.
 	 *
 	 * @param ballot the ballot.
 	 * @param group  the election event group.
 	 * @return a stream of encrypted representations
 	 */
-	private GroupVector<GqElement, GqGroup> getEncodedVotingOptionsForBallot(final Ballot ballot, final GqGroup group) {
+	private GroupVector<PrimeGqElement, GqGroup> getEncodedVotingOptionsForBallot(final Ballot ballot, final GqGroup group) {
 		return ballot.getEncodedVotingOptions().stream()
-				.map(value -> GqElementFactory.fromValue(value, group))
+				.map(value -> PrimeGqElementFactory.fromValue(value, group))
 				.collect(GroupVector.toGroupVector());
 	}
 

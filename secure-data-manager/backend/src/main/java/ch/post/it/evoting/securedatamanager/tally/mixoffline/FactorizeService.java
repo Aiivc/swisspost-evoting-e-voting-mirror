@@ -5,21 +5,16 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
-import static com.google.common.collect.ImmutableList.toImmutableList;
 
 import java.math.BigInteger;
 import java.util.HashSet;
-import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupElement;
-import ch.post.it.evoting.cryptoprimitives.math.Primes;
-import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 @Service
 class FactorizeService {
@@ -31,12 +26,12 @@ class FactorizeService {
 	 * The element and encoding primes must be part of the same group.
 	 *
 	 * @param x              the element to factorize. Non-null.
-	 * @param encodingPrimes the set of primes encoding the voting options. Non-empty, list of distinct primes from the same group without its
-	 *                       generator.
+	 * @param encodingPrimes the {@code GroupVector} of primes encoding the voting options. Non-empty, group vector of distinct primes from the same
+	 *                       group without its generator.
 	 * @param psi            the expected number of factors of {@code x}. In the range [1, 120].
-	 * @return a list of size {@code psi} containing the prime factors, picked from {@code encodingPrimes}, of message {@code x}.
+	 * @return a group vector of size {@code psi} containing the prime factors, picked from {@code encodingPrimes}, of message {@code x}.
 	 */
-	PrimeFactors factorize(final GqElement x, final List<GqElement> encodingPrimes, final int psi) {
+	GroupVector<PrimeGqElement, GqGroup> factorize(final GqElement x, final GroupVector<PrimeGqElement, GqGroup> encodingPrimes, final int psi) {
 		checkNotNull(x);
 		checkNotNull(encodingPrimes);
 
@@ -44,26 +39,20 @@ class FactorizeService {
 		checkArgument(1 <= psi && psi <= 120, "Psi must be within the bounds [1, 120].");
 
 		// Encoding primes validity checking.
-		final boolean allPrimesSameGroup = encodingPrimes.stream().map(GroupElement::getGroup).distinct().count() <= 1;
-		checkArgument(allPrimesSameGroup, "All encoding primes must be part of the same group.");
 		final GqGroup gqGroup = encodingPrimes.get(0).getGroup();
 
-		checkArgument(!encodingPrimes.contains(gqGroup.getGenerator()), "The encoding primes must not contain the generator.");
-
-		final HashSet<GqElement> distinctEncodingPrimes = new HashSet<>(encodingPrimes);
+		final HashSet<PrimeGqElement> distinctEncodingPrimes = new HashSet<>(encodingPrimes);
 		checkArgument(distinctEncodingPrimes.size() == encodingPrimes.size(), "The encoding primes must not contain duplicates.");
-
-		final boolean areAllPrimes = encodingPrimes.stream().map(GqElement::getValue).allMatch(Primes::isSmallPrime);
-		checkArgument(areAllPrimes, "The encoding primes must contain only prime numbers.");
 
 		// Cross group checking.
 		checkArgument(x.getGroup().equals(gqGroup), "The element x and the encoding primes must be part of the same group.");
 
 		// Algorithm operations.
-		final ImmutableList<GqElement> factors = encodingPrimes.stream().filter(pk -> x.getValue().remainder(pk.getValue()).equals(BigInteger.ZERO))
-				.collect(toImmutableList());
+		final GroupVector<PrimeGqElement, GqGroup> factors = encodingPrimes.stream()
+				.filter(pk -> x.getValue().remainder(pk.getValue()).equals(BigInteger.ZERO))
+				.collect(GroupVector.toGroupVector());
 
-		final GqElement product = factors.stream().reduce(gqGroup.getIdentity(), GqElement::multiply);
+		final GqElement product = factors.stream().reduce(gqGroup.getIdentity(), GqElement::multiply, GqElement::multiply);
 		if (!x.equals(product)) {
 			throw new IllegalArgumentException("The message x could not be factorized using the provided encoding primes.");
 		}
@@ -74,7 +63,7 @@ class FactorizeService {
 							psi, factors.size()));
 		}
 
-		return new PrimeFactors(factors);
+		return factors;
 	}
 
 }

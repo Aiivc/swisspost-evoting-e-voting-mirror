@@ -9,10 +9,8 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
@@ -21,9 +19,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
  * Regroups the inputs needed by the CombineEncLongCodeShares algorithm.
  *
  * <ul>
- *    <li>C<sub>expPCC</sub>, The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.</li>
- *    <li>C<sub>expCK</sub>, The Matrix of exponentiated, encrypted, hashed Confirmation Keys.</li>
- *    <li>vc, The List of Verification card ids.</li>
+ *    <li>C<sub>expPCC</sub>, the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.</li>
+ *    <li>C<sub>expCK</sub>, the Matrix of exponentiated, encrypted, hashed Confirmation Keys.</li>
+ *    <li>vc, the List of Verification card ids.</li>
  * </ul>
  **/
 public class CombineEncLongCodeSharesInput {
@@ -71,7 +69,7 @@ public class CombineEncLongCodeSharesInput {
 		}
 
 		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
-			this.verificationCardIds = verificationCardIds != null ? ImmutableList.copyOf(verificationCardIds) : null;
+			this.verificationCardIds = verificationCardIds != null ? List.copyOf(verificationCardIds) : null;
 			return this;
 		}
 
@@ -81,8 +79,8 @@ public class CombineEncLongCodeSharesInput {
 		 * @throws NullPointerException      if any of the fields is null.
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
-		 *                                     <li>The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have exactly four elements.</li>
-		 *                                     <li>The Matrix of exponentiated, encrypted, hashed Confirmation Keys does not have exactly four elements.</li>
+		 *                                     <li>The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have exactly four columns.</li>
+		 *                                     <li>The Matrix of exponentiated, encrypted, hashed Confirmation Keys does not have exactly four columns.</li>
 		 *                                     <li>The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have any rows.</li>
 		 *                                     <li>The Matrix of exponentiated, encrypted, hashed Confirmation Keys does not have any rows.</li>
 		 *                                     <li>The exponentiated, encrypted, hashed partial Choice Return Codes Matrix and exponentiated, encrypted, hashed Confirmation Keys Matrix
@@ -104,7 +102,7 @@ public class CombineEncLongCodeSharesInput {
 			checkNotNull(verificationCardIds,
 					"The Vector of verification card ids must not be null.");
 
-			verificationCardIds.forEach(UUIDValidations::validateUUID);
+			verificationCardIds.forEach(Validations::validateUUID);
 
 			// Size checks.
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns() == NUM_COLUMNS,
@@ -138,11 +136,11 @@ public class CombineEncLongCodeSharesInput {
 			final int ciphertextSize = exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.get(0, 0).size();
 
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.rowStream()
-							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhi().size() != ciphertextSize)),
+							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhis().size() != ciphertextSize)),
 					"The size of each of the ciphertexts in the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes must be the same.");
 
 			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.rowStream()
-							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhi().size() != EXPONENTIATED_ENCRYPTED_CONFIRMATION_KEYS_CIPHERTEXT_SIZE)),
+							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhis().size() != EXPONENTIATED_ENCRYPTED_CONFIRMATION_KEYS_CIPHERTEXT_SIZE)),
 					"The size of each of the ciphertexts in the Matrix of exponentiated, encrypted, hashed Confirmation Keys must be %s.",
 					EXPONENTIATED_ENCRYPTED_CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
 

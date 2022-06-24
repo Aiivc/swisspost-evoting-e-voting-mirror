@@ -14,14 +14,14 @@ public record CredentialDataPayload(byte[] content) {
 	}
 
 	@Override
-	public boolean equals(Object o) {
+	public boolean equals(final Object o) {
 		if (this == o) {
 			return true;
 		}
 		if (o == null || getClass() != o.getClass()) {
 			return false;
 		}
-		CredentialDataPayload that = (CredentialDataPayload) o;
+		final CredentialDataPayload that = (CredentialDataPayload) o;
 		return Arrays.equals(content, that.content);
 	}
 

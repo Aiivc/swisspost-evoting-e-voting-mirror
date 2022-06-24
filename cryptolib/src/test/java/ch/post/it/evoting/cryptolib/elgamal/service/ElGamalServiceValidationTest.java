@@ -18,7 +18,6 @@ import org.junit.jupiter.params.provider.MethodSource;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalEncryptionParameters;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
-import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPublicKey;
 import ch.post.it.evoting.cryptolib.primitives.securerandom.constants.SecureRandomConstants;
 import ch.post.it.evoting.cryptolib.test.tools.utils.CommonTestDataGenerator;
 
@@ -52,23 +51,6 @@ class ElGamalServiceValidationTest {
 						"Zp subgroup generator must be less than or equal to Zp subgroup p parameter minus 1"));
 	}
 
-	static Stream<Arguments> deserializeElGamalPublicKey() {
-
-		final String publicKeyWithNullZpSubgroup = "{\"publicKey\":{\"zpSubgroup\":null,\"elements\":[\"Ag==\",\"Ag==\"]}}";
-		final String publicKeyWithNullElementList = "{\"publicKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"elements\":null}}";
-		final String publicKeyWithEmptyElementList = "{\"publicKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"},\"elements\":[]}}";
-		final String publicKeyWithNullInElementList =
-				"{\"publicKey\":{\"zpSubgroup\":{\"p\":\"Fw==\",\"q\":\"Cw==\",\"g\":\"Ag==\"}," + "\"elements\":[\"Ag==\",null]}}";
-
-		return Stream.of(arguments(null, ElGamalPublicKey.class.getSimpleName() + " JSON string is null."),
-				arguments("", ElGamalPublicKey.class.getSimpleName() + " JSON string is blank."),
-				arguments(whiteSpaceString, ElGamalPublicKey.class.getSimpleName() + " JSON string is blank."),
-				arguments(publicKeyWithNullZpSubgroup, "Zp subgroup is null."),
-				arguments(publicKeyWithNullElementList, "List of ElGamal public key elements is null."),
-				arguments(publicKeyWithEmptyElementList, "List of ElGamal public key elements is empty."),
-				arguments(publicKeyWithNullInElementList, "List of ElGamal public key elements contains one or more null elements."));
-	}
-
 	static Stream<Arguments> deserializeElGamalPrivateKey() {
 
 		final String privateKeyWithNullZpSubgroup = "{\"privateKey\":{\"zpSubgroup\":null,\"exponents\":[\"BA==\",\"BQ==\"]}}";
@@ -92,13 +74,6 @@ class ElGamalServiceValidationTest {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> ElGamalEncryptionParameters.fromJson(jsonStr));
 		assertTrue(exception.getMessage().contains(errorMsg));
-	}
-
-	@ParameterizedTest
-	@MethodSource("deserializeElGamalPublicKey")
-	void testElGamalPublicKeyDeserializationValidation(final String jsonStr, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> ElGamalPublicKey.fromJson(jsonStr));
-		assertEquals(errorMsg, exception.getMessage());
 	}
 
 	@ParameterizedTest

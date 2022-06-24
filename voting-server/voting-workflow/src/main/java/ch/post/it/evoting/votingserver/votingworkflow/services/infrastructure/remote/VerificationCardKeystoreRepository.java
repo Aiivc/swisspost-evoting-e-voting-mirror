@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;

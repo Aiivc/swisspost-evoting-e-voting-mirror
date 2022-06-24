@@ -8,9 +8,7 @@ import javax.ws.rs.core.MediaType;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
-import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
-import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.Header;
@@ -22,50 +20,6 @@ import retrofit2.http.Path;
  * The Interface of vote verification client for admin.
  */
 public interface VoteVerificationAdminClient {
-
-	@POST("{pathVerificationcarddata}/tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/adminboard/{adminBoardId}")
-	Call<ResponseBody> saveVerificationCardData(
-			@Path(Constants.PARAMETER_PATH_VERIFICATIONCARDDATA)
-			final String pathVerificationcarddata,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-			final String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
-			final String verificationCardSetId,
-			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-			final String adminBoardId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-			final String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-			final String trackingId,
-			@NotNull
-			@Body
-			final RequestBody verificationCardData);
-
-	@POST("{pathVerificationcardsetdata}/tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/adminboard/{adminBoardId}")
-	Call<ResponseBody> saveVerificationCardSetData(
-			@Path(Constants.PARAMETER_PATH_VERIFICATIONCARDSETDATA)
-			final String pathVerificationcardsetdata,
-			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
-			final String tenantId,
-			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
-			final String verificationCardSetId,
-			@Path(Constants.PARAMETER_VALUE_ADMIN_BOARD_ID)
-			final String adminBoardId,
-			@NotNull
-			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
-			final String xForwardedFor,
-			@NotNull
-			@Header(Constants.PARAMETER_X_REQUEST_ID)
-			final String trackingId,
-			@NotNull
-			@Body
-			final RequestBody verificationCardSetData);
 
 	@POST("api/v1/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)

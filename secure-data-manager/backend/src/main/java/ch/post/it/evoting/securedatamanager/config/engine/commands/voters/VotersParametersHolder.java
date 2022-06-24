@@ -11,7 +11,6 @@ import ch.post.it.evoting.cryptolib.certificates.cryptoapi.CryptoAPIX509Certific
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.commons.domain.CreateVotingCardSetCertificatePropertiesContainer;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VerificationCardCredentialInputDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardCredentialInputDataPack;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.beans.VotingCardSetCredentialInputDataPack;
 
@@ -33,7 +32,6 @@ public class VotersParametersHolder {
 
 	private VotingCardCredentialInputDataPack votingCardInputDataPack;
 	private VotingCardSetCredentialInputDataPack votingCardSetInputDataPack;
-	private VerificationCardCredentialInputDataPack verificationCardCredentialInputDataPack;
 	private PrivateKey credentialCAPrivKey;
 	private PrivateKey servicesCAPrivKey;
 	private CryptoAPIX509Certificate credentialCACert;
@@ -155,20 +153,12 @@ public class VotersParametersHolder {
 		this.encryptionParameters = encryptionParameters;
 	}
 
-	public VerificationCardCredentialInputDataPack getVerificationCardInputDataPack() {
-		return verificationCardCredentialInputDataPack;
-	}
-
 	public ZonedDateTime getCertificatesStartValidityPeriod() {
 		return certificatesStartValidityPeriod;
 	}
 
 	public ZonedDateTime getCertificatesEndValidityPeriod() {
 		return certificatesEndValidityPeriod;
-	}
-
-	public void setVerificationCardCredentialInputDataPack(final VerificationCardCredentialInputDataPack verificationCardCredentialInputDataPack) {
-		this.verificationCardCredentialInputDataPack = verificationCardCredentialInputDataPack;
 	}
 
 	public String getVotingCardSetAlias() {

@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static java.util.Arrays.asList;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -21,9 +20,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
@@ -65,63 +65,6 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 	}
 
 	@Test
-	@DisplayName("calling genVerDat with non prime encoded voting option throws IllegalArgumentException")
-	void nonPrimeEncodedVotingOptionThrows() {
-		final BigInteger p = BigInteger.valueOf(59L);
-		final BigInteger q = BigInteger.valueOf(29L);
-		final BigInteger g = BigInteger.valueOf(3L);
-		final GqGroup gqGroup = new GqGroup(p, q, g);
-
-		final GqElement five = GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup);
-		final GqElement seven = GqElementFactory.fromValue(BigInteger.valueOf(7), gqGroup);
-		final GqElement twelve = GqElementFactory.fromValue(BigInteger.valueOf(12), gqGroup);
-		final GroupVector<GqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, twelve);
-
-		final String adminBoardId = random.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-		final String votingCardSetId = random.genRandomBase16String(32).toLowerCase();
-		final VerificationCardSet verificationCardSet = new VerificationCardSet(adminBoardId, ballotBoxId, electionEventId, verificationCardSetId,
-				votingCardSetId);
-
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final ElGamalMultiRecipientPublicKey setupPublicKey = elGamalGenerator.genRandomPublicKey(10);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatAlgorithm.genVerDat(10, encodedVotingOptions, actualVotingOptions, verificationCardSet, setupPublicKey));
-		assertEquals("The encoded voting options must contain only prime elements.", Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
-	@DisplayName("calling genVerDat with group generator as prime encoded voting option throws IllegalArgumentException")
-	void generatorPrimeEncodedVotingOptionThrows() {
-		final BigInteger p = BigInteger.valueOf(59L);
-		final BigInteger q = BigInteger.valueOf(29L);
-		final BigInteger g = BigInteger.valueOf(3L);
-		final GqGroup gqGroup = new GqGroup(p, q, g);
-
-		final GqElement five = GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup);
-		final GqElement seven = GqElementFactory.fromValue(BigInteger.valueOf(7), gqGroup);
-		final GroupVector<GqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, gqGroup.getGenerator());
-
-		final String adminBoardId = random.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();
-		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
-		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-		final String votingCardSetId = random.genRandomBase16String(32).toLowerCase();
-		final VerificationCardSet verificationCardSet = new VerificationCardSet(adminBoardId, ballotBoxId, electionEventId, verificationCardSetId,
-				votingCardSetId);
-
-		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-		final ElGamalMultiRecipientPublicKey setupPublicKey = elGamalGenerator.genRandomPublicKey(10);
-
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> genVerDatAlgorithm.genVerDat(10, encodedVotingOptions, actualVotingOptions, verificationCardSet, setupPublicKey));
-		assertEquals("The encoded voting options must not contain the group generator.", Throwables.getRootCause(exception).getMessage());
-	}
-
-	@Test
 	@DisplayName("calling genVerDat with encoded voting option greater than secret key size throws IllegalArgumentException")
 	void generatorEncodedVotingOptionGreaterSecretKesThrows() {
 		final BigInteger p = BigInteger.valueOf(59L);
@@ -129,10 +72,10 @@ class GenVerDatAlgorithmTest extends VotingCardSetServiceTestBase {
 		final BigInteger g = BigInteger.valueOf(3L);
 		final GqGroup gqGroup = new GqGroup(p, q, g);
 
-		final GqElement five = GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup);
-		final GqElement seven = GqElementFactory.fromValue(BigInteger.valueOf(7), gqGroup);
-		final GqElement seventeen = GqElementFactory.fromValue(BigInteger.valueOf(17), gqGroup);
-		final GroupVector<GqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, seventeen);
+		final PrimeGqElement five = PrimeGqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup);
+		final PrimeGqElement seven = PrimeGqElementFactory.fromValue(BigInteger.valueOf(7), gqGroup);
+		final PrimeGqElement seventeen = PrimeGqElementFactory.fromValue(BigInteger.valueOf(17), gqGroup);
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, seventeen);
 
 		final String adminBoardId = random.genRandomBase16String(32).toLowerCase();
 		final String ballotBoxId = random.genRandomBase16String(32).toLowerCase();

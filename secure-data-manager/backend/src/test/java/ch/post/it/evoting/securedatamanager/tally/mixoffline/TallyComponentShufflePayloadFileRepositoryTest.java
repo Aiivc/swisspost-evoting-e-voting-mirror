@@ -61,7 +61,7 @@ class TallyComponentShufflePayloadFileRepositoryTest {
 		new SecureRandom().nextBytes(randomBytes);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(randomBytes);
 
-		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, verifiableShuffle, verifiablePlaintextDecryption, signature);
+		expectedTallyComponentShufflePayload = new TallyComponentShufflePayload(gqGroup, electionEventId, ballotBoxId, verifiableShuffle, verifiablePlaintextDecryption, signature);
 
 		payloadResolver = Mockito.mock(PathResolver.class);
 		tallyComponentShufflePayloadFileRepository = new TallyComponentShufflePayloadFileRepository(FILE_NAME, DomainObjectMapper.getNewInstance(),

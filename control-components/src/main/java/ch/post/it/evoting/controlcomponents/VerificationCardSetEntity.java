@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
@@ -19,8 +19,6 @@ import javax.persistence.ManyToOne;
 import javax.persistence.SequenceGenerator;
 import javax.persistence.Table;
 import javax.persistence.Version;
-
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 
@@ -76,7 +74,7 @@ public class VerificationCardSetEntity {
 	}
 
 	public List<String> getLongVoteCastReturnCodesAllowList() {
-		return ImmutableList.copyOf(longVoteCastReturnCodesAllowList);
+		return List.copyOf(longVoteCastReturnCodesAllowList);
 	}
 
 	public void setLongVoteCastReturnCodesAllowList(final List<String> longVoteCastReturnCodesAllowList) {
@@ -85,7 +83,7 @@ public class VerificationCardSetEntity {
 					String.format("Long vote cast return codes allow list already exists for verification card set. [verificationCardSetId: %s]",
 							verificationCardSetId));
 		}
-		this.longVoteCastReturnCodesAllowList = ImmutableList.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
+		this.longVoteCastReturnCodesAllowList = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
 	}
 
 	public void setCombinedCorrectnessInformation(final CombinedCorrectnessInformation combinedCorrectnessInformation) {

@@ -5,13 +5,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.15.0.6</version>
+		<version>0.15.1.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.controlcomponents</groupId>
 	<artifactId>control-components</artifactId>
-	<version>0.15.0.6</version>
+	<version>0.15.1.0</version>
 	<packaging>jar</packaging>
 	<name>Control Components</name>
 
@@ -32,11 +32,6 @@
 				<groupId>javax.transaction</groupId>
 				<artifactId>javax.transaction-api</artifactId>
 				<version>${javax.transaction-api.version}</version>
-			</dependency>
-			<dependency>
-				<groupId>ch.post.it.evoting.cryptolib</groupId>
-				<artifactId>cryptolib</artifactId>
-				<version>${cryptolib.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>org.testcontainers</groupId>
@@ -73,10 +68,6 @@
 					<groupId>ch.post.it.evoting.cryptolib</groupId>
 				</exclusion>
 			</exclusions>
-		</dependency>
-		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.cryptoprimitives.domain</groupId>

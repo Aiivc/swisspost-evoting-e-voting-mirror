@@ -16,6 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SignatureException;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,7 +29,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -73,7 +73,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 	}
 
 	private static ElectoralBoardHashesPayload validElectoralBoardHashesPayload() {
-		final ImmutableList<byte[]> electoralBoardHashes = ImmutableList.of("Password_EB1_2".getBytes(StandardCharsets.UTF_8),
+		final List<byte[]> electoralBoardHashes = List.of("Password_EB1_2".getBytes(StandardCharsets.UTF_8),
 				"Password_EB2_2".getBytes(StandardCharsets.UTF_8));
 		final ElectoralBoardHashesPayload electoralBoardHashesPayload =
 				new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, electoralBoardHashes);
@@ -90,7 +90,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
 	class SaveTest {
 
-		private ImmutableList<byte[]> electoralBoardHashes;
+		private List<byte[]> electoralBoardHashes;
 		private ElectoralBoardHashesPayload electoralBoardHashesPayload;
 
 		private ElectoralBoardHashesPayloadService electoralBoardHashesPayloadServiceTemp;
@@ -112,7 +112,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 
 		@BeforeEach
 		void setUp() {
-			electoralBoardHashes = ImmutableList.of(new byte[] { 9 }, new byte[] { 2 });
+			electoralBoardHashes = List.of(new byte[] { 9 }, new byte[] { 2 });
 			electoralBoardHashesPayload = new ElectoralBoardHashesPayload(ELECTION_EVENT_ID, electoralBoardHashes);
 		}
 
@@ -166,7 +166,7 @@ class ElectoralBoardHashesPayloadServiceTest {
 		@DisplayName("existing election event with valid signature returns expected electoral board hashes")
 		void loadExistingElectionEventValidSignature() {
 			final ElectoralBoardHashesPayload electoralBoardHashesPayload = electoralBoardHashesPayloadService.load(ELECTION_EVENT_ID);
-			final ImmutableList<byte[]> electoralBoardHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
+			final List<byte[]> electoralBoardHashes = electoralBoardHashesPayload.getElectoralBoardHashes();
 
 			assertNotNull(electoralBoardHashesPayload);
 			assertArrayEquals(ElectoralBoardHashesPayloadServiceTest.electoralBoardHashesPayload.getElectoralBoardHashes().get(0),

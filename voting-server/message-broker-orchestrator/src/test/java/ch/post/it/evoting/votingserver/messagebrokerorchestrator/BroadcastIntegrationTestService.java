@@ -86,7 +86,7 @@ public class BroadcastIntegrationTestService {
 		await().atMost(timeout, unit)
 				.until(() -> nodeIds.stream().allMatch(nodeId -> requestSaved(context, contextId, nodeId)));
 	}
-	private boolean requestSaved(Context context, String contextId, Integer nodeId) {
+	private boolean requestSaved(Context context, String contextId, int nodeId) {
 		final CommandId command = CommandId.builder().contextId(contextId).context(context.toString()).nodeId(nodeId).build();
 		final List<Command> requests = commandService.findSemanticallyIdenticalCommand(command);
 		checkState(requests.size() <= 1, "Another request was sent simultaneously, cannot differentiate the request specific "

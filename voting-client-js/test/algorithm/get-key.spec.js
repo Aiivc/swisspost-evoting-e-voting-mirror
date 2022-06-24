@@ -15,7 +15,7 @@ describe('Get key algorithm', function () {
 		const primitivesParams = primitivesParamsParser.parsePrimitivesParams(authResponse);
 
 		const key = await getKeyAlgorithm.getKey(
-			'6ah5rug2hvzuni5hxic7q4le',
+			'vaz57ox4bqtd7qfwvxcmc2dj',
 			authResponse.verificationCard.verificationCardKeystore,
 			authResponse.verificationCard.id,
 			{
@@ -24,7 +24,10 @@ describe('Get key algorithm', function () {
 				electionPublicKey: primitivesParams.electionPublicKey,
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 				encodedVotingOptions: primitivesParams.encodedVotingOptions,
-				actualVotingOptions: primitivesParams.actualVotingOptions
+				actualVotingOptions: primitivesParams.actualVotingOptions,
+				correctnessInformationSelections: primitivesParams.correctnessInformationSelections,
+				correctnessInformationVotingOptions: primitivesParams.correctnessInformationVotingOptions,
+				encryptionGroup: primitivesParams.encryptionGroup
 			}
 		);
 

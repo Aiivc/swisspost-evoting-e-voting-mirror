@@ -3,26 +3,18 @@
  */
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 @JsonDeserialize(using = ElectionContextResponsePayloadDeserializer.class)
-@JsonPropertyOrder({ "nodeId", "electionEventId" })
-public record ElectionContextResponsePayload(@JsonProperty int nodeId, @JsonProperty String electionEventId) {
+public record ElectionContextResponsePayload(int nodeId, String electionEventId) {
 
-	@JsonCreator
-	public ElectionContextResponsePayload(
-			@JsonProperty("nodeId")
-			final int nodeId,
-			@JsonProperty("electionEventId")
-			final String electionEventId) {
-
-		this.nodeId = nodeId;
-		this.electionEventId = validateUUID(electionEventId);
+	public ElectionContextResponsePayload {
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		validateUUID(electionEventId);
 	}
 
 }

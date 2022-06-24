@@ -11,10 +11,8 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -24,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
  * Regroups the inputs of the GenCMTable algorithm.
  */
 public class GenCMTableInput {
-	private final ImmutableList<String> verificationCardIds;
+	private final List<String> verificationCardIds;
 	private final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> encryptedPreChoiceReturnCodes;
 	private final GroupVector<GqElement, GqGroup> preVoteCastReturnCodes;
 
@@ -46,8 +44,8 @@ public class GenCMTableInput {
 		checkNotNull(encryptedPreChoiceReturnCodes);
 		checkNotNull(preVoteCastReturnCodes);
 
-		final ImmutableList<String> verificationCardIdsCopy = ImmutableList.copyOf(verificationCardIds);
-		verificationCardIdsCopy.forEach(UUIDValidations::validateUUID);
+		final List<String> verificationCardIdsCopy = List.copyOf(verificationCardIds);
+		verificationCardIdsCopy.forEach(Validations::validateUUID);
 
 		// Input size checks.
 		final List<Integer> inputsSize = Arrays.asList(verificationCardIdsCopy.size(), encryptedPreChoiceReturnCodes.size(),

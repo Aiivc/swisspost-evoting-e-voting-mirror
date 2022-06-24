@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 
 /**
- * Regroups the input needed by the VerifyMixDecOnline_j and VerifyMixDecOffline algorithm.
+ * Regroups the input needed by the VerifyMixDecOnline<sub>j</sub> and VerifyMixDecOffline algorithms.
  */
 public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts,
 								List<VerifiableShuffle> precedingVerifiableShuffledVotes,
@@ -31,6 +31,12 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 								GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys,
 								ElGamalMultiRecipientPublicKey electoralBoardPublicKey) {
 
+	/**
+	 * Constructs the input needed by the algorithms.
+	 *
+	 * @throws NullPointerException     if any of the input arguments is null.
+	 * @throws IllegalArgumentException if any of the conditions on the input arguments is not satisfied.
+	 */
 	public VerifyMixDecInput {
 
 		checkNotNull(initialCiphertexts);
@@ -39,6 +45,10 @@ public record VerifyMixDecInput(GroupVector<ElGamalMultiRecipientCiphertext, GqG
 		checkNotNull(electionPublicKey);
 		checkNotNull(ccmElectionPublicKeys);
 		checkNotNull(electoralBoardPublicKey);
+
+		checkArgument(!initialCiphertexts.isEmpty(), "The vector of initial ciphertexts must not be empty.");
+		checkArgument(!precedingVerifiableShuffledVotes.isEmpty(), "The list of verifiable shuffles must not be empty.");
+		checkArgument(!precedingVerifiableDecryptedVotes.isEmpty(), "The list of verifiable decryptions must not be empty.");
 		checkArgument(precedingVerifiableShuffledVotes.stream().allMatch(Objects::nonNull), "The verifiable shuffles must not contain any null.");
 		checkArgument(precedingVerifiableDecryptedVotes.stream().allMatch(Objects::nonNull),
 				"The verifiable decryptions must not contain any null.");

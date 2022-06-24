@@ -37,6 +37,7 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -102,14 +103,14 @@ public class LCCShareProcessor {
 		verifyPayload(combinedControlComponentPartialDecryptPayload);
 
 		// Construct request command.
-		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.getControlComponentPartialDecryptPayloads();
-		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().getContextIds();
+		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-		LOGGER.info("Received LCC share request. [contextId: {}, correlationId: {}, nodeId: {}]", contextId, correlationId, nodeId);
+		final String contextId = String.join("-", electionEventId, verificationCardSetId, verificationCardId);
+		LOGGER.info("Received LCC share request. [contextId: {}, correlationId: {}]", contextId, correlationId);
 
 		final ExactlyOnceCommand createLCCShareInput = new ExactlyOnceCommand.Builder()
 				.setCorrelationId(correlationId)
@@ -124,20 +125,20 @@ public class LCCShareProcessor {
 		final Message responseMessage = Messages.createMessage(correlationId, payloadBytes);
 
 		rabbitTemplate.send(RABBITMQ_EXCHANGE, responseQueue, responseMessage);
-		LOGGER.info("LCC share response sent. [contextIds: {}]", contextIds);
+		LOGGER.info("LCC share response sent. [contextId: {}]", contextId);
 	}
 
 	private void verifyPayload(final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload)
 			throws IOException {
 
-		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.getControlComponentPartialDecryptPayloads().get(0)
-				.getPartiallyDecryptedEncryptedPCC().getContextIds();
+		final ContextIds contextIds = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().get(0)
+				.getPartiallyDecryptedEncryptedPCC().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
 
 		// Verify signature of the received ControlComponentPartialDecryptPayloads.
-		combinedControlComponentPartialDecryptPayload.getControlComponentPartialDecryptPayloads().forEach(this::verifySignature);
+		combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads().forEach(this::verifySignature);
 
 		// Retrieve the partially decrypted encrypted PCC previously computed.
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
@@ -155,8 +156,8 @@ public class LCCShareProcessor {
 				.getPartiallyDecryptedEncryptedPCC();
 
 		// Get the partially decrypted encrypted PCC corresponding to this node id.
-		final ControlComponentPartialDecryptPayload receivedPCCPayload = combinedControlComponentPartialDecryptPayload.getControlComponentPartialDecryptPayloads()
-				.stream().filter(payload -> payload.getPartiallyDecryptedEncryptedPCC().getNodeId() == nodeId)
+		final ControlComponentPartialDecryptPayload receivedPCCPayload = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads()
+				.stream().filter(payload -> payload.getPartiallyDecryptedEncryptedPCC().nodeId() == nodeId)
 				.findAny() // Uniqueness ensured by the combined payload.
 				.orElseThrow(() -> new IllegalStateException("The combined payload does not contain payload for this node id."));
 
@@ -168,26 +169,33 @@ public class LCCShareProcessor {
 
 	private void verifySignature(final ControlComponentPartialDecryptPayload payload) {
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = payload.getPartiallyDecryptedEncryptedPCC();
-		final ContextIds contextIds = partiallyDecryptedEncryptedPCC.getContextIds();
-		final int otherNodeId = partiallyDecryptedEncryptedPCC.getNodeId();
-		final boolean signatureValid;
+		final ContextIds contextIds = partiallyDecryptedEncryptedPCC.contextIds();
+		final int otherNodeId = partiallyDecryptedEncryptedPCC.nodeId();
+		final CryptoPrimitivesSignature signature = payload.getSignature();
+
+		checkState(signature != null, "The signature of the control component partial decrypt payload is null. [contextIds: %s]", contextIds);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPartialDecrypt(otherNodeId,
+				contextIds.electionEventId(), contextIds.verificationCardSetId(), contextIds.verificationCardId());
+
+		final boolean isSignatureValid;
 		try {
-			signatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(otherNodeId), payload,
-					ChannelSecurityContextData.controlComponentPartialDecrypt(otherNodeId, contextIds.electionEventId(),
-							contextIds.verificationCardSetId(), contextIds.verificationCardId()),
-					payload.getSignature().signatureContents());
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(otherNodeId), payload,
+					additionalContextData, signature.signatureContents());
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
 					String.format("Could not verify the signature of the control component partial decrypt payload. [contextIds: %s]", contextIds));
 		}
-		if (!signatureValid) {
+
+		if (!isSignatureValid) {
 			throw new InvalidPayloadSignatureException(ControlComponentPartialDecryptPayload.class, String.format("[contextIds: %s]", contextIds));
 		}
 	}
 
-	private byte[] generateControlComponentLCCSharePayload(final CombinedControlComponentPartialDecryptPayload input) {
-		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = input.getControlComponentPartialDecryptPayloads();
-		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().getContextIds();
+	private byte[] generateControlComponentLCCSharePayload(
+			final CombinedControlComponentPartialDecryptPayload combinedControlComponentPartialDecryptPayload) {
+		final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = combinedControlComponentPartialDecryptPayload.controlComponentPartialDecryptPayloads();
+		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
 		final String requestId = controlComponentPartialDecryptPayloads.get(0).getRequestId();
@@ -197,17 +205,18 @@ public class LCCShareProcessor {
 		LOGGER.info("Successfully generated the Long Choice Return Codes Share. [contextIds: {}]", contextIds);
 
 		// Create and sign response payload.
-		final ControlComponentLCCSharePayload payload = new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare, requestId);
+		final ControlComponentLCCSharePayload controlComponentLCCSharePayload =
+				new ControlComponentLCCSharePayload(gqGroup, longReturnCodesShare, requestId);
 
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId,
+				longReturnCodesShare.verificationCardSetId(), longReturnCodesShare.verificationCardId());
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(payload,
-					ChannelSecurityContextData.controlComponentLCCShare(nodeId, electionEventId, longReturnCodesShare.verificationCardSetId(),
-							longReturnCodesShare.verificationCardId()));
-			payload.setSignature(new CryptoPrimitivesSignature(signature));
+			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentLCCSharePayload, additionalContextData);
+			controlComponentLCCSharePayload.setSignature(new CryptoPrimitivesSignature(signature));
 
 			LOGGER.info("Successfully signed Long Return Codes Share payload. [contextIds: {}]", contextIds);
 
-			return objectMapper.writeValueAsBytes(payload);
+			return objectMapper.writeValueAsBytes(controlComponentLCCSharePayload);
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(String.format("Could not sign payload. [contextIds: %s]", electionEventId));
 		} catch (final JsonProcessingException e) {

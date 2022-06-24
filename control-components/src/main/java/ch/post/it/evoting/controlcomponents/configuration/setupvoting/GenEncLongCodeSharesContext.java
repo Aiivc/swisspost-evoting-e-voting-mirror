@@ -4,7 +4,7 @@
 
 package ch.post.it.evoting.controlcomponents.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -17,7 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
  * <li>ee, the election event ID. Not null.</li>
  * <li>vcs, the voting card set ID. Not null.</li>
  * <li>g, a group generator. Not null.</li>
- * <li>j, the CCR<sub>’</sub>s index. Not null.</li>
+ * <li>j, the CCR’s index. Not null.</li>
  * </ul>
  */
 public class GenEncLongCodeSharesContext {
@@ -58,22 +58,22 @@ public class GenEncLongCodeSharesContext {
 		private GqGroup gqGroup;
 		private int nodeID;
 
-		public Builder electionEventId(final String electionEventId) {
+		public Builder setElectionEventId(final String electionEventId) {
 			this.electionEventId = electionEventId;
 			return this;
 		}
 
-		public Builder verificationCardSetId(final String verificationCardSetId) {
+		public Builder setVerificationCardSetId(final String verificationCardSetId) {
 			this.verificationCardSetId = verificationCardSetId;
 			return this;
 		}
 
-		public Builder gqGroup(final GqGroup gqGroup) {
+		public Builder setGqGroup(final GqGroup gqGroup) {
 			this.gqGroup = gqGroup;
 			return this;
 		}
 
-		public Builder nodeID(final int nodeID) {
+		public Builder setNodeID(final int nodeID) {
 			this.nodeID = nodeID;
 			return this;
 		}

@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.BufferedReader;
@@ -84,8 +84,8 @@ public class PrintingDataGenerationService {
 				final String ballotCastingKey = m.group(3);
 				final String lineEnd = m.group(4);
 
-				final VoterReturnCodes currentVoterReturnCodes = voterReturnCodesPayload.getVoterReturnCodes().stream()
-						.filter(voterReturnCodes -> verificationCardId.equals(voterReturnCodes.getVerificationCardId()))
+				final VoterReturnCodes currentVoterReturnCodes = voterReturnCodesPayload.voterReturnCodes().stream()
+						.filter(voterReturnCodes -> verificationCardId.equals(voterReturnCodes.verificationCardId()))
 						.findFirst()
 						.orElseThrow(() -> new IllegalStateException(
 								String.format("VoterReturnCodes must not be null. [electionEventId: %s, votingCardSetId: %s, verificationCardId: %s]",
@@ -114,13 +114,13 @@ public class PrintingDataGenerationService {
 	private String prepareLine(final String lineStart, final String ballotCastingKey, final String lineEnd, final VoterReturnCodes voterReturnCodes) {
 		final String choiceReturnCodesToEncodedVotingOptions;
 		try {
-			choiceReturnCodesToEncodedVotingOptions = objectMapper.writeValueAsString(voterReturnCodes.getChoiceReturnCodesToEncodedVotingOptions());
+			choiceReturnCodesToEncodedVotingOptions = objectMapper.writeValueAsString(voterReturnCodes.choiceReturnCodesToEncodedVotingOptions());
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(String.format("Unable to serialized choiceReturnCodesToEncodedVotingOptions. [verificationCardId: %s]",
-					voterReturnCodes.getVerificationCardId()), e);
+					voterReturnCodes.verificationCardId()), e);
 		}
 		return String.format("%s;%s;%s;%s;%s", lineStart, choiceReturnCodesToEncodedVotingOptions, ballotCastingKey,
-				voterReturnCodes.getVoteCastReturnCode(), lineEnd);
+				voterReturnCodes.voteCastReturnCode(), lineEnd);
 	}
 
 	private Path getPrintingVotingCardSetPath(final String electionEventId, final String votingCardSetId) {

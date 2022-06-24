@@ -31,7 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Primes;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
@@ -54,7 +54,6 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 	private final BallotService ballotService;
 	private final Random random;
 	private final BallotBoxRepository ballotBoxRepository;
-
 
 	public GenVerDatAlgorithm(
 
@@ -84,29 +83,28 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 	 *                                  <ul>
 	 *                                      <li>{@code encodedVotingOptions} or {@code actualVotingOptions} contains any null element.</li>
 	 *                                      <li>{@code encodedVotingOptions} and {@code actualVotingOptions} do not have the same size.</li>
-	 *                                      <li>{@code encodedVotingOptions} contains any non-prime element.</li>
-	 *                                      <li>{@code encodedVotingOptions} contains the group generator as element.</li>
 	 *                                      <li>{@code eligibleVoters} is not strictly greater than 0.</li>
 	 *                                      <li>The number of voting options is greater than the secret key length.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public GenVerDatOutput genVerDat(final int eligibleVoters, final GroupVector<GqElement, GqGroup> encodedVotingOptions,
+	public GenVerDatOutput genVerDat(final int eligibleVoters, final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions,
 			final List<String> actualVotingOptions, final VerificationCardSet verificationCardSet,
 			final ElGamalMultiRecipientPublicKey setupPublicKey) {
 
 		final int N_E = eligibleVoters;
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(actualVotingOptions);
-		checkArgument(encodedVotingOptions.stream().allMatch(Objects::nonNull), "The encoded voting options must contains only non-null elements.");
 		checkArgument(actualVotingOptions.stream().allMatch(Objects::nonNull), "The actual voting options must contains only non-null elements.");
-		final List<GqElement> p_tilde = List.copyOf(encodedVotingOptions);
+
+		final List<PrimeGqElement> p_tilde = List.copyOf(encodedVotingOptions);
 		final List<String> v_tilde = List.copyOf(actualVotingOptions);
+
 		final ElGamalMultiRecipientPublicKey pk_setup = checkNotNull(setupPublicKey);
 		final GqGroup gqGroup = setupPublicKey.getGroup();
 		final String ee = checkNotNull(verificationCardSet).electionEventId();
 		final int l_ID = Constants.BASE16_ID_LENGTH;
-		final int l_SVK = 24;
+		final int l_SVK = Constants.SVK_LENGTH;
 		final int n = p_tilde.size();
 		final int omega = pk_setup.size();
 
@@ -115,11 +113,6 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 		checkArgument(n == v_tilde.size(),
 				"The encoded voting options and the actual voting options must have the same size [p_tilde_size: %s, v_tilde_size: %s]", n,
 				v_tilde.size());
-
-		checkArgument(p_tilde.stream().map(GqElement::getValue).allMatch(Primes::isSmallPrime),
-				"The encoded voting options must contain only prime elements.");
-
-		checkArgument(!p_tilde.contains(gqGroup.getGenerator()), "The encoded voting options must not contain the group generator.");
 
 		// Require.
 		checkArgument(n <= omega, "The number of voting options must be smaller than or equal to the setup secret key length.");
@@ -146,7 +139,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 			final List<GqElement> hpCC_id_elements = new ArrayList<>();
 			final ZqElement k_id = verificationCardKeyPair.getPrivateKey().get(0);
 			for (int k = 0; k < n; k++) {
-				final GqElement p_k = p_tilde.get(k);
+				final PrimeGqElement p_k = p_tilde.get(k);
 				final GqElement pCC_id_k = p_k.exponentiate(k_id);
 				final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
 				final String ci = combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k);

@@ -17,7 +17,6 @@ module.exports = (function () {
 
 	const l_SVK = 24;
 
-
 	/**
 	 * @typedef {object} GetKeyContext
 	 * @property {string} electionEventId ee, the identifier of the election event.
@@ -26,6 +25,9 @@ module.exports = (function () {
 	 * @property {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey pk_CCR, the Choice Return Codes encryption public key.
 	 * @property {GroupVector<GqElement>} encodedVotingOptions p_tilde, the encoded voting options.
 	 * @property {string[]} actualVotingOptions v_tilde, the actual voting options.
+	 * @property {string[]} correctnessInformationSelections ciSelections, the correctness information for selections.
+	 * @property {string[]} correctnessInformationVotingOptions ciVotingOptions, the correctness information for voting options.
+	 * @property {GqGroup} encryptionGroup, the encryption parameters context.
 	 */
 
 	/**
@@ -44,42 +46,50 @@ module.exports = (function () {
 		context
 	) {
 		checkNotNull(context);
-		const SVK_id = checkNotNull(startVotingKey);
-		const VCks_id = checkNotNull(verificationCardKeystore);
-		const vc_id = checkNotNull(verificationCardId);
+		const encryptionGroup = checkNotNull(context.encryptionGroup);
+		const p = encryptionGroup.p;
+		const q = encryptionGroup.q;
+		const g = encryptionGroup.generator.value;
 		const ee = checkNotNull(context.electionEventId);
 		const vcs = checkNotNull(context.verificationCardSetId);
 		const EL_pk = checkNotNull(context.electionPublicKey);
 		const pk_CCR = checkNotNull(context.choiceReturnCodesEncryptionPublicKey);
 		const p_tilde = checkNotNull(context.encodedVotingOptions);
 		const v_tilde = checkNotNull(context.actualVotingOptions);
-		const nonceLength = SymmetricEncryptionAlgorithm.AES256_GCM_NOPADDING().nonceLength;
+		const ciSelections = checkNotNull(context.correctnessInformationSelections);
+		const ciVotingOptions = checkNotNull(context.correctnessInformationVotingOptions);
+
+		const SVK_id = checkNotNull(startVotingKey);
+		const VCks_id = checkNotNull(verificationCardKeystore);
+		const vc_id = checkNotNull(verificationCardId);
 
 		checkArgument(SVK_id.length === l_SVK, "The start voting key must have exactly 24 characters.")
 		checkArgument(p_tilde.size === v_tilde.length, "The encoded voting options and the actual voting options must have the same size.")
 
-		const symmetricService = new SymmetricService();
 		const hashService = new HashService();
-		const gqGroup = EL_pk.group;
-		const p = gqGroup.p;
-		const q = gqGroup.q;
-		const g = gqGroup.generator;
+		const symmetricService = new SymmetricService();
+		const nonceLength = SymmetricEncryptionAlgorithm.AES256_GCM_NOPADDING().nonceLength;
 
-		const h_aux = ImmutableArray.of("Context", p, q, g.value, ee, vcs, "ELpk", ...EL_pk.stream().map(e => e.value),
+		const h_aux = ImmutableArray.of(
+			"Context", p, q, g, ee, vcs, "ELpk", ...EL_pk.stream().map(e => e.value),
 			"pkCCR", ...pk_CCR.stream().map(e => e.value), "EncodedVotingOptions", ...p_tilde.elements.map(e => e.value),
-			"VotingOptions", ...v_tilde);
+			"VotingOptions", ...v_tilde,
+			"ciSelections", ...ciSelections,
+			"ciVotingOptions", ...ciVotingOptions);
 		const i_aux = Buffer.from(hashService.recursiveHash(h_aux).value()).toString('base64');
+
 		const KSkey_id = hashService.recursiveHash("VerificationCardKeystore", ee, vcs, vc_id, SVK_id);
+
 		const VCks_id_combined = Uint8Array.from(Buffer.from(VCks_id, 'base64'));
 		const length = VCks_id_combined.byteLength;
 		const split = length - nonceLength;
-		const VCks_id_ciphertext = VCks_id_combined.subarray(0, split);
-		const VCks_id_nonce = VCks_id_combined.subarray(split, length);
-		const k_id_bytes = await symmetricService.getPlaintextSymmetric(KSkey_id, ImmutableUint8Array.from(VCks_id_ciphertext),
-			ImmutableUint8Array.from(VCks_id_nonce), [i_aux]);
+		const VCks_id_ciphertext = ImmutableUint8Array.from(VCks_id_combined.subarray(0, split));
+		const VCks_id_nonce = ImmutableUint8Array.from(VCks_id_combined.subarray(split, length));
+		const k_id_bytes = await symmetricService.getPlaintextSymmetric(KSkey_id, VCks_id_ciphertext, VCks_id_nonce, [i_aux]);
+
 		const k_id = byteArrayToInteger(k_id_bytes);
 
-		return ZqElement.create(k_id, ZqGroup.sameOrderAs(gqGroup));
+		return ZqElement.create(k_id, ZqGroup.sameOrderAs(encryptionGroup));
 	}
 
 	return {

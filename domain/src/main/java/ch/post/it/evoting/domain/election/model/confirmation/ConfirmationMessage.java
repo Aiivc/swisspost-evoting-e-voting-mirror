@@ -6,7 +6,7 @@ package ch.post.it.evoting.domain.election.model.confirmation;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 /**
- * Represents a confirmation message (Confirmation Key + Signature)
+ * Represents a confirmation message (Confirmation Key)
  */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ConfirmationMessage {

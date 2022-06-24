@@ -18,14 +18,11 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Primes;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -52,8 +49,10 @@ class GenCredDatContextTest {
 	private String verificationCardSetId;
 	private ElGamalMultiRecipientPublicKey electionPublicKey;
 	private ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey;
-	private GroupVector<GqElement, GqGroup> encodedVotingOptions;
+	private GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions;
 	private List<String> actualVotingOptions;
+	private List<String> ciSelections;
+	private List<String> ciVotingOptions;
 
 	@BeforeEach
 	void setup() {
@@ -63,22 +62,24 @@ class GenCredDatContextTest {
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 		GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
-		encodedVotingOptions = Stream.generate(generator::genMember)
-				.filter(e -> Primes.isSmallPrime(e.getValue()))
-				.filter(e -> !e.equals(gqGroup.getGenerator())).limit(maxSize).collect(GroupVector.toGroupVector());
+		encodedVotingOptions = Stream.generate(generator::genPrimeMember).limit(maxSize).collect(GroupVector.toGroupVector());
 		actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH)).limit(maxSize).toList();
+		ciSelections = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList();
+		ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList();
 	}
 
 	@Test
 	@DisplayName("happyPath")
 	void happyPath() {
 		GenCredDatContext context = assertDoesNotThrow(() -> new GenCredDatContext.Builder()
-				.electionEventId(electionEventId)
-				.verificationCardSetId(verificationCardSetId)
-				.electionPublicKey(electionPublicKey)
-				.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-				.encodedVotingOptions(encodedVotingOptions)
-				.actualVotingOptions(actualVotingOptions)
+				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
+				.setElectionPublicKey(electionPublicKey)
+				.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+				.setEncodedVotingOptions(encodedVotingOptions)
+				.setActualVotingOptions(actualVotingOptions)
+				.setCorrectnessInformationSelections(ciSelections)
+				.setCorrectnessInformationVotingOptions(ciVotingOptions)
 				.build());
 
 		assertEquals(context.electionEventId(), electionEventId, "Context electionEventId no equal");
@@ -114,11 +115,11 @@ class GenCredDatContextTest {
 		void constructWithElectionEventId() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions);
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -132,11 +133,11 @@ class GenCredDatContextTest {
 		void constructWithVerificationCardSetId() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -150,11 +151,11 @@ class GenCredDatContextTest {
 		void constructWithElectionPublicKey() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -168,11 +169,11 @@ class GenCredDatContextTest {
 		void constructWithChoiceReturnCodesEncryptionPublicKey() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -186,11 +187,11 @@ class GenCredDatContextTest {
 		void constructWithEncodedVotingOptions() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setActualVotingOptions(actualVotingOptions);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -204,11 +205,11 @@ class GenCredDatContextTest {
 		void constructWithActualVotingOptions() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -237,17 +238,17 @@ class GenCredDatContextTest {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(invalidElectionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(invalidElectionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions);
 
 			FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required UUID format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
 							invalidElectionEventId);
 
 			assertEquals(expectedMessage, ex.getMessage());
@@ -261,17 +262,19 @@ class GenCredDatContextTest {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(invalidVerificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(invalidVerificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions)
+					.setCorrectnessInformationSelections(ciSelections)
+					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
 			final String expectedMessage =
-					String.format("The given string does not comply with the required UUID format. [string: %s, format: ^[0123456789abcdef]{32}$].",
+					String.format("The given string does not comply with the required format. [string: %s, format: ^[0123456789abcdef]{32}$].",
 							invalidVerificationCardSetId);
 
 			assertEquals(expectedMessage, ex.getMessage());
@@ -284,12 +287,14 @@ class GenCredDatContextTest {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey2)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey2)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions)
+					.setCorrectnessInformationSelections(ciSelections)
+					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -306,12 +311,14 @@ class GenCredDatContextTest {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey2)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey2)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions)
+					.setCorrectnessInformationSelections(ciSelections)
+					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -328,18 +335,21 @@ class GenCredDatContextTest {
 			while (gqGroup2.equals(gqGroup)) {
 				gqGroup2 = GroupTestData.getGqGroup();
 			}
+			final GqGroupGenerator gqGroupGenerator2 = new GqGroupGenerator(gqGroup2);
 
-			GroupVector<GqElement, GqGroup> encodedVotingOptionsDifferentGqGroup =
-					Stream.generate(gqGroup2::getGenerator).limit(4).collect(GroupVector.toGroupVector());
+			GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsDifferentGqGroup =
+					Stream.generate(gqGroupGenerator2::genPrimeMember).limit(4).collect(GroupVector.toGroupVector());
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptionsDifferentGqGroup)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptionsDifferentGqGroup)
+					.setActualVotingOptions(actualVotingOptions)
+					.setCorrectnessInformationSelections(ciSelections)
+					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -353,12 +363,14 @@ class GenCredDatContextTest {
 		void emptyActualVotingOptionsTest() {
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(ImmutableList.of());
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(List.of())
+					.setCorrectnessInformationSelections(ciSelections)
+					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -370,7 +382,7 @@ class GenCredDatContextTest {
 		@Test
 		@DisplayName("actualVotingOptions argument elements")
 		void emptyElementActualVotingOptionsTest() {
-			List<String> actualVotingOptions = ImmutableList.of(
+			List<String> actualVotingOptions = List.of(
 					rand.genRandomBase16String(Constants.BASE16_ID_LENGTH),
 					rand.genRandomBase16String(Constants.BASE16_ID_LENGTH),
 					"",
@@ -378,12 +390,14 @@ class GenCredDatContextTest {
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions)
+					.setCorrectnessInformationSelections(ciSelections)
+					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -397,18 +411,19 @@ class GenCredDatContextTest {
 		void invalidGroupEncodedVotingOptionsTest() {
 			final GqGroup gqGroup2 = GroupTestData.getDifferentGqGroup(gqGroup);
 			final GqGroupGenerator generator = new GqGroupGenerator(gqGroup2);
-			final GroupVector<GqElement, GqGroup> encodedVotingOptions2 = Stream.generate(generator::genMember)
-					.filter(e -> Primes.isSmallPrime(e.getValue()))
-					.filter(e -> !e.equals(gqGroup2.getGenerator())).limit(maxSize).collect(GroupVector.toGroupVector());
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions2 = Stream.generate(generator::genPrimeMember).limit(maxSize)
+					.collect(GroupVector.toGroupVector());
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions2)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions2)
+					.setActualVotingOptions(actualVotingOptions)
+					.setCorrectnessInformationSelections(ciSelections)
+					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -420,19 +435,22 @@ class GenCredDatContextTest {
 		@Test
 		@DisplayName("encodedVotingOptions argument /= size")
 		void invalidEncodedVotingOptionsTest() {
-			final GroupVector<GqElement, GqGroup> encodedVotingOptions2 =
-					Stream.generate(gqGroup::getGenerator)
+			final GqGroupGenerator groupGenerator = new GqGroupGenerator(gqGroup);
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions2 =
+					Stream.generate(groupGenerator::genPrimeMember)
 							.limit(encodedVotingOptions.size() + 1)
 							.collect(GroupVector.toGroupVector());
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions2)
-					.actualVotingOptions(actualVotingOptions);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions2)
+					.setActualVotingOptions(actualVotingOptions)
+					.setCorrectnessInformationSelections(ciSelections)
+					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 
@@ -444,19 +462,21 @@ class GenCredDatContextTest {
 		@Test
 		@DisplayName("actualVotingOptions argument /= size")
 		void invalidActualVotingOptionsTest() {
-			final ImmutableList<String> actualVotingOptions2 =
-					ImmutableList.copyOf(
+			final List<String> actualVotingOptions2 =
+					List.copyOf(
 							Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH)).limit(actualVotingOptions.size() + 1)
 									.toList());
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
-					.electionEventId(electionEventId)
-					.verificationCardSetId(verificationCardSetId)
-					.electionPublicKey(electionPublicKey)
-					.choiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.encodedVotingOptions(encodedVotingOptions)
-					.actualVotingOptions(actualVotingOptions2);
+					.setElectionEventId(electionEventId)
+					.setVerificationCardSetId(verificationCardSetId)
+					.setElectionPublicKey(electionPublicKey)
+					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+					.setEncodedVotingOptions(encodedVotingOptions)
+					.setActualVotingOptions(actualVotingOptions2)
+					.setCorrectnessInformationSelections(ciSelections)
+					.setCorrectnessInformationVotingOptions(ciVotingOptions);
 
 			final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class, builder::build);
 

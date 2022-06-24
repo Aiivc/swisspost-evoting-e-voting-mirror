@@ -61,7 +61,7 @@ class MixnetInitialCiphertextsAlgorithmTest {
 
 	private static ObjectMapper objectMapper;
 	private static EncryptedVerifiableVoteRepository encryptedVerifiableVoteRepository;
-	private static MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm;
+	private static GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm;
 	private static ElectionEventService electionEventService;
 	private static ElGamal elGamal;
 
@@ -82,13 +82,13 @@ class MixnetInitialCiphertextsAlgorithmTest {
 		objectMapper = DomainObjectMapper.getNewInstance();
 		electionEventService = mock(ElectionEventService.class);
 		elGamal = ElGamalFactory.createElGamal();
-		mixnetInitialCiphertextsAlgorithm = new MixnetInitialCiphertextsAlgorithm(elGamal);
+		getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(elGamal);
 	}
 
 	@BeforeEach
 	void setup() throws JsonProcessingException {
 		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
-		numberOfWriteInsPlusOne = RANDOM.nextInt(10) + 1;
+		numberOfWriteInsPlusOne = 1;
 		final String verificationCardSetId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final ContextIds contextIds1 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId1);
 		final ContextIds contextIds2 = new ContextIds(electionEventId, verificationCardSetId, verificationCardId2);
@@ -133,17 +133,17 @@ class MixnetInitialCiphertextsAlgorithmTest {
 	@DisplayName("getMixnetInitialCiphertexts with null arguments throws a NullPointerException")
 	void nullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne, null,
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne, null,
 						electionPublicKey));
 		assertThrows(NullPointerException.class,
-				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne, listOfConfirmedVotes, null));
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne, listOfConfirmedVotes, null));
 	}
 
 	@Test
 	@DisplayName("getMixnetInitialCiphertexts with number of write-ins plus one too small throws an IllegalArgumentException")
 	void tooSmallNumberOfWriteInsPlusOneThrows() {
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(0, listOfConfirmedVotes, electionPublicKey));
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(0, listOfConfirmedVotes, electionPublicKey));
 		assertEquals("The number of allowed write-ins + 1 must be at least 1.", exception.getMessage());
 	}
 
@@ -153,7 +153,7 @@ class MixnetInitialCiphertextsAlgorithmTest {
 		final int numberOfWriteInsPlusOneTmp = 5;
 		final ElGamalMultiRecipientPublicKey tooShortElectionPublicKey = elGamalGenerator.genRandomPublicKey(numberOfWriteInsPlusOneTmp - 1);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOneTmp, listOfConfirmedVotes,
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOneTmp, listOfConfirmedVotes,
 						tooShortElectionPublicKey));
 		assertEquals("The election public key must have at least as many elements as the number of allowed write-ins + 1.", exception.getMessage());
 	}
@@ -165,7 +165,7 @@ class MixnetInitialCiphertextsAlgorithmTest {
 				Optional.of(encryptedVerifiableVoteEntities.get(0)));
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = assertDoesNotThrow(
-				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne,
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne,
 						Collections.singletonMap(encryptedVerifiableVote1.contextIds().verificationCardId(),
 								encryptedVerifiableVote1.encryptedVote()), electionPublicKey));
 		assertEquals(3, initialCiphertexts.size());
@@ -187,7 +187,7 @@ class MixnetInitialCiphertextsAlgorithmTest {
 				Optional.of(encryptedVerifiableVoteEntities.get(1)));
 
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = assertDoesNotThrow(
-				() -> mixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne, listOfConfirmedVotes,
+				() -> getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(numberOfWriteInsPlusOne, listOfConfirmedVotes,
 						electionPublicKey));
 		assertEquals(2, initialCiphertexts.size());
 
@@ -205,7 +205,7 @@ class MixnetInitialCiphertextsAlgorithmTest {
 		votes.put("11111111111111111111111111111111", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
 		votes.put("CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC", elGamalGenerator.genRandomCiphertext(numberOfWriteInsPlusOne));
 
-		final Map<String, ElGamalMultiRecipientCiphertext> orderedVotes = mixnetInitialCiphertextsAlgorithm.order(votes);
+		final Map<String, ElGamalMultiRecipientCiphertext> orderedVotes = getMixnetInitialCiphertextsAlgorithm.order(votes);
 
 		final List<String> verificationCardIds = List.copyOf(orderedVotes.keySet());
 		assertEquals("11111111111111111111111111111111", verificationCardIds.get(0));

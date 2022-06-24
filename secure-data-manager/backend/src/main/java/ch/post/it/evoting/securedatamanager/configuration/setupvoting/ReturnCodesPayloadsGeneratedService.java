@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.math.BigInteger;
@@ -24,7 +24,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValida
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -104,10 +104,7 @@ public class ReturnCodesPayloadsGeneratedService {
 				.setReturnCodesMappingTable(returnCodesGenerationOutput.getReturnCodesMappingTable())
 				.build();
 
-		final CryptoPrimitivesSignature signature =
-				signPayload(setupComponentCMTablePayload, electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
-
-		setupComponentCMTablePayload.setSignature(signature);
+		final SetupComponentCMTablePayload signedSetupComponentCMTablePayload = signPayload(setupComponentCMTablePayload);
 
 		LOGGER.debug("Successfully signed setup component CMTable payload [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, returnCodesGenerationOutput.getVerificationCardSetId());
@@ -120,8 +117,8 @@ public class ReturnCodesPayloadsGeneratedService {
 				generateLongVoteCastReturnCodesAllowListPayload(returnCodesGenerationOutput);
 
 		// Persist the payloads
-		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), votingCardSetId, setupComponentCMTablePayload,
-				voterReturnCodesPayload, setupComponentLVCCAllowListPayload);
+		returnCodesPayloadsPersistenceService.save(returnCodesGenerationOutput.getElectionEventId(), votingCardSetId,
+				signedSetupComponentCMTablePayload, voterReturnCodesPayload, setupComponentLVCCAllowListPayload);
 
 		LOGGER.info("Return codes payloads are successfully generated and persisted. [electionEventId: {}, votingCardSetId: {}]",
 				returnCodesGenerationOutput.getElectionEventId(), votingCardSetId);
@@ -141,7 +138,7 @@ public class ReturnCodesPayloadsGeneratedService {
 				.getPrimesMappingTable()
 				.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.map(GqElement::getValue)
+				.map(PrimeGqElement::getValue)
 				.toList();
 		final List<String> verificationCardIds = returnCodesGenerationOutput.getVerificationCardIds();
 		final List<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();
@@ -157,18 +154,10 @@ public class ReturnCodesPayloadsGeneratedService {
 						choiceReturnCodesToEncodedVotingOptions.put(shortChoiceReturnCodes.get(j), encodedVotingOptions.get(j).intValue());
 					}
 
-					return new VoterReturnCodes.Builder()
-							.setVerificationCardId(verificationCardIds.get(i))
-							.setVoteCastReturnCode(shortVoteCastReturnCodes.get(i))
-							.setChoiceReturnCodesToEncodedVotingOptions(choiceReturnCodesToEncodedVotingOptions)
-							.build();
+					return new VoterReturnCodes(verificationCardIds.get(i), shortVoteCastReturnCodes.get(i), choiceReturnCodesToEncodedVotingOptions);
 				}).toList();
 
-		return new VoterReturnCodesPayload.Builder()
-				.setElectionEventId(electionEventId)
-				.setVerificationCardSetId(verificationCardSetId)
-				.setVoterReturnCodes(voterReturnCodes)
-				.build();
+		return new VoterReturnCodesPayload(electionEventId, verificationCardSetId, voterReturnCodes);
 	}
 
 	private SetupComponentLVCCAllowListPayload generateLongVoteCastReturnCodesAllowListPayload(
@@ -196,21 +185,25 @@ public class ReturnCodesPayloadsGeneratedService {
 		return setupComponentLVCCAllowListPayload;
 	}
 
-	private CryptoPrimitivesSignature signPayload(final SetupComponentCMTablePayload payload, final String electionEventId,
-			final String verificationCardSetId) {
+	private SetupComponentCMTablePayload signPayload(final SetupComponentCMTablePayload setupComponentCMTablePayload) {
+
+		final String electionEventId = setupComponentCMTablePayload.getElectionEventId();
+		final String verificationCardSetId = setupComponentCMTablePayload.getVerificationCardSetId();
+
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentCMTable(electionEventId, verificationCardSetId);
 
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
-			return new CryptoPrimitivesSignature(signature);
+			final byte[] signature = signatureKeystoreService.generateSignature(setupComponentCMTablePayload, additionalContextData);
+			setupComponentCMTablePayload.setSignature(new CryptoPrimitivesSignature(signature));
 
-		} catch (final SignatureException se) {
-			final String message = String.format(
-					"Failed to sign the setup component CMTable payload [electionEventId: %s, verificationCardSetId: %s]",
-					electionEventId, verificationCardSetId);
-			throw new IllegalStateException(message, se);
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(String.format(
+					"Failed to sign the setup component CMTable payload. [electionEventId: %s, verificationCardSetId: %s]",
+					electionEventId, verificationCardSetId), e);
 		}
+
+		return setupComponentCMTablePayload;
 	}
 
 	private SetupComponentTallyDataPayload loadSetupComponentTallyDataPayload(final String electionEventId, final String verificationCardSetId) {

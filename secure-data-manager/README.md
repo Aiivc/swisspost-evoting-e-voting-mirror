@@ -33,6 +33,7 @@ During the configuration phase, the Secure Data Manager provides the following f
 
 In the tally phase, the Secure Data Manager provides the following functionalities.
 
+- Implements the VerifyVotingClientProofs algorithm
 - Implements the VerifyMixDecOffline algorithm
 - Implements the MixDecOffline algorithm
 - Implements the ProcessPlaintexts algorithm

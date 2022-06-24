@@ -44,14 +44,13 @@ public class ReturnCodesPartialDecryptContributionsConsumer {
 		final byte[] encodedResponse = message.getBody();
 		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload = objectMapper.readValue(encodedResponse,
 				ControlComponentPartialDecryptPayload.class);
-		final ContextIds contextIds = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().getContextIds();
+		final ContextIds contextIds = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().contextIds();
 		final String contextId = String.join("-",
 				Arrays.asList(contextIds.electionEventId(), contextIds.verificationCardSetId(),
 						contextIds.verificationCardId()));
-		final Integer nodeId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().getNodeId();
+		final int nodeId = controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC().nodeId();
 
-		commandFacade.saveResponse(encodedResponse, correlationId, contextId,
-				Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC, nodeId);
+		commandFacade.saveResponse(encodedResponse, correlationId, contextId, Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC, nodeId);
 		aggregatorService.notifyPartialResponseReceived(correlationId, contextId);
 	}
 

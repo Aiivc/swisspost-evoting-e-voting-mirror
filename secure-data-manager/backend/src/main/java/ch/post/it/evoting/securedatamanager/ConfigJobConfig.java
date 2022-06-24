@@ -24,16 +24,11 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.task.TaskExecutor;
 
-import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
-import ch.post.it.evoting.cryptolib.api.primitives.PrimitivesServiceAPI;
-import ch.post.it.evoting.cryptolib.api.securerandom.CryptoAPIRandomString;
-import ch.post.it.evoting.cryptolib.certificates.factory.X509CertificateGenerator;
-import ch.post.it.evoting.cryptolib.extendedkeystore.service.ExtendedKeyStoreService;
 import ch.post.it.evoting.securedatamanager.batch.batch.GeneratedVotingCardOutput;
 import ch.post.it.evoting.securedatamanager.batch.batch.NodeContributions;
 import ch.post.it.evoting.securedatamanager.batch.batch.NodeContributionsProcessor;
+import ch.post.it.evoting.securedatamanager.batch.batch.VoterAuthenticationDataProcessor;
 import ch.post.it.evoting.securedatamanager.batch.batch.VotingCardGenerationJobExecutionContext;
-import ch.post.it.evoting.securedatamanager.batch.batch.VotingCardGenerator;
 import ch.post.it.evoting.securedatamanager.batch.batch.listeners.VotingCardGeneratedOutputWriterListener;
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.NodeContributionsReader;
 import ch.post.it.evoting.securedatamanager.batch.batch.readers.OutputQueueReader;
@@ -42,7 +37,6 @@ import ch.post.it.evoting.securedatamanager.batch.batch.writers.CompositeOutputW
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.CredentialDataWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.ExtendedAuthenticationWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.GeneratedVotingCardOutputWriter;
-import ch.post.it.evoting.securedatamanager.batch.batch.writers.VerificationCardDataWriter;
 import ch.post.it.evoting.securedatamanager.batch.batch.writers.VoterInformationWriter;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.domain.VerificationCardIdValues;
@@ -51,7 +45,6 @@ import ch.post.it.evoting.securedatamanager.config.commons.config.model.authenti
 import ch.post.it.evoting.securedatamanager.config.commons.config.model.authentication.ChallengeGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.progress.ProgressManager;
 import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.NodeContributionsPath;
-import ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators.VerificationCardCredentialDataPackGenerator;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.ChallengeGeneratorStrategyType;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.AuthenticationGeneratorFactory;
 import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.service.ChallengeGeneratorFactory;
@@ -61,20 +54,6 @@ import ch.post.it.evoting.securedatamanager.config.engine.model.authentication.s
  * Configuration class for voting card generation jobs
  */
 public class ConfigJobConfig {
-
-	@Bean("verificationCardCredentialDataPackGeneratorWithJobScope")
-	@JobScope
-	public VerificationCardCredentialDataPackGenerator verificationCardCredentialDataPackGeneratorWithJobScope(
-			final PrimitivesServiceAPI primitivesService, final AsymmetricServiceAPI asymmetricService,
-			final X509CertificateGenerator certificatesGenerator) {
-
-		final ExtendedKeyStoreService keyStoreService = new ExtendedKeyStoreService();
-		final CryptoAPIRandomString cryptoRandomString = primitivesService.get32CharAlphabetCryptoRandomString();
-
-		return new VerificationCardCredentialDataPackGenerator(asymmetricService, cryptoRandomString, certificatesGenerator, keyStoreService
-		);
-
-	}
 
 	@Bean
 	@JobScope
@@ -141,7 +120,8 @@ public class ConfigJobConfig {
 	@Bean
 	public Step generateVotingCardStep(final CommonBatchInfrastructure commonBatchInfrastructure,
 			final VerificationCardIdValuesReader verificationCardIdValuesReader,
-			final VotingCardGenerator votingCardGenerator, final GeneratedVotingCardOutputWriter generatedVotingCardOutputWriter,
+			final VoterAuthenticationDataProcessor voterAuthenticationDataProcessor,
+			final GeneratedVotingCardOutputWriter generatedVotingCardOutputWriter,
 			final TaskExecutor stepExecutor, final StepExecutionListener votingCardGenerationStepListener,
 			@Value("${spring.batch.steps.concurrency:4}")
 			final String stepConcurrency) {
@@ -149,7 +129,7 @@ public class ConfigJobConfig {
 				.getStepBuilder("generateVotingCardStep")
 				.<VerificationCardIdValues, GeneratedVotingCardOutput>chunk(1)
 				.reader(verificationCardIdValuesReader)
-				.processor(votingCardGenerator)
+				.processor(voterAuthenticationDataProcessor)
 				.writer(generatedVotingCardOutputWriter)
 				.taskExecutor(stepExecutor)
 				.throttleLimit(Integer.parseInt(stepConcurrency))
@@ -259,13 +239,6 @@ public class ConfigJobConfig {
 
 	protected FlowBuilder<Flow> preProcessingFlow(final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep) {
 		return new FlowBuilder<Flow>("preparation").from(prepareJobExecutionContextStep).next(prepareVotingCardGenerationDataStep);
-	}
-
-	protected VerificationCardDataWriter verificationCardDataWriter(final CommonBatchInfrastructure commonBatchInfrastructure, final String basePath,
-			final String votingCardSetId, final String verificationCardSetId, final int maxNumCredentialsPerFile) {
-		final Path path = commonBatchInfrastructure.getDataSerializationProvider(basePath, votingCardSetId, verificationCardSetId)
-				.getVerificationCardData();
-		return new VerificationCardDataWriter(path, maxNumCredentialsPerFile);
 	}
 
 	protected ExtendedAuthenticationWriter extendedAuthenticationWriter(final CommonBatchInfrastructure commonBatchInfrastructure,

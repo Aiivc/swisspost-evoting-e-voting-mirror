@@ -51,7 +51,6 @@ import ch.post.it.evoting.votingserver.messagebrokerorchestrator.IntegrationTest
 
 class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSupport {
 
-	private static final String requestId = "random";
 	private static GqGroup encryptionGroup;
 
 	@Autowired
@@ -72,7 +71,7 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 	static void setUpAll() {
 		encryptionGroup = GroupTestData.getGqGroup();
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
-		ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
+		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 		confirmationKey = new ConfirmationKey(contextIds, randomGqElement);
 
 	}
@@ -84,14 +83,12 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 		final Context firstContext = Context.VOTING_RETURN_CODES_CREATE_LVCC_SHARE_HASH;
 		final Context secondContext = Context.VOTING_RETURN_CODES_VERIFY_LVCC_SHARE_HASH;
 
-
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
 
 		final VotingServerConfirmPayload votingServerConfirmPayload = genRequestPayload();
 
 		final BigInteger confirmationKeyValue = votingServerConfirmPayload.getConfirmationKey().element().getValue();
 		final String confirmationKeyAsString = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableBigInteger.from(confirmationKeyValue)));
-
 
 		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId, confirmationKeyAsString));
 
@@ -128,25 +125,24 @@ class LongVoteCastReturnCodesSharesControllerTestIT extends IntegrationTestSuppo
 	@NotNull
 	private ControlComponenthlVCCPayload getLongVoteCastReturnCodesShareHashResponsePayload(final Integer nodeId) {
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("randomSignatureContents".getBytes(StandardCharsets.UTF_8));
-		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", requestId, confirmationKey, signature);
+		return new ControlComponenthlVCCPayload(encryptionGroup, nodeId, "E1A6F972679C8BD8A7C25C400A842EE7", confirmationKey, signature);
 	}
 
 	@NotNull
 	private VotingServerConfirmPayload genRequestPayload() {
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8));
-		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, requestId, signature);
+		return new VotingServerConfirmPayload(encryptionGroup, confirmationKey, signature);
 	}
 
 	private ControlComponentlVCCSharePayload generateControlComponentlVCCSharePayload(final Integer nodeId) {
 		final GqElement randomGqElement = new GqGroupGenerator(encryptionGroup).genMember();
 		final ZqElement randomZqElement = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup)).genRandomZqElementMember();
 		final ExponentiationProof exponentiationProof = new ExponentiationProof(randomZqElement, randomZqElement);
-		final String requestId = "5";
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = new LongVoteCastReturnCodesShare(electionEventId, verificationCardSetId,
-				verificationCardId, nodeId, randomGqElement, randomGqElement, exponentiationProof);
+				verificationCardId, nodeId, randomGqElement, exponentiationProof);
 		final ControlComponentlVCCSharePayload longReturnCodesSharePayload = new ControlComponentlVCCSharePayload(electionEventId,
-				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, requestId, confirmationKey, true);
-		CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
+				verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, confirmationKey, true);
+		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(new byte[] {});
 		longReturnCodesSharePayload.setSignature(signature);
 		return longReturnCodesSharePayload;
 	}

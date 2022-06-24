@@ -62,20 +62,20 @@ class ElectionContextServiceTest {
 			electionEventContext = electionEventContextPayload.getElectionEventContext();
 			encryptionParameters = electionEventContextPayload.getEncryptionGroup();
 		}
-		electionEventId = electionEventContext.getElectionEventId();
+		electionEventId = electionEventContext.electionEventId();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionParameters);
 
 		final ElectionContextEntity electionContextEntity = new ElectionContextEntity.Builder()
 				.setElectionEventEntity(electionEventEntity)
-				.setCombinedControlComponentPublicKey(mapper.writeValueAsBytes(electionEventContext.getCombinedControlComponentPublicKeys()))
-				.setElectoralBoardPublicKey(mapper.writeValueAsBytes(electionEventContext.getElectoralBoardPublicKey()))
-				.setElectionPublicKey(mapper.writeValueAsBytes(electionEventContext.getElectionPublicKey()))
-				.setChoiceReturnCodesEncryptionPublicKey(mapper.writeValueAsBytes(electionEventContext.getChoiceReturnCodesEncryptionPublicKey()))
-				.setStartTime(electionEventContext.getStartTime())
-				.setFinishTime(electionEventContext.getFinishTime()).build();
+				.setCombinedControlComponentPublicKey(mapper.writeValueAsBytes(electionEventContext.combinedControlComponentPublicKeys()))
+				.setElectoralBoardPublicKey(mapper.writeValueAsBytes(electionEventContext.electoralBoardPublicKey()))
+				.setElectionPublicKey(mapper.writeValueAsBytes(electionEventContext.electionPublicKey()))
+				.setChoiceReturnCodesEncryptionPublicKey(mapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey()))
+				.setStartTime(electionEventContext.startTime())
+				.setFinishTime(electionEventContext.finishTime()).build();
 
 		when(electionContextRepository.save(any())).thenReturn(new ElectionContextEntity());
-		when(electionContextRepository.findByElectionEventId(electionEventContext.getElectionEventId())).thenReturn(
+		when(electionContextRepository.findByElectionEventId(electionEventContext.electionEventId())).thenReturn(
 				Optional.ofNullable(electionContextEntity));
 		when(electionEventService.getElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 		when(ballotBoxService.saveFromContexts(any())).thenReturn(Collections.emptyList());
@@ -98,13 +98,13 @@ class ElectionContextServiceTest {
 	void savingValidElectionEventContextDoesNotThrow() {
 		electionContextService.save(electionEventContext);
 		verify(electionContextRepository, times(1)).save(any());
-		assertEquals(electionEventContext.getCombinedControlComponentPublicKeys(),
+		assertEquals(electionEventContext.combinedControlComponentPublicKeys(),
 				electionContextService.getCombinedControlComponentPublicKeys(electionEventId));
-		assertEquals(electionEventContext.getElectoralBoardPublicKey(),
+		assertEquals(electionEventContext.electoralBoardPublicKey(),
 				electionContextService.getElectoralBoardPublicKey(electionEventId));
-		assertEquals(electionEventContext.getElectionPublicKey(),
+		assertEquals(electionEventContext.electionPublicKey(),
 				electionContextService.getElectionPublicKey(electionEventId));
-		assertEquals(electionEventContext.getChoiceReturnCodesEncryptionPublicKey(),
+		assertEquals(electionEventContext.choiceReturnCodesEncryptionPublicKey(),
 				electionContextService.getChoiceReturnCodesEncryptionPublicKey(electionEventId));
 
 	}

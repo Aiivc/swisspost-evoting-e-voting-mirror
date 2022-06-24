@@ -11,7 +11,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.SortedMap;
 
-import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSortedMap;
 
 /**
@@ -19,11 +18,11 @@ import com.google.common.collect.ImmutableSortedMap;
  */
 @SuppressWarnings("java:S115")
 public class GenCMTableOutput {
-	private static final int l_HB64 = GenCMTableService.BASE64_ENCODE_HASH_OUTPUT_LENGTH;
+	private static final int l_HB64 = GenCMTableAlgorithm.BASE64_ENCODE_HASH_OUTPUT_LENGTH;
 
 	private final ImmutableSortedMap<String, String> returnCodesMappingTable;
-	private final ImmutableList<ImmutableList<String>> shortChoiceReturnCodes;
-	private final ImmutableList<String> shortVoteCastReturnCodes;
+	private final List<List<String>> shortChoiceReturnCodes;
+	private final List<String> shortVoteCastReturnCodes;
 
 	/**
 	 * @throws NullPointerException     if any of the fields is null.
@@ -48,10 +47,10 @@ public class GenCMTableOutput {
 		checkNotNull(shortVoteCastReturnCodes);
 
 		final ImmutableSortedMap<String, String> returnCodesMappingTableCopy = ImmutableSortedMap.copyOf(returnCodesMappingTable);
-		final ImmutableList<ImmutableList<String>> shortChoiceReturnCodesCopy = shortChoiceReturnCodes.stream()
-				.map(ImmutableList::copyOf)
-				.collect(ImmutableList.toImmutableList());
-		final ImmutableList<String> shortVoteCastReturnCodesCopy = ImmutableList.copyOf(shortVoteCastReturnCodes);
+		final List<List<String>> shortChoiceReturnCodesCopy = shortChoiceReturnCodes.stream()
+				.map(List::copyOf)
+				.toList();
+		final List<String> shortVoteCastReturnCodesCopy = List.copyOf(shortVoteCastReturnCodes);
 
 		// Not empty lists check
 		checkArgument(returnCodesMappingTable.size() > 0, "Return Codes Mapping table must not be empty.");
@@ -65,10 +64,10 @@ public class GenCMTableOutput {
 				String.format("Return Codes Mapping table keys must have a length of %s.", l_HB64));
 		checkArgument(
 				shortChoiceReturnCodesCopy.stream().flatMap(
-						Collection::stream).allMatch(cc -> cc.length() == GenCMTableService.CHOICE_RETURN_CODES_LENGTH),
-				String.format("Short Choice Return Codes values must have a length of %s.", GenCMTableService.CHOICE_RETURN_CODES_LENGTH));
-		checkArgument(shortVoteCastReturnCodesCopy.stream().allMatch(vcc -> vcc.length() == GenCMTableService.VOTE_CAST_RETURN_CODE_LENGTH),
-				String.format("Short Vote Cast Return Codes values must have a length of %s.", GenCMTableService.VOTE_CAST_RETURN_CODE_LENGTH));
+						Collection::stream).allMatch(cc -> cc.length() == GenCMTableAlgorithm.CHOICE_RETURN_CODES_LENGTH),
+				String.format("Short Choice Return Codes values must have a length of %s.", GenCMTableAlgorithm.CHOICE_RETURN_CODES_LENGTH));
+		checkArgument(shortVoteCastReturnCodesCopy.stream().allMatch(vcc -> vcc.length() == GenCMTableAlgorithm.VOTE_CAST_RETURN_CODE_LENGTH),
+				String.format("Short Vote Cast Return Codes values must have a length of %s.", GenCMTableAlgorithm.VOTE_CAST_RETURN_CODE_LENGTH));
 
 		// Elements size checks.
 		checkArgument(shortChoiceReturnCodesCopy.size() == shortVoteCastReturnCodesCopy.size(),

@@ -60,7 +60,6 @@ public class ConfigJobConfigStandard extends ConfigJobConfig {
 				voterInformationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				credentialDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				printingDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId),
-				verificationCardDataWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId, maxNumCredentialsPerFile),
 				extendedAuthenticationWriter(commonBatchInfrastructure, outputPath, votingCardSetId, verificationCardSetId,
 						maxNumCredentialsPerFile)));
 		return writer;

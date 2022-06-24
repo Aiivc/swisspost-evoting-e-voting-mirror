@@ -17,8 +17,6 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
@@ -27,7 +25,7 @@ class GenCredDatOutputTest {
 	private final SecureRandom SRAND = new SecureRandom();
 	private final int SIZE = SRAND.nextInt(12) + 1;
 
-	private final List<String> verificationCardKeystores = ImmutableList.copyOf(
+	private final List<String> verificationCardKeystores = List.copyOf(
 			Stream.generate(() -> RAND.genRandomBase16String(32)).limit(SIZE).toList());
 
 	@Test

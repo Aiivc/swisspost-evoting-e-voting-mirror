@@ -52,7 +52,7 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 	private MixDecryptService mixDecryptService;
 
 	@SpyBean
-	private VerifyMixDecOnlineService verifyMixDecOnlineService;
+	private VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
 
 	@SpyBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
@@ -91,7 +91,7 @@ class MixDecryptProcessorCC1ITCase extends MixDecryptProcessorTestBase {
 
 		verify(mixDecryptProcessor, after(5000).times(1)).onMessage(any());
 		verify(mixDecryptService).performMixDecrypt(any(), any(), any());
-		verify(verifyMixDecOnlineService, never()).verifyMixDecOnline(any(), any());
+		verify(verifyMixDecOnlineAlgorithm, never()).verifyMixDecOnline(any(), any());
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 
 		// Saves the response so the next nodes can use it.

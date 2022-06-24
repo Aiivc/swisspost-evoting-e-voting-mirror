@@ -35,7 +35,6 @@ import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 public class VerifyMixDecOfflineAlgorithm {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(VerifyMixDecOfflineAlgorithm.class);
-	private static final String MIX_DEC_ONLINE = "MixDecOnline";
 
 	private final ElGamal elGamal;
 	private final Mixnet mixnet;
@@ -53,6 +52,7 @@ public class VerifyMixDecOfflineAlgorithm {
 	 * @param context the context of the verification. Must be non-null.
 	 * @param input   the input to be verified. Must be non-null.
 	 * @return {@code true} if the input proofs verify, {@code false} otherwise.
+	 * @throws NullPointerException if {@code context} or {@code input} is null.
 	 */
 	@SuppressWarnings("java:S117")
 	boolean verifyMixDecOffline(final VerifyMixDecOfflineContext context, final VerifyMixDecInput input) {
@@ -96,7 +96,7 @@ public class VerifyMixDecOfflineAlgorithm {
 				.collect(GroupVector.toGroupVector());
 		final VerificationResult shuffleVerif_1 = mixnet.verifyShuffle(c_init_1, c_mix.get(0), pi_mix.get(0), EL_pk);
 		shuffleVerif.add(shuffleVerif_1);
-		final List<String> i_aux_1 = List.of(ee, bb, MIX_DEC_ONLINE, integerToString(1));
+		final List<String> i_aux_1 = List.of(ee, bb, "MixDecOnline", integerToString(1));
 		final VerificationResult decryptVerif_1 = zeroKnowledgeProof.verifyDecryptions(c_mix.get(0), EL_pk_1To4.get(0), cAndPi_dec.get(0), i_aux_1);
 		decryptVerif.add(decryptVerif_1);
 		// The specification uses 1 indexing, but we are bound to 0 indexing
@@ -109,7 +109,7 @@ public class VerifyMixDecOfflineAlgorithm {
 			final ShuffleArgument pi_mix_j = pi_mix.get(j);
 			final VerificationResult shuffleVerif_j = mixnet.verifyShuffle(c_dec_j_minus_1, c_mix_j, pi_mix_j, EL_pk_bar);
 			shuffleVerif.add(shuffleVerif_j);
-			final List<String> i_aux_j = List.of(ee, bb, MIX_DEC_ONLINE, integerToString(j + 1)); // 0-indexing
+			final List<String> i_aux_j = List.of(ee, bb, "MixDecOnline", integerToString(j + 1)); // 0-indexing
 			final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_1To4.get(j);
 			final VerifiableDecryptions cAndPi_dec_j = cAndPi_dec.get(j);
 			final VerificationResult decryptVerif_j = zeroKnowledgeProof.verifyDecryptions(c_mix_j, EL_pk_j, cAndPi_dec_j, i_aux_j);

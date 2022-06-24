@@ -121,7 +121,7 @@ public class ElectoralAuthorityUploadRepository {
 	public boolean uploadElectionEventContextData(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
 
-		final String electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final retrofit2.Response<Void> response;
 		try {
 			response = getVoteVerificationClient().uploadElectionEventContext(electionEventId, electionEventContextPayload).execute();

@@ -83,12 +83,15 @@ module.exports = (function () {
 			tokensResponse.verificationCard.verificationCardKeystore,
 			tokensResponse.verificationCard.id,
 			{
+				encryptionGroup: primitivesParams.encryptionGroup,
 				electionEventId: tokensResponse.authenticationToken.voterInformation.electionEventId,
 				verificationCardSetId: tokensResponse.authenticationToken.voterInformation.verificationCardSetId,
 				electionPublicKey: primitivesParams.electionPublicKey,
 				choiceReturnCodesEncryptionPublicKey: primitivesParams.choiceReturnCodesEncryptionPublicKey,
 				encodedVotingOptions: primitivesParams.encodedVotingOptions,
-				actualVotingOptions: primitivesParams.actualVotingOptions
+				actualVotingOptions: primitivesParams.actualVotingOptions,
+				correctnessInformationSelections: primitivesParams.correctnessInformationSelections,
+				correctnessInformationVotingOptions: primitivesParams.correctnessInformationVotingOptions
 			}
 		).then(
 			verificationCardSecretKey => session('verificationCardSecretKey', verificationCardSecretKey)

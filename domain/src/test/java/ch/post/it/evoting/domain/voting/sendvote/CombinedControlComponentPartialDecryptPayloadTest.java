@@ -145,7 +145,8 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(emptyList));
-		assertEquals("There must be contributions from 4 nodes.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("There must be the expected number of control component partial decrypt payloads.",
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -154,11 +155,20 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		final List<ControlComponentPartialDecryptPayload> payloads = IntStream.range(0, 3)
 				.mapToObj(i -> buildPayload(contextIds, i + 1, exponentiatedGammas, exponentiationProofs, gqGroup))
 				.collect(Collectors.toList());
-		payloads.add(buildPayload(contextIds, 4, exponentiatedGammas, exponentiationProofs, GroupTestData.getDifferentGqGroup(gqGroup)));
+
+		final GqGroup otherGqGroup = GroupTestData.getDifferentGqGroup(gqGroup);
+		final GqGroupGenerator otherGqGroupGenerator = new GqGroupGenerator(otherGqGroup);
+		final ZqGroupGenerator otherZqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(otherGqGroup));
+
+		payloads.add(buildPayload(contextIds, 4, otherGqGroupGenerator.genRandomGqElementVector(2),
+				Stream.generate(() -> new ExponentiationProof(otherZqGroupGenerator.genRandomZqElementMember(),
+								otherZqGroupGenerator.genRandomZqElementMember()))
+						.limit(2)
+						.collect(GroupVector.toGroupVector()), otherGqGroup));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
-		assertEquals("The contribution payloads do not have all the same group.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("All control component partial decrypt payloads must have the same group.", Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -173,7 +183,8 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
-		assertEquals("The contribution payloads do not have all the same contextIds.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("All control component partial decrypt payloads must have the same contextIds.",
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
@@ -186,7 +197,8 @@ class CombinedControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> new CombinedControlComponentPartialDecryptPayload(payloads));
-		assertEquals("There must be 4 different node ids.", Throwables.getRootCause(exception).getMessage());
+		assertEquals("The control component partial decrypt payloads must contain the expected node ids.",
+				Throwables.getRootCause(exception).getMessage());
 	}
 
 	private static ControlComponentPartialDecryptPayload buildPayload(final ContextIds contextIds, final int nodeId,

@@ -8,14 +8,12 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
 
-import com.google.common.collect.ImmutableList;
-
 /**
  * Regroups the output of the ExtractCRC algorithm.
  */
 public class ExtractCRCOutput {
-	private static final int L_CC = ExtractCRCService.CHOICE_RETURN_CODES_LENGTH;
-	private final ImmutableList<String> shortChoiceReturnCodes;
+	private static final int L_CC = ExtractCRCAlgorithm.CHOICE_RETURN_CODES_LENGTH;
+	private final List<String> shortChoiceReturnCodes;
 
 	/**
 	 * @param shortChoiceReturnCodes CC<sub>id</sub> ∈ ((A<sub>10</sub>)<sup>L<sub>CC</sup></sup>)<sup>&#x1D713;</sup>, short Choice Return Codes.
@@ -30,7 +28,7 @@ public class ExtractCRCOutput {
 	public ExtractCRCOutput(final List<String> shortChoiceReturnCodes, final int psi) {
 		checkNotNull(shortChoiceReturnCodes);
 
-		final ImmutableList<String> shortChoiceReturnCodesCopy = ImmutableList.copyOf(shortChoiceReturnCodes);
+		final List<String> shortChoiceReturnCodesCopy = List.copyOf(shortChoiceReturnCodes);
 
 		checkArgument(shortChoiceReturnCodesCopy.size() == psi, "Short Choice Return Codes must have size of " + psi);
 

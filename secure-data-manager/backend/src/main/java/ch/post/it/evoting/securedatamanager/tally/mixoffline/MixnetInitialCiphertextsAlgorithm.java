@@ -16,7 +16,7 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -71,7 +71,7 @@ public class MixnetInitialCiphertextsAlgorithm {
 		checkArgument(allEqual(vcMap_j.values().stream(), ElGamalMultiRecipientCiphertext::getGroup), "All ciphertexts must have the same group.");
 
 		// Verification card id validation.
-		vcMap_j.keySet().forEach(UUIDValidations::validateUUID);
+		vcMap_j.keySet().forEach(Validations::validateUUID);
 
 		// Cross-group check.
 		vcMap_j.values().stream()

@@ -69,9 +69,9 @@ class ElectionEventContextServiceTest {
 			electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
 		}
 		electionEventContext = electionEventContextPayload.getElectionEventContext();
-		electionEventId = electionEventContextPayload.getElectionEventContext().getElectionEventId();
+		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		tenantId = "100";
-		verificationCardSetId = electionEventContext.getVerificationCardSetContexts().get(0).verificationCardSetId();
+		verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
 		electionEventContextService = new ElectionEventContextService(mapper, ELECTION_EVENT_CONTEXT_REPOSITORY, ENCRYPTION_PARAMETERS_SERVICE,
 				MESSAGE_BROKER_ORCHESTRATOR_CLIENT);
 
@@ -81,9 +81,9 @@ class ElectionEventContextServiceTest {
 		final byte[] encryptionGroupBytes = mapper.writeValueAsBytes(electionEventContextPayload.getEncryptionGroup());
 		electionEventEntity.setEncryptionGroup(encryptionGroupBytes);
 		electionEventContextEntity.setElectionEventEntity(electionEventEntity);
-		electionEventContextEntity.setElectionPublicKey(mapper.writeValueAsBytes(electionEventContext.getElectionPublicKey()));
+		electionEventContextEntity.setElectionPublicKey(mapper.writeValueAsBytes(electionEventContext.electionPublicKey()));
 		electionEventContextEntity.setChoiceReturnCodesEncryptionPublicKey(
-				mapper.writeValueAsBytes(electionEventContext.getChoiceReturnCodesEncryptionPublicKey()));
+				mapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey()));
 		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(electionEventContextEntity);
 
 		when(ENCRYPTION_PARAMETERS_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
@@ -156,7 +156,7 @@ class ElectionEventContextServiceTest {
 	@DisplayName("Retrieving the voting client public keys for a saved election event context does not throw")
 	void retrievingSavedElectionEventContextDoesNotThrow() throws ResourceNotFoundException {
 		final VotingClientPublicKeys expected = new VotingClientPublicKeys(electionEventContextPayload.getEncryptionGroup(),
-				electionEventContext.getElectionPublicKey(), electionEventContext.getChoiceReturnCodesEncryptionPublicKey());
+				electionEventContext.electionPublicKey(), electionEventContext.choiceReturnCodesEncryptionPublicKey());
 
 		final VotingClientPublicKeys result;
 		try (MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {

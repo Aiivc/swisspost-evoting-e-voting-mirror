@@ -16,6 +16,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
 public class SetupComponentTallyDataPayloadDeserializer extends JsonDeserializer<SetupComponentTallyDataPayload> {
 
@@ -40,6 +41,6 @@ public class SetupComponentTallyDataPayloadDeserializer extends JsonDeserializer
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
 		return new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, encryptionGroup, List.of(verificationCardIds),
-				List.of(verificationCardPublicKeys), primesMappingTable, signature);
+				GroupVector.of(verificationCardPublicKeys), primesMappingTable, signature);
 	}
 }

@@ -27,10 +27,8 @@ public class VotingServerConfirmPayloadDeserializer extends JsonDeserializer<Vot
 		final ConfirmationKey payload = mapper.reader().withAttribute("group", gqGroup)
 				.readValue(node.get("confirmationKey"), ConfirmationKey.class);
 
-		final String requestId = mapper.readValue(node.get("requestId").toString(), String.class);
-
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new VotingServerConfirmPayload(gqGroup, payload, requestId, signature);
+		return new VotingServerConfirmPayload(gqGroup, payload, signature);
 	}
 }

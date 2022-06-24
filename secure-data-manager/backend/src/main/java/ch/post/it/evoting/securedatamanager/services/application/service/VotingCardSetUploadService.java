@@ -30,7 +30,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.verificationcardset.VerificationCardSetUploadRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetUploadRepository;
 
@@ -49,7 +48,7 @@ public class VotingCardSetUploadService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final VotingCardSetUploadRepository votingCardSetUploadRepository;
 	private final ExtendedAuthenticationUploadService extendedAuthenticationUploadService;
-	private final VerificationCardSetUploadRepository verificationCardSetUploadRepository;
+
 	private final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService;
 	private final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService;
 
@@ -60,7 +59,6 @@ public class VotingCardSetUploadService {
 			final VotingCardSetRepository votingCardSetRepository,
 			final VotingCardSetUploadRepository votingCardSetUploadRepository,
 			final ExtendedAuthenticationUploadService extendedAuthenticationUploadService,
-			final VerificationCardSetUploadRepository verificationCardSetUploadRepository,
 			final SetupComponentCMTablePayloadUploadService setupComponentCMTablePayloadUploadService,
 			final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService) {
 		this.pathResolver = pathResolver;
@@ -69,7 +67,6 @@ public class VotingCardSetUploadService {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.votingCardSetUploadRepository = votingCardSetUploadRepository;
 		this.extendedAuthenticationUploadService = extendedAuthenticationUploadService;
-		this.verificationCardSetUploadRepository = verificationCardSetUploadRepository;
 		this.setupComponentCMTablePayloadUploadService = setupComponentCMTablePayloadUploadService;
 		this.longVoteCastReturnCodesAllowListUploadService = longVoteCastReturnCodesAllowListUploadService;
 	}
@@ -108,9 +105,6 @@ public class VotingCardSetUploadService {
 			final Path voterMaterialPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
 					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTERMATERIAL).resolve(votingCardSetId);
 
-			final Path voteVerificationPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
-					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(verificationCardSetId);
-
 			final Path extendedAuthenticationPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
 					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_FILE_EXTENDED_AUTHENTICATION_DATA).resolve(votingCardSetId);
 
@@ -118,8 +112,7 @@ public class VotingCardSetUploadService {
 			try {
 				LOGGER.info("Uploading voter material configuration");
 				uploadVoterMaterialContents(voterMaterialPath, electionEventId, votingCardSetId, adminBoardId);
-				LOGGER.info("Uploading vote verification configuration");
-				uploadVoteVerificationContents(voteVerificationPath, electionEventId, verificationCardSetId, adminBoardId);
+
 				LOGGER.info("Uploading extended authentication");
 				extendedAuthenticationUploadService.uploadExtendedAuthenticationFiles(extendedAuthenticationPath, electionEventId, adminBoardId);
 
@@ -173,19 +166,6 @@ public class VotingCardSetUploadService {
 		}
 	}
 
-	private void uploadVoteVerificationContents(final Path voteVerificationPath, final String electionEventId, final String verificationCardSetId,
-			final String adminBoardId) throws IOException {
-		try (final DirectoryStream<Path> files = newDirectoryStream(voteVerificationPath, Constants.CSV_GLOB)) {
-			for (final Path file : files) {
-				final String name = file.getFileName().toString();
-				if (name.startsWith(Constants.CONFIG_FILE_VERIFICATION_CARD_DATA)) {
-					LOGGER.info("Uploading verification card data file {} and its signature", name);
-					uploadVerificationCardDataFromCSV(electionEventId, verificationCardSetId, adminBoardId, file);
-				}
-			}
-		}
-	}
-
 	private void uploadVoterInformationFromCSV(final String electionEventId, final String votingCardSetId, final String adminBoardId,
 			final Path filePath) throws IOException {
 
@@ -202,16 +182,6 @@ public class VotingCardSetUploadService {
 		try (final InputStream stream = signatureService.newCSVAndSignatureInputStream(filePath)) {
 
 			votingCardSetUploadRepository.uploadCredentialData(electionEventId, votingCardSetId, adminBoardId, stream);
-
-		}
-	}
-
-	private void uploadVerificationCardDataFromCSV(final String electionEventId, final String verificationCardSetId, final String adminBoardId,
-			final Path filePath) throws IOException {
-
-		try (final InputStream stream = signatureService.newCSVAndSignatureInputStream(filePath)) {
-
-			verificationCardSetUploadRepository.uploadVerificationCardData(electionEventId, verificationCardSetId, adminBoardId, stream);
 
 		}
 	}

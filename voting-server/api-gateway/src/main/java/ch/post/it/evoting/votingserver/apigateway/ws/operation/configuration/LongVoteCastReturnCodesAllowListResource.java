@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.io.InputStream;
 

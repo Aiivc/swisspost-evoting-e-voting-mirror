@@ -60,7 +60,7 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
 	@SpyBean
-	private VerifyMixDecOnlineService verifyMixDecOnlineService;
+	private VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
 
 	@BeforeAll
 	static void setUpAll(
@@ -105,7 +105,7 @@ class MixDecryptProcessorCC2ITCase extends MixDecryptProcessorTestBase {
 
 		verify(mixDecryptProcessor, after(5000).times(1)).onMessage(any());
 		verify(mixDecryptService).performMixDecrypt(any(), any(), any());
-		verify(verifyMixDecOnlineService).verifyMixDecOnline(any(), any());
+		verify(verifyMixDecOnlineAlgorithm).verifyMixDecOnline(any(), any());
 		verify(signatureKeystoreService, times(1)).verifySignature(any(), any(), any(), any());
 		verify(signatureKeystoreService, times(2)).generateSignature(any(), any());
 

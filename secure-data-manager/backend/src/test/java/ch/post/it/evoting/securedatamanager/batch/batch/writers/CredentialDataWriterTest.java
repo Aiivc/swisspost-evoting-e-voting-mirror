@@ -129,7 +129,7 @@ public class CredentialDataWriterTest {
 		when(votingCardCredentialDataPack.getSerializedKeyStore()).thenReturn(KEY_STORE_JSON);
 
 		return GeneratedVotingCardOutput
-				.success(null, null, null, null, CREDENTIAL_ID, null, null, null, null, null, votingCardCredentialDataPack, null, null);
+				.success(null, null, null, null, CREDENTIAL_ID, null, null, null, null, null, votingCardCredentialDataPack, null);
 	}
 
 	private void assertFileContent(final List<String> lineStrings) {

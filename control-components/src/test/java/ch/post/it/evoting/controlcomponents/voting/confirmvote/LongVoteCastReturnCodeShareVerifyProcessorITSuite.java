@@ -28,7 +28,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.ImmutableList;
 
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
@@ -72,9 +71,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 	private static List<ControlComponenthlVCCPayload> controlComponenthlVCCPayloads;
 	private static GqGroup encryptionGroup;
 	private static GqElement longVoteCastReturnCodeShare;
-	private static GqElement voterVoteCastReturnCodeGenerationPublicKey;
 	private static ExponentiationProof exponentiationProof;
-	private static final String requestId = "randomRequestId";
 
 	@BeforeAll
 	static void setUpAll(
@@ -102,7 +99,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 
 		final List<HashableString> i_aux_list = Stream.of("VerifyLVCCHash", electionEventId, verificationCardSetId, verificationCardId)
 				.map(HashableString::from)
-				.collect(ImmutableList.toImmutableList());
+				.toList();
 		final HashableList i_aux = HashableList.from(i_aux_list);
 		final HashableString hlVCC_id_1 = HashableString.from(hlVCC.get(0));
 		final HashableString hlVCC_id_2 = HashableString.from(hlVCC.get(1));
@@ -136,7 +133,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
 
 		longVoteCastReturnCodeShare = gqGroupGenerator.genMember();
-		voterVoteCastReturnCodeGenerationPublicKey = gqGroupGenerator.genMember();
 		exponentiationProof = new ExponentiationProof(zqGroupGenerator.genRandomZqElementMember(), zqGroupGenerator.genRandomZqElementMember());
 
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
@@ -145,7 +141,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		final LongVoteCastReturnCodesShareEntity longVoteCastReturnCodesShareEntity =
 				new LongVoteCastReturnCodesShareEntity(verificationCardEntity,
 						objectMapper.writeValueAsBytes(longVoteCastReturnCodeShare),
-						objectMapper.writeValueAsBytes(voterVoteCastReturnCodeGenerationPublicKey),
+						objectMapper.writeValueAsBytes(gqGroupGenerator.genMember()),
 						objectMapper.writeValueAsBytes(exponentiationProof),
 						confirmationKey.element().getValue().toString());
 
@@ -186,10 +182,8 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 				objectMapper.readValue(response.getBody(), ControlComponentlVCCSharePayload.class);
 
 		assertTrue(responsePayload.isVerified());
-		assertEquals(requestId, responsePayload.getRequestId());
 		assertEquals(encryptionGroup, responsePayload.getEncryptionGroup());
 		assertNotNull(responsePayload.getSignature());
-
 
 		final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare = responsePayload.getLongVoteCastReturnCodesShare()
 				.orElseThrow(() -> new IllegalStateException("We checked is verified, shouldn't reach here"));
@@ -200,7 +194,6 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		assertEquals(verificationCardSetId, longVoteCastReturnCodesShare.verificationCardSetId());
 		assertEquals(verificationCardId, longVoteCastReturnCodesShare.verificationCardId());
 		assertEquals(longVoteCastReturnCodeShare, longVoteCastReturnCodesShare.longVoteCastReturnCodeShare());
-		assertEquals(voterVoteCastReturnCodeGenerationPublicKey, longVoteCastReturnCodesShare.voterVoteCastReturnCodeGenerationPublicKey());
 		assertEquals(exponentiationProof, longVoteCastReturnCodesShare.exponentiationProof());
 	}
 
@@ -208,7 +201,7 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 			final int nodeId, final String hashLongVoteCastCodeShare) throws IOException, SignatureException {
 
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
-				new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, requestId, confirmationKey);
+				new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
 
 		final TestSigner controlComponentByNodeIdSigner = new TestSigner(tempKeystorePath.resolve(KEYSTORE_FILENAME),
 				tempKeystorePath.resolve(KEYSTORE_PASSWORD_FILENAME), Alias.getControlComponentByNodeId(nodeId));

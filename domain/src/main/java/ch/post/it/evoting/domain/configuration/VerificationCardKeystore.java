@@ -4,8 +4,8 @@
 
 package ch.post.it.evoting.domain.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.util.List;
 
@@ -17,7 +17,7 @@ public record VerificationCardKeystore(String verificationCardId,
 									   String verificationCardKeystore) implements HashableList {
 	public VerificationCardKeystore {
 		validateUUID(verificationCardId);
-		checkNotNull(verificationCardKeystore);
+		validateBase64Encoded(verificationCardKeystore);
 	}
 
 	@Override

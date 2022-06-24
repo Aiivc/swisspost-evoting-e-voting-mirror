@@ -12,6 +12,8 @@ public enum HealthCheckValidationType {
 	 * It will check if the connection to the database is working
 	 */
 	DATABASE("database"),
+
+	MESSAGE_BROKER("message-broker"),
 	/**
 	 * Ot will check if the logging has been initialized in the service
 	 */

@@ -4,6 +4,7 @@
 package ch.post.it.evoting.votingserver.voteverification.service;
 
 import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.security.SignatureException;
@@ -25,6 +26,7 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
+import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -49,14 +51,13 @@ import ch.post.it.evoting.domain.voting.sendvote.VotingServerEncryptedVotePayloa
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
+import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.Verification;
-import ch.post.it.evoting.votingserver.voteverification.domain.model.verification.VerificationRepository;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCContext;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCInput;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCOutput;
-import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCService;
+import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCAlgorithm;
 
 /**
  * Generate the short choice return codes based on the encrypted partial choice return codes - in interaction with the control components.
@@ -67,34 +68,34 @@ public class ChoiceReturnCodesService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceReturnCodesService.class);
 	private static final String GROUP_ATTRIBUTE = "group";
 
+	private final Random random;
 	private final ObjectMapper objectMapper;
-	private final ExtractCRCService extractCRCService;
-	private final VerificationRepository verificationRepository;
+	private final ExtractCRCAlgorithm extractCRCAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final ReturnCodesMappingTableService returnCodesMappingTableService;
 	private final ElectionEventService electionEventEncryptionParametersService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
-	private final Random random;
+	private final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService;
 
 	@Inject
 	ChoiceReturnCodesService(
+			final Random random,
 			final ObjectMapper objectMapper,
-			final ExtractCRCService extractCRCService,
-			final VerificationRepository verificationRepository,
+			final ExtractCRCAlgorithm extractCRCAlgorithm,
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final ElectionEventService electionEventEncryptionParametersService,
 			final ReturnCodesMappingTableService returnCodesMappingTableService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			final Random random) {
+			final SetupComponentVerificationCardKeystoreService setupComponentVerificationCardKeystoreService) {
 
 		this.objectMapper = objectMapper;
-		this.extractCRCService = extractCRCService;
-		this.verificationRepository = verificationRepository;
+		this.extractCRCAlgorithm = extractCRCAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.electionEventEncryptionParametersService = electionEventEncryptionParametersService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.random = random;
+		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
 	/**
@@ -114,9 +115,9 @@ public class ChoiceReturnCodesService {
 			final String verificationCardId, final VoteAndComputeResults voteAndComputeResults) throws IOException, ResourceNotFoundException {
 
 		final Vote vote = voteAndComputeResults.getVote();
-		final Verification verification = verificationRepository.findByTenantIdElectionEventIdVerificationCardId(tenantId, electionEventId,
-				verificationCardId);
-		final String verificationCardSetId = verification.getVerificationCardSetId();
+		final SetupComponentVerificationCardKeystoreEntity setupComponentVerificationCardKeystoreEntity = setupComponentVerificationCardKeystoreService.load(
+				electionEventId, verificationCardId);
+		final String verificationCardSetId = setupComponentVerificationCardKeystoreEntity.getVerificationCardSetId();
 
 		checkArgument(vote.getElectionEventId().equals(electionEventId));
 		checkArgument(vote.getVerificationCardSetId().equals(verificationCardSetId));
@@ -145,12 +146,13 @@ public class ChoiceReturnCodesService {
 			final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 			final String requestId = random.genRandomBase32String(32);
 			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
-					encryptedVerifiableVote,
-					requestId);
+					encryptedVerifiableVote, requestId);
+
+			final Hashable additionalContextData = ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, verificationCardSetId,
+					verificationCardId);
 			final byte[] signature;
 			try {
-				signature = signatureKeystoreService.generateSignature(votingServerEncryptedVotePayload,
-						ChannelSecurityContextData.votingServerVote(electionEventId, verificationCardSetId, verificationCardId));
+				signature = signatureKeystoreService.generateSignature(votingServerEncryptedVotePayload, additionalContextData);
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(String.format("Could not sign voting server encrypted vote payload. [contextIds: %s]", contextIds));
 			}
@@ -185,7 +187,7 @@ public class ChoiceReturnCodesService {
 				.setVerificationCardId(verificationCardId)
 				.setReturnCodesMappingTable(CMtable)
 				.build();
-		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCService.extractCRC(extractCRCContext, extractCRCInput);
+		final ExtractCRCOutput shortChoiceReturnCodesOutput = extractCRCAlgorithm.extractCRC(extractCRCContext, extractCRCInput);
 
 		LOGGER.info("Short Choice Return Codes successfully retrieved. [contextIds: {}]", contextIds);
 
@@ -205,7 +207,7 @@ public class ChoiceReturnCodesService {
 
 		boolean isContextIdsEquals = controlComponentPartialDecryptPayloads.stream()
 				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
-				.map(PartiallyDecryptedEncryptedPCC::getContextIds)
+				.map(PartiallyDecryptedEncryptedPCC::contextIds)
 				.distinct()
 				.count() == 1;
 
@@ -310,23 +312,25 @@ public class ChoiceReturnCodesService {
 			final List<ControlComponentLCCSharePayload> controlComponentLCCSharePayloads) {
 		for (final ControlComponentLCCSharePayload payload : controlComponentLCCSharePayloads) {
 			final int nodeId = payload.getLongChoiceReturnCodesShare().nodeId();
-			final boolean signatureValid;
+			final Hashable additionalContextData = ChannelSecurityContextData.controlComponentLCCShare(nodeId, contextIds.electionEventId(),
+					contextIds.verificationCardSetId(), contextIds.verificationCardId());
+
+			final CryptoPrimitivesSignature signature = payload.getSignature();
+
+			checkState(signature != null, "The signature of the long return codes share payload is null. [nodeId: %s, contextIds: %s]",
+					nodeId, contextIds);
+
+			final boolean isSignatureValid;
 			try {
-				signatureValid = signatureKeystoreService.verifySignature(
-						Alias.getControlComponentByNodeId(nodeId),
-						payload,
-						ChannelSecurityContextData.controlComponentLCCShare(
-								nodeId,
-								contextIds.electionEventId(),
-								contextIds.verificationCardSetId(),
-								contextIds.verificationCardId()),
-						payload.getSignature().signatureContents());
+				isSignatureValid = signatureKeystoreService.verifySignature(Alias.getControlComponentByNodeId(nodeId), payload, additionalContextData,
+						signature.signatureContents());
 			} catch (final SignatureException e) {
 				throw new IllegalStateException(
 						String.format("Could not verify the signature of the long return codes share payload. [nodeId: %s, contextIds: %s]",
 								nodeId, contextIds));
 			}
-			if (!signatureValid) {
+
+			if (!isSignatureValid) {
 				throw new InvalidPayloadSignatureException(ControlComponentLCCSharePayload.class,
 						String.format("[nodeId: %s, contextIds: %s]", nodeId, contextIds));
 			}

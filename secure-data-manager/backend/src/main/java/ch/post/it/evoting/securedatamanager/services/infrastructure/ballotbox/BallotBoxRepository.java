@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static java.util.Collections.singletonMap;
 

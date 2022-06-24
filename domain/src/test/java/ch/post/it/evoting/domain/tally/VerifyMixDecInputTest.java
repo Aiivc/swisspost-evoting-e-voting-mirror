@@ -66,11 +66,11 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 				zqGroupGenerator.genRandomZqElementVector(l));
 		verifiableDecryptions = new VerifiableDecryptions(ciphertexts, GroupVector.of(decryptionProof, decryptionProof));
 		final ElectionEventContext electionEventContext = verifyMixDecOnlineHelper.createElectionEventContext(electionEventId, ballotBoxId, l);
-		electionPublicKey = electionEventContext.getElectionPublicKey();
-		ccmElectionPublicKeys = electionEventContext.getCombinedControlComponentPublicKeys().stream()
+		electionPublicKey = electionEventContext.electionPublicKey();
+		ccmElectionPublicKeys = electionEventContext.combinedControlComponentPublicKeys().stream()
 				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
-		electoralBoardPublicKey = electionEventContext.getElectoralBoardPublicKey();
+		electoralBoardPublicKey = electionEventContext.electoralBoardPublicKey();
 	}
 
 	@Test

@@ -21,10 +21,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.google.common.collect.ImmutableList;
-
-import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -40,12 +36,11 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 class VerifyLVCCHashAlgorithmTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final int HLVCC_LENGTH = 10;
+	private static final int HLVCC_LENGTH = 44;
 	private static final int ID_SIZE = 32;
 
 	private static final int NODE_ID = 1;
 	private static final Hash hash = HashFactory.createHash();
-	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
 	private static final VerificationCardStateService verificationCardStateServiceMock = mock(VerificationCardStateService.class);
 
 	private static VerifyLVCCHashAlgorithm verifyLVCCHashAlgorithm;
@@ -54,38 +49,45 @@ class VerifyLVCCHashAlgorithmTest {
 	private List<String> otherCCRhlVCC;
 	private String verificationCardId;
 	private ReturnCodesNodeContext context;
+	private VerifyLVCCHashInput.Builder inputBuilder;
 
 	@BeforeAll
 	static void setupAll() {
-		verifyLVCCHashAlgorithm = new VerifyLVCCHashAlgorithm(NODE_ID, hash, verificationCardSetServiceMock, verificationCardStateServiceMock);
+		verifyLVCCHashAlgorithm = new VerifyLVCCHashAlgorithm(hash, verificationCardStateServiceMock, NODE_ID);
 	}
 
 	@BeforeEach
 	void setup() {
 		hlVCC1 = random.genRandomBase64String(HLVCC_LENGTH);
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(HLVCC_LENGTH)).limit(3).collect(Collectors.toList());
-		verificationCardId = random.genRandomBase64String(ID_SIZE);
-		final String electionEventId = random.genRandomBase64String(ID_SIZE);
-		final String verificationCardSetId = random.genRandomBase64String(ID_SIZE);
+		verificationCardId = random.genRandomBase16String(ID_SIZE).toLowerCase();
+		final String electionEventId = random.genRandomBase16String(ID_SIZE).toLowerCase();
+		final String verificationCardSetId = random.genRandomBase16String(ID_SIZE).toLowerCase();
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 		context = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, encryptionGroup);
+		inputBuilder = new VerifyLVCCHashInput.Builder()
+				.setLongVoteCastReturnCodesAllowList(Collections.singletonList(random.genRandomBase64String(HLVCC_LENGTH)))
+				.setCcrjHashedLongVoteCastReturnCode(hlVCC1)
+				.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC)
+				.setVerificationCardId(verificationCardId);
 	}
 
 	@Test
 	@DisplayName("verifyLVCCHash with null parameters throws a NullPointerException")
 	void verifyLVCCHashWithNullParametersThrows() {
-		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(null, otherCCRhlVCC, verificationCardId, context));
-		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, null, verificationCardId, context));
-		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, null, context));
-		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, null));
+		final VerifyLVCCHashInput input = inputBuilder.build();
+		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(null, input));
+		assertThrows(NullPointerException.class, () -> verifyLVCCHashAlgorithm.verifyLVCCHash(context, null));
+
 	}
 
 	@Test
 	@DisplayName("verifyLVCCHash with too few other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooFewOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(HLVCC_LENGTH)).limit(2).collect(Collectors.toList());
+
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+				() -> inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC));
 		assertEquals("There must be exactly 3 other CCRs hashed long vote cast return codes.", exception.getMessage());
 	}
 
@@ -93,46 +95,42 @@ class VerifyLVCCHashAlgorithmTest {
 	@DisplayName("verifyLVCCHash with too many other CCRs hashed Long Vote Cast Return Codes throws an IllegalArgumentException")
 	void verifyLVCCHashWithTooManyOtherCCRsHashedLongVoteCastReturnCodesThrows() {
 		otherCCRhlVCC = Stream.generate(() -> random.genRandomBase64String(HLVCC_LENGTH)).limit(4).collect(Collectors.toList());
+
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+				() -> inputBuilder.setOtherCCRsHashedLongVoteCastReturnCodes(otherCCRhlVCC));
 		assertEquals("There must be exactly 3 other CCRs hashed long vote cast return codes.", exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("verifyLVCCHash with LCC Share not created throws an IllegalArgumentException")
 	void verifyLVCCHashWithLCCSharesNotCreated() {
-		final String verificationCardSetId = context.verificationCardSetId();
 
-		when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(false);
-		when(verificationCardStateServiceMock.isNotConfirmed(verificationCardId)).thenReturn(true);
+		when(verificationCardStateServiceMock.isSentVote(verificationCardId)).thenReturn(false);
+		when(verificationCardStateServiceMock.isNotConfirmedVote(verificationCardId)).thenReturn(true);
 
-		final List<String> allowList = Collections.singletonList("");
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
-		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+		final VerifyLVCCHashInput input = inputBuilder.build();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
-		assertEquals(String.format("The CCR_j did not compute the long Choice Return Code shares for verification card %s.", verificationCardId),
+				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(context, input));
+		assertEquals(String.format("The CCR_j did not compute the long Choice Return Code shares for the verification card. [verificationCardId: %s]",
+						verificationCardId),
 				exception.getMessage());
 	}
 
 	@Test
 	@DisplayName("verifyLVCCHash with vote confirmed throws an IllegalArgumentException")
 	void verifyLVCCHashWithVoteConfirmed() {
-		final String verificationCardSetId = context.verificationCardSetId();
 
-		when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(true);
-		when(verificationCardStateServiceMock.isNotConfirmed(verificationCardId)).thenReturn(false);
+		when(verificationCardStateServiceMock.isSentVote(verificationCardId)).thenReturn(true);
+		when(verificationCardStateServiceMock.isNotConfirmedVote(verificationCardId)).thenReturn(false);
 
-		final List<String> allowList = Collections.singletonList("");
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
-		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+		final VerifyLVCCHashInput input = inputBuilder.build();
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
-		assertEquals(String.format("The CCR_j did already confirm the long Choice Return Code shares for verification card %s.", verificationCardId),
+				() -> verifyLVCCHashAlgorithm.verifyLVCCHash(context, input));
+		assertEquals(
+				String.format("The CCR_j did already confirm the long Choice Return Code shares for the verification card. [verificationCardId: %s]",
+						verificationCardId),
 				exception.getMessage());
 	}
 
@@ -142,39 +140,34 @@ class VerifyLVCCHashAlgorithmTest {
 		final String electionEventId = context.electionEventId();
 		final String verificationCardSetId = context.verificationCardSetId();
 
-		when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(true);
-		when(verificationCardStateServiceMock.isNotConfirmed(verificationCardId)).thenReturn(true);
+		when(verificationCardStateServiceMock.isSentVote(verificationCardId)).thenReturn(true);
+		when(verificationCardStateServiceMock.isNotConfirmedVote(verificationCardId)).thenReturn(true);
 
 		final List<HashableString> i_aux_list = Stream.of("VerifyLVCCHash", electionEventId, verificationCardSetId, verificationCardId)
 				.map(HashableString::from)
-				.collect(ImmutableList.toImmutableList());
+				.toList();
 		final HashableList i_aux = HashableList.from(i_aux_list);
 		final HashableString hlVCC_id_1 = HashableString.from(hlVCC1);
 		final HashableString hlVCC_id_2 = HashableString.from(otherCCRhlVCC.get(0));
 		final HashableString hlVCC_id_3 = HashableString.from(otherCCRhlVCC.get(1));
 		final HashableString hlVCC_id_4 = HashableString.from(otherCCRhlVCC.get(2));
 		final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux, hlVCC_id_1, hlVCC_id_2, hlVCC_id_3, hlVCC_id_4));
-		final List<String> allowList = Collections.singletonList(hhlVCC_id);
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
-		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 
-		assertTrue(verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+		inputBuilder.setLongVoteCastReturnCodesAllowList(Collections.singletonList(hhlVCC_id));
+		final VerifyLVCCHashInput input = inputBuilder.build();
+
+		assertTrue(verifyLVCCHashAlgorithm.verifyLVCCHash(context, input));
 	}
 
 	@Test
 	@DisplayName("verifyLVCCHash with hash not present in list returns false")
 	void verifyLVCCHashWithHashsNotPresentInAllowList() {
-		final String verificationCardSetId = context.verificationCardSetId();
 
-		when(verificationCardStateServiceMock.isLCCShareCreated(verificationCardId)).thenReturn(true);
-		when(verificationCardStateServiceMock.isNotConfirmed(verificationCardId)).thenReturn(true);
+		when(verificationCardStateServiceMock.isSentVote(verificationCardId)).thenReturn(true);
+		when(verificationCardStateServiceMock.isNotConfirmedVote(verificationCardId)).thenReturn(true);
 
-		final List<String> allowList = Collections.singletonList("");
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(allowList);
-		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
+		final VerifyLVCCHashInput input = inputBuilder.build();
 
-		assertFalse(verifyLVCCHashAlgorithm.verifyLVCCHash(hlVCC1, otherCCRhlVCC, verificationCardId, context));
+		assertFalse(verifyLVCCHashAlgorithm.verifyLVCCHash(context, input));
 	}
 }

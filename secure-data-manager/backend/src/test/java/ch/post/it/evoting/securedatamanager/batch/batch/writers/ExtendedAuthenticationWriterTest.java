@@ -100,7 +100,7 @@ public class ExtendedAuthenticationWriterTest {
 		when(extendedAuthInformation.getEncryptedSVK()).thenReturn(encryptedSVK);
 
 		return GeneratedVotingCardOutput
-				.success(null, null, null, null, credentialId, electionEventId, null, null, null, null, null, null, extendedAuthInformation);
+				.success(null, null, null, null, credentialId, electionEventId, null, null, null, null, null, extendedAuthInformation);
 	}
 
 }

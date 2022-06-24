@@ -3,7 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -13,6 +14,8 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,15 +23,17 @@ import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
+import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysAlreadyExistException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
@@ -55,15 +60,19 @@ public class ElectionEventService {
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventRepository electionEventRepository;
 	private final EncryptionParametersService encryptionParametersService;
-	private final GenSetupEncryptionKeysService genSetupEncryptionKeysService;
+	private final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 
-	public ElectionEventService(final ObjectMapper mapper, final PathResolver pathResolver,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient, final SetupKeyPairService setupKeyPairService,
-			final ElectionEventRepository electionEventRepository, final EncryptionParametersService encryptionParametersService,
-			final GenSetupEncryptionKeysService genSetupEncryptionKeysService,
+	public ElectionEventService(
+			final ObjectMapper mapper,
+			final PathResolver pathResolver,
+			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			final SetupKeyPairService setupKeyPairService,
+			final ElectionEventRepository electionEventRepository,
+			final EncryptionParametersService encryptionParametersService,
+			final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
 			final ControlComponentPublicKeysService controlComponentPublicKeysService) {
@@ -73,7 +82,7 @@ public class ElectionEventService {
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
 		this.encryptionParametersService = encryptionParametersService;
-		this.genSetupEncryptionKeysService = genSetupEncryptionKeysService;
+		this.genSetupEncryptionKeysAlgorithm = genSetupEncryptionKeysAlgorithm;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
 		this.controlComponentPublicKeysService = controlComponentPublicKeysService;
@@ -97,7 +106,7 @@ public class ElectionEventService {
 		final GqGroup group = encryptionParametersService.load(electionEventId);
 
 		// Generate the setup key pair
-		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupEncryptionKeysService.genSetupEncryptionKeys(group);
+		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(group);
 
 		final Path offlinePath = pathResolver.resolveOfflinePath(electionEventId);
 		Files.createDirectories(offlinePath);
@@ -140,15 +149,28 @@ public class ElectionEventService {
 			throw new UncheckedIOException("Failed to communicate with message broker orchestrator.", e);
 		}
 
-		if (!response.isSuccessful()) {
-			throw new IllegalStateException(String.format("Request failed. [electionEventId: %s]", electionEventId));
-		}
-		if (response.body() == null) {
-			throw new IllegalStateException(String.format("Response body is absent. [electionEventId: %s]", electionEventId));
-		}
+		checkState(response.isSuccessful(), "Request for the Control Components keys failed. [electionEventId: %s]", electionEventId);
+		checkState(response.body() != null, "Response body of the request for the Control Components keys body is null. [electionEventId: %s]",
+				electionEventId);
+
 		LOGGER.info("Successfully retrieved control component public keys payloads. [electionEventId: {}]", electionEventId);
 
-		response.body().forEach(controlComponentPublicKeysService::save);
+		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = response.body();
+
+		checkState(controlComponentPublicKeysPayloads.size() == ControlComponentConstants.NODE_IDS.size(),
+				"There number of control component public keys payloads expected is incorrect. [received: %s, expected: %s, electionEventId: %s]",
+				controlComponentPublicKeysPayloads.size(), ControlComponentConstants.NODE_IDS.size(), electionEventId);
+
+		final Set<Integer> payloadNodeIds = controlComponentPublicKeysPayloads.stream()
+				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
+				.map(ControlComponentPublicKeys::nodeId)
+				.collect(Collectors.toSet());
+
+		checkState(payloadNodeIds.equals(ControlComponentConstants.NODE_IDS),
+				"The control component public keys payloads node ids do not match the expected node ids. [received: %s, expected: %s, electionEventId: %s]",
+				payloadNodeIds, ControlComponentConstants.NODE_IDS, electionEventId);
+
+		controlComponentPublicKeysPayloads.forEach(controlComponentPublicKeysService::save);
 		LOGGER.info("Successfully saved control component public keys payloads. [electionEventId: {}]", electionEventId);
 	}
 
@@ -158,16 +180,6 @@ public class ElectionEventService {
 	public String getElectionEventAlias(final String electionEventId) {
 
 		return electionEventRepository.getElectionEventAlias(electionEventId);
-	}
-
-	/**
-	 * Get all available election events
-	 *
-	 * @return the election events list
-	 */
-	public List<String> getAllElectionEventIds() {
-
-		return electionEventRepository.listIds();
 	}
 
 	public LocalDateTime getDateFrom(final String electionEventId) {

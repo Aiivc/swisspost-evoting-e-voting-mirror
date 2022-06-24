@@ -3,10 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static ch.post.it.evoting.securedatamanager.tally.mixoffline.VotePrimeFactorsFileRepository.DECOMPRESSED_VOTES_FILENAME;
 import static ch.post.it.evoting.securedatamanager.tally.mixoffline.VotePrimeFactorsFileRepository.SEMICOLON_SEPARATOR;
-import static com.google.common.collect.ImmutableList.toImmutableList;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -31,36 +29,31 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.google.common.collect.ImmutableList;
-
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-import ch.post.it.evoting.securedatamanager.services.domain.model.mixing.PrimeFactors;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @ExtendWith(MockitoExtension.class)
 class VotePrimeFactorsFileRepositoryTest {
 
 	private final GqGroup group = GroupTestData.getGroupP59();
-
+	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(group);
+	private final List<BigInteger> primeGqElements = gqGroupGenerator.getPrimeMembers().stream().toList();
+	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
+			primeGqElements.subList(0, 4).stream()
+					.map(primeGqElement -> PrimeGqElementFactory.fromValue(primeGqElement, group))
+					.collect(GroupVector.toGroupVector()),
+			primeGqElements.subList(3, 7).stream()
+					.map(primeGqElement -> PrimeGqElementFactory.fromValue(primeGqElement, group))
+					.collect(GroupVector.toGroupVector()));
 	private final String ballotId = "b7e28ca876364dfa9a9315d795f59172";
 	private final String ballotBoxId = "089378cdc15c480b85560b7f9adcea64";
 	private final String electionEventId = "3a2434c5a1004d71ac53b55d3ccdbfb8";
-
-	private final List<PrimeFactors> selectedEncodedVotingOptions = Arrays.asList(
-			new PrimeFactors(ImmutableList.of(
-					GqElementFactory.fromValue(BigInteger.valueOf(35), group),
-					GqElementFactory.fromValue(BigInteger.ONE, group),
-					GqElementFactory.fromValue(BigInteger.valueOf(21), group),
-					GqElementFactory.fromValue(BigInteger.valueOf(7), group),
-					GqElementFactory.fromValue(BigInteger.valueOf(45), group))),
-			new PrimeFactors(ImmutableList.of(
-					GqElementFactory.fromValue(BigInteger.valueOf(48), group),
-					GqElementFactory.fromValue(BigInteger.valueOf(28), group),
-					GqElementFactory.fromValue(BigInteger.valueOf(25), group),
-					GqElementFactory.fromValue(BigInteger.valueOf(53), group))));
-
 	@Mock
 	private PathResolver pathResolverMock;
 
@@ -81,10 +74,10 @@ class VotePrimeFactorsFileRepositoryTest {
 		assertEquals(selectedEncodedVotingOptions.size(), Files.lines(tempDir.resolve(DECOMPRESSED_VOTES_FILENAME)).count());
 
 		// decompressed votes must contain exactly the given input selectedEncodedVotingOptions.
-		assertEquals(selectedEncodedVotingOptions, Files.lines(tempDir.resolve(DECOMPRESSED_VOTES_FILENAME))
+		assertEquals(selectedEncodedVotingOptions.stream().toList(), Files.lines(tempDir.resolve(DECOMPRESSED_VOTES_FILENAME))
 				.map(line -> Arrays.stream(line.split(SEMICOLON_SEPARATOR + ""))
-						.map(encodedVotingOption -> GqElementFactory.fromValue(BigInteger.valueOf(Long.parseLong(encodedVotingOption)), group))
-						.collect(Collectors.collectingAndThen(toImmutableList(), PrimeFactors::new))).collect(Collectors.toList()));
+						.map(encodedVotingOption -> PrimeGqElementFactory.fromValue(BigInteger.valueOf(Long.parseLong(encodedVotingOption)), group))
+						.collect(GroupVector.toGroupVector())).collect(Collectors.toList()));
 	}
 
 	@Test
@@ -119,7 +112,7 @@ class VotePrimeFactorsFileRepositoryTest {
 			final Path tempDir) {
 		when(pathResolverMock.resolveBallotBoxPath(any(), any(), any())).thenReturn(tempDir);
 
-		final List<PrimeFactors> emptySelectedEncodedVotingOptions = Collections.emptyList();
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> emptySelectedEncodedVotingOptions = GroupVector.from(Collections.emptyList());
 		assertAll(
 				() -> assertDoesNotThrow(() -> votePrimeFactorsFileRepository
 						.saveDecompressedVotes(emptySelectedEncodedVotingOptions, electionEventId, ballotId, ballotBoxId)),
@@ -149,11 +142,12 @@ class VotePrimeFactorsFileRepositoryTest {
 						.saveDecompressedVotes(selectedEncodedVotingOptions, electionEventId, ballotId, ballotBoxId)),
 
 				// decompressed votes must contain exactly the given input selectedEncodedVotingOptions.
-				() -> assertEquals(selectedEncodedVotingOptions, Files.lines(tempDir.resolve(DECOMPRESSED_VOTES_FILENAME))
+				() -> assertEquals(selectedEncodedVotingOptions.stream().toList(), Files.lines(tempDir.resolve(DECOMPRESSED_VOTES_FILENAME))
 						.map(line -> Arrays.stream(line.split(SEMICOLON_SEPARATOR + ""))
-								.map(encodedVotingOption -> GqElementFactory.fromValue(BigInteger.valueOf(Long.parseLong(encodedVotingOption)),
-										group))
-								.collect(Collectors.collectingAndThen(toImmutableList(), PrimeFactors::new))).collect(Collectors.toList())));
+								.map(encodedVotingOption ->
+										PrimeGqElementFactory.fromValue(BigInteger.valueOf(Long.parseLong(encodedVotingOption)), group))
+								.collect(GroupVector.toGroupVector()))
+						.collect(Collectors.toList())));
 	}
 }
 

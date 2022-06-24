@@ -12,7 +12,7 @@ import static java.util.stream.Stream.of;
 import java.util.List;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 
 /**
@@ -104,7 +104,7 @@ public class EncryptedSingleNodeLongReturnCodeShares {
 			checkArgument(NODE_IDS.contains(nodeId),
 					String.format("Control component node id is incorrect. [required node ids: %s, found: %s]", NODE_IDS, nodeId));
 			checkNotNull(verificationCardIds);
-			verificationCardIds.forEach(UUIDValidations::validateUUID);
+			verificationCardIds.forEach(Validations::validateUUID);
 			checkNotNull(exponentiatedEncryptedPartialChoiceReturnCodes);
 			checkNotNull(exponentiatedEncryptedConfirmationKeys);
 

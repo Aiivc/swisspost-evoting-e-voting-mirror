@@ -4,7 +4,7 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -14,7 +14,7 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 
 /**
  * Encapsulates the flattened (combining all chunks) control component node contributions.
@@ -101,7 +101,7 @@ public class EncryptedNodeLongReturnCodeShares {
 		public EncryptedNodeLongReturnCodeShares build() {
 			validateUUID(electionEventId);
 			validateUUID(verificationCardSetId);
-			verificationCardIds.forEach(UUIDValidations::validateUUID);
+			verificationCardIds.forEach(Validations::validateUUID);
 			checkNotNull(nodeReturnCodesValues);
 
 			final List<Integer> nodeReturnCodesValuesNodeIds = nodeReturnCodesValues.stream()

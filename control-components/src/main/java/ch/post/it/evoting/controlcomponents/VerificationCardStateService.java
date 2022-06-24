@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.controlcomponents;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,7 +52,7 @@ public class VerificationCardStateService {
 	}
 
 	@Transactional
-	public boolean isLCCShareCreated(final String verificationCardId) {
+	public boolean isSentVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
@@ -61,16 +61,14 @@ public class VerificationCardStateService {
 	}
 
 	@Transactional
-	public boolean isLCCShareNotCreated(final String verificationCardId) {
+	public boolean isNotSentVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
-		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
-
-		return !verificationCardStateEntity.isLccShareCreated();
+		return !isSentVote(verificationCardId);
 	}
 
 	@Transactional
-	public void setLCCShareCreated(final String verificationCardId) {
+	public void setSentVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
@@ -81,7 +79,7 @@ public class VerificationCardStateService {
 	}
 
 	@Transactional
-	public boolean isNotConfirmed(final String verificationCardId) {
+	public boolean isNotConfirmedVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);
@@ -90,7 +88,7 @@ public class VerificationCardStateService {
 	}
 
 	@Transactional
-	public void setConfirmed(final String verificationCardId) {
+	public void setConfirmedVote(final String verificationCardId) {
 		validateUUID(verificationCardId);
 
 		final VerificationCardStateEntity verificationCardStateEntity = getVerificationCardState(verificationCardId);

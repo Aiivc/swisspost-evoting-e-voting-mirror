@@ -65,26 +65,6 @@ class ElGamalBeanValidationTest {
 								+ "; Found " + p));
 	}
 
-	static Stream<Arguments> createElGamalKeyPair() throws GeneralCryptoLibException {
-
-		final ElGamalPrivateKey privateKey = new ElGamalPrivateKey(exponentList, zpSubgroup);
-		final ElGamalPublicKey publicKey = new ElGamalPublicKey(elementList, zpSubgroup);
-
-		final List<Exponent> exponentsLarger = new ArrayList<>(exponentList);
-		exponentsLarger.add(new Exponent(zpSubgroup.getQ(), BigInteger.TEN));
-		final ElGamalPrivateKey privateKeyWithMoreExponents = new ElGamalPrivateKey(exponentsLarger, zpSubgroup);
-
-		final GroupLoader qrGroupLoader = new GroupLoader(2);
-		final ZpSubgroup qrSubgroup = new ZpSubgroup(qrGroupLoader.getG(), qrGroupLoader.getP(), qrGroupLoader.getQ());
-		final ElGamalPrivateKey privateKeyForOtherGroup = new ElGamalPrivateKey(exponentList, qrSubgroup);
-
-		return Stream.of(arguments(null, publicKey, "ElGamal private key is null."), arguments(privateKey, null, "ElGamal public key is null."),
-				arguments(privateKeyWithMoreExponents, publicKey,
-						"ElGamal private key length must be equal to ElGamal public key length: " + publicKey.getKeys().size() + "; Found "
-								+ privateKeyWithMoreExponents.getKeys().size()),
-				arguments(privateKeyForOtherGroup, publicKey, "ElGamal public and private keys must belong to same mathematical group."));
-	}
-
 	static Stream<Arguments> createElGamalPrivateKey() {
 
 		final List<Exponent> exponentsWithNullValue = new ArrayList<>(exponentList);
@@ -96,18 +76,6 @@ class ElGamalBeanValidationTest {
 				arguments(exponentList, null, "Zp subgroup is null."));
 	}
 
-	static Stream<Arguments> createElGamalPublicKey() {
-
-		return Stream.of(arguments(null, zpSubgroup, "List of ElGamal public key elements is null."),
-				arguments(emptyExponentList, zpSubgroup, "List of ElGamal public key elements is empty."),
-				arguments(elementListWithNullValue, zpSubgroup, "List of ElGamal public key elements contains one or more null elements."),
-				arguments(elementList, null, "Zp subgroup is null."));
-	}
-
-	static Stream<Arguments> createWitnessImpl() {
-		return Stream.of(arguments(null, "Exponent is null."));
-	}
-
 	@ParameterizedTest
 	@MethodSource("createElGamalEncryptionParameters")
 	void testElGamalEncryptionParametersCreationValidation(final BigInteger p, final BigInteger q, final BigInteger g, final String errorMsg) {
@@ -116,23 +84,9 @@ class ElGamalBeanValidationTest {
 	}
 
 	@ParameterizedTest
-	@MethodSource("createElGamalKeyPair")
-	void testElGamalKeyPairCreationValidation(final ElGamalPrivateKey privateKey, final ElGamalPublicKey publicKey, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalKeyPair(privateKey, publicKey));
-		assertEquals(errorMsg, exception.getMessage());
-	}
-
-	@ParameterizedTest
 	@MethodSource("createElGamalPrivateKey")
 	void testElGamalPrivateKeyCreationValidation(final List<Exponent> exponents, final ZpSubgroup zpSubgroup, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalPrivateKey(exponents, zpSubgroup));
-		assertEquals(errorMsg, exception.getMessage());
-	}
-
-	@ParameterizedTest
-	@MethodSource("createElGamalPublicKey")
-	void testElGamalPublicKeyCreationValidation(final List<ZpGroupElement> elements, final ZpSubgroup zpSubgroup, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalPublicKey(elements, zpSubgroup));
 		assertEquals(errorMsg, exception.getMessage());
 	}
 }

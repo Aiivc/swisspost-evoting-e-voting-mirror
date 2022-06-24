@@ -3,28 +3,17 @@
  */
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.UUIDValidations.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.annotation.JsonPropertyOrder;
+public record LongVoteCastReturnCodesAllowListResponsePayload(int nodeId,
+															  String electionEventId,
+															  String verificationCardSetId) {
 
-@JsonPropertyOrder({ "nodeId", "electionEventId", "verificationCardSetId" })
-public record LongVoteCastReturnCodesAllowListResponsePayload(@JsonProperty int nodeId, @JsonProperty String electionEventId,
-															  @JsonProperty String verificationCardSetId) {
-
-	@JsonCreator
-	public LongVoteCastReturnCodesAllowListResponsePayload(
-			@JsonProperty("nodeId")
-			final int nodeId,
-
-			@JsonProperty("electionEventId")
-			final String electionEventId,
-
-			@JsonProperty("verificationCardSetId")
-			final String verificationCardSetId) {
-		this.nodeId = nodeId;
-		this.electionEventId = validateUUID(electionEventId);
-		this.verificationCardSetId = validateUUID(verificationCardSetId);
+	public LongVoteCastReturnCodesAllowListResponsePayload {
+		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
+		validateUUID(electionEventId);
+		validateUUID(verificationCardSetId);
 	}
 }

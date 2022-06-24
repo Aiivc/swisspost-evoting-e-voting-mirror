@@ -4,7 +4,7 @@
   "defaultDescription": "Default Ballot Description",
   "alias": "Default Ballot Alias",
   "electionEvent": {
-    "id": "6eb1403ab44d4fedb86a6f73adcf17fc"
+    "id": "0163e463fae74700aea3ece74432159f"
   },
   "contests": [
     {
@@ -13,7 +13,7 @@
       "defaultDescription": "dd-nb",
       "alias": "dd-nb",
       "electionEvent": {
-        "id": "6eb1403ab44d4fedb86a6f73adcf17fc"
+        "id": "0163e463fae74700aea3ece74432159f"
       },
       "template": "options",
       "fullBlank": "false",

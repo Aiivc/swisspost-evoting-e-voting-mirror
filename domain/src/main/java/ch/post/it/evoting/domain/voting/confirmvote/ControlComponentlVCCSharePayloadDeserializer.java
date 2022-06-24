@@ -25,7 +25,6 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 		final JsonNode node = mapper.readTree(parser);
 
 		final boolean isVerified = node.get("isVerified").asBoolean();
-		final String requestId = node.get("requestId").asText();
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = mapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
 		final ConfirmationKey confirmationKey = mapper.reader().withAttribute("group", encryptionGroup)
@@ -43,7 +42,7 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 			final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
 
 			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
-					verificationCardId, nodeId, encryptionGroup, share, requestId, isVerified, confirmationKey, signature);
+					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey, signature);
 		} else {
 			final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
@@ -52,8 +51,9 @@ public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializ
 			final String verificationCardId = mapper.readValue(node.get("verificationCardId").toString(), String.class);
 			final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
 
-			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup, electionEventId,
-					verificationCardSetId, verificationCardId, nodeId, requestId, confirmationKey, isVerified);
+			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
+					electionEventId,
+					verificationCardSetId, verificationCardId, nodeId, confirmationKey, isVerified);
 			controlComponentlVCCSharePayload.setSignature(signature);
 			return controlComponentlVCCSharePayload;
 		}

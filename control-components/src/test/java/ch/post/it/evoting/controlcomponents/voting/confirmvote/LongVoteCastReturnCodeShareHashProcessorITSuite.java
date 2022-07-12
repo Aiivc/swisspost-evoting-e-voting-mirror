@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
-import static ch.post.it.evoting.controlcomponents.WithTestKeyStore.Initializer.KEYSTORE_FILENAME;
-import static ch.post.it.evoting.controlcomponents.WithTestKeyStore.Initializer.KEYSTORE_PASSWORD_FILENAME;
+import static ch.post.it.evoting.controlcomponents.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
+import static ch.post.it.evoting.controlcomponents.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
@@ -110,8 +110,7 @@ class LongVoteCastReturnCodeShareHashProcessorITSuite extends VotingIntegrationT
 		final GqElement confirmationKeyElement = new GqGroupGenerator(gqGroup).genMember();
 		final ConfirmationKey confirmationKey = new ConfirmationKey(contextIds, confirmationKeyElement);
 
-		final TestSigner votingServerSigner = new TestSigner(tempKeystorePath.resolve(KEYSTORE_FILENAME),
-				tempKeystorePath.resolve(KEYSTORE_PASSWORD_FILENAME), Alias.VOTING_SERVER);
+		final TestSigner votingServerSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH, Alias.VOTING_SERVER);
 
 		votingServerConfirmPayload = new VotingServerConfirmPayload(gqGroup, confirmationKey);
 		votingServerSigner.sign(votingServerConfirmPayload,

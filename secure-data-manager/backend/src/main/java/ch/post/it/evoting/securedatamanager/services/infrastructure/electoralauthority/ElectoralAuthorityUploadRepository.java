@@ -24,7 +24,7 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;

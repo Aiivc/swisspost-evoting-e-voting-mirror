@@ -46,6 +46,76 @@ class SequentialExecutorTest {
 	}
 
 	@Test
+	void split_command_space_delimiter_test() {
+		final String command = "path arg1 arg2 arg3 arg4";
+		final List<String> expectedSplitCommand = List.of("path", "arg1", "arg2", "arg3", "arg4");
+
+		final String[] splitCommand = sequentialExecutor.tokenizeCommandIgnoringQuotedParameters(command);
+
+		assertEquals(expectedSplitCommand, List.of(splitCommand));
+	}
+
+	@Test
+	void split_command_tab_delimiter_test() {
+		final String command = "path\targ1\t\t\targ2\targ3\targ4";
+		final List<String> expectedSplitCommand = List.of("path", "arg1", "arg2", "arg3", "arg4");
+
+		final String[] splitCommand = sequentialExecutor.tokenizeCommandIgnoringQuotedParameters(command);
+
+		assertEquals(expectedSplitCommand, List.of(splitCommand));
+	}
+
+	@Test
+	void split_command_linefeed_carriage_return_delimiter_test() {
+		final String command = "path\f\narg1\f\f\narg2\farg3\farg4";
+		final List<String> expectedSplitCommand = List.of("path", "arg1", "arg2", "arg3", "arg4");
+
+		final String[] splitCommand = sequentialExecutor.tokenizeCommandIgnoringQuotedParameters(command);
+
+		assertEquals(expectedSplitCommand, List.of(splitCommand));
+	}
+
+	@Test
+	void split_command_double_quote_space_delimiter_test() {
+		final String command = "path \"arg 1\" \"arg 2\" \"arg 3\" \"arg 4\"";
+		final List<String> expectedSplitCommand = List.of("path", "arg 1", "arg 2", "arg 3", "arg 4");
+
+		final String[] splitCommand = sequentialExecutor.tokenizeCommandIgnoringQuotedParameters(command);
+
+		assertEquals(expectedSplitCommand, List.of(splitCommand));
+	}
+
+	@Test
+	void split_command_double_quote_tab_delimiter_test() {
+		final String command = "path\t\"arg 1\"\t\t\t\"arg 2\"\t\"arg 3\"\t\"arg 4\"";
+		final List<String> expectedSplitCommand = List.of("path", "arg 1", "arg 2", "arg 3", "arg 4");
+
+		final String[] splitCommand = sequentialExecutor.tokenizeCommandIgnoringQuotedParameters(command);
+
+		assertEquals(expectedSplitCommand, List.of(splitCommand));
+	}
+
+	@Test
+	void split_command_double_quote_linefeed_delimiter_test() {
+		final String command = "path\f\n\"arg 1\"\f\f\n\"arg 2\"\f\"arg 3\"\f\"arg 4\"";
+		final List<String> expectedSplitCommand = List.of("path", "arg 1", "arg 2", "arg 3", "arg 4");
+
+		final String[] splitCommand = sequentialExecutor.tokenizeCommandIgnoringQuotedParameters(command);
+
+		assertEquals(expectedSplitCommand, List.of(splitCommand));
+	}
+
+	@Test
+	void split_command_test() {
+		final String command = "path     arg1\f\f\"arg 2\"\t\t\t\"arg3,\n\targ4\"\n \n \n \n \n \n\t\f\n         arg5";
+		final List<String> expectedSplitCommand = List.of("path", "arg1", "arg 2", "arg3,\n\targ4", "arg5");
+
+		final String[] splitCommand = sequentialExecutor.tokenizeCommandIgnoringQuotedParameters(command);
+
+		assertEquals(expectedSplitCommand, List.of(splitCommand));
+	}
+
+	@Test
 	void execute_command_test() {
 		final List<String> commandsForPhase = commands.getActionsForPhaseAndOrder(PhaseName.GENERATE_PRE_VOTING_OUTPUTS.value(), 1);
 		assertDoesNotThrow(() -> sequentialExecutor.execute(commandsForPhase, parameters, listener));

@@ -20,10 +20,13 @@ import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.scheduling.concurrent.CustomizableThreadFactory;
 import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 
 import com.google.common.base.Strings;
 
@@ -31,13 +34,13 @@ import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventRepository;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
+import ch.post.it.evoting.controlcomponents.TestKeyStoreInitializer;
 import ch.post.it.evoting.controlcomponents.VerificationCard;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateRepository;
-import ch.post.it.evoting.controlcomponents.WithTestKeyStore;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -51,8 +54,11 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
  * this bug in testing. The second test is to make sure that two simultaneous updates to the same record are atomic, ie doesn't lead to an
  * inconsistent state. Optimistic locking put in place guarantees that.
  */
+@SpringBootTest
+@ContextConfiguration(initializers = TestKeyStoreInitializer.class)
+@ActiveProfiles("test")
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
-class ConcurrentDatabaseAccessIT extends WithTestKeyStore {
+class ConcurrentDatabaseAccessIT {
 
 	private static final String electionEventId = Strings.padEnd("", 32, '0');
 	private static final String verificationCardSetId = Strings.padEnd("", 32, '0');

@@ -6,13 +6,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.15.1.0</version>
+		<version>0.15.1.1</version>
 		<relativePath>../evoting-dependencies</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.cryptolib</groupId>
 	<artifactId>cryptolib</artifactId>
-	<version>0.15.1.0</version>
+	<version>0.15.1.1</version>
 	<packaging>jar</packaging>
 	<name>CryptoLib</name>
 

@@ -20,8 +20,8 @@ java -jar config-cryptographic-parameters-tool-{VERSION}.jar \
      -seed_path seed.txt \
      -seed_sig_path seed.txt.p7 \
      -p12_path integration.p12 \
-     -trusted_ca_path rootCA.pem \
-     -out my_output/
+     -trusted_ca_path integrationCA.pem \
+     -out output_paramters/
 ```
 
 Parameters help:
@@ -43,10 +43,10 @@ We refer the reader to the crypto-primitives and system specification for detail
 ```shell
 java -jar config-cryptographic-parameters-tool-{VERSION}.jar \
      -primeGroupMembers \
-     -params_path encryptionParameters{TIMESTAMP}.json.sign \
+     -params_path output_paramters/encryptionParameters{TIMESTAMP}.json.sign \
      -p12_path integration.p12 \
-     -trusted_ca_path rootCA.pem \
-     -out my_output/
+     -trusted_ca_path integrationCA.pem \
+     -out output_paramters/
 ```
 
 Parameters help:

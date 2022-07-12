@@ -6,7 +6,7 @@
 @Library('pipeline-library@master') _
 
 def BUILD_INFO = Artifactory.newBuildInfo()
-def PROJECT_NAME = 'evoting'
+def PROJECT_NAME = 'e-voting'
 
 // Maven
 def MAVEN_RELEASE_REPO = 'libs-release-evoting-local'

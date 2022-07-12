@@ -17,7 +17,10 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 
 import com.google.common.base.Throwables;
 
@@ -30,9 +33,12 @@ import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
+@SpringBootTest
+@ContextConfiguration(initializers = TestKeyStoreInitializer.class)
+@ActiveProfiles("test")
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("ElectionEventService")
-class ElectionEventServiceTest extends WithTestKeyStore {
+class ElectionEventServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
 

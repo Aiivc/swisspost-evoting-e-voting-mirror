@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static org.glassfish.jersey.internal.guava.Preconditions.checkArgument;
 

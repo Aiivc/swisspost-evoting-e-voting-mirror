@@ -8,16 +8,19 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import org.apache.commons.io.IOUtils;
-import org.apache.commons.text.StringTokenizer;
-import org.apache.commons.text.matcher.StringMatcherFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+
+import com.google.common.annotations.VisibleForTesting;
 
 @Service
 public class SequentialExecutor {
@@ -34,12 +37,7 @@ public class SequentialExecutor {
 				final String fullCommand = partialCommands[0];
 				mockCommand = partialCommands[1];
 
-				// Tokenize the command while ignoring quoted parameters. Needed for example for the PRIVATE_KEY, which contains spaces and carriage
-				// returns.
-				final StringTokenizer stringTokenizer = new StringTokenizer(fullCommand);
-				stringTokenizer.setDelimiterMatcher(StringMatcherFactory.INSTANCE.charSetMatcher(" \t\n\r\f"));
-				stringTokenizer.setQuoteMatcher(StringMatcherFactory.INSTANCE.doubleQuoteMatcher());
-				final String[] cmdarray = stringTokenizer.getTokenArray();
+				final String[] cmdarray = tokenizeCommandIgnoringQuotedParameters(fullCommand);
 
 				// Remove unwanted environment variable that will be inherited by the child process.
 				final String[] envp = buildCommandEnv();
@@ -70,6 +68,51 @@ public class SequentialExecutor {
 				Thread.currentThread().interrupt();
 			}
 		}
+	}
+
+	/**
+	 * This method is used to split a string command into its different parts or tokens.<br/>A command is composed of the following parts:
+	 * <ol>
+	 *     <li>a string without non-whitespace characters</li>
+	 * 	   <li>a sequence of chars between double quote (").</li>
+	 * </ol>
+	 * <p>
+	 * To split a command string into its different parts, instead of splitting based on the delimiters between the tokens, a pattern matching the
+	 * different types of tokens is defined.<p/>
+	 * The pattern is composes as follows:
+	 * <ol>
+	 *     <li>The first alternate matches the opening double quote, a sequence of anything but double quote (captured in group 1), then the closing double quote</li>
+	 *     <li>The second alternate matches any sequence of non-whitespace characters, captured in group 2</li>
+	 *     <li>The order of the alternates matter in this pattern</li>
+	 * </ol>
+	 * <br/>
+	 * Note that this does not handle escaped double quotes within quoted segments. If you need to do this, then the pattern becomes more complicated, but the Matcher solution still works.
+	 * As an example:
+	 * <ol>
+	 *   <ul>String command = "path -t \"value1, value2\"\targ1\targ2\n\t\t \"arg3\tX\"";</ul>
+	 *   <ul>result: String[] cmd: ["path", "-t", "value1, value2", "arg1", "arg2", "arg3\tX"];</ul>
+	 * </ol>
+	 *
+	 * @param command The string to be tokenized
+	 * @return An array containing the command divided into tokens
+	 */
+	@VisibleForTesting
+	String[] tokenizeCommandIgnoringQuotedParameters(final String command) {
+		final String tokenRegex = "\"([^\"]*)\"|(\\S+)";
+
+		final Matcher m = Pattern.compile(tokenRegex).matcher(command);
+		final List<String> commandList = new ArrayList<>();
+		while (m.find()) {
+			if (m.group(1) != null) {
+				// Quoted group
+				commandList.add(m.group(1));
+			} else {
+				// Plain group
+				commandList.add(m.group(2));
+			}
+		}
+
+		return commandList.toArray(new String[0]);
 	}
 
 	private String[] buildCommandEnv() {

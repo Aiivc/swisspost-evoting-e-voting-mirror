@@ -179,14 +179,16 @@ export default angular
 		};
 
 		/**
-		 * Run the precomputation process.
+		 * Run the computation processes to transition.
 		 *
+		 * @param {string} endpoint the endpoint of the operation (precompute, compute or download).
 		 * @param {array} votingCardSets the voting card sets to transition.
-		 * @param {string} newStatus the new status to assign
-		 * @param {object} additional options for the call
+		 * @param {string} newStatus the new status to assign.
+		 * @param {object} options additional options for the call.
 		 * @return a promise resolved once all voting card sets have been processed.
 		 */
 		const transitionVotingCardSets = function (
+			endpoint,
 			votingCardSets,
 			newStatus,
 			options,
@@ -196,7 +198,7 @@ export default angular
 				// Set 'in progress' status.
 				votingCardSet.processing = true;
 				votingCardSetService
-					.changeStatus(votingCardSet, newStatus, options)
+					.changeStatus(endpoint, votingCardSet, options)
 					.then(
 						function () {
 							// Remove the processing flag.
@@ -360,7 +362,7 @@ export default angular
                 checkAdminBoardIsActive().then(function () {
                     // Launch precomputation.
 					const adminBoard = sessionService.getSelectedAdminBoard();
-					transitionVotingCardSets(votingCardSets, 'PRECOMPUTED', {
+					transitionVotingCardSets(endpoints.votingCardSetPrecompute, votingCardSets, 'PRECOMPUTED', {
                         privateKeyPEM: adminBoard.privateKey,
                         adminBoardId: adminBoard.id,
                     });
@@ -373,14 +375,14 @@ export default angular
                 votingCardSets,
             ) {
                 // Launch computation.
-                transitionVotingCardSets(votingCardSets, 'COMPUTING');
+                transitionVotingCardSets(endpoints.votingCardSetCompute, votingCardSets, 'COMPUTING');
             });
         };
 
         $scope.downloadVotingCardSet = function (ev) {
             findVotingCardSetsWithStatus('COMPUTED').then(function (votingCardSets) {
                 // Start downloading.
-                transitionVotingCardSets(votingCardSets, 'VCS_DOWNLOADED');
+                transitionVotingCardSets(endpoints.votingCardSetDownload, votingCardSets, 'VCS_DOWNLOADED');
             });
         };
 
@@ -612,7 +614,6 @@ export default angular
 						.replace(votingCardSetIdPattern, vcs.id);
 
 					const body = {
-						status: 'SIGNED',
 						privateKeyPEM: privateKeyBase64,
 					};
 

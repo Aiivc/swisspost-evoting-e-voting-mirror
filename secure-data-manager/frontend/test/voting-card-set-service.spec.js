@@ -26,7 +26,7 @@ describe("Voting card set service", function () {
 			status: 'LOCKED'
 		};
 		// Attempt to change status.
-        const endpoint = "/sdm-backend/votingcardsets/electionevent/electionEvent/votingcardset/votingCard";
+        const endpoint = "/sdm-backend/setup/votingcardsets/electionevent/electionEvent/votingcardset/votingCard/precompute";
         const mockResponse = {
             data: {
                 status: 'PRECOMPUTED'
@@ -34,7 +34,8 @@ describe("Voting card set service", function () {
         };
         httpBackend.whenPUT(endpoint).respond(mockResponse);
 
-        _votingCardSetService.changeStatus(votingCardSet, "PRECOMPUTED").then(function (data) {
+		const endpointPrecomputed = 'setup/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/precompute';
+        _votingCardSetService.changeStatus(endpointPrecomputed, votingCardSet).then(function (data) {
             expect(data).toEqual(mockResponse);
         });
         httpBackend.flush();

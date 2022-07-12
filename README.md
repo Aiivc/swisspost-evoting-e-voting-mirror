@@ -307,7 +307,7 @@ Before your first build, you should check your environment using the provided sc
 
 If you want to avoid preparing your own environment for the build, we provide a Docker image, based on a Linux distribution, with the main elements
 already installed. The Docker image is located in the `scripts` directory, in a file
-named [evoting-build.Dockerfile](./scripts/evoting-build-linux.Dockerfile). All the steps that will then remain are:
+named [evoting-build.Dockerfile](./scripts/evoting-build.Dockerfile). All the steps that will then remain are:
 
 Our integration tests use Docker and a link between the Docker daemon host and the container is needed. If you're ok with this security-relevant
 action, then set the build argument USE_DOCKER_HOST to true. Otherwise, the image will simply not contain Docker and you will have to skip the
@@ -316,7 +316,7 @@ integration tests by adding the following parameter `-DskipITs` to the maven bui
 * Build the Docker image.
 
   ```sh
-  docker build --build-arg USE_DOCKER_HOST=true -f evoting-build-linux.Dockerfile -t evoting-build .
+  docker build --build-arg USE_DOCKER_HOST=true -f evoting-build.Dockerfile -t evoting-build .
   ```
 
 * Run a container based on the previous image. Give at least 4Go of memory to the Docker daemon

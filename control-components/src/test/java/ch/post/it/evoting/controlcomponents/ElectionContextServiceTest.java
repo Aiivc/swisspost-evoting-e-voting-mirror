@@ -30,12 +30,12 @@ import com.fasterxml.jackson.databind.ObjectReader;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
 import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
-import ch.post.it.evoting.domain.configuration.ElectionEventContext;
-import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 
 @DisplayName("ElectionContextServiceTest")
 class ElectionContextServiceTest {

@@ -6,6 +6,7 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.hashing.HashableString.from;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToByteArray;
+import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.stringToByteArray;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -21,8 +22,13 @@ import com.google.common.collect.Streams;
 import com.google.common.primitives.Bytes;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Context;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Factory;
+import ch.post.it.evoting.cryptoprimitives.hashing.Argon2Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
+import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -41,6 +47,7 @@ public class GenCredDatAlgorithm {
 
 	private final Hash hash;
 	private final Symmetric symmetric;
+	private final Argon2 argon2 = Argon2Factory.createArgon2(new Argon2Context(14, 1, 2));
 
 	public GenCredDatAlgorithm(final Hash hash, final Symmetric symmetric) {
 		this.hash = hash;
@@ -98,13 +105,21 @@ public class GenCredDatAlgorithm {
 		final List<String> VCks = IntStream.range(0, N_E)
 				.boxed()
 				.map(id -> {
+					final Argon2Hash argon2Hash = argon2.genArgon2id(stringToByteArray(SVK.get(id)));
+					final byte[] dSVK_id = argon2Hash.getTag();
+					final byte[] VCks_id_salt = argon2Hash.getSalt();
+
 					final byte[] KSkey_id = hash.recursiveHash(
-							HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)), from(SVK.get(id))));
+							HashableList.of(from("VerificationCardKeystore"), from(ee), from(vcs), from(vc.get(id)),
+									HashableByteArray.from(dSVK_id)));
+
 					final SymmetricCiphertext VCks_id_ciphertextSymmetric = symmetric.genCiphertextSymmetric(KSkey_id,
 							integerToByteArray(k.get(id).getValue()),
 							List.of(i_aux));
-					return Base64.getEncoder()
-							.encodeToString(Bytes.concat(VCks_id_ciphertextSymmetric.getCiphertext(), VCks_id_ciphertextSymmetric.getNonce()));
+					final byte[] VCks_id_ciphertext = VCks_id_ciphertextSymmetric.getCiphertext();
+					final byte[] VCks_id_nonce = VCks_id_ciphertextSymmetric.getNonce();
+
+					return Base64.getEncoder().encodeToString(Bytes.concat(VCks_id_ciphertext, VCks_id_nonce, VCks_id_salt));
 				})
 				.toList();
 

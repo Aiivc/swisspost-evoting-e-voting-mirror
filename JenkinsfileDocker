@@ -7,7 +7,7 @@
 
 def BUILD_INFO = Artifactory.newBuildInfo()
 def PROJECT_NAME = 'evoting'
-def GIT_END_URL = 'gitit.post.ch/scm/evotingecosystem/evoting.git'
+def GIT_END_URL = 'gitit.post.ch/scm/evotingecosystem/e-voting.git'
 def MAVEN_RELEASE_REPO = 'libs-release-evoting-local'
 def MAVEN_SNAPSHOT_REPO = 'libs-snapshot-evoting-local'
 def MAVEN_RESOLVE_REPO = 'maven-evoting-virtual'

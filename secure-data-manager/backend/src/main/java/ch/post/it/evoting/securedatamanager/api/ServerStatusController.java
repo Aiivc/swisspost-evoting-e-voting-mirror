@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.api;
 import javax.json.Json;
 import javax.json.JsonObjectBuilder;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,15 +32,21 @@ public class ServerStatusController {
 	private static final String ONLINE_MODE = "ONLINE";
 	private static final String OFFLINE_MODE = "OFFLINE";
 
+	private final OrientManager manager;
+
 	@Value("${admin.portal.enabled}")
 	private boolean isAdminPortalEnabled;
 
-	@Autowired
-	private OrientManager manager;
+	@Value("${voting.portal.enabled}")
+	private boolean isVotingPortalEnabled;
+
+	public ServerStatusController(final OrientManager manager) {
+		this.manager = manager;
+	}
 
 	/**
-	 * Returns the server status [{@value ServerStatusController#OPEN_STATUS} | {@value ServerStatusController#CLOSED_STATUS}] and host mode [{@value
-	 * ServerStatusController#ONLINE_MODE} | {@value ServerStatusController#OFFLINE_MODE}].
+	 * Returns the server status [{@value ServerStatusController#OPEN_STATUS} | {@value ServerStatusController#CLOSED_STATUS}] and host mode
+	 * [{@value ServerStatusController#ONLINE_MODE} | {@value ServerStatusController#OFFLINE_MODE}].
 	 */
 	@GetMapping(value = "/status", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
@@ -50,7 +55,7 @@ public class ServerStatusController {
 		final JsonObjectBuilder builder = Json.createObjectBuilder();
 		final String status = manager.isActive() ? OPEN_STATUS : CLOSED_STATUS;
 		builder.add(JsonConstants.STATUS, status);
-		final String mode = isAdminPortalEnabled ? ONLINE_MODE : OFFLINE_MODE;
+		final String mode = isAdminPortalEnabled || isVotingPortalEnabled ? ONLINE_MODE : OFFLINE_MODE;
 		builder.add(JsonConstants.HOST_MODE, mode);
 		return builder.build().toString();
 	}

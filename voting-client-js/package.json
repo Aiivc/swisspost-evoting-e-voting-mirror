@@ -2,7 +2,7 @@
 	"name": "voting-client-js",
 	"license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
 	"private": true,
-	"version": "0.15.1-0",
+	"version": "0.15.1-1",
 	"scripts": {
 		"force-resolutions": "npx npm-force-resolutions",
 		"clean-package-lock": "shx sed -i '/\"resolved\":/d' package-lock.json",
@@ -23,7 +23,7 @@
 	],
 	"dependencies": {
 		"core-js": "3.22.7",
-		"cryptolib-js": "../cryptolib-js",
+		"cryptolib-js": "file:vendor/cryptolib-js",
 		"crypto-primitives-ts": "file:vendor/crypto-primitives-ts",
 		"jsrsasign": "10.5.23",
 		"lodash": "4.17.21",

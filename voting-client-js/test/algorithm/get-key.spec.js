@@ -15,7 +15,7 @@ describe('Get key algorithm', function () {
 		const primitivesParams = primitivesParamsParser.parsePrimitivesParams(authResponse);
 
 		const key = await getKeyAlgorithm.getKey(
-			'vaz57ox4bqtd7qfwvxcmc2dj',
+			'oyf5cqqsldjqrjf35cjwus65',
 			authResponse.verificationCard.verificationCardKeystore,
 			authResponse.verificationCard.id,
 			{

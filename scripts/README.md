@@ -1,3 +1,3 @@
 # Scripts
 
-This repository contains scripts and Docker images to facilitate the build process.
+This folder contains scripts and a Dockerfile to facilitate the build process.

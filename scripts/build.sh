@@ -29,11 +29,14 @@ while [[ $# -gt 0 ]]; do
       ;;
     -h|--help)
       echo "Usage: build.sh [OPTIONS]"
-      echo "Runs the full e-voting build process and hashes computation. Exports the result in an archive in ${export_dir}."
+      echo "Runs the e-voting build process and hashes computation. Exports the result in an archive in ${export_dir}."
+      echo "Note that this script performs the build omitting the execution of tests (unit and integration) such that it can be done faster."
       echo
       echo -e '-v, --version [VERSION] \t Provide a specific e-voting version to be cloned. Default is master branch as available on '${repository_base_url}e-voting/e-voting.
       echo -e '-fe, --full-export \t\t Activate full export in the final archive. Default content is e-voting, evoting-e2e-dev and hashes_256.txt.'
       echo -e '-ms, --maven-settings [PATH] \t Provide a custom maven settings file for the build process. Default is empty.'
+      echo
+      echo "WARN: This script is meant to be used in a Docker container running the evoting-build Docker image."
       exit 0
       ;;
     -*|--*)
@@ -42,6 +45,8 @@ while [[ $# -gt 0 ]]; do
       ;;
   esac
 done
+
+./environment-checker.sh
 
 rm -rf e-voting
 rm -rf evoting-e2e-dev

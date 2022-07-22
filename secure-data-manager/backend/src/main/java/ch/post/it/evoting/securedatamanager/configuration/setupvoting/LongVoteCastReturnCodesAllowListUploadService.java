@@ -13,6 +13,7 @@ import java.io.UncheckedIOException;
 import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
@@ -26,12 +27,16 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 
 	private final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
+	private final boolean isVotingPortalEnabled;
 
 	public LongVoteCastReturnCodesAllowListUploadService(
 			final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService,
-			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient) {
+			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			@Value("${voting.portal.enabled:true}")
+			final boolean isVotingPortalEnabled) {
 		this.setupComponentLVCCAllowListPayloadService = setupComponentLVCCAllowListPayloadService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -73,6 +78,9 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 
 	private boolean uploadLongVoteCastReturnCodesAllowListPayload(
 			final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload) {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final String electionEventId = setupComponentLVCCAllowListPayload.getElectionEventId();
 		final String verificationCardSetId = setupComponentLVCCAllowListPayload.getVerificationCardSetId();
 

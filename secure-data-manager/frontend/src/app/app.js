@@ -32,11 +32,9 @@ angular
 		'endpoints',
 		'databaseService',
 		'app.dialogs',
-		'app.progressbar',
 		'i18n',
 		'generateAdminBoardCert',
 		'uploadZip',
-		'jobqueue',
 		'statusBox',
 		'ballotprinter',
 		'toastCustom',
@@ -160,50 +158,6 @@ angular
 				// this is to prevent view blinking
 				$state.go('election-event-list');
 			});
-		};
-
-		// ----------------------------------------------------------------------------------
-		// (spring-)batch summary success and error callbacks
-
-		$rootScope.batchErrorSummary = function (batchType, aliases) {
-			let title;
-			switch (batchType) {
-				case 'votingcardsets':
-					title = gettextCatalog.getString(
-						'Some Voting Cards have not been generated successfully. Please contact support.',
-					);
-					break;
-				case 'decryption':
-					title = gettextCatalog.getString('Some Ballot Boxes have not been decrypted successfully. Please contact support.');
-					break;
-				default:
-					title = `${gettextCatalog.getString('Some errors were encountered during the process. Please contact support.')} (${batchType})`;
-			}
-			$mdDialog.show(
-				$mdDialog.customAlert({
-					locals: {
-						title: title,
-						content: aliases.join(', '),
-					},
-				}),
-			);
-		};
-
-		$rootScope.batchSuccessSummary = function (batchType, count) {
-			let msg;
-			switch (batchType) {
-				case 'votingcardsets':
-					msg = gettextCatalog.getString('Voting Cards generated!');
-					break;
-				case 'decryption':
-					msg = gettextCatalog.getString('Ballot boxes decrypted!');
-					break;
-				default:
-					msg = 'unknown entities processed'; // shouldn't happen
-			}
-			$mdToast.show(
-				toastCustom.topCenter(msg, 'success'),
-			);
 		};
 
 		// ----------------------------------------------------------------------------------

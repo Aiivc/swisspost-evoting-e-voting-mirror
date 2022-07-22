@@ -19,6 +19,7 @@ import java.util.stream.Collectors;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -64,6 +65,9 @@ public class ElectionEventService {
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
+
+	@Value("${voting.portal.enabled:true}")
+	private boolean isVotingPortalEnabled;
 
 	public ElectionEventService(
 			final ObjectMapper mapper,
@@ -133,6 +137,8 @@ public class ElectionEventService {
 	 * @throws CCKeysAlreadyExistException if Control Components keys already exist.
 	 */
 	public void requestCCKeys(final String electionEventId) throws CCKeysAlreadyExistException {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		if (controlComponentPublicKeysService.exist(electionEventId)) {
 			throw new CCKeysAlreadyExistException(

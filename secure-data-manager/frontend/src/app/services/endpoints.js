@@ -66,8 +66,6 @@ angular
 				'configurations/electionevent/{electionEventId}',
 			updateComputationStatus:
 				'choicecodes/electionevent/{electionEventId}/status',
-			progress: 'progress/{id}',
-			progress_bulk: '{type}/progress/jobs',
 			export: 'operation/export/{electionEventId}',
 			import: 'operation/import',
 			generatePreVotingOutputs:

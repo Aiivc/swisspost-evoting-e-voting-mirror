@@ -2,14 +2,14 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 angular
-    .module('toastCustom', [
-        // 'conf.globals'
-    ])
+	.module('toastCustom', [
+		// 'conf.globals'
+	])
 
-    .factory('toastCustom', function ($mdToast, gettextCatalog) {
-        'use strict';
+	.factory('toastCustom', function ($mdToast, gettextCatalog) {
+		'use strict';
 
-        // customization for showing the simple toast in the top center & adding an OK for closing it
+		// customization for showing the simple toast in the top center & adding an OK for closing it
 		const topCenter = function (text, type) {
 			let toastClass = 'toast-cutom md-top';
 			switch (type) {
@@ -30,6 +30,7 @@ angular
 				.textContent(text)
 				.toastClass(toastClass)
 				.action(gettextCatalog.getString('Close'))
+				.actionKey('C')
 				.highlightAction(true)
 				.highlightClass('toast-btn-close')
 				.hideDelay(false)
@@ -37,6 +38,6 @@ angular
 		};
 
 		return {
-            topCenter: topCenter,
-        };
-    });
+			topCenter: topCenter,
+		};
+	});

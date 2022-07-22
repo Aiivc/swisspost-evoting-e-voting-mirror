@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -30,6 +31,9 @@ public class SetupComponentCMTablePayloadUploadRepository {
 
 	private final KeyStoreService keystoreService;
 
+	@Value("${voting.portal.enabled:true}")
+	private boolean isVotingPortalEnabled;
+
 	@Value("${VV_URL}")
 	private String voteVerificationUrl;
 
@@ -40,8 +44,8 @@ public class SetupComponentCMTablePayloadUploadRepository {
 	/**
 	 * Uploads the setup component CMTable payload to the vote verification.
 	 *
-	 * @param electionEventId                the election event id. Must be non-null and a valid UUID.
-	 * @param verificationCardSetId          the verification card set id. Must be non-null and a valid UUID.
+	 * @param electionEventId              the election event id. Must be non-null and a valid UUID.
+	 * @param verificationCardSetId        the verification card set id. Must be non-null and a valid UUID.
 	 * @param setupComponentCMTablePayload the {@link SetupComponentCMTablePayload} to upload. Must be non-null.
 	 * @throws NullPointerException      if any of the inputs is null.
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
@@ -51,6 +55,8 @@ public class SetupComponentCMTablePayloadUploadRepository {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		checkNotNull(setupComponentCMTablePayload);
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		final retrofit2.Response<ResponseBody> response;
 		try {

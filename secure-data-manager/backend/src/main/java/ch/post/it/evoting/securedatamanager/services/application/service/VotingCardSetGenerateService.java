@@ -16,6 +16,7 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.generator.Data
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.service.VotingCardSetDataGeneratorService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
 
 /**
  * This is an application service that manages voting card sets.
@@ -27,15 +28,18 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetGenerateService.class);
 
 	private final IdleStatusService idleStatusService;
+	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService;
 	private final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService;
 	private final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService;
 
 	public VotingCardSetGenerateService(final IdleStatusService idleStatusService,
+			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService,
 			final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService) {
 		this.idleStatusService = idleStatusService;
+		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.votingCardSetDataGeneratorService = votingCardSetDataGeneratorService;
 		this.votingCardSetGenerateBallotService = votingCardSetGenerateBallotService;
 		this.returnCodesPayloadsGeneratedService = returnCodesPayloadsGeneratedService;
@@ -77,7 +81,13 @@ public class VotingCardSetGenerateService extends BaseVotingCardSetService {
 			returnCodesPayloadsGeneratedService.generate(electionEventId, votingCardSetId);
 
 			// Generate voting card set data (via spring batch)
-			return votingCardSetDataGeneratorService.generate(electionEventId, votingCardSetId);
+			final DataGeneratorResponse response = votingCardSetDataGeneratorService.generate(electionEventId, votingCardSetId);
+
+			// Update voting card set status to GENERATING
+			configurationEntityStatusService.update(Status.GENERATING.name(), votingCardSetId, votingCardSetRepository);
+
+			return response;
+
 		} finally {
 			idleStatusService.freeIdLock(votingCardSetId);
 		}

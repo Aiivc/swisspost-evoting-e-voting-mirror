@@ -66,7 +66,7 @@ const prepareWindow = function () {
 	// Create the browser window.
 	win = new BrowserWindow({
 		show: false,
-		width: 1200,
+		width: 1350,
 		height: 800,
 		webPreferences: {
 			plugins: true

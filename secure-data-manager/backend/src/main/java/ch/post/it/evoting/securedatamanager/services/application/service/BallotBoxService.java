@@ -96,7 +96,7 @@ public class BallotBoxService {
 		signBallotBoxJSON(privateKey, ballotBoxConfigurationFilesPath);
 		LOGGER.info("Ballot box signed. [ballotBoxId: {}]", ballotBoxId);
 
-		statusService.updateWithSynchronizedStatus(Status.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
+		statusService.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}]", ballotBoxId);
 	}
 
@@ -109,7 +109,7 @@ public class BallotBoxService {
 
 		final Map<String, Object> params = new HashMap<>();
 
-		params.put(JsonConstants.STATUS, Status.SIGNED.name());
+		params.put(JsonConstants.STATUS, BallotBoxStatus.SIGNED.name());
 		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
 		// If there is an election event as parameter, it will be included in the query.
 		if (!Constants.NULL_ELECTION_EVENT_ID.equals(electionEvent)) {

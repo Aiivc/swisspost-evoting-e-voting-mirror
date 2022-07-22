@@ -23,7 +23,6 @@ export default angular
 		$mdToast,
 		toastCustom,
 		CustomDialog,
-		InProgress,
 		gettextCatalog,
 		ErrorsDict
 	) {
@@ -50,6 +49,8 @@ export default angular
 		const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
 
 		let alreadySynched = false;
+
+		const progressValue = {};
 
 		$scope.data = {};
 
@@ -109,9 +110,8 @@ export default angular
 
 			// Must have an election event selected
 			if ($scope.selectedElectionEvent) {
-				// Check InProgress service
-				if (!InProgress.contains($scope.selectedElectionEvent.id)) {
-					InProgress.init($scope.selectedElectionEvent.id);
+				if (!$scope.progressContains($scope.selectedElectionEvent.id)) {
+					$scope.progressInit($scope.selectedElectionEvent.id);
 					$mdToast.show(
 						toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_REQUESTED_MSG_ID), 'success')
 					);
@@ -122,7 +122,7 @@ export default angular
 					$http.post(requestKeysUrl).then(
 						// Success handler
 						() => {
-							InProgress.finish($scope.selectedElectionEvent.id);
+							$scope.progressFinish($scope.selectedElectionEvent.id);
 							$mdToast.show(
 								toastCustom.topCenter(gettextCatalog.getString(REQUEST_CC_KEYS_SUCCESS_MSG_ID), 'success')
 							);
@@ -143,7 +143,7 @@ export default angular
 		};
 
 		const requestCCKeysErrorHandler = function (response) {
-			InProgress.finish($scope.selectedElectionEvent.id);
+			$scope.progressFinish($scope.selectedElectionEvent.id);
 			if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_ALREADY_EXIST') {
 				$mdDialog.show($mdDialog.customAlert({
 					locals: {
@@ -190,8 +190,8 @@ export default angular
 			$scope.errors = {};
 
 			if ($scope.selectedElectionEvent) {
-				if (!InProgress.contains($scope.selectedElectionEvent.id)) {
-					InProgress.init($scope.selectedElectionEvent.id);
+				if (!$scope.progressContains($scope.selectedElectionEvent.id)) {
+					$scope.progressInit($scope.selectedElectionEvent.id);
 					try {
 						const url = endpoints.electionEvent.replace(
 							'{electionEventId}',
@@ -206,7 +206,7 @@ export default angular
 						$http.post(endpoints.host() + url).then(
 							function () {
 								$http.get(endpoints.host() + url).then(function () {
-									InProgress.finish($scope.selectedElectionEvent.id);
+									$scope.progressFinish($scope.selectedElectionEvent.id);
 									$mdToast.show(
 										toastCustom.topCenter(
 											gettextCatalog.getString(ELECTION_EVENT_SECURED_MSG_ID),
@@ -217,7 +217,7 @@ export default angular
 								});
 							},
 							function (response) {
-								InProgress.finish($scope.selectedElectionEvent.id);
+								$scope.progressFinish($scope.selectedElectionEvent.id);
 								if (response.status === 400 && response.data.error && response.data.error.code === 'KEYS_NOT_EXIST') {
 									$mdDialog.show($mdDialog.customAlert({
 										locals: {
@@ -234,7 +234,7 @@ export default angular
 							},
 						);
 					} catch (e) {
-						InProgress.finish($scope.selectedElectionEvent.id);
+						$scope.progressFinish($scope.selectedElectionEvent.id);
 						$scope.data.message = e;
 						new CustomDialog()
 							.title(gettextCatalog.getString(ELECTION_EVENT_SECURE_MSG_ID))
@@ -471,6 +471,18 @@ export default angular
 						});
 				});
 		};
+
+		$scope.progressContains = function (id) {
+			return progressValue[id];
+		}
+
+		$scope.progressInit = function (id) {
+			progressValue[id] = true;
+		}
+
+		$scope.progressFinish = function (id) {
+			delete progressValue[id];
+		}
 
 		$scope.listElectionEvents();
 

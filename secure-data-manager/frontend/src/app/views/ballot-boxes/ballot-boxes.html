@@ -2,27 +2,7 @@
 		 on-tab-selected="onTabSelected"></tab-bar>
 
 <div class="datatable-controls">
-	<h2 class="sr-only" translate>Ballot Boxes</h2>
-	<div class="pbm" ng-if="batchesTotals(['decryption']).length > 0">
-		<div class="status-box">
-			<h3 class="md-title" translate>Ongoing processes</h3>
-			<div class="status-row" ng-repeat="batchesTotal in batchesTotals(['decryption'])">
-				<div class="status-batch-title">
-					<em class="truncate" ng-if="batchesTotal.type == 'decryption'" title="{{'Decrypting' | translate}}" translate>Decrypting</em>
-					<span ng-if="batches(batchesTotal.type).length > 1">&nbsp;({{batchesTotal.processed}}/{{batchesTotal.total}})</span>
-					<span>:</span>
-				</div>
-				<div class="status-batches">
-					<div class="status-batch-item" ng-repeat="batch in batches(batchesTotal.type)">
-						<div>({{batch.processedItems}}/{{batch.totalItems}})</div>
-						<md-progress-linear md-mode="determinate" value="{{batch.completedPct}}"></md-progress-linear>
-						<em class="status-ongoing-progress-time truncate" md-caption title="{{batch.remainingMS | elapsed}}">{{batch.remainingMS |
-						elapsed}}</em>
-					</div>
-				</div>
-			</div>
-		</div>
-	</div>
+
 	<div class="datatable-actions">
 		<div class="datatable-actions-main">
 			<md-button aria-label="{{'Sign' | translate}}"
@@ -150,45 +130,6 @@
 				</div>
 				<div data-ng-if="ballotBox.status=='MIXING' && getMixingStatus(ballotBox.id) === 'ERROR'">
 					<span>{{'Mixing ' + getMixingStatus(ballotBox.id) | translate}}</span>
-				</div>
-				<!-- if no ongoing process -->
-				<div data-ng-if="!progress(ballotBox.id).processing">
-					<div data-ng-if="ballotBox.status=='DOWNLOADED'">
-						<div data-ng-if="progress(ballotBox.id).itemCount">
-							<span class="text-muted no-wrap" title="{{'Successful votes:'|translate}}" translate>Successful votes:</span>
-							<span>{{progress(ballotBox.id).itemCount}}</span>
-						</div>
-						<div data-ng-if="progress(ballotBox.id).itemCount2">
-							<span class="text-muted no-wrap" title="{{'Failed votes:'|translate}}" translate>Failed votes:</span>
-							<span>{{progress(ballotBox.id).itemCount2}}</span>
-						</div>
-						<div data-ng-if="progress(ballotBox.id).errorCount">
-							<span class="text-muted no-wrap text-danger" title="{{'Errors:'|translate}}" translate>Errors:</span>
-							<span>{{progress(ballotBox.id).errorCount}}</span>
-						</div>
-					</div>
-					<div data-ng-if="ballotBox.status=='DECRYPTED'">
-						<div data-ng-if="progress(ballotBox.id).itemCount">
-							<span class="text-muted no-wrap" title="{{'Auditable votes:'|translate}}" translate>Auditable votes:</span>
-							<span>{{progress(ballotBox.id).itemCount}}</span>
-						</div>
-						<div data-ng-if="progress(ballotBox.id).itemCount2">
-							<span class="text-muted no-wrap" title="{{'Ballots decrypted:'|translate}}" translate>Ballots decrypted:</span>
-							<span>{{progress(ballotBox.id).itemCount2}}</span>
-						</div>
-						<div data-ng-if="progress(ballotBox.id).errorCount">
-							<span class="text-muted no-wrap text-danger" title="{{'Errors:'|translate}}" translate>Errors:</span>
-							<span>{{progress(ballotBox.id).errorCount}}</span>
-						</div>
-					</div>
-				</div>
-				<!-- if ongoing process -->
-				<div data-ng-if="progress(ballotBox.id).processing && progress(ballotBox.id).eta>0">
-					<span class="no-wrap" title="{{'Estimated time:'|translate}}" translate>Estimated time:</span>
-					<span class="no-wrap" title="{{ progress(ballotBox.id).eta | elapsed }}">{{ progress(ballotBox.id).eta | elapsed }}</span>
-				</div>
-				<div data-ng-if="progress(ballotBox.id).processing && progress(ballotBox.id).eta<0">
-					<span class="no-wrap" title="{{'Estimating time'|translate}}" translate>Estimating time</span>
 				</div>
 			</td>
 		</tr>

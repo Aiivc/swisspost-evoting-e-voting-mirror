@@ -80,7 +80,7 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 			ControlComponentBallotBoxPayloadFileRepository.class);
 
 	private final MixDecryptOnlineService sut = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
-			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository);
+			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, true);
 
 	@BeforeAll
 	static void setUpAll() {

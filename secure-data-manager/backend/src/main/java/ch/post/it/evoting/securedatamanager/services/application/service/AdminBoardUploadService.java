@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -82,6 +84,9 @@ public class AdminBoardUploadService {
 	@Value("${CR_URL}")
 	private String apiGateWayURL;
 
+	@Value("${voting.portal.enabled:true}")
+	private boolean isVotingPortalEnabled;
+
 	@Value("${tenantID}")
 	private String tenantId;
 
@@ -155,6 +160,8 @@ public class AdminBoardUploadService {
 	 * Uploads certificated
 	 */
 	private void uploadCertificate(final String adminBoardId, final String tenantId, final String content, final String certName, final PrivateKey requestSigningKey) {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		LOGGER.info("Trying to upload Certificate...");
 

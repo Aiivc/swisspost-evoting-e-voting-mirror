@@ -10,6 +10,7 @@ import org.springframework.batch.core.Job;
 import org.springframework.batch.core.JobExecutionListener;
 import org.springframework.batch.core.Step;
 import org.springframework.batch.core.configuration.annotation.JobScope;
+import org.springframework.batch.core.job.flow.support.SimpleFlow;
 import org.springframework.batch.core.launch.support.RunIdIncrementer;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
@@ -35,10 +36,26 @@ public class ConfigJobConfigStandard extends ConfigJobConfig {
 			final Step writeVotingCardOutputStep, final TaskExecutor stepExecutor, final JobExecutionListener jobExecutionListener,
 			final Step prepareJobExecutionContextStep, final Step prepareVotingCardGenerationDataStep) {
 
+		final SimpleFlow preProcessingFlow = (SimpleFlow) preProcessingFlow(prepareJobExecutionContextStep,
+				prepareVotingCardGenerationDataStep).build();
+		try {
+			preProcessingFlow.afterPropertiesSet();
+		} catch (final Exception e) {
+			throw new IllegalStateException("Unable to call afterPropertiesSet() on preProcessingFlow.");
+		}
+
+		final SimpleFlow readAndGenerationFlow = (SimpleFlow) readAndGenerationFlow(readNodeContributionsStep, generateVotingCardStep,
+				writeVotingCardOutputStep, stepExecutor).build();
+		try {
+			readAndGenerationFlow.afterPropertiesSet();
+		} catch (final Exception e) {
+			throw new IllegalStateException("Unable to call afterPropertiesSet() on readAndGenerationFlow.");
+		}
+
 		return commonBatchInfrastructure
 				.getJobBuilder(Constants.VOTING_CARD_SET_GENERATION + "-standard", new RunIdIncrementer(), jobExecutionListener)
-				.start(preProcessingFlow(prepareJobExecutionContextStep, prepareVotingCardGenerationDataStep).build())
-				.next(readAndGenerationFlow(readNodeContributionsStep, generateVotingCardStep, writeVotingCardOutputStep, stepExecutor).build())
+				.start(preProcessingFlow)
+				.next(readAndGenerationFlow)
 				.end()
 				.build();
 	}

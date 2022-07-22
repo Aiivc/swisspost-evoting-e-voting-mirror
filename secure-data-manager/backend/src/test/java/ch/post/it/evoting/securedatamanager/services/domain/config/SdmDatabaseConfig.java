@@ -94,11 +94,12 @@ public class SdmDatabaseConfig {
 	@Bean
 	public VotingCardSetGenerateService votingCardSetGenerateService(
 			final IdleStatusService idleStatusService,
+			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ReturnCodesPayloadsGeneratedService returnCodesPayloadsGeneratedService,
 			final VotingCardSetDataGeneratorService votingCardSetDataGeneratorService,
 			final VotingCardSetGenerateBallotService votingCardSetGenerateBallotService) {
-		return new VotingCardSetGenerateService(idleStatusService, votingCardSetDataGeneratorService, votingCardSetGenerateBallotService,
-				returnCodesPayloadsGeneratedService);
+		return new VotingCardSetGenerateService(idleStatusService, configurationEntityStatusService, votingCardSetDataGeneratorService,
+				votingCardSetGenerateBallotService, returnCodesPayloadsGeneratedService);
 	}
 
 	@Bean

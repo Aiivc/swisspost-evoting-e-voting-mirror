@@ -52,6 +52,7 @@ class PreconfigurationRepositoryDownloadTest {
 	void injectValueAnnotatedFields() {
 		ReflectionTestUtils.setField(preconfigurationRepository, "tenantId", "tenant");
 		ReflectionTestUtils.setField(preconfigurationRepository, "adminPortalBaseURL", "http://1.2.3");
+		ReflectionTestUtils.setField(preconfigurationRepository, "isAdminPortalEnabled", true);
 	}
 
 	@Test

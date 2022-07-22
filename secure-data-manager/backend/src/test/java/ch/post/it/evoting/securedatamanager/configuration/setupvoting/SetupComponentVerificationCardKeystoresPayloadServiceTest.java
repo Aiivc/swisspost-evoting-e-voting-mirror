@@ -82,13 +82,10 @@ class SetupComponentVerificationCardKeystoresPayloadServiceTest {
 				ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 		setupComponentVerificationCardKeystoresPayloadFileRepository.save(setupComponentVerificationCardKeystoresPayload);
 
-		final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationServiceMock =
-				mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
 		final SetupComponentVerificationCardKeystoresPayloadUploadRepository setupComponentVerificationCardKeystoresPayloadUploadRepositoryMock =
 				mock(SetupComponentVerificationCardKeystoresPayloadUploadRepository.class);
 		setupComponentVerificationCardKeystoresPayloadService = new SetupComponentVerificationCardKeystoresPayloadService(
-				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, setupComponentVerificationCardKeystoresPayloadFileRepository,
-				setupComponentVerificationCardKeystoresPayloadUploadRepositoryMock);
+				setupComponentVerificationCardKeystoresPayloadFileRepository, setupComponentVerificationCardKeystoresPayloadUploadRepositoryMock);
 	}
 
 	private static SetupComponentVerificationCardKeystoresPayload validSetupComponentVerificationCardKeystoresPayload(final String electionEventId,
@@ -138,13 +135,10 @@ class SetupComponentVerificationCardKeystoresPayloadServiceTest {
 			final SetupComponentVerificationCardKeystoresPayloadFileRepository setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp =
 					new SetupComponentVerificationCardKeystoresPayloadFileRepository(objectMapper, pathResolver);
 
-			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationServiceMock =
-					mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
 			final SetupComponentVerificationCardKeystoresPayloadUploadRepository setupComponentVerificationCardKeystoresPayloadUploadRepositoryMock =
 					mock(SetupComponentVerificationCardKeystoresPayloadUploadRepository.class);
 
 			setupComponentVerificationCardKeystoresPayloadServiceTemp = new SetupComponentVerificationCardKeystoresPayloadService(
-					setupComponentVerificationCardKeystoresPayloadGenerationServiceMock,
 					setupComponentVerificationCardKeystoresPayloadFileRepositoryTemp,
 					setupComponentVerificationCardKeystoresPayloadUploadRepositoryMock);
 		}

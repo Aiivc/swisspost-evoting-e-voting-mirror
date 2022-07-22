@@ -3,9 +3,9 @@
  */
 package ch.post.it.evoting.securedatamanager.config.engine.commands.voters;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
 import org.apache.commons.lang3.StringUtils;
@@ -21,11 +21,10 @@ public class JobExecutionObjectContext {
 	private final Map<String, Object> map;
 
 	public JobExecutionObjectContext() {
-		map = new HashMap<>();
+		map = new ConcurrentHashMap<>();
 	}
 
 	public <T> void put(final String jobInstanceId, final T value, final Class<T> clazz) {
-		// add or update the value if not already exists (might be dangerous..)
 		final String objectName = clazz.getSimpleName();
 		map.put(generateKey(jobInstanceId, objectName), value);
 	}

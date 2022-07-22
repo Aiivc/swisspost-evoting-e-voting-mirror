@@ -14,6 +14,8 @@ import java.util.Collection;
 import java.util.List;
 import java.util.stream.IntStream;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
@@ -50,6 +52,8 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardse
 @ConditionalOnProperty("role.isConfig")
 public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
+
 	private final EntityHelper entityHelper;
 	private final GenCredDatAlgorithm genCredDatAlgorithm;
 	private final StartVotingKeyService startVotingKeyService;
@@ -57,6 +61,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
+	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
 	public SetupComponentVerificationCardKeystoresPayloadGenerationService(
 			final EntityHelper entityHelper,
@@ -66,7 +71,8 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VerificationCardSecretKeyService verificationCardSecretKeyService,
-			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService) {
+			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
+			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.entityHelper = entityHelper;
 		this.genCredDatAlgorithm = genCredDatAlgorithm;
 		this.startVotingKeyService = startVotingKeyService;
@@ -74,6 +80,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.verificationCardSecretKeyService = verificationCardSecretKeyService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
+		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
 	}
 
 	/**
@@ -96,59 +103,68 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		checkArgument(choiceReturnCodesEncryptionPublicKey.getGroup().equals(electionPublicKey.getGroup()),
 				"The choice return codes encryption public key and the election public key must have the same group");
 
+		LOGGER.info("Generating setup component verification card keystores payloads... [electionEventId: {}]", electionEventId);
+
 		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
 
-		return votingCardSetIds.stream().map(votingCardSetId -> {
-			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+		final List<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads = votingCardSetIds.stream()
+				.map(votingCardSetId -> {
+					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
-			final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
-					loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId);
-			final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = setupComponentTallyDataPayload.getPrimesMappingTable().getPTable();
+					final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
+							loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId);
+					final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = setupComponentTallyDataPayload.getPrimesMappingTable().getPTable();
 
-			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.stream()
-					.map(PrimesMappingTableEntry::encodedVotingOption)
-					.collect(GroupVector.toGroupVector());
+					final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.stream()
+							.map(PrimesMappingTableEntry::encodedVotingOption)
+							.collect(toGroupVector());
 
-			final List<String> actualVotingOptions = pTable.stream()
-					.map(PrimesMappingTableEntry::actualVotingOption)
-					.toList();
+					final List<String> actualVotingOptions = pTable.stream()
+							.map(PrimesMappingTableEntry::actualVotingOption)
+							.toList();
 
-			final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
-			final List<VerificationCardSecretKey> verificationCardSecretKeysList = verificationCardIds.stream()
-					.map(verificationCardId -> verificationCardSecretKeyService.load(electionEventId, verificationCardSetId,
-							verificationCardId))
-					.toList();
+					final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
+					final List<VerificationCardSecretKey> verificationCardSecretKeysList = verificationCardIds.stream()
+							.map(verificationCardId -> verificationCardSecretKeyService.load(electionEventId, verificationCardSetId,
+									verificationCardId))
+							.toList();
 
-			final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = verificationCardSecretKeysList.stream()
-					.map(payload -> payload.privateKey().stream().toList())
-					.flatMap(Collection::stream)
-					.collect(toGroupVector());
+					final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = verificationCardSecretKeysList.stream()
+							.map(payload -> payload.privateKey().stream().toList())
+							.flatMap(Collection::stream)
+							.collect(toGroupVector());
 
-			final List<String> startVotingKeys = verificationCardIds.stream()
-					.map(verificationCardId -> startVotingKeyService.load(electionEventId, verificationCardSetId, verificationCardId))
-					.toList();
+					final List<String> startVotingKeys = verificationCardIds.stream()
+							.map(verificationCardId -> startVotingKeyService.load(electionEventId, verificationCardSetId, verificationCardId))
+							.toList();
 
-			final Ballot ballot = entityHelper.getBallotFromVotingCardSet(electionEventId, votingCardSetId);
-			final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
+					final Ballot ballot = entityHelper.getBallotFromVotingCardSet(electionEventId, votingCardSetId);
+					final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 
-			final GenCredDatContext genCredDatContext = new GenCredDatContext.Builder()
-					.setElectionEventId(electionEventId)
-					.setVerificationCardSetId(verificationCardSetId)
-					.setElectionPublicKey(electionPublicKey)
-					.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
-					.setEncodedVotingOptions(encodedVotingOptions)
-					.setActualVotingOptions(actualVotingOptions)
-					.setCorrectnessInformationSelections(getCorrectnessInformationSelections(combinedCorrectnessInformation))
-					.setCorrectnessInformationVotingOptions(getCorrectnessInformationVotingOptions(combinedCorrectnessInformation))
-					.build();
+					final GenCredDatContext genCredDatContext = new GenCredDatContext.Builder()
+							.setElectionEventId(electionEventId)
+							.setVerificationCardSetId(verificationCardSetId)
+							.setElectionPublicKey(electionPublicKey)
+							.setChoiceReturnCodesEncryptionPublicKey(choiceReturnCodesEncryptionPublicKey)
+							.setEncodedVotingOptions(encodedVotingOptions)
+							.setActualVotingOptions(actualVotingOptions)
+							.setCorrectnessInformationSelections(getCorrectnessInformationSelections(combinedCorrectnessInformation))
+							.setCorrectnessInformationVotingOptions(getCorrectnessInformationVotingOptions(combinedCorrectnessInformation))
+							.build();
 
-			final GenCredDatInput genCredDatInput = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
+					final GenCredDatInput genCredDatInput = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
 
-			final GenCredDatOutput genCredDatOutput = genCredDatAlgorithm.genCredDat(genCredDatContext, genCredDatInput);
+					final GenCredDatOutput genCredDatOutput = genCredDatAlgorithm.genCredDat(genCredDatContext, genCredDatInput);
 
-			return createSetupComponentVerificationCardKeystoresPayload(electionEventId, verificationCardSetId, verificationCardIds,
-					genCredDatOutput);
-		}).toList();
+					return createSetupComponentVerificationCardKeystoresPayload(electionEventId, verificationCardSetId, verificationCardIds,
+							genCredDatOutput);
+				}).toList();
+
+		setupComponentVerificationCardKeystoresPayloads.forEach(setupComponentVerificationCardKeystoresPayloadService::save);
+
+		LOGGER.info("Generated ans saved setup component verification card keystores payloads. [electionEventId: {}]", electionEventId);
+
+		return setupComponentVerificationCardKeystoresPayloads;
 	}
 
 	private SetupComponentVerificationCardKeystoresPayload createSetupComponentVerificationCardKeystoresPayload(final String electionEventId,

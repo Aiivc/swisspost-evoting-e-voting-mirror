@@ -19,7 +19,6 @@ export default angular
 		$q,
 		settler,
 		CustomDialog,
-		jobqueue,
 		gettextCatalog,
 		$rootScope,
 		ErrorsDict,
@@ -79,7 +78,7 @@ export default angular
 			configElectionConstants.STATUS_SIGNED,
 			configElectionConstants.STATUS_MIXING,
 			configElectionConstants.STATUS_MIXED,
-			configElectionConstants.STATUS_BB_DOWNLOADED,
+			configElectionConstants.STATUS_DOWNLOADED,
 			configElectionConstants.STATUS_DECRYPTED
 		];
 		$scope.onTabSelected = function (filter) {
@@ -143,16 +142,6 @@ export default angular
 		).code;
 
 		$scope.selectBallotBoxText = '';
-
-		$scope.progress = function (id) {
-			return jobqueue.getJobStatus(id);
-		};
-		$scope.batches = function (types) {
-			return jobqueue.getBatches(types);
-		};
-		$scope.batchesTotals = function (types) {
-			return jobqueue.getBatchesTotals(types);
-		};
 
 		$scope.listBallotBoxes = function () {
 			$scope.errors.ballotBoxesFailed = false;

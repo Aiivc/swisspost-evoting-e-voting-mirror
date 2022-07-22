@@ -17,9 +17,9 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
@@ -134,7 +134,7 @@ public class BallotUploadService {
 	}
 
 	private void addSignedBallots(final Map<String, Object> ballotParams) {
-		ballotParams.put(JsonConstants.STATUS, Status.SIGNED.name());
+		ballotParams.put(JsonConstants.STATUS, BallotBoxStatus.SIGNED.name());
 	}
 
 	private boolean thereIsAnElectionEventAsAParameter(final String electionEvent) {

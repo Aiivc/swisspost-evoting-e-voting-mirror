@@ -59,7 +59,7 @@ echo "Cloning e-voting $evoting_version branch..."
 
 # Get into e-voting and get associated crypto-primitives versions
 if [ $evoting_version != "master" ]; then
-  git clone -b evoting-$evoting_version ${repository_base_url}e-voting/e-voting.git
+  git clone -b e-voting-$evoting_version ${repository_base_url}e-voting/e-voting.git
 else
   git clone -b $evoting_version ${repository_base_url}e-voting/e-voting.git
 fi

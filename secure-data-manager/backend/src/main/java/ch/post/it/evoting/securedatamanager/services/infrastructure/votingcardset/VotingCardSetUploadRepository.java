@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -10,7 +12,6 @@ import java.io.UncheckedIOException;
 import javax.ws.rs.core.MediaType;
 
 import org.apache.commons.io.IOUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
@@ -35,10 +36,13 @@ public class VotingCardSetUploadRepository {
 
 	private final VoterMaterialClient voterMaterialClient;
 	private final ExtendedAuthenticationClient extendedAuthenticationClient;
+
 	@Value("${tenantID}")
 	private String tenantId;
 
-	@Autowired
+	@Value("${voting.portal.enabled:true}")
+	private boolean isVotingPortalEnabled;
+
 	public VotingCardSetUploadRepository(
 			@Value("${VM_URL}")
 			final
@@ -72,6 +76,9 @@ public class VotingCardSetUploadRepository {
 	 */
 	public void uploadVoterInformation(final String electionEventId, final String votingCardSetId, final String adminBoardId,
 			final InputStream stream) throws IOException {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final InputStreamTypedOutput body = new InputStreamTypedOutput(TEXT_CSV_TYPE.toString(), stream);
 
 		final Response<ResponseBody> response = voterMaterialClient
@@ -91,6 +98,8 @@ public class VotingCardSetUploadRepository {
 	public void uploadCredentialData(final String electionEventId, final String votingCardSetId, final String adminBoardId, final InputStream stream)
 			throws IOException {
 
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final byte[] byteArray = IOUtils.toByteArray(stream);
 		CredentialDataPayload credentialDataPayload = new CredentialDataPayload(byteArray);
 
@@ -109,6 +118,9 @@ public class VotingCardSetUploadRepository {
 	 * @throws IOException failed to upload the data.
 	 */
 	public void uploadExtendedAuthData(final String electionEventId, final String adminBoardId, final InputStream stream) throws IOException {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final InputStreamTypedOutput body = new InputStreamTypedOutput(TEXT_CSV_TYPE.toString(), stream);
 
 		final Response<ResponseBody> response = extendedAuthenticationClient

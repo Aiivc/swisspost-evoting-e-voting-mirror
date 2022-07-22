@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.xml.sax.SAXException;
 
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.integration.plugin.ExecutionListener;
@@ -41,7 +42,6 @@ import ch.post.it.evoting.securedatamanager.services.application.service.Electio
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationResult;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationsData;
 import ch.post.it.evoting.securedatamanager.services.domain.model.operation.OperationsOutputCode;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -96,7 +96,7 @@ public class OperationsTallyController {
 		final PhaseName phaseName;
 		final Parameters parameters;
 		try {
-			final Status status = Status.valueOf(ballotBoxStatus.toUpperCase());
+			final BallotBoxStatus status = BallotBoxStatus.valueOf(ballotBoxStatus.toUpperCase());
 			phaseName = determinePhase(status);
 			if (phaseName == null) {
 				return handleException(OperationsOutputCode.ERROR_STATUS_NAME);
@@ -114,10 +114,10 @@ public class OperationsTallyController {
 		return executeOperationForPhase(parameters, phaseName, true);
 	}
 
-	private PhaseName determinePhase(final Status status) {
+	private PhaseName determinePhase(final BallotBoxStatus status) {
 		PhaseName phaseName = null;
 		switch (status) {
-		case BB_DOWNLOADED:
+		case DOWNLOADED:
 			phaseName = PhaseName.DOWNLOAD;
 			break;
 		case DECRYPTED:

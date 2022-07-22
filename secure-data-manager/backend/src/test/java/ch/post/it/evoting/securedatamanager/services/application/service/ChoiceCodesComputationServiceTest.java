@@ -66,7 +66,7 @@ class ChoiceCodesComputationServiceTest {
 			httpServer.setExecutor(null); // creates a default executor
 			httpServer.start();
 
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			System.out.println("Failed to create HTTP server on port 8080 of localhost");
 			e.printStackTrace();
 
@@ -87,7 +87,7 @@ class ChoiceCodesComputationServiceTest {
 				result = tempServer.getLocalPort();
 				break;
 
-			} catch (IOException ex) {
+			} catch (final IOException ex) {
 				// try next port
 			}
 		}
@@ -109,6 +109,7 @@ class ChoiceCodesComputationServiceTest {
 
 		final String orchestratorUrl = String.format("http://localhost:%s/ag-ws-rest/or", httpPort);
 		ReflectionTestUtils.setField(choiceCodesComputationService, "orchestratorUrl", orchestratorUrl);
+		ReflectionTestUtils.setField(choiceCodesComputationService, "isVotingPortalEnabled", true);
 
 		when(votingCardSetRepository.list(anyMap())).thenReturn(VCS_LIST);
 

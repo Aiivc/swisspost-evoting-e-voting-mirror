@@ -24,12 +24,11 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
-import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBInput;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
 
 @Service
 @ConditionalOnProperty("role.isConfig")
@@ -41,17 +40,19 @@ public class ElectoralBoardConstitutionService {
 	private final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm;
 	private final SetupTallyEBAlgorithm setupTallyEBAlgorithm;
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
-	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
+	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
 
-	public ElectoralBoardConstitutionService(final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
-			final GenVerCardSetKeysAlgorithm  genVerCardSetKeysAlgorithm, final SetupTallyEBAlgorithm setupTallyEBAlgorithm,
+	public ElectoralBoardConstitutionService(
+			final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
+			final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm,
+			final SetupTallyEBAlgorithm setupTallyEBAlgorithm,
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
-			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
+			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService) {
 		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
 		this.genVerCardSetKeysAlgorithm = genVerCardSetKeysAlgorithm;
 		this.setupTallyEBAlgorithm = setupTallyEBAlgorithm;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
-		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
+		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
 	}
 
 	/**
@@ -113,13 +114,10 @@ public class ElectoralBoardConstitutionService {
 
 		LOGGER.info("Electoral board successfully constituted and persisted. [electionEventId: {}]", electionEventId);
 
-		final List<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads =
-				setupComponentVerificationCardKeystoresPayloadService.generate(electionEventId, choiceReturnCodesEncryptionPublicKey,
-						electionPublicKey);
+		setupComponentVerificationCardKeystoresPayloadGenerationService.generate(electionEventId, choiceReturnCodesEncryptionPublicKey,
+				electionPublicKey);
 
-		setupComponentVerificationCardKeystoresPayloadService.upload(setupComponentVerificationCardKeystoresPayloads);
-
-		LOGGER.info("Successfully generated, persisted and uploaded setup component verification card keystores payloads. [electionEventId: {}]",
+		LOGGER.info("Successfully generated and persisted setup component verification card keystores payloads. [electionEventId: {}]",
 				electionEventId);
 	}
 

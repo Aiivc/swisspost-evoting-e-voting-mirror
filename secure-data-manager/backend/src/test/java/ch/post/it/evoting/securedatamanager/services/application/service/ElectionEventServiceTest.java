@@ -34,6 +34,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.test.util.ReflectionTestUtils;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
@@ -183,6 +184,7 @@ class ElectionEventServiceTest {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
 		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
 				.skip(1) // skips the first element to have an invalid number of returned payloads.
@@ -210,6 +212,7 @@ class ElectionEventServiceTest {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
 		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
 				.skip(1)
@@ -236,6 +239,7 @@ class ElectionEventServiceTest {
 	void requestCCKeysAlreadyExist() {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
+		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final CCKeysAlreadyExistException ccKeysAlreadyExistException =
 				assertThrows(CCKeysAlreadyExistException.class, () -> electionEventService.requestCCKeys(ELECTION_EVENT_ID));
@@ -252,6 +256,7 @@ class ElectionEventServiceTest {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
 		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
 				.map(this::createControlComponentPayload)

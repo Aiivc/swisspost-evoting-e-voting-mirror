@@ -7,7 +7,9 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 
 import java.io.IOException;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -29,8 +31,16 @@ import io.swagger.annotations.ApiParam;
 @Api(value = "Computed values REST API")
 public class ChoiceCodesComputationController {
 
-	@Autowired
-	ChoiceCodesComputationService choiceCodesComputationService;
+	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceCodesComputationController.class);
+
+	private final ChoiceCodesComputationService choiceCodesComputationService;
+
+	@Value("${voting.portal.enabled:true}")
+	private boolean isVotingPortalEnabled;
+
+	public ChoiceCodesComputationController(final ChoiceCodesComputationService choiceCodesComputationService) {
+		this.choiceCodesComputationService = choiceCodesComputationService;
+	}
 
 	/**
 	 * Check if computed choice codes are ready.
@@ -40,9 +50,15 @@ public class ChoiceCodesComputationController {
 	@PostMapping(value = "/electionevent/{electionEventId}/status", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
 	@ApiOperation(value = "Check if computed choice codes are ready and update its status", notes = "Service to check the status of computed choice codes.")
-	public void updateChoiceCodesComputationStatus(final @ApiParam(value = "String", required = true)
-	@PathVariable
-			String electionEventId) throws IOException {
+	public void updateChoiceCodesComputationStatus(
+			@ApiParam(value = "String", required = true)
+			@PathVariable
+			final String electionEventId) throws IOException {
+
+		if (!isVotingPortalEnabled) {
+			LOGGER.warn("The application is configured to not have connectivity to Voter Portal, check if this is the expected behavior");
+			return;
+		}
 
 		validateUUID(electionEventId);
 

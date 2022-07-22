@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
@@ -29,19 +31,19 @@ import retrofit2.Retrofit;
 @Service
 public class VotingCardSetChoiceCodesService {
 
-	private final String orchestratorUrl;
-	private final String tenantId;
 	private final ObjectMapper mapper;
 
-	@Autowired
-	public VotingCardSetChoiceCodesService(
-			@Value("${OR_URL}")
-			final String orchestratorUrl,
-			@Value("${tenantID}")
-			final String tenantId, final ObjectMapper mapper) {
+	@Value("${voting.portal.enabled:true}")
+	private boolean isVotingPortalEnabled;
 
-		this.orchestratorUrl = orchestratorUrl;
-		this.tenantId = tenantId;
+	@Value("${OR_URL}")
+	private String orchestratorUrl;
+
+	@Value("${tenantID}")
+	private String tenantId;
+
+	@Autowired
+	public VotingCardSetChoiceCodesService(final ObjectMapper mapper) {
 		this.mapper = mapper;
 	}
 
@@ -49,6 +51,8 @@ public class VotingCardSetChoiceCodesService {
 	 * Send the necessary input data to the endpoint to compute the choice return codes and the vote cast return code
 	 */
 	public void sendToCompute(final SetupComponentVerificationDataPayload payload) throws IOException {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		// Encapsulate the payload into a typed input stream.
 		final byte[] inputBytes = mapper.writeValueAsString(payload).getBytes(StandardCharsets.UTF_8);
@@ -71,6 +75,9 @@ public class VotingCardSetChoiceCodesService {
 	 * Download the contributions of the control components to generate the choice return codes and the vote cast return code
 	 */
 	public InputStream download(final String electionEventId, final String verificationCardSetId, final int chunkId) throws IOException {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final Response<ResponseBody> response = getOrchestratorClient().download(tenantId, electionEventId, verificationCardSetId, chunkId).execute();
 
 		if (!response.isSuccessful()) {

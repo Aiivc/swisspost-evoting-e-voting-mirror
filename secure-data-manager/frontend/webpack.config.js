@@ -28,6 +28,11 @@ const config = {
 				{
 					from: 'assets/**/*',
 					context: path.resolve(__dirname, 'src'),
+				},
+				{
+					from: '*',
+					context: path.resolve(__dirname, 'langs'),
+					to: path.resolve(__dirname, 'electron-tmp/langs')
 				}
 			],
 		}),
@@ -50,7 +55,7 @@ const config = {
 			{
 				test: /\.(eot|svg|ttf|woff|woff2|png|jpg|gif)$/i,
 				type: 'asset',
-			},
+			}
 		]
 	},
 	resolve: {
@@ -66,28 +71,6 @@ const config = {
 	}
 };
 
-function compilePOFiles(srcDir, destDir) {
-	const fs = require('fs');
-	const po2json = require('po2json');
-
-	const relativeSrc = path.resolve(__dirname, srcDir);
-	const relativeDest = path.resolve(__dirname, destDir);
-
-	fs.readdirSync(relativeSrc).forEach(file => {
-		if (file.endsWith('.po')) {
-			const filePath = path.resolve(relativeSrc, file);
-
-			const jsonData = po2json.parseFileSync(filePath);
-			const jsonFilename = path.resolve(relativeDest, file.substring(0, file.lastIndexOf('.po')) + '.json');
-
-			fs.mkdir(relativeDest, {recursive: true}, () => {
-				fs.writeFileSync(jsonFilename, JSON.stringify(jsonData));
-				console.log('Conversion from %s to %s', filePath, jsonFilename);
-			});
-		}
-	});
-}
-
 module.exports = () => {
 	'use strict';
 
@@ -100,8 +83,6 @@ module.exports = () => {
 	} else {
 		config.mode = 'development';
 	}
-
-	compilePOFiles('po/', 'electron-tmp/langs');
 
 	return config;
 };

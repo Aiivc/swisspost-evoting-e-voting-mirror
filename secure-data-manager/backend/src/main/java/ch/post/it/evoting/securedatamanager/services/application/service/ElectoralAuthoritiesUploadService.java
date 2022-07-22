@@ -3,6 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
@@ -10,7 +11,9 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import javax.json.Json;
 import javax.json.JsonArray;
@@ -23,11 +26,14 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
@@ -35,6 +41,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstant
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority.ElectoralAuthorityUploadRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
  * Service which uploads files to voter portal after creating the electoral authorities
@@ -52,17 +59,23 @@ public class ElectoralAuthoritiesUploadService {
 	private final PathResolver pathResolver;
 	private final ElectionEventRepository electionEventRepository;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final VotingCardSetRepository votingCardSetRepository;
+	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
 	public ElectoralAuthoritiesUploadService(final ElectoralAuthorityRepository electoralAuthorityRepository,
 			final ElectoralAuthorityUploadRepository electoralAuthorityUploadRepository,
 			final PathResolver pathResolver,
 			final ElectionEventRepository electionEventRepository,
-			final ElectionEventContextPayloadService electionEventContextPayloadService) {
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final VotingCardSetRepository votingCardSetRepository,
+			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
 		this.electoralAuthorityUploadRepository = electoralAuthorityUploadRepository;
 		this.pathResolver = pathResolver;
 		this.electionEventRepository = electionEventRepository;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.votingCardSetRepository = votingCardSetRepository;
+		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
 	}
 
 	/**
@@ -120,8 +133,40 @@ public class ElectoralAuthoritiesUploadService {
 			}
 
 			uploadElectionEventContextData(electionEventId);
+			uploadSetupComponentVerificationCardKeystoresPayloads(electionEventId);
 		}
 
+	}
+
+	/**
+	 * Uploads the setup component verification card keystores payloads.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
+	 * @throws NullPointerException      if the election event id is null.
+	 */
+	private void uploadSetupComponentVerificationCardKeystoresPayloads(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		LOGGER.info("Uploading setup component verification card keystores payloads... [electionEventId: {}]", electionEventId);
+
+		final Map<String, Object> votingCardSetsCriteria = new HashMap<>();
+		votingCardSetsCriteria.put(JsonConstants.STATUS, Status.SIGNED.name());
+		votingCardSetsCriteria.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
+
+		final String votingCardSetsEntities = votingCardSetRepository.list(votingCardSetsCriteria);
+		final JsonArray votingCardSets = JsonUtils.getJsonObject(votingCardSetsEntities).getJsonArray(JsonConstants.RESULT);
+
+		final List<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads = IntStream.range(0,
+						votingCardSets.size())
+				.mapToObj(votingCardSets::getJsonObject)
+				.map(votingCardSet -> votingCardSet.getString(JsonConstants.VERIFICATION_CARD_SET_ID))
+				.map(verificationCardId -> setupComponentVerificationCardKeystoresPayloadService.load(electionEventId, verificationCardId))
+				.toList();
+
+		setupComponentVerificationCardKeystoresPayloadService.upload(setupComponentVerificationCardKeystoresPayloads);
+
+		LOGGER.info("Successfully uploaded setup component verification card keystores payloads. [electionEventId: {}]", electionEventId);
 	}
 
 	/**

@@ -12,6 +12,7 @@ import java.util.List;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
@@ -34,16 +35,20 @@ public class MixDecryptOnlineService {
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
 	private final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository;
+	private final boolean isVotingPortalEnabled;
 
 	public MixDecryptOnlineService(
 			final BallotBoxService ballotBoxService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
-			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository) {
+			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
+			@Value("${voting.portal.enabled:true}")
+			final boolean isVotingPortalEnabled) {
 		this.ballotBoxService = ballotBoxService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.controlComponentShufflePayloadFileRepository = controlComponentShufflePayloadFileRepository;
 		this.controlComponentBallotBoxPayloadFileRepository = controlComponentBallotBoxPayloadFileRepository;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
 	}
 
 	/**
@@ -56,6 +61,8 @@ public class MixDecryptOnlineService {
 	public void startOnlineMixing(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		final Response<Void> response;
 		try {
@@ -83,6 +90,8 @@ public class MixDecryptOnlineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final Response<BallotBoxStatus> response;
 		try {
 			response = messageBrokerOrchestratorClient.checkMixDecryptOnlineStatus(electionEventId, ballotBoxId).execute();
@@ -108,6 +117,8 @@ public class MixDecryptOnlineService {
 	public void downloadOnlineMixnetPayloads(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		LOGGER.info("Requesting payloads for ballot box... [ballotBoxId: {}]", ballotBoxId);
 

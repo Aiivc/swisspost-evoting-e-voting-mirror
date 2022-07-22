@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.services.infrastructure.electoralauthority;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -46,6 +47,9 @@ public class ElectoralAuthorityUploadRepository {
 	private static final String UPLOAD_ELECTION_EVENT_DATA_URL = "/electioneventdata/tenant/{tenantId}/electionevent/{electionEventId}/adminboard/{adminBoardId}";
 
 	private final KeyStoreService keystoreService;
+
+	@Value("${voting.portal.enabled:true}")
+	private boolean isVotingPortalEnabled;
 
 	@Value("${AU_URL}")
 	private String authenticationURL;
@@ -116,10 +120,12 @@ public class ElectoralAuthorityUploadRepository {
 	 *
 	 * @param electionEventContextPayload the election event context payload to upload. Must be non-null.
 	 * @return true if the upload was successful, false otherwise.
-	 * @throws NullPointerException             if the election event context payload is null.
+	 * @throws NullPointerException if the election event context payload is null.
 	 */
 	public boolean uploadElectionEventContextData(final ElectionEventContextPayload electionEventContextPayload) {
 		checkNotNull(electionEventContextPayload);
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		final String electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final retrofit2.Response<Void> response;

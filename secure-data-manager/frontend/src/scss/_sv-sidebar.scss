@@ -87,13 +87,22 @@ sv-sidebar {
     }
   }
 
+
   // animation
   transition: max-width variables.$sidebar-animation-duration ease-out, background-color variables.$sidebar-animation-duration ease-out;
+
   > * {
     transition: opacity variables.$sidebar-animation-duration ease-out;
   }
 }
 
+md-option {
+  &.lang-option {
+    .md-text {
+      text-transform: capitalize;
+    }
+  }
+}
 
 .sidebar-is-closed sv-sidebar {
   max-width: 5px;

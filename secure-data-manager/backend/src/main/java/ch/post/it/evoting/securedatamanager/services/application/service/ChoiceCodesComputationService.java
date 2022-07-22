@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
@@ -40,6 +42,9 @@ public class ChoiceCodesComputationService {
 	@Autowired
 	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 
+	@Value("${voting.portal.enabled:true}")
+	private boolean isVotingPortalEnabled;
+
 	@Value("${OR_URL}")
 	private String orchestratorUrl;
 
@@ -50,6 +55,9 @@ public class ChoiceCodesComputationService {
 	 * Check if the choice code contributions for generation are ready and update the status of the voting card set they belong to.
 	 */
 	public void updateChoiceCodesComputationStatus(final String electionEventId) throws IOException {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+
 		final Map<String, Object> votingCardSetsParams = new HashMap<>();
 		votingCardSetsParams.put(JsonConstants.STATUS, Status.COMPUTING.name());
 		votingCardSetsParams.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);

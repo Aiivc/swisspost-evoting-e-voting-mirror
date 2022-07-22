@@ -84,7 +84,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(messageBrokerOrchestratorClientMock.uploadLongVoteCastReturnCodesAllowList(any(), any(), any())).thenReturn(responseBody);
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock);
+				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock, true);
 
 		assertDoesNotThrow(() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
 	}
@@ -101,7 +101,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		when(messageBrokerOrchestratorClientMock.uploadLongVoteCastReturnCodesAllowList(any(), any(), any())).thenReturn(responseBody);
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock);
+				setupComponentLVCCAllowListPayloadService, messageBrokerOrchestratorClientMock, true);
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> longVoteCastReturnCodesAllowListUploadService.upload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID));
@@ -116,7 +116,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 	void differentInputsThrowing() {
 
 		final LongVoteCastReturnCodesAllowListUploadService longVoteCastReturnCodesAllowListUploadService = new LongVoteCastReturnCodesAllowListUploadService(
-				mock(SetupComponentLVCCAllowListPayloadService.class), mock(MessageBrokerOrchestratorClient.class));
+				mock(SetupComponentLVCCAllowListPayloadService.class), mock(MessageBrokerOrchestratorClient.class), true);
 
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
@@ -137,7 +137,7 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
 				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Collections.singletonList("A"));
 
-		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
+		final byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
 		setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
 

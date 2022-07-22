@@ -27,8 +27,8 @@
 						aria-label="{{'Export' || translate}}"
 						class="md-primary md-raised"
 						id="export"
-						ng-disabled="checkOneSelected()"
-						ng-click="exportConfig(false)">
+						ng-click="exportConfig(false)"
+						ng-disabled="checkOneSelected()">
                     <md-icon aria-label="{{'Export' | translate}}" md-svg-src="assets/icons/ic_file_export_24px.svg"></md-icon>
                     <span class="hide-xs" translate>Export</span>
                 </md-button>
@@ -77,10 +77,8 @@
 			<td>{{electionEvent.alias}}</td>
 			<td class="grow-2">{{getAdminBoardTitle(electionEvent.administrationAuthority.id)}}</td>
 			<td>
-				<progress-bar>
-					<span class="no-wrap"
-						  title="{{capitalizeFirstLetter(electionEvent.status) | translate}}">{{capitalizeFirstLetter(electionEvent.status) | translate}}</span>
-				</progress-bar>
+				<span class="no-wrap"
+					  title="{{capitalizeFirstLetter(electionEvent.status) | translate}}">{{capitalizeFirstLetter(electionEvent.status) | translate}}</span>
 			</td>
 		</tr>
 		</tbody>

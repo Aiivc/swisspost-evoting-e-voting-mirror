@@ -20,27 +20,11 @@ import retrofit2.http.Path;
 
 public interface CertificateRegistryClient {
 
-	@POST("certificates/tenant/{tenantId}/electionevent/{electionEventId}")
-	Call<ResponseBody> saveCertificate(
-			@Path(Constants.TENANT_ID)
-			final String tenantId,
-			@Path(Constants.ELECTION_EVENT_ID)
-			final String electionEventId,
-			@NotNull
-			@Body
-			final Certificate certificate);
-
 	@Headers(HttpHeaders.CONTENT_TYPE + ": " + MediaType.APPLICATION_JSON)
 	@POST("certificates/tenant/{tenantId}")
 	Call<ResponseBody> saveCertificate(
 			@Path(Constants.TENANT_ID)
 			final String tenantId,
-			@NotNull
-			@Body
-			final Certificate certificate);
-
-	@POST("certificates")
-	Call<ResponseBody> saveCertificate(
 			@NotNull
 			@Body
 			final Certificate certificate);

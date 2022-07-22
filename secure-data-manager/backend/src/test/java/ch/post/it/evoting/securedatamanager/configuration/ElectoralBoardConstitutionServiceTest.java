@@ -49,7 +49,7 @@ import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepos
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -79,7 +79,7 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigServiceMock = mock(
 			ControlComponentPublicKeysConfigService.class);
 	private static final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
-	private static final GenVerCardSetKeysAlgorithm GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM  =
+	private static final GenVerCardSetKeysAlgorithm GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM =
 			new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal());
 	private static final SetupTallyEBAlgorithm SETUP_TALLY_EB_ALGORITHM = new SetupTallyEBAlgorithm(HashFactory.createHash(),
 			ElGamalFactory.createElGamal(),
@@ -90,8 +90,8 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
 
-	private static final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadServiceMock =
-			mock(SetupComponentVerificationCardKeystoresPayloadService.class);
+	private static final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationServiceMock =
+			mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
 
 	private static PathResolver pathResolver;
 	private static ElectoralBoardConstitutionService electoralBoardConstitutionService;
@@ -157,10 +157,9 @@ class ElectoralBoardConstitutionServiceTest {
 				electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
-		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(
-				controlComponentPublicKeysConfigServiceMock, GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM , SETUP_TALLY_EB_ALGORITHM,
-				electoralBoardPersistenceService,
-				setupComponentVerificationCardKeystoresPayloadServiceMock);
+		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
+				GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM, SETUP_TALLY_EB_ALGORITHM, electoralBoardPersistenceService,
+				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock);
 	}
 
 	@DisplayName("constitutes successfully and persists the payloads.")

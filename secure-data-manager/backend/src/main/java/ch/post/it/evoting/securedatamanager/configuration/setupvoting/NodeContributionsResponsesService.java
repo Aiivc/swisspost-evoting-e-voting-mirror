@@ -53,7 +53,7 @@ public class NodeContributionsResponsesService {
 
 		LOGGER.info("Loading all the node contributions. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-		final List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> nodeContributionsResponses = nodeContributionsResponsesFileRepository.findAll(
+		final List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> nodeContributionsResponses = nodeContributionsResponsesFileRepository.findAllOrderByChunkId(
 				electionEventId, verificationCardSetId);
 
 		for (final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionsResponse : nodeContributionsResponses) {

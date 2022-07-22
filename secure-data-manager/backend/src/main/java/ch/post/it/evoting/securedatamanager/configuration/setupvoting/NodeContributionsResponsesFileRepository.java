@@ -10,6 +10,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
@@ -49,7 +50,7 @@ public class NodeContributionsResponsesFileRepository {
 	/**
 	 * Retrieves all node contributions responses corresponding to the given election event id and verification card set id. As the node contributions
 	 * responses are separated in chunk files, it returns a {@link List} of node contributions response represented by a
-	 * List&lt;ChoiceCodeGenerationDTO&lt;ControlComponentCodeSharesPayload&gt;&gt;.
+	 * List&lt;ChoiceCodeGenerationDTO&lt;ControlComponentCodeSharesPayload&gt;&gt; and is ordered by chunk id.
 	 *
 	 * @param electionEventId       the node contributions responses' election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the node contributions responses' verification card set id. Must be non-null and a valid UUID.
@@ -57,7 +58,7 @@ public class NodeContributionsResponsesFileRepository {
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 * @throws UncheckedIOException      if the deserialization of the payload fails.
 	 */
-	public List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> findAll(final String electionEventId,
+	public List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> findAllOrderByChunkId(final String electionEventId,
 			final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -85,7 +86,9 @@ public class NodeContributionsResponsesFileRepository {
 											"Failed to deserialize the node contributions. [electionEventId: %s, verificationCardSetId: %s, path: %s]",
 											electionEventId, verificationCardSetId, chunkFilePath), e);
 						}
-					}).toList();
+					})
+					.sorted(Comparator.comparingInt(choiceCodeGenerationDTOs -> choiceCodeGenerationDTOs.get(0).getPayload().getChunkId()))
+					.toList();
 		} catch (final IOException e) {
 			throw new UncheckedIOException(
 					String.format("Failed to walk verification card set directory. [electionEventId: %s, verificationCardSetId: %s, path: %s]",

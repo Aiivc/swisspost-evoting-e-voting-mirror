@@ -6,6 +6,7 @@ package ch.post.it.evoting.domain.tally;
 public enum BallotBoxStatus {
 	UNKNOWN,
 	LOCKED,
+	READY,
 	SIGNED,
 	MIXING_NOT_STARTED,
 	MIXING,

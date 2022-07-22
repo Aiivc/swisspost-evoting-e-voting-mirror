@@ -43,7 +43,6 @@ import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedO
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -344,7 +343,7 @@ public class BallotBoxService {
 		final Map<String, Object> attributeValueMap = new HashMap<>();
 		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 		attributeValueMap.put(JsonConstants.ID, ballotBoxId);
-		attributeValueMap.put(JsonConstants.STATUS, Status.READY.name());
+		attributeValueMap.put(JsonConstants.STATUS, BallotBoxStatus.READY.name());
 		final String ballotBoxResultListAsJson = ballotBoxRepository.list(attributeValueMap);
 		if (StringUtils.isEmpty(ballotBoxResultListAsJson)) {
 			return ballotBox;

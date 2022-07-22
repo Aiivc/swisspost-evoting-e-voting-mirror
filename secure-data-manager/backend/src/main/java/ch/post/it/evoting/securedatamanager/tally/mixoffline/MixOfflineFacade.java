@@ -23,6 +23,7 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.annotations.VisibleForTesting;
+import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -119,13 +120,15 @@ public class MixOfflineFacade {
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 		final int numberOfSelectableVotingOptions = combinedCorrectnessInformation.getTotalNumberOfSelections();
 
-		final List<SetupComponentTallyDataPayload> setupComponentTallyDataPayloads = electionEventContext.verificationCardSetContexts().stream()
-				.map(VerificationCardSetContext::verificationCardSetId)
-				.map(verificationCardSetId -> loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId))
-				.toList();
+		final String verificationCardSetId = electionEventContext.verificationCardSetContexts().stream()
+				.filter(verificationCardSetContext -> verificationCardSetContext.ballotBoxId().equals(ballotBoxId))
+				.collect(MoreCollectors.onlyElement())
+				.verificationCardSetId();
+		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
+				verificationCardSetId);
 
 		final ControlComponentShufflePayload lastNodePayload = verifyMixOfflineService.verifyMixDecrypt(electionEventId, ballotId, ballotBoxId,
-				numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, electionEventContext, setupComponentTallyDataPayloads);
+				numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, electionEventContext, setupComponentTallyDataPayload);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
@@ -136,7 +139,7 @@ public class MixOfflineFacade {
 				electionEventId, ballotId, ballotBoxId);
 
 		processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId, numberOfSelectableVotingOptions,
-				numberOfAllowedWriteInsPlusOne, tallyComponentShufflePayload, setupComponentTallyDataPayloads.get(0));
+				numberOfAllowedWriteInsPlusOne, tallyComponentShufflePayload, setupComponentTallyDataPayload);
 		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 	}
 

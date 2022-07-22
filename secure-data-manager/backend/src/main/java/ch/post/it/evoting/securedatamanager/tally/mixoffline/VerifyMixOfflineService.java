@@ -91,6 +91,7 @@ public class VerifyMixOfflineService {
 	 * @param numberOfSelectableVotingOptions the number of selectable voting options. Must be between 1 and 120 included.
 	 * @param numberOfAllowedWriteInsPlusOne  the number of write-ins + 1. Must be greater or equal to 1.
 	 * @param electionEventContext            the election event context. Must be non-null.
+	 * @param setupComponentTallyDataPayload  the setup component tally data payload. Must be non-null.
 	 * @return the control component shuffle payload of the last node.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
@@ -99,12 +100,12 @@ public class VerifyMixOfflineService {
 	 */
 	public ControlComponentShufflePayload verifyMixDecrypt(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final ElectionEventContext electionEventContext,
-			final List<SetupComponentTallyDataPayload> setupComponentTallyDataPayloads) {
+			final SetupComponentTallyDataPayload setupComponentTallyDataPayload) {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		checkNotNull(electionEventContext);
-		checkNotNull(setupComponentTallyDataPayloads);
+		checkNotNull(setupComponentTallyDataPayload);
 		checkArgument(numberOfSelectableVotingOptions >= 1,
 				"The number of selectable voting options must be greater or equal to 1. [numberOfSelectableVotingOptions: %s]",
 				numberOfSelectableVotingOptions);
@@ -144,7 +145,7 @@ public class VerifyMixOfflineService {
 
 		// The algorithm VerifyVotingClientProofs runs with at least one confirmed vote
 		if (!confirmedEncryptedVotes.isEmpty()) {
-			verifyVotingClientProofs(ballotId, ballotBoxId, confirmedEncryptedVotes, setupComponentTallyDataPayloads, electionEventContext,
+			verifyVotingClientProofs(ballotId, ballotBoxId, confirmedEncryptedVotes, setupComponentTallyDataPayload, electionEventContext,
 					numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
 			LOGGER.info("The voting client's zero-knowledge proofs are valid. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]",
 					electionEventId, ballotId, ballotBoxId);
@@ -201,15 +202,12 @@ public class VerifyMixOfflineService {
 	}
 
 	private void verifyVotingClientProofs(final String ballotId, final String ballotBoxId, List<EncryptedVerifiableVote> confirmedEncryptedVotes,
-			final List<SetupComponentTallyDataPayload> setupComponentTallyDataPayloads, final ElectionEventContext electionEventContext,
+			final SetupComponentTallyDataPayload setupComponentTallyDataPayload, final ElectionEventContext electionEventContext,
 			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
+
 		final String electionEventId = electionEventContext.electionEventId();
-		final List<String> verificationCardIds = setupComponentTallyDataPayloads.stream()
-				.flatMap(s -> s.getVerificationCardIds().stream())
-				.toList();
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = setupComponentTallyDataPayloads.stream()
-				.flatMap(s -> s.getVerificationCardPublicKeys().stream())
-				.collect(GroupVector.toGroupVector());
+		final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = setupComponentTallyDataPayload.getVerificationCardPublicKeys();
 		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysMap = IntStream.range(0, verificationCardIds.size()).boxed()
 				.collect(Collectors.toMap(verificationCardIds::get, verificationCardPublicKeys::get));
 

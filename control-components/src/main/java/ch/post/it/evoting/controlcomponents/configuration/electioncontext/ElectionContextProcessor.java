@@ -36,9 +36,6 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
-import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -46,6 +43,9 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
+import ch.post.it.evoting.domain.configuration.ElectionEventContext;
+import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
+import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
 
 /**
  * Consumes the messages asking for the Election Event Context.

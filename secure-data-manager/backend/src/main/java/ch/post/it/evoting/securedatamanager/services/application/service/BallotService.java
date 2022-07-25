@@ -29,11 +29,11 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.commons.serialization.JsonSignatureService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
@@ -107,7 +107,7 @@ public class BallotService {
 		}
 
 		LOGGER.info("Changing the ballot status");
-		statusService.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), ballotId, ballotRepository, SynchronizeStatus.PENDING);
+		statusService.updateWithSynchronizedStatus(Status.SIGNED.name(), ballotId, ballotRepository, SynchronizeStatus.PENDING);
 
 		LOGGER.info("The ballot was successfully signed");
 	}
@@ -177,7 +177,7 @@ public class BallotService {
 	/**
 	 * Pre: there is just one matching element
 	 *
-	 * @return single {@link BallotBoxStatus.LOCKED} ballot in json object format
+	 * @return single {@link Status.LOCKED} ballot in json object format
 	 */
 	private Optional<JsonObject> getPossibleValidBallot(final String electionEventId, final String ballotId) {
 
@@ -186,7 +186,7 @@ public class BallotService {
 
 		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 		attributeValueMap.put(JsonConstants.ID, ballotId);
-		attributeValueMap.put(JsonConstants.STATUS, BallotBoxStatus.LOCKED.name());
+		attributeValueMap.put(JsonConstants.STATUS, Status.LOCKED.name());
 		final String ballotResultListAsJson = ballotRepository.list(attributeValueMap);
 
 		if (StringUtils.isEmpty(ballotResultListAsJson)) {

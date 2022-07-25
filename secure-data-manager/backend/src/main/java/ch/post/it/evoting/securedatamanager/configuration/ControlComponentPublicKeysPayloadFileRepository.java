@@ -25,8 +25,8 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 

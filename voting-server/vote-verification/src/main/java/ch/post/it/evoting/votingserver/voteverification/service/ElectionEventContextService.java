@@ -18,11 +18,11 @@ import org.slf4j.LoggerFactory;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
+import ch.post.it.evoting.domain.configuration.ElectionEventContext;
+import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;

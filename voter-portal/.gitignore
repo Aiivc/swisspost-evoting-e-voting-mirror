@@ -34,7 +34,6 @@ doc/
 .vscode/
 coverage/
 .settings/
-vendor/
 ov-api-lib/
 
 # Intellij

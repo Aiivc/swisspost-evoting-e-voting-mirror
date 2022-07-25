@@ -24,8 +24,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.commandmessaging.Context;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.ElectionContextResponsePayload;
+import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommand;
 import ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting.BroadcastCommandProducer;
 

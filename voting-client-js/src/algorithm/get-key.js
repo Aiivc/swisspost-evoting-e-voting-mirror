@@ -8,11 +8,9 @@ const {HashService} = require("crypto-primitives-ts/lib/cjs/hashing/hash_service
 const {SymmetricEncryptionAlgorithm} = require("crypto-primitives-ts/lib/cjs/symmetric/symmetric_encryption_algorithm");
 const {SymmetricService} = require("crypto-primitives-ts/lib/cjs/symmetric/symmetric_service");
 const {ImmutableUint8Array} = require("crypto-primitives-ts/lib/cjs/immutable_uint8Array");
-const {byteArrayToInteger, stringToByteArray} = require("crypto-primitives-ts/lib/cjs/conversions");
+const {byteArrayToInteger} = require("crypto-primitives-ts/lib/cjs/conversions");
 const {ZqElement} = require("crypto-primitives-ts/lib/cjs/math/zq_element");
 const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
-const {Argon2Service} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_service");
-
 
 module.exports = (function () {
 	'use strict';
@@ -71,8 +69,6 @@ module.exports = (function () {
 		const hashService = new HashService();
 		const symmetricService = new SymmetricService();
 		const nonceLength = SymmetricEncryptionAlgorithm.AES256_GCM_NOPADDING().nonceLength;
-		const argon2Service = new Argon2Service({m: 14, p: 1, i: 2});
-		const saltLength = 16;
 
 		const h_aux = ImmutableArray.of(
 			"Context", p, q, g, ee, vcs, "ELpk", ...EL_pk.stream().map(e => e.value),
@@ -82,19 +78,13 @@ module.exports = (function () {
 			"ciVotingOptions", ...ciVotingOptions);
 		const i_aux = Buffer.from(hashService.recursiveHash(h_aux).value()).toString('base64');
 
+		const KSkey_id = hashService.recursiveHash("VerificationCardKeystore", ee, vcs, vc_id, SVK_id);
+
 		const VCks_id_combined = Uint8Array.from(Buffer.from(VCks_id, 'base64'));
-
 		const length = VCks_id_combined.byteLength;
-		const split_ciphertext = length - (nonceLength + saltLength);
-		const split_nonce = split_ciphertext + nonceLength;
-		const VCks_id_ciphertext = ImmutableUint8Array.from(VCks_id_combined.subarray(0, split_ciphertext));
-		const VCks_id_nonce = ImmutableUint8Array.from(VCks_id_combined.subarray(split_ciphertext, split_nonce));
-		const VCks_id_salt = ImmutableUint8Array.from(VCks_id_combined.subarray(split_nonce, length));
-
-		const dSVK_id = await argon2Service.getArgon2id(stringToByteArray(SVK_id), VCks_id_salt);
-
-		const KSkey_id = hashService.recursiveHash("VerificationCardKeystore", ee, vcs, vc_id, dSVK_id);
-
+		const split = length - nonceLength;
+		const VCks_id_ciphertext = ImmutableUint8Array.from(VCks_id_combined.subarray(0, split));
+		const VCks_id_nonce = ImmutableUint8Array.from(VCks_id_combined.subarray(split, length));
 		const k_id_bytes = await symmetricService.getPlaintextSymmetric(KSkey_id, VCks_id_ciphertext, VCks_id_nonce, [i_aux]);
 
 		const k_id = byteArrayToInteger(k_id_bytes);

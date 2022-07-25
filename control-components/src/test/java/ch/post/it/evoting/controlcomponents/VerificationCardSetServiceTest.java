@@ -18,9 +18,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.ContextConfiguration;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
@@ -34,12 +31,9 @@ import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-@SpringBootTest
-@ContextConfiguration(initializers = TestKeyStoreInitializer.class)
-@ActiveProfiles("test")
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("A verificationCardSetService")
-class VerificationCardSetServiceTest {
+class VerificationCardSetServiceTest extends WithTestKeyStore {
 	private static final Random random = RandomFactory.createRandom();
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();

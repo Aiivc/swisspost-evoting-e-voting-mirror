@@ -15,9 +15,9 @@ import org.springframework.stereotype.Repository;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
-import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.ballottext.BallotText;
+import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
@@ -48,7 +48,7 @@ public class BallotTextRepository extends AbstractEntityRepository {
 		try {
 			final ODocument text = getDocument(ballotTextId);
 			text.field(JsonConstants.SIGNED_OBJECT, signedBallotText);
-			text.field(JsonConstants.STATUS, BallotBoxStatus.SIGNED.name());
+			text.field(JsonConstants.STATUS, Status.SIGNED.name());
 			saveDocument(text);
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to update signed ballot text.", e);

@@ -5,7 +5,7 @@ package ch.post.it.evoting.securedatamanager.services.infrastructure.clients;
 
 import javax.ws.rs.core.MediaType;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;

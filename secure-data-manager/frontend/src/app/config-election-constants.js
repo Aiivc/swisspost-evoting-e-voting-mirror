@@ -45,7 +45,7 @@
 					code: 'COMPUTED',
 					text: gettextCatalog.getString('Computed'),
 				},
-				STATUS_DOWNLOADED: {
+				STATUS_BB_DOWNLOADED: {
 					code: 'DOWNLOADED',
 					text: gettextCatalog.getString('Downloaded'),
 				},

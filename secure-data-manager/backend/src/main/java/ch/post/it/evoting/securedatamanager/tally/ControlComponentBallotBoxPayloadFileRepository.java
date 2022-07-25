@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.tally;
 
+import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;

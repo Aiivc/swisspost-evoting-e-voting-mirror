@@ -57,13 +57,12 @@ public class NodeContributionsResponsesService {
 				electionEventId, verificationCardSetId);
 
 		for (final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionsResponse : nodeContributionsResponses) {
-			for (final ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload> choiceCodeGenerationDTO : nodeContributionsResponse) {
-				final ControlComponentCodeSharesPayload payload = choiceCodeGenerationDTO.getPayload();
-				checkArgument(electionEventId.equals(choiceCodeGenerationDTO.getPayload().getElectionEventId()),
-						String.format("Election event is not consistent. [expected: %s, actual: %s]", electionEventId, payload.getElectionEventId()));
-				checkArgument(verificationCardSetId.equals(payload.getVerificationCardSetId()),
+			for (final ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload> dto : nodeContributionsResponse) {
+				checkArgument(electionEventId.equals(dto.getPayload().getElectionEventId()),
+						String.format("Election event is not consistent. [expected: %s, actual: %s]", electionEventId, dto.getPayload().getElectionEventId()));
+				checkArgument(verificationCardSetId.equals(dto.getPayload().getVerificationCardSetId()),
 						String.format("Verification card set is not consistent. [expected: %s, actual: %s]", verificationCardSetId,
-								payload.getVerificationCardSetId()));
+								dto.getPayload().getVerificationCardSetId()));
 			}
 		}
 

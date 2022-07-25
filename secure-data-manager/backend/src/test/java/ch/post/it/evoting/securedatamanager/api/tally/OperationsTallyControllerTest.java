@@ -45,7 +45,7 @@ import ch.post.it.evoting.securedatamanager.services.domain.model.operation.Oper
 class OperationsTallyControllerTest {
 
 	private static final String ERROR = "Error";
-	private static final String DOWNLOADED = "downloaded";
+	private static final String BB_DOWNLOADED = "bb_downloaded";
 	private static final String ELECTION_EVENT_ALIAS = "eeAlias";
 	private static final String BALLOT_BOX_STATUS = "ballotBoxStatus";
 	private static final String BASE64_PRIVATE_KEY = "NDQ0NDQ0NDQ0NDQ0NA";
@@ -118,7 +118,7 @@ class OperationsTallyControllerTest {
 		}).when(sequentialExecutor).execute(any(), any(), any(ExecutionListener.class));
 
 		final ResponseEntity<OperationResult> postVotingOutputs = operationsController
-				.generatePostVotingOutputsOperation(ELECTION_EVENT_ID, DOWNLOADED, requestBody);
+				.generatePostVotingOutputsOperation(ELECTION_EVENT_ID, BB_DOWNLOADED, requestBody);
 
 		assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, postVotingOutputs.getStatusCode());
 		assertEquals(ResultCode.GENERAL_ERROR.value(), postVotingOutputs.getBody().getError());
@@ -134,7 +134,7 @@ class OperationsTallyControllerTest {
 		when(pathResolver.resolve(anyString())).thenReturn(pathMock);
 
 		final ResponseEntity<OperationResult> postVotingOutputs = operationsController
-				.generatePostVotingOutputsOperation(ELECTION_EVENT_ID, DOWNLOADED, requestBody);
+				.generatePostVotingOutputsOperation(ELECTION_EVENT_ID, BB_DOWNLOADED, requestBody);
 
 		assertEquals(HttpStatus.OK, postVotingOutputs.getStatusCode());
 		assertNull(postVotingOutputs.getBody());
@@ -146,7 +146,7 @@ class OperationsTallyControllerTest {
 		requestBody.setPrivateKeyInBase64(BASE64_PRIVATE_KEY);
 
 		final ResponseEntity<OperationResult> postVotingOutputs = operationsController
-				.generatePostVotingOutputsOperation(ELECTION_EVENT_ID, DOWNLOADED, requestBody);
+				.generatePostVotingOutputsOperation(ELECTION_EVENT_ID, BB_DOWNLOADED, requestBody);
 
 		assertEquals(HttpStatus.NOT_FOUND, postVotingOutputs.getStatusCode());
 		assertEquals(OperationsOutputCode.MISSING_PARAMETER.value(), postVotingOutputs.getBody().getError());

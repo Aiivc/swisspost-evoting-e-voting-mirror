@@ -8,7 +8,9 @@ import static java.util.Arrays.sort;
 
 import java.math.BigInteger;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.Date;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -20,6 +22,7 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 public final class Validate {
 
 	public static final String ONE_OR_MORE_NULL_ELEMENTS = " contains one or more null elements.";
+	private static final Pattern UUID_PATTERN = Pattern.compile("^[0-9a-f]{32}$");
 	private static final String IS_BLANK = " is blank.";
 	private static final String IS_EMPTY = " is empty.";
 	private static final String FOUND = "; Found ";
@@ -123,6 +126,38 @@ public final class Validate {
 	}
 
 	/**
+	 * Validates that a collection argument is not null or empty.
+	 *
+	 * @param collectionArg the collection argument to validate.
+	 * @param label         the label of the collection argument, used for error messages.
+	 * @throws GeneralCryptoLibException if the check fails.
+	 */
+	public static void notNullOrEmpty(final Collection<?> collectionArg, final String label) throws GeneralCryptoLibException {
+
+		notNull(collectionArg, label);
+
+		if (collectionArg.isEmpty()) {
+			throw new GeneralCryptoLibException(label + IS_EMPTY);
+		}
+	}
+
+	/**
+	 * Validates that a map argument is not null or empty.
+	 *
+	 * @param mapArg the map argument to validate.
+	 * @param label  the label of the map argument, used for error messages.
+	 * @throws GeneralCryptoLibException if the check fails.
+	 */
+	public static void notNullOrEmpty(final Map<?, ?> mapArg, final String label) throws GeneralCryptoLibException {
+
+		notNull(mapArg, label);
+
+		if (mapArg.isEmpty()) {
+			throw new GeneralCryptoLibException(label + IS_EMPTY);
+		}
+	}
+
+	/**
 	 * Validates that an object array argument is not null  and that it contains no null elements.
 	 *
 	 * @param objectArrayArg the object array argument to validate.
@@ -185,6 +220,26 @@ public final class Validate {
 	}
 
 	/**
+	 * Validates that a map argument is not null or empty and that it contains no null values.
+	 *
+	 * @param mapArg the map argument to validate.
+	 * @param label  the label of the map argument, used for error messages.
+	 * @throws GeneralCryptoLibException if the check fails.
+	 */
+	public static void notNullOrEmptyAndNoNulls(final Map<?, ?> mapArg, final String label) throws GeneralCryptoLibException {
+
+		notNull(mapArg, label);
+
+		if (mapArg.isEmpty()) {
+			throw new GeneralCryptoLibException(label + IS_EMPTY);
+		}
+
+		if (Collections.frequency(mapArg.values(), null) > 0) {
+			throw new GeneralCryptoLibException(label + " contains one or more null values.");
+		}
+	}
+
+	/**
 	 * Validates that an int argument is greater than or equal to one.
 	 *
 	 * @param arg   the argument to validate.
@@ -211,6 +266,40 @@ public final class Validate {
 
 		if (arg != value) {
 			throw new GeneralCryptoLibException(argLabel + " must be equal to " + valueLabel + ": " + value + FOUND + arg);
+		}
+	}
+
+	/**
+	 * Validates that an Object argument is equal to a specified value.
+	 *
+	 * @param arg        the argument to validate.
+	 * @param value      the value to compare to.
+	 * @param argLabel   the label of the argument to validate, used for error messages.
+	 * @param valueLabel the label of the value to compare to, used for error messages (can be an empty string).
+	 * @throws GeneralCryptoLibException if the check fails.
+	 */
+	public static void isEqual(final Object arg, final Object value, final String argLabel, final String valueLabel)
+			throws GeneralCryptoLibException {
+
+		if (!arg.equals(value)) {
+			throw new GeneralCryptoLibException(argLabel + " must be equal to " + valueLabel + ": " + value + FOUND + arg);
+		}
+	}
+
+	/**
+	 * Validates that an int argument is not less than a specified minimum value.
+	 *
+	 * @param arg           the argument to validate.
+	 * @param minValue      the minimum allowed value, inclusive.
+	 * @param argLabel      the label of the argument, used for error messages.
+	 * @param minValueLabel the label of the minimum allowed value, used for error messages (can be an empty string).
+	 * @throws GeneralCryptoLibException if the check fails.
+	 */
+	public static void notLessThan(final int arg, final int minValue, final String argLabel, final String minValueLabel)
+			throws GeneralCryptoLibException {
+
+		if (arg < minValue) {
+			throw new GeneralCryptoLibException(argLabel + MUST_BE_GREATER_THAN_OR_EQUAL_TO + minValueLabel + ": " + minValue + FOUND + arg);
 		}
 	}
 
@@ -244,6 +333,23 @@ public final class Validate {
 			throws GeneralCryptoLibException {
 
 		if (arg > maxValue) {
+			throw new GeneralCryptoLibException(argLabel + MUST_BE_LESS_THAN_OR_EQUAL_TO + maxValueLabel + ": " + maxValue + FOUND + arg);
+		}
+	}
+
+	/**
+	 * Validates that a BigInteger argument is not greater than a specified maximum value.
+	 *
+	 * @param arg           the argument to validate.
+	 * @param maxValue      the maximum allowed value, inclusive.
+	 * @param argLabel      the label of the argument, used for error messages.
+	 * @param maxValueLabel the label of the maximum allowed value, used for error messages (can be an empty string).
+	 * @throws GeneralCryptoLibException if the check fails.
+	 */
+	public static void notGreaterThan(final BigInteger arg, final BigInteger maxValue, final String argLabel, final String maxValueLabel)
+			throws GeneralCryptoLibException {
+
+		if (arg.compareTo(maxValue) > 0) {
 			throw new GeneralCryptoLibException(argLabel + MUST_BE_LESS_THAN_OR_EQUAL_TO + maxValueLabel + ": " + maxValue + FOUND + arg);
 		}
 	}
@@ -369,5 +475,71 @@ public final class Validate {
 		if (!dateArg.before(laterDate)) {
 			throw new GeneralCryptoLibException(dateArgLabel + " " + dateArg + " is not before " + laterDateLabel + " " + laterDate.toString());
 		}
+	}
+
+	/**
+	 * Validates that a date argument is after a specified earlier date.
+	 *
+	 * @param dateArg          the date argument to validate.
+	 * @param earlierDate      the earlier date.
+	 * @param dateArgLabel     the label of the date argument, used for error messages.
+	 * @param earlierDateLabel the label of the earlier date, used for error messages (can be an empty string).
+	 * @throws GeneralCryptoLibException if the check fails.
+	 */
+	public static void isAfter(final Date dateArg, final Date earlierDate, final String dateArgLabel, final String earlierDateLabel)
+			throws GeneralCryptoLibException {
+
+		if (!dateArg.after(earlierDate)) {
+			throw new GeneralCryptoLibException(dateArgLabel + " " + dateArg + " is not after " + earlierDateLabel + " " + earlierDate.toString());
+		}
+	}
+
+	/**
+	 * Validates that a date argument is not before a specified earlier date.
+	 *
+	 * @param dateArg          the date argument to validate.
+	 * @param earlierDate      the earlier date.
+	 * @param dateArgLabel     the label of the date argument, used for error messages.
+	 * @param earlierDateLabel the label of the earlier date, used for error messages (can be an empty string).
+	 * @throws GeneralCryptoLibException if the check fails.
+	 */
+	public static void notBefore(final Date dateArg, final Date earlierDate, final String dateArgLabel, final String earlierDateLabel)
+			throws GeneralCryptoLibException {
+
+		if (dateArg.before(earlierDate)) {
+			throw new GeneralCryptoLibException(dateArgLabel + " " + dateArg + " is before " + earlierDateLabel + " " + earlierDate.toString());
+		}
+	}
+
+	/**
+	 * Validates that a date argument is not after a specified later date.
+	 *
+	 * @param dateArg        the date argument to validate.
+	 * @param laterDate      the later date.
+	 * @param dateArgLabel   the label of the date argument, used for error messages.
+	 * @param laterDateLabel the label of the later date, used for error messages (can be an empty string).
+	 * @throws GeneralCryptoLibException if the check fails.
+	 */
+	public static void notAfter(final Date dateArg, final Date laterDate, final String dateArgLabel, final String laterDateLabel)
+			throws GeneralCryptoLibException {
+
+		if (dateArg.after(laterDate)) {
+			throw new GeneralCryptoLibException(dateArgLabel + " " + dateArg + " is after " + laterDateLabel + " " + laterDate.toString());
+		}
+	}
+
+	/**
+	 * Validate that the given string matches the expected custom UUID format.
+	 *
+	 * @param uuidString The string id to validate.
+	 * @return the <code>uuidString</code> if it has successfully validated. Otherwise an exception is thrown.
+	 * @throws IllegalArgumentException if the <code>uuidString</code> does not successfully validated.
+	 */
+	public static String validateUUID(final String uuidString) {
+		if (uuidString == null || !UUID_PATTERN.matcher(uuidString).matches()) {
+			throw new IllegalArgumentException(
+					String.format("The given UUIDs must comply with the required UUID format (%s) and must not be null.", UUID_PATTERN));
+		}
+		return uuidString;
 	}
 }

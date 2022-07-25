@@ -50,6 +50,7 @@ class ValidateTest {
 	private static final SecureRandom SECURE_RANDOM = new SecureRandom();
 
 	private static int testInt;
+	private static BigInteger testBigInteger;
 	private static double testDouble;
 	private static String testString;
 	private static char[] testCharArray;
@@ -67,6 +68,8 @@ class ValidateTest {
 		testInt = SECURE_RANDOM.nextInt(MAX_INT_VALUE);
 
 		testDouble = SECURE_RANDOM.nextInt(MAX_INT_VALUE);
+
+		testBigInteger = new BigInteger(testInt, new SecureRandom());
 
 		testString = CommonTestDataGenerator.getAlphanumeric(STRING_LENGTH);
 
@@ -145,13 +148,19 @@ class ValidateTest {
 				() -> assertDoesNotThrow(() -> Validate.notNullOrBlank(testCharArray, TEST_CHAR_ARRAY_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate.notNullOrEmpty(testByteArray, TEST_BYTE_ARRAY_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate.notNullOrEmpty(testObjectArray, TEST_OBJECT_ARRAY_LABEL)),
+				() -> assertDoesNotThrow(() -> Validate.notNullOrEmpty(testCollection, TEST_COLLECTION_LABEL)),
+				() -> assertDoesNotThrow(() -> Validate.notNullOrEmpty(testMap, TEST_MAP_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate.notNullOrEmptyAndNoNulls(testObjectArray, TEST_OBJECT_ARRAY_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate.notNullOrEmptyAndNoNulls(testCollection, TEST_COLLECTION_LABEL)),
+				() -> assertDoesNotThrow(() -> Validate.notNullOrEmptyAndNoNulls(testMap, TEST_MAP_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate.isPositive(1, TEST_INT_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate.isEqual(1, 1, TEST_INT_LABEL, TEST_INT_LABEL)),
-				() -> assertDoesNotThrow(
+				() -> assertDoesNotThrow(() -> Validate.isEqual(BigInteger.ONE, BigInteger.ONE, TEST_BIG_INTEGER_LABEL, TEST_BIG_INTEGER_LABEL)),
+				() -> assertDoesNotThrow(() -> Validate.notLessThan(0, 0, TEST_INT_LABEL, TEST_INT_LABEL)), () -> assertDoesNotThrow(
 						() -> Validate.notLessThan(BigInteger.ZERO, BigInteger.ZERO, TEST_BIG_INTEGER_LABEL, TEST_BIG_INTEGER_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate.notGreaterThan(MAX_INT_VALUE, MAX_INT_VALUE, TEST_INT_LABEL, TEST_INT_LABEL)),
+				() -> assertDoesNotThrow(
+						() -> Validate.notGreaterThan(MAX_BIG_INTEGER_VALUE, MAX_BIG_INTEGER_VALUE, TEST_BIG_INTEGER_LABEL, TEST_BIG_INTEGER_LABEL)),
 				() -> assertDoesNotThrow(
 						() -> Validate.inRange((MAX_INT_VALUE - 1), 0, MAX_INT_VALUE, TEST_INT_LABEL, TEST_INT_LABEL, TEST_INT_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate
@@ -160,7 +169,12 @@ class ValidateTest {
 				() -> assertDoesNotThrow(() -> Validate.onlyContains(testString, ALLOWED_CHARACTER_SET, TEST_STRING_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate.onlyContains(testString, allowedCharsPattern, TEST_STRING_LABEL)),
 				() -> assertDoesNotThrow(() -> Validate.isAsciiPrintable(testString, TEST_STRING_LABEL)),
-				() -> assertDoesNotThrow(() -> Validate.isBefore(earlierTime, laterTime, TEST_TIME_LABEL, TEST_TIME_LABEL)));
+				() -> assertDoesNotThrow(() -> Validate.isBefore(earlierTime, laterTime, TEST_TIME_LABEL, TEST_TIME_LABEL)),
+				() -> assertDoesNotThrow(() -> Validate.isAfter(laterTime, earlierTime, TEST_TIME_LABEL, TEST_TIME_LABEL)),
+				() -> assertDoesNotThrow(() -> Validate.notBefore(laterTime, earlierTime, TEST_TIME_LABEL, TEST_TIME_LABEL)),
+				() -> assertDoesNotThrow(() -> Validate.notAfter(earlierTime, laterTime, TEST_TIME_LABEL, TEST_TIME_LABEL)),
+				() -> assertDoesNotThrow(() -> Validate.notBefore(earlierTime, earlierTime, TEST_TIME_LABEL, TEST_TIME_LABEL)),
+				() -> assertDoesNotThrow(() -> Validate.notAfter(earlierTime, earlierTime, TEST_TIME_LABEL, TEST_TIME_LABEL)));
 	}
 
 	@Test
@@ -277,6 +291,20 @@ class ValidateTest {
 	}
 
 	@Test
+	void whenNullCollectionCheckedForNullOrEmptyThenExpectedExceptionThrown() {
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.notNullOrEmpty((Collection<?>) null, TEST_COLLECTION_LABEL));
+		assertEquals(TEST_COLLECTION_LABEL + " is null.", exception.getMessage());
+	}
+
+	@Test
+	void whenEmptyCollectionCheckedForNullOrEmptyThenExpectedExceptionThrown() {
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.notNullOrEmpty(new ArrayList<>(), TEST_COLLECTION_LABEL));
+		assertEquals(TEST_COLLECTION_LABEL + " is empty.", exception.getMessage());
+	}
+
+	@Test
 	void whenCollectionWithNullElementCheckedForNullsThenExpectedExceptionThrown() {
 		final Collection<?> testCollectionWithNullElement = new ArrayList<Object>(testCollection);
 		testCollectionWithNullElement.add(null);
@@ -293,12 +321,47 @@ class ValidateTest {
 	}
 
 	@Test
+	void whenNullMapCheckedForNullOrEmptyThenExpectedExceptionThrown() {
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.notNullOrEmpty((Map<?, ?>) null, TEST_MAP_LABEL));
+		assertEquals(TEST_MAP_LABEL + " is null.", exception.getMessage());
+	}
+
+	@Test
+	void whenEmptyMapCheckedForNullOrEmptyThenExpectedExceptionThrown() {
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.notNullOrEmpty(new HashMap<>(), TEST_MAP_LABEL));
+		assertEquals(TEST_MAP_LABEL + " is empty.", exception.getMessage());
+	}
+
+	@Test
+	void whenMapWithNullValueCheckedForNullsThenExpectedExceptionThrown() {
+		final Map<Object, Object> testMapWithNullValue = new HashMap<>(testMap);
+		testMapWithNullValue.put("key for null value", null);
+
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.notNullOrEmptyAndNoNulls(testMapWithNullValue, TEST_MAP_LABEL));
+		assertEquals(TEST_MAP_LABEL + " contains one or more null values.", exception.getMessage());
+	}
+
+	@Test
 	void whenIntNotPositiveThenExpectedExceptionThrown() {
 		final int notPositiveInt = 0;
 
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.isPositive(notPositiveInt, TEST_INT_LABEL));
 		assertEquals(TEST_INT_LABEL + " must be a positive integer; Found " + notPositiveInt, exception.getMessage());
+	}
+
+	@Test
+	void whenBigIntegerNotEqualToRequiredValueThenExpectedExceptionThrown() {
+		final BigInteger arg = testBigInteger;
+		final BigInteger value = testBigInteger.add(BigInteger.ONE);
+		final String valueLabel = "int value label";
+
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.isEqual(arg, value, TEST_BIG_INTEGER_LABEL, valueLabel));
+		assertEquals(TEST_BIG_INTEGER_LABEL + " must be equal to " + valueLabel + ": " + value + "; Found " + arg, exception.getMessage());
 	}
 
 	@Test
@@ -310,6 +373,17 @@ class ValidateTest {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.isEqual(arg, value, TEST_INT_LABEL, valueLabel));
 		assertEquals(TEST_INT_LABEL + " must be equal to " + valueLabel + ": " + value + "; Found " + arg, exception.getMessage());
+	}
+
+	@Test
+	void whenIntLessThanMinimumThenExpectedExceptionThrown() {
+		final int belowMinInt = -1;
+		final String minValueLabel = "min int value label";
+
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.notLessThan(belowMinInt, 0, TEST_INT_LABEL, minValueLabel));
+		assertEquals(TEST_INT_LABEL + " must be greater than or equal to " + minValueLabel + ": " + 0 + "; Found " + belowMinInt,
+				exception.getMessage());
 	}
 
 	@Test
@@ -331,6 +405,18 @@ class ValidateTest {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
 				() -> Validate.notGreaterThan(aboveMaxInt, MAX_INT_VALUE, TEST_INT_LABEL, maxValueLabel));
 		assertEquals(TEST_INT_LABEL + " must be less than or equal to " + maxValueLabel + ": " + MAX_INT_VALUE + "; Found " + aboveMaxInt,
+				exception.getMessage());
+	}
+
+	@Test
+	void whenBigIntegerGreaterThanMaximumThenExpectedExceptionThrown() {
+		final BigInteger aboveMaxInt = MAX_BIG_INTEGER_VALUE.add(BigInteger.ONE);
+		final String maxValueLabel = "max int value label";
+
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.notGreaterThan(aboveMaxInt, MAX_BIG_INTEGER_VALUE, TEST_BIG_INTEGER_LABEL, maxValueLabel));
+		assertEquals(
+				TEST_BIG_INTEGER_LABEL + " must be less than or equal to " + maxValueLabel + ": " + MAX_BIG_INTEGER_VALUE + "; Found " + aboveMaxInt,
 				exception.getMessage());
 	}
 
@@ -416,6 +502,36 @@ class ValidateTest {
 	}
 
 	@Test
+	void whenEarlierTimeValidatedAsAfterLaterTimeThenExpectedExceptionThrown() {
+		final String laterTimeLabel = "later value label";
+
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.isAfter(earlierTime, laterTime, TEST_TIME_LABEL, laterTimeLabel));
+		assertEquals(TEST_TIME_LABEL + " " + earlierTime.toString() + " is not after " + laterTimeLabel + " " + laterTime.toString(),
+				exception.getMessage());
+	}
+
+	@Test
+	void whenEarlerTimeValidatedAsNotBeforeLaterTimeThenExpectedExceptionThrown() {
+		final String laterTimeLabel = "later value label";
+
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.notBefore(earlierTime, laterTime, TEST_TIME_LABEL, laterTimeLabel));
+		assertEquals(TEST_TIME_LABEL + " " + earlierTime.toString() + " is before " + laterTimeLabel + " " + laterTime.toString(),
+				exception.getMessage());
+	}
+
+	@Test
+	void whenLaterTimeValidatedAsNotAfterEarlierTimeThenExpectedExceptionThrown() {
+		final String earlierTimeLabel = "early value label";
+
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.notAfter(laterTime, earlierTime, TEST_TIME_LABEL, earlierTimeLabel));
+		assertEquals(TEST_TIME_LABEL + " " + laterTime.toString() + " is after " + earlierTimeLabel + " " + earlierTime.toString(),
+				exception.getMessage());
+	}
+
+	@Test
 	void whenTimeValidatedAsBeforeSameTimeThenExpectedExceptionThrown() {
 		final String laterTimeLabel = "later value label";
 
@@ -424,4 +540,41 @@ class ValidateTest {
 		assertEquals(TEST_TIME_LABEL + " " + earlierTime.toString() + " is not before " + laterTimeLabel + " " + earlierTime.toString(),
 				exception.getMessage());
 	}
+
+	@Test
+	void whenTimeValidatedAsAfterSameTimeThenExpectedExceptionThrown() {
+		final String earlierTimeLabel = "early value label";
+
+		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class,
+				() -> Validate.isAfter(earlierTime, earlierTime, TEST_TIME_LABEL, earlierTimeLabel));
+		assertEquals(TEST_TIME_LABEL + " " + earlierTime.toString() + " is not after " + earlierTimeLabel + " " + earlierTime.toString(),
+				exception.getMessage());
+	}
+
+	@Test
+	void whenCompliantUUIDThenValidateSuccessful() {
+		assertDoesNotThrow(() -> Validate.validateUUID("17ccbe962cf341bc93208c26e911090c"));
+	}
+
+	@Test
+	void whenCompliantUUIDThenReturnsGivenInput() {
+		final String uuid = "17ccbe962cf341bc93208c26e911090c";
+		assertEquals(uuid, Validate.validateUUID(uuid));
+	}
+
+	@Test
+	void whenUUIDLessThan32ThenExpectedExceptionThrown() {
+		assertThrows(IllegalArgumentException.class, () -> Validate.validateUUID("17ccbe962cf341bc93208c26e911090"));
+	}
+
+	@Test
+	void whenUUIDMoreThan32ThenExpectedExceptionThrown() {
+		assertThrows(IllegalArgumentException.class, () -> Validate.validateUUID("17ccbe962cf341bc93208c26e911090cd"));
+	}
+
+	@Test
+	void whenNullUUIDThenExpectedExceptionThrown() {
+		assertThrows(IllegalArgumentException.class, () -> Validate.validateUUID(null));
+	}
+
 }

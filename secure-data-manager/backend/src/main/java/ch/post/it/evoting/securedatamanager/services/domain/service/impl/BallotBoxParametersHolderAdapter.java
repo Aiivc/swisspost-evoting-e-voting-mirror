@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.domain.service.impl;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;

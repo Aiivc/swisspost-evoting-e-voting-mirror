@@ -41,14 +41,8 @@ angular
 				'ballottexts/electionevent/{electionEventId}/ballottext/{ballotId}',
 			ballotSign: 'ballots/electionevent/{electionEventId}/ballot/{ballotId}', // PUT
 			votingCardSets: 'votingcardsets/electionevent/{electionEventId}',
-			votingCardSetPrecompute:
-				'setup/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/precompute',
-			votingCardSetCompute:
-				'online/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/compute',
-			votingCardSetDownload:
-				'online/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/download',
 			votingCardSetSign:
-				'setup/votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/sign', // PUT
+				'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}', // PUT
 			votingCardSet:
 				'votingcardsets/electionevent/{electionEventId}/votingcardset/{votingCardSetId}',
 			electoralAuthorities: 'electoralauthorities/electionevent/{electionEventId}',

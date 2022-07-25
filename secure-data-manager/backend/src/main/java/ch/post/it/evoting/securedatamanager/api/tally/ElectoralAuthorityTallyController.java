@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.api.tally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

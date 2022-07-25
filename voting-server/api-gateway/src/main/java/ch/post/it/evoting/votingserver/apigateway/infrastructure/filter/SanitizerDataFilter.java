@@ -24,7 +24,7 @@ public class SanitizerDataFilter implements Filter {
 	private static final Logger LOGGER = LoggerFactory.getLogger(SanitizerDataFilter.class);
 
 	@Override
-	public void init(FilterConfig filterConfig) {
+	public void init(FilterConfig filterConfig) throws ServletException {
 		// This method is intentionally left blank
 	}
 
@@ -32,7 +32,7 @@ public class SanitizerDataFilter implements Filter {
 	public void doFilter(ServletRequest request, ServletResponse response, FilterChain filterChain) throws IOException, ServletException {
 		LOGGER.trace("SanitizerDataFilter starting");
 		HttpServletRequest httpRequest = (HttpServletRequest) request;
-		HttpRequestSanitizer sanitizedRequest = new HttpRequestSanitizer(httpRequest);
+		SanitizerDataHttpServletRequestWrapper sanitizedRequest = new SanitizerDataHttpServletRequestWrapper(httpRequest);
 		filterChain.doFilter(sanitizedRequest, response);
 		LOGGER.trace("SanitizerDataFilter ending");
 	}

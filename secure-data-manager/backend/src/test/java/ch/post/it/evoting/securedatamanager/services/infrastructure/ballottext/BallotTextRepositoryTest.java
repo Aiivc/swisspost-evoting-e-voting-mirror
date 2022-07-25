@@ -21,9 +21,9 @@ import org.junit.jupiter.api.Test;
 
 import com.orientechnologies.common.exception.OException;
 
-import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
+import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseFixture;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 
@@ -55,7 +55,7 @@ class BallotTextRepositoryTest {
 		repository.updateSignedBallotText("1dde9338ca074c6389407caba5c28d26en-GB", "signedBallotText");
 		final JsonObject object = JsonUtils.getJsonObject(repository.find("1dde9338ca074c6389407caba5c28d26en-GB"));
 		assertEquals("signedBallotText", object.getString(JsonConstants.SIGNED_OBJECT));
-		assertEquals(BallotBoxStatus.SIGNED.name(), object.getString(JsonConstants.STATUS));
+		assertEquals(Status.SIGNED.name(), object.getString(JsonConstants.STATUS));
 	}
 
 	@Test

@@ -19,10 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.ContextConfiguration;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -35,11 +32,8 @@ import ch.post.it.evoting.commandmessaging.CommandService;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
-@SpringBootTest
-@ContextConfiguration(initializers = TestKeyStoreInitializer.class)
-@ActiveProfiles("test")
 @DisplayName("ExactlyOnceCommandExecutor calling")
-class ExactlyOnceCommandExecutorTest {
+class ExactlyOnceCommandExecutorTest extends WithTestKeyStore {
 
 	private static final String BAD_INPUT_ID = "Bad input";
 	private static final Random random = RandomFactory.createRandom();

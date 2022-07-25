@@ -21,7 +21,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
@@ -52,7 +51,9 @@ class VotingCardSetGenerateServiceTest extends VotingCardSetServiceTestBase {
 
 	static Stream<Arguments> invalidParameters() {
 		return Stream.of(
+				Arguments.of(null, VOTING_CARD_SET_ID),
 				Arguments.of("", VOTING_CARD_SET_ID),
+				Arguments.of(ELECTION_EVENT_ID, null),
 				Arguments.of(ELECTION_EVENT_ID, "")
 		);
 	}
@@ -61,21 +62,7 @@ class VotingCardSetGenerateServiceTest extends VotingCardSetServiceTestBase {
 	@MethodSource("invalidParameters")
 	void generateWithInvalidParametersThrows(final String electionEventId, final String votingCardSetId) {
 		when(idleStatusService.getIdLock(votingCardSetId)).thenReturn(true);
-		assertThrows(FailedValidationException.class, () -> votingCardSetGenerateService.generate(electionEventId, votingCardSetId));
-	}
-
-	static Stream<Arguments> nullParameters() {
-		return Stream.of(
-				Arguments.of(null, VOTING_CARD_SET_ID),
-				Arguments.of(ELECTION_EVENT_ID, null)
-		);
-	}
-
-	@ParameterizedTest
-	@MethodSource("nullParameters")
-	void generateWithNullParametersThrows(final String electionEventId, final String votingCardSetId) {
-		when(idleStatusService.getIdLock(votingCardSetId)).thenReturn(true);
-		assertThrows(NullPointerException.class, () -> votingCardSetGenerateService.generate(electionEventId, votingCardSetId));
+		assertThrows(IllegalArgumentException.class, () -> votingCardSetGenerateService.generate(electionEventId, votingCardSetId));
 	}
 
 	@Test

@@ -54,7 +54,7 @@ class GenCredDatAlgorithmTest {
 	private final int delta = srand.nextInt(bound) + 1;
 	private final int psi = srand.nextInt(bound) + 1;
 	private final GqGroup gqGroup = GroupTestData.getGqGroup();
-	private final ZqGroup zqGroup = new ZqGroup(gqGroup.getQ());
+	private final ZqGroup zqGroup = new ZqGroup(gqGroup.getQ());// GroupTestData.getZqGroup();
 	private final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(zqGroup);
 	private final GroupVector<ZqElement, ZqGroup> verificationCardSecretKeys = Stream.generate(zqGroupGenerator::genRandomZqElementMember).limit(size)
 			.collect(GroupVector.toGroupVector());
@@ -81,6 +81,7 @@ class GenCredDatAlgorithmTest {
 
 	@BeforeEach
 	void setup() {
+
 		context = new GenCredDatContext
 				.Builder()
 				.setElectionEventId(electionEventId)
@@ -102,6 +103,7 @@ class GenCredDatAlgorithmTest {
 
 	@Test
 	void happyPath() {
+
 		GenCredDatOutput output = genCredDatAlgorithm.genCredDat(context, input);
 
 		assertNotNull(output, "output is null");
@@ -111,12 +113,16 @@ class GenCredDatAlgorithmTest {
 
 	@Test
 	void nullContextArgument() {
+
 		assertThrows(NullPointerException.class, () -> genCredDatAlgorithm.genCredDat(null, input));
+
 	}
 
 	@Test
 	void nullInputArgument() {
+
 		assertThrows(NullPointerException.class, () -> genCredDatAlgorithm.genCredDat(context, null));
+
 	}
 
 }

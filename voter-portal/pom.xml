@@ -6,12 +6,12 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.15.2.2</version>
+		<version>0.15.2.3</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>voter-portal</artifactId>
-	<version>0.15.2.2</version>
+	<version>0.15.2.3</version>
 	<packaging>pom</packaging>
 	<name>SwissPost Voting Portal Frontend</name>
 
@@ -25,7 +25,7 @@
 		<dependency>
 			<groupId>ch.post.it.evoting</groupId>
 			<artifactId>voting-client-js</artifactId>
-			<type>zip</type>
+			<type>pom</type>
 		</dependency>
 	</dependencies>
 
@@ -42,43 +42,14 @@
 						<fileset>
 							<directory>dist</directory>
 						</fileset>
-						<fileset>
-							<directory>ov-api-lib</directory>
-						</fileset>
-						<fileset>
-							<directory>vendor</directory>
-						</fileset>
 					</filesets>
 				</configuration>
 			</plugin>
-
-			<plugin>
-				<!-- Unzip voting-client-js -->
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-dependency-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>unpack-voting-client-js</id>
-						<goals>
-							<goal>unpack-dependencies</goal>
-						</goals>
-						<phase>generate-sources</phase>
-						<configuration>
-							<outputDirectory>${project.basedir}/vendor/voting-client-js</outputDirectory>
-							<includeGroupIds>ch.post.it.evoting</includeGroupIds>
-							<includeArtifactIds>voting-client-js</includeArtifactIds>
-							<excludeTransitive>true</excludeTransitive>
-							<excludeTypes>pom</excludeTypes>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-
 			<plugin>
 				<artifactId>maven-resources-plugin</artifactId>
 				<executions>
 					<execution>
-						<id>copy-ov-api-lib</id>
+						<id>copy-ov-api</id>
 						<goals>
 							<goal>copy-resources</goal>
 						</goals>
@@ -87,7 +58,7 @@
 							<outputDirectory>${basedir}/ov-api-lib</outputDirectory>
 							<resources>
 								<resource>
-									<directory>vendor/voting-client-js/dist</directory>
+									<directory>../voting-client-js/dist</directory>
 								</resource>
 							</resources>
 						</configuration>

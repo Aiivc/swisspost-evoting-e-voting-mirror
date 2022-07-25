@@ -10,9 +10,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.ContextConfiguration;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -27,12 +24,9 @@ import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 import uk.org.webcompere.systemstubs.jupiter.SystemStub;
 import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-@SpringBootTest
-@ContextConfiguration(initializers = TestKeyStoreInitializer.class)
-@ActiveProfiles("test")
 @ExtendWith(SystemStubsExtension.class)
 @DisplayName("CcrjReturnCodesKeysService")
-class CcrjReturnCodesKeysServiceTest {
+class CcrjReturnCodesKeysServiceTest extends WithTestKeyStore {
 
 	private static final Random random = RandomFactory.createRandom();
 

@@ -5,27 +5,26 @@ package ch.post.it.evoting.securedatamanager.batch.batch;
 
 import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 
 public class NodeContributions {
 
-	private List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse;
+	private List<ControlComponentCodeSharesPayload> nodeContributionResponse;
 
 	private SetupComponentVerificationDataPayload nodeContributionRequest;
 
-	public NodeContributions(final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse,
+	public NodeContributions(final List<ControlComponentCodeSharesPayload> nodeContributionResponse,
 			final SetupComponentVerificationDataPayload nodeContributionRequest) {
 		this.nodeContributionResponse = nodeContributionResponse;
 		this.nodeContributionRequest = nodeContributionRequest;
 	}
 
-	public List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> getNodeContributionResponse() {
+	public List<ControlComponentCodeSharesPayload> getNodeContributionResponse() {
 		return nodeContributionResponse;
 	}
 
-	public void setNodeContributionResponse(final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse) {
+	public void setNodeContributionResponse(final List<ControlComponentCodeSharesPayload> nodeContributionResponse) {
 		this.nodeContributionResponse = nodeContributionResponse;
 	}
 

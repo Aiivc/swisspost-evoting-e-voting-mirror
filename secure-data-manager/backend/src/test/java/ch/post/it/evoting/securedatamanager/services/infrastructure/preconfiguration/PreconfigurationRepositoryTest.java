@@ -25,6 +25,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
@@ -36,7 +37,7 @@ import com.orientechnologies.orient.core.metadata.schema.OSchema;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.securedatamanager.WithKeyStoreTest;
+import ch.post.it.evoting.securedatamanager.TestKeyStoreInitializer;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.domain.config.Config;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
@@ -45,10 +46,11 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstant
 /**
  *
  */
+@SpringBootTest
 @ExtendWith({ SpringExtension.class, MockitoExtension.class })
-@ContextConfiguration(classes = Config.class, loader = AnnotationConfigContextLoader.class)
+@ContextConfiguration(classes = Config.class, loader = AnnotationConfigContextLoader.class, initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
-class PreconfigurationRepositoryTest extends WithKeyStoreTest {
+class PreconfigurationRepositoryTest {
 	private static final Set<String> SYSTEM_CLASSES = new HashSet<>(
 			asList("OFunction", "OIdentity", "ORestricted", "ORIDs", "ORole", "OSchedule", "OTriggered", "OUser", "OSecurityPolicy"));
 

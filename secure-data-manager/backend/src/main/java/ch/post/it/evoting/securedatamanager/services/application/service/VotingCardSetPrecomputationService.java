@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkState;
 
 import java.io.File;
@@ -84,9 +84,6 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 	private final StartVotingKeyService startVotingKeyService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
-
-	@Value("${tenantID}")
-	private String tenantId;
 
 	@Value("${choiceCodeGenerationChunkSize:100}")
 	private int chunkSize;
@@ -261,7 +258,7 @@ public class VotingCardSetPrecomputationService extends BaseVotingCardSetService
 		final String verificationCardSetId = precomputeContext.verificationCardSetId();
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(getBallot(precomputeContext));
 
-		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(tenantId, electionEventId,
+		final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(electionEventId,
 				verificationCardSetId, genVerDatOutput.getPartialChoiceReturnCodesAllowList(), chunkId, genVerDatOutput.getGroup(),
 				returnCodeGenerationInputList, combinedCorrectnessInformation);
 

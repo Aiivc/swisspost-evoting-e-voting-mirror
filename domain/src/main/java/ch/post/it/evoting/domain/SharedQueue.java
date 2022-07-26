@@ -45,6 +45,7 @@ public class SharedQueue {
 			case "MIX_DEC_ONLINE_RESPONSE_PATTERN" -> MIX_DEC_ONLINE_RESPONSE_PATTERN;
 			case "CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN" -> CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN;
 			case "VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN" -> VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN;
+			case "GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN" -> GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN;
 			default -> throw new IllegalArgumentException(String.format("Unknown shared queue name provided. [provided name: %s]", name));
 		};
 	}

@@ -7,7 +7,7 @@ import java.util.List;
 
 import javax.ws.rs.core.MediaType;
 
-import ch.post.it.evoting.domain.configuration.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;

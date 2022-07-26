@@ -20,6 +20,7 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.cryptolib.commons.configuration.Provider;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
 
@@ -35,7 +36,7 @@ public class BaseExtendedKeyStoreTestBase {
 	}
 
 	public static PrivateKey loadPrivateKey(final String fileName) throws GeneralSecurityException, IOException {
-		byte[] keyBytes = new byte[1679];
+		byte[] keyBytes = new byte[2465];
 		try (final InputStream is = getResourceAsStream(fileName)) {
 			is.read(keyBytes);
 		}

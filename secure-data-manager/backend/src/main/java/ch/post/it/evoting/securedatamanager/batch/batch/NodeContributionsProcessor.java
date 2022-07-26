@@ -17,7 +17,6 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -46,7 +45,7 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 
 	@Override
 	public List<VerificationCardIdValues> process(final NodeContributions nodeContributions) throws Exception {
-		final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse = nodeContributions.getNodeContributionResponse();
+		final List<ControlComponentCodeSharesPayload> nodeContributionResponse = nodeContributions.getNodeContributionResponse();
 
 		verifySignatures(nodeContributionResponse);
 		verifyIdsConsistency(nodeContributionResponse);
@@ -54,29 +53,29 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 		return buildResponse(nodeContributionResponse);
 	}
 
-	private void verifyIdsConsistency(final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributions) {
+	private void verifyIdsConsistency(final List<ControlComponentCodeSharesPayload> nodeContributions) {
 		checkArgument(!nodeContributions.isEmpty(), "The node contributions list can not be empty.");
 
-		final String electionEventId = nodeContributions.get(0).getPayload().getElectionEventId();
-		final String verificationCardSetId = nodeContributions.get(0).getPayload().getVerificationCardSetId();
-		final int chunkId = nodeContributions.get(0).getPayload().getChunkId();
+		final String electionEventId = nodeContributions.get(0).getElectionEventId();
+		final String verificationCardSetId = nodeContributions.get(0).getVerificationCardSetId();
+		final int chunkId = nodeContributions.get(0).getChunkId();
 
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		checkArgument(nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ControlComponentCodeSharesPayload::getElectionEventId)
+		checkArgument(nodeContributions.stream().map(ControlComponentCodeSharesPayload::getElectionEventId)
 				.allMatch(eeid -> eeid.equals(electionEventId)), "All node contributions must be have the same election event id.");
 		checkArgument(
-				nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ControlComponentCodeSharesPayload::getVerificationCardSetId)
+				nodeContributions.stream().map(ControlComponentCodeSharesPayload::getVerificationCardSetId)
 						.allMatch(vcsid -> vcsid.equals(verificationCardSetId)),
 				"All node contributions must be have the same verification card set id.");
-		checkArgument(nodeContributions.stream().map(ChoiceCodeGenerationDTO::getPayload).map(ControlComponentCodeSharesPayload::getChunkId)
+		checkArgument(nodeContributions.stream().map(ControlComponentCodeSharesPayload::getChunkId)
 				.allMatch(cid -> cid.equals(chunkId)), "All node contributions must be have the same chunk id.");
 	}
 
-	private void verifySignatures(final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributions) {
+	private void verifySignatures(final List<ControlComponentCodeSharesPayload> nodeContributions) {
 		nodeContributions.forEach(returnCodeNoteContribution -> {
-			final ControlComponentCodeSharesPayload responsePayload = returnCodeNoteContribution.getPayload();
+			final ControlComponentCodeSharesPayload responsePayload = returnCodeNoteContribution;
 
 			final CryptoPrimitivesSignature signature = responsePayload.getSignature();
 
@@ -110,14 +109,14 @@ public class NodeContributionsProcessor implements ItemProcessor<NodeContributio
 	}
 
 	private List<VerificationCardIdValues> buildResponse(
-			final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse) {
+			final List<ControlComponentCodeSharesPayload> nodeContributionResponse) {
 
 		final List<VerificationCardIdValues> response = new ArrayList<>();
 
-		final int chunkSize = nodeContributionResponse.get(0).getPayload().getControlComponentCodeShares().size();
+		final int chunkSize = nodeContributionResponse.get(0).getControlComponentCodeShares().size();
 		for (int i = 0; i < chunkSize; i++) {
 			// The verification card id is the same for all nodes.
-			final String verificationCardId = nodeContributionResponse.get(0).getPayload().getControlComponentCodeShares().get(i)
+			final String verificationCardId = nodeContributionResponse.get(0).getControlComponentCodeShares().get(i)
 					.verificationCardId();
 
 			response.add(new VerificationCardIdValues(verificationCardId));

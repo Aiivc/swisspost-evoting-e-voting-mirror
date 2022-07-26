@@ -12,7 +12,7 @@ import javax.json.JsonObject;
 import javax.json.JsonObjectBuilder;
 
 import ch.post.it.evoting.cryptolib.mathematical.groups.impl.ZpSubgroup;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 
 /**
@@ -38,7 +38,7 @@ public class SDMTestData {
 		final JsonObjectBuilder ballotBoxBuilder = Json.createObjectBuilder();
 
 		ballotBoxBuilder.add(JsonConstants.ID, ballotBoxId);
-		ballotBoxBuilder.add(JsonConstants.STATUS, Status.BB_DOWNLOADED.name());
+		ballotBoxBuilder.add(JsonConstants.STATUS, BallotBoxStatus.DOWNLOADED.name());
 		ballotBoxBuilder.add(JsonConstants.ELECTORAL_AUTHORITY_ID, electoralAuthorityId);
 
 		// Ballot section.

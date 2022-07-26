@@ -43,6 +43,12 @@ For example, if you want to share `c:/tmp` and use the evoting-build Docker imag
 winpty docker run -v c:\\tmp:/home/baseuser/data -v //var/run/docker.sock:/var/run/docker.sock -it -t registry.gitlab.com/swisspost-evoting/e-voting/evoting-e2e-dev/ev/evoting-build:0.15.2
 ```
 
+If you select the “Use MinTTY” option when you have installed your bash, your Bash prompt will be hosted in the MinTTY terminal emulator, rather than the CMD console that ships with Windows. The MinTTY terminal emulator is not compatible with Windows console programs unless you prefix your commands with winpty.
+
+As we build on linux and our artifacts are created with Windows we need 'Wine'.
+It is automatically downloaded in the 'evoting-build' docker image.
+
+
 ## Run the e-voting build in the Docker container
 
 After having successfully ran the Docker image, you are connected to the bash of the Docker container. Now, in the container's bash, you need to run:

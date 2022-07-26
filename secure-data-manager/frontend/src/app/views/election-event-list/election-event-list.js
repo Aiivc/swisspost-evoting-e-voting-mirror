@@ -357,8 +357,8 @@ export default angular
 			return !$scope.selectedElectionEvent;
 		};
 
-		$scope.exportConfig = function (keyStoreError) {
-			$scope.errorInKeystore = keyStoreError;
+		const exportConfigFunction = function () {
+			$scope.errorInKeystore = false;
 			$scope.includeElectoralEvent = false;
 			$scope.includeVotingCards = false;
 			$scope.includeCustomerSpecific = false;
@@ -472,6 +472,10 @@ export default angular
 				});
 		};
 
+		$scope.exportConfig = function () {
+			$scope.isCCKeysExist(exportConfigFunction);
+		};
+
 		$scope.progressContains = function (id) {
 			return progressValue[id];
 		}
@@ -489,4 +493,28 @@ export default angular
 		$scope.$on('refresh-election-events', function () {
 			$scope.listElectionEvents();
 		});
+
+		$scope.isCCKeysExist = function (callback) {
+			const url =
+				endpoints.host() +
+				endpoints.existingCCKeys.replace(
+					'{electionEventId}',
+					$scope.selectedElectionEvent.id
+				);
+
+			$http
+				.get(url)
+				.then(function (response) {
+					if(response.data){
+						callback();
+					}else{
+						$mdToast.show(
+							toastCustom.topCenter(
+								gettextCatalog.getString(REQUEST_CC_KEYS_NOT_EXIST_MSG_ID),
+								'error'
+							)
+						);
+					}
+				});
+		}
 	});

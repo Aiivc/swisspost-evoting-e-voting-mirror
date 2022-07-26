@@ -76,15 +76,6 @@
 			<directory>${project.basedir}/../voting-server/message-broker-orchestrator/src/test/resources/db/testdata</directory>
 			<outputDirectory>testdata</outputDirectory>
 		</fileSet>
-		<!-- Voting server - Orchestrator -->
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/orchestrator/orchestrator-main/src/main/resources/db/migration</directory>
-			<outputDirectory>schema</outputDirectory>
-		</fileSet>
-		<fileSet>
-			<directory>${project.basedir}/../voting-server/orchestrator/orchestrator-main/src/test/resources/db/testdata</directory>
-			<outputDirectory>testdata</outputDirectory>
-		</fileSet>
 		<!-- Voting server - Vote verification -->
 		<fileSet>
 			<directory>${project.basedir}/../voting-server/vote-verification/src/main/resources/db/migration</directory>

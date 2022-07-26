@@ -115,7 +115,6 @@ public class BroadcastCommand<R> {
 			checkNotNull(context, "Context must not be null");
 			checkNotNull(payload, "Payload must not be null");
 			checkNotNull(pattern, "Queue pattern must not be null");
-			checkNotNull(deserialization, "Deserialization function must not be null");
 
 			return new BroadcastCommand<>(this);
 		}

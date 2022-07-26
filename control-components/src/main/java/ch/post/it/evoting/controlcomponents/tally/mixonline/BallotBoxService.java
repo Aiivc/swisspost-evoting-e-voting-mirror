@@ -16,7 +16,7 @@ import com.google.common.collect.Lists;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.domain.configuration.VerificationCardSetContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 
 @Service
 public class BallotBoxService {

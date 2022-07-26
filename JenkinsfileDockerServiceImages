@@ -129,6 +129,10 @@ pipeline {
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/orchestrator:${COMPONENTS_VERSION} -f voting-server/orchestrator/Dockerfile ./voting-server/orchestrator/"
 					sh "docker push docker.tools.post.ch/ev/orchestrator:${COMPONENTS_VERSION}"
 
+					//MESSAGE-BROKER-ORCHESTRATOR
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/message-broker-orchestrator:${COMPONENTS_VERSION} -f voting-server/message-broker-orchestrator/Dockerfile ./voting-server/message-broker-orchestrator/"
+					sh "docker push docker.tools.post.ch/ev/message-broker-orchestrator:${COMPONENTS_VERSION}"
+
 					//VOTER-PORTAL-FRONTEND
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voter-portal:${COMPONENTS_VERSION} -f voter-portal/Dockerfile ./voter-portal/"
 					sh "docker push docker.tools.post.ch/ev/voter-portal:${COMPONENTS_VERSION}"

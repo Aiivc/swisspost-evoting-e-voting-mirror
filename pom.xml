@@ -5,7 +5,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>0.15.2.3</version>
+	<version>0.15.3.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -44,9 +44,10 @@
 		<maven-enforcer-plugin.requiredMavenVersion>3.8.5</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-javadoc-plugin.version>3.3.2</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.0-M5</maven-release-plugin.version>
+		<spring-boot-maven-plugin.version>2.7.0</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2022-07-25T15:11:26+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2022-07-26T17:50:53+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->
@@ -58,6 +59,7 @@
 		<sonar.coverage.exclusions>**/test/**/*,**/tests/**/*</sonar.coverage.exclusions>
 		<sonar.java.source>${maven.compiler.release}</sonar.java.source>
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
+		<skip.it>false</skip.it>
 	</properties>
 
 	<build>
@@ -126,6 +128,23 @@
 					</execution>
 				</executions>
 			</plugin>
+
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<version>${spring-boot-maven-plugin.version}</version>
+				<configuration>
+					<skip>${skip.it}</skip>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<configuration>
+					<skip>${skip.it}</skip>
+				</configuration>
+			</plugin>
+
 		</plugins>
 	</build>
 

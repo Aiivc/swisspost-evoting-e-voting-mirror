@@ -23,7 +23,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -51,14 +50,14 @@ class NodeContributionsResponsesFileRepositoryTest {
 	@Test
 	@DisplayName("Find all")
 	void findAll() {
-		final List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> nodeContributions = nodeContributionsResponsesRepository.findAllOrderByChunkId(
+		final List<List<ControlComponentCodeSharesPayload>> nodeContributions = nodeContributionsResponsesRepository.findAllOrderByChunkId(
 				ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);
 
 		assertAll(
 				() -> assertEquals(1, nodeContributions.size()),
 				() -> assertEquals(4, nodeContributions.get(0).size()),
-				() -> assertEquals(ELECTION_EVENT_ID, nodeContributions.get(0).get(0).getPayload().getElectionEventId()),
-				() -> assertEquals(VERIFICATION_CARD_SET_ID, nodeContributions.get(0).get(0).getPayload().getVerificationCardSetId())
+				() -> assertEquals(ELECTION_EVENT_ID, nodeContributions.get(0).get(0).getElectionEventId()),
+				() -> assertEquals(VERIFICATION_CARD_SET_ID, nodeContributions.get(0).get(0).getVerificationCardSetId())
 		);
 	}
 

@@ -24,7 +24,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
@@ -58,7 +57,7 @@ public class NodeContributionsResponsesFileRepository {
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 * @throws UncheckedIOException      if the deserialization of the payload fails.
 	 */
-	public List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> findAllOrderByChunkId(final String electionEventId,
+	public List<List<ControlComponentCodeSharesPayload>> findAllOrderByChunkId(final String electionEventId,
 			final String verificationCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
@@ -78,7 +77,7 @@ public class NodeContributionsResponsesFileRepository {
 					.map(chunkFilePath -> {
 						try {
 							return objectMapper.readValue(chunkFilePath.toFile(),
-									new TypeReference<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>>() {
+									new TypeReference<List<ControlComponentCodeSharesPayload>>() {
 									});
 						} catch (final IOException e) {
 							throw new UncheckedIOException(
@@ -87,7 +86,7 @@ public class NodeContributionsResponsesFileRepository {
 											electionEventId, verificationCardSetId, chunkFilePath), e);
 						}
 					})
-					.sorted(Comparator.comparingInt(choiceCodeGenerationDTOs -> choiceCodeGenerationDTOs.get(0).getPayload().getChunkId()))
+					.sorted(Comparator.comparingInt(choiceCodeGenerationDTOs -> choiceCodeGenerationDTOs.get(0).getChunkId()))
 					.toList();
 		} catch (final IOException e) {
 			throw new UncheckedIOException(

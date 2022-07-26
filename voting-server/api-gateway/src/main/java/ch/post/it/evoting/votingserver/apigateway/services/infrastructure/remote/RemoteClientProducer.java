@@ -37,8 +37,6 @@ public class RemoteClientProducer {
 
 	private static final String URI_VOTING_WORKFLOW_CONTEXT = System.getenv("VOTING_WORKFLOW_CONTEXT_URL");
 
-	private static final String URI_ORCHESTRATOR_CONTEXT = System.getenv("ORCHESTRATOR_CONTEXT_URL");
-
 	private static final String URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT = System.getenv("MESSAGE_BROKER_ORCHESTRATOR_CONTEXT_URL");
 
 	@Produces
@@ -74,11 +72,6 @@ public class RemoteClientProducer {
 	@Produces
 	VotingWorkflowVotingClient votingWorkflowVotingClient() {
 		return ClientUtil.createRestClient(URI_VOTING_WORKFLOW_CONTEXT, VotingWorkflowVotingClient.class);
-	}
-
-	@Produces
-	OrchestratorClient orchestratorClient() {
-		return ClientUtil.createRestClient(URI_ORCHESTRATOR_CONTEXT, OrchestratorClient.class);
 	}
 
 	@Produces

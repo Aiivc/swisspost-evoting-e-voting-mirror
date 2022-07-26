@@ -22,9 +22,9 @@ import ch.post.it.evoting.securedatamanager.configuration.setupvoting.EncryptedN
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.PrintingDataGenerationService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.ReturnCodesPayloadsGeneratedService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ExtendedAuthenticationService;
+import ch.post.it.evoting.securedatamanager.services.application.service.EncryptedLongReturnCodeSharesService;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.application.service.SignatureService;
-import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetChoiceCodesService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetDownloadService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetGenerateBallotService;
 import ch.post.it.evoting.securedatamanager.services.application.service.VotingCardSetGenerateService;
@@ -74,10 +74,10 @@ public class SdmDatabaseConfig {
 	@Bean
 	public VotingCardSetDownloadService votingCardSetDownloadService(
 			final IdleStatusService idleStatusService,
-			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
-		return new VotingCardSetDownloadService(idleStatusService, votingCardSetChoiceCodesService, configurationEntityStatusService,
+		return new VotingCardSetDownloadService(idleStatusService, encryptedLongReturnCodeSharesService, configurationEntityStatusService,
 				setupComponentVerificationDataPayloadFileSystemRepository);
 	}
 

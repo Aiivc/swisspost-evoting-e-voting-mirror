@@ -18,10 +18,11 @@ import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyC
 import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMContext;
 import ch.post.it.evoting.controlcomponents.configuration.setuptally.SetupTallyCCMOutput;
 import ch.post.it.evoting.controlcomponents.configuration.setupvoting.GenKeysCCRAlgorithm;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeys;
+
 
 @Service
 class KeyGenerationService {

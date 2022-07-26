@@ -131,8 +131,6 @@ public final class Constants {
 
 	public static final String VV = "VV";
 
-	public static final String OR = "OR";
-
 	public static final String MO = "MO";
 
 	public static final String PARAMETER_PATH_CONFIRMATIONS = "pathConfirmations";

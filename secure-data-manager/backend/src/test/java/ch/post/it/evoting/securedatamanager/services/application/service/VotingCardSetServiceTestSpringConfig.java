@@ -101,8 +101,8 @@ public class VotingCardSetServiceTestSpringConfig {
 	}
 
 	@Bean
-	public VotingCardSetChoiceCodesService votingCardSetChoiceCodesService() {
-		return mock(VotingCardSetChoiceCodesService.class);
+	public EncryptedLongReturnCodeSharesService votingCardSetChoiceCodesService() {
+		return mock(EncryptedLongReturnCodeSharesService.class);
 	}
 
 	@Bean
@@ -163,10 +163,10 @@ public class VotingCardSetServiceTestSpringConfig {
 	@Bean
 	public VotingCardSetDownloadService votingCardSetDownloadService(
 			final IdleStatusService idleStatusService,
-			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
-		return new VotingCardSetDownloadService(idleStatusService, votingCardSetChoiceCodesService, configurationEntityStatusService,
+		return new VotingCardSetDownloadService(idleStatusService, encryptedLongReturnCodeSharesService, configurationEntityStatusService,
 				setupComponentVerificationDataPayloadFileSystemRepository);
 	}
 

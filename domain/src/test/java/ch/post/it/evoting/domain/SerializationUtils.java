@@ -284,7 +284,6 @@ public class SerializationUtils {
 
 	public static ObjectNode createRequestPayloadNode(final SetupComponentVerificationDataPayload requestPayload) throws JsonProcessingException {
 		final ObjectNode rootNode = mapper.createObjectNode();
-		rootNode.put("tenantId", requestPayload.getTenantId());
 		rootNode.put("electionEventId", requestPayload.getElectionEventId());
 		rootNode.put("verificationCardSetId", requestPayload.getVerificationCardSetId());
 		rootNode.put("chunkId", requestPayload.getChunkId());
@@ -308,7 +307,6 @@ public class SerializationUtils {
 
 	public static ObjectNode createResponsePayloadNode(final ControlComponentCodeSharesPayload responsePayload) throws JsonProcessingException {
 		final ObjectNode rootNode = mapper.createObjectNode();
-		rootNode.put("tenantId", responsePayload.getTenantId());
 		rootNode.put("electionEventId", responsePayload.getElectionEventId());
 		rootNode.put("verificationCardSetId", responsePayload.getVerificationCardSetId());
 		rootNode.put("chunkId", responsePayload.getChunkId());

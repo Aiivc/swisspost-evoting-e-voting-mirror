@@ -96,6 +96,17 @@ public class BroadcastCommandProducer {
 				.toList();
 	}
 
+	public <R> void sendMessagesAndForget(BroadcastCommand<R> command) {
+		checkNotNull(command, "Command must not be null");
+		final String correlationId = UUID.randomUUID().toString();
+
+		LOGGER.info("Starting calculations. [contextId: {}, correlationId: {}]", command.getContextId(), correlationId);
+
+		sendAllMessages(command.getContextId(), command.getContext(), correlationId, command.getPayload(), command.getPattern());
+
+		LOGGER.info("Send all calculations to nodes. [contextId: {}, correlationId: {}]", command.getContextId(), correlationId);
+	}
+
 	/**
 	 * Sends a request to each node through the queues with the specified name pattern.
 	 *

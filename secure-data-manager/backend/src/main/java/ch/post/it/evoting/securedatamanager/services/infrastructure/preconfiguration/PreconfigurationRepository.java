@@ -45,6 +45,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.annotations.VisibleForTesting;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
@@ -186,31 +187,32 @@ public class PreconfigurationRepository {
 	// save admin boards
 	private void saveAdminBoards(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
 		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ADMINISTRATION_AUTHORITIES),
-				administrationAuthorityRepository);
+				administrationAuthorityRepository, Status.class);
 		jsonBuilderResult.add(JsonConstants.ADMINISTRATION_AUTHORITIES, jsonArraySaved);
 	}
 
 	// save electoral authorities
 	private void saveElectoralAuthorities(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ELECTORAL_AUTHORITIES), electoralAuthorityRepository);
+		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ELECTORAL_AUTHORITIES), electoralAuthorityRepository,
+				Status.class);
 		jsonBuilderResult.add(JsonConstants.ELECTORAL_AUTHORITIES, jsonArraySaved);
 	}
 
 	// save voting card sets
 	private void saveVotingCardSets(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.VOTING_CARD_SETS), votingCardSetRepository);
+		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.VOTING_CARD_SETS), votingCardSetRepository, Status.class);
 		jsonBuilderResult.add(JsonConstants.VOTING_CARD_SETS, jsonArraySaved);
 	}
 
 	// save ballot boxes
 	private void saveBallotBoxes(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.BALLOT_BOXES), ballotBoxRepository);
+		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.BALLOT_BOXES), ballotBoxRepository, BallotBoxStatus.class);
 		jsonBuilderResult.add(JsonConstants.BALLOT_BOXES, jsonArraySaved);
 	}
 
 	// save ballot boxes
 	private void saveBallotTexts(final JsonNode rootNode) {
-		saveFromTree(rootNode.path(JsonConstants.TRANSLATIONS), ballotTextRepository);
+		saveFromTree(rootNode.path(JsonConstants.TRANSLATIONS), ballotTextRepository, Status.class);
 	}
 
 	// save ballot boxes
@@ -240,7 +242,7 @@ public class PreconfigurationRepository {
 
 	// save election events
 	private void saveElectionEvents(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ELECTION_EVENTS), electionEventRepository);
+		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ELECTION_EVENTS), electionEventRepository, Status.class);
 		jsonBuilderResult.add(JsonConstants.ELECTION_EVENTS, jsonArraySaved);
 	}
 
@@ -269,7 +271,7 @@ public class PreconfigurationRepository {
 
 	// save ballot
 	private void saveBallots(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
-		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.BALLOTS), ballotRepository);
+		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.BALLOTS), ballotRepository, Status.class);
 		jsonBuilderResult.add(JsonConstants.BALLOTS, jsonArraySaved);
 	}
 
@@ -281,7 +283,7 @@ public class PreconfigurationRepository {
 	}
 
 	// Save from a set of entities taking into account status
-	private JsonArrayBuilder saveFromTree(final JsonNode path, final EntityRepository repository) {
+	private <E extends Enum<E>> JsonArrayBuilder saveFromTree(final JsonNode path, final EntityRepository repository, final Class<E> enumClazz) {
 		final JsonArrayBuilder jsonArraySaved = Json.createArrayBuilder();
 		for (final JsonNode node : path) {
 			try {
@@ -295,7 +297,7 @@ public class PreconfigurationRepository {
 				final JsonObject jsonObjectWithStatus = JsonUtils.jsonObjectToBuilder(object)
 						.add(JsonConstants.DETAILS, LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/uuuu HH:mm:ss")))
 						.add(JsonConstants.SYNCHRONIZED, Boolean.TRUE.toString()).build();
-				final Optional<String> optionalId = saveOrUpdate(jsonObjectWithStatus, repository);
+				final Optional<String> optionalId = saveOrUpdate(jsonObjectWithStatus, repository, enumClazz);
 				optionalId.ifPresent(jsonArraySaved::add);
 			} catch (final ORecordDuplicatedException e) {
 				// duplicated error
@@ -306,7 +308,8 @@ public class PreconfigurationRepository {
 		return jsonArraySaved;
 	}
 
-	private Optional<String> saveOrUpdate(final JsonObject entityObject, final EntityRepository repository) {
+	private <E extends Enum<E>> Optional<String> saveOrUpdate(final JsonObject entityObject, final EntityRepository repository,
+			final Class<E> enumClazz) {
 		final String id = entityObject.getString(JsonConstants.ID);
 		final String foundEntityString = repository.find(id);
 		final JsonObject foundEntityObject = JsonUtils.getJsonObject(foundEntityString);
@@ -322,11 +325,11 @@ public class PreconfigurationRepository {
 			try {
 
 				final String entityStatus = entityObject.getString(JsonConstants.STATUS);
-				final Status entityStatusEnumValue = Status.valueOf(entityStatus);
+				final E entityStatusEnumValue = Enum.valueOf(enumClazz, entityStatus);
 				final String foundEntityStatus = foundEntityObject.getString(JsonConstants.STATUS);
-				final Status foundEntityStatusEnumValue = Status.valueOf(foundEntityStatus);
+				final E foundEntityStatusEnumValue = Enum.valueOf(enumClazz, foundEntityStatus);
 
-				if (entityStatusEnumValue.ordinal() > foundEntityStatusEnumValue.ordinal()) {
+				if (foundEntityStatusEnumValue.compareTo(entityStatusEnumValue) < 0) {
 					repository.delete(id);
 					repository.save(entityObject.toString());
 					resultId = Optional.of(id);

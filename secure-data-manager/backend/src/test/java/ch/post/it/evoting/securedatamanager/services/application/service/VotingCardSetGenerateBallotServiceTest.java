@@ -19,6 +19,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -50,9 +51,7 @@ class VotingCardSetGenerateBallotServiceTest extends VotingCardSetServiceTestBas
 
 	static Stream<Arguments> invalidParameters() {
 		return Stream.of(
-				Arguments.of(null, VOTING_CARD_SET_ID),
 				Arguments.of("", VOTING_CARD_SET_ID),
-				Arguments.of(ELECTION_EVENT_ID, null),
 				Arguments.of(ELECTION_EVENT_ID, "")
 		);
 	}
@@ -60,7 +59,20 @@ class VotingCardSetGenerateBallotServiceTest extends VotingCardSetServiceTestBas
 	@ParameterizedTest
 	@MethodSource("invalidParameters")
 	void generateWithInvalidParametersThrows(final String electionEventId, final String votingCardSetId) {
-		assertThrows(IllegalArgumentException.class, () -> votingCardSetGenerateBallotService.generate(electionEventId, votingCardSetId));
+		assertThrows(FailedValidationException.class, () -> votingCardSetGenerateBallotService.generate(electionEventId, votingCardSetId));
+	}
+
+	static Stream<Arguments> nullParameters() {
+		return Stream.of(
+				Arguments.of(null, VOTING_CARD_SET_ID),
+				Arguments.of(ELECTION_EVENT_ID, null)
+		);
+	}
+
+	@ParameterizedTest
+	@MethodSource("nullParameters")
+	void generateWithNullParametersThrows(final String electionEventId, final String votingCardSetId) {
+		assertThrows(NullPointerException.class, () -> votingCardSetGenerateBallotService.generate(electionEventId, votingCardSetId));
 	}
 
 	@Test

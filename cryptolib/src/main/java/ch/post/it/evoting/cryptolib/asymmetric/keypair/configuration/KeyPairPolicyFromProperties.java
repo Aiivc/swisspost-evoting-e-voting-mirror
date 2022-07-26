@@ -25,8 +25,8 @@ import ch.post.it.evoting.cryptolib.primitives.securerandom.configuration.Config
  */
 public final class KeyPairPolicyFromProperties implements KeyPairPolicy {
 
-	static final ConfigSigningKeyPairAlgorithmAndSpec DEFAULT_SIGNING_KEYPAIR = ConfigSigningKeyPairAlgorithmAndSpec.RSA_2048_F4_SUN_RSA_SIGN;
-	static final ConfigEncryptionKeyPairAlgorithmAndSpec DEFAULT_ENCRYPTION_KEYPAIR = ConfigEncryptionKeyPairAlgorithmAndSpec.RSA_2048_F4_SUN_RSA_SIGN;
+	static final ConfigSigningKeyPairAlgorithmAndSpec DEFAULT_SIGNING_KEYPAIR = ConfigSigningKeyPairAlgorithmAndSpec.RSA_3072_F4_SUN_RSA_SIGN;
+	static final ConfigEncryptionKeyPairAlgorithmAndSpec DEFAULT_ENCRYPTION_KEYPAIR = ConfigEncryptionKeyPairAlgorithmAndSpec.RSA_3072_F4_SUN_RSA_SIGN;
 	static final ConfigSecureRandomAlgorithmAndProvider DEFAULT_UNIX_SECURE_RANDOM = ConfigSecureRandomAlgorithmAndProvider.NATIVE_PRNG_SUN;
 	static final ConfigSecureRandomAlgorithmAndProvider DEFAULT_WINDOWS_SECURE_RANDOM = ConfigSecureRandomAlgorithmAndProvider.PRNG_SUN_MSCAPI;
 	static final String ASYMMETRIC_SIGNING_KEYPAIR_KEY = "asymmetric.signingkeypair";

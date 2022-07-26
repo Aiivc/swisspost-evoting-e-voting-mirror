@@ -32,6 +32,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationData;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
@@ -48,8 +49,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -79,7 +78,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	private ConfigurationEntityStatusService configurationEntityStatusServiceMock;
 
 	@Mock
-	private VotingCardSetChoiceCodesService votingCardSetChoiceCodesServiceMock;
+	private EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesServiceMock;
 
 	@Mock
 	private SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepositoryMock;
@@ -87,11 +86,13 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	@Mock
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
+	@Mock
+	VotingCardSetRepository votingCardSetRepository;
+
 	@Test
-	void compute() throws ResourceNotFoundException, IOException, URISyntaxException, PayloadStorageException {
+	void compute() throws IOException, URISyntaxException, PayloadStorageException {
 		ballot = DomainObjectMapper.getNewInstance()
 				.readValue(VotingCardSetComputationServiceTest.class.getClassLoader().getResource("ballot.json"), Ballot.class);
-		setStatusForVotingCardSetFromRepository(Status.PRECOMPUTED.name(), votingCardSetRepositoryMock);
 
 		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
 			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
@@ -116,13 +117,13 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 							combinedCorrectnessInformation.getTotalNumberOfVotingOptions() * setupComponentVerificationData.size())
 					.mapToObj(Integer::toString).toList();
 
-			final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload("tenantId", ELECTION_EVENT_ID,
+			final SetupComponentVerificationDataPayload payload = new SetupComponentVerificationDataPayload(ELECTION_EVENT_ID,
 					VERIFICATION_CARD_SET_ID, partialChoiceReturnCodesAllowList, 1, gqGroup, setupComponentVerificationData,
 					combinedCorrectnessInformation);
 			payload.setSignature(new CryptoPrimitivesSignature(new byte[] {}));
 
-			when(votingCardSetRepositoryMock.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 			when(configurationEntityStatusServiceMock.update(anyString(), anyString(), any())).thenReturn("");
+			when(votingCardSetRepository.getVerificationCardSetId(VOTING_CARD_SET_ID)).thenReturn(VERIFICATION_CARD_SET_ID);
 			when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.getCount(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(1);
 			when(setupComponentVerificationDataPayloadFileSystemRepositoryMock.retrieve(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, 0)).thenReturn(
 					payload);
@@ -135,7 +136,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 
 			assertDoesNotThrow(() -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
 
-			verify(votingCardSetChoiceCodesServiceMock, times(1)).sendToCompute(payload);
+			verify(encryptedLongReturnCodeSharesServiceMock, times(1)).computeGenEncLongCodeShares(payload);
 			verify(configurationEntityStatusServiceMock, times(1)).update(anyString(), anyString(), any());
 		}
 	}
@@ -144,24 +145,15 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 	void computeInvalidParams() {
 		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
 
-		assertThrows(IllegalArgumentException.class, () -> votingCardSetComputationService.compute("", ELECTION_EVENT_ID));
-	}
-
-	@Test
-	void computeInvalidStatus() throws ResourceNotFoundException {
-		setStatusForVotingCardSetFromRepository("SIGNED", votingCardSetRepositoryMock);
-		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
-
-		assertThrows(InvalidStatusTransitionException.class, () -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
+		assertThrows(FailedValidationException.class, () -> votingCardSetComputationService.compute("", ELECTION_EVENT_ID));
 	}
 
 	@Test
 	void computeInvalidSignature() throws ResourceNotFoundException, IOException {
-		setStatusForVotingCardSetFromRepository(Status.PRECOMPUTED.name(), votingCardSetRepositoryMock);
 		when(idleStatusServiceMock.getIdLock(anyString())).thenReturn(true);
 
 		assertDoesNotThrow(() -> votingCardSetComputationService.compute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID));
 
-		verify(votingCardSetChoiceCodesServiceMock, times(0)).sendToCompute(any());
+		verify(encryptedLongReturnCodeSharesServiceMock, times(0)).computeGenEncLongCodeShares(any());
 	}
 }

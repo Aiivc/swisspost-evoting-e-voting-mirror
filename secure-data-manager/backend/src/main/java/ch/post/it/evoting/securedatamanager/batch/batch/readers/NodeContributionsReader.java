@@ -12,7 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.securedatamanager.batch.batch.NodeContributions;
@@ -36,9 +35,9 @@ public class NodeContributionsReader implements ItemReader<NodeContributions> {
 		if (index < nodeContributionsPaths.size()) {
 			final NodeContributionsPath nodeContributionsPath = nodeContributionsPaths.get(index);
 
-			final List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>> nodeContributionResponse = objectMapper
+			final List<ControlComponentCodeSharesPayload> nodeContributionResponse = objectMapper
 					.readValue(nodeContributionsPath.getOutput().toFile(),
-							new TypeReference<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>>() {
+							new TypeReference<>() {
 							});
 
 			final SetupComponentVerificationDataPayload nodeContributionRequest = objectMapper

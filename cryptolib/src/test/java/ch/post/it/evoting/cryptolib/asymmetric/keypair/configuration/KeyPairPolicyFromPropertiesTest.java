@@ -24,7 +24,7 @@ class KeyPairPolicyFromPropertiesTest {
 	void whenGetSigningKeyAlgorithmAndSpecThenExpectedValue() {
 		final String errorMsg = "The returned signing key algorithm and spec type is not the expected value";
 
-		assertEquals(ConfigSigningKeyPairAlgorithmAndSpec.RSA_2048_F4_SUN_RSA_SIGN, keyPairPolicyFromProperties.getSigningKeyPairAlgorithmAndSpec(),
+		assertEquals(ConfigSigningKeyPairAlgorithmAndSpec.RSA_3072_F4_SUN_RSA_SIGN, keyPairPolicyFromProperties.getSigningKeyPairAlgorithmAndSpec(),
 				errorMsg);
 	}
 
@@ -32,7 +32,7 @@ class KeyPairPolicyFromPropertiesTest {
 	void whenGetEncryptionKeyAlgorithmAndSpecThenExpectedValue() {
 		final String errorMsg = "The returned encryption key algorithm and spec type is not the expected value";
 
-		assertEquals(ConfigEncryptionKeyPairAlgorithmAndSpec.RSA_2048_F4_SUN_RSA_SIGN,
+		assertEquals(ConfigEncryptionKeyPairAlgorithmAndSpec.RSA_3072_F4_SUN_RSA_SIGN,
 				keyPairPolicyFromProperties.getEncryptingKeyPairAlgorithmAndSpec(), errorMsg);
 	}
 

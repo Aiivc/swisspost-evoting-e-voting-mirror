@@ -91,7 +91,7 @@ class EncryptedShareTest {
 	void testShareWithIllegalKey() throws NoSuchAlgorithmException {
 		// Generate another keypair with different key size. 3072 as defined in cryptolibPolicy.properties in this resources.
 		final KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance("RSA");
-		keyPairGenerator.initialize(3072);
+		keyPairGenerator.initialize(2048);
 
 		final SharesException sharesException = assertThrows(SharesException.class,
 				() -> new EncryptedShare(encryptedShare.getEncryptedShareBytes(), encryptedShare.getEncryptedShareSignature(),

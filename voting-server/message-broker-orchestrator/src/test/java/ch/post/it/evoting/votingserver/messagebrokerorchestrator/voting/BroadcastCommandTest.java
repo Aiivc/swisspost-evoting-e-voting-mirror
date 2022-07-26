@@ -85,20 +85,6 @@ class BroadcastCommandTest {
 	}
 
 	@Test
-	void testBuildWhenDeserializationNotSet() {
-		final BroadcastCommand.Builder<Object> builder = new BroadcastCommand.Builder<>()
-				.contextId(contextId)
-				.context(Context.CONFIGURATION_ELECTION_CONTEXT)
-				.payload(payload)
-				.pattern(pattern);
-
-		final Exception ex = assertThrows(NullPointerException.class, builder::build);
-
-		assertNotNull(ex);
-		assertThat(ex.getMessage(), containsStringIgnoringCase("Deserialization"));
-	}
-
-	@Test
 	void testBuildWhenAllSet() {
 		final BroadcastCommand.Builder<Object> builder = new BroadcastCommand.Builder<>()
 				.contextId(contextId)

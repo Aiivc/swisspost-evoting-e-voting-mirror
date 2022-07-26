@@ -3,9 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
-import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
-import java.io.IOException;
 import java.security.SignatureException;
 
 import org.slf4j.Logger;
@@ -15,11 +14,8 @@ import org.springframework.stereotype.Service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
-import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.InvalidStatusTransitionException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.PayloadStorageException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.cc.SetupComponentVerificationDataPayloadFileSystemRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.service.ConfigurationEntityStatusService;
@@ -34,16 +30,16 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 
 	private final IdleStatusService idleStatusService;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
-	private final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService;
+	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 
 	public VotingCardSetComputationService(final IdleStatusService idleStatusService,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
-			final VotingCardSetChoiceCodesService votingCardSetChoiceCodesService,
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService,
 			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
 		this.idleStatusService = idleStatusService;
 		this.configurationEntityStatusService = configurationEntityStatusService;
-		this.votingCardSetChoiceCodesService = votingCardSetChoiceCodesService;
+		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
 	}
 
@@ -52,14 +48,13 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 	 *
 	 * @param votingCardSetId the identifier of the voting card set
 	 * @param electionEventId the identifier of the election event
-	 * @throws ResourceNotFoundException
 	 * @throws InvalidStatusTransitionException if the original status does not allow computing
 	 * @throws JsonProcessingException
 	 * @throws PayloadStorageException          if the payload could not be store
 	 * @throws SignatureException               if the payload signature could not be verified
 	 */
 	public void compute(final String votingCardSetId, final String electionEventId)
-			throws ResourceNotFoundException, InvalidStatusTransitionException, IOException, PayloadStorageException, SignatureException {
+			throws  InvalidStatusTransitionException, PayloadStorageException, SignatureException {
 
 		if (!idleStatusService.getIdLock(votingCardSetId)) {
 			return;
@@ -72,20 +67,18 @@ public class VotingCardSetComputationService extends BaseVotingCardSetService {
 			validateUUID(votingCardSetId);
 			validateUUID(electionEventId);
 
-			final Status fromStatus = Status.PRECOMPUTED;
-			final Status toStatus = Status.COMPUTING;
-			checkVotingCardSetStatusTransition(electionEventId, votingCardSetId, fromStatus, toStatus);
+			final ComputingStatus toStatus = ComputingStatus.COMPUTING;
 
 			final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
 			final int chunkCount = setupComponentVerificationDataPayloadFileSystemRepository.getCount(electionEventId, verificationCardSetId);
-			for (int i = 0; i < chunkCount; i++) {
+			for (int chunkId = 0; chunkId < chunkCount; chunkId++) {
 				// Retrieve the payload.
 				final SetupComponentVerificationDataPayload payload = setupComponentVerificationDataPayloadFileSystemRepository.retrieve(
-						electionEventId, verificationCardSetId, i);
+						electionEventId, verificationCardSetId, chunkId);
 
 				// Send chunk for processing.
-				votingCardSetChoiceCodesService.sendToCompute(payload);
+				encryptedLongReturnCodeSharesService.computeGenEncLongCodeShares(payload);
 			}
 
 			// All chunks have been sent, update status.

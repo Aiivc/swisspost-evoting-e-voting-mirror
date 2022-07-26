@@ -141,6 +141,16 @@ public class ElectionEventController {
 		return new ResponseEntity<>(HttpStatus.OK);
 	}
 
+	@GetMapping(value = "/{electionEventId}/existingCCKeys")
+	public boolean existingCCKeys(
+			@PathVariable
+			final String electionEventId) {
+
+		validateUUID(electionEventId);
+
+		return electionEventService.existingCCKeys(electionEventId);
+	}
+
 	/**
 	 * Returns a list of all election events.
 	 *

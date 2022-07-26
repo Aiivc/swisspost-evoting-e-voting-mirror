@@ -61,6 +61,7 @@ import ch.post.it.evoting.cryptolib.api.stores.bean.KeyStoreType;
 import ch.post.it.evoting.cryptolib.cmssigner.CMSSigner;
 import ch.post.it.evoting.cryptolib.elgamal.bean.VerifiableElGamalEncryptionParameters;
 import ch.post.it.evoting.domain.election.model.ballotbox.BallotBoxIdImpl;
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
@@ -238,42 +239,42 @@ public class ExportImportService {
 		final JsonObject dumpJson = JsonUtils.getJsonObject(dump);
 		final JsonArray adminBoards = dumpJson.getJsonArray(JsonConstants.ADMINISTRATION_AUTHORITIES);
 		for (final JsonValue adminBoard : adminBoards) {
-			saveOrUpdate(adminBoard, administrationAuthorityRepository);
+			saveOrUpdate(adminBoard, administrationAuthorityRepository, Status.class);
 		}
 
 		final JsonArray electionEvents = dumpJson.getJsonArray(JsonConstants.ELECTION_EVENTS);
 		for (final JsonValue electionEvent : electionEvents) {
 			checkSignaturesAndConsistency(electionEvent);
-			saveOrUpdate(electionEvent, electionEventRepository);
+			saveOrUpdate(electionEvent, electionEventRepository, Status.class);
 		}
 
 		final JsonArray ballots = dumpJson.getJsonArray(JsonConstants.BALLOTS);
 		for (final JsonValue ballot : ballots) {
-			saveOrUpdate(ballot, ballotRepository);
+			saveOrUpdate(ballot, ballotRepository, Status.class);
 		}
 
 		final JsonArray ballotTexts = dumpJson.getJsonArray(JsonConstants.TEXTS);
 		for (final JsonValue ballotText : ballotTexts) {
-			saveOrUpdate(ballotText, ballotTextRepository);
+			saveOrUpdate(ballotText, ballotTextRepository, Status.class);
 		}
 
 		final JsonArray ballotBoxes = dumpJson.getJsonArray(JsonConstants.BALLOT_BOXES);
 		for (final JsonValue ballotBox : ballotBoxes) {
-			saveOrUpdate(ballotBox, ballotBoxRepository);
+			saveOrUpdate(ballotBox, ballotBoxRepository, BallotBoxStatus.class);
 		}
 
 		final JsonArray votingCardSets = dumpJson.getJsonArray(JsonConstants.VOTING_CARD_SETS);
 		for (final JsonValue votingCardSet : votingCardSets) {
-			saveOrUpdate(votingCardSet, votingCardSetRepository);
+			saveOrUpdate(votingCardSet, votingCardSetRepository, Status.class);
 		}
 
 		final JsonArray electoralAuthorities = dumpJson.getJsonArray(JsonConstants.ELECTORAL_AUTHORITIES);
 		for (final JsonValue electoralAuthority : electoralAuthorities) {
-			saveOrUpdate(electoralAuthority, electoralAuthorityRepository);
+			saveOrUpdate(electoralAuthority, electoralAuthorityRepository, Status.class);
 		}
 	}
 
-	private void saveOrUpdate(final JsonValue entity, final EntityRepository repository) {
+	private <E extends Enum<E>> void saveOrUpdate(final JsonValue entity, final EntityRepository repository, final Class<E> enumClazz) {
 		final JsonObject entityObject = (JsonObject) entity;
 		final String id = entityObject.getString(JsonConstants.ID);
 		final String foundEntityString = repository.find(id);
@@ -290,11 +291,11 @@ public class ExportImportService {
 			try {
 
 				final String entityStatus = entityObject.getString(JsonConstants.STATUS);
-				final Status entityStatusEnumValue = Enum.valueOf(Status.class, entityStatus);
+				final E entityStatusEnumValue = Enum.valueOf(enumClazz, entityStatus);
 				final String foundEntityStatus = foundEntityObject.getString(JsonConstants.STATUS);
-				final Status foundEntityStatusEnumValue = Enum.valueOf(Status.class, foundEntityStatus);
+				final E foundEntityStatusEnumValue = Enum.valueOf(enumClazz, foundEntityStatus);
 
-				if (foundEntityStatusEnumValue.isBefore(entityStatusEnumValue)) {
+				if (foundEntityStatusEnumValue.compareTo(entityStatusEnumValue) < 0) {
 					repository.delete(id);
 					repository.save(entity.toString());
 				} else {

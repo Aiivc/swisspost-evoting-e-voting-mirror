@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.securedatamanager.api;
 
-import static ch.post.it.evoting.cryptolib.commons.validations.Validate.validateUUID;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 import java.io.IOException;
 
@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import ch.post.it.evoting.securedatamanager.services.application.service.ChoiceCodesComputationService;
+import ch.post.it.evoting.securedatamanager.services.application.service.EncryptedLongReturnCodeSharesService;
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -33,14 +33,15 @@ public class ChoiceCodesComputationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceCodesComputationController.class);
 
-	private final ChoiceCodesComputationService choiceCodesComputationService;
+	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 
 	@Value("${voting.portal.enabled:true}")
 	private boolean isVotingPortalEnabled;
 
-	public ChoiceCodesComputationController(final ChoiceCodesComputationService choiceCodesComputationService) {
-		this.choiceCodesComputationService = choiceCodesComputationService;
+	public ChoiceCodesComputationController(final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
+		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 	}
+
 
 	/**
 	 * Check if computed choice codes are ready.
@@ -62,6 +63,6 @@ public class ChoiceCodesComputationController {
 
 		validateUUID(electionEventId);
 
-		choiceCodesComputationService.updateChoiceCodesComputationStatus(electionEventId);
+		encryptedLongReturnCodeSharesService.updateVotingCardSetsComputationStatus(electionEventId);
 	}
 }

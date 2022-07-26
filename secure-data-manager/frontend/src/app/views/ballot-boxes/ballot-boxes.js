@@ -78,7 +78,7 @@ export default angular
 			configElectionConstants.STATUS_SIGNED,
 			configElectionConstants.STATUS_MIXING,
 			configElectionConstants.STATUS_MIXED,
-			configElectionConstants.STATUS_BB_DOWNLOADED,
+			configElectionConstants.STATUS_DOWNLOADED,
 			configElectionConstants.STATUS_DECRYPTED
 		];
 		$scope.onTabSelected = function (filter) {

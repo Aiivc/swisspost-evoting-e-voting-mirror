@@ -30,6 +30,7 @@ import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.securedatamanager.services.application.sign.FileSignerService;
@@ -107,9 +108,9 @@ class VotingCardSetPreparationServiceTest {
 	@Test
 	@DisplayName("with invalid parameters")
 	void prepareInvalidParametersTest() {
-		assertAll(() -> assertThrows(IllegalArgumentException.class,
+		assertAll(() -> assertThrows(FailedValidationException.class,
 						() -> votingCardSetPreparationService.prepare("a12", votingCardSetId, privateKeyPEM)),
-				() -> assertThrows(IllegalArgumentException.class,
+				() -> assertThrows(FailedValidationException.class,
 						() -> votingCardSetPreparationService.prepare(electionEventId, "b34", privateKeyPEM)));
 	}
 

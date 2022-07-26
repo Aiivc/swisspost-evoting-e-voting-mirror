@@ -20,7 +20,6 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ChoiceCodeGenerationDTO;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -69,7 +68,7 @@ public class EncryptedNodeLongReturnCodeSharesService {
 
 		LOGGER.info("Loading the node contributions. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-		final List<List<ChoiceCodeGenerationDTO<ControlComponentCodeSharesPayload>>> nodeContributionsResponses =
+		final List<List<ControlComponentCodeSharesPayload>> nodeContributionsResponses =
 				nodeContributionsResponsesService.load(electionEventId, verificationCardSetId);
 
 		if (nodeContributionsResponses.isEmpty()) {
@@ -79,19 +78,17 @@ public class EncryptedNodeLongReturnCodeSharesService {
 		}
 
 		checkState(nodeContributionsResponses.parallelStream().flatMap(Collection::stream)
-						.map(ChoiceCodeGenerationDTO::getPayload)
 						.allMatch(this::verifySignature),
 				"All return code generation response payloads must have a valid signature. [electionEventId: {}, verificationCardSetId: {}]",
 				electionEventId, verificationCardSetId);
 
 		checkState(IntStream.range(0, nodeContributionsResponses.size()).parallel()
 						.allMatch(i -> nodeContributionsResponses.get(i).size() == NODE_IDS.size() && nodeContributionsResponses.get(i).stream()
-								.allMatch(nodeContributionResponse -> nodeContributionResponse.getPayload().getChunkId() == i)),
+								.allMatch(nodeContributionResponse -> nodeContributionResponse.getChunkId() == i)),
 				"The chunk ID sequence is interrupted or incomplete. [electionEventId: %s, verificationCardSetId: %s]", electionEventId,
 				verificationCardSetId);
 
 		checkState(nodeContributionsResponses.parallelStream().flatMap(Collection::stream)
-						.map(ChoiceCodeGenerationDTO::getPayload)
 						.allMatch(payload -> electionEventId.equals(payload.getElectionEventId()) && verificationCardSetId.equals(
 								payload.getVerificationCardSetId())),
 				"All return code generation response payload must be related to the correct election event id and "
@@ -102,7 +99,6 @@ public class EncryptedNodeLongReturnCodeSharesService {
 				.map(nodeId -> {
 					final List<ReturnCodeGenerationOutput> list = nodeContributionsResponses.stream()
 							.flatMap(Collection::stream)
-							.map(ChoiceCodeGenerationDTO::getPayload)
 							.filter(controlComponentCodeSharesPayload -> controlComponentCodeSharesPayload.getNodeId() == nodeId)
 							.map(ControlComponentCodeSharesPayload::getControlComponentCodeShares)
 							.flatMap(Collection::stream)

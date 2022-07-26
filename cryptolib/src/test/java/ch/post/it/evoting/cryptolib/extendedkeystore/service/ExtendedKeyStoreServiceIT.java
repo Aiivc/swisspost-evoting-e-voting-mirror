@@ -39,6 +39,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
+import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
 import ch.post.it.evoting.cryptolib.elgamal.bean.ElGamalPrivateKey;
 import ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi.CryptoAPIExtendedKeyStore;
 import ch.post.it.evoting.cryptolib.extendedkeystore.tests.BaseExtendedKeyStoreTestBase;
@@ -99,7 +100,7 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTestBase {
 		chain[0] = cert;
 
 		final String alias = "myalias_-";
-		final PasswordProtection password = new PasswordProtection("01234567890abcdefghijk".toCharArray());
+		final PasswordProtection password = new PasswordProtection("5UVCQVBING7CYJ5DBG2PEQUSME".toCharArray());
 
 		final CryptoAPIExtendedKeyStore cryptoKeyStore = keyStoreService.createKeyStore();
 		cryptoKeyStore.setPrivateKeyEntry(alias, privateKey, password.getPassword(), chain);
@@ -129,7 +130,7 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTestBase {
 		chain[0] = cert;
 
 		final String alias = "myalias_";
-		final PasswordProtection password = new PasswordProtection("01234567890abcdefghijk".toCharArray());
+		final PasswordProtection password = new PasswordProtection("5UVCQVBING7CYJ5DBG2PEQUSME".toCharArray());
 
 		final CryptoAPIExtendedKeyStore cryptoKeyStore = keyStoreService.createKeyStore();
 		final int privateKeyCount = 50;
@@ -160,7 +161,7 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTestBase {
 		chain[0] = cert;
 
 		final String alias = "myalias_-";
-		final PasswordProtection password = new PasswordProtection("01234567890abcdefghijk".toCharArray());
+		final PasswordProtection password = new PasswordProtection("5UVCQVBING7CYJ5DBG2PEQUSME".toCharArray());
 
 		final CryptoAPIExtendedKeyStore cryptoKeyStore = keyStoreService.createKeyStore();
 		cryptoKeyStore.setPrivateKeyEntry(alias, privateKey, password.getPassword(), chain);
@@ -180,7 +181,7 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTestBase {
 	void loadKeystoreAndFromStreamAndFromFile() throws GeneralCryptoLibException, IOException, URISyntaxException {
 
 		final String alias = "myalias_-";
-		final char[] password = "01234567890abcdefghijk".toCharArray();
+		final char[] password = "5UVCQVBING7CYJ5DBG2PEQUSME".toCharArray();
 		final PasswordProtection passwordProtection = new PasswordProtection(password);
 		final Key key;
 		final Key keyFromStream;
@@ -214,14 +215,16 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTestBase {
 	void loadP12WithPBKDF() throws GeneralSecurityException, IOException, GeneralCryptoLibException {
 
 		final X509Certificate cert = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert.pem");
-		final Certificate[] chain = new Certificate[1];
+		final X509Certificate cert2 = BaseExtendedKeyStoreTestBase.loadX509Certificate("cert2.pem");
+		final Certificate[] chain = new Certificate[2];
 		chain[0] = cert;
+		chain[1] = cert2;
 
 		final PrivateKey privateKey = BaseExtendedKeyStoreTestBase.loadPrivateKey("privateKey.pem");
 
-		final String alias = "myalias_-";
+		final String alias = "encryptionkey";
 
-		final PasswordProtection password = new PasswordProtection("01234567890abcdefghijk".toCharArray());
+		final PasswordProtection password = new PasswordProtection("5UVCQVBING7CYJ5DBG2PEQUSME".toCharArray());
 		final Key key;
 		final CryptoAPIExtendedKeyStore keystore;
 		try (final InputStream in = getClass().getResourceAsStream("/keystore.sks")) {
@@ -465,7 +468,8 @@ class ExtendedKeyStoreServiceIT extends BaseExtendedKeyStoreTestBase {
 		keyStore.setElGamalPrivateKeyEntry(ALIAS_2, elGamalPrivateKey2, keyPass.getPassword());
 
 		final CryptoAPIExtendedKeyStore actualKeyStore;
-		try (final ByteArrayInputStream inStream = new ByteArrayInputStream(keyStore.toJSON(storePass.getPassword()).getBytes(StandardCharsets.UTF_8))) {
+		try (final ByteArrayInputStream inStream = new ByteArrayInputStream(
+				keyStore.toJSON(storePass.getPassword()).getBytes(StandardCharsets.UTF_8))) {
 
 			actualKeyStore = keyStoreService.loadKeyStoreFromJSON(inStream, storePass);
 		}

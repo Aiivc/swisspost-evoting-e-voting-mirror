@@ -28,15 +28,19 @@ import java.util.HashMap;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.testcontainers.containers.RabbitMQContainer;
 import org.testcontainers.containers.wait.strategy.Wait;
 
-import ch.post.it.evoting.controlcomponents.WithTestKeyStore;
+import ch.post.it.evoting.controlcomponents.TestKeyStoreInitializer;
 
 @SpringBootTest(properties = { "application.bootstrap.enabled=true" })
-public abstract class VotingIntegrationTestBase extends WithTestKeyStore {
+@ContextConfiguration(initializers = TestKeyStoreInitializer.class)
+@ActiveProfiles("test")
+public abstract class VotingIntegrationTestBase {
 
 	protected static final String RABBITMQ_EXCHANGE = "evoting-exchange";
 	protected static final String PARTIAL_DECRYPT_REQUEST_ROUTING_KEY = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "1";
@@ -60,8 +64,8 @@ public abstract class VotingIntegrationTestBase extends WithTestKeyStore {
 	protected static final String PARTIAL_DECRYPT_RESPONSE_QUEUE = PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN + "1";
 	protected static final String LCC_REQUEST_QUEUE = CREATE_LCC_SHARE_REQUEST_PATTERN + "1";
 	protected static final String LCC_RESPONSE_QUEUE = CREATE_LCC_SHARE_RESPONSE_PATTERN + "1";
-	protected static final String GEN_ENC_REQUEST_QUEUE = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "1";
-	protected static final String GEN_ENC_RESPONSE_QUEUE = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "1";
+	protected static final String GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "1";
+	protected static final String GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE = GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN + "1";
 	protected static final String GEN_KEYS_REQUEST_QUEUE = GEN_KEYS_CCR_REQUEST_PATTERN + "1";
 	protected static final String GEN_KEYS_RESPONSE_QUEUE = GEN_KEYS_CCR_RESPONSE_PATTERN + "1";
 	protected static final String ELECTION_CONTEXT_REQUEST_QUEUE = ELECTION_CONTEXT_REQUEST_PATTERN + "1";
@@ -107,8 +111,8 @@ public abstract class VotingIntegrationTestBase extends WithTestKeyStore {
 			.withQueue(PARTIAL_DECRYPT_RESPONSE_QUEUE, false, true, new HashMap<>())
 			.withQueue(LCC_REQUEST_QUEUE, false, true, new HashMap<>())
 			.withQueue(LCC_RESPONSE_QUEUE, false, true, new HashMap<>())
-			.withQueue(GEN_ENC_REQUEST_QUEUE, false, true, new HashMap<>())
-			.withQueue(GEN_ENC_RESPONSE_QUEUE, false, true, new HashMap<>())
+			.withQueue(GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE, false, true, new HashMap<>())
+			.withQueue(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE, false, true, new HashMap<>())
 			.withQueue(GEN_KEYS_REQUEST_QUEUE, false, true, new HashMap<>())
 			.withQueue(GEN_KEYS_RESPONSE_QUEUE, false, true, new HashMap<>())
 			.withQueue(ELECTION_CONTEXT_REQUEST_QUEUE, false, true, new HashMap<>())
@@ -199,6 +203,11 @@ public abstract class VotingIntegrationTestBase extends WithTestKeyStore {
 			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_3,
 					DESTINATION_TYPE)
 			.withBinding(RABBITMQ_EXCHANGE, VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4, new HashMap<>(), VERIFY_LVCC_SHARE_HASH_RESPONSE_QUEUE_4,
+					DESTINATION_TYPE)
+
+			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE,
+					DESTINATION_TYPE)
+			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE,
 					DESTINATION_TYPE)
 
 			.withUser("user", "password")

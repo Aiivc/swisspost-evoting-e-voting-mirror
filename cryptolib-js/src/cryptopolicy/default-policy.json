@@ -44,7 +44,7 @@
     "keyPair": {
       "encryption": {
         "algorithm": "RSA",
-        "keyLengthBits": 2048,
+        "keyLengthBits": 3072,
         "publicExponent": 65537
       }
     },

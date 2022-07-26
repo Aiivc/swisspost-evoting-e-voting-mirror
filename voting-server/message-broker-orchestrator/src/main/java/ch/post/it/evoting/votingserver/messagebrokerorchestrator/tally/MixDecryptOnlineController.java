@@ -4,21 +4,16 @@
 
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.tally;
 
-import static com.google.common.base.Preconditions.checkNotNull;
-
+import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
-import ch.post.it.evoting.domain.tally.BallotBoxStatus;
-import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
+import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
 @RestController
 @RequestMapping("/api/v1/tally/")
@@ -44,19 +39,14 @@ public class MixDecryptOnlineController {
 			final String electionEventId,
 			@PathVariable
 			final String ballotBoxId) {
-		try {
-			LOGGER.info("Mix online [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
+		LOGGER.info("Mix online [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
-			checkNotNull(electionEventId, "Election event Id must not be null");
-			checkNotNull(ballotBoxId, "Ballot Box Id should not be null");
+		validateUUID(electionEventId);
+		validateUUID(ballotBoxId);
 
-			mixDecryptOnlineProducer.initialSend(electionEventId, ballotBoxId);
+		mixDecryptOnlineProducer.initialSend(electionEventId, ballotBoxId);
 
-			return new ResponseEntity<>(HttpStatus.CREATED);
-		} catch (final Exception ex) {
-			LOGGER.error("Error: {}", ex.getMessage(), ex);
-			return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-		}
+		return new ResponseEntity<>(HttpStatus.CREATED);
 	}
 
 	/**
@@ -70,16 +60,10 @@ public class MixDecryptOnlineController {
 			final String ballotBoxId) {
 
 		LOGGER.info("Download MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
-		try {
 
-			return mixnetPayloadService.getMixnetPayloads(electionEventId, ballotBoxId)
-					.map(mixDecryptOnlinePayload -> new ResponseEntity<>(mixDecryptOnlinePayload, HttpStatus.OK))
-					.orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
-
-		} catch (final Exception ex) {
-			LOGGER.error("Error: {}", ex.getMessage(), ex);
-			return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
-		}
+		return mixnetPayloadService.getMixnetPayloads(electionEventId, ballotBoxId)
+				.map(mixDecryptOnlinePayload -> new ResponseEntity<>(mixDecryptOnlinePayload, HttpStatus.OK))
+				.orElseGet(() -> new ResponseEntity<>(HttpStatus.NOT_FOUND));
 	}
 
 	/**
@@ -93,23 +77,12 @@ public class MixDecryptOnlineController {
 			final String ballotBoxId) {
 		LOGGER.info("Status MixDecryptOnline [electionEventId: {}, ballotBoxId:{}]", electionEventId, ballotBoxId);
 
-		final BallotBoxStatus status;
-
-		switch (mixnetPayloadService.countMixDecryptOnlinePayloads(electionEventId, ballotBoxId)) {
-		case 0:
-			status = BallotBoxStatus.MIXING_NOT_STARTED;
-			break;
-		case 1:
-		case 2:
-		case 3:
-			status = BallotBoxStatus.MIXING;
-			break;
-		case 4:
-			status = BallotBoxStatus.MIXED;
-			break;
-		default:
-			status = BallotBoxStatus.MIXING_ERROR;
-		}
+		final BallotBoxStatus status = switch (mixnetPayloadService.countMixDecryptOnlinePayloads(electionEventId, ballotBoxId)) {
+			case 0 -> BallotBoxStatus.MIXING_NOT_STARTED;
+			case 1, 2, 3 -> BallotBoxStatus.MIXING;
+			case 4 -> BallotBoxStatus.MIXED;
+			default -> BallotBoxStatus.MIXING_ERROR;
+		};
 
 		return new ResponseEntity<>(status, HttpStatus.OK);
 	}

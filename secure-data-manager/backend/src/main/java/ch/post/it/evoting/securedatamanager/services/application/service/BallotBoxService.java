@@ -43,7 +43,6 @@ import ch.post.it.evoting.securedatamanager.config.commons.domain.common.SignedO
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
-import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.SynchronizeStatus;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -96,7 +95,7 @@ public class BallotBoxService {
 		signBallotBoxJSON(privateKey, ballotBoxConfigurationFilesPath);
 		LOGGER.info("Ballot box signed. [ballotBoxId: {}]", ballotBoxId);
 
-		statusService.updateWithSynchronizedStatus(Status.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
+		statusService.updateWithSynchronizedStatus(BallotBoxStatus.SIGNED.name(), ballotBoxId, ballotBoxRepository, SynchronizeStatus.PENDING);
 		LOGGER.info("Ballot box status updated. [ballotBoxId: {}]", ballotBoxId);
 	}
 
@@ -109,7 +108,7 @@ public class BallotBoxService {
 
 		final Map<String, Object> params = new HashMap<>();
 
-		params.put(JsonConstants.STATUS, Status.SIGNED.name());
+		params.put(JsonConstants.STATUS, BallotBoxStatus.SIGNED.name());
 		params.put(JsonConstants.SYNCHRONIZED, SynchronizeStatus.PENDING.getIsSynchronized().toString());
 		// If there is an election event as parameter, it will be included in the query.
 		if (!Constants.NULL_ELECTION_EVENT_ID.equals(electionEvent)) {
@@ -344,7 +343,7 @@ public class BallotBoxService {
 		final Map<String, Object> attributeValueMap = new HashMap<>();
 		attributeValueMap.put(JsonConstants.ELECTION_EVENT_DOT_ID, electionEventId);
 		attributeValueMap.put(JsonConstants.ID, ballotBoxId);
-		attributeValueMap.put(JsonConstants.STATUS, Status.READY.name());
+		attributeValueMap.put(JsonConstants.STATUS, BallotBoxStatus.READY.name());
 		final String ballotBoxResultListAsJson = ballotBoxRepository.list(attributeValueMap);
 		if (StringUtils.isEmpty(ballotBoxResultListAsJson)) {
 			return ballotBox;

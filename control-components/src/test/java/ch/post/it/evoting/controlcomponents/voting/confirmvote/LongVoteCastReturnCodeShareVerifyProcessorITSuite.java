@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
-import static ch.post.it.evoting.controlcomponents.WithTestKeyStore.Initializer.KEYSTORE_FILENAME;
-import static ch.post.it.evoting.controlcomponents.WithTestKeyStore.Initializer.KEYSTORE_PASSWORD_FILENAME;
+import static ch.post.it.evoting.controlcomponents.TestKeyStoreInitializer.KEYSTORE_FILENAME_PATH;
+import static ch.post.it.evoting.controlcomponents.TestKeyStoreInitializer.KEYSTORE_PASSWORD_FILENAME_PATH;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -203,8 +203,8 @@ class LongVoteCastReturnCodeShareVerifyProcessorITSuite extends VotingIntegratio
 		final ControlComponenthlVCCPayload controlComponenthlVCCPayload =
 				new ControlComponenthlVCCPayload(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
 
-		final TestSigner controlComponentByNodeIdSigner = new TestSigner(tempKeystorePath.resolve(KEYSTORE_FILENAME),
-				tempKeystorePath.resolve(KEYSTORE_PASSWORD_FILENAME), Alias.getControlComponentByNodeId(nodeId));
+		final TestSigner controlComponentByNodeIdSigner = new TestSigner(KEYSTORE_FILENAME_PATH, KEYSTORE_PASSWORD_FILENAME_PATH,
+				Alias.getControlComponentByNodeId(nodeId));
 		controlComponentByNodeIdSigner.sign(controlComponenthlVCCPayload,
 				ChannelSecurityContextData.controlComponenthlVCC(nodeId, electionEventId, verificationCardSetId, verificationCardId));
 

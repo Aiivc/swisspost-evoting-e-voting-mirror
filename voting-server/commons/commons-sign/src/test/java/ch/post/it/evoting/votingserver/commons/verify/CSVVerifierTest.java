@@ -8,6 +8,9 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,6 +18,10 @@ import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.security.KeyPair;
 import java.security.PublicKey;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
 
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -26,39 +33,28 @@ import ch.post.it.evoting.votingserver.commons.sign.CSVSigner;
 
 public class CSVVerifierTest {
 
+	private static final AsymmetricService asymmetricService = new AsymmetricService();
 	private static final Path sourceCSVNotSigned = Paths.get("src/test/resources/example.csv");
-	private static final Path sourceCSVWithWrongSignature = Paths.get("src/test/resources/signedExampleWrongSignature.csv");
-	private static final Path sourceCSVWithModifiedContent = Paths.get("src/test/resources/signedExampleModifiedContent.csv");
 	private static final Path outputCSV = Paths.get("target/signedExample.csv");
 	private static final Path outputCSVNotSigned = Paths.get("target/exampleNotSigned.csv");
-	private static final Path outputCSVWithWrongSignature = Paths.get("target/signedExampleWrongSignature.csv");
-	private static final Path outputCSVWithModifiedContent = Paths.get("target/signedExampleModifiedContent.csv");
 	private static CSVVerifier csvVerifier;
-	private static PublicKey publicKey;
+	private static KeyPair keyPairForSigning;
 
 	@BeforeClass
 	public static void setUp() throws GeneralCryptoLibException, IOException {
 
 		csvVerifier = new CSVVerifier();
-		String publicKeyPEM = "-----BEGIN PUBLIC KEY-----\n" + "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvhIIHMFn8y4gyR3Gb0H5\n"
-				+ "a8ZJzgawlzqttp6Zq8Ri2lBSdK6M0YrRc9W8HH2EwEOYTNW7Y5Jmvn0a2PRipCtu\n"
-				+ "R1UEqTeSUHRBSXcxPm4oyHVnChQbshvpHYfNJA6xzC04S1PibrwC1TnIyMb/w30X\n"
-				+ "zQmwb1FmRlanZz5omq9NpDK7Lg3kLAZQogqTvhmwhTPZxElFYJ38PutZEDWj+OPL\n"
-				+ "XMcLo2WiCnW/uLsMca0uxUci/q/axRIrzmdb2FSkrKHTgrE9LKiU/SdYFaRyzEce\n"
-				+ "je/Sd5MMiBGoQK2iy8j/rHKmktbRcWyp8KhqbQ7EZttsIwFnyuqpIA1x0aRAUOj6\n" + "mQIDAQAB\n" + "-----END PUBLIC KEY-----";
 
-		publicKey = PemUtils.publicKeyFromPem(publicKeyPEM);
+		keyPairForSigning = asymmetricService.getKeyPairForSigning();
 
 		Files.copy(sourceCSVNotSigned, outputCSV, StandardCopyOption.REPLACE_EXISTING);
 		Files.copy(sourceCSVNotSigned, outputCSVNotSigned, StandardCopyOption.REPLACE_EXISTING);
-		Files.copy(sourceCSVWithWrongSignature, outputCSVWithWrongSignature, StandardCopyOption.REPLACE_EXISTING);
-		Files.copy(sourceCSVWithModifiedContent, outputCSVWithModifiedContent, StandardCopyOption.REPLACE_EXISTING);
 	}
 
 	@Test
 	public void verify_a_given_signed_csv_file() throws IOException, GeneralCryptoLibException {
 		CSVSigner signer = new CSVSigner();
-		AsymmetricService asymmetricService = new AsymmetricService();
+
 		KeyPair keyPairForSigning = asymmetricService.getKeyPairForSigning();
 		int originalNumberOfLines = Files.readAllLines(outputCSV).size();
 		signer.sign(keyPairForSigning.getPrivate(), outputCSV);
@@ -74,7 +70,15 @@ public class CSVVerifierTest {
 	@Test
 	public void not_verify_a_given_signed_csv_file_with_a_modified_signature() throws IOException, GeneralCryptoLibException {
 
-		boolean verified = csvVerifier.verify(publicKey, outputCSVWithWrongSignature);
+		KeyPair otherKeyPair;
+		do {
+			otherKeyPair = asymmetricService.getKeyPairForSigning();
+		} while (otherKeyPair.equals(keyPairForSigning));
+
+		CSVSigner signer = new CSVSigner();
+		signer.sign(otherKeyPair.getPrivate(), outputCSV);
+
+		boolean verified = csvVerifier.verify(keyPairForSigning.getPublic(), outputCSV);
 
 		assertFalse(verified);
 	}
@@ -82,19 +86,38 @@ public class CSVVerifierTest {
 	@Test
 	public void not_verify_a_given_signed_csv_file_with_a_modified_content() throws IOException, GeneralCryptoLibException {
 
-		boolean verified = csvVerifier.verify(publicKey, outputCSVWithModifiedContent);
+		BufferedReader csvReader = new BufferedReader(new FileReader(outputCSV.toFile()));
+		List<String> data = new ArrayList<>();
+		String row;
+		while ((row = csvReader.readLine()) != null) {
+			data.add(row);
+		}
+		csvReader.close();
+		try (FileWriter fileWriter = new FileWriter(outputCSV.toFile())) {
+			data.forEach(line -> {
+				try {
+					fileWriter.append(line);
+					fileWriter.append("\n");
+				} catch (IOException e) {
+					throw new RuntimeException(e);
+				}
+			});
+			fileWriter.write("\n");
+			fileWriter.write("modified");
+		}
+		boolean verified = csvVerifier.verify(keyPairForSigning.getPublic(), outputCSV);
 
 		assertFalse(verified);
 	}
 
 	@Test
 	public void throw_exception_when_non_existing_file_is_passed() {
-		assertThrows(IOException.class, () -> csvVerifier.verify(publicKey, Paths.get("blabla.csv")));
+		assertThrows(IOException.class, () -> csvVerifier.verify(keyPairForSigning.getPublic(), Paths.get("blabla.csv")));
 	}
 
 	@Test
 	public void throw_exception_when_null_file_path_is_passed() {
-		assertThrows(IOException.class, () -> csvVerifier.verify(publicKey, null));
+		assertThrows(IOException.class, () -> csvVerifier.verify(keyPairForSigning.getPublic(), null));
 	}
 
 }

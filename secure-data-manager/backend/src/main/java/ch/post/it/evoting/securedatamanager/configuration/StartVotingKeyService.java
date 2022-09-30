@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 
 /**
  * Allows saving, retrieving and finding start voting keys

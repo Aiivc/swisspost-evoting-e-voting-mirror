@@ -61,54 +61,50 @@ public final class SignedRequestFilter implements Filter {
 		LOGGER.debug("Filtering request to verify Originator signature...");
 
 		final String uri;
-		if (request instanceof HttpServletRequest) {
-			uri = ((HttpServletRequest) request).getRequestURI();
+		if (request instanceof HttpServletRequest httpServletRequest) {
+			uri = httpServletRequest.getRequestURI();
 			LOGGER.debug("URL: {}", uri);
 		} else {
 			LOGGER.info("The request is not a HttpServletRequest. Aborting");
 			return;
 		}
 
-		final HttpServletResponse httpServletResponse;
-		if (response instanceof HttpServletResponse) {
-			httpServletResponse = (HttpServletResponse) response;
+		if (response instanceof HttpServletResponse httpServletResponse) {
+			final String decodedUri = URLDecoder.decode(uri, StandardCharsets.UTF_8);
+
+			if (uriNeedsToBeFiltered(decodedUri)) {
+
+				// Convert original request...
+				/* wrap the request in order to read the inputStream multiple times */
+				final MultiReadHttpServletRequest multiReadRequest = new MultiReadHttpServletRequest((HttpServletRequest) request);
+
+				// Check 'Originator' header
+				final NodeIdentifier nodeIdentifier;
+				try {
+					final String originatorStr = multiReadRequest.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
+					nodeIdentifier = NodeIdentifier.valueOf(originatorStr);
+
+				} catch (final IllegalArgumentException | NullPointerException e) {
+					LOGGER.warn("The request has not identified Originator or it is invalid. Aborting", e);
+					httpServletResponse.setStatus(Response.Status.UNAUTHORIZED.getStatusCode());
+					return;
+				}
+
+				if (signatureIsValid(multiReadRequest, nodeIdentifier)) {
+					LOGGER.info("Request signature in headers is VALID. Processing...");
+					// PROCEED WITH THE REQUEST
+					filterChain.doFilter(multiReadRequest, response);
+				} else {
+					LOGGER.warn("Request signature in headers is INVALID. Aborting...");
+					httpServletResponse.setStatus(Response.Status.UNAUTHORIZED.getStatusCode());
+				}
+			} else {
+				LOGGER.debug("URL not need to be filtered. Processing...");
+				// PROCEED WITH THE REQUEST
+				filterChain.doFilter(request, response);
+			}
 		} else {
 			LOGGER.info("The response is not the expected type. Expected a HttpServletResponse. Aborting.");
-			return;
-		}
-
-		final String decodedUri = URLDecoder.decode(uri, StandardCharsets.UTF_8);
-
-		if (uriNeedsToBeFiltered(decodedUri)) {
-
-			// Convert original request...
-			/* wrap the request in order to read the inputStream multiple times */
-			final MultiReadHttpServletRequest multiReadRequest = new MultiReadHttpServletRequest((HttpServletRequest) request);
-
-			// Check 'Originator' header
-			final NodeIdentifier nodeIdentifier;
-			try {
-				final String originatorStr = multiReadRequest.getHeader(RestClientInterceptor.HEADER_ORIGINATOR);
-				nodeIdentifier = NodeIdentifier.valueOf(originatorStr);
-
-			} catch (final IllegalArgumentException | NullPointerException e) {
-				LOGGER.warn("The request has not identified Originator or it is invalid. Aborting", e);
-				httpServletResponse.setStatus(Response.Status.UNAUTHORIZED.getStatusCode());
-				return;
-			}
-
-			if (signatureIsValid(multiReadRequest, nodeIdentifier)) {
-				LOGGER.info("Request signature in headers is VALID. Processing...");
-				// PROCEED WITH THE REQUEST
-				filterChain.doFilter(multiReadRequest, response);
-			} else {
-				LOGGER.warn("Request signature in headers is INVALID. Aborting...");
-				httpServletResponse.setStatus(Response.Status.UNAUTHORIZED.getStatusCode());
-			}
-		} else {
-			LOGGER.debug("URL not need to be filtered. Processing...");
-			// PROCEED WITH THE REQUEST
-			filterChain.doFilter(request, response);
 		}
 	}
 

@@ -1,7 +1,7 @@
 {
 	"encryptionGroup": {
-		"p": "0x3B",
-		"q": "0x1D",
+		"p": "0xB",
+		"q": "0x5",
 		"g": "0x3"
 	},
 	"partiallyDecryptedEncryptedPCC": {
@@ -12,21 +12,20 @@
 		},
 		"nodeId": 1,
 		"exponentiatedGammas": [
-			"0x15",
-			"0xF"
+			"0x3",
+			"0x5"
 		],
 		"exponentiationProofs": [
 			{
-				"e": "0xF",
-				"z": "0xF"
+				"e": "0x2",
+				"z": "0x2"
 			},
 			{
-				"e": "0xC",
-				"z": "0x15"
+				"e": "0x2",
+				"z": "0x2"
 			}
 		]
 	},
-	"requestId": "4",
 	"signature": {
 		"signatureContents": "g43DYXYrv8cBSbdm06xEfXKoyg2EFzmEtmLuEU5Roec="
 	}

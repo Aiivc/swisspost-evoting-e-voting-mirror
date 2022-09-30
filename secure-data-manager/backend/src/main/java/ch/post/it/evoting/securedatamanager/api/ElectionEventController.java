@@ -5,8 +5,6 @@ package ch.post.it.evoting.securedatamanager.api;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
-import java.io.IOException;
-
 import javax.json.JsonObject;
 import javax.servlet.http.HttpServletRequest;
 
@@ -30,9 +28,7 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysAlreadyExistException;
-import ch.post.it.evoting.securedatamanager.services.application.exception.CCKeysNotExistException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 
 import io.swagger.annotations.Api;
@@ -52,9 +48,6 @@ public class ElectionEventController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventController.class);
 	private static final String KEYS_ALREADY_EXIST = "KEYS_ALREADY_EXIST";
 	private static final String KEYS_ALREADY_EXIST_DESCRIPTION = "The Control Components keys already exist for this election event.";
-	private static final String KEYS_NOT_EXIST = "KEYS_NOT_EXIST";
-	private static final String KEYS_NOT_EXIST_DESCRIPTION = "The Control Components keys do not exist for this election event.";
-
 	private final ElectionEventService electionEventService;
 	private final ElectionEventRepository electionEventRepository;
 
@@ -63,38 +56,6 @@ public class ElectionEventController {
 			final ElectionEventRepository electionEventRepository) {
 		this.electionEventService = electionEventService;
 		this.electionEventRepository = electionEventRepository;
-	}
-
-	/**
-	 * Runs the securization of an election event.
-	 *
-	 * @param electionEventId the election event id.
-	 * @return a list of ids of the created election events.
-	 */
-	@PostMapping(value = "/{electionEventId}", produces = "application/json")
-	@ApiOperation(value = "Secure election event", notes = "Service to secure an election event.")
-	@ApiResponses(value = { @ApiResponse(code = 404, message = "Not Found") })
-	public ResponseEntity<String> secureElectionEvent(
-			@ApiParam(value = "String", required = true)
-			@PathVariable
-			final
-			String electionEventId) throws IOException {
-
-		validateUUID(electionEventId);
-
-		final DataGeneratorResponse response;
-		try {
-			response = electionEventService.create(electionEventId);
-		} catch (final CCKeysNotExistException e) {
-			final ObjectNode errorJson = prepareJsonError(electionEventId, KEYS_NOT_EXIST, KEYS_NOT_EXIST_DESCRIPTION);
-			return new ResponseEntity<>(errorJson.toString(), HttpStatus.BAD_REQUEST);
-		}
-
-		if (response.isSuccessful()) {
-			return new ResponseEntity<>(HttpStatus.CREATED);
-		}
-
-		return new ResponseEntity<>(HttpStatus.NOT_FOUND);
 	}
 
 	/**

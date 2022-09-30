@@ -21,7 +21,7 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -31,7 +31,7 @@ public class SetupComponentCMTablePayloadFileRepository {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(SetupComponentCMTablePayloadFileRepository.class);
 
-	private static final String FILE_NAME = "setupComponentCMTablePayload" + Constants.JSON;
+	private static final String FILE_NAME = "setupComponentCMtablePayload" + Constants.JSON;
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver payloadResolver;

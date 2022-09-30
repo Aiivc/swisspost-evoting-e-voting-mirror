@@ -10,7 +10,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.HashSet;
 import java.util.List;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -29,6 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
  * </ul>
  */
 public class GenEncLongCodeSharesInput {
+
 	private final ZqElement returnCodesGenerationSecretKey;
 	private final List<String> verificationCardIds;
 	// The verification card public keys are needed for saving the verification cards to the database.
@@ -61,11 +62,11 @@ public class GenEncLongCodeSharesInput {
 		return verificationCardPublicKeys;
 	}
 
-	List<ElGamalMultiRecipientCiphertext> getEncryptedHashedPartialChoiceReturnCodes() {
+	GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedHashedPartialChoiceReturnCodes() {
 		return encryptedHashedPartialChoiceReturnCodes;
 	}
 
-	List<ElGamalMultiRecipientCiphertext> getEncryptedHashedConfirmationKeys() {
+	GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> getEncryptedHashedConfirmationKeys() {
 		return encryptedHashedConfirmationKeys;
 	}
 
@@ -143,6 +144,8 @@ public class GenEncLongCodeSharesInput {
 			checkArgument(encryptedHashedConfirmationKeys.size() == N_E,
 					"The vector encrypted, hashed Confirmation Keys is of incorrect size [size: expected: %s, actual: %s]",
 					N_E, encryptedHashedConfirmationKeys.size());
+			checkArgument(encryptedHashedConfirmationKeys.getElementSize() == 1,
+					"The encrypted hashed Confirmation keys must be of size 1. [actual phi: %s]", encryptedHashedConfirmationKeys.getElementSize());
 
 			// Cross group checks.
 			checkArgument(encryptedHashedPartialChoiceReturnCodes.getGroup().hasSameOrderAs(encryptedHashedConfirmationKeys.getGroup()),

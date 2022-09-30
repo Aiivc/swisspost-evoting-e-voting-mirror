@@ -5,10 +5,14 @@ package ch.post.it.evoting.commandmessaging;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.Serial;
 import java.io.Serializable;
 import java.util.Objects;
 
 public class CommandId implements Serializable {
+
+	@Serial
+	private static final long serialVersionUID = 1L;
 
 	private String contextId;
 	private String context;

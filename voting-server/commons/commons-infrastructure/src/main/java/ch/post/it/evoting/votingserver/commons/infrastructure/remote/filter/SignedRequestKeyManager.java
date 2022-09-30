@@ -50,7 +50,6 @@ public class SignedRequestKeyManager {
 			instance = new SignedRequestKeyManager();
 			instance.keystoreReader = new KeystoreReaderFactory().getInstance();
 			instanceUUID = UUID.randomUUID().toString();
-			InfrastructureConfig.getInstance();
 			instance.readKeysFromKeyStorage();
 		}
 	}

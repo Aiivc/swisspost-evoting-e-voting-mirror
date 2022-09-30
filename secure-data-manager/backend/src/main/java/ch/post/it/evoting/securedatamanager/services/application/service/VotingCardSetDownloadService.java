@@ -102,7 +102,7 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 
 	private static boolean isNodeContributions(final Path file) {
 		final String name = file.getFileName().toString();
-		return name.startsWith(Constants.CONFIG_FILE_NAME_NODE_CONTRIBUTIONS) && name.endsWith(Constants.JSON);
+		return name.startsWith(Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD) && name.endsWith(Constants.JSON);
 	}
 
 	private void deleteNodeContributions(final String electionEventId, final String verificationCardSetId) throws IOException {
@@ -120,7 +120,7 @@ public class VotingCardSetDownloadService extends BaseVotingCardSetService {
 			final List<ControlComponentCodeSharesPayload> contributions)
 			throws IOException {
 
-		final String fileName = Constants.CONFIG_FILE_NAME_NODE_CONTRIBUTIONS + "." + chunkId + Constants.JSON;
+		final String fileName = Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + "." + chunkId + Constants.JSON;
 		final Path path = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
 				.resolve(Constants.CONFIG_DIR_NAME_VOTEVERIFICATION).resolve(verificationCardSetId).resolve(fileName);
 

@@ -40,7 +40,6 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
-	private static final String requestId = "4";
 	private static final int nodeId = 1;
 	private static final Hash hash = HashFactory.createHash();
 
@@ -64,8 +63,8 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = new PartiallyDecryptedEncryptedPCC(contextIds, nodeId,
 				exponentiatedGammas, exponentiationProofs);
 
-		final ControlComponentPartialDecryptPayload payload = new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC,
-				requestId);
+		final ControlComponentPartialDecryptPayload payload = new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC
+		);
 		final byte[] payloadBytes = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadBytes);
 		payload.setSignature(signature);
@@ -92,8 +91,6 @@ class ControlComponentPartialDecryptPayloadTest extends MapperSetUp {
 		partiallyDecryptedEncryptedPCCNode.set("exponentiationProofs", exponentiationProofsNode);
 
 		rootNode.set("partiallyDecryptedEncryptedPCC", partiallyDecryptedEncryptedPCCNode);
-
-		rootNode.put("requestId", requestId);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);

@@ -7,8 +7,6 @@ import static org.junit.Assert.assertNotNull;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
-import java.io.IOException;
-
 import javax.inject.Inject;
 
 import org.junit.Before;
@@ -23,7 +21,6 @@ import org.mockito.Spy;
 import org.mockito.junit.MockitoJUnitRunner;
 import org.slf4j.Logger;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.domain.election.model.certificate.CertificateEntity;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.adminboard.AdminBoard;
 import ch.post.it.evoting.votingserver.authentication.services.domain.model.adminboard.AdminBoardRepository;
@@ -62,11 +59,10 @@ public class AdminBoardCertificateServiceTest {
 	}
 
 	@Test
-	public void getAdminBoardCertificates() throws ResourceNotFoundException, IOException, GeneralCryptoLibException {
+	public void getAdminBoardCertificates() throws ResourceNotFoundException {
 
 		AdminBoard adminBoard = new AdminBoard();
-		CertificateEntity e = new CertificateEntity();
-		e.setCertificateContent("CERT");
+		CertificateEntity e = new CertificateEntity(TENANT_ID, ELECTION_EVENT_ID, "certificateName", "platformName", "CERT");
 
 		when(adminBoardRepository.findByTenantIdElectionEventId(anyString(), anyString())).thenReturn(adminBoard);
 

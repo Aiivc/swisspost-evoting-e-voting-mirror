@@ -32,7 +32,8 @@ module.exports = (function () {
 				if (
 					attrMap[rel] &&
 					attrMap[rel].correctness &&
-					attrMap[rel].correctness === 'true'
+					((attrMap[rel].correctness === true) ||
+					(attrMap[rel].correctness === 'true'))
 				) {
 					correctnessIds[prime].push(rel);
 				}

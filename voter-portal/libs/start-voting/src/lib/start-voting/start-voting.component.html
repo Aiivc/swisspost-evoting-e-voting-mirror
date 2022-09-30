@@ -1,0 +1,181 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<ng-container
+    *ngIf="{
+    error: error$ | async,
+    loading: isLoading$ | async
+  } as errorStream"
+>
+  <div class="container">
+    <div
+        class="alert alert-danger"
+        role="alert"
+        *ngIf="
+        errorStream.error && !errorStream.loading && !errorStream.error.badKey
+      "
+    >
+      <swp-backenderror id="backend_error" [error]="errorStream.error">
+      </swp-backenderror>
+    </div>
+
+    <div
+        *ngIf="cancelProcessService.cancelState === CancelState.CANCEL_VOTE"
+        class="alert alert-success"
+        role="alert"
+    >
+      <swp-icon name="check2"></swp-icon>
+      {{ 'startvoting.cancel' | translate }}
+    </div>
+
+    <ng-container
+        *ngIf="cancelProcessService.cancelState === CancelState.LEAVE_PROCESS"
+    >
+      <div
+          id="leaveMessage_dob"
+          *ngIf="identification === Identification.DATE_OF_BIRTH"
+          class="alert alert-success"
+          role="alert"
+      >
+        <swp-icon name="check2"></swp-icon>
+        {{ 'startvoting.leave.dob' | translate }}
+      </div>
+
+      <div
+          id="leaveMessage_yob"
+          *ngIf="identification === Identification.YEAR_OF_BIRTH"
+          class="alert alert-success"
+          role="alert"
+      >
+        <swp-icon name="check2"></swp-icon>
+        {{ 'startvoting.leave.yob' | translate }}
+      </div>
+    </ng-container>
+
+    <div
+        id="quitMessage"
+        *ngIf="cancelProcessService.cancelState === CancelState.QUIT"
+        class="alert alert-success"
+        role="alert"
+    >
+      <p [innerHTML]="'startvoting.quittedsuccessfully' | translate"></p>
+    </div>
+
+    <h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>
+    <p id="enterIdentificationCodeMessage" class="mt-3">
+      <span *ngIf="identification === Identification.DATE_OF_BIRTH">{{
+        'startvoting.enterinitializationcode.dob' | translate
+        }}</span>
+      <span *ngIf="identification === Identification.YEAR_OF_BIRTH">{{
+        'startvoting.enterinitializationcode.yob' | translate
+        }}</span>
+      <span>{{ 'startvoting.browserinstructions' | translate }}</span>
+    </p>
+
+    <form
+        class="mt-5"
+        novalidate
+        autocomplete="off"
+        #startVotingForm="ngForm"
+        (ngSubmit)="start()"
+        [formGroup]="voterForm"
+    >
+      <!-- initialization code -->
+      <div class="card">
+        <div class="card-header">
+          <label for="initializationCode" class="card-title gap-3 h4">
+            <swp-icon
+                [label]="'startvoting.key.shape' | translate"
+                class="voting-card-symbol"
+                name="voting-card-triangle"
+            ></swp-icon>
+            <span>{{ 'startvoting.key.label' | translate }}</span>
+          </label>
+          <a
+              id="show-faq-link"
+              (click)="showFAQ()"
+              [routerLink]=""
+              class="btn btn-link"
+          >
+            <swp-icon name="question-circle"></swp-icon>
+            <span>{{ 'startvoting.key.help' | translate }}</span>
+          </a>
+        </div>
+        <div class="card-body">
+          <swp-clearable-input buttonLabel="startvoting.key.clear">
+            <input
+                type="text"
+                id="initializationCode"
+                class="form-control form-control-lg form-control-monospace"
+                placeholder="____ ____ ____ ____ ____ ____"
+                #startVotingInput
+                aria-describedby="initializationCode-charcaseinfo initializationCode-required initializationCode-invalid"
+                formControlName="initializationCode"
+                [inputMask]="initializationCodeMask"
+                [class.is-invalid]="
+                initializationCode.invalid && startVotingForm.submitted
+              "
+            />
+          </swp-clearable-input>
+
+          <p class="mt-2 mb-0 small">
+            <em id="initializationCode-charcaseinfo">{{
+              'startvoting.key.charcaseinfo' | translate
+              }}</em>
+          </p>
+
+          <div
+              id="initializationCode-required"
+              class="alert alert-warning mt-3"
+              *ngIf="initializationCode?.invalid && startVotingForm.submitted"
+          >
+            {{
+            'startvoting.key.required' | translate: placeholders.currentValue
+            }}
+          </div>
+
+          <ng-container
+              *ngIf="
+              errorStream.error &&
+              !errorStream.loading &&
+              $any(errorStream.error).badKey === true
+            "
+          >
+            <div
+                id="initializationCode-invalid"
+                class="alert alert-danger mt-3"
+            >
+              {{
+              'startvoting.key.invalid' | translate: placeholders.currentValue
+              }}
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <swp-identification
+          [voterForm]="voterForm"
+          [showErrors]="startVotingForm.submitted"
+          [identification]="identification"
+      ></swp-identification>
+
+      <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
+        <button
+            id="btn_start_voting"
+            type="submit"
+            class="btn btn-dark btn-lg"
+            [disabled]="isLoading$ | async"
+        >
+          {{ 'startvoting.start' | translate }}
+        </button>
+        <button
+            *ngIf="electionEventId$ | async as electionEventId"
+            class="btn btn-link btn-lg"
+            [routerLink]="['/legal-terms', electionEventId]"
+        >
+          {{ 'common.back' | translate }}
+        </button>
+      </div>
+    </form>
+  </div>
+</ng-container>

@@ -147,8 +147,7 @@ public class VerificationCardSetService {
 				verificationCardSetId);
 
 		validateUUID(verificationCardSetId);
-		final List<String> longVoteCastReturnCodesAllowListImmutableCopy =
-				List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
+		final List<String> longVoteCastReturnCodesAllowListImmutableCopy = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
 
 		final VerificationCardSetEntity verificationCardSetEntity =
 				verificationCardSetRepository.findByVerificationCardSetId(verificationCardSetId)

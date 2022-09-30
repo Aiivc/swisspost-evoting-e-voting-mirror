@@ -4,8 +4,8 @@
 package ch.post.it.evoting.securedatamanager.config.shares.shares.service;
 
 /**
- * Factory that instantiates the proper SmartCardService, whether the smart cards will be used or not . Last scenario will be provided for automated
- * e2e
+ * Factory that instantiates the proper SmartCardService, whether the smart cards will be used or not .
+ * Last scenario will be provided for development e2e
  */
 public final class SmartCardServiceFactory {
 

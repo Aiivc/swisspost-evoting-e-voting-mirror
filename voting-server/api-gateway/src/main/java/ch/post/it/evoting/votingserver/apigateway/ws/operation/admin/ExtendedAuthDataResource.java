@@ -76,7 +76,7 @@ public class ExtendedAuthDataResource {
 
 	@Path(PUT_EXTENDED_AUTH)
 	@POST
-	@Consumes({ "text/csv" })
+	@Consumes(MediaType.APPLICATION_JSON)
 	@Produces(RestApplication.MEDIA_TYPE_JSON_UTF_8)
 	public Response putExtendedAuth(
 			@PathParam(PARAMETER_VALUE_TENANT_ID)
@@ -86,14 +86,14 @@ public class ExtendedAuthDataResource {
 			@PathParam(PARAMETER_VALUE_ADMIN_BOARD_ID)
 			final String adminBoardId,
 			@NotNull
-			final InputStream auth,
+			final InputStream extendedAuthenticationDataPayload,
 			@Context
 			final HttpServletRequest request) {
 
 		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		String trackingId = trackIdGenerator.generate();
 
-		RequestBody body = new InputStreamTypedOutput("text/csv", auth);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, extendedAuthenticationDataPayload);
 
 		try (ResponseBody responseBody = RetrofitConsumer.processResponse(
 				client.saveExtendedAuthentication(EXT_AUTH_PATH, tenantId, electionEventId, adminBoardId, xForwardedFor, trackingId, body))) {

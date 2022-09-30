@@ -7,11 +7,15 @@ const {ElGamalMultiRecipientPublicKey} = require("crypto-primitives-ts/lib/cjs/e
 const {GqGroup} = require("crypto-primitives-ts/lib/cjs/math/gq_group");
 const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
 const {deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup} = require("../model/primitives-deserializer");
+const {checkArgument, checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 
 module.exports = (function () {
 	'use strict';
+
+	const VALID_XML_TOKEN_PATTERN = new RegExp('^[\\w\\-_]{1,50}$', 'gm');
+	const MAX_SIZE = 50;
 
 	/**
 	 * Computes the primitives parameters.
@@ -45,6 +49,8 @@ module.exports = (function () {
 			});
 		const encodedVotingOptions = GroupVector.from(encodedVotingOptionsList);
 
+		// Actual voting options
+		validateActualVotingOptions(tokenResponse.verificationCard.actualVotingOptions);
 
 		/**
 		 * @typedef {object} PrimitivesParams
@@ -67,7 +73,21 @@ module.exports = (function () {
 		};
 	}
 
-	return {
-		parsePrimitivesParams: parsePrimitivesParams
+	/**
+	 * @param {string[]} actualVotingOptions, the list of actual voting options. Must be non-null.
+	 */
+	function validateActualVotingOptions(actualVotingOptions) {
+		checkNotNull(actualVotingOptions);
+		actualVotingOptions.forEach(actualVotingOption => {
+			checkArgument(0 < actualVotingOption.length && actualVotingOption.length <= MAX_SIZE,
+				"The length of each actual voting option must be in between 1 and 50.");
+			checkArgument(actualVotingOption.match(VALID_XML_TOKEN_PATTERN), "The actual voting options must match a valid xml xs:token.");
+		});
 	}
+
+	return {
+		parsePrimitivesParams: parsePrimitivesParams,
+		validateActualVotingOptions: validateActualVotingOptions
+	};
+
 })();

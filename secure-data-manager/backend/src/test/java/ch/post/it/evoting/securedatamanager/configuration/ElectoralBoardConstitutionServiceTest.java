@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -35,14 +36,22 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepository;
@@ -80,10 +89,9 @@ class ElectoralBoardConstitutionServiceTest {
 			ControlComponentPublicKeysConfigService.class);
 	private static final ZeroKnowledgeProof zeroKnowledgeProofServiceMock = mock(ZeroKnowledgeProof.class);
 	private static final GenVerCardSetKeysAlgorithm GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM =
-			new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal());
+			new GenVerCardSetKeysAlgorithm(ElGamalFactory.createElGamal(), zeroKnowledgeProofServiceMock);
 	private static final SetupTallyEBAlgorithm SETUP_TALLY_EB_ALGORITHM = new SetupTallyEBAlgorithm(HashFactory.createHash(),
-			ElGamalFactory.createElGamal(),
-			zeroKnowledgeProofServiceMock);
+			ElGamalFactory.createElGamal(), zeroKnowledgeProofServiceMock);
 
 	private static final VotingCardSetRepository votingCardSetRepositoryMock = mock(VotingCardSetRepository.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
@@ -135,6 +143,9 @@ class ElectoralBoardConstitutionServiceTest {
 		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
 
+		final ZqGroup zqGroup = controlComponentPublicKeysList.get(0).ccmjSchnorrProofs().getGroup();
+		when(zeroKnowledgeProofServiceMock.genSchnorrProof(any(), any(), anyList())).thenReturn(
+				new SchnorrProof(ZqElement.create(3, zqGroup), ZqElement.create(2, zqGroup)));
 		when(zeroKnowledgeProofServiceMock.verifySchnorrProof(any(), any(), any())).thenReturn(true);
 
 		Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve("OFFLINE"));
@@ -152,9 +163,16 @@ class ElectoralBoardConstitutionServiceTest {
 		final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(
 				electoralBoardHashesPayloadFileRepository);
 
+		final PrimesMappingTableService primesMappingTableServiceMock = mock(PrimesMappingTableService.class);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup(), 1);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+		when(primesMappingTableServiceMock.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
+
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(votingCardSetRepositoryMock,
-				ballotBoxRepositoryMock, electionEventContextPayloadService, electionEventServiceMock, signatureKeystoreServiceSdmConfigEBMock,
-				electoralBoardHashesPayloadService);
+				ballotBoxRepositoryMock, electionEventContextPayloadService, electionEventServiceMock, primesMappingTableServiceMock,
+				signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
@@ -162,8 +180,8 @@ class ElectoralBoardConstitutionServiceTest {
 				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock);
 	}
 
-	@DisplayName("constitutes successfully and persists the payloads.")
 	@Test
+	@DisplayName("constitutes successfully and persists the payloads.")
 	void constituteHappyPath() {
 		assertDoesNotThrow(() -> electoralBoardConstitutionService.constitute(ELECTION_EVENT_ID, PASSWORDS, HASHES));
 
@@ -173,11 +191,11 @@ class ElectoralBoardConstitutionServiceTest {
 
 		assertTrue(Files.exists(
 				pathResolver.resolveOfflinePath(ELECTION_EVENT_ID)
-						.resolve("electoralBoardHashesPayload.json")));
+						.resolve("setupComponentElectoralBoardHashesPayload.json")));
 	}
 
-	@DisplayName("provided with non-valid election event id or null arguments throws.")
 	@Test
+	@DisplayName("provided with non-valid election event id or null arguments throws.")
 	void nonValidArguments() {
 		assertAll(
 				() -> assertThrows(NullPointerException.class, () -> electoralBoardConstitutionService.constitute(null, PASSWORDS, HASHES)),

@@ -56,34 +56,33 @@ public final class ShamirShareSerializer implements ShareSerializer {
 	 * @return the byte[] representation of the {@link Share}
 	 */
 	public byte[] toByteArray(final Share share) {
-		final ShamirShare shamirShare;
 
-		if (share instanceof ShamirShare) {
-			shamirShare = (ShamirShare) share;
+		if (share instanceof ShamirShare shamirShare) {
+			// In case the Share is of type MultipleSharesContainer, we have to use its serialization method. This is because the serialization
+			// depends on the points, which the MultipleSharesContainer does not have.
+			try {
+				return share.serialize();
+			} catch (final UnsupportedOperationException e) {
+				LOGGER.info("{} does not have a serialize method, default shamir serialization will be used.", share.getClass().getName());
+			}
+
+			final BigInteger modulus = shamirShare.getModulus();
+			final ByteBuffer bb = ByteBuffer.allocate(calculateLength(shamirShare)).putInt(shamirShare.getNumberOfSecrets())
+					.putInt(shamirShare.getNumberOfParts()).putInt(shamirShare.getThreshold()).putShort(byteLength(modulus))
+					.put(modulus.toByteArray())
+					.putInt(shamirShare.getSecretLength());
+
+			for (int i = 0; i < shamirShare.getNumberOfSecrets(); i++) {
+				final Point point = shamirShare.getPoints().get(i);
+
+				bb.putShort(byteLength(point.x())).put(point.x().toByteArray()).putShort(byteLength(point.y())).put(point.y().toByteArray());
+			}
+
+			return bb.array();
 		} else {
 			throw new IllegalArgumentException("Incompatible Share type: " + share.getClass().getName());
 		}
 
-		// In case the Share is of type MultipleSharesContainer, we have to use its serialization method. This is because the serialization
-		// depends on the points, which the MultipleSharesContainer does not have.
-		try {
-			return share.serialize();
-		} catch (final UnsupportedOperationException e) {
-			LOGGER.info("{} does not have a serialize method, default shamir serialization will be used.", share.getClass().getName());
-		}
-
-		final BigInteger modulus = shamirShare.getModulus();
-		final ByteBuffer bb = ByteBuffer.allocate(calculateLength(shamirShare)).putInt(shamirShare.getNumberOfSecrets())
-				.putInt(shamirShare.getNumberOfParts()).putInt(shamirShare.getThreshold()).putShort(byteLength(modulus)).put(modulus.toByteArray())
-				.putInt(shamirShare.getSecretLength());
-
-		for (int i = 0; i < shamirShare.getNumberOfSecrets(); i++) {
-			final Point point = shamirShare.getPoints().get(i);
-
-			bb.putShort(byteLength(point.x())).put(point.x().toByteArray()).putShort(byteLength(point.y())).put(point.y().toByteArray());
-		}
-
-		return bb.array();
 	}
 
 	/**

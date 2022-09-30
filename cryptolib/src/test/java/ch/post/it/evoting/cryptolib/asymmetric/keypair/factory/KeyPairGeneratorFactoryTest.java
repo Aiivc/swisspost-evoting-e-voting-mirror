@@ -8,7 +8,7 @@ import static ch.post.it.evoting.cryptolib.primitives.securerandom.configuration
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.any;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
@@ -195,14 +195,11 @@ class KeyPairGeneratorFactoryTest {
 
 	private static ConfigSecureRandomAlgorithmAndProvider getOsDependentSecureRandomAlgorithmAndProvider() {
 
-		switch (OperatingSystem.current()) {
-		case WINDOWS:
-			return PRNG_SUN_MSCAPI;
-		case UNIX:
-			return NATIVE_PRNG_SUN;
-		default:
-			throw new CryptoLibException("OS not supported");
-		}
+		return switch (OperatingSystem.current()) {
+			case WINDOWS -> PRNG_SUN_MSCAPI;
+			case UNIX -> NATIVE_PRNG_SUN;
+			default -> throw new CryptoLibException("OS not supported");
+		};
 	}
 
 	@Test

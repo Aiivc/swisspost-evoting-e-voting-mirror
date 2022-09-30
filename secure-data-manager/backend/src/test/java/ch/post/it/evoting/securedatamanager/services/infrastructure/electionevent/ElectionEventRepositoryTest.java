@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import com.orientechnologies.common.exception.OException;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseFixture;
 
 /**

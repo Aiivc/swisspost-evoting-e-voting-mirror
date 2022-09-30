@@ -9,53 +9,35 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.util.List;
 import java.util.Objects;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
-import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 @JsonDeserialize(using = ControlComponentLCCSharePayloadDeserializer.class)
-@JsonPropertyOrder({ "encryptionGroup", "longChoiceReturnCodesShare", "requestId", "signature" })
+@JsonPropertyOrder({ "encryptionGroup", "longChoiceReturnCodesShare", "signature" })
 public class ControlComponentLCCSharePayload implements SignedPayload {
 
-	@JsonProperty
 	private final GqGroup encryptionGroup;
 
-	@JsonProperty
 	private final LongChoiceReturnCodesShare longChoiceReturnCodesShare;
 
-	@JsonProperty
-	private final String requestId;
-
-	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
-	@JsonCreator
 	public ControlComponentLCCSharePayload(
-			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
-			@JsonProperty("longChoiceReturnCodesShare")
 			final LongChoiceReturnCodesShare longChoiceReturnCodesShare,
-			@JsonProperty("requestId")
-			final String requestId,
-			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
-
-		this(encryptionGroup, longChoiceReturnCodesShare, requestId);
+		this(encryptionGroup, longChoiceReturnCodesShare);
 		this.signature = checkNotNull(signature);
 	}
 
-	public ControlComponentLCCSharePayload(final GqGroup encryptionGroup, final LongChoiceReturnCodesShare longChoiceReturnCodesShare,
-			final String requestId) {
+	public ControlComponentLCCSharePayload(final GqGroup encryptionGroup, final LongChoiceReturnCodesShare longChoiceReturnCodesShare) {
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		this.longChoiceReturnCodesShare = checkNotNull(longChoiceReturnCodesShare);
-		this.requestId = checkNotNull(requestId);
 
 		checkArgument(encryptionGroup.equals(longChoiceReturnCodesShare.longChoiceReturnCodeShare().getGroup()),
 				"The groups of the longChoiceReturnCodesShare and the control component LCC share must be equal.");
@@ -67,10 +49,6 @@ public class ControlComponentLCCSharePayload implements SignedPayload {
 
 	public LongChoiceReturnCodesShare getLongChoiceReturnCodesShare() {
 		return longChoiceReturnCodesShare;
-	}
-
-	public String getRequestId() {
-		return requestId;
 	}
 
 	@Override
@@ -85,9 +63,7 @@ public class ControlComponentLCCSharePayload implements SignedPayload {
 
 	@Override
 	public List<Hashable> toHashableForm() {
-		return List.of(encryptionGroup,
-				longChoiceReturnCodesShare,
-				HashableString.from(requestId));
+		return List.of(encryptionGroup, longChoiceReturnCodesShare);
 	}
 
 	@Override
@@ -101,12 +77,11 @@ public class ControlComponentLCCSharePayload implements SignedPayload {
 		final ControlComponentLCCSharePayload that = (ControlComponentLCCSharePayload) o;
 		return encryptionGroup.equals(that.encryptionGroup) &&
 				longChoiceReturnCodesShare.equals(that.longChoiceReturnCodesShare) &&
-				requestId.equals(that.requestId) &&
 				Objects.equals(signature, that.signature);
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(encryptionGroup, longChoiceReturnCodesShare, requestId, signature);
+		return Objects.hash(encryptionGroup, longChoiceReturnCodesShare, signature);
 	}
 }

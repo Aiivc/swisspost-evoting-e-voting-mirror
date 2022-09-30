@@ -21,7 +21,7 @@ public interface SmartCardService {
 	 * @param signingPrivateKey the {@link PrivateKey} used to sign.
 	 * @throws SmartcardException
 	 */
-	void write(final Share share, final String name, final String oldPinPuk, final String newPinPuk, final PrivateKey signingPrivateKey)
+	void write(final Share share, final String name, final Integer indexOfShare, final String oldPinPuk, final String newPinPuk, final PrivateKey signingPrivateKey)
 			throws SmartcardException;
 
 	/**
@@ -47,6 +47,6 @@ public interface SmartCardService {
 	 * @return the label written to the smartcard
 	 * @throws SmartcardException
 	 */
-	String readSmartcardLabel() throws SmartcardException;
+	String readSmartcardLabel(String label) throws SmartcardException;
 
 }

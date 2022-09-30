@@ -1,0 +1,26 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+@use "sass:map";
+@use "styles/bootstrap-overrides" as app;
+
+.btn {
+  --#{app.$prefix}btn-hover-border-color: transparent;
+  --#{app.$prefix}btn-active-border-color: transparent;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: map.get(app.$spacers, 2);
+
+  &.aligned-with-text {
+    margin-right: calc(-1 * var(--bs-btn-padding-x));
+    margin-left: calc(-1 * var(--bs-btn-padding-x));
+  }
+}
+
+.btn-check:focus + .btn,
+.btn:focus {
+  color: var(--bs-btn-color);
+  background-color: var(--bs-btn-bg);
+}

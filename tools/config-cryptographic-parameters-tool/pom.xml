@@ -6,12 +6,12 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.15.3.0</version>
+		<version>1.0.0.0</version>
 		<relativePath>../../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>config-cryptographic-parameters-tool</artifactId>
-	<version>0.15.3.0</version>
+	<version>1.0.0.0</version>
 	<name>Config Cryptographic Parameter Tool</name>
 	<description>Command Line Tool for generating verifiable encryption parameters and selecting primes to encode voting
 		options
@@ -19,10 +19,6 @@
 
 	<dependencies>
 		<!-- Internal project dependencies -->
-		<dependency>
-			<groupId>ch.post.it.evoting.cryptolib</groupId>
-			<artifactId>cryptolib</artifactId>
-		</dependency>
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>jcl-over-slf4j</artifactId>
@@ -114,6 +110,10 @@
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ch.post.it.evoting.domain</groupId>
+			<artifactId>domain</artifactId>
 		</dependency>
 
 	</dependencies>

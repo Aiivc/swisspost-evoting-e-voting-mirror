@@ -96,7 +96,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		responseQueue = String.format("%s%s", CREATE_LVCC_SHARE_HASH_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
+	@RabbitListener(queues = CREATE_LVCC_SHARE_HASH_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 		final String correlationId = message.getMessageProperties().getCorrelationId();
 		checkNotNull(correlationId, "Correlation Id must not be null");
@@ -202,7 +202,8 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final ControlComponenthlVCCPayload payload = new ControlComponenthlVCCPayload(encryptionGroup, nodeId,
 				createLVCCShareOutput.getHashedLongVoteCasteReturnCodeShare(), confirmationKey);
 
-		sign(payload);
+		payload.setSignature(getPayloadSignature(payload));
+		LOGGER.info("Successfully signed Control Component hlVCC payload. [contextIds: {}]", contextIds);
 		return serialize(payload);
 	}
 
@@ -214,7 +215,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		}
 	}
 
-	private void sign(final ControlComponenthlVCCPayload payload) {
+	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponenthlVCCPayload payload) {
 		final ContextIds contextIds = payload.getConfirmationKey().contextIds();
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponenthlVCC(nodeId, contextIds.electionEventId(),
 				contextIds.verificationCardSetId(), contextIds.verificationCardId());
@@ -223,10 +224,10 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		try {
 			signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Couldn't sign payload [contextIds: %s, nodeId: %s]", contextIds, nodeId), e);
+			throw new IllegalStateException(String.format("Failed to generate payload signature [contextIds: %s, nodeId: %s]", contextIds, nodeId),
+					e);
 		}
-		LOGGER.info("Generated signature for Long Return Codes Share payload. [contextIds: {}]", contextIds);
-		payload.setSignature(new CryptoPrimitivesSignature(signature));
+		return new CryptoPrimitivesSignature(signature);
 	}
 
 }

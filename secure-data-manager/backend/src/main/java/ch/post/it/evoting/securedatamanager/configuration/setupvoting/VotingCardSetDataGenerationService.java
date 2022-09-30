@@ -17,15 +17,18 @@ import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
+import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
+import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -37,26 +40,29 @@ public class VotingCardSetDataGenerationService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDataGenerationService.class);
 
 	private final GenCMTableAlgorithm genCMTableAlgorithm;
+	private final BallotConfigService ballotConfigService;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final SetupKeyPairService setupKeyPairService;
 	private final VotingCardSetRepository votingCardSetRepository;
-	private final EncryptionParametersService encryptionParametersService;
+	private final EncryptionParametersConfigService encryptionParametersConfigService;
 	private final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm;
 	private final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService;
 
 	public VotingCardSetDataGenerationService(
 			final GenCMTableAlgorithm genCMTableAlgorithm,
+			final BallotConfigService ballotConfigService,
 			final BallotBoxRepository ballotBoxRepository,
 			final SetupKeyPairService setupKeyPairService,
 			final VotingCardSetRepository votingCardSetRepository,
-			final EncryptionParametersService encryptionParametersService,
+			final EncryptionParametersConfigService encryptionParametersConfigService,
 			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService) {
 		this.genCMTableAlgorithm = genCMTableAlgorithm;
+		this.ballotConfigService = ballotConfigService;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.setupKeyPairService = setupKeyPairService;
 		this.votingCardSetRepository = votingCardSetRepository;
-		this.encryptionParametersService = encryptionParametersService;
+		this.encryptionParametersConfigService = encryptionParametersConfigService;
 		this.combineEncLongCodeSharesAlgorithm = combineEncLongCodeSharesAlgorithm;
 		this.encryptedNodeLongReturnCodeSharesService = encryptedNodeLongReturnCodeSharesService;
 	}
@@ -74,7 +80,11 @@ public class VotingCardSetDataGenerationService {
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);
 
+		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
 		final String verificationCardSetId = getVerificationCardSetId(electionEventId, votingCardSetId);
+		final String ballotId = getBallotId(votingCardSetId);
+		final int numberOfVotingOptions = getNumberOfVotingOptions(electionEventId, ballotId);
+		final int numberOfEligibleVoters = getNumberOfEligibleVoters(electionEventId, votingCardSetId);
 
 		// Load the node contributions
 		final EncryptedNodeLongReturnCodeShares encryptedNodeLongReturnCodeShares = encryptedNodeLongReturnCodeSharesService.load(electionEventId,
@@ -87,9 +97,12 @@ public class VotingCardSetDataGenerationService {
 
 		// Prepare and call CombineEncLongCodeShares algorithm
 		final CombineEncLongCodeSharesContext combineEncLongCodeSharesContext = new CombineEncLongCodeSharesContext.Builder()
+				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setSetupSecretKey(setupSecretKey)
+				.setNumberOfVotingOptions(numberOfVotingOptions)
+				.setNumberOfEligibleVoters(numberOfEligibleVoters)
 				.build();
 		final CombineEncLongCodeSharesInput combineEncLongCodeSharesInput = prepareCombineEncLongCodeSharesInput(
 				encryptedNodeLongReturnCodeShares);
@@ -98,13 +111,11 @@ public class VotingCardSetDataGenerationService {
 		LOGGER.info("Encrypted long return code shares successfully combined. [electionEventId: {}, votingCardSetId: {}, verificationCardSetId: {}]",
 				electionEventId, votingCardSetId, verificationCardSetId);
 
-		final GqGroup encryptionGroup = encryptionParametersService.load(electionEventId);
-
 		// Prepare and call genCMTable algorithm
 		final GenCMTableContext genCMTableContext = new GenCMTableContext.Builder()
 				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
-				.setBallotId(getBallotId(votingCardSetId))
+				.setBallotId(ballotId)
 				.setVerificationCardSetId(verificationCardSetId)
 				.setSetupSecretKey(setupSecretKey)
 				.build();
@@ -141,6 +152,20 @@ public class VotingCardSetDataGenerationService {
 		final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
 		checkState(ballotBoxId != null, "No ballot box found for voting card set. [votingCardSetId: %s]", votingCardSetId);
 		return ballotBoxRepository.getBallotId(ballotBoxId);
+	}
+
+	private int getNumberOfVotingOptions(final String electionEventId, final String ballotId) {
+		final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
+		return new CombinedCorrectnessInformation(ballot).getTotalNumberOfVotingOptions();
+	}
+
+	private int getNumberOfEligibleVoters(final String electionEventId, final String votingCardSetId) {
+		try {
+			return votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
+		} catch (final ResourceNotFoundException e) {
+			throw new IllegalStateException(
+					String.format("No voting card set found. [electionEventId: %s, votingCardSetId: %s]", electionEventId, votingCardSetId));
+		}
 	}
 
 	private CombineEncLongCodeSharesInput prepareCombineEncLongCodeSharesInput(

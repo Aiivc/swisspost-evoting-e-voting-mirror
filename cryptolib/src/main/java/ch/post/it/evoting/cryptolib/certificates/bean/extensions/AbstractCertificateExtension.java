@@ -25,10 +25,8 @@ public abstract class AbstractCertificateExtension {
 	@Override
 	public boolean equals(final Object obj) {
 
-		if (obj instanceof AbstractCertificateExtension) {
-			final AbstractCertificateExtension certExtensionObj = (AbstractCertificateExtension) obj;
-
-			return getExtensionType() == certExtensionObj.getExtensionType();
+		if (obj instanceof AbstractCertificateExtension abstractCertificateExtension) {
+			return getExtensionType() == abstractCertificateExtension.getExtensionType();
 		}
 
 		return false;

@@ -44,7 +44,6 @@ class ControlComponentLCCSharePayloadTest extends MapperSetUp {
 
 	@BeforeAll
 	static void setUpAll() {
-		final String requestId = "4";
 		final GqGroup gqGroup = SerializationUtils.getGqGroup();
 		final GroupVector<GqElement, GqGroup> longChoiceCodes = SerializationUtils.getLongChoiceCodes(2);
 		final ExponentiationProof exponentiationProof = SerializationUtils.createExponentiationProof();
@@ -57,7 +56,7 @@ class ControlComponentLCCSharePayloadTest extends MapperSetUp {
 		final LongChoiceReturnCodesShare payload = new LongChoiceReturnCodesShare(electionEventId, verificationCardSetId,
 				verificationCardId, NODE_ID, longChoiceCodes, exponentiationProof);
 
-		controlComponentLCCSharePayload = new ControlComponentLCCSharePayload(gqGroup, payload, requestId, signature);
+		controlComponentLCCSharePayload = new ControlComponentLCCSharePayload(gqGroup, payload, signature);
 
 		// Create expected Json.
 		rootNode = mapper.createObjectNode();
@@ -78,7 +77,6 @@ class ControlComponentLCCSharePayloadTest extends MapperSetUp {
 		payloadNode.set("exponentiationProof", exponentiationProofNode);
 
 		rootNode.set("longChoiceReturnCodesShare", payloadNode);
-		rootNode.put("requestId", requestId);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);

@@ -110,7 +110,7 @@ class GenEncLongCodeShareControllerITTest extends IntegrationTestSupport {
 
 		String chunkCount = "1";
 		await()
-				.atMost(3, TimeUnit.SECONDS)
+				.atMost(30, TimeUnit.SECONDS)
 				.pollDelay(100, TimeUnit.MILLISECONDS)
 				.until(() -> Objects.equals((webTestClient.get()
 						.uri(uriBuilder -> uriBuilder

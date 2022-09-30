@@ -7,7 +7,6 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.Mockito.mockStatic;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -18,16 +17,14 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.mockito.MockedStatic;
 
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
+@SecurityLevelTestingOnly
 @DisplayName("Factorize with")
 class FactorizeServiceTest {
 
@@ -40,20 +37,17 @@ class FactorizeServiceTest {
 	@BeforeAll
 	public static void setUpAll() {
 		factorizeService = new FactorizeService();
+		// Set up a GqGroup and valid primes encoding the voting options.
+		gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
+		encodingPrimes = Stream.of(3, 7, 17, 37)
+				.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value, gqGroup))
+				.collect(GroupVector.toGroupVector());
 
-		try (MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			// Set up a GqGroup and valid primes encoding the voting options.
-			gqGroup = new GqGroup(BigInteger.valueOf(47), BigInteger.valueOf(23), BigInteger.valueOf(2));
-			encodingPrimes = Stream.of(BigInteger.valueOf(3), BigInteger.valueOf(7), BigInteger.valueOf(17), BigInteger.valueOf(37))
-					.map(value -> PrimeGqElementFactory.fromValue(value, gqGroup)).collect(GroupVector.toGroupVector());
+		// Create a message x to be factorized.
+		x = GqElementFactory.fromValue(BigInteger.valueOf(21), gqGroup);
 
-			// Create a message x to be factorized.
-			x = GqElementFactory.fromValue(BigInteger.valueOf(21), gqGroup);
-
-			// Expected number of factors for message x (3 * 7 = 21).
-			psi = 2;
-		}
+		// Expected number of factors for message x (3 * 7 = 21).
+		psi = 2;
 	}
 
 	@Test
@@ -62,8 +56,8 @@ class FactorizeServiceTest {
 		final GroupVector<PrimeGqElement, GqGroup> factors = factorizeService.factorize(x, encodingPrimes, psi);
 		assertEquals(psi, factors.size());
 
-		final GroupVector<PrimeGqElement, GqGroup> expectedFactors = Stream.of(BigInteger.valueOf(3), BigInteger.valueOf(7))
-				.map(value -> PrimeGqElementFactory.fromValue(value, gqGroup))
+		final GroupVector<PrimeGqElement, GqGroup> expectedFactors = Stream.of(3, 7)
+				.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value, gqGroup))
 				.collect(GroupVector.toGroupVector());
 		assertEquals(expectedFactors, factors);
 	}
@@ -109,15 +103,12 @@ class FactorizeServiceTest {
 	@Test
 	@DisplayName("x and encoding primes from different groups throws IllegalArgumentException")
 	void factorizeXEncodingPrimesDiffGroup() {
-		try (MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			final GqGroup otherGqGroup = new GqGroup(BigInteger.valueOf(23), BigInteger.valueOf(11), BigInteger.valueOf(2));
-			final GqElement otherX = GqElementFactory.fromValue(BigInteger.valueOf(4), otherGqGroup);
+		final GqGroup otherGqGroup = new GqGroup(BigInteger.valueOf(23), BigInteger.valueOf(11), BigInteger.valueOf(2));
+		final GqElement otherX = GqElementFactory.fromValue(BigInteger.valueOf(4), otherGqGroup);
 
-			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-					() -> factorizeService.factorize(otherX, encodingPrimes, psi));
-			assertEquals("The element x and the encoding primes must be part of the same group.", exception.getMessage());
-		}
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> factorizeService.factorize(otherX, encodingPrimes, psi));
+		assertEquals("The element x and the encoding primes must be part of the same group.", exception.getMessage());
 	}
 
 	@Test

@@ -23,10 +23,9 @@ import com.google.common.base.Preconditions;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -98,7 +97,7 @@ public class MixDecOfflineService {
 
 		final TallyComponentShufflePayload finalPayload = new TallyComponentShufflePayload(encryptionGroup, electionEventId, ballotBoxId,
 				mixDecOfflineOutput.getVerifiableShuffle(), mixDecOfflineOutput.getVerifiablePlaintextDecryption());
-		finalPayload.setSignature(signature(finalPayload, electionEventId, ballotBoxId));
+		finalPayload.setSignature(getPayloadSignature(finalPayload));
 
 		tallyComponentShufflePayloadFileRepository.savePayload(electionEventId, ballotId, ballotBoxId, finalPayload);
 		LOGGER.info("Final payload persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
@@ -106,7 +105,10 @@ public class MixDecOfflineService {
 		return finalPayload;
 	}
 
-	private CryptoPrimitivesSignature signature(final SignedPayload payload, final String electionEventId, final String ballotBoxId) {
+	private CryptoPrimitivesSignature getPayloadSignature(final TallyComponentShufflePayload payload) {
+		final String electionEventId = payload.getElectionEventId();
+		final String ballotBoxId = payload.getBallotBoxId();
+
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentShuffle(electionEventId, ballotBoxId);
 
 		try {
@@ -117,7 +119,7 @@ public class MixDecOfflineService {
 
 		} catch (final SignatureException se) {
 			throw new IllegalStateException(
-					String.format("Failed to sign payload [%s, %s]", payload.getClass().getSimpleName(), additionalContextData), se);
+					String.format("Failed to generate payload signature [%s, %s]", payload.getClass().getSimpleName(), additionalContextData), se);
 		}
 	}
 }

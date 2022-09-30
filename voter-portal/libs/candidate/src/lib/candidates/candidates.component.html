@@ -1,0 +1,32 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<ul
+    *ngIf="candidateSeats.length"
+    class="candidates list-group list-group-flush"
+>
+  <li
+      *ngFor="let seat of candidateSeats; index as i"
+      class="candidates--container list-group-item bg-transparent"
+  >
+    <div class="candidate row gap-3 gap-md-0">
+      <div class="col-md-9">
+        <swp-candidate-details
+            [candidate]="getCandidate(i)"
+            [candidatePlaceholder]="getCandidatePlaceholder(i)"
+            [showAllDetails]="showCandidateDetails"
+            [headingLevel]="electionContest.hasListQuestion ? 4 : 3"
+            [headingDisplayLevel]="5"
+            [screenReaderLabel]="getScreenReaderLabel(i)"
+        ></swp-candidate-details>
+      </div>
+
+      <div class="col">
+        <ng-container
+            [ngTemplateOutlet]="$any(rightColumnTemplate)"
+            [ngTemplateOutletContext]="getTemplateContext(i)"
+        ></ng-container>
+      </div>
+    </div>
+  </li>
+</ul>

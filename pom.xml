@@ -5,7 +5,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>0.15.3.0</version>
+	<version>1.0.0.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -22,32 +22,33 @@
 		<module>voting-client-js</module>
 		<module>voter-portal</module>
 		<module>tools/tools-commons</module>
-		<module>tools/ech-counter</module>
 		<module>tools/ech-file-converter</module>
-		<module>tools/spf-generator</module>
-		<module>tools/integration-tools-packager</module>
 		<module>tools/config-cryptographic-parameters-tool</module>
 		<module>tools/config-tenant</module>
 		<module>tools/config-platformroot</module>
+		<module>tools/xml-signer</module>
 		<module>database</module>
+		<module>end-to-end</module>
 	</modules>
 
 	<properties>
 		<jacoco.version>0.8.8</jacoco.version>
 
+		<maven.compiler.source>17</maven.compiler.source>
+		<maven.compiler.target>17</maven.compiler.target>
 		<maven.compiler.release>17</maven.compiler.release>
 
 		<maven-deploy-plugin.version>3.0.0-M2</maven-deploy-plugin.version>
 
 		<maven-enforcer-plugin.version>3.0.0</maven-enforcer-plugin.version>
 		<maven-enforcer-plugin.requiredJavaVersion>[17.0.3]</maven-enforcer-plugin.requiredJavaVersion>
-		<maven-enforcer-plugin.requiredMavenVersion>3.8.5</maven-enforcer-plugin.requiredMavenVersion>
+		<maven-enforcer-plugin.requiredMavenVersion>3.8.6</maven-enforcer-plugin.requiredMavenVersion>
 		<maven-javadoc-plugin.version>3.3.2</maven-javadoc-plugin.version>
 		<maven-release-plugin.version>3.0.0-M5</maven-release-plugin.version>
 		<spring-boot-maven-plugin.version>2.7.0</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2022-07-26T17:50:53+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2022-09-30T16:41:43+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->
@@ -59,6 +60,9 @@
 		<sonar.coverage.exclusions>**/test/**/*,**/tests/**/*</sonar.coverage.exclusions>
 		<sonar.java.source>${maven.compiler.release}</sonar.java.source>
 		<sonar.java.target>${maven.compiler.release}</sonar.java.target>
+		<sonar.issue.ignore.multicriteria>e1</sonar.issue.ignore.multicriteria>
+		<sonar.issue.ignore.multicriteria.e1.ruleKey>css:S4667</sonar.issue.ignore.multicriteria.e1.ruleKey>
+		<sonar.issue.ignore.multicriteria.e1.resourceKey>**/*.scss</sonar.issue.ignore.multicriteria.e1.resourceKey>
 		<skip.it>false</skip.it>
 	</properties>
 
@@ -133,9 +137,6 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<version>${spring-boot-maven-plugin.version}</version>
-				<configuration>
-					<skip>${skip.it}</skip>
-				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

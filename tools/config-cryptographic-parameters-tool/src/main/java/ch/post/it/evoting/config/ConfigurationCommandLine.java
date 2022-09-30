@@ -6,9 +6,8 @@ package ch.post.it.evoting.config;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Service;
 
-import ch.post.it.evoting.config.commands.encryptionparameters.EncryptionParametersCommandProcessor;
+import ch.post.it.evoting.config.commands.encryptionparametersandprimes.EncryptionParametersAndPrimesCommandProcessor;
 import ch.post.it.evoting.config.commands.keystore.KeyStoreCommandProcessor;
-import ch.post.it.evoting.config.commands.primes.PrimeGroupCommandProcessor;
 
 /**
  * Main class in charge of dispatching the main mutually exclusive commands to the relate command processor.
@@ -17,16 +16,11 @@ import ch.post.it.evoting.config.commands.primes.PrimeGroupCommandProcessor;
 public class ConfigurationCommandLine implements CommandLineRunner {
 
 	private final KeyStoreCommandProcessor keyStoreCommandProcessor;
-	private final EncryptionParametersCommandProcessor encryptionParametersCommandProcessor;
-	private final PrimeGroupCommandProcessor primeGroupCommandProcessor;
+	private final EncryptionParametersAndPrimesCommandProcessor encryptionParametersAndPrimesCommandProcessor;
 
-	public ConfigurationCommandLine(final KeyStoreCommandProcessor keyStoreCommandProcessor,
-			final EncryptionParametersCommandProcessor encryptionParametersCommandProcessor,
-			final PrimeGroupCommandProcessor primeGroupCommandProcessor) {
-
+	public ConfigurationCommandLine(final KeyStoreCommandProcessor keyStoreCommandProcessor, final EncryptionParametersAndPrimesCommandProcessor encryptionParametersAndPrimesCommandProcessor) {
 		this.keyStoreCommandProcessor = keyStoreCommandProcessor;
-		this.encryptionParametersCommandProcessor = encryptionParametersCommandProcessor;
-		this.primeGroupCommandProcessor = primeGroupCommandProcessor;
+		this.encryptionParametersAndPrimesCommandProcessor = encryptionParametersAndPrimesCommandProcessor;
 	}
 
 	@Override
@@ -44,11 +38,8 @@ public class ConfigurationCommandLine implements CommandLineRunner {
 		case HELP:
 			// Nothing to do, is done inside MainParametersProcessor.process
 			break;
-		case GEN_ENCRYPTION_PARAM:
-			encryptionParametersCommandProcessor.accept(parameters);
-			break;
-		case GEN_PRIME_GROUP_MEMBERS:
-			primeGroupCommandProcessor.accept(parameters);
+		case GEN_ENCRYPTION_AND_PRIMES_PARAM:
+			encryptionParametersAndPrimesCommandProcessor.accept(parameters);
 			break;
 		case GEN_KEY_STORE:
 			keyStoreCommandProcessor.accept(parameters);

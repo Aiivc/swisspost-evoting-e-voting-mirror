@@ -12,8 +12,6 @@ import java.math.BigInteger;
 import java.util.List;
 import java.util.Objects;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
-import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
@@ -28,42 +26,28 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 @JsonDeserialize(using = ControlComponenthlVCCSharePayloadDeserializer.class)
 public class ControlComponenthlVCCPayload implements SignedPayload {
 
-	@JsonProperty
 	private final GqGroup encryptionGroup;
 
-	@JsonProperty
 	private final int nodeId;
 
-	@JsonProperty
 	private final String hashLongVoteCastCodeShare;
 
-	@JsonProperty
-	private ConfirmationKey confirmationKey;
+	private final ConfirmationKey confirmationKey;
 
-	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
-	@JsonCreator
 	public ControlComponenthlVCCPayload(
-			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
-			@JsonProperty("nodeId")
 			final int nodeId,
-			@JsonProperty("hashLongVoteCastCodeShare")
 			final String hashLongVoteCastCodeShare,
-			@JsonProperty("confirmationKey")
 			final ConfirmationKey confirmationKey,
-			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
-
 		this(encryptionGroup, nodeId, hashLongVoteCastCodeShare, confirmationKey);
-
 		this.signature = checkNotNull(signature);
 	}
 
 	public ControlComponenthlVCCPayload(final GqGroup encryptionGroup, final int nodeId, final String hashLongVoteCastCodeShare,
 			final ConfirmationKey confirmationKey) {
-
 		this.encryptionGroup = checkNotNull(encryptionGroup);
 		checkArgument(NODE_IDS.contains(nodeId), "The node id must be part of the known node ids. [nodeId: %s]", nodeId);
 		this.nodeId = nodeId;

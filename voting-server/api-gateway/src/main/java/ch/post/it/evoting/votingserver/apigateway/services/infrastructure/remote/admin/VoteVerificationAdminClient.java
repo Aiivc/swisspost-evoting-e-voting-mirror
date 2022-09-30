@@ -22,7 +22,7 @@ import retrofit2.http.Path;
 public interface VoteVerificationAdminClient {
 
 	@POST("api/v1/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
-	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
 	Call<Void> saveReturnCodesMappingTable(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,

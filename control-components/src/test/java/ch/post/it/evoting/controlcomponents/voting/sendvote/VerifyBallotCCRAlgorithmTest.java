@@ -13,6 +13,7 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
 import java.util.Collections;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -25,12 +26,16 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -56,7 +61,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	private static VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
 	private final Random random = RandomFactory.createRandom();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private ReturnCodesNodeContext context;
+	private VerifyBallotCCRContext context;
 	private VerifyBallotCCRInput input;
 	private String electionEventId;
 	private String verificationCardSetId;
@@ -71,7 +76,11 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	void setUp() {
 		electionEventId = random.genRandomBase16String(l_ID).toLowerCase();
 		verificationCardSetId = random.genRandomBase16String(l_ID).toLowerCase();
-		context = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, gqGroup);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
+				1);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+		context = new VerifyBallotCCRContext(NODE_ID, electionEventId, verificationCardSetId, primesMappingTable);
 
 		builder = new VerifyBallotCCRInput.Builder();
 		final String verificationCardId = random.genRandomBase16String(l_ID).toLowerCase();
@@ -112,7 +121,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA, 10, 900);
+				verificationCardSetEntity, false, DELTA, 10, 900, new byte[] {});
 		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
@@ -131,7 +140,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(
 				verificationCardSetEntity);
 		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA, 10, 900);
+				verificationCardSetEntity, false, DELTA, 10, 900, new byte[] {});
 		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
@@ -157,7 +166,12 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("context and input with different groups throws IllegalArgumentException")
 	void differentGroupContextInput() {
-		final ReturnCodesNodeContext otherContext = new ReturnCodesNodeContext(NODE_ID, electionEventId, verificationCardSetId, otherGqGroup);
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				otherGqGroup, 1);
+		final PrimesMappingTable otherPrimesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+		final VerifyBallotCCRContext otherContext = new VerifyBallotCCRContext(NODE_ID, electionEventId, verificationCardSetId,
+				otherPrimesMappingTable);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(otherContext, input));
@@ -174,7 +188,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(
 				verificationCardSetEntity);
 		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA, 10, 900);
+				verificationCardSetEntity, false, DELTA, 10, 900, new byte[] {});
 		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -192,7 +206,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA, 10, 900);
+				verificationCardSetEntity, false, DELTA, 10, 900, new byte[] {});
 		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 		final ElGamalMultiRecipientCiphertext diff = elGamalGenerator.genRandomCiphertext(PHI + 1);
@@ -212,7 +226,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 		verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA + 1, 10, 900);
+				verificationCardSetEntity, false, DELTA + 1, 10, 900, new byte[] {});
 		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,

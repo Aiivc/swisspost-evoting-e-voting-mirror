@@ -50,10 +50,11 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
@@ -67,27 +68,17 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.service.Conf
 
 import retrofit2.Call;
 import retrofit2.Response;
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-/**
- * JUnit for the class {@link ElectionEventService}.
- */
-
+@SecurityLevelTestingOnly
 @DisplayName("An electionEventService")
-@ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
+@ExtendWith(MockitoExtension.class)
 class ElectionEventServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-	private static final  GqGroup gqGroup = SerializationUtils.getGqGroup();
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 
+	private static GqGroup gqGroup;
 	private static ElGamalMultiRecipientKeyPair keyPair;
-
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	@Spy
 	private final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
@@ -97,7 +88,7 @@ class ElectionEventServiceTest {
 	@Mock
 	private SetupKeyPairService setupKeyPairService;
 	@Mock
-	private EncryptionParametersService encryptionParametersServiceMock;
+	private EncryptionParametersPayloadService encryptionParametersPayloadServiceMock;
 	@Mock
 	private GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm;
 	@Mock
@@ -114,7 +105,7 @@ class ElectionEventServiceTest {
 
 	@BeforeAll
 	static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
+		gqGroup = SerializationUtils.getGqGroup();
 		keyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 	}
 
@@ -124,7 +115,7 @@ class ElectionEventServiceTest {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(true);
 		when(pathResolver.resolveOfflinePath(anyString())).thenReturn(Paths.get("test"));
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		when(genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(any())).thenReturn(keyPair);
 
 		doNothing().when(setupKeyPairService).save(anyString(), any());
@@ -149,7 +140,7 @@ class ElectionEventServiceTest {
 		Files.createDirectories(offlinePath);
 		when(pathResolver.resolveOfflinePath(anyString())).thenReturn(offlinePath);
 
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		when(genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(any())).thenReturn(keyPair);
 		when(configurationEntityStatusService.update(anyString(), anyString(), any())).thenReturn("");
 
@@ -183,7 +174,7 @@ class ElectionEventServiceTest {
 	void requestCCKeysInvalidTotalExpectedKeys() throws IOException {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
@@ -211,7 +202,7 @@ class ElectionEventServiceTest {
 	void requestCCKeysInvalidExpectedKeys() throws IOException {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
@@ -255,7 +246,7 @@ class ElectionEventServiceTest {
 	void requestCCKeysHappyPath() throws IOException {
 
 		when(controlComponentPublicKeysService.exist(anyString())).thenReturn(false);
-		when(encryptionParametersServiceMock.load(any())).thenReturn(gqGroup);
+		when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(any())).thenReturn(gqGroup);
 		ReflectionTestUtils.setField(electionEventService, "isVotingPortalEnabled", true);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads = ControlComponentConstants.NODE_IDS.stream()
@@ -275,9 +266,9 @@ class ElectionEventServiceTest {
 	private ControlComponentPublicKeysPayload createControlComponentPayload(final int nodeId) {
 		final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = SerializationUtils.getPublicKey();
 		final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = SerializationUtils.getPublicKey();
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(5);
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(2);
 		final ControlComponentPublicKeys controlComponentPublicKeys = new ControlComponentPublicKeys(nodeId, ccrChoiceReturnCodesEncryptionPublicKey,
-				ccmElectionPublicKey, schnorrProofs);
+				schnorrProofs, ccmElectionPublicKey, schnorrProofs);
 
 		return new ControlComponentPublicKeysPayload(gqGroup, ELECTION_EVENT_ID, controlComponentPublicKeys);
 	}

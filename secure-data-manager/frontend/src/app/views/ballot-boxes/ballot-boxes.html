@@ -55,15 +55,15 @@
 				<md-icon aria-label="{{'Decrypt' | translate}}" md-svg-src="assets/icons/ic_lock_open_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Decrypt</span>
 			</md-button>
-			<md-button aria-label="{{'Custom files' || translate}}"
+			<md-button aria-label="{{'Tally files generation' || translate}}"
 					   class="md-primary md-raised"
-					   id="generate_post-voting_outputs"
-					   ng-attr-title="{{getTextByBallotBoxSelected()}}"
-					   ng-click="generatePostVotingOutputs()"
-					   ng-disabled="isThereNoBBSelectedWithAppropiateStatus()"
-					   ng-if="generatePostVotingOutputsEnabled() && tableFilter === 'DECRYPTED'">
-				<md-icon aria-label="{{'Custom files' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
-				<span class="hide-xs" translate>Custom files</span>
+					   id="generate_tally_files"
+					   ng-attr-title="{{getTextTallyFilesGeneration()}}"
+					   ng-click="generateTallyFiles()"
+					   ng-disabled="!areAllBallotBoxesReadyForTallyFilesGeneration()"
+					   ng-if="tableFilter === 'DECRYPTED'">
+				<md-icon aria-label="{{'Tally files generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Tally files generation</span>
 			</md-button>
 		</div>
 		<div class="datatable-actions-auxiliary mbs">

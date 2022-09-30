@@ -68,7 +68,7 @@ class VerifyMixDecInputTest extends TestGroupSetup {
 		final ElectionEventContext electionEventContext = verifyMixDecOnlineHelper.createElectionEventContext(electionEventId, ballotBoxId, l);
 		electionPublicKey = electionEventContext.electionPublicKey();
 		ccmElectionPublicKeys = electionEventContext.combinedControlComponentPublicKeys().stream()
-				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		electoralBoardPublicKey = electionEventContext.electoralBoardPublicKey();
 	}

@@ -1,0 +1,26 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<swp-questions
+    [contest]="contestVerifyData?.contest"
+    [contestUserData]="contestVerifyData?.contestUserData"
+    [leftColumnTemplate]="answer"
+    [rightColumnTemplate]="choiceCode"
+    class="mt-bigger-big"
+></swp-questions>
+
+<ng-template #answer let-answer="answer" let-question="question">
+  <p *ngIf="answer" class="h4 mb-0 word-break">{{ answer }}</p>
+  <span class="visually-hidden" *ngIf="answer === question?.blankOption?.text">{{
+    'common.screenreader.nooptionselected' | translate
+    }}</span>
+</ng-template>
+
+<ng-template #choiceCode let-i="questionIndex">
+  <ng-container *ngIf="contestVerifyData?.choiceCodes as choiceCodes">
+    <span class="visually-hidden">{{
+      'verify.main.yourchoicecode' | translate
+      }}</span>
+    <p class="word-break ps-3 h4">{{ choiceCodes[i] }}</p>
+  </ng-container>
+</ng-template>

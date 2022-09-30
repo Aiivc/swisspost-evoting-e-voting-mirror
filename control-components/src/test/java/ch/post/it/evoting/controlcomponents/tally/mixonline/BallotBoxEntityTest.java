@@ -28,7 +28,7 @@ class BallotBoxEntityTest {
 	void constructWithValidParametersDoesNotThrow() {
 		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(32).toLowerCase();
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, true, 1, 10, 900);
+		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(ballotBoxId, verificationCardSetEntity, true, 1, 10, 900, new byte[] {});
 		assertEquals(ballotBoxId, ballotBoxEntity.getBallotBoxId());
 		assertEquals(verificationCardSetEntity, ballotBoxEntity.getVerificationCardSetEntity());
 		assertFalse(ballotBoxEntity.isMixed());

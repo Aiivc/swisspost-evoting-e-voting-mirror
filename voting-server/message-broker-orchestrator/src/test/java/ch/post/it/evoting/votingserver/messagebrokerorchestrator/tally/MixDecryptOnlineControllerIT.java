@@ -93,7 +93,7 @@ class MixDecryptOnlineControllerIT extends IntegrationTestSupport {
 				new TypeReference<>() {
 				});
 
-		final Resource shufflePayloadsResource = new ClassPathResource(MIX_DEC_ONLINE_PATH + "/mixnet-shuffle-payloads.json");
+		final Resource shufflePayloadsResource = new ClassPathResource(MIX_DEC_ONLINE_PATH + "/control-component-shuffle-payloads.json");
 		responseControlComponentShufflePayloads = domainMapper.readValue(shufflePayloadsResource.getFile(),
 				new TypeReference<>() {
 				});

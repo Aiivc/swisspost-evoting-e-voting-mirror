@@ -32,7 +32,7 @@ public class ControlComponentPartialDecryptPayloadDeserializer extends JsonDeser
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC, node.get("requestId").asText(), signature);
+		return new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC, signature);
 	}
 
 }

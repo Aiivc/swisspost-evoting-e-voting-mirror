@@ -47,9 +47,8 @@ public class CcmjElectionKeysService {
 			throw new UncheckedIOException(String.format("Failed to serialize ccmj election key pair. [electionEventId: %s]", electionEventId), e);
 		}
 
-		final CcmjElectionKeysEntity entityToSave = new CcmjElectionKeysEntity(ccmjElectionKeyPairBytes);
 		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
-		entityToSave.setElectionEventEntity(electionEventEntity);
+		final CcmjElectionKeysEntity entityToSave = new CcmjElectionKeysEntity(ccmjElectionKeyPairBytes, electionEventEntity);
 
 		return ccmjElectionKeysRepository.save(entityToSave);
 	}

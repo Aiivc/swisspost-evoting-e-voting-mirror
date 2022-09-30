@@ -6,7 +6,7 @@ ENV SPRING_RABBITMQ_SSL_ENABLED=true
 ENV KEYS_KEYSTORE_DIR=file://${keystore_location}
 
 COPY ./resources/ /data/appl/
-COPY ./target/control-components.jar /data/appl/control-components.jar
+COPY ./target/control-components-runnable.jar /data/appl/control-components.jar
 
 RUN chown -R evote:evote /data/appl/ && chmod u+x /data/appl/libs/* && chmod u+x /data/appl/healthcheck.sh
 

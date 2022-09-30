@@ -12,7 +12,7 @@ const ValidationTestData = require('./data/validation-data');
 const elGamal = require('../../src/elgamal');
 const cryptoPolicy = require('../../src/cryptopolicy');
 
-const expectedThrownMessage = 'Expected Q to have a length of 256 for group type ZP_2048_256; Found 2047';
+const expectedThrownMessage = 'Expected P to have a length of 2048 for group type ZP_2048_256; Found 3072';
 
 describe('The ElGamal cryptography module should be able to ...', function () {
 	let _elGamalService;

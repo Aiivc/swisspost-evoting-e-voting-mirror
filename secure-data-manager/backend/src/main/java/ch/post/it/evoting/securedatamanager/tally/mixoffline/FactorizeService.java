@@ -17,7 +17,7 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 
 @Service
-class FactorizeService {
+public class FactorizeService {
 
 	/**
 	 * Factorizes a group element {@code x} into its prime factors. Factorizing the element is efficient since the primes are small and the set of
@@ -31,7 +31,7 @@ class FactorizeService {
 	 * @param psi            the expected number of factors of {@code x}. In the range [1, 120].
 	 * @return a group vector of size {@code psi} containing the prime factors, picked from {@code encodingPrimes}, of message {@code x}.
 	 */
-	GroupVector<PrimeGqElement, GqGroup> factorize(final GqElement x, final GroupVector<PrimeGqElement, GqGroup> encodingPrimes, final int psi) {
+	public GroupVector<PrimeGqElement, GqGroup> factorize(final GqElement x, final GroupVector<PrimeGqElement, GqGroup> encodingPrimes, final int psi) {
 		checkNotNull(x);
 		checkNotNull(encodingPrimes);
 

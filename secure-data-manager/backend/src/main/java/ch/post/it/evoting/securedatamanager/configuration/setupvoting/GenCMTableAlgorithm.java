@@ -7,15 +7,16 @@ import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.SortedMap;
 import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.IntStream;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.primitives.Bytes;
@@ -37,12 +38,12 @@ import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
 import ch.post.it.evoting.cryptoprimitives.symmetric.SymmetricCiphertext;
 import ch.post.it.evoting.cryptoprimitives.utils.Conversions;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 
 /**
  * Implements the GenCMTable algorithm.
  */
 @Service
+@ConditionalOnProperty("role.isConfig")
 public class GenCMTableAlgorithm {
 
 	static final int OMEGA = MAXIMUM_NUMBER_OF_VOTING_OPTIONS;
@@ -54,19 +55,20 @@ public class GenCMTableAlgorithm {
 
 	private final KeyDerivation keyDerivation;
 	private final Hash hash;
-	private final BallotService ballotService;
+	private final BallotConfigService ballotConfigService;
 	private final Random random;
 	private final ElGamal elGamal;
 	private final Symmetric symmetric;
+
 	public GenCMTableAlgorithm(final KeyDerivation keyDerivation,
 			final Hash hash,
-			final BallotService ballotService,
+			final BallotConfigService ballotConfigService,
 			final Random random,
 			final ElGamal elGamal,
 			final Symmetric symmetric) {
 		this.keyDerivation = keyDerivation;
 		this.hash = hash;
-		this.ballotService = ballotService;
+		this.ballotConfigService = ballotConfigService;
 		this.random = random;
 		this.elGamal = elGamal;
 		this.symmetric = symmetric;
@@ -78,8 +80,8 @@ public class GenCMTableAlgorithm {
 	 *
 	 * @param context the {@link GenCMTableContext} containing necessary ids, keys and group. Non-null.
 	 * @param input   the {@link GenCMTableInput} containing all needed inputs. Non-null.
-	 * @return the Return Codes Mapping table, the short Choice Return Codes and the short Vote Cast Return Codes encapsulated in the {@link
-	 * GenCMTableOutput}.
+	 * @return the Return Codes Mapping table, the short Choice Return Codes and the short Vote Cast Return Codes encapsulated in the
+	 * {@link GenCMTableOutput}.
 	 * @throws NullPointerException     if context or input parameters are null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
@@ -108,8 +110,6 @@ public class GenCMTableAlgorithm {
 
 		final int N_E = input.getEncryptedPreChoiceReturnCodes().size();
 		final int n = input.getEncryptedPreChoiceReturnCodes().get(0).size();
-		final List<List<String>> CC = new ArrayList<>();
-		final List<String> VCC = new ArrayList<>();
 		final int omega = sk_setup.size();
 
 		// Require n ≤ ω.
@@ -119,48 +119,55 @@ public class GenCMTableAlgorithm {
 				context.getBallotId());
 
 		// Operation.
-		final Map<String, String> CMtable = new HashMap<>();
+		final Map<String, String> CMtable = new ConcurrentHashMap<>();
 
-		for (int id = 0; id < N_E; id++) {
-
-			final List<String> CC_id = random.genUniqueDecimalStrings(L_CC, n);
-			final ElGamalMultiRecipientMessage pC_id = elGamal.getMessage(c_pC.get(id), sk_setup);
-
-			final String vc_id = vc.get(id);
-
-			for (int k = 0; k < n; k++) {
-				final GqElement pC_id_k = pC_id.get(k);
-				final byte[] lCC_id_k = hash.recursiveHash(pC_id_k, HashableString.from(vc_id), HashableString.from(ee),
-						HashableString.from(combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k)));
-
-				final byte[] skcc_id_k = keyDerivation.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTE_LENGTH);
-
-				final SymmetricCiphertext ctCC_id_k = symmetric.genCiphertextSymmetric(skcc_id_k, Conversions.stringToByteArray(CC_id.get(k)),
-						Collections.emptyList());
-
-				final String lCC_id_k_HB64 = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lCC_id_k)));
-				final String ctCC_id_k_B64 = Base64.getEncoder().encodeToString(Bytes.concat(ctCC_id_k.getCiphertext(), ctCC_id_k.getNonce()));
-				CMtable.put(lCC_id_k_HB64, ctCC_id_k_B64);
-			}
-
-			final GqElement pVCC_id = pVCC.get(id);
-
-			final byte[] lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
-
-			final String VCC_id = random.genUniqueDecimalStrings(L_VCC, 1).get(0);
-
-			final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTE_LENGTH);
-
-			final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id),
-					Collections.emptyList());
-
-			final String lVCC_id_HB64 = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
-			final String ctVCC_id_B64 = Base64.getEncoder().encodeToString(Bytes.concat(ctVCC_id.getCiphertext(), ctVCC_id.getNonce()));
-			CMtable.put(lVCC_id_HB64, ctVCC_id_B64);
-
-			CC.add(CC_id);
-			VCC.add(VCC_id);
+		record ReturnCodes(List<String> CC_id, String VCC) {
 		}
+
+		final List<ReturnCodes> returnCodes = IntStream.range(0, N_E).parallel()
+				.mapToObj(id -> {
+					final List<String> CC_id = random.genUniqueDecimalStrings(L_CC, n);
+					final ElGamalMultiRecipientMessage pC_id = elGamal.getMessage(c_pC.get(id), sk_setup);
+
+					final String vc_id = vc.get(id);
+
+					for (int k = 0; k < n; k++) {
+						final GqElement pC_id_k = pC_id.get(k);
+						final byte[] lCC_id_k = hash.recursiveHash(pC_id_k, HashableString.from(vc_id), HashableString.from(ee),
+								HashableString.from(combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k)));
+
+						final byte[] skcc_id_k = keyDerivation.KDF(lCC_id_k, List.of(), KEY_DERIVATION_BYTE_LENGTH);
+
+						final SymmetricCiphertext ctCC_id_k = symmetric.genCiphertextSymmetric(skcc_id_k, Conversions.stringToByteArray(CC_id.get(k)),
+								Collections.emptyList());
+
+						final String lCC_id_k_HB64 = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lCC_id_k)));
+						final String ctCC_id_k_B64 = Base64.getEncoder()
+								.encodeToString(Bytes.concat(ctCC_id_k.getCiphertext(), ctCC_id_k.getNonce()));
+						CMtable.put(lCC_id_k_HB64, ctCC_id_k_B64);
+					}
+
+					final GqElement pVCC_id = pVCC.get(id);
+
+					final byte[] lVCC_id = hash.recursiveHash(pVCC_id, HashableString.from(vc_id), HashableString.from(ee));
+
+					final String VCC_id = random.genUniqueDecimalStrings(L_VCC, 1).get(0);
+
+					final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTE_LENGTH);
+
+					final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id),
+							Collections.emptyList());
+
+					final String lVCC_id_HB64 = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
+					final String ctVCC_id_B64 = Base64.getEncoder().encodeToString(Bytes.concat(ctVCC_id.getCiphertext(), ctVCC_id.getNonce()));
+					CMtable.put(lVCC_id_HB64, ctVCC_id_B64);
+
+					return new ReturnCodes(CC_id, VCC_id);
+				})
+				.toList();
+
+		final List<List<String>> CC = returnCodes.stream().map(ReturnCodes::CC_id).toList();
+		final List<String> VCC = returnCodes.stream().map(ReturnCodes::VCC).toList();
 
 		// Order(CMtable, 1). The TreeMap reorders the entries by their key to ensure that the original order of insertion is completely lost.
 		final SortedMap<String, String> ordered_CMtable = new TreeMap<>(CMtable);
@@ -173,7 +180,7 @@ public class GenCMTableAlgorithm {
 	}
 
 	private CombinedCorrectnessInformation getCombinedCorrectnessInformation(final String electionEventId, final String ballotId) {
-		final Ballot ballot = ballotService.getBallot(electionEventId, ballotId);
+		final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
 		return new CombinedCorrectnessInformation(ballot);
 	}
 

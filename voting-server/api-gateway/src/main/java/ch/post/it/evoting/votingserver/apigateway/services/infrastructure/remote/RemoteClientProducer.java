@@ -5,13 +5,15 @@ package ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remot
 
 import javax.enterprise.inject.Produces;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.AuthenticationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.CertificateServiceClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.ElectionInformationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoterMaterialAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.MessageBrokerOrchestratorClient;
-import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.controlcomponents.OrchestratorClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.ExtendedAuthenticationVotingClient;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.voting.VotingWorkflowVotingClient;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientConnectionManager;
@@ -78,5 +80,10 @@ public class RemoteClientProducer {
 	MessageBrokerOrchestratorClient messageBrokerOrchestratorClient() {
 		Retrofit client = RestClientConnectionManager.getInstance().getRestClientWithJacksonConverter(URI_MESSAGE_BROKER_ORCHESTRATOR_CONTEXT);
 		return client.create(MessageBrokerOrchestratorClient.class);
+	}
+
+	@Produces
+	ObjectMapper objectMapper() {
+		return DomainObjectMapper.getNewInstance();
 	}
 }

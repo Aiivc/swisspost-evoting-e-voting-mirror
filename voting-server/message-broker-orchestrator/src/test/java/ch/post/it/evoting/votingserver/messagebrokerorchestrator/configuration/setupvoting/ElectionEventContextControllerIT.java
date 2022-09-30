@@ -83,7 +83,7 @@ class ElectionEventContextControllerIT extends IntegrationTestSupport {
 
 		final Resource ccPayloadsResource = new ClassPathResource("configuration/electioncontext/election-context-response-payloads.json");
 		final List<ElectionContextResponsePayload> responsePayloads = objectMapper.readValue(ccPayloadsResource.getFile(),
-				new TypeReference<List<ElectionContextResponsePayload>>() {
+				new TypeReference<>() {
 				});
 
 		broadcastIntegrationTestService.

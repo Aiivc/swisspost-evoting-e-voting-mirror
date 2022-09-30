@@ -30,7 +30,6 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
@@ -54,10 +53,10 @@ import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.Retr
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 import ch.post.it.evoting.votingserver.voteverification.infrastructure.remote.MessageBrokerOrchestratorClient;
+import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCAlgorithm;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCContext;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCInput;
 import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCOutput;
-import ch.post.it.evoting.votingserver.voteverification.voting.sendvote.ExtractCRCAlgorithm;
 
 /**
  * Generate the short choice return codes based on the encrypted partial choice return codes - in interaction with the control components.
@@ -68,7 +67,6 @@ public class ChoiceReturnCodesService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ChoiceReturnCodesService.class);
 	private static final String GROUP_ATTRIBUTE = "group";
 
-	private final Random random;
 	private final ObjectMapper objectMapper;
 	private final ExtractCRCAlgorithm extractCRCAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
@@ -79,7 +77,6 @@ public class ChoiceReturnCodesService {
 
 	@Inject
 	ChoiceReturnCodesService(
-			final Random random,
 			final ObjectMapper objectMapper,
 			final ExtractCRCAlgorithm extractCRCAlgorithm,
 			final SignatureKeystore<Alias> signatureKeystoreService,
@@ -94,7 +91,6 @@ public class ChoiceReturnCodesService {
 		this.electionEventEncryptionParametersService = electionEventEncryptionParametersService;
 		this.returnCodesMappingTableService = returnCodesMappingTableService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
-		this.random = random;
 		this.setupComponentVerificationCardKeystoreService = setupComponentVerificationCardKeystoreService;
 	}
 
@@ -144,19 +140,11 @@ public class ChoiceReturnCodesService {
 
 			// Create and sign VotingServerEncryptedVotePayload with secret signing key.
 			final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
-			final String requestId = random.genRandomBase32String(32);
 			final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload = new VotingServerEncryptedVotePayload(gqGroup,
-					encryptedVerifiableVote, requestId);
+					encryptedVerifiableVote);
 
-			final Hashable additionalContextData = ChannelSecurityContextData.votingServerEncryptedVote(electionEventId, verificationCardSetId,
-					verificationCardId);
-			final byte[] signature;
-			try {
-				signature = signatureKeystoreService.generateSignature(votingServerEncryptedVotePayload, additionalContextData);
-			} catch (final SignatureException e) {
-				throw new IllegalStateException(String.format("Could not sign voting server encrypted vote payload. [contextIds: %s]", contextIds));
-			}
-			votingServerEncryptedVotePayload.setSignature(new CryptoPrimitivesSignature(signature));
+			final CryptoPrimitivesSignature signature = getPayloadSignature(votingServerEncryptedVotePayload);
+			votingServerEncryptedVotePayload.setSignature(signature);
 
 			// Ask the control components to partially decrypt the pCC.
 			final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads = decryptEncryptedPartialChoiceReturnCodes(
@@ -194,9 +182,23 @@ public class ChoiceReturnCodesService {
 		return createResponse(shortChoiceReturnCodesOutput.getShortChoiceReturnCodes(), controlComponentLCCSharePayloads);
 	}
 
-	private void verifyPCCPayloads(List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+	private CryptoPrimitivesSignature getPayloadSignature(final VotingServerEncryptedVotePayload payload) {
+		final ContextIds contextIds = payload.getEncryptedVerifiableVote().contextIds();
 
-		boolean isGqGroupEquals = controlComponentPartialDecryptPayloads.stream()
+		final Hashable additionalContextData = ChannelSecurityContextData.votingServerEncryptedVote(contextIds.electionEventId(),
+				contextIds.verificationCardSetId(), contextIds.verificationCardId());
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+			return new CryptoPrimitivesSignature(signature);
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not generate voting server encrypted vote payload signature. [contextIds: %s]", contextIds));
+		}
+	}
+
+	private void verifyPCCPayloads(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
+
+		final boolean isGqGroupEquals = controlComponentPartialDecryptPayloads.stream()
 				.map(ControlComponentPartialDecryptPayload::getEncryptionGroup)
 				.distinct()
 				.count() == 1;
@@ -205,7 +207,7 @@ public class ChoiceReturnCodesService {
 			throw new IllegalStateException("GqGroup is not identical for all the payloads.");
 		}
 
-		boolean isContextIdsEquals = controlComponentPartialDecryptPayloads.stream()
+		final boolean isContextIdsEquals = controlComponentPartialDecryptPayloads.stream()
 				.map(ControlComponentPartialDecryptPayload::getPartiallyDecryptedEncryptedPCC)
 				.map(PartiallyDecryptedEncryptedPCC::contextIds)
 				.distinct()

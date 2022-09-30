@@ -7,6 +7,7 @@ import static java.nio.file.Files.copy;
 import static java.nio.file.Files.delete;
 import static java.text.MessageFormat.format;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
@@ -36,6 +37,7 @@ import javax.ws.rs.core.StreamingOutput;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ch.post.it.evoting.domain.configuration.setupvoting.ExtendedAuthenticationDataPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
@@ -68,7 +70,6 @@ public class ExtendedAuthDataResource {
 	private static final String QUERY_PARAMETER_ADMIN_BOARD_ID = "adminBoardId";
 	// The name of the resource handle by this web service.
 	private static final String RESOURCE_NAME = "extendedauthentication";
-	private static final String TEXT_CSV = "text/csv";
 
 	private static final String EXPORT_BLOCKED_AUTHENTICATIONS = "/tenant/{tenantId}/electionevent/{electionevent}/blocked";
 
@@ -85,7 +86,7 @@ public class ExtendedAuthDataResource {
 	@javax.ws.rs.Path(SAVE_EXTENDED_AUTHENTICATION_DATA)
 	@POST
 	@Produces(MediaType.APPLICATION_JSON)
-	@Consumes(TEXT_CSV)
+	@Consumes(MediaType.APPLICATION_JSON)
 	public Response saveExtendedAuthenticationData(
 			@HeaderParam(PARAMETER_HEADER_X_REQUEST_ID)
 			final String trackingId,
@@ -99,7 +100,7 @@ public class ExtendedAuthDataResource {
 			@PathParam(PARAMETER_VALUE_ADMIN_BOARD_ID)
 			final String adminBoardId,
 			@NotNull
-			final InputStream data,
+			final ExtendedAuthenticationDataPayload extendedAuthenticationDataPayload,
 			@Context
 			final HttpServletRequest request) throws ApplicationException, IOException {
 
@@ -112,7 +113,7 @@ public class ExtendedAuthDataResource {
 
 		validateParameters(tenantId, electionEventId, adminBoardId);
 
-		java.nio.file.Path file = createTemporaryFile(data);
+		final Path file = createTemporaryFile(new ByteArrayInputStream(extendedAuthenticationDataPayload.content()));
 
 		try {
 			boolean saveExtendedAuthenticationFromFile = extendedAuthenticationService

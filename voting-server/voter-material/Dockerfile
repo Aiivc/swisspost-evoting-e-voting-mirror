@@ -14,9 +14,7 @@ COPY ./voter-material-main/target/vm-ws-rest.war ./webapps/vm-ws-rest.war
 RUN chown evote:evote -R /data/appl
 
 # REST TIME OUT PROPERTIES
-ENV READ_TIME_OUT=60
-ENV WRITE_TIME_OUT=60
-ENV CONNECTION_TIME_OUT=60
+ENV OK_HTTP_TIMEOUT=120
 
 USER evote
 ENV JAVA_OPTS="-Dorg.apache.johnzon.max-string-length=262144"

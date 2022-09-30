@@ -7,7 +7,7 @@ import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -18,7 +18,6 @@ import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,7 +44,9 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.google.common.annotations.VisibleForTesting;
 import com.orientechnologies.orient.core.storage.ORecordDuplicatedException;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
@@ -74,6 +75,8 @@ public class PreconfigurationRepository {
 
 	private static final String EMPTY_SIGNATURE = "";
 
+	private static final String LOCKED = "LOCKED";
+
 	private static final String INPUT_DATE_FORMAT = "dd/MM/yyyy HH:mm";
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreconfigurationRepository.class);
@@ -101,10 +104,16 @@ public class PreconfigurationRepository {
 	private ElectoralAuthorityRepository electoralAuthorityRepository;
 
 	@Autowired
+	private EncryptionParametersPayloadService encryptionParametersPayloadService;
+
+	@Autowired
 	private AdministrationAuthorityRepository administrationAuthorityRepository;
 
 	@Autowired
 	private PathResolver pathResolver;
+
+	@Autowired
+	private ObjectMapper objectMapper;
 
 	@Autowired
 	private KeyStoreService keystoreService;
@@ -120,6 +129,9 @@ public class PreconfigurationRepository {
 
 	@Value("${admin.portal.enabled:true}")
 	private boolean isAdminPortalEnabled;
+
+	@Value("${encryption.parameters.payload.location}")
+	private String encryptedParameterLocation;
 
 	/**
 	 * Reads a json of configuration from a file and save the data related with each contests.
@@ -244,13 +256,16 @@ public class PreconfigurationRepository {
 	private void saveElectionEvents(final JsonObjectBuilder jsonBuilderResult, final JsonNode rootNode) {
 		final JsonArrayBuilder jsonArraySaved = saveFromTree(rootNode.path(JsonConstants.ELECTION_EVENTS), electionEventRepository, Status.class);
 		jsonBuilderResult.add(JsonConstants.ELECTION_EVENTS, jsonArraySaved);
+
 	}
 
 	// save election events
 	private JsonNode enrichElectionEvents(final JsonNode rootNode) throws IOException {
 		final JsonArrayBuilder jsonArrayProcessed = Json.createArrayBuilder();
 		for (final JsonNode electionEventNode : rootNode.path(JsonConstants.ELECTION_EVENTS)) {
+
 			final String electionEventId = electionEventNode.get(JsonConstants.ID).textValue();
+			((ObjectNode)electionEventNode).put(JsonConstants.STATUS, Status.LOCKED.name());
 
 			for (final JsonNode settingNode : rootNode.path(JsonConstants.SETTINGS)) {
 				// add settings and status
@@ -448,8 +463,6 @@ public class PreconfigurationRepository {
 	 * <br>The files related to each election event are:
 	 * <ul>
 	 *     <li>the input/output integration files</li>
-	 *     <li>the voter options representation files (contained in the json file)</li>
-	 *     <li>the encryption parameters file (contained in the json file)</li>
 	 * </ul>
 	 *
 	 * @return The filtered configuration contest json
@@ -480,10 +493,6 @@ public class PreconfigurationRepository {
 						LOGGER.info("Election event output directory created: {}", electionEventOutputFolder);
 					}
 
-					// Representation and encryption file store
-					saveRepresentationsAndEncryptionParametersFiles(electionEvent, electionEventOutputFolder);
-					LOGGER.info("Representations and encryptionParameters files saved from election event: {}", electionEventId);
-
 					// Integration files copy
 					copyIntegrationElectionEventOutputFiles(sourceIntegrationOutputPath, electionEventOutputFolder);
 					LOGGER.info("Integration output files copied for election event: {}", electionEventId);
@@ -495,7 +504,7 @@ public class PreconfigurationRepository {
 						LOGGER.info("Election event input directory created: {}", electionEventInputFolder);
 					}
 					copyConfigurationAnonymizedFiles(electionEventAlias, electionEventInputFolder);
-					LOGGER.info("Configuration anonymized files copied");
+					copyEncryptionParametersPayloadFile(electionEventId);
 				}
 			}
 			// Replace election events array with the filtered one
@@ -506,52 +515,40 @@ public class PreconfigurationRepository {
 		return mapper.writeValueAsString(rootNode);
 	}
 
-	/**
-	 * Saves the voter options representations files and the encryption parameters file under election event output directory
-	 * {@link PathResolver#resolveOutputPath}
-	 *
-	 * @param electionEvent           JsonNode that contains the files to save
-	 * @param electionEventOutputPath the path where to save the files
-	 * @throws IOException if an I/O error occurs when saving a binary file
-	 */
-	private void saveRepresentationsAndEncryptionParametersFiles(final JsonNode electionEvent, final Path electionEventOutputPath)
-			throws IOException {
-		final Path representationsFilePath = electionEventOutputPath.resolve(Constants.CONFIG_FILE_NAME_REPRESENTATIONS_CSV);
-		if (!Files.exists(representationsFilePath)) {
-			final String representationsFileB64 = electionEvent.get(JsonConstants.REPRESENTATIONS_FILE).asText();
-			final byte[] representationsFile = Base64.getDecoder().decode(representationsFileB64);
-			saveFile(representationsFilePath, representationsFile);
-		}
-
-		final Path representationsSignatureFilePath = electionEventOutputPath.resolve(Constants.CONFIG_FILE_NAME_REPRESENTATIONS_CSV_SIGN);
-		if (!Files.exists(representationsSignatureFilePath)) {
-			final String representationsSignatureFileB64 = electionEvent.get(JsonConstants.REPRESENTATIONS_SIGNATURE_FILE).asText();
-			final byte[] representationsSignatureFile = Base64.getDecoder().decode(representationsSignatureFileB64);
-			saveFile(representationsSignatureFilePath, representationsSignatureFile);
-		}
-
-		final Path encryptionParametersFilePath = electionEventOutputPath.resolve(Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_SIGN_JSON);
-		if (!Files.exists(encryptionParametersFilePath)) {
-			final String encryptionParametersFileB64 = electionEvent.get(JsonConstants.ENCRYPTION_PARAMETERS_FILE).asText();
-			final byte[] encryptionParametersFile = Base64.getDecoder().decode(encryptionParametersFileB64);
-			saveFile(encryptionParametersFilePath, encryptionParametersFile);
-		}
-	}
-
 	private void copyIntegrationElectionEventOutputFiles(final Path sourcePath, final Path destinationPath) throws IOException {
 		FileUtils.copyDirectory(sourcePath.toFile(), destinationPath.toFile());
 	}
 
 	private void copyConfigurationAnonymizedFiles(final String electionEventAlias, final Path destinationPath) throws IOException {
 		final Path sourcePath = pathResolver.resolveIntegrationInputPath(electionEventAlias);
+
 		final Path configurationFile = destinationPath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED);
 		if (!Files.exists(configurationFile)) {
 			Files.copy(sourcePath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED), configurationFile);
 		}
+
 		final Path configurationFileSignature = destinationPath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN);
 		if (!Files.exists(configurationFileSignature)) {
 			Files.copy(sourcePath.resolve(Constants.CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED_SIGN), configurationFileSignature);
 		}
+		LOGGER.info("Configuration anonymized files copied");
+	}
+
+	private void copyEncryptionParametersPayloadFile(final String electionEventId) {
+		final Path encryptionParametersPayloadPath =
+				Path.of(this.encryptedParameterLocation, Constants.CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON);
+
+		final EncryptionParametersPayload encryptionParametersPayload;
+		try {
+			final byte[] payloadBytes = Files.readAllBytes(encryptionParametersPayloadPath);
+			encryptionParametersPayload = objectMapper.readValue(payloadBytes, EncryptionParametersPayload.class);
+		} catch (final IOException e) {
+			throw new UncheckedIOException(String.format("Failed to load/deserialize EncryptionParametersPayload. [path: %s]",
+					encryptionParametersPayloadPath), e);
+		}
+
+		encryptionParametersPayloadService.save(electionEventId, encryptionParametersPayload);
+		LOGGER.info("Encryption parameters payload file copied");
 	}
 
 	/**
@@ -564,17 +561,6 @@ public class PreconfigurationRepository {
 	private void saveJson(final String filename, final String json) throws IOException {
 		try (final FileWriterWithEncoding fw = new FileWriterWithEncoding(filename, StandardCharsets.UTF_8)) {
 			fw.write(json);
-		}
-	}
-
-	/**
-	 * Save binary data in to a file
-	 *
-	 * @throws IOException if something fails when file is written.
-	 */
-	private void saveFile(final Path path, final byte[] data) throws IOException {
-		try (final OutputStream outputStream = Files.newOutputStream(path)) {
-			outputStream.write(data);
 		}
 	}
 

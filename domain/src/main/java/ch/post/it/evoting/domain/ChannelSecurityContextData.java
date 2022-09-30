@@ -9,7 +9,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 
 import java.math.BigInteger;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
@@ -24,6 +24,14 @@ public final class ChannelSecurityContextData {
 
 	private ChannelSecurityContextData() {
 		// utility class
+	}
+
+	/**
+	 * @return The additional context data for the message ( p, q, g, seed, <b>p</b> ).
+	 */
+	public static Hashable setupComponentEncryptionParameters() {
+
+		return HashableString.from("encryption parameters");
 	}
 
 	/**
@@ -400,12 +408,40 @@ public final class ChannelSecurityContextData {
 	 * @throws NullPointerException      if the election event id is null.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public static Hashable electoralBoardHashes(final String electionEventId) {
+	public static Hashable setupComponentElectoralBoardHashes(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		return HashableList.of(
 				HashableString.from("electoral board hashes"),
 				HashableString.from(electionEventId));
+	}
+
+	/**
+	 * @return The additional context data for the message evoting print XML.
+	 */
+	public static Hashable setupComponentEvotingPrint() {
+		return HashableString.from("evoting print");
+	}
+
+	/**
+	 * @return The additional context data for the message configuration XML.
+	 */
+	public static Hashable setupComponentConfig() {
+		return HashableString.from("configuration");
+	}
+
+	/**
+	 * @return The additional context data for the message evoting decrypt XML.
+	 */
+	public static Hashable tallyComponentDecrypt() {
+		return HashableString.from("evoting decrypt");
+	}
+
+	/**
+	 * @return The additional context data for the message eCH 0110 XML.
+	 */
+	public static Hashable tallyComponentEch0110() {
+		return HashableString.from("eCH 0110");
 	}
 
 }

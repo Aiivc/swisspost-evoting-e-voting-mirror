@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>0.15.3.0</version>
+		<version>1.0.0.0</version>
 	</parent>
 
 	<artifactId>packaging</artifactId>
@@ -24,6 +24,7 @@
 				<artifactId>backend</artifactId>
 				<version>${project.version}</version>
 				<type>jar</type>
+				<classifier>runnable</classifier>
 			</dependency>
 			<dependency>
 				<groupId>ch.post.it.evoting.securedatamanager</groupId>
@@ -39,6 +40,7 @@
 			<groupId>ch.post.it.evoting.securedatamanager</groupId>
 			<artifactId>backend</artifactId>
 			<type>jar</type>
+			<classifier>runnable</classifier>
 		</dependency>
 		<dependency>
 			<groupId>ch.post.it.evoting.securedatamanager</groupId>
@@ -84,8 +86,9 @@
 									<groupId>ch.post.it.evoting.securedatamanager</groupId>
 									<artifactId>backend</artifactId>
 									<type>jar</type>
+									<classifier>runnable</classifier>
 									<outputDirectory>${project.build.directory}/install/sdm/</outputDirectory>
-									<destFileName>sdm-backend.jar</destFileName>
+									<destFileName>sdm-backend-runnable.jar</destFileName>
 								</artifactItem>
 							</artifactItems>
 						</configuration>

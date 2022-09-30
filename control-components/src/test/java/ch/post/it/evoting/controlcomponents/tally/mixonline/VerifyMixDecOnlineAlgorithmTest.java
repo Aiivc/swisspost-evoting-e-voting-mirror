@@ -88,7 +88,7 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionEventContext.combinedControlComponentPublicKeys()
 				.stream()
-				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.electoralBoardPublicKey();
 		input = new VerifyMixDecInput(initialCiphertexts, Collections.singletonList(verifiableShuffle),
@@ -119,7 +119,7 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.electionPublicKey();
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionEventContext.combinedControlComponentPublicKeys()
 				.stream()
-				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.electoralBoardPublicKey();
 		final VerifyMixDecInput verifyMixDecOnlineInput = new VerifyMixDecInput(initialCiphertexts,

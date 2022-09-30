@@ -26,13 +26,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.configuration.ControlComponentKeyGenerationRequestPayload;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
 import ch.post.it.evoting.securedatamanager.ControlComponentPublicKeysService;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenSetupEncryptionKeysAlgorithm;
@@ -61,7 +60,7 @@ public class ElectionEventService {
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final SetupKeyPairService setupKeyPairService;
 	private final ElectionEventRepository electionEventRepository;
-	private final EncryptionParametersService encryptionParametersService;
+	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 	private final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm;
 	private final ConfigurationEntityStatusService configurationEntityStatusService;
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
@@ -76,7 +75,7 @@ public class ElectionEventService {
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
 			final SetupKeyPairService setupKeyPairService,
 			final ElectionEventRepository electionEventRepository,
-			final EncryptionParametersService encryptionParametersService,
+			final EncryptionParametersPayloadService encryptionParametersPayloadService,
 			final GenSetupEncryptionKeysAlgorithm genSetupEncryptionKeysAlgorithm,
 			final ConfigurationEntityStatusService configurationEntityStatusService,
 			final ElectionEventDataGeneratorService electionEventDataGeneratorService,
@@ -86,7 +85,7 @@ public class ElectionEventService {
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.setupKeyPairService = setupKeyPairService;
 		this.electionEventRepository = electionEventRepository;
-		this.encryptionParametersService = encryptionParametersService;
+		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 		this.genSetupEncryptionKeysAlgorithm = genSetupEncryptionKeysAlgorithm;
 		this.configurationEntityStatusService = configurationEntityStatusService;
 		this.electionEventDataGeneratorService = electionEventDataGeneratorService;
@@ -108,7 +107,7 @@ public class ElectionEventService {
 		}
 
 		// Load the election encryption parameters.
-		final GqGroup group = encryptionParametersService.load(electionEventId);
+		final GqGroup group = encryptionParametersPayloadService.loadEncryptionGroup(electionEventId);
 
 		// Generate the setup key pair
 		final ElGamalMultiRecipientKeyPair setupKeyPair = genSetupEncryptionKeysAlgorithm.genSetupEncryptionKeys(group);
@@ -146,7 +145,7 @@ public class ElectionEventService {
 					String.format("The Control Components keys already exist for this election event. [electionEventId: %s]", electionEventId));
 		}
 
-		final GqGroup gqGroup = encryptionParametersService.load(electionEventId);
+		final GqGroup gqGroup = encryptionParametersPayloadService.loadEncryptionGroup(electionEventId);
 		final ControlComponentKeyGenerationRequestPayload requestPayload = new ControlComponentKeyGenerationRequestPayload(electionEventId, gqGroup);
 
 		final Response<List<ControlComponentPublicKeysPayload>> response;

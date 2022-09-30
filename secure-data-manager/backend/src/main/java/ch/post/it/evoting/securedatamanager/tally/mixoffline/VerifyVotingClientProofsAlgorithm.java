@@ -8,7 +8,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.IntStream;
@@ -18,11 +17,13 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
@@ -56,6 +57,13 @@ public class VerifyVotingClientProofsAlgorithm {
 		final GqGroup gqGroup = input.getElectionPublicKey().getGroup();
 		final GqElement g = gqGroup.getGenerator();
 		final String ee = context.getElectionEventId();
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = context.getPrimesMappingTable();
+		final List<String> v_tilde = pTable.stream()
+				.map(PrimesMappingTableEntry::actualVotingOption)
+				.toList();
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = pTable.stream()
+				.map(PrimesMappingTableEntry::encodedVotingOption)
+				.collect(GroupVector.toGroupVector());
 
 		final List<String> vc_1 = input.getConfirmedVerificationCardIds();
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> E1_1 = input.getEncryptedConfirmedVotes();
@@ -77,53 +85,61 @@ public class VerifyVotingClientProofsAlgorithm {
 		// N_E >= N_C >= 1 is ensured by the input builder.
 		// psi <= phi is ensured by the input builder.
 		// 0 < delta_hat <= delta <= phi is ensured by the input builder.
-
-		final List<Boolean> verifExp = new ArrayList<>();
-		final List<Boolean> verifEqEnc = new ArrayList<>();
+		// Distinctness of all verification card IDS ensured by the input builder.
 
 		// Operation.
 		final int N_C = vc_1.size();
 		final GqElement identity = GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup);
 		final GqElement pk_CCR_tilde = pk_CCR.stream().sequential().limit(psi).reduce(identity, GqElement::multiply);
 
-		for (int i = 0; i < N_C; i++) {
-
-			final String vc_1_i = vc_1.get(i);
-			final GqElement K_id = KMap.get(vc_1_i).getKeyElements().get(0);
-
-			final ElGamalMultiRecipientCiphertext E1_1_i = E1_1.get(i);
-
-			final ElGamalMultiRecipientCiphertext E1_tilde_1_i = E1_tilde_1.get(i);
-
-			final ElGamalMultiRecipientCiphertext E2_1_i = E2_1.get(i);
-			final GqElement gamma_2 = E2_1_i.getGamma();
-			final ElGamalMultiRecipientCiphertext E2_tilde_i = ElGamalMultiRecipientCiphertext.create(gamma_2,
-					List.of(E2_1_i.getPhis().stream().sequential().limit(psi).reduce(identity, GqElement::multiply)));
-
-			final List<String> i_aux = Streams.concat(
-					Stream.of("CreateVote"),
-					Stream.of(ee, vc_1_i),
-					EL_pk.stream().map(EL_pk_i -> integerToString(EL_pk_i.getValue())),
-					E1_1_i.getPhis().stream().map(phi_1_i -> integerToString(phi_1_i.getValue()))
-			).toList();
-
-			final GqElement gamma_1 = E1_1_i.getGamma();
-			final GqElement Phi_1_0 = E1_1_i.get(0);
-			final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, gamma_1, Phi_1_0);
-
-			final GqElement gamma_1_k_id = E1_tilde_1_i.getGamma();
-			final GqElement Phi_1_0_k_id = E1_tilde_1_i.get(0);
-			final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(K_id, gamma_1_k_id, Phi_1_0_k_id);
-
-			final ExponentiationProof pi_Exp_1_i = pi_Exp_1.get(i);
-			verifExp.add(zeroKnowledgeProof.verifyExponentiation(bases, exponentiations, pi_Exp_1_i, i_aux));
-
-			final GqElement EL_pk_0 = EL_pk.get(0);
-			final PlaintextEqualityProof pi_EqEnc_1_i = pi_EqEnc_1.get(i);
-			verifEqEnc.add(zeroKnowledgeProof.verifyPlaintextEquality(E1_tilde_1_i, E2_tilde_i, EL_pk_0, pk_CCR_tilde, pi_EqEnc_1_i, i_aux));
+		record ClientVerifs(boolean verifyExp, boolean verifyEqEnc) {
 		}
 
-		return IntStream.range(0, N_C).allMatch(i -> verifExp.get(i) && verifEqEnc.get(i));
+		final List<ClientVerifs> clientVerifs = IntStream.range(0, N_C).parallel()
+				.mapToObj(i -> {
+					final String vc_1_i = vc_1.get(i);
+					final GqElement K_id = KMap.get(vc_1_i).getKeyElements().get(0);
+
+					final ElGamalMultiRecipientCiphertext E1_1_i = E1_1.get(i);
+
+					final ElGamalMultiRecipientCiphertext E1_tilde_1_i = E1_tilde_1.get(i);
+
+					final ElGamalMultiRecipientCiphertext E2_1_i = E2_1.get(i);
+					final GqElement gamma_2 = E2_1_i.getGamma();
+					final ElGamalMultiRecipientCiphertext E2_tilde_i = ElGamalMultiRecipientCiphertext.create(gamma_2,
+							List.of(E2_1_i.getPhis().stream().sequential().limit(psi).reduce(identity, GqElement::multiply)));
+
+					final List<String> i_aux = Streams.concat(
+							Stream.of("CreateVote"),
+							Stream.of(ee, vc_1_i),
+							EL_pk.stream().map(EL_pk_i -> integerToString(EL_pk_i.getValue())),
+							E1_1_i.getPhis().stream().map(phi_1_i -> integerToString(phi_1_i.getValue())),
+							Stream.of("EncodedVotingOptions"),
+							p_tilde.stream().map(p_tilde_i -> integerToString(p_tilde_i.getValue())),
+							Stream.of("VotingOptions"),
+							v_tilde.stream()
+					).toList();
+
+					final GqElement gamma_1 = E1_1_i.getGamma();
+					final GqElement Phi_1_0 = E1_1_i.get(0);
+					final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, gamma_1, Phi_1_0);
+
+					final GqElement gamma_1_k_id = E1_tilde_1_i.getGamma();
+					final GqElement Phi_1_0_k_id = E1_tilde_1_i.get(0);
+					final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(K_id, gamma_1_k_id, Phi_1_0_k_id);
+
+					final ExponentiationProof pi_Exp_1_i = pi_Exp_1.get(i);
+					final boolean verifyExp = zeroKnowledgeProof.verifyExponentiation(bases, exponentiations, pi_Exp_1_i, i_aux);
+
+					final GqElement EL_pk_0 = EL_pk.get(0);
+					final PlaintextEqualityProof pi_EqEnc_1_i = pi_EqEnc_1.get(i);
+					final boolean verifyEqEnc = zeroKnowledgeProof.verifyPlaintextEquality(E1_tilde_1_i, E2_tilde_i, EL_pk_0, pk_CCR_tilde,
+							pi_EqEnc_1_i, i_aux);
+					return new ClientVerifs(verifyExp, verifyEqEnc);
+				})
+				.toList();
+
+		return clientVerifs.parallelStream().allMatch(verifications -> verifications.verifyExp && verifications.verifyEqEnc);
 	}
 
 }

@@ -12,6 +12,7 @@ public record VerificationCard(String verificationCardId, String verificationCar
 
 	public VerificationCard {
 		validateUUID(verificationCardId);
+		validateUUID(verificationCardSetId);
 		checkNotNull(verificationCardPublicKey);
 	}
 

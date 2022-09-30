@@ -1,0 +1,21 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<div
+    id="voting-progress-stepper"
+    *ngIf="getStepName(currentStep) as currentStepName"
+    class="container my-4 pb-1"
+    role="group">
+  <ol class="stepper">
+    <ng-container *ngFor="let step of steps">
+      <li
+          *ngIf="getStepName(step) as stepName"
+          [attr.aria-live]="stepName === currentStepName ? 'polite' : undefined"
+          [attr.aria-current]="stepName === currentStepName ? 'step' : undefined"
+          [attr.tabindex]="stepName === currentStepName ? -1 : undefined"
+          class="stepper-item">
+        <span>{{ stepName | translate}}</span>
+      </li>
+    </ng-container>
+  </ol>
+</div>

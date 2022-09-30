@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.after;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
@@ -16,14 +17,18 @@ import java.util.Arrays;
 import java.util.UUID;
 
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.ClassOrderer;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.TestClassOrder;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -35,8 +40,11 @@ import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineRequestPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlineResponsePayload;
 
+@TestClassOrder(ClassOrderer.OrderAnnotation.class)
+@Order(4)
 @SpringBootTest(properties = { "nodeID=4" })
 @DisplayName("MixDecryptProcessor on node 4 consuming")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class MixDecryptProcessorCC4ITCase extends MixDecryptProcessorTestBase {
 
 	private static final int NODE_ID_4 = 4;
@@ -74,6 +82,8 @@ class MixDecryptProcessorCC4ITCase extends MixDecryptProcessorTestBase {
 	@Test
 	@DisplayName("a mixDecryptOnlineRequestPayload correctly mixes")
 	void request() throws IOException, SignatureException {
+		doReturn(true).when(signatureKeystoreService).verifySignature(any(), any(), any(), any());
+
 		final MixDecryptResponse mixDecryptResponseNode1 = getResponseMessage(1);
 		final Message responseMessageNode1 = mixDecryptResponseNode1.getMessage();
 
@@ -99,7 +109,8 @@ class MixDecryptProcessorCC4ITCase extends MixDecryptProcessorTestBase {
 
 		// Send to node 4.
 		final MixDecryptOnlineRequestPayload request = new MixDecryptOnlineRequestPayload(electionEventId, ballotBoxIdToMix, NODE_ID_4,
-				Arrays.asList(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(), mixDecryptOnlineResponsePayload2.controlComponentShufflePayload(),
+				Arrays.asList(mixDecryptOnlineResponsePayload1.controlComponentShufflePayload(),
+						mixDecryptOnlineResponsePayload2.controlComponentShufflePayload(),
 						mixDecryptOnlineResponsePayload3.controlComponentShufflePayload()));
 		final byte[] requestBytes = objectMapper.writeValueAsBytes(request);
 

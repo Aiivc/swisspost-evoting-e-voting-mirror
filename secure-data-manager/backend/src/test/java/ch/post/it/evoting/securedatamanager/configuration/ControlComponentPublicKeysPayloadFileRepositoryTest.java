@@ -26,30 +26,25 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersFileRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith(SystemStubsExtension.class)
+@SecurityLevelTestingOnly
 @DisplayName("ControlComponentPublicKeysPayloadFileRepository")
 class ControlComponentPublicKeysPayloadFileRepositoryTest {
 
@@ -67,17 +62,15 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 	private static ElGamalGenerator elGamalGenerator;
 	private static ControlComponentPublicKeysPayloadFileRepository controlComponentPublicKeysPayloadFileRepository;
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 		gqGroup = SerializationUtils.getGqGroup();
 		elGamalGenerator = new ElGamalGenerator(gqGroup);
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final Path path = Paths.get(Objects.requireNonNull(EncryptionParametersFileRepository.class.getResource("/controlComponentPublicKeysTest/")).toURI());
+		final Path path = Paths.get(
+				Objects.requireNonNull(ControlComponentPublicKeysPayloadFileRepositoryTest.class.getResource("/controlComponentPublicKeysTest/"))
+						.toURI());
 		pathResolver = new PathResolver(path.toString());
 		controlComponentPublicKeysPayloadFileRepository = new ControlComponentPublicKeysPayloadFileRepository(objectMapper, pathResolver);
 	}
@@ -107,9 +100,9 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 			// Create keys.
 			final ElGamalMultiRecipientPublicKey ccrChoiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_SIZE);
 			final ElGamalMultiRecipientPublicKey ccmElectionPublicKey = elGamalGenerator.genRandomPublicKey(KEY_SIZE);
-			final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(5);
+			final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = SerializationUtils.getSchnorrProofs(KEY_SIZE);
 			final ControlComponentPublicKeys controlComponentPublicKeys = new ControlComponentPublicKeys(NODE_ID,
-					ccrChoiceReturnCodesEncryptionPublicKey, ccmElectionPublicKey, schnorrProofs);
+					ccrChoiceReturnCodesEncryptionPublicKey, schnorrProofs, ccmElectionPublicKey, schnorrProofs);
 
 			// Create payload.
 			controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(gqGroup, ELECTION_EVENT_ID, controlComponentPublicKeys);

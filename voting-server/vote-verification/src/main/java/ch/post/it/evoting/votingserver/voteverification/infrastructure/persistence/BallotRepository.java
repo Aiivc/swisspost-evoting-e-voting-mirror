@@ -36,7 +36,7 @@ public class BallotRepository {
 	private final ElectionInformationClient electionInformationClient;
 
 	@Inject
-	BallotRepository(final ObjectMapper mapper,
+	public BallotRepository(final ObjectMapper mapper,
 			final TrackIdInstance trackId,
 			final ElectionInformationClient electionInformationClient) {
 		this.mapper = mapper;

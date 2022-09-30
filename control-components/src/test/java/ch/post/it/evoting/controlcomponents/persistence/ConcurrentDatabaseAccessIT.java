@@ -3,13 +3,15 @@
  */
 package ch.post.it.evoting.controlcomponents.persistence;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.util.Base64;
 import java.util.Collections;
-import java.util.Optional;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutionException;
@@ -31,7 +33,6 @@ import org.springframework.test.context.ContextConfiguration;
 import com.google.common.base.Strings;
 
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
-import ch.post.it.evoting.controlcomponents.ElectionEventRepository;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.TestKeyStoreInitializer;
@@ -39,13 +40,12 @@ import ch.post.it.evoting.controlcomponents.VerificationCard;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.VerificationCardStateEntity;
-import ch.post.it.evoting.controlcomponents.VerificationCardStateRepository;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
 /**
  * These test are here to simulate multiple JVMs accessing the same shared resources on the database. This is the case when the control components are
@@ -54,6 +54,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
  * this bug in testing. The second test is to make sure that two simultaneous updates to the same record are atomic, ie doesn't lead to an
  * inconsistent state. Optimistic locking put in place guarantees that.
  */
+@SecurityLevelTestingOnly
 @SpringBootTest
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
@@ -64,12 +65,6 @@ class ConcurrentDatabaseAccessIT {
 	private static final String verificationCardSetId = Strings.padEnd("", 32, '0');
 	private static final String verificationCardId = Strings.padEnd("", 32, '0');
 	private static final GqGroup encryptionGroup = GroupTestData.getGqGroup();
-
-	@Autowired
-	private VerificationCardStateRepository verificationCardStateRepository;
-
-	@Autowired
-	private ElectionEventRepository electionEventRepository;
 
 	@Autowired
 	private ElectionEventService electionEventService;
@@ -110,9 +105,8 @@ class ConcurrentDatabaseAccessIT {
 		assertFalse(saveFirst.isCompletedExceptionally());
 		assertTrue(saveSecond.isCompletedExceptionally());
 
-		final Optional<ElectionEventEntity> electionEventEntity = electionEventRepository.findByElectionEventId(electionEventId);
-		assertTrue(electionEventEntity.isPresent());
-		assertEquals(encryptionGroup, electionEventEntity.get().getEncryptionGroup());
+		final ElectionEventEntity electionEventEntity = assertDoesNotThrow(() -> electionEventService.getElectionEventEntity(electionEventId));
+		assertEquals(encryptionGroup, electionEventEntity.getEncryptionGroup());
 
 		final Throwable cause = getCause(saveSecond);
 		assertInstanceOf(DataIntegrityViolationException.class, cause);
@@ -120,13 +114,14 @@ class ConcurrentDatabaseAccessIT {
 
 	Runnable checkTogetherThenSaveFirst(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
-			if (!electionEventRepository.findByElectionEventId(electionEventId).isPresent()) {
+			try {
+				electionEventService.getElectionEventEntity(electionEventId);
+			} catch (final IllegalStateException ignored) {
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 
-				final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
-				electionEventRepository.save(electionEventEntity);
+				electionEventService.save(electionEventId, encryptionGroup);
 				saveLatch.countDown();
 			}
 		};
@@ -134,14 +129,16 @@ class ConcurrentDatabaseAccessIT {
 
 	Runnable checkTogetherThenSaveSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
-			if (!electionEventRepository.findByElectionEventId(electionEventId).isPresent()) {
+			try {
+				electionEventService.getElectionEventEntity(electionEventId);
+			} catch (final IllegalStateException ignored) {
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 				awaitOneSecondWithRuntimeException(saveLatch);
 
-				final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroup);
-				electionEventRepository.save(electionEventEntity);
+				electionEventService.save(electionEventId, encryptionGroup);
+				saveLatch.countDown();
 			}
 		};
 	}
@@ -156,7 +153,7 @@ class ConcurrentDatabaseAccessIT {
 
 		final ExecutorService executorService = Executors.newFixedThreadPool(numThreads, new CustomizableThreadFactory("lock-"));
 
-		final int firstUpdateValue = 1;
+		final int firstUpdateSize = 1;
 		final CompletableFuture<?> updateFirst = CompletableFuture.runAsync(
 				getTogetherThenUpdateFirst(getLatch, saveLatch),
 				executorService);
@@ -171,10 +168,9 @@ class ConcurrentDatabaseAccessIT {
 		assertFalse(updateFirst.isCompletedExceptionally());
 		assertTrue(updateSecond.isCompletedExceptionally());
 
-		final Optional<VerificationCardStateEntity> optionalVerificationCardState = verificationCardStateRepository.findByVerificationCardId(
-				verificationCardId);
-		assertTrue(optionalVerificationCardState.isPresent());
-		assertEquals(firstUpdateValue, optionalVerificationCardState.get().getConfirmationAttempts());
+		final VerificationCardSetEntity verificationCardSetEntity = assertDoesNotThrow(
+				() -> verificationCardSetService.getVerificationCardSet(verificationCardId));
+		assertEquals(firstUpdateSize, verificationCardSetEntity.getPartialChoiceReturnCodesAllowList().size());
 
 		final Throwable cause = getCause(updateSecond);
 		assertInstanceOf(OptimisticLockingFailureException.class, cause);
@@ -183,34 +179,35 @@ class ConcurrentDatabaseAccessIT {
 	Runnable getTogetherThenUpdateFirst(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 
 		return () -> {
-			final Optional<VerificationCardStateEntity> optionalVerificationCardState = verificationCardStateRepository.findByVerificationCardId(
-					verificationCardId);
-			if (optionalVerificationCardState.isPresent()) {
-				final VerificationCardStateEntity verificationCardState = optionalVerificationCardState.get();
+			try {
+				final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardId);
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 
-				verificationCardState.setConfirmationAttempts(1);
-				verificationCardStateRepository.save(verificationCardState);
+				final List<String> partialChoiceReturnCodesAllowList = List.of(Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }));
+				verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(partialChoiceReturnCodesAllowList);
+				verificationCardSetService.save(verificationCardSetEntity);
 				saveLatch.countDown();
+			} catch (final IllegalStateException ignored) {
 			}
 		};
 	}
 
 	Runnable getTogetherThenUpdateSecond(final CountDownLatch checkLatch, final CountDownLatch saveLatch) {
 		return () -> {
-			final Optional<VerificationCardStateEntity> optionalVerificationCardState = verificationCardStateRepository.findByVerificationCardId(
-					verificationCardId);
-			if (optionalVerificationCardState.isPresent()) {
-				final VerificationCardStateEntity verificationCardState = optionalVerificationCardState.get();
+			try {
+				final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardId);
 				checkLatch.countDown();
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 				awaitOneSecondWithRuntimeException(saveLatch);
 
-				verificationCardState.setConfirmationAttempts(2);
-				verificationCardStateRepository.save(verificationCardState);
+				final List<String> partialChoiceReturnCodesAllowList = List.of(Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }),
+						Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }));
+				verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(partialChoiceReturnCodesAllowList);
+				verificationCardSetService.save(verificationCardSetEntity);
+			} catch (final IllegalStateException ignored) {
 			}
 		};
 	}

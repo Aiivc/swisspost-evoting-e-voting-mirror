@@ -51,6 +51,22 @@ public class CommandService {
 		return commandRepository.save(command);
 	}
 
+	public Command save(final CommandId commandId, final byte[] requestPayload, final LocalDateTime requestDateTime, final byte[] responsePayload,
+			final LocalDateTime responseDateTime) {
+		checkNotNull(commandId);
+		checkNotNull(requestPayload);
+		checkNotNull(responsePayload);
+
+		final Command command = Command.builder()
+				.commandId(commandId)
+				.requestPayload(requestPayload)
+				.requestDateTime(requestDateTime)
+				.responsePayload(responsePayload)
+				.responseDateTime(responseDateTime)
+				.build();
+		return commandRepository.save(command);
+	}
+
 	private Command findCommand(final CommandId commandId) {
 		checkNotNull(commandId);
 

@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext;
 
+import static com.google.common.base.Preconditions.checkNotNull;
+
 import javax.persistence.Column;
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -40,6 +42,15 @@ public class ElectionEventEntity {
 	@NotNull
 	private Integer changeControlId;
 
+	public ElectionEventEntity() {
+		// Needed by repository.
+	}
+
+	public ElectionEventEntity(final String electionEventId, final byte[] encryptionGroup) {
+		this.electionEventId = checkNotNull(electionEventId);
+		this.encryptionGroup = checkNotNull(encryptionGroup);
+	}
+
 	public String getElectionEventId() {
 		return electionEventId;
 	}
@@ -60,7 +71,4 @@ public class ElectionEventEntity {
 		return changeControlId;
 	}
 
-	public void setChangeControlId(final Integer changeControlId) {
-		this.changeControlId = changeControlId;
-	}
 }

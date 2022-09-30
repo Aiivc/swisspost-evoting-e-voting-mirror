@@ -25,6 +25,7 @@ public class StandardPrintingDataWriter extends FlatFileItemWriter<GeneratedVoti
 	private LineAggregator<GeneratedVotingCardOutput> lineAggregator() {
 
 		return item -> {
+			final String verificationCardSetId = item.getVerificationCardSetId();
 			final String votingCardId = item.getVotingCardId();
 			final String verificationCardId = item.getVerificationCardId();
 			final String electionEventId = item.getElectionEventId();
@@ -32,7 +33,8 @@ public class StandardPrintingDataWriter extends FlatFileItemWriter<GeneratedVoti
 			final String ballotCastingKey = item.getBallotCastingKey();
 			final String startVotingKey = item.getStartVotingKey();
 
-			return String.format("%s;%s;%s;%s;%s;%s", votingCardId, verificationCardId, electionEventId, ballotCastingKey, ballotId, startVotingKey);
+			return String.format("%s;%s;%s;%s;%s;%s;%s", verificationCardSetId, votingCardId, verificationCardId, electionEventId, ballotCastingKey,
+					ballotId, startVotingKey);
 		};
 	}
 }

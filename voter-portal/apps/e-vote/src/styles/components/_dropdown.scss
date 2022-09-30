@@ -1,0 +1,12 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+@use "styles/bootstrap-overrides" as app;
+
+.dropdown-item {
+  text-decoration: app.$link-decoration;
+
+  &:hover {
+    text-decoration: app.$link-hover-decoration;
+  }
+}

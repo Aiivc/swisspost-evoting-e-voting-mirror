@@ -136,7 +136,7 @@ public class AdminAuthorityController {
 			final Integer shareNumber,
 			@ApiParam(value = "WriteShareInputData", required = true)
 			@RequestBody
-			final WriteShareInputData inputData) throws ResourceNotFoundException, SharesException, IOException {
+			final WriteShareInputData inputData) throws ResourceNotFoundException, SharesException {
 
 		validateUUID(adminBoardId);
 

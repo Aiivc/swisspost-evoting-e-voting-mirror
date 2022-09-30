@@ -20,6 +20,7 @@ import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
 import java.util.Collections;
+import java.util.List;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -32,6 +33,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
@@ -42,6 +44,9 @@ import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -49,6 +54,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKe
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -72,9 +78,15 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
 	private static PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
+	private static byte[] primesMappingTable;
 
 	@BeforeAll
-	static void setUpAll() {
+	static void setUpAll() throws JsonProcessingException {
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
+				1);
+		primesMappingTable = DomainObjectMapper.getNewInstance().writeValueAsBytes(
+				PrimesMappingTable.from(List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0)))));
+
 		partialDecryptPCCAlgorithm = new PartialDecryptPCCAlgorithm(zeroKnowledgeProof, verificationCardSetServiceMock,
 				verificationCardStateService, ballotBoxService);
 	}
@@ -126,7 +138,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, 1, 10, 900);
+					verificationCardSetEntity, false, 1, 10, 900, primesMappingTable);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(verificationCardStateService.isNotPartiallyDecrypted(verificationCardId)).thenReturn(true);
@@ -186,7 +198,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, 2, 10, 900);
+					verificationCardSetEntity, false, 2, 10, 900, primesMappingTable);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
@@ -207,7 +219,7 @@ public class PartialDecryptPCCAlgorithmTest extends TestGroupSetup {
 			verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
 			when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-					verificationCardSetEntity, false, 1, 10, 900);
+					verificationCardSetEntity, false, 1, 10, 900, primesMappingTable);
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			when(verificationCardStateService.isNotPartiallyDecrypted(verificationCardId)).thenReturn(false);

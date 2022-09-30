@@ -46,8 +46,8 @@ public final class AuTenantFilter implements Filter {
 	@Override
 	public void init(final FilterConfig filterConfig) {
 
-		LOGGER.info(String.format("Initializing filter - name: %s, path: %s, container: %s", filterConfig.getFilterName(),
-				filterConfig.getServletContext().getContextPath(), filterConfig.getServletContext().getServerInfo()));
+		LOGGER.info("Initializing filter - name: {}, path: {}, container: {}", filterConfig.getFilterName(),
+				filterConfig.getServletContext().getContextPath(), filterConfig.getServletContext().getServerInfo());
 
 	}
 
@@ -56,52 +56,48 @@ public final class AuTenantFilter implements Filter {
 			throws IOException, ServletException {
 
 		String uri;
-		if (request instanceof HttpServletRequest) {
-			uri = ((HttpServletRequest) request).getRequestURI();
+		if (request instanceof HttpServletRequest httpServletRequest) {
+			uri = httpServletRequest.getRequestURI();
 		} else {
 			LOGGER.info("The request is not a HttpServletRequest. Aborting");
 			return;
 		}
 
-		HttpServletResponse httpServletResponse;
-		if (response instanceof HttpServletResponse) {
-			httpServletResponse = (HttpServletResponse) response;
+		if (response instanceof HttpServletResponse httpServletResponse) {
+			String tenantID = uriParser.getValue(uri);
+
+			if (auTenantSystemKeys.getInitialized(tenantID)) {
+
+				filterChain.doFilter(request, response);
+
+			} else if (uri.contains(PART_OF_ACTIVATE_TENANT_REQUEST)) {
+
+				LOGGER.info("Forwarding tenant request");
+				filterChain.doFilter(request, response);
+
+			} else if (uri.contains(PART_OF_LOGGING_REQUEST)) {
+
+				LOGGER.info("Forwarding platform request");
+				filterChain.doFilter(request, response);
+
+			} else if (uri.contains(PART_OF_CHECK_RESOURCE)) {
+
+				LOGGER.debug("Forwarding to check health resource");
+				filterChain.doFilter(request, response);
+
+			} else if (StringUtils.isEmpty(tenantID)) {
+
+				LOGGER.info("Request Ignored. Failed to find tenant ID in request");
+				httpServletResponse.setStatus(Response.Status.PRECONDITION_FAILED.getStatusCode());
+
+			} else {
+
+				LOGGER.info("Request Ignored. Tenant not activated. Tenant: {}", tenantID);
+				httpServletResponse.setStatus(Response.Status.PRECONDITION_FAILED.getStatusCode());
+
+			}
 		} else {
 			LOGGER.info("The response is not the expected type. Expected a HttpServletResponse. Aborting.");
-			return;
-		}
-
-		String tenantID = uriParser.getValue(uri);
-
-		if (auTenantSystemKeys.getInitialized(tenantID)) {
-
-			filterChain.doFilter(request, response);
-
-		} else if (uri.contains(PART_OF_ACTIVATE_TENANT_REQUEST)) {
-
-			LOGGER.info("Forwarding tenant request");
-			filterChain.doFilter(request, response);
-
-		} else if (uri.contains(PART_OF_LOGGING_REQUEST)) {
-
-			LOGGER.info("Forwarding platform request");
-			filterChain.doFilter(request, response);
-
-		} else if (uri.contains(PART_OF_CHECK_RESOURCE)) {
-
-			LOGGER.debug("Forwarding to check health resource");
-			filterChain.doFilter(request, response);
-
-		} else if (StringUtils.isEmpty(tenantID)) {
-
-			LOGGER.info("Request Ignored. Failed to find tenant ID in request");
-			httpServletResponse.setStatus(Response.Status.PRECONDITION_FAILED.getStatusCode());
-
-		} else {
-
-			LOGGER.info(String.format("Request Ignored. Tenant not activated. Tenant: %s", tenantID));
-			httpServletResponse.setStatus(Response.Status.PRECONDITION_FAILED.getStatusCode());
-
 		}
 	}
 

@@ -120,20 +120,29 @@ public class KeyGenerationProcessor {
 		// Create and sign payload.
 		final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = new ControlComponentPublicKeysPayload(encryptionParameters,
 				electionEventId, controlComponentPublicKeys);
-		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPublicKeys(nodeId, electionEventId);
+		controlComponentPublicKeysPayload.setSignature(getPayloadSignature(controlComponentPublicKeysPayload));
+
+		LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}]", electionEventId);
 		try {
-			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentPublicKeysPayload, additionalContextData);
-			controlComponentPublicKeysPayload.setSignature(new CryptoPrimitivesSignature(signature));
-
-			LOGGER.info("Successfully signed control component public keys payload. [electionEventId: {}]", electionEventId);
-
 			return objectMapper.writeValueAsBytes(controlComponentPublicKeysPayload);
-
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Could not sign control component public keys payload. [contextIds: %s]", electionEventId));
 		} catch (final JsonProcessingException e) {
 			throw new UncheckedIOException(
 					String.format("Could not serialize control component public keys payload. [electionEventId: %s]", electionEventId), e);
+		}
+	}
+
+	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentPublicKeysPayload payload) {
+		final String electionEventId = payload.getElectionEventId();
+
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPublicKeys(nodeId, electionEventId);
+
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+
+			return new CryptoPrimitivesSignature(signature);
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not generate control component public keys payload signature. [contextIds: %s]", electionEventId));
 		}
 	}
 

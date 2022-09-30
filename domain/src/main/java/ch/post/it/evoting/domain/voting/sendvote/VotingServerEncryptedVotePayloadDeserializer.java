@@ -33,6 +33,6 @@ public class VotingServerEncryptedVotePayloadDeserializer extends JsonDeserializ
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new VotingServerEncryptedVotePayload(gqGroup, vote, node.get("requestId").asText(), signature);
+		return new VotingServerEncryptedVotePayload(gqGroup, vote, signature);
 	}
 }

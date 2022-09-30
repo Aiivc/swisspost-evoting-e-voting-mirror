@@ -1,0 +1,35 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<ng-container *ngIf="contestVerifyData">
+  <div class="mx-n3 p-3 bg-primary bg-opacity-10 text-primary">
+    <div class="row">
+      <div class="ballot-group-title col-md-9">
+        <h2 class="h4 m-0">{{ contestVerifyData.contest.title }}</h2>
+      </div>
+      <div class="col ps-1">
+        {{ 'verify.main.yourchoicecodes' | translate }}
+      </div>
+    </div>
+  </div>
+
+  <div
+      class="contest-wrapper"
+      id="contest-wrapper-{{ contestVerifyData.contest.id }}"
+  >
+    <div class="contest pt-4">
+      <swp-verify-question-list
+          *ngIf="contestVerifyData.contest.template === TemplateType.OPTIONS"
+          [contestVerifyData]="contestVerifyData"
+      ></swp-verify-question-list>
+      <swp-verify-candidate-list
+          *ngIf="
+          contestVerifyData.contest.template ===
+          TemplateType.LISTS_AND_CANDIDATES
+        "
+          [contestVerifyData]="contestVerifyData"
+      >
+      </swp-verify-candidate-list>
+    </div>
+  </div>
+</ng-container>

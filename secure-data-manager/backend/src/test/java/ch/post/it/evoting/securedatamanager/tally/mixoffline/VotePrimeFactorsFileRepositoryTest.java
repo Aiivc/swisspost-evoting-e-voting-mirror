@@ -14,7 +14,6 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -29,7 +28,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -43,7 +42,7 @@ class VotePrimeFactorsFileRepositoryTest {
 
 	private final GqGroup group = GroupTestData.getGroupP59();
 	private final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(group);
-	private final List<BigInteger> primeGqElements = gqGroupGenerator.getPrimeMembers().stream().toList();
+	private final List<Integer> primeGqElements = gqGroupGenerator.getSmallPrimeMembers().stream().toList();
 	private final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = GroupVector.of(
 			primeGqElements.subList(0, 4).stream()
 					.map(primeGqElement -> PrimeGqElementFactory.fromValue(primeGqElement, group))
@@ -76,7 +75,7 @@ class VotePrimeFactorsFileRepositoryTest {
 		// decompressed votes must contain exactly the given input selectedEncodedVotingOptions.
 		assertEquals(selectedEncodedVotingOptions.stream().toList(), Files.lines(tempDir.resolve(DECOMPRESSED_VOTES_FILENAME))
 				.map(line -> Arrays.stream(line.split(SEMICOLON_SEPARATOR + ""))
-						.map(encodedVotingOption -> PrimeGqElementFactory.fromValue(BigInteger.valueOf(Long.parseLong(encodedVotingOption)), group))
+						.map(encodedVotingOption -> PrimeGqElementFactory.fromValue(Integer.parseInt(encodedVotingOption), group))
 						.collect(GroupVector.toGroupVector())).collect(Collectors.toList()));
 	}
 
@@ -145,7 +144,7 @@ class VotePrimeFactorsFileRepositoryTest {
 				() -> assertEquals(selectedEncodedVotingOptions.stream().toList(), Files.lines(tempDir.resolve(DECOMPRESSED_VOTES_FILENAME))
 						.map(line -> Arrays.stream(line.split(SEMICOLON_SEPARATOR + ""))
 								.map(encodedVotingOption ->
-										PrimeGqElementFactory.fromValue(BigInteger.valueOf(Long.parseLong(encodedVotingOption)), group))
+										PrimeGqElementFactory.fromValue(Integer.parseInt(encodedVotingOption), group))
 								.collect(GroupVector.toGroupVector()))
 						.collect(Collectors.toList())));
 	}

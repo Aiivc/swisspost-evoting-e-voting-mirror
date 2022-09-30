@@ -13,6 +13,7 @@ const {ZqElement} = require("crypto-primitives-ts/lib/cjs/math/zq_element");
 const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
 const {checkArgument, checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
 const {integerToString} = require("crypto-primitives-ts/lib/cjs/conversions");
+const {validateActualVotingOptions} = require("../parsers/primitives-params")
 
 module.exports = (function () {
 	'use strict';
@@ -21,33 +22,43 @@ module.exports = (function () {
 	const phi = 120;
 
 	/**
+	 * @typedef {object} CreateVoteContext
+	 * @property {string} electionEventId, ee the election event id.
+	 * @property {GroupVector<GqElement>} encodedVotingOptions, p_tilde the encoded voting options.
+	 * @property {string[]} actualVotingOptions, v_tilde the actual voting options.
+	 */
+
+	/**
 	 * Implements the CreateVote algorithm described in the cryptographic protocol.
 	 *
+	 * @param {CreateVoteContext} context, the createVote context.
 	 * @param {string} verificationCardId, vc_id the verification card id.
-	 * @param {GqElement[]} encodedVotingOptions, p_hat_id the voter's encoded voting options.
+	 * @param {GqElement[]} selectedEncodedVotingOptions, p_hat_id the voter's selected encoded voting options.
 	 * @param {GroupVector<GqElement>} encodedWriteIns, w_id the vector of encoded write-ins.
 	 * @param {ElGamalMultiRecipientPublicKey} electionPublicKey, EL_pk the election public key.
 	 * @param {ElGamalMultiRecipientPublicKey} choiceReturnCodesEncryptionPublicKey, pk_CCR the choice return codes encryption public key.
 	 * @param {ZqElement} verificationCardSecretKey, k_id the verification card secret key.
-	 * @param {string} electionEventId, ee the election event id.
 	 * @returns {Vote}, the vote object.
 	 */
 	function createVote(
+		context,
 		verificationCardId,
-		encodedVotingOptions,
+		selectedEncodedVotingOptions,
 		encodedWriteIns,
 		electionPublicKey,
 		choiceReturnCodesEncryptionPublicKey,
 		verificationCardSecretKey,
-		electionEventId
 	) {
+		checkNotNull(context);
+		const ee = checkNotNull(context.electionEventId);
+		const p_tilde = checkNotNull(context.encodedVotingOptions);
+		const v_tilde = checkNotNull(context.actualVotingOptions);
 		const vc_id = checkNotNull(verificationCardId);
-		const p_hat_id = checkNotNull(encodedVotingOptions);
+		const p_hat_id = checkNotNull(selectedEncodedVotingOptions);
 		const w_id = checkNotNull(encodedWriteIns);
 		const EL_pk = checkNotNull(electionPublicKey);
 		const pk_CCR = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 		const k_id = checkNotNull(verificationCardSecretKey);
-		const ee = checkNotNull(electionEventId);
 
 		const randomService = new RandomService();
 		const zeroKnowledgeProofService = new ZeroKnowledgeProofService();
@@ -57,16 +68,24 @@ module.exports = (function () {
 		const delta_hat = encodedWriteIns.size + 1;
 		const delta = EL_pk.size;
 
-		// Checks
+		// Checks.
+		checkArgument(p_tilde.size === v_tilde.length, "The encoded voting options and the actual voting options must have the same size.");
+		validateActualVotingOptions(v_tilde);
+		p_hat_id.forEach(p_hat_id_i => checkArgument(EL_pk.group.hasSameOrderAs(p_hat_id_i.group),
+			"The election public key and the selected encoded voting options must have the same group order."));
+		checkArgument(EL_pk.group.hasSameOrderAs(pk_CCR.group), "The election public key and the choice return codes" +
+			" encryption public key must have the same group.");
+		checkArgument(EL_pk.group.hasSameOrderAs(k_id.group), "The election public key and the verification card secret key" +
+			" must have the same group order.");
+		checkArgument(EL_pk.group.hasSameOrderAs(p_tilde.group), "The election public key and the encoded voting options" +
+			" must have the same group order.");
+
+		// Requires.
 		checkArgument(new Set(p_hat_id).size === p_hat_id.length, "The voter cannot select the same option twice.");
 		checkArgument(0 < psi && psi <= phi, "The number of selectable voting options must be greater than" +
 			" zero and less than or equal to the maximum value of voting options.");
-		checkArgument(delta_hat <= delta, "The number of encoded write-ins must be smaller than" +
-			" the number of election public key elements.")
-		checkArgument(EL_pk.group.equals(pk_CCR.group), "The election public key and the choice return codes" +
-			" encryption public key must have the same group.");
-		checkArgument(EL_pk.group.hasSameOrderAs(k_id.group), "The election public key and the verification" +
-			" card secret key must have same group order.");
+		checkArgument(0 < delta_hat && delta_hat <= delta, "The number of encoded write-ins must be smaller than" +
+			" the number of election public key elements.");
 
 		// Operation.
 		const identity = encryptionGroup.identity;
@@ -97,9 +116,12 @@ module.exports = (function () {
 
 		const K_id = encryptionGroup.generator.exponentiate(k_id);
 
-		const EL_pk_toString = EL_pk.stream().map(element => integerToString(element.value));
-		const phi_1_toString = E1.stream().slice(1, E1.size + 1).map(element => integerToString(element.value));
-		const i_aux = ["CreateVote", ee, vc_id, ...EL_pk_toString, ...phi_1_toString];
+		const EL_pk_toString = EL_pk.stream().map(EL_pk_i => integerToString(EL_pk_i.value));
+		const phi_1_toString = E1.stream().slice(1, E1.size + 1).map(phi_1_i => integerToString(phi_1_i.value));
+		const p_tilde_toString = p_tilde.elements.map(p_tilde_i => integerToString(p_tilde_i.value));
+		const i_aux = ["CreateVote", ee, vc_id, ...EL_pk_toString, ...phi_1_toString,
+			"EncodedVotingOptions", ...p_tilde_toString,
+			"VotingOptions", ...v_tilde];
 
 		const bases = GroupVector.of(encryptionGroup.generator, E1.gamma, E1.get(0));
 		const gamma_1_k_id = E1_tilde.gamma;

@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 @Repository
-@Transactional(propagation = Propagation.REQUIRED)
+@Transactional(propagation = Propagation.MANDATORY)
 public interface ElectionEventRepository extends CrudRepository<ElectionEventEntity, Long> {
 
 	Optional<ElectionEventEntity> findByElectionEventId(final String electionEventId);

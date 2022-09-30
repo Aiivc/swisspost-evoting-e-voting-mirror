@@ -18,7 +18,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -62,7 +62,7 @@ class GenCredDatContextTest {
 		electionPublicKey = elGamalGenerator.genRandomPublicKey(delta);
 		choiceReturnCodesEncryptionPublicKey = elGamalGenerator.genRandomPublicKey(psi);
 		GqGroupGenerator generator = new GqGroupGenerator(electionPublicKey.getGroup());
-		encodedVotingOptions = Stream.generate(generator::genPrimeMember).limit(maxSize).collect(GroupVector.toGroupVector());
+		encodedVotingOptions = Stream.generate(generator::genSmallPrimeMember).limit(maxSize).collect(GroupVector.toGroupVector());
 		actualVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH)).limit(maxSize).toList();
 		ciSelections = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList();
 		ciVotingOptions = Stream.generate(() -> rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase()).limit(maxSize).toList();
@@ -338,7 +338,7 @@ class GenCredDatContextTest {
 			final GqGroupGenerator gqGroupGenerator2 = new GqGroupGenerator(gqGroup2);
 
 			GroupVector<PrimeGqElement, GqGroup> encodedVotingOptionsDifferentGqGroup =
-					Stream.generate(gqGroupGenerator2::genPrimeMember).limit(4).collect(GroupVector.toGroupVector());
+					Stream.generate(gqGroupGenerator2::genSmallPrimeMember).limit(4).collect(GroupVector.toGroupVector());
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
 					.Builder()
@@ -411,7 +411,7 @@ class GenCredDatContextTest {
 		void invalidGroupEncodedVotingOptionsTest() {
 			final GqGroup gqGroup2 = GroupTestData.getDifferentGqGroup(gqGroup);
 			final GqGroupGenerator generator = new GqGroupGenerator(gqGroup2);
-			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions2 = Stream.generate(generator::genPrimeMember).limit(maxSize)
+			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions2 = Stream.generate(generator::genSmallPrimeMember).limit(maxSize)
 					.collect(GroupVector.toGroupVector());
 
 			final GenCredDatContext.Builder builder = new GenCredDatContext
@@ -437,7 +437,7 @@ class GenCredDatContextTest {
 		void invalidEncodedVotingOptionsTest() {
 			final GqGroupGenerator groupGenerator = new GqGroupGenerator(gqGroup);
 			final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions2 =
-					Stream.generate(groupGenerator::genPrimeMember)
+					Stream.generate(groupGenerator::genSmallPrimeMember)
 							.limit(encodedVotingOptions.size() + 1)
 							.collect(GroupVector.toGroupVector());
 

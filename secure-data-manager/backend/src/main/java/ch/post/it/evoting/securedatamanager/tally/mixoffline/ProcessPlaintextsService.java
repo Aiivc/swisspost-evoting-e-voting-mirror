@@ -8,7 +8,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
 import java.security.SignatureException;
 import java.util.List;
 
@@ -18,10 +17,11 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -29,8 +29,6 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
-import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
-import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
 
 /**
@@ -67,7 +65,6 @@ public class ProcessPlaintextsService {
 	 * @param numberOfSelectableVotingOptions the number of selectable voting options. Must be between 1 and 120 included.
 	 * @param numberOfAllowedWriteInsPlusOne  the number of write-ins + 1. Must be greater or equal to 1.
 	 * @param finalPayload                    the tally component shuffle payload. Must be non-null.
-	 * @param setupComponentTallyDataPayload  the setup component tally payload. Must be non-null.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
 	 * @throws IllegalArgumentException  if number of write-ins + 1 is strictly smaller than 1 or the number of selectable voting options is not in
@@ -75,12 +72,14 @@ public class ProcessPlaintextsService {
 	 */
 	public void processPlaintexts(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final TallyComponentShufflePayload finalPayload,
-			final SetupComponentTallyDataPayload setupComponentTallyDataPayload) {
+			final PrimesMappingTable primesMappingTable) {
+
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
 		checkNotNull(finalPayload);
-		checkNotNull(setupComponentTallyDataPayload);
+		checkNotNull(primesMappingTable);
+
 		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 		checkArgument(numberOfSelectableVotingOptions >= 1,
 				"The number of selectable voting options must be greater or equal to 1. [numberOfSelectableVotingOptions: %s]",
@@ -93,48 +92,52 @@ public class ProcessPlaintextsService {
 				"The final payload's election event ID must be the same as the given election event ID.");
 		checkArgument(ballotBoxId.equals(finalPayload.getBallotBoxId()),
 				"The final payload's ballot box ID must be the same as the given election event ID.");
+		checkArgument(finalPayload.getEncryptionGroup().equals(primesMappingTable.getPTable().getGroup()),
+				"The final payload and primes mapping table must have the same group.");
 
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = finalPayload.getVerifiablePlaintextDecryption().getDecryptedVotes();
 
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = setupComponentTallyDataPayload
-				.getPrimesMappingTable()
-				.getPTable().stream()
-				.map(PrimesMappingTableEntry::encodedVotingOption)
-				.collect(GroupVector.toGroupVector());
+		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(
+				primesMappingTable, decryptedVotes, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
 
-		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> selectedEncodedVotingOptions = processPlaintextsAlgorithm.processPlaintexts(
-				encodedVotingOptions, decryptedVotes, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
+		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_votes();
+		final List<List<String>> actualSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_decodedVotes();
 
-		votePrimeFactorsFileRepository.saveDecompressedVotes(selectedEncodedVotingOptions, electionEventId, ballotId, ballotBoxId);
+		votePrimeFactorsFileRepository.saveDecompressedVotes(encodedSelectedVotingOptions, electionEventId, ballotId, ballotBoxId);
 		LOGGER.info("Decompressed votes persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 
-		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotBoxId, ballotId,
-				selectedEncodedVotingOptions);
+		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
+				decryptedVotes.getGroup(), encodedSelectedVotingOptions, actualSelectedVotingOptions);
 		tallyComponentVotesService.save(tallyComponentVotesPayload);
 		LOGGER.info("Persisted tally component votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 	}
 
-	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotBoxId, final String ballotId,
-			final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> voterSelections) {
-		final List<List<BigInteger>> votes = voterSelections.stream()
-				.map(vs -> vs.stream()
-						.map(PrimeGqElement::getValue)
-						.toList())
-				.toList();
-		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes);
+	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotId, final String ballotBoxId,
+			final GqGroup encryptionGroup, final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions,
+			final List<List<String>> actualSelectedVotingOptions) {
+
+		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
+				encryptionGroup, encodedSelectedVotingOptions, actualSelectedVotingOptions);
+
+		final CryptoPrimitivesSignature signature = getPayloadSignature(tallyComponentVotesPayload);
+		tallyComponentVotesPayload.setSignature(signature);
+
+		return tallyComponentVotesPayload;
+	}
+
+	private CryptoPrimitivesSignature getPayloadSignature(final TallyComponentVotesPayload payload) {
+		final String electionEventId = payload.getElectionEventId();
+		final String ballotBoxId = payload.getBallotBoxId();
 
 		final Hashable additionalContextData = ChannelSecurityContextData.tallyComponentVotes(electionEventId, ballotBoxId);
 
 		try {
-			final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(
-					signatureKeystoreService.generateSignature(tallyComponentVotesPayload, additionalContextData));
-			tallyComponentVotesPayload.setSignature(signature);
+			return new CryptoPrimitivesSignature(signatureKeystoreService.generateSignature(payload, additionalContextData));
 		} catch (final SignatureException e) {
 			throw new IllegalStateException(
-					String.format("Could not sign tally component votes payload. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
-							electionEventId, ballotId, ballotBoxId));
+					String.format(
+							"Could not generate the tally component votes payload signature. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",
+							electionEventId, payload.getBallotId(), ballotBoxId));
 		}
-
-		return tallyComponentVotesPayload;
 	}
 }

@@ -34,7 +34,7 @@ class DefaultSmartCardService implements SmartCardService {
 	private final TokenOps tokenOps = new TokenOps();
 
 	@Override
-	public synchronized void write(final Share share, final String name, final String oldPinPuk, final String newPinPuk,
+	public synchronized void write(final Share share, final String name, final Integer indexOfShare, final String oldPinPuk, final String newPinPuk,
 			final PrivateKey signingPrivateKey) throws SmartcardException {
 		final Token token = acquireToken();
 		try {
@@ -69,7 +69,8 @@ class DefaultSmartCardService implements SmartCardService {
 	}
 
 	@Override
-	public synchronized String readSmartcardLabel() throws SmartcardException {
+	public synchronized String readSmartcardLabel(String label) throws SmartcardException {
+		LOGGER.info("Reading label [ label:{} ] ", label);
 		final Token token = acquireToken();
 		try {
 			// Label is trimmed as it is padded to the max label size (32

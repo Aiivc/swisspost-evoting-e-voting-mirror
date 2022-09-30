@@ -16,7 +16,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
@@ -24,29 +23,23 @@ import org.springframework.test.context.ContextConfiguration;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
 @SpringBootTest
+@SecurityLevelTestingOnly
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
-@ExtendWith(SystemStubsExtension.class)
 @DisplayName("A verificationCardSetService")
 class VerificationCardSetServiceTest {
 	private static final Random random = RandomFactory.createRandom();
 	private static final String ELECTION_EVENT_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
 	private static final String ALREADY_SET_VERIFICATION_CARD_SET_ID = random.genRandomBase16String(32).toLowerCase();
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	@Autowired
 	private VerificationCardSetService verificationCardSetService;
@@ -57,7 +50,6 @@ class VerificationCardSetServiceTest {
 			final ElectionEventService electionEventService,
 			@Autowired
 			final VerificationCardSetRepository verificationCardSetRepository) {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 
 		final GqGroup encryptionGroup = GroupTestData.getGqGroup();
 
@@ -136,7 +128,8 @@ class VerificationCardSetServiceTest {
 		final List<String> longVoteCastReturnCodesAllowList = Collections.emptyList();
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID, longVoteCastReturnCodesAllowList));
+				() -> verificationCardSetService.setLongVoteCastReturnCodesAllowList(ALREADY_SET_VERIFICATION_CARD_SET_ID,
+						longVoteCastReturnCodesAllowList));
 
 		assertEquals(String.format("Long vote cast return codes allow list already exists for verification card set. [verificationCardSetId: %s]",
 				ALREADY_SET_VERIFICATION_CARD_SET_ID), illegalStateException.getMessage());

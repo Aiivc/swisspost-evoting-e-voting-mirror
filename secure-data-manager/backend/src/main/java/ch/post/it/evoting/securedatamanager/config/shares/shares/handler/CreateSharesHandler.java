@@ -204,13 +204,13 @@ public final class CreateSharesHandler {
 		}
 	}
 
-	private void processShare(final int i, final String name, final String oldPinPuk, final String newPinPuk,
+	private void processShare(final int indexOfShare, final String name, final String oldPinPuk, final String newPinPuk,
 			final PrivateKey privateKeyToBeUsedToSign, final Runnable finalOperation) throws SharesException {
 
-		final Share share = shares.get(i);
+		final Share share = shares.get(indexOfShare);
 
 		try {
-			smartcardService.write(share, name, oldPinPuk, newPinPuk, privateKeyToBeUsedToSign);
+			smartcardService.write(share, name, indexOfShare, oldPinPuk, newPinPuk, privateKeyToBeUsedToSign);
 		} catch (final SmartcardException e) {
 			throw new SharesException("An error occured while trying to write a share", e);
 		}

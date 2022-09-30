@@ -7,7 +7,6 @@ package ch.post.it.evoting.securedatamanager.services.domain.model.status;
  * Defines a set of status for entities.
  */
 public enum Status {
-	NEW(0),
 	LOCKED(1),
 	READY(2),
 	APPROVED(3),

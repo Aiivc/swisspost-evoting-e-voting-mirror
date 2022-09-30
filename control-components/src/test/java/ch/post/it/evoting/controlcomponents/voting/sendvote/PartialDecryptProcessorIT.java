@@ -3,16 +3,11 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static org.awaitility.Awaitility.await;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.after;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
@@ -24,35 +19,24 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SignatureException;
-import java.util.Arrays;
 import java.util.Collections;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.UUID;
 
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.MethodOrderer;
-import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.TestMethodOrder;
 import org.springframework.amqp.core.Message;
 import org.springframework.amqp.core.MessageProperties;
-import org.springframework.amqp.rabbit.core.RabbitAdmin;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.boot.test.mock.mockito.SpyBean;
 import org.springframework.test.annotation.DirtiesContext;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.commandmessaging.Command;
-import ch.post.it.evoting.commandmessaging.CommandId;
-import ch.post.it.evoting.commandmessaging.CommandService;
-import ch.post.it.evoting.commandmessaging.Context;
+import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
@@ -62,56 +46,54 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.voting.sendvote.ControlComponentPartialDecryptPayload;
 
+@SecurityLevelTestingOnly
 @DisplayName("PartialDecryptProcessor consuming")
-@TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 
 	private static byte[] encryptedVotePayloadBytes;
-	private static ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload;
-	private static String firstRequestUUID;
-
-	@Value("${nodeID}")
-	private int nodeId;
 
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
 
 	@Autowired
-	private RabbitAdmin rabbitAdmin;
+	private ObjectMapper objectMapper;
 
-	@SpyBean
-	private PartialDecryptProcessor partialDecryptProcessor;
+	@Autowired
+	private ElectionEventService electionEventService;
 
-	@SpyBean
-	private CommandService commandService;
+	@Autowired
+	private VerificationCardSetService verificationCardSetService;
 
-	@MockBean
-	private PartialDecryptService partialDecryptService;
+	@Autowired
+	private VerificationCardService verificationCardService;
+
+	@Autowired
+	private ElectionContextService electionContextService;
+
+	@Autowired
+	private TestDatabaseCleanUpService testDatabaseCleanUpService;
 
 	@MockBean
 	private SignatureKeystore<Alias> signatureKeystoreService;
 
-	@BeforeAll
-	static void setUpAll(
-			@Autowired
-			final ObjectMapper objectMapper,
-			@Autowired
-			final ElectionEventService electionEventService,
-			@Autowired
-			final VerificationCardSetService verificationCardSetService,
-			@Autowired
-			final VerificationCardService verificationCardService) throws IOException, URISyntaxException {
+	@MockBean
+	private PartialDecryptService partialDecryptService;
+
+	@BeforeEach
+	void setUp() throws IOException, URISyntaxException {
 
 		// Must match the group in the json.
-		final GqGroup encryptionGroup = new GqGroup(BigInteger.valueOf(59), BigInteger.valueOf(29), BigInteger.valueOf(3));
+		final GqGroup encryptionGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
 
 		// Save election event.
 		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
@@ -126,168 +108,140 @@ class PartialDecryptProcessorIT extends VotingIntegrationTestBase {
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
 		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
 		final String verificationCardId = "dd4063884c144446a6dfb63c42eb9e86";
-
 		verificationCardService.save(new VerificationCard(verificationCardId, verificationCardSetId, publicKey));
+
+		// Save ElectionEventContext.
+		final URL electionEventContextPayloadUrl = PartialDecryptProcessorIT.class.getResource(
+				"/voting/sendvote/election-event-context-payload.json");
+		final ElectionEventContextPayload electionEventContextPayload = objectMapper.readValue(electionEventContextPayloadUrl,
+				ElectionEventContextPayload.class);
+		electionContextService.save(electionEventContextPayload.getElectionEventContext());
 
 		// Request payload.
 		final Path encryptedVotePayloadPath = Paths.get(
-				PartialDecryptProcessorIT.class.getResource("/voting/sendvote/encrypted-verifiable-vote-payload.json").toURI());
-
+				Objects.requireNonNull(PartialDecryptProcessorIT.class.getResource("/voting/sendvote/encrypted-verifiable-vote-payload.json"))
+						.toURI());
 		encryptedVotePayloadBytes = Files.readAllBytes(encryptedVotePayloadPath);
 
 		// Response from PartialDecryptService.
 		final URL partiallyDecryptedPCCPayloadUrl = PartialDecryptProcessorIT.class.getResource(
 				"/voting/sendvote/partially-decrypted-encrypted-pcc-payload.json");
-		controlComponentPartialDecryptPayload = objectMapper.readValue(partiallyDecryptedPCCPayloadUrl, ControlComponentPartialDecryptPayload.class);
-
-		// UUID of the first request received.
-		firstRequestUUID = UUID.randomUUID().toString();
+		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload = objectMapper.readValue(partiallyDecryptedPCCPayloadUrl,
+				ControlComponentPartialDecryptPayload.class);
+		when(partialDecryptService.performPartialDecrypt(any())).thenReturn(
+				controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC());
 	}
 
-	@AfterAll
-	static void cleanUp(
-			@Autowired
-			final TestDatabaseCleanUpService testDatabaseCleanUpService) {
-
+	@AfterEach
+	void cleanUp() {
 		testDatabaseCleanUpService.cleanUp();
 	}
 
 	@Test
-	@Order(0)
 	@DisplayName("a request for the first time perform calculation")
 	void firstTimeCommand() throws SignatureException {
-		when(partialDecryptService.performPartialDecrypt(any())).thenReturn(
-				controlComponentPartialDecryptPayload.getPartiallyDecryptedEncryptedPCC());
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
 		// Send to request queue the VotingServerEncryptedVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
-		final String correlationId = firstRequestUUID;
+		final String correlationId = UUID.randomUUID().toString();
 		messageProperties.setCorrelationId(correlationId);
 
 		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE, 5000);
+		final Message responseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
 		assertNotNull(responseMessage);
 		assertEquals(correlationId, responseMessage.getMessageProperties().getCorrelationId());
-
-		verify(commandService, times(1)).saveRequest(any(), any());
-		verify(commandService, times(1)).saveResponse(any(), any());
-		verify(partialDecryptService, times(1)).performPartialDecrypt(any());
-		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.VOTING_SERVER), any(), any(), any());
-
-		final String contextId = String.join("-", Arrays.asList(electionEventId, verificationCardSetId, verificationCardId));
-		final CommandId commandId =
-				CommandId.builder()
-						.contextId(contextId)
-						.context(Context.VOTING_RETURN_CODES_PARTIAL_DECRYPT_PCC.toString())
-						.correlationId(correlationId)
-						.nodeId(nodeId)
-						.build();
-		final Optional<Command> command = commandService.findIdenticalCommand(commandId);
-		assertTrue(command.isPresent());
-		assertNotNull(command.get().getResponsePayload());
 	}
 
 	@Test
-	@Order(1)
-	@DisplayName("an identical command does not save request/response and sends previous response")
-	void sendPreviousResponseWithIdenticalCommand() throws SignatureException {
-		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+	@DisplayName("an identical command sent twice sends previous response")
+	void identicalCommandTwice() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-		// Send to request queue the VotingServerEncryptedVotePayload.
+		// Send to request queue the EncryptedVerifiableVotePayload for the first time.
 		final MessageProperties messageProperties = new MessageProperties();
-		messageProperties.setCorrelationId(firstRequestUUID);
-
+		final String correlationId = UUID.randomUUID().toString();
+		messageProperties.setCorrelationId(correlationId);
 		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
+		final Message firstResponseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
+
+		// Send to request queue the EncryptedVerifiableVotePayload for the second time.
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
+		final Message secondResponseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
 
 		// Verifications.
-		final Message responseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE, 5000);
-		assertNotNull(responseMessage);
-		assertEquals(firstRequestUUID, responseMessage.getMessageProperties().getCorrelationId());
-
-		verify(commandService, times(0)).saveRequest(any(), any());
-		verify(commandService, times(0)).saveResponse(any(), any());
+		assertNotNull(firstResponseMessage);
+		assertNotNull(secondResponseMessage);
+		assertEquals(correlationId, firstResponseMessage.getMessageProperties().getCorrelationId());
+		assertEquals(correlationId, secondResponseMessage.getMessageProperties().getCorrelationId());
+		assertArrayEquals(secondResponseMessage.getBody(), firstResponseMessage.getBody());
 	}
 
 	@Test
-	@Order(2)
-	@DisplayName("an identical command but different payload is rejected")
-	void rejectIdenticalCommandDifferentPayload() throws IOException, URISyntaxException, SignatureException {
-		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+	@DisplayName("an identical command with different payload is rejected")
+	void identicalCommandDifferentPayload() throws SignatureException, IOException, URISyntaxException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(true);
 
-		// Payload with same ids but a different encrypted vote.
-		final Path encryptedVotePayloadPath = Paths.get(
-				PartialDecryptProcessorIT.class.getResource("/voting/sendvote/encrypted-verifiable-vote-2.json").toURI());
-		final byte[] differentPayloadBytes = Files.readAllBytes(encryptedVotePayloadPath);
-
-		// Send to request queue the VotingServerEncryptedVotePayload.
+		// Send to request queue the EncryptedVerifiableVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
-		messageProperties.setCorrelationId(firstRequestUUID);
+		final String correlationId = UUID.randomUUID().toString();
+		messageProperties.setCorrelationId(correlationId);
+		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
+		final Message firstResponseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
 
-		final Message message = new Message(differentPayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE, message);
+		// Send to request queue the modified EncryptedVerifiableVotePayload.
+		final Path modifiedPayloadPath = Paths.get(
+				Objects.requireNonNull(PartialDecryptProcessorIT.class.getResource("/voting/sendvote/encrypted-verifiable-vote-2.json"))
+						.toURI());
+		final byte[] modifiedEncryptedVotePayloadBytes = Files.readAllBytes(modifiedPayloadPath);
+		final Message messageWithDifferentPayload = new Message(modifiedEncryptedVotePayloadBytes, messageProperties);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, messageWithDifferentPayload);
+		final Message secondResponseMessage = rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000);
 
-		//This will wait that the queue empties once
-		await().until(() -> queueIsEmpty(PARTIAL_DECRYPT_REQUEST_QUEUE));
-
-		verify(commandService, times(0)).saveRequest(any(), any());
-		verify(commandService, times(0)).saveResponse(any(), any());
-		verify(partialDecryptProcessor, after(5000).times(1)).onMessage(any());
+		// Verifications.
+		assertNotNull(firstResponseMessage);
+		assertEquals(correlationId, firstResponseMessage.getMessageProperties().getCorrelationId());
+		assertNull(secondResponseMessage);
 	}
 
 	@Test
-	@Order(3)
 	@DisplayName("problem verifying VotingServerEncryptedVotePayload signature sends null message")
-	void problemVerifyingPayloadSignatureSendsNullMessage() throws IOException, SignatureException {
+	void problemVerifyingPayloadSignatureSendsNullMessage() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenThrow(SignatureException.class);
 
 		// Send to request queue the VotingServerEncryptedVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
-		messageProperties.setCorrelationId(UUID.randomUUID().toString());
+		final String correlationId = UUID.randomUUID().toString();
+		messageProperties.setCorrelationId(correlationId);
 
 		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
 
 		// There should not be any response.
-		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE, 5000));
-
-		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.VOTING_SERVER), any(), any(), any());
-		verify(commandService, times(0)).saveRequest(any(), any());
-		verify(commandService, times(0)).saveResponse(any(), any());
-		verify(partialDecryptProcessor, after(5000).times(1)).onMessage(any());
+		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000));
 	}
 
 	@Test
-	@Order(4)
 	@DisplayName("invalid VotingServerEncryptedVotePayload signature sends null message")
-	void invalidPayloadSignatureSendsNullMessage() throws IOException, SignatureException {
+	void invalidPayloadSignatureSendsNullMessage() throws SignatureException {
 		when(signatureKeystoreService.verifySignature(any(), any(), any(), any())).thenReturn(false);
 
 		// Send to request queue the VotingServerEncryptedVotePayload.
 		final MessageProperties messageProperties = new MessageProperties();
-		messageProperties.setCorrelationId(UUID.randomUUID().toString());
+		final String correlationId = UUID.randomUUID().toString();
+		messageProperties.setCorrelationId(correlationId);
 
 		final Message message = new Message(encryptedVotePayloadBytes, messageProperties);
-		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE, message);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, PARTIAL_DECRYPT_REQUEST_QUEUE_1, message);
 
 		// There should not be any response.
-		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE, 5000));
-
-		verify(signatureKeystoreService, times(1)).verifySignature(eq(Alias.VOTING_SERVER), any(), any(), any());
-		verify(commandService, times(0)).saveRequest(any(), any());
-		verify(commandService, times(0)).saveResponse(any(), any());
-		verify(partialDecryptProcessor, after(5000).times(1)).onMessage(any());
-	}
-
-	private boolean queueIsEmpty(String queue) {
-		return Objects.requireNonNull(rabbitAdmin.getQueueInfo(queue)).getMessageCount() == 0;
+		assertNull(rabbitTemplate.receive(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, 5000));
 	}
 
 }

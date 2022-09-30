@@ -3,6 +3,10 @@
  */
 package ch.post.it.evoting.votingserver.authentication.services.domain.model.authentication;
 
+import static ch.post.it.evoting.domain.election.validation.ValidationErrorType.ELECTION_NOT_STARTED;
+import static ch.post.it.evoting.domain.election.validation.ValidationErrorType.ELECTION_OVER_DATE;
+import static ch.post.it.evoting.domain.election.validation.ValidationErrorType.SUCCESS;
+
 import javax.decorator.Decorator;
 import javax.decorator.Delegate;
 import javax.inject.Inject;
@@ -11,6 +15,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ch.post.it.evoting.domain.election.validation.ValidationError;
+import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.votingserver.authentication.services.domain.service.exception.AuthenticationTokenGenerationException;
 import ch.post.it.evoting.votingserver.authentication.services.domain.service.exception.AuthenticationTokenSigningException;
 
@@ -38,14 +43,9 @@ public class AuthenticationTokenFactoryDecorator implements AuthenticationTokenF
 
 		final ValidationError validationError = authenticationTokenMessage.getValidationError();
 		if (validationError != null) {
-			switch (validationError.getValidationErrorType()) {
-			case ELECTION_NOT_STARTED:
-			case ELECTION_OVER_DATE:
-			case SUCCESS:
-				break;
-			default:
-				LOGGER.error("Unknown validation error type: {}", validationError.getValidationErrorType());
-				break;
+			final ValidationErrorType validationErrorType = validationError.getValidationErrorType();
+			if (validationErrorType != ELECTION_NOT_STARTED && validationErrorType != ELECTION_OVER_DATE && validationErrorType != SUCCESS) {
+				LOGGER.error("Unknown validation error type: {}", validationErrorType);
 			}
 		}
 		return authenticationTokenMessage;

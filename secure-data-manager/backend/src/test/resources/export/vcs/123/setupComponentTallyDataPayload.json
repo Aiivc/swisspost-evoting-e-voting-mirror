@@ -54,103 +54,103 @@
 	"pTable": [
 	  {
 		"actualVotingOption": "WRITE_IN_f19435401bb24a86bc7ada8aa741bef2",
-		"encodedVotingOption": "0x43"
+		"encodedVotingOption": 67
 	  },
 	  {
 		"actualVotingOption": "WRITE_IN_f19435401bb24a86bc7ada8aa741bef2",
-		"encodedVotingOption": "0x2F"
+		"encodedVotingOption": 47
 	  },
 	  {
 		"actualVotingOption": "BLANK_f19435401bb24a86bc7ada8aa741bef2",
-		"encodedVotingOption": "0x25"
+		"encodedVotingOption": 85
 	  },
 	  {
 		"actualVotingOption": "BLANK_f19435401bb24a86bc7ada8aa741bef2",
-		"encodedVotingOption": "0x7"
+		"encodedVotingOption": 7
 	  },
 	  {
 		"actualVotingOption": "1-1",
-		"encodedVotingOption": "0x1F"
+		"encodedVotingOption": 31
 	  },
 	  {
 		"actualVotingOption": "1-2",
-		"encodedVotingOption": "0x1D"
+		"encodedVotingOption": 29
 	  },
 	  {
 		"actualVotingOption": "1-3",
-		"encodedVotingOption": "0x4F"
+		"encodedVotingOption": 79
 	  },
 	  {
 		"actualVotingOption": "1-4",
-		"encodedVotingOption": "0x47"
+		"encodedVotingOption": 71
 	  },
 	  {
 		"actualVotingOption": "1-5",
-		"encodedVotingOption": "0x49"
+		"encodedVotingOption": 73
 	  },
 	  {
 		"actualVotingOption": "1-6",
-		"encodedVotingOption": "0x67"
+		"encodedVotingOption": 103
 	  },
 	  {
 		"actualVotingOption": "1-7",
-		"encodedVotingOption": "0x59"
+		"encodedVotingOption": 89
 	  },
 	  {
 		"actualVotingOption": "1-8",
-		"encodedVotingOption": "0x65"
+		"encodedVotingOption": 101
 	  },
 	  {
 		"actualVotingOption": "1-9",
-		"encodedVotingOption": "0x7F"
+		"encodedVotingOption": 127
 	  },
 	  {
 		"actualVotingOption": "BLANK_3246c9d5b861401aa113af96a2f70136",
-		"encodedVotingOption": "0xB3"
+		"encodedVotingOption": 179
 	  },
 	  {
 		"actualVotingOption": "ce84154f-0a5a-3e93-85a6-92ec1986b6c6",
-		"encodedVotingOption": "0xB5"
+		"encodedVotingOption": 181
 	  },
 	  {
 		"actualVotingOption": "00af9ff3-ef95-3204-b5fe-137f73858f6b",
-		"encodedVotingOption": "0xBF"
+		"encodedVotingOption": 191
 	  },
 	  {
 		"actualVotingOption": "BLANK_74ce3b7bac7847a8afc3ce3d2f49e284",
-		"encodedVotingOption": "0x6B"
+		"encodedVotingOption": 107
 	  },
 	  {
 		"actualVotingOption": "a56d1cb2-1578-3636-9537-ded89b4c4715",
-		"encodedVotingOption": "0xC7"
+		"encodedVotingOption": 199
 	  },
 	  {
 		"actualVotingOption": "3cbabd4b-6ee1-3546-93ce-54a128658d1d",
-		"encodedVotingOption": "0x8B"
+		"encodedVotingOption": 139
 	  },
 	  {
 		"actualVotingOption": "BLANK_60d118a279af4e8383db449dd7cb8fe9",
-		"encodedVotingOption": "0xA3"
+		"encodedVotingOption": 163
 	  },
 	  {
 		"actualVotingOption": "10511384-a04d-37c8-8ea8-89f14c2c8ea4",
-		"encodedVotingOption": "0x71"
+		"encodedVotingOption": 79
 	  },
 	  {
 		"actualVotingOption": "036828d2-ee6c-3982-9a50-b9c1c25180d8",
-		"encodedVotingOption": "0x6D"
+		"encodedVotingOption": 109
 	  },
 	  {
 		"actualVotingOption": "BLANK_a7f465613fa340eabf39b9e49c448fb6",
-		"encodedVotingOption": "0xDF"
+		"encodedVotingOption": 223
 	  },
 	  {
 		"actualVotingOption": "accd3377-8cc0-3d1a-abd4-a6f439d554e0",
-		"encodedVotingOption": "0x83"
+		"encodedVotingOption": 131
 	  },
 	  {
 		"actualVotingOption": "6bc7bfc0-5671-37ab-9512-fb024e11cc26",
-		"encodedVotingOption": "0xC5"
+		"encodedVotingOption": 197
 	  }
 	]
   },

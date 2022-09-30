@@ -121,6 +121,29 @@ public class LongVoteCastReturnCodesShareService {
 				exponentiationProof);
 	}
 
+	@Transactional
+	public void validateConfirmationIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now) {
+		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
+		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(
+				verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity());
+
+		final LocalDateTime electionStartTime = electionContextEntity.getStartTime();
+		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
+		final LocalDateTime currentTime = now.get();
+
+		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);
+		final boolean beforeEndTime = currentTime.isBefore(electionEndTime.plusSeconds(ballotBox.getGracePeriod())) || currentTime
+				.isEqual(electionEndTime.plusSeconds(ballotBox.getGracePeriod()));
+
+		checkState(afterStartTime && beforeEndTime,
+				"Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, "
+						+ "startTime: %s, finishTime: %s, gracePeriod: %s]",
+				electionEventId, ballotBox.getBallotBoxId(), verificationCardId, electionStartTime, electionEndTime, ballotBox.getGracePeriod());
+		checkState(!ballotBox.isMixed(),
+				"Impossible to confirm vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
+				electionEventId, ballotBox.getBallotBoxId(), verificationCardId);
+	}
+
 	private GqElement deserializeLongVoteCastReturnCodeShare(final byte[] longVoteCastReturnCodeShareBytes, final ContextIds contextIds,
 			final GqGroup encryptionGroup) {
 		final GqElement longVoteCastReturnCodeShare;
@@ -145,25 +168,4 @@ public class LongVoteCastReturnCodesShareService {
 		return exponentiationProof;
 	}
 
-	public void validateConfirmationIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now) {
-		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
-		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(
-				verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity());
-
-		final LocalDateTime electionStartTime = electionContextEntity.getStartTime();
-		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();
-		final LocalDateTime currentTime = now.get();
-
-		final boolean afterStartTime = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);
-		final boolean beforeEndTime = currentTime.isBefore(electionEndTime.plusSeconds(ballotBox.getGracePeriod())) || currentTime
-				.isEqual(electionEndTime.plusSeconds(ballotBox.getGracePeriod()));
-
-		checkState(afterStartTime && beforeEndTime,
-				"Impossible to confirm vote before or after the dedicated time. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s, "
-						+ "startTime: %s, finishTime: %s, gracePeriod: %s]",
-				electionEventId, ballotBox.getBallotBoxId(), verificationCardId, electionStartTime, electionEndTime, ballotBox.getGracePeriod());
-		checkState(!ballotBox.isMixed(),
-				"Impossible to confirm vote in an already mixed ballot box. [electionEventId: %s, ballotBoxId: %s, verificationCardId: %s]",
-				electionEventId, ballotBox.getBallotBoxId(), verificationCardId);
-	}
 }

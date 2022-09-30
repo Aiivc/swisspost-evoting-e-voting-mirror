@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
+import java.util.Base64;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -79,10 +80,12 @@ class LongVoteCastReturnCodesAllowListControllerIT extends IntegrationTestSuppor
 
 	@NotNull
 	private SetupComponentLVCCAllowListPayload getLongVoteCastReturnCodesAllowListPayload() {
+		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 35 });
+		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 45 });
 		return new SetupComponentLVCCAllowListPayload(
 				electionEventId,
 				verificationCardSetId,
-				Arrays.asList("1", "2"),
+				Arrays.asList(lVCC1, lVCC2),
 				new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8)));
 	}
 }

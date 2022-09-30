@@ -88,7 +88,7 @@ public class PartialDecryptProcessor {
 		responseQueue = String.format("%s%s", PARTIAL_DECRYPT_PCC_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
+	@RabbitListener(queues = PARTIAL_DECRYPT_PCC_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 
 		final String correlationId = message.getMessageProperties().getCorrelationId();
@@ -167,9 +167,6 @@ public class PartialDecryptProcessor {
 	private byte[] generatePartiallyDecryptedEncryptedPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
 		final EncryptedVerifiableVote encryptedVerifiableVote = votingServerEncryptedVotePayload.getEncryptedVerifiableVote();
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
-		final String verificationCardId = contextIds.verificationCardId();
 		final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 
 		encryptedVerifiableVoteService.save(encryptedVerifiableVote);
@@ -180,19 +177,9 @@ public class PartialDecryptProcessor {
 
 		// Create and sign response payload.
 		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload =
-				new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC, votingServerEncryptedVotePayload.getRequestId());
+				new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC);
 
-		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId,
-				verificationCardSetId, verificationCardId);
-
-		final byte[] signature;
-		try {
-			signature = signatureKeystoreService.generateSignature(controlComponentPartialDecryptPayload,
-					additionalContextData);
-		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Could not sign control component public keys payload. [contextIds: %s]", contextIds));
-		}
-		controlComponentPartialDecryptPayload.setSignature(new CryptoPrimitivesSignature(signature));
+		controlComponentPartialDecryptPayload.setSignature(getPayloadSignature(controlComponentPartialDecryptPayload));
 
 		LOGGER.info("Successfully signed control component partial decrypt payload. [contextIds: {}]", contextIds);
 
@@ -204,4 +191,22 @@ public class PartialDecryptProcessor {
 		}
 	}
 
+	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentPartialDecryptPayload payload) {
+		final ContextIds contextIds = payload.getPartiallyDecryptedEncryptedPCC().contextIds();
+		final String electionEventId = contextIds.electionEventId();
+		final String verificationCardSetId = contextIds.verificationCardSetId();
+		final String verificationCardId = contextIds.verificationCardId();
+
+		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentPartialDecrypt(nodeId, electionEventId,
+				verificationCardSetId, verificationCardId);
+
+		try {
+			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
+
+			return new CryptoPrimitivesSignature(signature);
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not generate control component partial decrypt payload signature. [contextIds: %s]", contextIds));
+		}
+	}
 }

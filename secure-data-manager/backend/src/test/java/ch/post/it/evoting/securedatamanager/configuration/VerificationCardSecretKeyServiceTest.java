@@ -22,25 +22,21 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.SerializationUtils;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.VerificationCardSecretKey;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith(SystemStubsExtension.class)
+@SecurityLevelTestingOnly
 @DisplayName("A VerificationCardSecretKeyService")
 class VerificationCardSecretKeyServiceTest {
 
@@ -57,14 +53,10 @@ class VerificationCardSecretKeyServiceTest {
 	private static PathResolver pathResolver;
 	private static VerificationCardSecretKeyService verificationCardSecretKeyService;
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 		objectMapper = DomainObjectMapper.getNewInstance();
 
 		createDirectories(tempDir, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID);

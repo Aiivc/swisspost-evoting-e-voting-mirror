@@ -56,10 +56,9 @@ public class CcrjReturnCodesKeysService {
 			throw new UncheckedIOException(String.format("Failed to serialize ccrj Return Codes keys. [electionEventId: %s]", electionEventId), e);
 		}
 
-		final CcrjReturnCodesKeysEntity entityToSave = new CcrjReturnCodesKeysEntity(ccrjReturnCodesGenerationSecretKeyBytes,
-				ccrjChoiceReturnCodesEncryptionKeyPairBytes);
 		final ElectionEventEntity electionEventEntity = electionEventService.getElectionEventEntity(electionEventId);
-		entityToSave.setElectionEventEntity(electionEventEntity);
+		final CcrjReturnCodesKeysEntity entityToSave = new CcrjReturnCodesKeysEntity(ccrjReturnCodesGenerationSecretKeyBytes,
+				ccrjChoiceReturnCodesEncryptionKeyPairBytes, electionEventEntity);
 
 		return ccrjReturnCodesKeysRepository.save(entityToSave);
 	}

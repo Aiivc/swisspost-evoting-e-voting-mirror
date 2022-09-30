@@ -26,7 +26,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
@@ -48,7 +48,7 @@ class ReturnCodesMappingTableServiceTest {
 	static void setUpAll() throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final URL returnCodesMappingTableUrl = ReturnCodesMappingTableServiceTest.class.getResource(
-				"/returnCodesMappingTableServiceTest/returnCodesMappingTablePayload.json");
+				"/returnCodesMappingTableServiceTest/setupComponentCMtablePayload.json");
 		setupComponentCMTablePayload = mapper.readValue(returnCodesMappingTableUrl, SetupComponentCMTablePayload.class);
 
 		electionEventId = setupComponentCMTablePayload.getElectionEventId();

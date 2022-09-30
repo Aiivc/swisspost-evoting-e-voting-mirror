@@ -9,10 +9,10 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.function.Function;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
@@ -116,23 +116,27 @@ public class PartialDecryptPCCAlgorithm {
 				Stream.of(integerToString(BigInteger.valueOf(j)))
 		).toList();
 
-		final List<GqElement> d_j = new ArrayList<>();
-		final List<ExponentiationProof> pi_decPCC_j = new ArrayList<>();
-		for (int i = 0; i < psi; i++) {
-			final GqElement d_j_i = gamma_2.exponentiate(sk_CCR_j.get(i));
-
-			final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, gamma_2);
-			final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(pk_CCR_j.get(i), d_j_i);
-			final ExponentiationProof pi_decPCC_j_i = zeroKnowledgeProof.genExponentiationProof(bases, sk_CCR_j.get(i), exponentiations,
-					i_aux);
-
-			d_j.add(d_j_i);
-			pi_decPCC_j.add(pi_decPCC_j_i);
+		record VerifiablePartialDecryptPCC(GqElement d_i_j, ExponentiationProof pi) {
 		}
+
+		final List<VerifiablePartialDecryptPCC> verifiablePartialDecryptPCCS = IntStream.range(0, psi).parallel()
+				.mapToObj(i -> {
+					final GqElement d_j_i = gamma_2.exponentiate(sk_CCR_j.get(i));
+
+					final GroupVector<GqElement, GqGroup> bases = GroupVector.of(g, gamma_2);
+					final GroupVector<GqElement, GqGroup> exponentiations = GroupVector.of(pk_CCR_j.get(i), d_j_i);
+					final ExponentiationProof pi_decPCC_j_i = zeroKnowledgeProof.genExponentiationProof(bases, sk_CCR_j.get(i), exponentiations,
+							i_aux);
+
+					return new VerifiablePartialDecryptPCC(d_j_i, pi_decPCC_j_i);
+				})
+				.toList();
 		// Corresponds to L_decPCC,j = L_decPCC,j ∪ vc_id.
 		verificationCardStateService.setPartiallyDecrypted(vc_id);
 
-		return new PartialDecryptPCCOutput(GroupVector.from(d_j), GroupVector.from(pi_decPCC_j));
+		return new PartialDecryptPCCOutput(
+				verifiablePartialDecryptPCCS.stream().map(VerifiablePartialDecryptPCC::d_i_j).collect(GroupVector.toGroupVector()),
+				verifiablePartialDecryptPCCS.stream().map(VerifiablePartialDecryptPCC::pi).collect(GroupVector.toGroupVector()));
 	}
 
 	private int getPsi(final String verificationCardSetId) {

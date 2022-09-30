@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver</groupId>
 		<artifactId>voting-server</artifactId>
-		<version>0.15.3.0</version>
+		<version>1.0.0.0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.apigateway</groupId>
@@ -17,7 +17,6 @@
 	<properties>
 		<esapi.version>2.4.0.0</esapi.version>
 		<json-sanitizer.version>1.2.3</json-sanitizer.version>
-		<maven-surefire-plugin.version>2.22.2</maven-surefire-plugin.version>
 		<org.apache.xmlgraphics.version>1.14</org.apache.xmlgraphics.version>
 		<war.filename>ag-ws-rest</war.filename>
 	</properties>
@@ -206,6 +205,24 @@
 		<dependency>
 			<groupId>com.mikesamuel</groupId>
 			<artifactId>json-sanitizer</artifactId>
+		</dependency>
+
+		<!-- com.squareup -->
+		<dependency>
+			<groupId>com.squareup.okhttp3</groupId>
+			<artifactId>okhttp</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.okio</groupId>
+			<artifactId>okio</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.okio</groupId>
+			<artifactId>okio-jvm</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.squareup.retrofit2</groupId>
+			<artifactId>retrofit</artifactId>
 		</dependency>
 	</dependencies>
 

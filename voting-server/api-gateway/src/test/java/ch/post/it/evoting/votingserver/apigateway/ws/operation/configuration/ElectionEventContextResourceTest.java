@@ -42,8 +42,7 @@ import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 class ElectionEventContextResourceTest extends JerseyTest {
 
 	@SystemStub
-	private final uk.org.webcompere.systemstubs.environment.EnvironmentVariables environmentVariables = new EnvironmentVariables()
-			.set("VERIFICATION_CONTEXT_URL", "localhost");
+	private final EnvironmentVariables environmentVariables = new EnvironmentVariables().set("VERIFICATION_CONTEXT_URL", "localhost");
 
 	@Mock
 	Logger logger;

@@ -1,0 +1,41 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<nav class="navbar navbar-expand navbar-light bg-accent">
+  <div class="container justify-content-end gap-3">
+    <div class="navbar-nav">
+      <a
+          (click)="showFAQ()"
+          [routerLink]=""
+          class="btn nav-link navbar__button"
+          id="mainHelpButton"
+          tabindex="0"
+          type="button"
+      >
+        <swp-icon name="question-circle"></swp-icon>
+        <span>{{ 'common.help' | translate }}</span>
+      </a>
+    </div>
+
+    <ul
+        *ngIf="currentLang$ | async as currentLang"
+        class="navbar-nav language-selector"
+        role="group"
+        [attr.aria-label]="'common.appLanguage' | translate"
+    >
+      <li *ngFor="let lang of availableLanguages" class="nav-item">
+        <button
+            (click)="translateApp(lang.id)"
+            [class.active]="lang.id === currentLang"
+            [tabIndex]="lang.id === currentLang ? -1 : 0"
+            [attr.aria-current]="lang.id === currentLang ? true : undefined"
+            class="btn nav-link navbar__button"
+            type="button"
+        >
+          <span class="d-none d-sm-inline">{{ lang.label }}</span>
+          <span class="d-sm-none">{{ lang.id | uppercase }}</span>
+        </button>
+      </li>
+    </ul>
+  </div>
+</nav>

@@ -23,7 +23,6 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
-import ch.post.it.evoting.securedatamanager.services.application.service.ConsistencyCheckService;
 import ch.post.it.evoting.securedatamanager.services.domain.model.generator.DataGeneratorResponse;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballot.BallotRepository;
@@ -37,7 +36,6 @@ public class BallotDataGeneratorService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotDataGeneratorService.class);
 	private final BallotRepository repository;
 	private final PathResolver resolver;
-	private final ConsistencyCheckService consistencyCheckService;
 
 	/**
 	 * Constructor.
@@ -46,10 +44,9 @@ public class BallotDataGeneratorService {
 	 * @param resolver
 	 */
 	@Autowired
-	public BallotDataGeneratorService(final BallotRepository repository, final PathResolver resolver, final ConsistencyCheckService consistencyCheckService) {
+	public BallotDataGeneratorService(final BallotRepository repository, final PathResolver resolver) {
 		this.repository = repository;
 		this.resolver = resolver;
-		this.consistencyCheckService = consistencyCheckService;
 	}
 
 	/**
@@ -75,24 +72,6 @@ public class BallotDataGeneratorService {
 		if (JsonConstants.EMPTY_OBJECT.equals(json)) {
 			result.setSuccessful(false);
 			return result;
-		}
-
-		// check consistency for the ballot
-		try {
-			// Get the representations file for the Election Event
-			final Path representationsFile = resolver
-					.resolve(Constants.SDM_DIR_NAME, Constants.CONFIG_DIR_NAME, electionEventId, Constants.CONFIG_DIR_NAME_CUSTOMER,
-							Constants.CONFIG_DIR_NAME_OUTPUT, Constants.CONFIG_FILE_NAME_REPRESENTATIONS_CSV);
-			if (!consistencyCheckService.representationsConsistent(json, representationsFile)) {
-				final String errMsg = "Consistency check of the representations used on the ballot options failed.";
-				LOGGER.error(errMsg);
-				result.setResult(errMsg);
-				result.setSuccessful(false);
-				return result;
-			}
-		} catch (final IOException e) {
-			LOGGER.error("Failed to read representations file.", e);
-			result.setSuccessful(false);
 		}
 
 		final byte[] bytes = json.getBytes(StandardCharsets.UTF_8);

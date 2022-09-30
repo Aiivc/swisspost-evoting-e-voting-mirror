@@ -3,7 +3,9 @@
  */
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.configuration;
 
-import java.io.InputStream;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.UncheckedIOException;
 
 import javax.ejb.Stateless;
 import javax.ejb.TransactionAttribute;
@@ -23,11 +25,14 @@ import javax.ws.rs.core.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.InputStreamTypedOutput;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
@@ -35,6 +40,10 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
 import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
+import okhttp3.internal.Util;
+import okio.BufferedSink;
+import okio.Okio;
+import okio.Source;
 
 /**
  * Web service for handling return codes mapping table resources
@@ -54,6 +63,9 @@ public class ReturnCodesMappingTableResource {
 	@Inject
 	private VoteVerificationAdminClient voteVerificationAdminClient;
 
+	@Inject
+	private ObjectMapper objectMapper;
+
 	@POST
 	@Path("api/v1/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
 	@Consumes(MediaType.APPLICATION_JSON)
@@ -64,7 +76,7 @@ public class ReturnCodesMappingTableResource {
 			@PathParam(RestApplication.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId,
 			@NotNull
-			final InputStream setupComponentCMTablePayload,
+			final SetupComponentCMTablePayload setupComponentCMTablePayload,
 			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
 			final String originator,
 			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
@@ -74,7 +86,16 @@ public class ReturnCodesMappingTableResource {
 
 		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		final String trackingId = trackIdGenerator.generate();
-		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, setupComponentCMTablePayload);
+
+		final byte[] setupComponentCMTablePayloadBytes;
+		try {
+			setupComponentCMTablePayloadBytes = objectMapper.writeValueAsBytes(setupComponentCMTablePayload);
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(
+					String.format("Failed to serialize SetupComponentCMTablePayload. [electionEventId: %s, verificationCardSetId: %s]",
+							electionEventId, verificationCardSetId), e);
+		}
+		final RequestBody body = createRequestBody(setupComponentCMTablePayloadBytes);
 
 		try {
 			RetrofitConsumer.processResponse(
@@ -85,6 +106,29 @@ public class ReturnCodesMappingTableResource {
 			LOGGER.error("Error trying request return codes mapping table.", e);
 			return Response.status(e.getHttpCode()).build();
 		}
+	}
+
+	/**
+	 * Creates a {@link RequestBody} without a content size to enforce chunked transfer encoding.
+	 */
+	private RequestBody createRequestBody(final byte[] setupComponentCMTablePayloadBytes) {
+		return new RequestBody() {
+			@NotNull
+			@Override
+			public okhttp3.MediaType contentType() {
+				return okhttp3.MediaType.get(javax.ws.rs.core.MediaType.APPLICATION_JSON);
+			}
+
+			@Override
+			public void writeTo(
+					@NotNull
+					BufferedSink bufferedSink) throws IOException {
+				try (final Source source = Okio.source(new ByteArrayInputStream(setupComponentCMTablePayloadBytes))) {
+					bufferedSink.writeAll(source);
+					Util.closeQuietly(source);
+				}
+			}
+		};
 	}
 
 }

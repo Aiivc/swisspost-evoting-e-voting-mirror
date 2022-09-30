@@ -49,9 +49,9 @@ import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPa
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
-import ch.post.it.evoting.securedatamanager.services.application.service.BallotService;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.DecodeVotingOptionsAlgorithm;
 
 @DisplayName("MixOffline with")
 class MixOfflineTest {
@@ -253,8 +253,10 @@ class MixOfflineTest {
 
 	void setUpProcessPlaintexts() {
 		final FactorizeService factorizeService = new FactorizeService();
+		final DecodeVotingOptionsAlgorithm decodeVotingOptionsAlgorithm = new DecodeVotingOptionsAlgorithm();
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
-		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(factorizeService, elGamal);
+		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(factorizeService, decodeVotingOptionsAlgorithm,
+				elGamal);
 
 		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm,
 				signatureKeystore, tallyComponentVotesService, votePrimeFactorsFileRepository);
@@ -274,8 +276,8 @@ class MixOfflineTest {
 				verificationCardSetContexts.get(2).ballotBoxId(),
 				verificationCardSetContexts.get(3).ballotBoxId()));
 
-		final BallotService ballotService = mock(BallotService.class);
-		when(ballotService.getBallot(electionEventId, ballotId)).thenReturn(ballot);
+		final BallotTallyService ballotTallyService = mock(BallotTallyService.class);
+		when(ballotTallyService.getBallot(electionEventId, ballotId)).thenReturn(ballot);
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class);
 		when(electionEventContextPayloadService.load(electionEventId)).thenReturn(electionEventContextPayload);
@@ -290,7 +292,7 @@ class MixOfflineTest {
 		when(signatureKeystore.verifySignature(any(), any(), any(), any())).thenReturn(true);
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(electionEventContextPayload.getSignature().signatureContents());
 
-		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, ballotService, electionEventContextPayloadService, mixDecOfflineService,
+		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService, mixDecOfflineService,
 				processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystore, verifyMixOfflineService);
 	}
 

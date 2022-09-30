@@ -88,12 +88,9 @@ public class ElectionEventContextService {
 	}
 
 	private ElectionEventContextEntity getElectionEventContextEntity(final ElectionEventContext electionEventContext) {
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity();
-		electionEventContextEntity.setStartTime(electionEventContext.startTime());
-		electionEventContextEntity.setFinishTime(electionEventContext.finishTime());
-
 		final byte[] serializedCombinedControlComponentPublicKeys;
 		final byte[] serializedElectoralBoardPublicKey;
+		final byte[] serializedElectoralBoardSchnorrProofs;
 		final byte[] serializedElectionPublicKey;
 		final byte[] serializedChoiceReturnCodesPublicKey;
 		final ElectionEventEntity electionEventEntity;
@@ -101,6 +98,7 @@ public class ElectionEventContextService {
 			serializedCombinedControlComponentPublicKeys = objectMapper.writeValueAsBytes(
 					electionEventContext.combinedControlComponentPublicKeys());
 			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electoralBoardPublicKey());
+			serializedElectoralBoardSchnorrProofs = objectMapper.writeValueAsBytes(electionEventContext.electoralBoardSchnorrProofs());
 			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electionPublicKey());
 			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey());
 			electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventContext.electionEventId());
@@ -111,13 +109,10 @@ public class ElectionEventContextService {
 					String.format("Election event encryption parameters not found. [electionEventId: %s]", electionEventContext.electionEventId()),
 					e);
 		}
-		electionEventContextEntity.setCombinedControlComponentPublicKeys(serializedCombinedControlComponentPublicKeys);
-		electionEventContextEntity.setElectoralBoardPublicKey(serializedElectoralBoardPublicKey);
-		electionEventContextEntity.setElectionPublicKey(serializedElectionPublicKey);
-		electionEventContextEntity.setChoiceReturnCodesEncryptionPublicKey(serializedChoiceReturnCodesPublicKey);
-		electionEventContextEntity.setElectionEventEntity(electionEventEntity);
 
-		return electionEventContextEntity;
+		return new ElectionEventContextEntity(electionEventEntity, serializedCombinedControlComponentPublicKeys, serializedElectoralBoardPublicKey,
+				serializedElectoralBoardSchnorrProofs, serializedElectionPublicKey, serializedChoiceReturnCodesPublicKey,
+				electionEventContext.startTime(), electionEventContext.finishTime());
 	}
 
 	/**

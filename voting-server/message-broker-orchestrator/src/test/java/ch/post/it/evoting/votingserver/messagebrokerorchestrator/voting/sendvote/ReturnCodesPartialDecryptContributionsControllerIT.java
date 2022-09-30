@@ -61,7 +61,7 @@ class ReturnCodesPartialDecryptContributionsControllerIT extends IntegrationTest
 
 		final CountDownLatch webClientCountDownLatch = new CountDownLatch(1);
 
-		final Resource payloadsResource = new ClassPathResource("voting/sendvote/encrypted-verifiable-vote-payload.json");
+		final Resource payloadsResource = new ClassPathResource("voting/sendvote/voting-server-encrypted-vote-payload.json");
 
 		final VotingServerEncryptedVotePayload requestPayload = objectMapper.readValue(payloadsResource.getFile(),
 				VotingServerEncryptedVotePayload.class);
@@ -88,7 +88,7 @@ class ReturnCodesPartialDecryptContributionsControllerIT extends IntegrationTest
 
 		broadcastIntegrationTestService.awaitBroadcastRequestsSaved(context, contextId, 30, SECONDS);
 
-		final Resource ccPayloadsResource = new ClassPathResource("voting/sendvote/partially-decrypted-encrypted-pcc-payloads.json");
+		final Resource ccPayloadsResource = new ClassPathResource("voting/sendvote/control-component-partial-decrypt-payloads.json");
 		final List<ControlComponentPartialDecryptPayload> responsePayloads = objectMapper
 				.readValue(ccPayloadsResource.getFile(), new TypeReference<List<ControlComponentPartialDecryptPayload>>() {
 				});

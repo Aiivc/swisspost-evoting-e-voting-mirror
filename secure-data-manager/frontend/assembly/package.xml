@@ -16,7 +16,7 @@
 			<outputDirectory>win64</outputDirectory>
 		</fileSet>
 		<fileSet>
-			<directory>${project.basedir}/electron-tmp/langs</directory>
+			<directory>${project.basedir}/langs</directory>
 			<includes>
 				<include>**</include>
 			</includes>

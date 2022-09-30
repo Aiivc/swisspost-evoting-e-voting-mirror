@@ -1,0 +1,21 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+@use "sass:map";
+@use "styles/bootstrap-overrides" as app;
+
+.form-control {
+  &-monospace {
+    font-family: app.$font-family-monospace;
+    letter-spacing: map.get(app.$spacers, 2);
+
+    @include app.media-breakpoint-down(md) {
+      letter-spacing: map.get(app.$spacers, 1);
+    }
+
+    @include app.media-breakpoint-down(sm) {
+      font-size: app.$font-size-sm;
+      letter-spacing: 1px;
+    }
+  }
+}

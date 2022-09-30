@@ -1,0 +1,33 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<swp-accordion
+    *ngIf="contest"
+    [id]="'contest-panel-' + contest.id"
+    [title]="contest.title"
+    [subtitle]="accordionSubtitle.value"
+    [cardClass]="formSubmitted && contestFormGroup?.invalid ? 'border border-2 border-danger' : ''"
+>
+  <div class="contest-wrapper" id="contest-wrapper-{{ contest.id }}">
+    <div class="contest">
+      <p class="contest--instructions" *ngIf="contest.howToVote">
+        {{ contest.howToVote }}
+      </p>
+
+      <swp-choose-question-list
+          *ngIf="contest.template === TemplateType.OPTIONS"
+          [contest]="contest"
+          [id]="'contest-' + contest.id"
+          [contestFormGroup]="contestFormGroup"
+      ></swp-choose-question-list>
+
+      <swp-choose-candidates
+          *ngIf="contest.template === TemplateType.LISTS_AND_CANDIDATES"
+          [contest]="contest"
+          [id]="'contest-' + contest.id"
+          [contestFormGroup]="contestFormGroup"
+      >
+      </swp-choose-candidates>
+    </div>
+  </div>
+</swp-accordion>

@@ -15,10 +15,6 @@
 	</fileSets>
 	<files>
 		<file>
-			<source>${project.basedir}/src/main/resources/plugin.xml</source>
-			<outputDirectory>sdmConfig/</outputDirectory>
-		</file>
-		<file>
 			<source>${project.basedir}/src/test/resources/keystore.properties</source>
 			<outputDirectory>sdmConfig/</outputDirectory>
 		</file>

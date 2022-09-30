@@ -18,7 +18,6 @@ const objs = require('./objs');
  *           groups.
  * @property {string} mathematical.groups.type.ZP_2048_256 - 'ZP_2048_256' (only for testing)
  * @property {string} mathematical.groups.type.ZP_2048_224 - 'ZP_2048_224' (only for testing)
- * @property {string} mathematical.groups.type.QR_2048 - 'QR_2048'
  * @property {string} mathematical.groups.type.QR_3072 - 'QR_3072'
  * @property {object} primitives.securerandom - Policy for generating
  *           message digests.
@@ -299,7 +298,6 @@ module.exports = objs.freeze(objs.leanCopy({
             type: {
                 ZP_2048_256: 'ZP_2048_256', // only used for testing (faster execution than the QR groups)
                 ZP_2048_224: 'ZP_2048_224', // only used for testing (faster execution than the QR groups)
-                QR_2048: 'QR_2048',
                 QR_3072: 'QR_3072'
             }
         }

@@ -57,8 +57,8 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 	 */
 	public static Path getStoragePath(final PathResolver pathResolver, final String electionEventId, final String verificationCardSetId,
 			final int chunkId) {
-		final String fileName = Constants.CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD + chunkId
-				+ Constants.CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD;
+		final String fileName = Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD + chunkId
+				+ Constants.JSON;
 		return getVerificationCardSetFolder(pathResolver, electionEventId, verificationCardSetId).resolve(fileName);
 	}
 
@@ -70,8 +70,8 @@ public class SetupComponentVerificationDataPayloadFileSystemRepository {
 
 	private static boolean isPayloadFile(final Path file) {
 		final String name = file.getFileName().toString();
-		return name.startsWith(Constants.CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD) && name
-				.endsWith(Constants.CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD);
+		return name.startsWith(Constants.CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD) && name
+				.endsWith(Constants.JSON);
 	}
 
 	/**

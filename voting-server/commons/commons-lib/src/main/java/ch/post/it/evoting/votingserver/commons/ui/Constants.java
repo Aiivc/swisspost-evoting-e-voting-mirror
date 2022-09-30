@@ -61,10 +61,6 @@ public final class Constants {
 
 	public static final String PARAMETER_VALUE_VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
-	public static final String PARAMETER_PATH_VERIFICATIONCARDDATA = "pathVerificationcarddata";
-
-	public static final String PARAMETER_PATH_VERIFICATIONCARDSETDATA = "pathVerificationcardsetdata";
-
 	public static final String PARAMETER_PATH_EXT_AUTH = "extAuthPath";
 
 	public static final String PARAMETER_PATH_TOKENS = "pathTokens";
@@ -100,8 +96,6 @@ public final class Constants {
 	public static final String PARAMETER_PATH_COMPUTE_CHOICE_CODES_RETRIEVAL = "pathComputeChoiceCodesRetrieval";
 
 	public static final String PARAMETER_VALUE_CHUNK_ID = "chunkId";
-
-	public static final String PARAMETER_PATH_MIX_DECRYPT = "pathMixDecrypt";
 
 	public static final String PARAMETER_PATH_COMPUTE_CHOICE_CODES = "pathComputeChoiceCodes";
 

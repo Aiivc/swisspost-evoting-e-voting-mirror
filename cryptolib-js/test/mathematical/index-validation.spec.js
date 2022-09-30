@@ -381,21 +381,12 @@ describe('The mathematical module should be able to ...', function () {
 
 				expect(function () {
 					const policy = cryptoPolicy.newInstance();
-					policy.mathematical.groups.type = cryptoPolicy.options.mathematical.groups.type.QR_2048;
+					policy.mathematical.groups.type = cryptoPolicy.options.mathematical.groups.type.QR_3072;
 
-					const mathServiceQR2048 = mathematical.newService({policy: policy});
+					const mathServiceQR3072 = mathematical.newService({policy: policy});
 
-					mathServiceQR2048.checkGroupMatchesPolicy(_anotherGroup);
-				}).to.throw('Expected Q to have a length of 2047 for group type QR_2048; Found 256');
-
-				expect(function () {
-					const policy = cryptoPolicy.newInstance();
-					policy.mathematical.groups.type = cryptoPolicy.options.mathematical.groups.type.QR_2048;
-
-					const mathServiceQR2048 = mathematical.newService({policy: policy});
-
-					mathServiceQR2048.checkGroupMatchesPolicy(_group);
-				}).to.throw('Expected P to equal 2Q + 1 for group type QR_2048');
+					mathServiceQR3072.checkGroupMatchesPolicy(_anotherGroup);
+				}).to.throw('Expected Q to have a length of 3071 for group type QR_3072; Found 256');
 
 				expect(function () {
 					const policy = cryptoPolicy.newInstance();
@@ -408,12 +399,12 @@ describe('The mathematical module should be able to ...', function () {
 
 				expect(function () {
 					const policy = cryptoPolicy.newInstance();
-					policy.mathematical.groups.type = cryptoPolicy.options.mathematical.groups.type.QR_2048;
+					policy.mathematical.groups.type = cryptoPolicy.options.mathematical.groups.type.QR_3072;
 
 					const mathServiceZP2047 = mathematical.newService({policy: policy});
 
 					mathServiceZP2047.checkGroupArrayMatchesPolicy(_mixedElements);
-				}).to.throw('Expected P to equal 2Q + 1 for group type QR_2048');
+				}).to.throw('Expected Q to have a length of 3071 for group type QR_3072; Found 2047');
 			});
 
 

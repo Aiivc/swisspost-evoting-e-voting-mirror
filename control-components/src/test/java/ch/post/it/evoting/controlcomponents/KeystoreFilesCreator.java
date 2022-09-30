@@ -51,7 +51,7 @@ public final class KeystoreFilesCreator {
 			throws KeyStoreException, IOException, NoSuchAlgorithmException, CertificateException {
 
 		final KeysAndCert keyAndCertificate = generatePrivateKeyAndCertificate();
-		final KeyStore keyStore = KeyStore.getInstance("JKS");
+		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 		keyStore.load(null, password.toCharArray());
 		keyStore.setKeyEntry(alias, keyAndCertificate.privateKey(), "".toCharArray(), new Certificate[] { keyAndCertificate.certificate() });
 

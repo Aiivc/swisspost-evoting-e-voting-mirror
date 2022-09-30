@@ -125,7 +125,7 @@ class AdminBoardServiceTest {
 		final String label1 = hashMember.substring(0, Math.min(hashMember.length(), Constants.SMART_CARD_LABEL_MAX_LENGTH));
 
 		when(administrationAuthorityRepositoryMock.find(anyString())).thenReturn(ADMINISTRATION_AUTHORITY_JSON);
-		when(statelessReadSharesHandlerMock.getSmartcardLabel()).thenReturn(label0, label1);
+		when(statelessReadSharesHandlerMock.getSmartcardLabel(anyString())).thenReturn(label0, label1);
 
 		ReflectionTestUtils.setField(adminBoardService, "puk", PUK);
 
@@ -161,7 +161,7 @@ class AdminBoardServiceTest {
 		final Map<String, CreateSharesHandler> createSharesHandlerRSAMap = new HashMap<>();
 		createSharesHandlerRSAMap.put(ADMIN_BOARD_ID, createSharesHandler);
 
-		when(statelessReadSharesHandlerMock.getSmartcardLabel()).thenReturn(label);
+		when(statelessReadSharesHandlerMock.getSmartcardLabel(anyString())).thenReturn(label);
 		when(administrationAuthorityRepositoryMock.find(anyString())).thenReturn(ADMINISTRATION_AUTHORITY_JSON);
 
 		ReflectionTestUtils.setField(adminBoardService, "createSharesHandlerRSAMap", createSharesHandlerRSAMap);
@@ -197,7 +197,7 @@ class AdminBoardServiceTest {
 		final String hashMember = getHashValueForMember(TEST_MEMBER_0);
 		final String truncatedHashMember = hashMember.substring(0, Math.min(hashMember.length(), Constants.SMART_CARD_LABEL_MAX_LENGTH));
 
-		when(statelessReadSharesHandlerMock.getSmartcardLabel()).thenReturn(truncatedHashMember);
+		when(statelessReadSharesHandlerMock.getSmartcardLabel(anyString())).thenReturn(truncatedHashMember);
 		when(statelessReadSharesHandlerMock.readShareAndStringify(anyString(), any())).thenReturn("");
 		when(administrationAuthorityRepositoryMock.find(anyString())).thenReturn(ADMINISTRATION_AUTHORITY_JSON);
 
@@ -209,7 +209,7 @@ class AdminBoardServiceTest {
 	void readShareShouldThrowExceptionWithSmartCardFromAnotherMember() throws SharesException {
 
 		when(administrationAuthorityRepositoryMock.find(anyString())).thenReturn(ADMINISTRATION_AUTHORITY_JSON);
-		when(statelessReadSharesHandlerMock.getSmartcardLabel()).thenReturn("anotherMember");
+		when(statelessReadSharesHandlerMock.getSmartcardLabel(anyString())).thenReturn("anotherMember");
 
 		assertAll(
 				() -> assertThrows(RuntimeException.class, () -> adminBoardService.readShare(ADMIN_BOARD_ID, 0, PIN, PUBLIC_KEY_FOR_ENCRYPTION_PEM)),

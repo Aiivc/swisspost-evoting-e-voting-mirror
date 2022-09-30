@@ -30,11 +30,11 @@ class KeyStoreValidatorTest {
 	@Test
 	void test() throws KeyStoreException, IOException, CertificateException, NoSuchAlgorithmException {
 		// given
-		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.jks").toString();
+		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.p12").toString();
 		final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
 		final Alias alias = Alias.CONTROL_COMPONENT_1;
 		KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, alias.get());
-		final KeyStore keyStore = KeyStore.getInstance("JKS");
+		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 		keyStore.load(Files.newInputStream(Paths.get(keystoreLocation)),
 				new String(Files.readAllBytes(Paths.get(keystorePasswordLocation)), StandardCharsets.UTF_8).toCharArray());
 

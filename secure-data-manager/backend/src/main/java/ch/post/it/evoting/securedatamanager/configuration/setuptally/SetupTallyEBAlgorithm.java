@@ -101,12 +101,15 @@ public class SetupTallyEBAlgorithm {
 		final List<String> i_aux_3 = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(3));
 		final List<String> i_aux_4 = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(4));
 
+		final List<String> i_aux_EB = Arrays.asList(ee, "SetupTallyEB");
+
 		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_1 = pi_EL_pk.get(0);
 		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_2 = pi_EL_pk.get(1);
 		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_3 = pi_EL_pk.get(2);
 		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_4 = pi_EL_pk.get(3);
 
 		final List<GqElement> EB_pk_elements = new ArrayList<>();
+		final List<SchnorrProof> pi_EB_elements = new ArrayList<>();
 		for (int i = 0; i < delta; i++) {
 			final boolean verifSch_1 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_1.get(i), EL_pk_1_prime.get(i), i_aux_1);
 			final boolean verifSch_2 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_2.get(i), EL_pk_2_prime.get(i), i_aux_2);
@@ -123,10 +126,14 @@ public class SetupTallyEBAlgorithm {
 					(HashableList.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
 							HashableBigInteger.from(BigInteger.valueOf(i)), PW)));
 			final GqElement EB_pk_i = group.getGenerator().exponentiate(EB_sk_i);
+			final SchnorrProof pi_EB_i = zeroKnowledgeProof.genSchnorrProof(EB_sk_i, EB_pk_i, i_aux_EB);
+
 			EB_pk_elements.add(EB_pk_i);
+			pi_EB_elements.add(pi_EB_i);
 		}
 
 		final ElGamalMultiRecipientPublicKey EB_pk = new ElGamalMultiRecipientPublicKey(EB_pk_elements);
+		final GroupVector<SchnorrProof, ZqGroup> pi_EB = GroupVector.from(pi_EB_elements);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_prime_vector_EB_pk = GroupVector.of(EL_pk_1_prime, EL_pk_2_prime,
 				EL_pk_3_prime, EL_pk_4_prime, EB_pk);
 		final ElGamalMultiRecipientPublicKey EL_pk = elGamal.combinePublicKeys(EL_pk_prime_vector_EB_pk);
@@ -136,6 +143,6 @@ public class SetupTallyEBAlgorithm {
 		input.electoralBoardMembersPasswords().forEach(PW_i -> Arrays.fill(PW_i, '0'));
 
 		// Output.
-		return new SetupTallyEBOutput(EL_pk, EB_pk);
+		return new SetupTallyEBOutput(EL_pk, EB_pk, pi_EB);
 	}
 }

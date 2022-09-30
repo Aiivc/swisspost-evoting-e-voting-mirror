@@ -64,11 +64,13 @@ public class SetupTallyCCMAlgorithm {
 
 		final ElGamalMultiRecipientPrivateKey EL_sk_j = EL_pk_j_EL_sk_j.getPrivateKey();
 		final ElGamalMultiRecipientPublicKey EL_pk_j = EL_pk_j_EL_sk_j.getPublicKey();
-		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_j = IntStream.range(0, mu).mapToObj(i -> {
-			final ZqElement EL_sk_j_i = EL_sk_j.get(i);
-			final GqElement EL_pk_j_i = EL_pk_j.get(i);
-			return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
-		}).collect(toGroupVector());
+		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_j = IntStream.range(0, mu).parallel()
+				.mapToObj(i -> {
+					final ZqElement EL_sk_j_i = EL_sk_j.get(i);
+					final GqElement EL_pk_j_i = EL_pk_j.get(i);
+					return zeroKnowledgeProof.genSchnorrProof(EL_sk_j_i, EL_pk_j_i, i_aux);
+				})
+				.collect(toGroupVector());
 
 		return new SetupTallyCCMOutput.Builder()
 				.setElGamalMultiRecipientKeyPair(EL_pk_j_EL_sk_j)

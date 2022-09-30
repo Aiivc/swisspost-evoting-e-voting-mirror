@@ -51,7 +51,7 @@ class DirectTrustConfigurationTest {
 				throw new RuntimeException(e);
 			}
 
-			final String keystoreLocation = tempKeystorePath.resolve(directoryName).resolve("signing_keystore_test.jks").toString();
+			final String keystoreLocation = tempKeystorePath.resolve(directoryName).resolve("signing_keystore_test.p12").toString();
 			final String keystorePasswordLocation = tempKeystorePath.resolve(directoryName).resolve("signing_pw_test.txt").toString();
 
 			final Map<String, String> properties = new HashMap<>();
@@ -91,7 +91,7 @@ class DirectTrustConfigurationTest {
 		SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws
 				IOException {
 			final Alias sdmConfig = Alias.SDM_CONFIG;
-			return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
+			return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "PKCS12", repository.getConfigKeystorePassword(),
 					keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmConfig), sdmConfig);
 		}
 
@@ -100,7 +100,7 @@ class DirectTrustConfigurationTest {
 		SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository)
 				throws IOException {
 			final Alias sdmTally = Alias.SDM_TALLY;
-			return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
+			return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "PKCS12", repository.getTallyKeystorePassword(),
 					keystore -> KeyStoreValidator.validateKeyStore(keystore, sdmTally), sdmTally);
 		}
 	}

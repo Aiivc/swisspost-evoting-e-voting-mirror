@@ -4,6 +4,8 @@
 package ch.post.it.evoting.securedatamanager.services.domain.config;
 
 import java.io.IOException;
+import java.security.NoSuchProviderException;
+import java.security.cert.CertificateException;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -25,12 +27,16 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.KeystoreRepository;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.commons.PrefixPathResolver;
+import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
 import ch.post.it.evoting.securedatamanager.services.application.service.HashService;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreServiceForTesting;
+import ch.post.it.evoting.securedatamanager.services.application.service.SignaturesVerifierService;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.PublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.domain.service.utils.SystemTenantPublicKeyLoader;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
@@ -58,6 +64,14 @@ public class Config {
 
 	@Autowired
 	private DatabaseManagerFactory databaseManagerFactory;
+	@Value("${direct.trust.keystore.location.config}")
+	private String keystoreLocationConfig;
+	@Value("${direct.trust.keystore.password.location.config}")
+	private String keystorePasswordLocationConfig;
+	@Value("${direct.trust.keystore.location.tally}")
+	private String keystoreLocationTally;
+	@Value("${direct.trust.keystore.password.location.tally}")
+	private String keystorePasswordLocationTally;
 
 	@Bean
 	public static PropertySourcesPlaceholderConfigurer propertiesResolver() {
@@ -115,31 +129,40 @@ public class Config {
 		return new ObjectMapper().reader();
 	}
 
-	@Value("${direct.trust.keystore.location.config}")
-	private String keystoreLocationConfig;
-	@Value("${direct.trust.keystore.password.location.config}")
-	private String keystorePasswordLocationConfig;
-	@Value("${direct.trust.keystore.location.tally}")
-	private String keystoreLocationTally;
-	@Value("${direct.trust.keystore.password.location.tally}")
-	private String keystorePasswordLocationTally;
-
 	@Bean
 	public KeystoreRepository keystoreRepository() {
 		return new KeystoreRepository(keystoreLocationConfig, keystorePasswordLocationConfig, keystoreLocationTally, keystorePasswordLocationTally);
 	}
 
 	@Bean
+	public SignaturesVerifierService signaturesVerifierService() {
+		return new SignaturesVerifierService();
+	}
+
+	@Bean
+	public SignatureVerifier signatureVerifier() throws CertificateException, NoSuchProviderException {
+		return new SignatureVerifier();
+	}
+
+	@Bean
+	public EncryptionParametersPayloadService encryptionParametersPayloadService(
+			@Value("${sdm.workspace}")
+			final String workspace) {
+		return new EncryptionParametersPayloadService(new EncryptionParametersPayloadFileRepository(
+				new ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver(workspace), objectMapper()));
+	}
+
+	@Bean
 	@Qualifier("keystoreServiceSdmConfig")
 	SignatureKeystore<Alias> keystoreServiceSdmConfig(final KeystoreRepository repository) throws IOException {
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "JKS", repository.getConfigKeystorePassword(),
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getConfigKeyStore(), "PKCS12", repository.getConfigKeystorePassword(),
 				Objects::nonNull, Alias.SDM_CONFIG);
 	}
 
 	@Bean
 	@Qualifier("keystoreServiceSdmTally")
 	SignatureKeystore<Alias> keystoreServiceSdmTally(final KeystoreRepository repository) throws IOException {
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "JKS", repository.getTallyKeystorePassword(),
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getTallyKeyStore(), "PKCS12", repository.getTallyKeystorePassword(),
 				Objects::nonNull, Alias.SDM_TALLY);
 	}
 }

@@ -1,0 +1,90 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<div class="container">
+  <div
+      id="message-vote-casted"
+      class="alert alert-success my-5 d-flex align-items-center gap-3"
+      role="alert"
+  >
+    <swp-icon name="check2"></swp-icon>
+    <span *ngIf="(voteCastedInPreviousSession$ | async) === false">{{
+      'confirm.main.thx' | translate
+      }}</span>
+    <span *ngIf="(voteCastedInPreviousSession$ | async) === true">{{
+      'confirm.main.votecasted' | translate
+      }}</span>
+  </div>
+
+  <h1 class="mt-5">{{ 'confirm.main.votecast' | translate }}</h1>
+
+  <p class="mt-3">
+    {{ 'confirm.main.matchcodes' | translate: placeholders.currentValue }}
+  </p>
+
+  <div class="card my-5">
+    <div class="card-header">
+      <div class="card-title gap-3 h4">
+        <swp-icon
+            [label]="'confirm.main.finalizationcode.shape' | translate"
+            class="voting-card-symbol"
+            name="voting-card-star"
+        ></swp-icon>
+        <span>{{ 'confirm.main.finalizationcode' | translate }}</span>
+      </div>
+      <a
+          id="show-faq-vcrt-link"
+          (click)="showFAQ(FAQSection.WhatIsVoteCastReturnCode)"
+          [routerLink]=""
+          class="btn btn-link"
+      >
+        <swp-icon name="question-circle"></swp-icon>
+        <span>{{ 'confirm.main.finalizationcode.help' | translate }}</span>
+      </a>
+    </div>
+
+    <div class="card-body">
+      <span
+          class="word-break h4"
+          id="cvrt"
+          *ngIf="voteCastCode$ | async as voteCastCode"
+      >
+        {{ voteCastCode }}
+      </span>
+    </div>
+  </div>
+
+  <p>
+    <span>{{
+      'confirm.main.dogeneratedcodesmatch'
+        | translate: placeholders.currentValue
+      }}</span>
+
+    <br/>
+
+    <a
+        id="show-faq-codes-do-not-match-link"
+        (click)="showFAQ(FAQSection.WhatIfCodesDoNotMatch)"
+        [routerLink]=""
+        class="btn btn-link aligned-with-text"
+    >
+      <swp-icon name="question-circle"></swp-icon>
+      <span>{{ 'confirm.main.help.codesdonotmatch' | translate }}</span>
+    </a>
+  </p>
+
+  <p>{{ 'confirm.main.process.completed' | translate }}</p>
+
+  <p [innerHTML]="'confirm.main.securityinfo' | translate"></p>
+
+  <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
+    <button
+        id="quit-button"
+        type="submit"
+        class="btn btn-dark btn-lg"
+        (click)="quit()"
+    >
+      {{ 'confirm.main.quit' | translate }}
+    </button>
+  </div>
+</div>

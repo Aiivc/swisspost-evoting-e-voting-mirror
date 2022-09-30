@@ -12,7 +12,7 @@ import java.util.SortedMap;
 
 import com.google.common.collect.ImmutableSortedMap;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 
 /**
  * Regroups the outputs produced by the {@link VotingCardSetDataGenerationService}.

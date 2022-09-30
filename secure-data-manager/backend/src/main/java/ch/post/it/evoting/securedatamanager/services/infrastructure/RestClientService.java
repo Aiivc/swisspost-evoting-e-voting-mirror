@@ -113,9 +113,9 @@ public class RestClientService {
 		HttpLoggingInterceptor logging = new HttpLoggingInterceptor();
 		logging.setLevel(Level.NONE);
 		newBuilder.addInterceptor(logging);
-		newBuilder.connectTimeout(infrastructureConfig.getSystemConnectionTimeOut(), TimeUnit.SECONDS);
-		newBuilder.readTimeout(infrastructureConfig.getSystemReadTimeOut(), TimeUnit.SECONDS);
-		newBuilder.writeTimeout(infrastructureConfig.getSystemWriteTimeOut(), TimeUnit.SECONDS);
+		newBuilder.connectTimeout(infrastructureConfig.getOkHttpTimeOut(), TimeUnit.SECONDS);
+		newBuilder.readTimeout(infrastructureConfig.getOkHttpTimeOut(), TimeUnit.SECONDS);
+		newBuilder.writeTimeout(infrastructureConfig.getOkHttpTimeOut(), TimeUnit.SECONDS);
 		String validUrl = url;
 		String retrofit2CompatibleUrlEnding = "/";
 		if (!url.endsWith(retrofit2CompatibleUrlEnding)) {
@@ -262,30 +262,18 @@ public class RestClientService {
 
 		private static final InfrastructureConfig INSTANCE = new InfrastructureConfig();
 
-		private final String systemReadTimeOut;
-		private final String systemWriteTimeOut;
-		private final String systemConnectionTimeOut;
+		private final String okHttpTimeout;
 
 		private InfrastructureConfig() {
-			systemReadTimeOut = System.getenv("READ_TIME_OUT");
-			systemWriteTimeOut = System.getenv("WRITE_TIME_OUT");
-			systemConnectionTimeOut = System.getenv("CONNECTION_TIME_OUT");
+			okHttpTimeout = System.getenv("OK_HTTP_TIMEOUT");
 		}
 
 		public static InfrastructureConfig getInstance() {
 			return INSTANCE;
 		}
 
-		public long getSystemReadTimeOut() {
-			return systemReadTimeOut != null ? Long.parseLong(systemReadTimeOut) : 60L;
-		}
-
-		public long getSystemWriteTimeOut() {
-			return systemWriteTimeOut != null ? Long.parseLong(systemWriteTimeOut) : 60L;
-		}
-
-		public long getSystemConnectionTimeOut() {
-			return systemConnectionTimeOut != null ? Long.parseLong(systemConnectionTimeOut) : 60L;
+		public long getOkHttpTimeOut() {
+			return okHttpTimeout != null ? Long.parseLong(okHttpTimeout) : 60L;
 		}
 
 	}

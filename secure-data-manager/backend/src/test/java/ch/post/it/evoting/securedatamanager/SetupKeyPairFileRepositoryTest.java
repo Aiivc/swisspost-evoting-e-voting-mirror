@@ -12,14 +12,10 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.NoSuchProviderException;
 import java.security.SecureRandom;
-import java.security.cert.CertificateException;
-import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -33,21 +29,19 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 class SetupKeyPairFileRepositoryTest {
-
-	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
 	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String CORRUPTED_ELECTION_EVENT_ID = "514bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String CORRUPTED_ELECTION_EVENT_ID = "de658216a38b421b943457846c6a68f9";
 	private static final String INVALID_ELECTION_EVENT_ID = "invalidId";
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();
@@ -56,20 +50,21 @@ class SetupKeyPairFileRepositoryTest {
 	private static ObjectMapper objectMapper;
 	private static PathResolver pathResolver;
 	private static SetupKeyPairFileRepository setupKeyPairFileRepository;
-	private static EncryptionParametersFileRepository encryptionParametersFileRepository;
+	private static EncryptionParametersPayloadService encryptionParametersPayloadService;
 
 	@BeforeAll
-	static void setUpAll() throws CertificateException, NoSuchProviderException, URISyntaxException {
+	static void setUpAll() throws Exception {
 		gqGroup = GroupTestData.getGqGroup();
 		objectMapper = DomainObjectMapper.getNewInstance();
 
-		final Path path = Paths.get(EncryptionParametersFileRepository.class.getResource("/setupKeyPairTest/").toURI());
+		final Path path = Paths.get(SetupKeyPairFileRepositoryTest.class.getResource("/setupKeyPairTest/").toURI());
 		pathResolver = new PathResolver(path.toString());
 
-		final SignatureVerifier signatureVerifier = new SignatureVerifier();
-		encryptionParametersFileRepository = new EncryptionParametersFileRepository(objectMapper, pathResolver, signatureVerifier);
+		encryptionParametersPayloadService = new EncryptionParametersPayloadService(
+				new EncryptionParametersPayloadFileRepository(pathResolver, objectMapper));
 
-		setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver, encryptionParametersFileRepository);
+		setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver, encryptionParametersPayloadService);
+
 	}
 
 	@Nested
@@ -88,7 +83,7 @@ class SetupKeyPairFileRepositoryTest {
 			Files.createDirectories(tempDir.resolve("sdm/config").resolve(ELECTION_EVENT_ID).resolve(Constants.CONFIG_DIR_NAME_OFFLINE));
 
 			final PathResolver pathResolver = new PathResolver(tempDir.toString());
-			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, pathResolver, encryptionParametersFileRepository);
+			setupKeyPairFileRepositoryTemp = new SetupKeyPairFileRepository(objectMapper, pathResolver, encryptionParametersPayloadService);
 		}
 
 		@BeforeEach
@@ -122,7 +117,7 @@ class SetupKeyPairFileRepositoryTest {
 		void saveInvalidPath() {
 			final PathResolver pathResolver = new PathResolver("invalidPath");
 			final SetupKeyPairFileRepository repository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
-					encryptionParametersFileRepository);
+					encryptionParametersPayloadService);
 
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class, () -> repository.save(ELECTION_EVENT_ID, setupKeyPair));
 
@@ -159,28 +154,27 @@ class SetupKeyPairFileRepositoryTest {
 			@Test
 			@DisplayName("with missing encryption parameters throws IllegalStateException")
 			void findByIdMissingEncryptionParameters() {
-				final EncryptionParametersFileRepository encryptionParametersFileRepositoryMock = mock(EncryptionParametersFileRepository.class);
-				when(encryptionParametersFileRepositoryMock.load(ELECTION_EVENT_ID)).thenReturn(Optional.empty());
+				final EncryptionParametersPayloadService encryptionParametersPayloadServiceMock = mock(EncryptionParametersPayloadService.class);
+				when(encryptionParametersPayloadServiceMock.loadEncryptionGroup(ELECTION_EVENT_ID)).thenThrow(
+						new IllegalStateException("Encryption group not found."));
 
 				final SetupKeyPairFileRepository repository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
-						encryptionParametersFileRepositoryMock);
+						encryptionParametersPayloadServiceMock);
 
 				final IllegalStateException exception = assertThrows(IllegalStateException.class, () -> repository.findById(ELECTION_EVENT_ID));
 
-				final String errorMessage = String.format("Encryption parameters not found. [electionEventId: %s]", ELECTION_EVENT_ID);
-				assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
+				assertEquals("Encryption group not found.", Throwables.getRootCause(exception).getMessage());
 			}
 
 			@Test
 			@DisplayName("with corrupted key pair throws UncheckedIOException")
 			void findByIdCorruptedKeyPair() {
-				final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
+				final IllegalStateException exception = assertThrows(IllegalStateException.class,
 						() -> setupKeyPairFileRepository.findById(CORRUPTED_ELECTION_EVENT_ID));
 
-				final Path setupKeyPairPath = pathResolver.resolveOfflinePath(CORRUPTED_ELECTION_EVENT_ID)
-						.resolve(Constants.SETUP_KEY_PAIR_FILE_NAME);
-				final String errorMessage = String.format("Failed to deserialize setup key pair. [electionEventId: %s, path: %s]",
-						CORRUPTED_ELECTION_EVENT_ID, setupKeyPairPath);
+				// Encryption parameters payload not found
+				final String errorMessage = String.format("Requested encryption parameters payload is not present. [electionEventId: %s]",
+						CORRUPTED_ELECTION_EVENT_ID);
 				assertEquals(errorMessage, exception.getMessage());
 			}
 		}

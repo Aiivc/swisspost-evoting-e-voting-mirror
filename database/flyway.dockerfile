@@ -41,7 +41,7 @@ ENV SCHEMA_GENERATOR="schemas_init.sh" \
 
 COPY ${BUILD_RESOURCES}/${SCHEMA_GENERATOR} ${RESOURCES_DIR}
 
-# Copy scripts TODO : copy directly from TARGET
+# Copy scripts
 # Copy flyway files and scripts
 COPY ${BUILD_RESOURCES}/sql/schema ${FLYWAY_HOME}/sql
 COPY ${BUILD_RESOURCES}/sql/testdata ${FLYWAY_HOME}/sql
@@ -53,5 +53,5 @@ RUN chown -R evote:evote ${FLYWAY_HOME}
 # Change USER to execute scripts
 USER evote
 
-# Executed manually for the moment (TODO)
+# Executed manually for the moment
 #CMD ${EVOTE_HOME}/flyway_init.sh

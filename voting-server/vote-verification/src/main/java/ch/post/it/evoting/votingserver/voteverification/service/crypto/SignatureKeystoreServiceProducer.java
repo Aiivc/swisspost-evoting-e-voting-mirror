@@ -22,7 +22,7 @@ public class SignatureKeystoreServiceProducer {
 
 	@Produces
 	public SignatureKeystore<Alias> getInstance() throws IOException {
-		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "JKS", repository.getKeystorePassword(),
+		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "PKCS12", repository.getKeystorePassword(),
 				keystore -> KeyStoreValidator.validateKeyStore(keystore, repository.getKeystoreAlias()), repository.getKeystoreAlias());
 	}
 }

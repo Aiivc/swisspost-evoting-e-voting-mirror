@@ -1,0 +1,13 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<swp-list
+    *ngIf="showList"
+    [contest]="contestAndValues?.contest"
+    [contestUserData]="contestAndValues?.contestUserData"
+></swp-list>
+
+<swp-candidates
+    [contest]="contestAndValues?.contest"
+    [contestUserData]="contestAndValues?.contestUserData"
+></swp-candidates>

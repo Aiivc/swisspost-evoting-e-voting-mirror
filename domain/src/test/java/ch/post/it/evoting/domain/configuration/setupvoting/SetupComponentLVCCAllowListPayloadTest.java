@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.IOException;
+import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 
@@ -21,8 +22,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 
@@ -33,7 +34,8 @@ class SetupComponentLVCCAllowListPayloadTest {
 	private static final ch.post.it.evoting.cryptoprimitives.hashing.Hash hash = HashFactory.createHash();
 	private static final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-	private static final List<String> longVoteCastReturnCodesAllowList = Collections.singletonList("singleElement");
+	private static final List<String> longVoteCastReturnCodesAllowList = Collections.singletonList(
+			Base64.getEncoder().encodeToString(new byte[] { 1, 2 }));
 	private static SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload;
 	private static CryptoPrimitivesSignature signature;
 	private static ObjectNode rootNode;
@@ -87,7 +89,12 @@ class SetupComponentLVCCAllowListPayloadTest {
 
 	@Test
 	@DisplayName("constructed with invalid fields throws an exception")
-	void testInvalidElectionEventContext() {
+	void testInvalidSetupComponentLVCCAllowList() {
+		final List<String> emptyAllowList = List.of();
+		final List<String> emptyStringInAllowList = List.of("");
+		final List<String> whitespaceOnlyStringInAllowList = List.of("    ");
+		final List<String> notBase64InAllowList = List.of("not base64");
+
 		assertAll(
 				() -> assertThrows(NullPointerException.class,
 						() -> new SetupComponentLVCCAllowListPayload(null, verificationCardSetId, longVoteCastReturnCodesAllowList, signature)),
@@ -116,7 +123,16 @@ class SetupComponentLVCCAllowListPayloadTest {
 						() -> new SetupComponentLVCCAllowListPayload(electionEventId, "invalidVerificationCardSetId",
 								longVoteCastReturnCodesAllowList)),
 				() -> assertThrows(NullPointerException.class,
-						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, null)));
+						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, null)),
+
+				() -> assertThrows(IllegalArgumentException.class,
+						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, emptyAllowList)),
+				() -> assertThrows(IllegalArgumentException.class,
+						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, emptyStringInAllowList)),
+				() -> assertThrows(IllegalArgumentException.class,
+						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, whitespaceOnlyStringInAllowList)),
+				() -> assertThrows(IllegalArgumentException.class,
+						() -> new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId, notBase64InAllowList)));
 	}
 
 	@Test

@@ -34,6 +34,7 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -124,11 +125,11 @@ class MixDecryptProcessor {
 		final ControlComponentBallotBoxPayload controlComponentBallotBoxPayload = mixDecryptServiceOutput.controlComponentBallotBoxPayload();
 		final ControlComponentShufflePayload shufflePayload = mixDecryptServiceOutput.controlComponentShufflePayload();
 
-		controlComponentBallotBoxPayload.setSignature(generatePayloadSignature(controlComponentBallotBoxPayload,
+		controlComponentBallotBoxPayload.setSignature(getPayloadSignature(controlComponentBallotBoxPayload,
 				ChannelSecurityContextData.controlComponentBallotBox(nodeId, electionEventId, ballotBoxId)));
 
 		shufflePayload.setSignature(
-				generatePayloadSignature(shufflePayload,
+				getPayloadSignature(shufflePayload,
 						ChannelSecurityContextData.controlComponentShuffle(nodeId, electionEventId, ballotBoxId)));
 
 		final MixDecryptOnlineResponsePayload mixDecryptOnlineResponsePayload = new MixDecryptOnlineResponsePayload(controlComponentBallotBoxPayload,
@@ -142,7 +143,7 @@ class MixDecryptProcessor {
 		}
 	}
 
-	private CryptoPrimitivesSignature generatePayloadSignature(final Hashable payload, final Hashable additionalContextData) {
+	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
@@ -151,7 +152,7 @@ class MixDecryptProcessor {
 
 		} catch (final SignatureException se) {
 			throw new IllegalStateException(
-					String.format("Failed to sign payload [%s, %s]", payload.getClass().getSimpleName(), additionalContextData), se);
+					String.format("Failed to generate payload signature [%s, %s]", payload.getClass().getSimpleName(), additionalContextData), se);
 		}
 	}
 

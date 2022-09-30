@@ -91,7 +91,7 @@ class MixDecOfflineServiceTest extends TestGroupSetup {
 		IllegalStateException ex = assertThrows(IllegalStateException.class,
 				() -> mixDecOfflineService.mixDecrypt(electionEventId, ballotId, ballotBoxId, 1, lastPayload, ELECTORAL_AUTHORITY_PASSWORDS));
 
-		final String expectedMesage = "Failed to sign payload [TallyComponentShufflePayload, ch.post.it.evoting.cryptoprimitives.hashing.HashableList";
+		final String expectedMesage = "Failed to generate payload signature [TallyComponentShufflePayload, ch.post.it.evoting.cryptoprimitives.hashing.HashableList";
 		assertTrue(ex.getMessage().startsWith(expectedMesage));
 	}
 

@@ -32,7 +32,7 @@ describe('Get key algorithm', function () {
 		);
 
 		expect(null).not.toBe(key);
-	});
+	}, 30000);
 
 });
 

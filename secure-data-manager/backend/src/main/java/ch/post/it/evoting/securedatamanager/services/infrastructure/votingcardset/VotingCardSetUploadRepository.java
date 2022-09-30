@@ -16,6 +16,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.domain.configuration.CredentialDataPayload;
+import ch.post.it.evoting.domain.configuration.setupvoting.ExtendedAuthenticationDataPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.InputStreamTypedOutput;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.ExtendedAuthenticationClient;
@@ -121,10 +122,11 @@ public class VotingCardSetUploadRepository {
 
 		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
-		final InputStreamTypedOutput body = new InputStreamTypedOutput(TEXT_CSV_TYPE.toString(), stream);
+		final byte[] byteArray = IOUtils.toByteArray(stream);
+		final ExtendedAuthenticationDataPayload extendedAuthenticationDataPayload = new ExtendedAuthenticationDataPayload(byteArray);
 
 		final Response<ResponseBody> response = extendedAuthenticationClient
-				.saveExtendedAuthenticationData(tenantId, electionEventId, adminBoardId, body).execute();
+				.saveExtendedAuthenticationData(tenantId, electionEventId, adminBoardId, extendedAuthenticationDataPayload).execute();
 
 		handleErrorResponse(response, "Failed to upload extended authentication data: ");
 	}

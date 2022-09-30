@@ -25,14 +25,16 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Iterables;
+import com.google.common.collect.MoreCollectors;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
@@ -210,11 +212,16 @@ public class VerifyMixOfflineService {
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> verificationCardPublicKeys = setupComponentTallyDataPayload.getVerificationCardPublicKeys();
 		final Map<String, ElGamalMultiRecipientPublicKey> verificationCardPublicKeysMap = IntStream.range(0, verificationCardIds.size()).boxed()
 				.collect(Collectors.toMap(verificationCardIds::get, verificationCardPublicKeys::get));
+		final PrimesMappingTable primesMappingTable = electionEventContext.verificationCardSetContexts().stream()
+				.filter(vcsContext -> vcsContext.ballotBoxId().equals(ballotBoxId))
+				.collect(MoreCollectors.onlyElement())
+				.primesMappingTable();
 
 		final VerifyVotingClientProofsContext verifyVotingClientProofsContext = new VerifyVotingClientProofsContext.Builder()
 				.setElectionEventId(electionEventId)
 				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+				.setPrimesMappingTable(primesMappingTable)
 				.build();
 		final VerifyVotingClientProofsInput verifyVotingClientProofsInput = new VerifyVotingClientProofsInput.Builder()
 				.setEncryptedVerifiableVotes(confirmedEncryptedVotes)
@@ -240,9 +247,9 @@ public class VerifyMixOfflineService {
 				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
 				.toList();
 
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKey = electionEventContext.combinedControlComponentPublicKeys()
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmjElectionPublicKey = electionEventContext.combinedControlComponentPublicKeys()
 				.stream()
-				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionEventContext.electoralBoardPublicKey();
 		final ElGamalMultiRecipientPublicKey electionPublicKey = electionEventContext.electionPublicKey();
@@ -259,7 +266,7 @@ public class VerifyMixOfflineService {
 		final VerifyMixDecOfflineContext verifyMixDecOfflineContext = new VerifyMixDecOfflineContext(electionEventId, ballotBoxId,
 				numberOfAllowedWriteInsPlusOne);
 		final VerifyMixDecInput verifyMixDecInput = new VerifyMixDecInput(initialCiphertexts, precedingVerifiableShuffledVotes,
-				precedingVerifiableDecryptedVotes, electionPublicKey, ccmElectionPublicKey, electoralBoardPublicKey);
+				precedingVerifiableDecryptedVotes, electionPublicKey, ccmjElectionPublicKey, electoralBoardPublicKey);
 
 		checkState(verifyMixDecOfflineAlgorithm.verifyMixDecOffline(verifyMixDecOfflineContext, verifyMixDecInput),
 				"The online control-component's mixing and decryption proofs are invalid. [electionEventId: %s, ballotId: %s, ballotBoxId: %s]",

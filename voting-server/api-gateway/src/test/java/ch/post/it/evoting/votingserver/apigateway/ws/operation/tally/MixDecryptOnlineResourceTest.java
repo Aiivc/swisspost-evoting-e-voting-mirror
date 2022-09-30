@@ -28,7 +28,6 @@ import org.glassfish.jersey.test.TestProperties;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -41,6 +40,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
@@ -51,12 +51,8 @@ import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.Rest
 
 import retrofit2.Call;
 import retrofit2.Response;
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-import uk.org.webcompere.systemstubs.properties.SystemProperties;
 
-@ExtendWith(SystemStubsExtension.class)
+@SecurityLevelTestingOnly
 @DisplayName("MixDecryptOnlineResource")
 class MixDecryptOnlineResourceTest extends JerseyTest {
 
@@ -78,12 +74,6 @@ class MixDecryptOnlineResourceTest extends JerseyTest {
 	private static ObjectMapper domainMapper;
 	private static List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
 	private static List<ControlComponentShufflePayload> responseControlComponentShufflePayloads;
-	@SystemStub
-	private final EnvironmentVariables environmentVariables = new EnvironmentVariables()
-			.set("SECURITY_LEVEL", "TESTING_ONLY");
-
-	@SystemStub
-	private SystemProperties systemProperties;
 
 	@BeforeEach
 	void setup() throws IOException {

@@ -28,11 +28,6 @@ const config = {
 				{
 					from: 'assets/**/*',
 					context: path.resolve(__dirname, 'src'),
-				},
-				{
-					from: '*',
-					context: path.resolve(__dirname, 'langs'),
-					to: path.resolve(__dirname, 'electron-tmp/langs')
 				}
 			],
 		}),

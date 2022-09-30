@@ -12,12 +12,12 @@ def PROJECT_NAME = 'e-voting'
 def MAVEN_RELEASE_REPO = 'libs-release-evoting-local'
 def MAVEN_SNAPSHOT_REPO = 'libs-snapshot-evoting-local'
 def MAVEN_RESOLVE_REPO = 'maven-evoting-virtual'
-def MAVEN_PARAMS = '-U --settings .mvn/settings.xml --no-transfer-progress'
+def MAVEN_PARAMS = '-U -T 1.5C --settings .mvn/settings.xml --no-transfer-progress -DskipTests'
 
 // Tools
-def JDK = 'jdk-17'
+def JDK = 'jdk-17.0.3'
 def NODEJS = 'node-v14.17.0'
-def MAVEN = 'maven-3'
+def MAVEN = 'maven-3.8.6'
 
 pipeline {
 
@@ -75,6 +75,7 @@ pipeline {
 			}
 		}
 
+
 		stage('Build') {
 			steps {
 				withEnv(["EVOTING_HOME=${env.WORKSPACE}"]) {
@@ -83,7 +84,12 @@ pipeline {
 			}
 		}
 
+
 		stage('Build and push - services on artifactory') {
+
+			environment {
+				EVOTING_HOME = "${env.WORKSPACE}"
+			}
 
 			steps {
 				withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 's-cicd-evoting', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS']]) {
@@ -125,10 +131,6 @@ pipeline {
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voting-workflow:${COMPONENTS_VERSION} -f voting-server/voting-workflow/Dockerfile ./voting-server/voting-workflow/"
 					sh "docker push docker.tools.post.ch/ev/voting-workflow:${COMPONENTS_VERSION}"
 
-					//ORCHESTRATOR
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/orchestrator:${COMPONENTS_VERSION} -f voting-server/orchestrator/Dockerfile ./voting-server/orchestrator/"
-					sh "docker push docker.tools.post.ch/ev/orchestrator:${COMPONENTS_VERSION}"
-
 					//MESSAGE-BROKER-ORCHESTRATOR
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/message-broker-orchestrator:${COMPONENTS_VERSION} -f voting-server/message-broker-orchestrator/Dockerfile ./voting-server/message-broker-orchestrator/"
 					sh "docker push docker.tools.post.ch/ev/message-broker-orchestrator:${COMPONENTS_VERSION}"
@@ -137,12 +139,8 @@ pipeline {
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/voter-portal:${COMPONENTS_VERSION} -f voter-portal/Dockerfile ./voter-portal/"
 					sh "docker push docker.tools.post.ch/ev/voter-portal:${COMPONENTS_VERSION}"
 
-					//CONFIG-TOOLS
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/config-tools:${COMPONENTS_VERSION} -f tools/Dockerfile ./tools/"
-					sh "docker push docker.tools.post.ch/ev/config-tools:${COMPONENTS_VERSION}"
-
 					//SDM-BACKEND
-					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg VERSION=${COMPONENTS_VERSION} -t docker.tools.post.ch/ev/sdm-backend:${COMPONENTS_VERSION} -f secure-data-manager/backend/Dockerfile ./secure-data-manager/backend/"
+					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg VERSION=${COMPONENTS_VERSION} -t docker.tools.post.ch/ev/sdm-backend:${COMPONENTS_VERSION} -f secure-data-manager/Dockerfile ./secure-data-manager/"
 					sh "docker push docker.tools.post.ch/ev/sdm-backend:${COMPONENTS_VERSION}"
 
 					//CONTROL-COMPONENTS
@@ -152,39 +150,12 @@ pipeline {
 					//H2
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch --build-arg FLYWAY_URL=https://artifactory.tools.post.ch/artifactory/ext-binaries-local/org/flywaydb/flyway-commandline-7.7.2-linux-x64.tar.gz -t docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION} -f database/h2/h2.dockerfile ./database/"
 					sh "docker push docker.tools.post.ch/ev/h2:${COMPONENTS_VERSION}"
-				}
-			}
-		}
-
-		stage('Build and push - gatling on artifactory') {
-
-			environment {
-				EVOTING_HOME = "${env.WORKSPACE}"
-			}
-
-			steps {
-				withCredentials([[$class: 'UsernamePasswordMultiBinding', credentialsId: 's-cicd-evoting', usernameVariable: 'DOCKER_USER', passwordVariable: 'DOCKER_PASS']]) {
-					sh "docker login -u ${DOCKER_USER} -p ${DOCKER_PASS} docker.tools.post.ch"
 
 					//GATLING
-					sh "cd end-to-end && mvn -s ${EVOTING_HOME}/.mvn/settings.xml install -Dmaven.test.skip=true dependency:copy-dependencies"
+					sh "cd end-to-end && mvn -s ${EVOTING_HOME}/.mvn/settings.xml clean install"
 					sh "docker build --build-arg DOCKER_REGISTRY=docker.tools.post.ch -t docker.tools.post.ch/ev/gatling:${COMPONENTS_VERSION} -f end-to-end/Dockerfile ./end-to-end/"
 					sh "docker push docker.tools.post.ch/ev/gatling:${COMPONENTS_VERSION}"
 				}
-			}
-		}
-
-		stage('Removal of .m2 directory on feature jobs') {
-			when {
-				not {
-					anyOf {
-						branch 'master'
-						branch 'develop'
-					}
-				}
-			}
-			steps {
-				sh "rm -rf .m2/repository/ch/post/"
 			}
 		}
 	}

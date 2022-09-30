@@ -37,6 +37,14 @@ export default angular
 		const VOTING_CARD_SETS_SIGNING_MSG_ID = 'Voting card sets signing';
 		const CUSTOM_FILES_MSG_ID = 'Custom files';
 
+		const PRINT_FILES_MSG_ID = 'Print file generation';
+		const PRINT_FILES_GENERATED_MSG_ID = 'Print file generation success';
+		const PRINT_FILES_GENERATION_STARTED_MSG_ID = 'Print file generation started';
+		const PRINT_FILES_GENERATION_BUTTON_MSG_ID = 'Print file generation button hint';
+
+		const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
+		const ERROR_CODE_MSG_ID = 'Error code';
+
 
 		$scope.isCollapsed = false;
 
@@ -618,6 +626,52 @@ export default angular
 			return check ? text : '';
 		};
 
+		$scope.getTextPrintFilesGeneration = function () {
+			const text = gettextCatalog.getString(PRINT_FILES_GENERATION_BUTTON_MSG_ID);
+			const check = $scope.areAllVotingCardsReadyForPrintFilesGeneration();
+			return check ? '' : text;
+		};
+
+		$scope.areAllVotingCardsReadyForPrintFilesGeneration = function () {
+			const isSigned = (vcs) => vcs.status === configElectionConstants.STATUS_SIGNED.code;
+			if ($scope.data.votingCardSets) {
+				return $scope.data.votingCardSets.result.every(isSigned)
+			}
+			return false;
+		};
+
+		$scope.generatePrintFiles = function () {
+			$mdToast.show(
+				toastCustom.topCenter(
+					gettextCatalog.getString(PRINT_FILES_GENERATION_STARTED_MSG_ID),
+					'success',
+				),
+			);
+
+			const url = endpoints.host() + endpoints.generatePrintFiles.replace(electionEventIdPattern, $scope.selectedElectionEventId);
+
+			$http
+				.post(url)
+				.then(function () {
+					$mdToast.show(
+						toastCustom.topCenter(
+							gettextCatalog.getString(PRINT_FILES_GENERATED_MSG_ID),
+							'success',
+						),
+					);
+				})
+				.catch(function (e) {
+					$mdToast.show(
+						toastCustom.topCenter(
+							`${gettextCatalog.getString(PRINT_FILES_MSG_ID)}: 
+							${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}. ${gettextCatalog.getString(ERROR_CODE_MSG_ID)}: 
+							${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`
+							, 'error'
+						),
+					);
+				});
+		}
+
 		$scope.unselectAll = function () {
 			$scope.selectAll = false;
 			$scope.data.votingCardSets.result.forEach(function (votingCardSet) {
@@ -640,10 +694,6 @@ export default angular
 			}
 		};
 
-		$scope.generatePreVotingOutputsEnabled = function () {
-			return sessionService.isGeneratePreVotingOutputsEnabled();
-		};
-
 		$scope.vcPrecomputationEnabled = function () {
 			return sessionService.isVcPrecomputationEnabled();
 		};
@@ -654,96 +704,6 @@ export default angular
 
 		$scope.vcDownloadEnabled = function () {
 			return sessionService.isVcDownloadEnabled();
-		};
-
-		$scope.generatePreVotingOutputs = function () {
-			function internalRequest(privateKeyInBase64) {
-				const url =
-					endpoints.host() +
-					endpoints.generatePreVotingOutputs.replace(
-						electionEventIdPattern,
-						$scope.selectedElectionEventId,
-					);
-				const body = {
-					privateKeyInBase64: privateKeyInBase64,
-				};
-
-				$http
-					.post(url, body)
-					.then(function (res) {
-						$mdToast.show(
-							toastCustom.topCenter(
-								gettextCatalog.getString('Custom files generated successfully'),
-								'success',
-							),
-						);
-						$scope.unselectAll();
-					})
-					.catch(function (e) {
-						if (e.data.error == '4005') {
-							$mdDialog.show(
-								$mdDialog.customAlert({
-									locals: {
-										title: gettextCatalog.getString(CUSTOM_FILES_MSG_ID),
-										content: gettextCatalog.getString(ErrorsDict(e.data.error)),
-									},
-								}),
-							);
-						} else {
-							$mdToast.show(
-								toastCustom.topCenter(
-									`${gettextCatalog.getString(CUSTOM_FILES_MSG_ID)}: ${gettextCatalog.getString('Something went wrong. Contact with Support')}. ${gettextCatalog.getString('Error code')}: ${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`,
-									'error',
-								),
-							);
-						}
-					});
-			}
-
-			let privateKeyBase64 = null;
-			if (sessionService.getSelectedAdminBoard()) {
-				privateKeyBase64 = sessionService.getSelectedAdminBoard().privateKey;
-			}
-
-			if (!$scope.isAdminAuthorityActivated() || !privateKeyBase64) {
-				$mdDialog.show(
-					$mdDialog.customAlert({
-						locals: {
-							title: gettextCatalog.getString(CUSTOM_FILES_MSG_ID),
-							content: gettextCatalog.getString(
-								'Please, activate the administration board',
-							),
-						},
-					}),
-				);
-				return;
-			} else {
-				const electionEvent = sessionService.getSelectedElectionEvent();
-				if (!sessionService.doesActivatedABBelongToSelectedEE()) {
-					$mdDialog.show(
-						$mdDialog.customAlert({
-							locals: {
-								title: gettextCatalog.getString('Wrong Administration Board activated'),
-								content: `${gettextCatalog.getString('The active Administration Board does not belong to the Election Event that you are trying to operate. Please deactivate it and activate the corresponding Administration Board for the Election Event')} ${electionEvent.defaultTitle}.`
-							},
-						}),
-					);
-					return;
-				}
-			}
-
-			const p = $mdDialog.show(
-				$mdDialog.customConfirm({
-					locals: {
-						title: gettextCatalog.getString(CUSTOM_FILES_MSG_ID),
-						content: gettextCatalog.getString('All VCS will be processed'),
-						ok: gettextCatalog.getString('Generate'),
-					},
-				}),
-			);
-			p.then(function () {
-				internalRequest(privateKeyBase64);
-			});
 		};
 
 		//initialize && populate view

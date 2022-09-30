@@ -17,6 +17,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.Base64;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,8 +30,8 @@ import org.junit.jupiter.api.io.TempDir;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -78,8 +79,11 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 	}
 
 	private static SetupComponentLVCCAllowListPayload validLongVoteCastReturnCodesAllowListPayload() {
+		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 26 });
+		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 56 });
+		final String lVCC3 = Base64.getEncoder().encodeToString(new byte[] { 3 });
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
-				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Arrays.asList("A", "B", "C"));
+				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Arrays.asList(lVCC1, lVCC2, lVCC3));
 
 		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 
@@ -90,7 +94,10 @@ class SetupComponentLVCCAllowListPayloadFileRepositoryTest {
 	}
 
 	private static SetupComponentLVCCAllowListPayload unsignedLongVoteCastReturnCodesAllowListPayload() {
-		return new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID, Arrays.asList("A", "B", "C"));
+		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[] { 26 });
+		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[] { 56 });
+		final String lVCC3 = Base64.getEncoder().encodeToString(new byte[] { 3 });
+		return new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, CORRUPTED_VERIFICATION_CARD_SET_ID, Arrays.asList(lVCC1, lVCC2, lVCC3));
 	}
 
 	@Nested

@@ -19,7 +19,7 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
@@ -31,7 +31,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @Repository
 public class ElectoralBoardHashesPayloadFileRepository {
 	@VisibleForTesting
-	static final String PAYLOAD_FILE_NAME = Constants.CONFIG_ELECTORAL_BOARD_HASHES_PAYLOAD;
+	static final String PAYLOAD_FILE_NAME = Constants.CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD;
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardHashesPayloadFileRepository.class);
 

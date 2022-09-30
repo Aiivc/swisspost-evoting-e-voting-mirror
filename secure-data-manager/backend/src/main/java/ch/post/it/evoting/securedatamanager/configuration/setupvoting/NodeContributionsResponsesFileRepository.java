@@ -23,8 +23,8 @@ import org.springframework.stereotype.Repository;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 /**
@@ -33,7 +33,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @Repository
 public class NodeContributionsResponsesFileRepository {
 
-	private static final Pattern FILE_PATTERN = Pattern.compile("^nodeContributions\\.[\\d]+\\.json$");
+	private static final Pattern FILE_PATTERN = Pattern.compile("^controlComponentCodeSharesPayload\\.[\\d]+\\.json$");
 	private static final Logger LOGGER = LoggerFactory.getLogger(NodeContributionsResponsesFileRepository.class);
 
 	private final ObjectMapper objectMapper;

@@ -10,13 +10,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.io.InputStream;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.core.Response;
 
 import org.junit.Test;
 
+import ch.post.it.evoting.domain.configuration.setupvoting.ExtendedAuthenticationDataPayload;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.extendedauthentication.services.infrastructure.persistence.ExtendedAuthenticationServiceImpl;
@@ -45,10 +45,11 @@ public class ExtendedAuthDataResourceTest extends ExtendedAuthDataResource {
 	@Test
 	public void SuccessfulResponse() throws ApplicationException, IOException {
 		when(extendedAuthenticationService.saveExtendedAuthenticationFromFile(any(), any(), any(), any())).thenReturn(true);
-		InputStream inputStream = mock(InputStream.class);
+
+		final ExtendedAuthenticationDataPayload extendedAuthenticationDataPayload = new ExtendedAuthenticationDataPayload(new byte[] {});
 
 		HttpServletRequest request = mock(HttpServletRequest.class);
-		Response response = saveExtendedAuthenticationData(TRACK_ID, TENANT_ID, ELECTION_EVENT_ID, ADMIN_BOARD_ID, inputStream, request);
+		Response response = saveExtendedAuthenticationData(TRACK_ID, TENANT_ID, ELECTION_EVENT_ID, ADMIN_BOARD_ID, extendedAuthenticationDataPayload, request);
 		assertThat(response.getStatus(), is(OK));
 
 	}
@@ -56,10 +57,9 @@ public class ExtendedAuthDataResourceTest extends ExtendedAuthDataResource {
 	@Test
 	public void signatureVerificationFails() throws ApplicationException, IOException {
 
-		InputStream inputStream = mock(InputStream.class);
-
+		final ExtendedAuthenticationDataPayload extendedAuthenticationDataPayload = new ExtendedAuthenticationDataPayload(new byte[] {});
 		HttpServletRequest request = mock(HttpServletRequest.class);
-		Response response = saveExtendedAuthenticationData(TRACK_ID, TENANT_ID, ELECTION_EVENT_ID, ADMIN_BOARD_ID, inputStream, request);
+		Response response = saveExtendedAuthenticationData(TRACK_ID, TENANT_ID, ELECTION_EVENT_ID, ADMIN_BOARD_ID, extendedAuthenticationDataPayload, request);
 		assertThat(response.getStatus(), is(PRECONDITION_FAILED));
 
 	}

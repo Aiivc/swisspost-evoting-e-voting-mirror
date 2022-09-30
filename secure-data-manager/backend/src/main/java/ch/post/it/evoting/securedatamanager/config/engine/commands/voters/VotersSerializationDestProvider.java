@@ -32,9 +32,9 @@ public class VotersSerializationDestProvider {
 		this.extendedAuthenticationPath = extendedAuthenticationPath;
 	}
 
-	private static boolean isNodeContributions(final Path file) {
+	private static boolean isControlComponentCodeSharesPayload(final Path file) {
 		final String name = file.getFileName().toString();
-		return name.startsWith(Constants.CONFIG_FILE_NAME_NODE_CONTRIBUTIONS) && name.endsWith(Constants.JSON);
+		return name.startsWith(Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD) && name.endsWith(Constants.JSON);
 	}
 
 	public Path getTempVoterInformation(final String version) {
@@ -61,13 +61,15 @@ public class VotersSerializationDestProvider {
 
 			for (final Path path : stream) {
 
-				if (isNodeContributions(path)) {
+				if (isControlComponentCodeSharesPayload(path)) {
 
-					final String nodeContributionsFileName = path.getFileName().toString();
-					final String choiceCodeGenerationRequestFileName = constructChoiceCodeGenerationRequestFileName(nodeContributionsFileName);
+					final String controlComponentCodeSharesFileName = path.getFileName().toString();
+					final String setupComponentVerificationDataFileName = constructSetupComponentVerificationDataFileName(
+							controlComponentCodeSharesFileName);
 
-					final Path pathOutputFile = Paths.get(voteVerificationOnlinePath.toAbsolutePath().toString(), nodeContributionsFileName);
-					final Path pathInputFile = Paths.get(voteVerificationOnlinePath.toAbsolutePath().toString(), choiceCodeGenerationRequestFileName);
+					final Path pathOutputFile = Paths.get(voteVerificationOnlinePath.toAbsolutePath().toString(), controlComponentCodeSharesFileName);
+					final Path pathInputFile = Paths.get(voteVerificationOnlinePath.toAbsolutePath().toString(),
+							setupComponentVerificationDataFileName);
 					returnList.add(new NodeContributionsPath(pathInputFile, pathOutputFile));
 				}
 			}
@@ -85,17 +87,18 @@ public class VotersSerializationDestProvider {
 	 * components. Uses the file that contains the returned data to obtain the chunk ID. Assumes that the names of these files match the following
 	 * format:
 	 * <ul>
-	 * <li>nodeContributions.CHUNK_ID.json</li>
-	 * <li>choiceCodeGenerationRequestPayload.CHUNK_ID.json</li>
+	 * <li>controlComponentCodeSharesPayload.CHUNK_ID.json</li>
+	 * <li>setupComponentVerificationDataPayload.CHUNK_ID.json</li>
 	 * </ul>
 	 *
-	 * @param nodeContributionsFileName the name of the file that contains the data returned by the channel.
+	 * @param controlComponentCodeSharesFileName the name of the file that contains the data returned by the channel.
 	 * @return the constructed filename.
 	 */
-	private String constructChoiceCodeGenerationRequestFileName(final String nodeContributionsFileName) {
-		final String chunkId = nodeContributionsFileName.substring(nodeContributionsFileName.indexOf(Constants.SEPARATOR_BEFORE_CHUNK_ID) + 1,
-				nodeContributionsFileName.lastIndexOf(Constants.JSON));
-		return Constants.CHOICE_CODES_GENERATION_REQUEST_FILENAME + Constants.SEPARATOR_BEFORE_CHUNK_ID + chunkId + Constants.JSON;
+	private String constructSetupComponentVerificationDataFileName(final String controlComponentCodeSharesFileName) {
+		final String chunkId = controlComponentCodeSharesFileName.substring(
+				controlComponentCodeSharesFileName.indexOf(Constants.SEPARATOR_BEFORE_CHUNK_ID) + 1,
+				controlComponentCodeSharesFileName.lastIndexOf(Constants.JSON));
+		return Constants.SETUP_COMPONENT_VERIFICATION_DATA_FILENAME + Constants.SEPARATOR_BEFORE_CHUNK_ID + chunkId + Constants.JSON;
 	}
 
 	public Path getTempPrintingData(final String version) {

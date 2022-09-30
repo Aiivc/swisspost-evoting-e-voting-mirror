@@ -20,7 +20,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 public class TestKeyStoreInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
 	public static final Path KEYSTORE_DIRECTORY_PATH = Path.of("target", "direct-trust");
-	public static final Path KEYSTORE_FILENAME_PATH = KEYSTORE_DIRECTORY_PATH.resolve("signing_keystore_test.jks");
+	public static final Path KEYSTORE_FILENAME_PATH = KEYSTORE_DIRECTORY_PATH.resolve("signing_keystore_test.p12");
 	public static final Path KEYSTORE_PASSWORD_FILENAME_PATH = KEYSTORE_DIRECTORY_PATH.resolve("signing_pw_test.txt");
 
 	@Override

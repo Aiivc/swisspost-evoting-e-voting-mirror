@@ -3,6 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.services.domain.service;
 
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.AUTH_TOKEN_EXPIRATION_TIME_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CERTIFICATES_VALIDITY_PERIOD_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CHALLENGE_LENGTH_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.CHALLENGE_RESPONSE_EXPIRATION_TIME_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.NAME_MAXIMUM_NUMBER_OF_ATTEMPTS_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.NUMBER_VOTES_PER_AUTH_TOKEN_DEFAULT;
+import static ch.post.it.evoting.securedatamanager.services.domain.service.ElectionConfigDefaults.NUMBER_VOTES_PER_VOTING_CARD_DEFAULT;
+
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
@@ -49,13 +57,6 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.electioneven
 public class ElectionEventDataGeneratorService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventDataGeneratorService.class);
-	private static final String JSON_PARAM_NAME_MAXIMUM_NUMBER_OF_ATTEMPTS = "maximumNumberOfAttempts";
-	private static final String JSON_PARAM_NAME_NUMBER_VOTES_PER_AUTH_TOKEN = "numberVotesPerAuthToken";
-	private static final String JSON_PARAM_NAME_NUMBER_VOTES_PER_VOTING_CARD = "numberVotesPerVotingCard";
-	private static final String JSON_PARAM_NAME_AUTH_TOKEN_EXPIRATION_TIME = "authTokenExpirationTime";
-	private static final String JSON_PARAM_NAME_CHALLENGE_LENGTH = "challengeLength";
-	private static final String JSON_PARAM_NAME_CHALLENGE_RESPONSE_EXPIRATION_TIME = "challengeResponseExpirationTime";
-	private static final String JSON_PARAM_NAME_CERTIFICATES_VALIDITY_PERIOD = "certificatesValidityPeriod";
 	private static final String JSON_PARAM_NAME_DATE_TO = "dateTo";
 	private static final String JSON_PARAM_NAME_DATE_FROM = "dateFrom";
 	private static final String TAB_LOG = "\t {}";
@@ -143,20 +144,19 @@ public class ElectionEventDataGeneratorService {
 		}
 
 		final JsonObject electionEventJson = JsonUtils.getJsonObject(electionEvent);
-		final JsonObject settings = electionEventJson.getJsonObject(JsonConstants.SETTINGS);
 
 		final CreateElectionEventInput input = new CreateElectionEventInput();
-		input.setAuthTokenExpTime(Integer.toString(settings.getInt(JSON_PARAM_NAME_AUTH_TOKEN_EXPIRATION_TIME)));
-		input.setChallengeLength(Integer.toString(settings.getInt(JSON_PARAM_NAME_CHALLENGE_LENGTH)));
-		input.setChallengeResExpTime(Integer.toString(settings.getInt(JSON_PARAM_NAME_CHALLENGE_RESPONSE_EXPIRATION_TIME)));
+		input.setAuthTokenExpTime(AUTH_TOKEN_EXPIRATION_TIME_DEFAULT);
+		input.setChallengeLength(CHALLENGE_LENGTH_DEFAULT);
+		input.setChallengeResExpTime(CHALLENGE_RESPONSE_EXPIRATION_TIME_DEFAULT);
 		input.setEeid(electionEventId);
 		input.setEnd(electionEventJson.getString(JSON_PARAM_NAME_DATE_TO));
-		input.setMaxNumberOfAttempts(Integer.toString(settings.getInt(JSON_PARAM_NAME_MAXIMUM_NUMBER_OF_ATTEMPTS)));
-		input.setNumVotesPerAuthToken(Integer.toString(settings.getInt(JSON_PARAM_NAME_NUMBER_VOTES_PER_AUTH_TOKEN)));
-		input.setNumVotesPerVotingCard(Integer.toString(settings.getInt(JSON_PARAM_NAME_NUMBER_VOTES_PER_VOTING_CARD)));
+		input.setMaxNumberOfAttempts(NAME_MAXIMUM_NUMBER_OF_ATTEMPTS_DEFAULT);
+		input.setNumVotesPerAuthToken(NUMBER_VOTES_PER_AUTH_TOKEN_DEFAULT);
+		input.setNumVotesPerVotingCard(NUMBER_VOTES_PER_VOTING_CARD_DEFAULT);
 		input.setOutputPath(configPath.toString());
 		input.setStart(electionEventJson.getString(JSON_PARAM_NAME_DATE_FROM));
-		input.setValidityPeriod(settings.getInt(JSON_PARAM_NAME_CERTIFICATES_VALIDITY_PERIOD));
+		input.setValidityPeriod(CERTIFICATES_VALIDITY_PERIOD_DEFAULT);
 		input.setKeyForProtectingKeystorePassword(getPublicKeyForProtectingKeystorePassword());
 		input.setCertificatePropertiesInput(getCertificateProperties());
 

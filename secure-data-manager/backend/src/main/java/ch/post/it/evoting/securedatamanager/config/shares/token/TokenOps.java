@@ -108,8 +108,7 @@ public class TokenOps {
 			throw new IllegalArgumentException("Expected 1 object, but found " + (objects == null ? 0 : objects.length));
 		}
 		final Object o = objects[0];
-		if (o instanceof Data) {
-			final Data data = (Data) o;
+		if (o instanceof Data data) {
 			return data.getValue().getByteArrayValue();
 		} else {
 			throw new IllegalArgumentException("Expected object of type Data, but found " + o.getClass());

@@ -6,7 +6,7 @@ package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 
 /**
  * Represents the context of the verification of a mix

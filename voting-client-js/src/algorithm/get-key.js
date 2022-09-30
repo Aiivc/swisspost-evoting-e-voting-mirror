@@ -12,6 +12,7 @@ const {byteArrayToInteger, stringToByteArray} = require("crypto-primitives-ts/li
 const {ZqElement} = require("crypto-primitives-ts/lib/cjs/math/zq_element");
 const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
 const {Argon2Service} = require("crypto-primitives-ts/lib/cjs/hashing/argon2_service");
+const {validateActualVotingOptions} = require("../parsers/primitives-params")
 
 
 module.exports = (function () {
@@ -65,8 +66,16 @@ module.exports = (function () {
 		const VCks_id = checkNotNull(verificationCardKeystore);
 		const vc_id = checkNotNull(verificationCardId);
 
-		checkArgument(SVK_id.length === l_SVK, "The start voting key must have exactly 24 characters.")
-		checkArgument(p_tilde.size === v_tilde.length, "The encoded voting options and the actual voting options must have the same size.")
+		// Checks.
+		checkArgument(EL_pk.group.hasSameOrderAs(pk_CCR.group), "The election public key and the choice return codes encryption public key" +
+			" must have the same group order.");
+		checkArgument(EL_pk.group.hasSameOrderAs(p_tilde.group), "The election public key and the encoded voting options" +
+			" must have the same group order.");
+		checkArgument(p_tilde.size === v_tilde.length, "The encoded voting options and the actual voting options must have the same size.");
+		validateActualVotingOptions(v_tilde);
+		checkArgument(ciVotingOptions.length === v_tilde.length, "The correctness information voting options and the actual voting options" +
+			" must have the same size.");
+		checkArgument(SVK_id.length === l_SVK, "The start voting key must have exactly l_SVK characters. [l_SVK: %s]", l_SVK);
 
 		const hashService = new HashService();
 		const symmetricService = new SymmetricService();

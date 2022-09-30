@@ -126,7 +126,7 @@ public abstract class IntegrationTestSupport {
 
 	protected static final RabbitMQContainer rabbit = new RabbitMQContainer("rabbitmq:3.7-management")
 			.withExposedPorts(5672, 15672)
-			.withStartupTimeout(Duration.of(240, SECONDS))
+			.waitingFor(Wait.forListeningPort().withStartupTimeout(Duration.of(240, SECONDS)))
 			.withQueue(PARTIAL_DECRYPT_REQUEST_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(PARTIAL_DECRYPT_RESPONSE_QUEUE_1, false, true, new HashMap<>())
 			.withQueue(PARTIAL_DECRYPT_REQUEST_QUEUE_2, false, true, new HashMap<>())
@@ -303,8 +303,7 @@ public abstract class IntegrationTestSupport {
 			.withBinding(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_4, new HashMap<>(), GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_4,
 					DESTINATION_TYPE)
 
-			.withUser("user", "password")
-			.waitingFor(Wait.forListeningPort());
+			.withUser("user", "password");
 
 	@DynamicPropertySource
 	static void setup(final DynamicPropertyRegistry registry) {

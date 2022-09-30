@@ -8,6 +8,8 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
+import java.time.LocalDateTime;
+
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 
@@ -38,10 +40,10 @@ public class ElectionEventContextRepositoryImplTest extends BaseRepositoryImplTe
 
 	@Test
 	public void testFindByElectionEventId() throws ResourceNotFoundException {
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity();
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity();
-		electionEventEntity.setElectionEventId(electionEventId);
-		electionEventContextEntity.setElectionEventEntity(electionEventEntity);
+		final byte[] bytes = {};
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, bytes);
+		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, bytes, bytes, bytes, bytes,
+				bytes, LocalDateTime.now(), LocalDateTime.now());
 		when(entityManagerMock.createQuery(anyString(), eq(ElectionEventContextEntity.class))).thenReturn(queryMock);
 		when(queryMock.getSingleResult()).thenReturn(electionEventContextEntity);
 
@@ -55,8 +57,7 @@ public class ElectionEventContextRepositoryImplTest extends BaseRepositoryImplTe
 
 		expectedException.expect(ResourceNotFoundException.class);
 
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity();
-		electionEventEntity.setElectionEventId(electionEventId);
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, new byte[] {});
 		assertNotNull(electionEventContextRepository.findByElectionEvent(electionEventEntity));
 	}
 }

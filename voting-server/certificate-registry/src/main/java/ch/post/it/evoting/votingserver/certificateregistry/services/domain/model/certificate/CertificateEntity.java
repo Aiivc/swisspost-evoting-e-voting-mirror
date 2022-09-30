@@ -64,15 +64,6 @@ public class CertificateEntity extends PlatformCAEntity {
 	}
 
 	/**
-	 * Sets the identifier for this certificate..
-	 *
-	 * @param id New value of The identifier for this ballot..
-	 */
-	public void setId(final Long id) {
-		this.id = id;
-	}
-
-	/**
 	 * Gets The identifier of an election event for the current certificate..
 	 *
 	 * @return Value of The identifier of an election event for the current ballot..

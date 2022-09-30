@@ -18,7 +18,7 @@ import org.springframework.stereotype.Repository;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -34,15 +34,15 @@ public class SetupKeyPairFileRepository {
 
 	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
-	private final EncryptionParametersFileRepository encryptionParametersFileRepository;
+	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 
 	public SetupKeyPairFileRepository(
 			final ObjectMapper objectMapper,
 			final PathResolver pathResolver,
-			final EncryptionParametersFileRepository encryptionParametersFileRepository) {
+			final EncryptionParametersPayloadService encryptionParametersPayloadService) {
 		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
-		this.encryptionParametersFileRepository = encryptionParametersFileRepository;
+		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 	}
 
 	/**
@@ -93,13 +93,11 @@ public class SetupKeyPairFileRepository {
 			return Optional.empty();
 		}
 
-		final GqGroup gqGroup = encryptionParametersFileRepository.load(electionEventId)
-				.orElseThrow(
-						() -> new IllegalStateException(String.format("Encryption parameters not found. [electionEventId: %s]", electionEventId)));
+		final GqGroup encryptionGroup = encryptionParametersPayloadService.loadEncryptionGroup(electionEventId);
 
 		try {
 			return Optional.of(objectMapper.reader()
-					.withAttribute("group", gqGroup)
+					.withAttribute("group", encryptionGroup)
 					.readValue(setupKeyPairPath.toFile(), ElGamalMultiRecipientKeyPair.class));
 		} catch (final IOException e) {
 			throw new UncheckedIOException(

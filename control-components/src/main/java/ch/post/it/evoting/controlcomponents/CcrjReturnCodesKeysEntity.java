@@ -39,9 +39,11 @@ public class CcrjReturnCodesKeysEntity {
 
 	public CcrjReturnCodesKeysEntity(
 			final byte[] ccrjReturnCodesGenerationSecretKey,
-			final byte[] ccrjChoiceReturnCodesEncryptionKeyPair) {
+			final byte[] ccrjChoiceReturnCodesEncryptionKeyPair,
+			final ElectionEventEntity electionEventEntity) {
 		this.ccrjReturnCodesGenerationSecretKey = checkNotNull(ccrjReturnCodesGenerationSecretKey);
 		this.ccrjChoiceReturnCodesEncryptionKeyPair = checkNotNull(ccrjChoiceReturnCodesEncryptionKeyPair);
+		this.electionEventEntity = checkNotNull(electionEventEntity);
 	}
 
 	public byte[] getCcrjReturnCodesGenerationSecretKey() {
@@ -50,9 +52,5 @@ public class CcrjReturnCodesKeysEntity {
 
 	public byte[] getCcrjChoiceReturnCodesEncryptionKeyPair() {
 		return ccrjChoiceReturnCodesEncryptionKeyPair;
-	}
-
-	public void setElectionEventEntity(final ElectionEventEntity electionEventEntity) {
-		this.electionEventEntity = checkNotNull(electionEventEntity);
 	}
 }

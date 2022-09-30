@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.configuration;
 
 import static javax.ws.rs.core.Response.Status.OK;
@@ -12,6 +11,7 @@ import static org.mockito.Mockito.when;
 
 import java.io.IOException;
 import java.util.Arrays;
+import java.util.Base64;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.client.Entity;
@@ -25,7 +25,6 @@ import org.glassfish.jersey.test.JerseyTest;
 import org.glassfish.jersey.test.TestProperties;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -42,18 +41,11 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
 import retrofit2.Call;
 import retrofit2.Response;
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-@ExtendWith(SystemStubsExtension.class)
 @DisplayName("A longVoteCastReturnCodesAllowListResource")
 class LongVoteCastReturnCodesAllowListResourceTest extends JerseyTest {
 	@Mock
 	Logger logger;
-
-	@SystemStub
-	public static EnvironmentVariables environmentVariables = new EnvironmentVariables();
 
 	@Mock
 	private TrackIdGenerator trackIdGenerator;
@@ -103,8 +95,10 @@ class LongVoteCastReturnCodesAllowListResourceTest extends JerseyTest {
 		final String electionEventId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 		final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 
+		final String lVCC1 = Base64.getEncoder().encodeToString(new byte[]{78});
+		final String lVCC2 = Base64.getEncoder().encodeToString(new byte[]{49});
 		final SetupComponentLVCCAllowListPayload request = new SetupComponentLVCCAllowListPayload(electionEventId, verificationCardSetId,
-				Arrays.asList("1", "2"), new CryptoPrimitivesSignature(new byte[0]));
+				Arrays.asList(lVCC1, lVCC2), new CryptoPrimitivesSignature(new byte[0]));
 
 		@SuppressWarnings("unchecked")
 		final Call<Void> callMock = (Call<Void>) Mockito.mock(Call.class);

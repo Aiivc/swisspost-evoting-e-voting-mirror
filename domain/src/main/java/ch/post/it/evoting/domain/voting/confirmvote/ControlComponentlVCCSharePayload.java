@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
@@ -32,64 +31,41 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 		"confirmationKey", "isVerified", "signature" })
 public class ControlComponentlVCCSharePayload implements SignedPayload {
 
-	@JsonProperty
 	private final GqGroup encryptionGroup;
 
-	@JsonProperty
 	private final String electionEventId;
 
-	@JsonProperty
 	private final String verificationCardSetId;
 
-	@JsonProperty
 	private final String verificationCardId;
 
-	@JsonProperty
 	private final int nodeId;
 
-	@JsonProperty
 	private final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare;
 
-	@JsonProperty
-	public boolean isVerified;
+	private final boolean isVerified;
 
-	@JsonProperty
-	public ConfirmationKey confirmationKey;
+	private final ConfirmationKey confirmationKey;
 
-	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
-	@JsonCreator
 	public ControlComponentlVCCSharePayload(
-			@JsonProperty("electionEventId")
 			final String electionEventId,
-			@JsonProperty("verificationCardSetId")
 			final String verificationCardSetId,
-			@JsonProperty("verificationCardId")
 			final String verificationCardId,
-			@JsonProperty("nodeId")
 			final int nodeId,
-			@JsonProperty("encryptionGroup")
 			final GqGroup encryptionGroup,
-			@JsonProperty("longVoteCastReturnCodesShare")
 			final LongVoteCastReturnCodesShare longVoteCastReturnCodesShare,
-			@JsonProperty("isVerified")
 			final boolean isVerified,
-			@JsonProperty("confirmationKey")
 			final ConfirmationKey confirmationKey,
-			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature) {
-
-		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare,
-				confirmationKey, isVerified);
-
+		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, longVoteCastReturnCodesShare, confirmationKey,
+				isVerified);
 		this.signature = checkNotNull(signature);
 	}
 
 	public ControlComponentlVCCSharePayload(final GqGroup encryptionGroup, final String electionEventId, final String verificationCardSetId,
-			final String verificationCardId, final int nodeId, final ConfirmationKey confirmationKey,
-			final boolean isVerified) {
-
+			final String verificationCardId, final int nodeId, final ConfirmationKey confirmationKey, final boolean isVerified) {
 		this(electionEventId, verificationCardSetId, verificationCardId, nodeId, encryptionGroup, null, confirmationKey, isVerified);
 	}
 

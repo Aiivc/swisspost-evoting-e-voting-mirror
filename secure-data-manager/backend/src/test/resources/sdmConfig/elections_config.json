@@ -1,9 +1,5 @@
 {
   "resourceType": "configuration",
-  "tenant": {
-    "tenantId": "dcbab3f729c45719db8aba15dabcd",
-    "tenantDefaultName": "Canton A"
-  },
   "electionEvents": [
     {
       "id": "db033b3f729c45719db8aba15d24043c",
@@ -11,27 +7,14 @@
       "defaultDescription": "Election Event Description",
       "alias": "Election Event Alias",
       "dateFrom": "01/06/2015 10:15",
-      "dateTo": "10/06/2015 10:15",
-      "status": "LOCKED"
+      "dateTo": "10/06/2015 10:15"
     }
   ],
   "settings": [
     {
       "electionEvent": {
         "id": "db033b3f729c45719db8aba15d24043c"
-      },
-      "encryptionParameters": {
-        "p": "110191545355374667646914100463249050189486549480107986477310195921555812369947",
-        "q": "55095772677687333823457050231624525094743274740053993238655097960777906184973",
-        "g": "3"
-      },
-      "certificatesValidityPeriod": 1,
-      "challengeLength": 16,
-      "challengeResponseExpirationTime": 2000,
-      "authTokenExpirationTime": 16000,
-      "numberVotesPerVotingCard": 1,
-      "numberVotesPerAuthToken": 1,
-      "maximumNumberOfAttempts": 5
+      }
     }
   ],
   "ballots": [

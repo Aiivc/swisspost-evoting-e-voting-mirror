@@ -30,4 +30,5 @@ public class ApplicationConfig {
 	public Random randomservice() {
 		return RandomFactory.createRandom();
 	}
+
 }

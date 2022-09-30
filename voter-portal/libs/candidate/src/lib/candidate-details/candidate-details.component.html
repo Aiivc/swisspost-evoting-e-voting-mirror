@@ -1,0 +1,26 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<p
+    class="candidate--title mb-0 d-flex align-items-center justify-content-between pe-md-4 pe-lg-5"
+    [ngClass]="headingClass"
+    [attr.role]="headingLevel ? 'heading' : null"
+    [attr.aria-level]="headingLevel"
+>
+  <span class="visually-hidden" *ngIf="screenReaderLabel">{{ screenReaderLabel }}</span>
+
+  <span [class.fst-italic]="!candidate">
+    {{ candidate ? candidate.details.candidateType_attribute1 : candidatePlaceholder }}
+  </span>
+
+  <strong *ngIf="candidate?.details?.candidateType_attribute3">
+    {{ candidate?.details?.candidateType_attribute3 }}
+  </strong>
+</p>
+
+<p
+    *ngIf="showAllDetails && candidate?.details?.candidateType_attribute2"
+    class="candidate--details text-muted mt-1 mb-0"
+>
+  {{ candidate?.details?.candidateType_attribute2 }}
+</p>

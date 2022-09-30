@@ -30,9 +30,9 @@ class KeystoreRepositoryTest {
 	@BeforeAll
 	static void setUp() {
 
-		final String keystoreLocationConfig = tempKeystorePath.resolve("signing_keystore_test_config.jks").toString();
+		final String keystoreLocationConfig = tempKeystorePath.resolve("signing_keystore_test_config.p12").toString();
 		final String keystorePasswordLocationConfig = tempKeystorePath.resolve("signing_pw_test_config.txt").toString();
-		final String keystoreLocationTally = tempKeystorePath.resolve("signing_keystore_test_tally.jks").toString();
+		final String keystoreLocationTally = tempKeystorePath.resolve("signing_keystore_test_tally.p12").toString();
 		final String keystorePasswordLocationTally = tempKeystorePath.resolve("signing_pw_test_tally.txt").toString();
 
 		try {

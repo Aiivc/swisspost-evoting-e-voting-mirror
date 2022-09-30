@@ -7,6 +7,8 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Arrays;
+
 import javax.persistence.Convert;
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
@@ -47,6 +49,8 @@ public class BallotBoxEntity {
 	// The grace period in seconds.
 	private int gracePeriod;
 
+	private byte[] primesMappingTable;
+
 	@Version
 	private Integer changeControlId;
 
@@ -56,7 +60,7 @@ public class BallotBoxEntity {
 	}
 
 	public BallotBoxEntity(final String ballotBoxId, final VerificationCardSetEntity verificationCardSetEntity, final boolean testBallotBox,
-			final int numberOfWriteInsPlusOne, final int numberOfVotingCards, final int gracePeriod) {
+			final int numberOfWriteInsPlusOne, final int numberOfVotingCards, final int gracePeriod, final byte[] primesMappingTable) {
 		this.ballotBoxId = validateUUID(ballotBoxId);
 		this.verificationCardSetEntity = checkNotNull(verificationCardSetEntity);
 		this.mixed = false;
@@ -67,6 +71,7 @@ public class BallotBoxEntity {
 		this.numberOfVotingCards = numberOfVotingCards;
 		checkArgument(gracePeriod >= 0);
 		this.gracePeriod = gracePeriod;
+		this.primesMappingTable = checkNotNull(primesMappingTable);
 	}
 
 	public Long getId() {
@@ -108,4 +113,9 @@ public class BallotBoxEntity {
 	public int getGracePeriod() {
 		return gracePeriod;
 	}
+
+	public byte[] getPrimesMappingTable() {
+		return Arrays.copyOf(primesMappingTable, primesMappingTable.length);
+	}
+
 }

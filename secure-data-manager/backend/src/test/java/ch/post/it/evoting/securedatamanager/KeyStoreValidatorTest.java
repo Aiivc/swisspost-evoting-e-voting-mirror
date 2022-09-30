@@ -36,11 +36,11 @@ KeyStoreValidatorTest {
 	@Test
 	void validKeystore() throws KeyStoreException, IOException, CertificateException, NoSuchAlgorithmException {
 		// given
-		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.jks").toString();
+		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.p12").toString();
 		final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
 		final Alias alias = Alias.CONTROL_COMPONENT_1;
 		KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, alias.get());
-		final KeyStore keyStore = KeyStore.getInstance("JKS");
+		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 		keyStore.load(Files.newInputStream(Paths.get(keystoreLocation)),
 				new String(Files.readAllBytes(Paths.get(keystorePasswordLocation)), StandardCharsets.UTF_8).toCharArray());
 
@@ -54,11 +54,11 @@ KeyStoreValidatorTest {
 	@Test
 	void invalidKeystoreWithMissingCertificate() throws KeyStoreException, IOException, CertificateException, NoSuchAlgorithmException {
 		// given
-		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.jks").toString();
+		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.p12").toString();
 		final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
 		final Alias alias = Alias.CONTROL_COMPONENT_1;
 		KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, alias.get());
-		final KeyStore keyStore = KeyStore.getInstance("JKS");
+		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 		keyStore.load(Files.newInputStream(Paths.get(keystoreLocation)),
 				new String(Files.readAllBytes(Paths.get(keystorePasswordLocation)), StandardCharsets.UTF_8).toCharArray());
 		keyStore.deleteEntry(Alias.VOTING_SERVER.get());
@@ -73,11 +73,11 @@ KeyStoreValidatorTest {
 	@Test
 	void invalidKeystoreWithMissingPrivateKey() throws KeyStoreException, IOException, CertificateException, NoSuchAlgorithmException {
 		// given
-		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.jks").toString();
+		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.p12").toString();
 		final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
 		final Alias alias = Alias.CONTROL_COMPONENT_1;
 		KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, alias.get());
-		final KeyStore keyStore = KeyStore.getInstance("JKS");
+		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 		keyStore.load(Files.newInputStream(Paths.get(keystoreLocation)),
 				new String(Files.readAllBytes(Paths.get(keystorePasswordLocation)), StandardCharsets.UTF_8).toCharArray());
 
@@ -96,7 +96,7 @@ KeyStoreValidatorTest {
 	void unloadedKeystore() throws KeyStoreException {
 		// given
 		final Alias alias = Alias.CONTROL_COMPONENT_1;
-		final KeyStore keyStore = KeyStore.getInstance("JKS");
+		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 
 		// when
 		boolean isValid = KeyStoreValidator.validateKeyStore(keyStore, alias);
@@ -109,11 +109,11 @@ KeyStoreValidatorTest {
 	void invalidKeystoreWithProtectedPrivateKey()
 			throws KeyStoreException, IOException, CertificateException, NoSuchAlgorithmException, UnrecoverableKeyException {
 		// given
-		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.jks").toString();
+		final String keystoreLocation = tempKeystorePath.resolve("signing_keystore_test.p12").toString();
 		final String keystorePasswordLocation = tempKeystorePath.resolve("signing_pw_test.txt").toString();
 		final Alias alias = Alias.CONTROL_COMPONENT_1;
 		KeystoreFilesCreator.create(keystoreLocation, keystorePasswordLocation, alias.get());
-		final KeyStore keyStore = KeyStore.getInstance("JKS");
+		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 		keyStore.load(Files.newInputStream(Paths.get(keystoreLocation)),
 				new String(Files.readAllBytes(Paths.get(keystorePasswordLocation)), StandardCharsets.UTF_8).toCharArray());
 
@@ -133,7 +133,7 @@ KeyStoreValidatorTest {
 	void emptyKeystore() throws KeyStoreException, CertificateException, IOException, NoSuchAlgorithmException {
 		// given
 		final Alias alias = Alias.CONTROL_COMPONENT_1;
-		final KeyStore keyStore = KeyStore.getInstance("JKS");
+		final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 		keyStore.load(null, "".toCharArray());
 
 		// when

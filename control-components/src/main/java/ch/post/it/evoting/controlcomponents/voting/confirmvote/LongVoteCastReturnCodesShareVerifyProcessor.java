@@ -107,7 +107,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		responseQueue = String.format("%s%s", VERIFY_LVCC_SHARE_HASH_RESPONSE_PATTERN, nodeId);
 	}
 
-	@RabbitListener(queues = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
+	@RabbitListener(queues = VERIFY_LVCC_SHARE_HASH_REQUEST_PATTERN + "${nodeID}", autoStartup = "false", concurrency = "4")
 	public void onMessage(final Message message) throws IOException {
 		checkNotNull(message);
 		checkNotNull(message.getMessageProperties());
@@ -247,7 +247,10 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 					verificationCardId, nodeId, confirmationKey, false);
 		}
 
-		return serializePayload(signPayload(controlComponentlVCCSharePayload));
+		controlComponentlVCCSharePayload.setSignature(getPayloadSignature(controlComponentlVCCSharePayload));
+		LOGGER.info("Successfully signed Control Component lVCC Share payload. [contextIds: {}]", contextIds);
+
+		return serializePayload(controlComponentlVCCSharePayload);
 	}
 
 	private List<String> getlVCCAllowList(final String verificationCardSetId) {
@@ -289,7 +292,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 				.build();
 	}
 
-	private ControlComponentlVCCSharePayload signPayload(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
+	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {
 		final String electionEventId = controlComponentlVCCSharePayload.getElectionEventId();
 		final String verificationCardId = controlComponentlVCCSharePayload.getVerificationCardId();
 		final String verificationCardSetId = controlComponentlVCCSharePayload.getVerificationCardSetId();
@@ -299,14 +302,12 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 				verificationCardId);
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(controlComponentlVCCSharePayload, additionalContextData);
-			controlComponentlVCCSharePayload.setSignature(new CryptoPrimitivesSignature(signature));
 
-			LOGGER.info("Successfully signed Control Component lVCC Share payload. [contextIds: {}]", contextIds);
+			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Could not sign Control Component lVCC Share payload. [contextIds: %s]", contextIds));
+			throw new IllegalStateException(String.format("Could not generate Control Component lVCC Share payload signature. [contextIds: %s]", contextIds));
 		}
 
-		return controlComponentlVCCSharePayload;
 	}
 
 	private byte[] serializePayload(final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload) {

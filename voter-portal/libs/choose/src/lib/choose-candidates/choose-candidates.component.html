@@ -1,0 +1,87 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<ng-container>
+  <p>
+    <ng-container *ngIf="cumulationAllowed; else noCumulationInstruction">
+      {{ 'listandcandidates.instructions.cumulation.supported' | translate }}
+    </ng-container>
+
+    <ng-template #noCumulationInstruction>
+      {{ 'listandcandidates.instructions.cumulation.notsupported' | translate }}
+    </ng-template>
+
+    <span class="visually-hidden">
+      {{ 'listandcandidates.instructions.listofpartiesandcandidates' | translate }}
+    </span>
+
+    <span *ngIf="!electionContest.allowFullBlank" class="visually-hidden">
+      {{ 'listandcandidates.instructions.mandatorytochooseanoption' | translate }}
+    </span>
+  </p>
+
+  <swp-choose-list
+      *ngIf="electionContest.hasListQuestion"
+      [electionContest]="electionContest"
+      [contestFormGroup]="contestFormGroup"
+  ></swp-choose-list>
+
+  <swp-candidates
+      [electionContest]="electionContest"
+      [contestUserData]="contestFormGroup.value"
+      [showCandidateDetails]="true"
+      [rightColumnTemplate]="candidateActions"
+  >
+    <ng-template #candidateActions let-candidate="candidate" let-candidateIndex="candidateIndex">
+      <div class="d-flex flex-column align-items-end gap-2">
+        <button
+            class="btn btn-outline-dark w-100"
+            type="button"
+            (click)="openCandidateSelectionModal(candidateIndex)"
+        >
+          <ng-container *ngIf="candidate; else chooseCandidate">
+            {{ 'listandcandidates.change' | translate }}
+            <span class="visually-hidden">
+            {{ 'listandcandidates.currentcandidateis' | translate }}
+              {{ candidate?.details?.candidateType_attribute1 }}
+          </span>
+          </ng-container>
+
+          <ng-template #chooseCandidate>
+            {{ 'listandcandidates.choose' | translate }}
+            <span class="visually-hidden">
+            {{ electionContest.blankCandidate?.details?.text || ('listandcandidates.nocandidatechosen' | translate) }}
+          </span>
+          </ng-template>
+        </button>
+
+        <div class="d-flex align-items-center justify-content-between gap-2">
+          <button
+              *ngIf="getCandidateMaxCumul(candidate) > 1"
+              class="btn btn-link"
+              type="button"
+              [disabled]="!unoccupiedSeat || !candidatCanCumulate(candidate)"
+              (click)="cumulateCandidate(candidate)"
+          >
+            <swp-icon name="plus-lg"></swp-icon>
+            <span aria-hidden="true">{{ 'listandcandidates.cumulate' | translate }}</span>
+            <span class="visually-hidden">
+            {{ 'listandcandidates.cumulate.screenreader' | translate }}
+          </span>
+          </button>
+
+          <button
+              *ngIf="candidate"
+              class="btn btn-link"
+              type="button"
+              (click)="clearCandidate(candidateIndex)"
+          >
+            <swp-icon name="x-lg"></swp-icon>
+            <span aria-hidden="true">{{ 'listandcandidates.clear' | translate }}</span>
+            <span class="visually-hidden">{{ 'listandcandidates.clear.screenreader' | translate }}</span>
+          </button>
+        </div>
+      </div>
+    </ng-template>
+  </swp-candidates>
+</ng-container>

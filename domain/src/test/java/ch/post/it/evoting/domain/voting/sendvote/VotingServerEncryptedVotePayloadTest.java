@@ -38,7 +38,6 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 	private static final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
 	private static final String verificationCardId = random.genRandomBase16String(32).toLowerCase();
-	private static final String requestId = "4";
 	private static final Hash hash = HashFactory.createHash();
 
 	private static ObjectNode rootNode;
@@ -63,7 +62,7 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 		final EncryptedVerifiableVote encryptedVerifiableVote = new EncryptedVerifiableVote(contextIds, encryptedVote, exponentiatedEncryptedVote,
 				encryptedPartialChoiceReturnCodes, exponentiationProof, plaintextEqualityProof);
 
-		final VotingServerEncryptedVotePayload payload = new VotingServerEncryptedVotePayload(gqGroup, encryptedVerifiableVote, requestId);
+		final VotingServerEncryptedVotePayload payload = new VotingServerEncryptedVotePayload(gqGroup, encryptedVerifiableVote);
 		final byte[] payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
@@ -95,8 +94,6 @@ class VotingServerEncryptedVotePayloadTest extends MapperSetUp {
 		voteNode.set("plaintextEqualityProof", plaintextEqualityProofNode);
 
 		rootNode.set("encryptedVerifiableVote", voteNode);
-
-		rootNode.put("requestId", requestId);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);

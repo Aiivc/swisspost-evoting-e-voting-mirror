@@ -24,7 +24,7 @@ goto :end
 
 :startupServers
 rem Run Spring boot backend server
-start "%SDM_SERVER_SERVICE%" %JAVA_HOME%\bin\java -Dmemory.chunk.size=1024000 -Dstorage.diskCache.bufferSize=7800 -Duser.home=%SDM_HOME% -jar %SDM_HOME%\sdm\sdm-backend.jar
+start "%SDM_SERVER_SERVICE%" %JAVA_HOME%\bin\java -Dmemory.chunk.size=1024000 -Dstorage.diskCache.bufferSize=7800 -Duser.home=%SDM_HOME% -jar %SDM_HOME%\sdm\sdm-backend-runnable.jar
 goto end
 
 :shutdownServers

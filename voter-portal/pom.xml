@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ (c) Copyright 2022 Swiss Post Ltd
+  -->
 <project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://maven.apache.org/POM/4.0.0" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
 	<modelVersion>4.0.0</modelVersion>
@@ -6,19 +9,21 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>0.15.3.0</version>
+		<version>1.0.0.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>voter-portal</artifactId>
-	<version>0.15.3.0</version>
+	<version>1.0.0.0</version>
 	<packaging>pom</packaging>
 	<name>SwissPost Voting Portal Frontend</name>
 
 	<properties>
 		<skipTests>false</skipTests>
-		<jacoco.skip>true</jacoco.skip>
-		<sonar.sources>src,tests</sonar.sources>
+		<sonar.sources>apps/e-vote,libs</sonar.sources>
+		<sonar.exclusions>**/*.spec.ts,**/test-setup.ts,**/jest.config.js</sonar.exclusions>
+		<sonar.tests>apps/e-vote,libs</sonar.tests>
+		<sonar.test.inclusions>**/*.spec.ts</sonar.test.inclusions>
 	</properties>
 
 	<dependencies>
@@ -31,22 +36,50 @@
 
 	<build>
 		<plugins>
+
 			<plugin>
+				<!-- Skip integration tests -->
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-failsafe-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>integration-test</id>
+						<phase/>
+					</execution>
+				</executions>
+			</plugin>
+
+			<plugin>
+				<!-- Skip Junit tests -->
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<phase/>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase/>
+					</execution>
+				</executions>
+			</plugin>
+
+
+			<plugin>
+				<!-- Cleaning directories -->
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-clean-plugin</artifactId>
 				<configuration>
 					<filesets>
 						<fileset>
-							<directory>doc</directory>
-						</fileset>
-						<fileset>
 							<directory>dist</directory>
 						</fileset>
 						<fileset>
-							<directory>ov-api-lib</directory>
+							<directory>vendor</directory>
 						</fileset>
 						<fileset>
-							<directory>vendor</directory>
+							<directory>coverage</directory>
 						</fileset>
 					</filesets>
 				</configuration>
@@ -75,23 +108,9 @@
 			</plugin>
 
 			<plugin>
+				<!-- Copy built dist to target -->
 				<artifactId>maven-resources-plugin</artifactId>
 				<executions>
-					<execution>
-						<id>copy-ov-api-lib</id>
-						<goals>
-							<goal>copy-resources</goal>
-						</goals>
-						<phase>process-resources</phase>
-						<configuration>
-							<outputDirectory>${basedir}/ov-api-lib</outputDirectory>
-							<resources>
-								<resource>
-									<directory>vendor/voting-client-js/dist</directory>
-								</resource>
-							</resources>
-						</configuration>
-					</execution>
 					<execution>
 						<id>copy-resources</id>
 						<goals>
@@ -107,24 +126,11 @@
 							</resources>
 						</configuration>
 					</execution>
-					<execution>
-						<id>copy-doc</id>
-						<goals>
-							<goal>copy-resources</goal>
-						</goals>
-						<phase>package</phase>
-						<configuration>
-							<outputDirectory>${basedir}/target/doc</outputDirectory>
-							<resources>
-								<resource>
-									<directory>doc</directory>
-								</resource>
-							</resources>
-						</configuration>
-					</execution>
 				</executions>
 			</plugin>
+
 			<plugin>
+				<!-- Create zip artifact -->
 				<artifactId>maven-assembly-plugin</artifactId>
 				<configuration>
 					<descriptors>
@@ -142,7 +148,9 @@
 					</execution>
 				</executions>
 			</plugin>
+
 			<plugin>
+				<!-- Run npm commands -->
 				<groupId>org.codehaus.mojo</groupId>
 				<artifactId>exec-maven-plugin</artifactId>
 				<executions>
@@ -153,6 +161,26 @@
 						</goals>
 						<phase>initialize</phase>
 						<configuration>
+							<environmentVariables>
+								<CYPRESS_INSTALL_BINARY>0</CYPRESS_INSTALL_BINARY>
+							</environmentVariables>
+							<executable>npm</executable>
+							<arguments>
+								<argument>install</argument>
+								<argument>--package-lock=false</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<id>npm ci (initialize)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>initialize</phase>
+						<configuration>
+							<environmentVariables>
+								<CYPRESS_INSTALL_BINARY>0</CYPRESS_INSTALL_BINARY>
+							</environmentVariables>
 							<executable>npm</executable>
 							<arguments>
 								<argument>ci</argument>
@@ -169,7 +197,20 @@
 							<executable>npm</executable>
 							<arguments>
 								<argument>run</argument>
-								<argument>compile</argument>
+								<argument>build:without-cache</argument>
+							</arguments>
+						</configuration>
+					</execution>
+					<execution>
+						<id>reproducible (compile)</id>
+						<goals>
+							<goal>exec</goal>
+						</goals>
+						<phase>compile</phase>
+						<configuration>
+							<executable>bash</executable>
+							<arguments>
+								<argument>reproducible.sh</argument>
 							</arguments>
 						</configuration>
 					</execution>

@@ -3,13 +3,12 @@
  */
 package ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.authentication;
 
-import static org.junit.Assert.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.when;
 
 import java.io.File;
 import java.io.IOException;
 import java.math.BigInteger;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Collections;
@@ -17,16 +16,12 @@ import java.util.List;
 
 import javax.json.JsonObject;
 
-import org.junit.Assert;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.MockedStatic;
-import org.mockito.Mockito;
-import org.mockito.MockitoAnnotations;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -35,8 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.domain.election.VotingClientPublicKeysData;
@@ -45,8 +39,6 @@ import ch.post.it.evoting.domain.election.validation.ValidationErrorType;
 import ch.post.it.evoting.domain.election.validation.ValidationResult;
 import ch.post.it.evoting.votingserver.commons.beans.challenge.ChallengeInformation;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.EntryPersistenceException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotRepository;
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.ballot.BallotTextRepository;
@@ -58,11 +50,13 @@ import ch.post.it.evoting.votingserver.votingworkflow.services.domain.model.voti
 import ch.post.it.evoting.votingserver.votingworkflow.services.domain.service.VotingCardStateService;
 import ch.post.it.evoting.votingserver.votingworkflow.services.infrastructure.remote.VerificationCardKeystoreRepository;
 
-@RunWith(MockitoJUnitRunner.class)
-public class AuthenticationTokenServiceTest {
+@SecurityLevelTestingOnly
+@ExtendWith(MockitoExtension.class)
+class AuthenticationTokenServiceTest {
 
 	private static final String RESOURCES_FOLDER_NAME = "AuthenticationTokenServiceTest";
 	private static final String RESOURCES_FILE_NAME = "ballot.json";
+
 	private final String VERIFICATION_CARD_SET_ID = "1";
 	private final String TENANT_ID = "100";
 	private final String ELECTION_EVENT_ID = "1";
@@ -71,37 +65,33 @@ public class AuthenticationTokenServiceTest {
 	private final String BALLOT_ID = "1";
 	private final String BALLOT_BOX_ID = "1";
 	private final String VERIFICATION_CARD_ID = "1";
+
 	@InjectMocks
-	AuthenticationTokenService sut = new AuthenticationTokenService();
-	// The EJB instance for retrieving authentication tokens
+	private AuthenticationTokenService sut = new AuthenticationTokenService();
+
 	@Mock
 	private AuthenticationTokenRepository authenticationTokenRepository;
-	// The EJB instance for retrieving ballot information
+
 	@Mock
 	private BallotRepository ballotRepository;
-	// The EJB instance for retrieving ballot information
+
 	@Mock
 	private BallotBoxInformationRepository ballotBoxInformationRepository;
-	// The EJB instance for retrieving ballot information
+
 	@Mock
 	private VerificationCardKeystoreRepository verificationCardKeystoreRepository;
-	// The EJB instance for retrieving ballot text
+
 	@Mock
 	private BallotTextRepository ballotTextRepository;
-	// The voting card state service
+
 	@Mock
 	private VotingCardStateService votingCardStateService;
-	// The EJB instance for retrieving voting client public key
+
 	@Mock
 	private VotingClientPublicKeysRepository votingClientPublicKeysRepository;
 
-	@BeforeClass
-	public static void setup() {
-		MockitoAnnotations.openMocks(AuthenticationTokenServiceTest.class);
-	}
-
 	@Test
-	public void testValidateAuthenticationToken() throws IOException, ResourceNotFoundException, ApplicationException {
+	void testValidateAuthenticationToken() throws IOException, ResourceNotFoundException, ApplicationException {
 		final AuthenticationToken authenticationToken = new AuthenticationToken();
 		authenticationToken.setId("1");
 
@@ -114,13 +104,11 @@ public class AuthenticationTokenServiceTest {
 				.thenReturn(validationResultMock);
 		sut.validateAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID, objectMapper.writeValueAsString(authenticationToken));
 
-		assertTrue(validationResultMock.isResult());
+		Assertions.assertTrue(validationResultMock.isResult());
 	}
 
 	@Test
-	public void testGetAuthenticationTokenSuccessful()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException,
-			URISyntaxException {
+	void testGetAuthenticationTokenSuccessful() throws Exception {
 		final ChallengeInformation challengeInformation = new ChallengeInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
@@ -137,13 +125,12 @@ public class AuthenticationTokenServiceTest {
 		final VotingCardState votingCardStateMock = new VotingCardState();
 		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 
-		final VerificationCardKeystore verificationCardKeystoreMock = new VerificationCardKeystore("0123456789abcdef0123456789abcdef", "dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3Jl");
+		final VerificationCardKeystore verificationCardKeystoreMock = new VerificationCardKeystore("0123456789abcdef0123456789abcdef",
+				"dmVyaWZpY2F0aW9uQ2FyZEtleXN0b3Jl");
 
 		final GqGroup gqGroup;
-		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
-		}
+		gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
+
 		final EncryptionParameters encryptionParameters = new EncryptionParameters("11", "5", "3");
 		final List<GqElement> gqElements = Collections.singletonList(GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup));
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -180,23 +167,22 @@ public class AuthenticationTokenServiceTest {
 				votingClientPublicKeysData);
 
 		final JsonObject authToken = sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
-		Assert.assertNotNull(authToken);
+		Assertions.assertNotNull(authToken);
 	}
 
-	@Test(expected = ResourceNotFoundException.class)
-	public void testGetAuthenticationToken_AuthTokenNotFound()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
+	@Test
+	void testGetAuthenticationToken_AuthTokenNotFound() throws ApplicationException, ResourceNotFoundException {
 		final ChallengeInformation challengeInformation = new ChallengeInformation();
 
 		when(authenticationTokenRepository.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation))
 				.thenThrow(new ResourceNotFoundException("exception"));
 
-		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		assertThrows(ResourceNotFoundException.class,
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
 	}
 
-	@Test(expected = ApplicationException.class)
-	public void testGetAuthenticationToken_VoteCardStateNotFound()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
+	@Test
+	void testGetAuthenticationToken_VoteCardStateNotFound() throws ApplicationException, ResourceNotFoundException {
 		final ChallengeInformation challengeInformation = new ChallengeInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
@@ -215,12 +201,11 @@ public class AuthenticationTokenServiceTest {
 		when(votingCardStateService.getVotingCardState(TENANT_ID, ELECTION_EVENT_ID, VOTING_CARD_ID))
 				.thenThrow(new ApplicationException("exception"));
 
-		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		assertThrows(ApplicationException.class, () -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
 	}
 
-	@Test(expected = ResourceNotFoundException.class)
-	public void testGetAuthenticationToken_BallotNotFound()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
+	@Test
+	void testGetAuthenticationToken_BallotNotFound() throws ApplicationException, ResourceNotFoundException {
 		final ChallengeInformation challengeInformation = new ChallengeInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
@@ -243,12 +228,12 @@ public class AuthenticationTokenServiceTest {
 		when(ballotRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
 				.thenThrow(new ResourceNotFoundException("exception"));
 
-		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		assertThrows(ResourceNotFoundException.class,
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
 	}
 
-	@Test(expected = ResourceNotFoundException.class)
-	public void testGetAuthenticationToken_BallotTextNotFound()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
+	@Test
+	void testGetAuthenticationToken_BallotTextNotFound() throws ApplicationException, ResourceNotFoundException {
 		final ChallengeInformation challengeInformation = new ChallengeInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
@@ -272,12 +257,12 @@ public class AuthenticationTokenServiceTest {
 		when(ballotTextRepository.findByTenantIdElectionEventIdBallotId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_ID))
 				.thenThrow(new ResourceNotFoundException("exception"));
 
-		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		assertThrows(ResourceNotFoundException.class,
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
 	}
 
-	@Test(expected = ResourceNotFoundException.class)
-	public void testGetAuthenticationToken_BallotBoxInfoNotFound()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
+	@Test
+	void testGetAuthenticationToken_BallotBoxInfoNotFound() throws ApplicationException, ResourceNotFoundException {
 		final ChallengeInformation challengeInformation = new ChallengeInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
@@ -303,12 +288,12 @@ public class AuthenticationTokenServiceTest {
 		when(ballotBoxInformationRepository.getBallotBoxInfoByTenantIdElectionEventIdBallotBoxId(TENANT_ID, ELECTION_EVENT_ID, BALLOT_BOX_ID))
 				.thenThrow(new ResourceNotFoundException("exception"));
 
-		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		assertThrows(ResourceNotFoundException.class,
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
 	}
 
-	@Test(expected = ResourceNotFoundException.class)
-	public void testGetAuthenticationToken_VerificationNotFound()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
+	@Test
+	void testGetAuthenticationToken_VerificationNotFound() throws Exception {
 		final ChallengeInformation challengeInformation = new ChallengeInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
@@ -326,10 +311,7 @@ public class AuthenticationTokenServiceTest {
 		votingCardStateMock.setState(VotingCardStates.NOT_SENT);
 
 		final GqGroup gqGroup;
-		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
-		}
+		gqGroup = new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
 		final EncryptionParameters encryptionParameters = new EncryptionParameters("11", "5", "3");
 		final List<GqElement> gqElements = Collections.singletonList(GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup));
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
@@ -360,12 +342,12 @@ public class AuthenticationTokenServiceTest {
 				VERIFICATION_CARD_SET_ID, VERIFICATION_CARD_ID))
 				.thenThrow(new ResourceNotFoundException("exception"));
 
-		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		assertThrows(ResourceNotFoundException.class,
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
 	}
 
-	@Test(expected = ResourceNotFoundException.class)
-	public void testGetAuthenticationToken_VotingClientPublicKeysNotFound()
-			throws ApplicationException, ResourceNotFoundException, IOException, DuplicateEntryException, EntryPersistenceException {
+	@Test
+	void testGetAuthenticationToken_VotingClientPublicKeysNotFound() throws ApplicationException, ResourceNotFoundException, IOException {
 		final ChallengeInformation challengeInformation = new ChallengeInformation();
 
 		final VoterInformation voterInformationMock = new VoterInformation();
@@ -394,7 +376,8 @@ public class AuthenticationTokenServiceTest {
 				VERIFICATION_CARD_SET_ID)).thenThrow(
 				new ResourceNotFoundException("exception"));
 
-		sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation);
+		assertThrows(ResourceNotFoundException.class,
+				() -> sut.getAuthenticationToken(TENANT_ID, ELECTION_EVENT_ID, CREDENTIAL_ID, challengeInformation));
 	}
 
 }

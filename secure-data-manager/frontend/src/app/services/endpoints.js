@@ -69,10 +69,10 @@ angular
 				'choicecodes/electionevent/{electionEventId}/status',
 			export: 'operation/export/{electionEventId}',
 			import: 'operation/import',
-			generatePreVotingOutputs:
-				'operation/generate-pre-voting-outputs/{electionEventId}',
-			generatePostVotingOutputs:
-				'operation/generate-post-voting-outputs/{electionEventId}/{bbStatus}',
+			generateTallyFiles:
+				'operation/electionevent/{electionEventId}/tally-files/generate',
+			generatePrintFiles:
+				'operation/electionevent/{electionEventId}/print-files/generate',
 			languages: 'sdm-config/langs/'
 		};
 	});

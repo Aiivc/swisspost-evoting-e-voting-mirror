@@ -13,9 +13,7 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.NoSuchProviderException;
 import java.security.SecureRandom;
-import java.security.cert.CertificateException;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,21 +27,20 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.SignatureVerifier;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @DisplayName("SetupKeyPairService")
 class SetupKeyPairServiceTest {
 
-	private static final String ELECTION_EVENT_ID = "314bd34dcf6e4de4b771a92fa3849d3d";
-	private static final String WRONG_ELECTION_EVENT_ID = "414bd34dcf6e4de4b771a92fa3849d3d";
+	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
+	private static final String WRONG_ELECTION_EVENT_ID = "ce658216a38b421b943457846c6a68f9";
 	private static final String INVALID_ELECTION_EVENT_ID = "invalidId";
 	private static final SecureRandom secureRandom = new SecureRandom();
 	private static final Random random = RandomFactory.createRandom();
@@ -51,21 +48,20 @@ class SetupKeyPairServiceTest {
 	private static GqGroup gqGroup;
 	private static ObjectMapper objectMapper;
 	private static SetupKeyPairService setupKeyPairService;
-	private static EncryptionParametersFileRepository encryptionParametersFileRepository;
+	private static EncryptionParametersPayloadService encryptionParametersPayloadService;
 
 	@BeforeAll
-	static void setUpAll() throws CertificateException, NoSuchProviderException, URISyntaxException {
-		final Path path = Paths.get(EncryptionParametersFileRepository.class.getResource("/setupKeyPairTest/").toURI());
+	static void setUpAll() throws URISyntaxException {
+		final Path path = Paths.get(SetupKeyPairServiceTest.class.getResource("/setupKeyPairTest/").toURI());
 
 		gqGroup = GroupTestData.getGqGroup();
 		objectMapper = DomainObjectMapper.getNewInstance();
 		final PathResolver pathResolver = new PathResolver(path.toString());
 
-		final SignatureVerifier signatureVerifier = new SignatureVerifier();
-		encryptionParametersFileRepository = new EncryptionParametersFileRepository(objectMapper, pathResolver,
-				signatureVerifier);
+		encryptionParametersPayloadService = new EncryptionParametersPayloadService(
+				new EncryptionParametersPayloadFileRepository(pathResolver, objectMapper));
 		final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
-				encryptionParametersFileRepository);
+				encryptionParametersPayloadService);
 		setupKeyPairService = new SetupKeyPairService(setupKeyPairFileRepository);
 	}
 
@@ -87,7 +83,7 @@ class SetupKeyPairServiceTest {
 			final PathResolver pathResolver = new PathResolver(tempDir.toString());
 
 			final SetupKeyPairFileRepository setupKeyPairFileRepository = new SetupKeyPairFileRepository(objectMapper, pathResolver,
-					encryptionParametersFileRepository);
+					encryptionParametersPayloadService);
 			setupKeyPairServiceTempDir = new SetupKeyPairService(setupKeyPairFileRepository);
 		}
 

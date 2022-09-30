@@ -1,0 +1,47 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+import {ComponentFixture, TestBed} from '@angular/core/testing';
+import {FormsModule, ReactiveFormsModule} from '@angular/forms';
+import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
+import {IconComponent} from '@swiss-post/shared/icons';
+import {ClearableInputComponent} from '@swiss-post/shared/ui';
+import {ElectionContest} from '@swiss-post/types';
+import {MockComponent, MockProvider} from 'ng-mocks';
+import {TranslateTestingModule} from 'ngx-translate-testing';
+
+import {CandidateSelectionModalComponent} from './candidate-selection-modal.component';
+
+describe('CandidateSelectionModalComponent', () => {
+  let component: CandidateSelectionModalComponent;
+  let fixture: ComponentFixture<CandidateSelectionModalComponent>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      declarations: [
+        CandidateSelectionModalComponent,
+        MockComponent(ClearableInputComponent),
+        MockComponent(IconComponent),
+      ],
+      imports: [
+        FormsModule,
+        ReactiveFormsModule,
+        TranslateTestingModule.withTranslations({}),
+      ],
+      providers: [MockProvider(NgbActiveModal)]
+    }).compileComponents();
+  });
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(CandidateSelectionModalComponent);
+    component = fixture.componentInstance;
+
+    component.contest = {} as ElectionContest;
+
+    fixture.detectChanges();
+  });
+
+  it('should create', () => {
+    expect(component).toBeTruthy();
+  });
+});

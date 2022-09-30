@@ -45,6 +45,9 @@ RUN if [[ -n "$WINE_BINARIES_CENTOS7_URL" ]]; then cd /usr && curl -ksSL -o wine
 
 ENV PATH="${JAVA_HOME}bin/:${MAVEN_HOME}bin/:${NODE_HOME}bin:${PHANTOMJS_HOME}bin/:${PATH}"
 
+#OPENSSL
+RUN yum install openssl -y
+
 #GULP & GRUNT
 RUN npm install -g grunt-cli@1.3.2 && npm install -g gulp-cli@2.3.0
 

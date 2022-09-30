@@ -22,7 +22,6 @@ import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -42,6 +41,7 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
 import ch.post.it.evoting.domain.tally.MixDecryptOnlinePayload;
@@ -53,11 +53,9 @@ import okhttp3.MediaType;
 import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-@ExtendWith({ MockitoExtension.class, SystemStubsExtension.class })
+@SecurityLevelTestingOnly
+@ExtendWith(MockitoExtension.class)
 @DisplayName("Use MixDecryptOnlineService to ")
 class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
@@ -69,9 +67,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 	private final String ballotBoxId = "64ea41b3881e4bef81a2cddab7597ecb";
 	private final int l = RANDOM.nextInt(5) + 1;
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
 	private final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient = mock(MessageBrokerOrchestratorClient.class);
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository = mock(
@@ -81,11 +76,6 @@ class MixDecryptOnlineServiceTest extends TestGroupSetup {
 
 	private final MixDecryptOnlineService sut = new MixDecryptOnlineService(ballotBoxService, messageBrokerOrchestratorClient,
 			controlComponentShufflePayloadFileRepository, controlComponentBallotBoxPayloadFileRepository, true);
-
-	@BeforeAll
-	static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-	}
 
 	@Nested
 	@DisplayName("Test startOnlineMixing calls")

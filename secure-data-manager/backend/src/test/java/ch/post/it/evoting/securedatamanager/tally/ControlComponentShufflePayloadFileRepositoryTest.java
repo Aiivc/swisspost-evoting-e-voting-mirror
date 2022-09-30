@@ -17,19 +17,18 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.mockito.MockedStatic;
 import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.generators.ControlComponentShufflePayloadGenerator;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
+@SecurityLevelTestingOnly
 @DisplayName("Use ControlComponentShufflePayloadFileRepository to ")
 class ControlComponentShufflePayloadFileRepositoryTest {
 
@@ -64,15 +63,12 @@ class ControlComponentShufflePayloadFileRepositoryTest {
 		when(payloadResolver.resolveBallotBoxPath(electionEventId, ballotId, ballotBoxId)).thenReturn(tempDir);
 		controlComponentShufflePayloadFileRepository.savePayload(ballotId, expectedControlComponentShufflePayload);
 
-		try (final MockedStatic<SecurityLevelConfig> mockedSecurityLevel = Mockito.mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			// Read payload and check
-			final ControlComponentShufflePayload actualMixnetPayload = controlComponentShufflePayloadFileRepository.getPayload(electionEventId,
-					ballotId, ballotBoxId,
-					nodeId);
+		// Read payload and check
+		final ControlComponentShufflePayload actualMixnetPayload = controlComponentShufflePayloadFileRepository.getPayload(electionEventId,
+				ballotId, ballotBoxId,
+				nodeId);
 
-			assertEquals(expectedControlComponentShufflePayload, actualMixnetPayload);
-		}
+		assertEquals(expectedControlComponentShufflePayload, actualMixnetPayload);
 	}
 
 	@Test

@@ -53,12 +53,14 @@ public class ElectionContextService {
 		// Save election event context entity.
 		final byte[] serializedCombinedControlComponentPublicKeys;
 		final byte[] serializedElectoralBoardPublicKey;
+		final byte[] serializedElectoralBoardSchnorrProofs;
 		final byte[] serializedElectionPublicKey;
 		final byte[] serializedChoiceReturnCodesPublicKey;
 		try {
 			serializedCombinedControlComponentPublicKeys = objectMapper.writeValueAsBytes(
 					electionEventContext.combinedControlComponentPublicKeys());
 			serializedElectoralBoardPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electoralBoardPublicKey());
+			serializedElectoralBoardSchnorrProofs = objectMapper.writeValueAsBytes(electionEventContext.electoralBoardSchnorrProofs());
 			serializedElectionPublicKey = objectMapper.writeValueAsBytes(electionEventContext.electionPublicKey());
 			serializedChoiceReturnCodesPublicKey = objectMapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey());
 
@@ -72,6 +74,7 @@ public class ElectionContextService {
 				.setElectionEventEntity(electionEventEntity)
 				.setCombinedControlComponentPublicKey(serializedCombinedControlComponentPublicKeys)
 				.setElectoralBoardPublicKey(serializedElectoralBoardPublicKey)
+				.setElectoralBoardSchnorrProofs(serializedElectoralBoardSchnorrProofs)
 				.setElectionPublicKey(serializedElectionPublicKey)
 				.setChoiceReturnCodesEncryptionPublicKey(serializedChoiceReturnCodesPublicKey)
 				.setStartTime(electionEventContext.startTime())
@@ -89,7 +92,7 @@ public class ElectionContextService {
 
 		final List<ControlComponentPublicKeys> controlComponentPublicKeys = getCombinedControlComponentPublicKeys(electionEventId);
 		return controlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccmElectionPublicKey)
+				.map(ControlComponentPublicKeys::ccmjElectionPublicKey)
 				.collect(GroupVector.toGroupVector());
 	}
 

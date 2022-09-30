@@ -50,7 +50,7 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 		final SignatureFactory signatureFactory = SignatureFactory.getInstance();
 		final GenKeysAndCert genKeysAndCertService = signatureFactory.createGenKeysAndCert(container.getAuthorityInformation());
 
-		final Path keystorePath = container.getOutputPath().resolve("signing_keystore_" + container.getAlias() + ".jks");
+		final Path keystorePath = container.getOutputPath().resolve("signing_keystore_" + container.getAlias() + ".p12");
 		final Path passwordFilePath = container.getOutputPath().resolve("signing_pw_" + container.getAlias() + ".txt");
 		final Path certificatePath = container.getOutputPath().resolve("signing_certificate_" + container.getAlias() + ".crt");
 
@@ -110,7 +110,7 @@ public class KeyStoreCommandProcessor implements Consumer<Parameters> {
 
 	private KeyStore createKeyStore(final KeyStoreParametersContainer parameters, final KeysAndCert output, final String password) {
 		try {
-			final KeyStore keyStore = KeyStore.getInstance("JKS");
+			final KeyStore keyStore = KeyStore.getInstance("PKCS12");
 			keyStore.load(null, password.toCharArray());
 			keyStore.setKeyEntry(parameters.getAlias(), output.privateKey(), "".toCharArray(),
 					new Certificate[] { output.certificate() });

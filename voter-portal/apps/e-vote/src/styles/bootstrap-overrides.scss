@@ -1,0 +1,83 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+@use "sass:map";
+@import "bootstrap/scss/functions";
+
+// Color system variables
+$blue: #256188;
+$green: #3d614c;
+$accent: #ffcc00;
+$custom-colors: (
+    "accent": $accent,
+);
+
+@import "bootstrap/scss/variables";
+
+/**
+ * Add bootstrap variable overrides here
+ *
+ */
+
+// Typography
+$font-family-base: "Roboto", system-ui, sans-serif;
+$font-family-monospace: "Roboto Mono", ui-monospace, monospace;
+$h6-font-size: $font-size-base * 1.125;
+$font-sizes: map.merge($font-sizes, (6: $h6-font-size));
+
+// Links
+$link-decoration: none;
+$link-hover-decoration: underline;
+
+// Navbar
+$navbar-padding-y: 0;
+$navbar-nav-link-padding-x: map.get($spacers, 3);
+$navbar-light-color: $black;
+$navbar-light-hover-color: $navbar-light-color;
+$navbar-light-active-color: $white;
+
+// Dropdowns
+$dropdown-padding-y: 0;
+$dropdown-border-radius: 0;
+$dropdown-inner-border-radius: $dropdown-border-radius;
+$dropdown-link-color: $link-color;
+$dropdown-link-hover-color: $white;
+$dropdown-link-hover-bg: tint-color($dropdown-link-color, $link-shade-percentage);
+$dropdown-item-padding-y: map.get($spacers, 2);
+
+// Alerts
+$alert-color-scale: 0;
+
+// Cards
+$card-cap-padding-y: $card-spacer-y;
+$card-cap-bg: map.get($grays, '200');
+
+// Accordion
+$accordion-button-active-color: shade-color($primary, 15%);
+
+// Color system maps
+$theme-colors: map.merge($theme-colors, $custom-colors);
+
+// Options
+$enable-negative-margins: true;
+
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+
+$custom-utilities: (
+    "bg-opacity": (
+        css-var: true,
+        class: bg-opacity,
+        values: (
+            5: .05,
+            10: .1,
+            25: .25,
+            50: .5,
+            75: .75,
+            100: 1
+        )
+    )
+);
+
+$utilities: map.merge($utilities, $custom-utilities);

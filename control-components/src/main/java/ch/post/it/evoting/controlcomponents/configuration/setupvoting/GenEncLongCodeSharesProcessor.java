@@ -69,13 +69,8 @@ public class GenEncLongCodeSharesProcessor {
 	private final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 	private final VerificationCardSetService verificationCardSetService;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+
 	private String responseQueue;
-
-	@PostConstruct
-	public void initQueue() {
-		responseQueue = String.format("%s%s", GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN, nodeId);
-	}
-
 	@Value("${nodeID}")
 	private int nodeId;
 
@@ -85,8 +80,8 @@ public class GenEncLongCodeSharesProcessor {
 			final ObjectMapper objectMapper,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm,
-			final VerificationCardSetService verificationCardSetService, ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
-
+			final VerificationCardSetService verificationCardSetService,
+			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor) {
 		this.rabbitTemplate = rabbitTemplate;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.objectMapper = objectMapper;
@@ -94,6 +89,11 @@ public class GenEncLongCodeSharesProcessor {
 		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
 		this.verificationCardSetService = verificationCardSetService;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+	}
+
+	@PostConstruct
+	public void initQueue() {
+		responseQueue = String.format("%s%s", GEN_ENC_LONG_CODE_SHARES_RESPONSE_PATTERN, nodeId);
 	}
 
 	@RabbitListener(queues = GEN_ENC_LONG_CODE_SHARES_REQUEST_PATTERN + "${nodeID}", autoStartup = "false")
@@ -104,13 +104,12 @@ public class GenEncLongCodeSharesProcessor {
 		final String correlationId = checkNotNull(message.getMessageProperties().getCorrelationId());
 		final byte[] messageBytes = checkNotNull(message.getBody());
 
-		SetupComponentVerificationDataPayload payload = objectMapper.readValue(messageBytes,
-				SetupComponentVerificationDataPayload.class);
+		final SetupComponentVerificationDataPayload payload = objectMapper.readValue(messageBytes, SetupComponentVerificationDataPayload.class);
 		validateSignature(payload);
 
 		final String electionEventId = payload.getElectionEventId();
 		final String verificationCardSetId = payload.getVerificationCardSetId();
-		int chunkId = payload.getChunkId();
+		final int chunkId = payload.getChunkId();
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
 
 		LOGGER.info("Received GenEncLongCodeShares request. [contextId: {}, correlationId: {}, chunkId: {}]", contextId, correlationId, chunkId);
@@ -131,8 +130,9 @@ public class GenEncLongCodeSharesProcessor {
 		LOGGER.info("GenEncLongCodeShares response sent. [contextId: {}, correlationId: {}]", contextId, correlationId);
 	}
 
-	private byte[] genEncLongCodeSharesPayload(
-			SetupComponentVerificationDataPayload payload, String electionEventId, String verificationCardSetId) throws TimeoutException {
+	private byte[] genEncLongCodeSharesPayload(final SetupComponentVerificationDataPayload payload, final String electionEventId,
+			final String verificationCardSetId) throws TimeoutException {
+
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final GqGroup gqGroup = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair().getGroup();
 		// Sanity check the partial Choice Return Codes allow list before saving.
@@ -144,8 +144,9 @@ public class GenEncLongCodeSharesProcessor {
 		final GenEncLongCodeSharesContext genEncLongCodeSharesContext = new GenEncLongCodeSharesContext.Builder()
 				.setElectionEventId(electionEventId)
 				.setVerificationCardSetId(verificationCardSetId)
-				.setGqGroup(gqGroup)
-				.setNodeID(nodeId)
+				.setEncryptionGroup(gqGroup)
+				.setNodeId(nodeId)
+				.setNumberOfVotingOptions(payload.getCombinedCorrectnessInformation().getTotalNumberOfVotingOptions())
 				.build();
 
 		final GenEncLongCodeSharesInput genEncLongCodeSharesInput = new GenEncLongCodeSharesInput.Builder()
@@ -164,17 +165,17 @@ public class GenEncLongCodeSharesProcessor {
 
 		try {
 			return objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload);
-		} catch (JsonProcessingException e) {
-			int chunkId = payload.getChunkId();
+		} catch (final JsonProcessingException e) {
+			final int chunkId = payload.getChunkId();
 			throw new UncheckedIOException(String.format(
 					"Could not serialize EncLongCodeShares response payload. [electionEventId: %s, verificationCardSetId: %s,  chunkId: %s]",
 					electionEventId, verificationCardSetId, chunkId), e);
 		}
 	}
 
-	private ControlComponentCodeSharesPayload toControlComponentCodeSharesPayload(final String electionEventId,
-			final String verificationCardSetId, final GqGroup gqGroup, final SetupComponentVerificationDataPayload payload,
-			final GenEncLongCodeSharesOutput output) {
+	private ControlComponentCodeSharesPayload toControlComponentCodeSharesPayload(final String electionEventId, final String verificationCardSetId,
+			final GqGroup gqGroup, final SetupComponentVerificationDataPayload payload, final GenEncLongCodeSharesOutput output) {
+
 		final List<String> vc = getVerificationCardIDs(payload);
 		final List<ControlComponentCodeShare> returnCodeGenerationOutputs = new ArrayList<>();
 
@@ -209,7 +210,10 @@ public class GenEncLongCodeSharesProcessor {
 				new ControlComponentCodeSharesPayload(electionEventId, verificationCardSetId, payload.getChunkId(), gqGroup,
 						returnCodeGenerationOutputs, nodeId);
 
-		signPayload(controlComponentCodeSharesPayload, electionEventId, verificationCardSetId);
+		final CryptoPrimitivesSignature controlComponentCodeSharesPayloadSignature = getPayloadSignature(controlComponentCodeSharesPayload);
+		controlComponentCodeSharesPayload.setSignature(controlComponentCodeSharesPayloadSignature);
+		LOGGER.info("Successfully signed control component code shares payload [nodeId: {}, electionEventId: {}, verificationCardSetId: {}]", nodeId,
+				electionEventId, verificationCardSetId);
 
 		return controlComponentCodeSharesPayload;
 	}
@@ -244,7 +248,6 @@ public class GenEncLongCodeSharesProcessor {
 	}
 
 	private void validateSignature(final SetupComponentVerificationDataPayload payload) {
-
 		final String electionEventId = payload.getElectionEventId();
 		final String verificationCardSetId = payload.getVerificationCardSetId();
 		final String payloadId = String.format("[electionEventId: %s, verificationCardSetId: %s, chunkID: %s, nodeId: %s]",
@@ -292,19 +295,19 @@ public class GenEncLongCodeSharesProcessor {
 		return payloadAllowList;
 	}
 
-	private void signPayload(final ControlComponentCodeSharesPayload payload, final String electionEventId, final String verificationCardSetId) {
+	private CryptoPrimitivesSignature getPayloadSignature(final ControlComponentCodeSharesPayload payload) {
+		final String electionEventId = payload.getElectionEventId();
+		final String verificationCardSetId = payload.getVerificationCardSetId();
+
 		final Hashable additionalContextData = ChannelSecurityContextData.controlComponentCodeShares(nodeId, electionEventId, verificationCardSetId);
 
 		try {
 			final byte[] signature = signatureKeystoreService.generateSignature(payload, additionalContextData);
 
-			payload.setSignature(new CryptoPrimitivesSignature(signature));
-
-			LOGGER.info("Successfully signed control component code shares payload [nodeId: {}, electionEventId: {}, verificationCardSetId: {}]",
-					nodeId, electionEventId, verificationCardSetId);
+			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException se) {
 			final String message = String.format(
-					"Failed to sign the control component code shares payload [nodeId: %s, electionEventId: %s, verificationCardSetId: %s]",
+					"Failed to generate the control component code shares payload signature [nodeId: %s, electionEventId: %s, verificationCardSetId: %s]",
 					nodeId, electionEventId, verificationCardSetId);
 			throw new IllegalStateException(message, se);
 		}

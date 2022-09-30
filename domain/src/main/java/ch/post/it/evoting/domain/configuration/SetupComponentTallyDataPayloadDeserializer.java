@@ -29,18 +29,16 @@ public class SetupComponentTallyDataPayloadDeserializer extends JsonDeserializer
 		final JsonNode node = mapper.readTree(parser);
 		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
 		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
+		final String ballotBoxAlias = mapper.readValue(node.get("ballotBoxAlias").toString(), String.class);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = mapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
 		final String[] verificationCardIds = mapper.readValue(node.get("verificationCardIds").toString(), String[].class);
 		final ElGamalMultiRecipientPublicKey[] verificationCardPublicKeys = mapper.reader()
 				.withAttribute("group", encryptionGroup)
 				.readValue(node.get("verificationCardPublicKeys"), ElGamalMultiRecipientPublicKey[].class);
-		final PrimesMappingTable primesMappingTable = mapper.reader()
-				.withAttribute("group", encryptionGroup)
-				.readValue(node.get("primesMappingTable").toString(), PrimesMappingTable.class);
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, encryptionGroup, List.of(verificationCardIds),
-				GroupVector.of(verificationCardPublicKeys), primesMappingTable, signature);
+		return new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, ballotBoxAlias, encryptionGroup,
+				List.of(verificationCardIds), GroupVector.of(verificationCardPublicKeys), signature);
 	}
 }

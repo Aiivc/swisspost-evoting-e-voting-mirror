@@ -35,15 +35,12 @@ public class CcmjElectionKeysEntity {
 		// Needed by the repository.
 	}
 
-	public CcmjElectionKeysEntity(final byte[] ccmjElectionKeyPair) {
+	public CcmjElectionKeysEntity(final byte[] ccmjElectionKeyPair, final ElectionEventEntity electionEventEntity) {
 		this.ccmjElectionKeyPair = checkNotNull(ccmjElectionKeyPair);
+		this.electionEventEntity = checkNotNull(electionEventEntity);
 	}
 
 	public byte[] getCcmjElectionKeyPair() {
 		return ccmjElectionKeyPair;
-	}
-
-	public void setElectionEventEntity(final ElectionEventEntity electionEventEntity) {
-		this.electionEventEntity = checkNotNull(electionEventEntity);
 	}
 }

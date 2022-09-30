@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.batch.batch;
 
-import static ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
-import static java.util.Collections.singletonList;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -22,10 +20,8 @@ import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.io.TempDir;
 import org.springframework.batch.core.JobExecution;
 import org.springframework.batch.item.ExecutionContext;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -46,15 +42,9 @@ import ch.post.it.evoting.cryptolib.asymmetric.service.AsymmetricService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -76,14 +66,13 @@ class VoterAuthenticationDataProcessorTest {
 
 	private static final String RESOURCES_FOLDER_NAME = "VoterAuthenticationDataProcessorTest";
 	private static final String BALLOT_JSON = "ballot.json";
-	private static final String P = "25515082852221325227734875679796454760326467690112538918409444238866830264288928368643860210692030230970372642053699673880830938513755311613746769767735066124931265104230246714327140720231537205767076779634365989939295710998787785801877310580401262530818848712843191597770750843711630250668056368624192328749556025449493888902777252341817892959006585132698115406972938429732386814317498812002229915393331703423250137659204137625584559844531972832055617091033311878843608854983169553055109029654797488332746885443611918764277292979134833642098989040604523427961162591459163821790507259475762650859921432844527734894939";
-	private static final String Q = "12757541426110662613867437839898227380163233845056269459204722119433415132144464184321930105346015115485186321026849836940415469256877655806873384883867533062465632552115123357163570360115768602883538389817182994969647855499393892900938655290200631265409424356421595798885375421855815125334028184312096164374778012724746944451388626170908946479503292566349057703486469214866193407158749406001114957696665851711625068829602068812792279922265986416027808545516655939421804427491584776527554514827398744166373442721805959382138646489567416821049494520302261713980581295729581910895253629737881325429960716422263867447469";
+	private static final String P = "3736902868501299049840448965872822110993224917234896665965452485988811621118821041162066391527167967040747839524276751920049256101873074337343241558495680369584846946635121762506479775123882370706626306527961298841467168259924857124830263888084891691200871300884717333117172635601962738079272493640716650829719782494995804532666615431774964812319183306308935515141279905200789444573996821158380001908161769225369261063428625650578502892851212744246529230804923376939888069435686782837197190688731444553143168763013491571058836325821552631526047011124237553142199525923974367423240487155839928389964567319272342202732727045137302610434221076916491613745507708612389669721367562252230886619155385835463186908060875629610305227364890215549001154287785529194410281718810764231222357222676883369183848276196464256898654575902082042801240810965633917557839744860352536662383114345400381564825476419455375071936387619506394664830483";
+	private static final String Q = "1868451434250649524920224482936411055496612458617448332982726242994405810559410520581033195763583983520373919762138375960024628050936537168671620779247840184792423473317560881253239887561941185353313153263980649420733584129962428562415131944042445845600435650442358666558586317800981369039636246820358325414859891247497902266333307715887482406159591653154467757570639952600394722286998410579190000954080884612684630531714312825289251446425606372123264615402461688469944034717843391418598595344365722276571584381506745785529418162910776315763023505562118776571099762961987183711620243577919964194982283659636171101366363522568651305217110538458245806872753854306194834860683781126115443309577692917731593454030437814805152613682445107774500577143892764597205140859405382115611178611338441684591924138098232128449327287951041021400620405482816958778919872430176268331191557172700190782412738209727687535968193809753197332415241";
 	private static final String G = "3";
 
-	private static final String ELECTION_EVENT_ID = "df384f4747a0819718c22cc57ed8183d";
+	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
 	private static final String VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 	private static final String VERIFICATION_CARD_ID = "verificationCardId";
-	private static Path tempDir;
 	@Autowired
 	private VoterAuthenticationDataProcessor voterAuthenticationDataProcessor;
 	@Autowired
@@ -93,29 +82,11 @@ class VoterAuthenticationDataProcessorTest {
 	@Autowired
 	private ElGamal elGamal;
 
-	@BeforeAll
-	static void setup(
-			@TempDir
-			final Path path) {
-		tempDir = path;
-	}
-
 	@Test
 	void generatesVotingCardOutput() throws Exception {
 
 		final VerificationCardIdValues verificationCardIdValuesMock =
 				mock(VerificationCardIdValues.class);
-
-		final GqGroup group = new GqGroup(new BigInteger(P), new BigInteger(Q), new BigInteger(G));
-		final GqElement powerOfPrime = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
-		final ZqElement r1 = ZqElement.create(random.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
-		final ElGamalMultiRecipientPublicKey publicKey = elGamalGenerator.genRandomPublicKey(1);
-		final ElGamalMultiRecipientCiphertext preChoiceReturnCodes = elGamal.getCiphertext(
-				new ElGamalMultiRecipientMessage(singletonList(powerOfPrime)), r1, publicKey);
-		final GqElement computedBck = GqElementFactory.fromValue(BigInteger.valueOf(4), group);
-		final ZqElement r2 = ZqElement.create(random.genRandomInteger(group.getQ()), ZqGroup.sameOrderAs(group));
-		final ElGamalMultiRecipientCiphertext castReturnCode = elGamal.getCiphertext(
-				new ElGamalMultiRecipientMessage(singletonList(computedBck)), r2, publicKey);
 
 		when(verificationCardIdValuesMock.getVerificationCardId()).thenReturn(VERIFICATION_CARD_ID);
 

@@ -35,6 +35,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
@@ -162,6 +163,7 @@ public class AdminBoardService {
 	 * @throws ResourceNotFoundException the resource not found exception
 	 * @throws SharesException           the shares exception
 	 */
+	@Transactional
 	public void constitute(final String adminBoardId, final InputStream in, final char[] password) throws ResourceNotFoundException, SharesException {
 
 		LOGGER.info("Constituting adminBoard...");
@@ -184,7 +186,7 @@ public class AdminBoardService {
 
 		createSharesHandlerRSA.generateAndSplit(numberOfMembers, minimumThreshold);
 
-		LOGGER.info("AdminBoard constituted.");
+		LOGGER.info("Created AdminBoard shares.");
 	}
 
 	/**
@@ -214,10 +216,10 @@ public class AdminBoardService {
 	 * @param pin          the pin
 	 * @throws ResourceNotFoundException the resource not found exception
 	 * @throws SharesException           the shares exception
-	 * @throws IOException               Signals that an I/O exception has occurred.
 	 */
+	@Transactional
 	public void writeShare(final String adminBoardId, final Integer shareNumber, final String pin)
-			throws ResourceNotFoundException, SharesException, IOException {
+			throws ResourceNotFoundException, SharesException {
 
 		final CreateSharesHandler createSharesHandlerRSA = createSharesHandlerRSAMap.get(adminBoardId);
 		if (createSharesHandlerRSA == null) {
@@ -247,19 +249,10 @@ public class AdminBoardService {
 		if (label.length() > Constants.SMART_CARD_LABEL_MAX_LENGTH) {
 			label = label.substring(0, Constants.SMART_CARD_LABEL_MAX_LENGTH);
 		}
-		try {
-			createSharesHandlerRSA.writeShareAndSelfSign(shareNumber, label, puk, pin, createAdminBoardCertificate);
-		} catch (final LambdaException e) {
-			final Exception cause = e.getCause();
-			if (cause instanceof IOException) {
-				throw (IOException) cause;
-			} else if (cause instanceof SharesException) {
-				throw (SharesException) cause;
-			} else {
-				throw new AdminBoardServiceException("This lambda exception should have been properly handled", cause);
-			}
-		}
-		final String retrievedLabel = statelessReadSharesHandler.getSmartcardLabel();
+
+		createSharesHandlerRSA.writeShareAndSelfSign(shareNumber, label, puk, pin, createAdminBoardCertificate);
+
+		final String retrievedLabel = statelessReadSharesHandler.getSmartcardLabel(label);
 		if (!retrievedLabel.equals(label)) {
 			throw new IllegalStateException(
 					"Label for share number " + shareNumber + " and member '" + member + "' was not correctly written. " + "Expected: '" + label
@@ -276,7 +269,7 @@ public class AdminBoardService {
 	 * @param administrationAuthority the administration authority
 	 * @throws IOException                    Signals that an I/O exception has occurred.
 	 * @throws SharesException                the shares exception
-	 * @throws CertificateManagementException
+	 * @throws CertificateManagementException if a problem with the certificate chain occured
 	 */
 	public void createAdminBoardCertificate(final String adminBoardId, final CreateSharesHandler createSharesHandlerRSA,
 			final JsonObject administrationAuthority) throws IOException, SharesException, CertificateManagementException {
@@ -315,7 +308,7 @@ public class AdminBoardService {
 	 *
 	 * @param adminBoardId the identifier of the administration board
 	 * @return the admin board certificate chain, wit the admin board certificate as the first certificate
-	 * @throws CertificateManagementException
+	 * @throws CertificateManagementException if the certificate chain could not be loaded
 	 */
 	public X509Certificate[] getCertificateChain(final String adminBoardId) throws CertificateManagementException {
 		final X509Certificate adminBoardCertificate = getAdminBoardCertificate(adminBoardId);
@@ -331,7 +324,7 @@ public class AdminBoardService {
 	 * @param createSharesHandlerRSA the create shares handler rsa
 	 * @throws IOException                    Signals that an I/O exception has occurred.
 	 * @throws SharesException                the shares exception
-	 * @throws CertificateManagementException
+	 * @throws CertificateManagementException if the certificate chain could not be written to file
 	 */
 	private void serializeDataToFile(final String adminBoardId, final CreateSharesHandler createSharesHandlerRSA)
 			throws IOException, SharesException, CertificateManagementException {
@@ -552,6 +545,7 @@ public class AdminBoardService {
 	 * @throws ResourceNotFoundException the resource not found exception
 	 * @throws SharesException           the shares exception
 	 */
+	@Transactional
 	public String readShare(final String adminBoardId, final Integer shareNumber, final String pin, final String publicKeyPEM)
 			throws ResourceNotFoundException, SharesException {
 
@@ -568,7 +562,7 @@ public class AdminBoardService {
 		if (label.length() > Constants.SMART_CARD_LABEL_MAX_LENGTH) {
 			label = label.substring(0, Constants.SMART_CARD_LABEL_MAX_LENGTH);
 		}
-		if (!statelessReadSharesHandler.getSmartcardLabel().equals(label)) {
+		if (!statelessReadSharesHandler.getSmartcardLabel(label).equals(label)) {
 			throw new AdminBoardServiceException("The smartcard introduced does not correspond to the selected member: " + member);
 		}
 

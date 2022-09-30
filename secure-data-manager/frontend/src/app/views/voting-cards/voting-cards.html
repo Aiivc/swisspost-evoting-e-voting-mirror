@@ -62,15 +62,15 @@
 				<md-icon aria-label="{{'Sign' | translate}}" md-svg-src="assets/icons/ic_vpn_key_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Sign</span>
 			</md-button>
-			<md-button aria-label="{{'Custom files' || translate}}"
+			<md-button aria-label="{{'Print file generation' || translate}}"
 					   class="md-primary md-raised"
-					   id="generate_pre-voting_outputs"
-					   ng-attr-title="{{getSelectVCSText()}}"
-					   ng-click="generatePreVotingOutputs()"
-					   ng-disabled="isThereNoVCSSelected()"
-					   ng-if="generatePreVotingOutputsEnabled() && tableFilter === 'SIGNED'">
-				<md-icon aria-label="{{'Custom files' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
-				<span class="hide-xs" translate>Custom files</span>
+					   id="generate_print_files"
+					   ng-attr-title="{{getTextPrintFilesGeneration()}}"
+					   ng-click="generatePrintFiles()"
+					   ng-disabled="!areAllVotingCardsReadyForPrintFilesGeneration()"
+					   ng-if="tableFilter === 'SIGNED'">
+				<md-icon aria-label="{{'Print file generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
+				<span class="hide-xs" translate>Print file generation</span>
 			</md-button>
 		</div>
 	</div>

@@ -77,13 +77,6 @@ class ElGamalBeanValidationTest {
 	}
 
 	@ParameterizedTest
-	@MethodSource("createElGamalEncryptionParameters")
-	void testElGamalEncryptionParametersCreationValidation(final BigInteger p, final BigInteger q, final BigInteger g, final String errorMsg) {
-		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalEncryptionParameters(p, q, g));
-		assertEquals(errorMsg, exception.getMessage());
-	}
-
-	@ParameterizedTest
 	@MethodSource("createElGamalPrivateKey")
 	void testElGamalPrivateKeyCreationValidation(final List<Exponent> exponents, final ZpSubgroup zpSubgroup, final String errorMsg) {
 		final GeneralCryptoLibException exception = assertThrows(GeneralCryptoLibException.class, () -> new ElGamalPrivateKey(exponents, zpSubgroup));

@@ -33,6 +33,7 @@ public class ElectionContextEntity {
 	private byte[] combinedControlComponentPublicKeys;
 
 	private byte[] electoralBoardPublicKey;
+	private byte[] electoralBoardSchnorrProofs;
 
 	private byte[] electionPublicKey;
 
@@ -51,12 +52,13 @@ public class ElectionContextEntity {
 	}
 
 	private ElectionContextEntity(final ElectionEventEntity electionEventEntity, final byte[] combinedControlComponentPublicKeys,
-			final byte[] electoralBoardPublicKey, final byte[] electionPublicKey, final byte[] choiceReturnCodesEncryptionPublicKey,
-			final LocalDateTime startTime, final LocalDateTime finishTime) {
+			final byte[] electoralBoardPublicKey, final byte[] electoralBoardSchnorrProofs, final byte[] electionPublicKey,
+			final byte[] choiceReturnCodesEncryptionPublicKey, final LocalDateTime startTime, final LocalDateTime finishTime) {
 
 		this.electionEventEntity = checkNotNull(electionEventEntity);
 		this.combinedControlComponentPublicKeys = checkNotNull(combinedControlComponentPublicKeys);
 		this.electoralBoardPublicKey = checkNotNull(electoralBoardPublicKey);
+		this.electoralBoardSchnorrProofs = checkNotNull(electoralBoardSchnorrProofs);
 		this.electionPublicKey = checkNotNull(electionPublicKey);
 		this.choiceReturnCodesEncryptionPublicKey = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 
@@ -74,6 +76,9 @@ public class ElectionContextEntity {
 
 	public byte[] getElectoralBoardPublicKey() {
 		return electoralBoardPublicKey;
+	}
+	public byte[] getElectoralBoardSchnorrProofs() {
+		return electoralBoardSchnorrProofs;
 	}
 
 	public byte[] getElectionPublicKey() {
@@ -101,6 +106,7 @@ public class ElectionContextEntity {
 		private ElectionEventEntity electionEventEntity;
 		private byte[] combinedControlComponentPublicKeys;
 		private byte[] electoralBoardPublicKey;
+		private byte[] electoralBoardSchnorrProofs;
 		private byte[] electionPublicKey;
 		private byte[] choiceReturnCodesEncryptionPublicKey;
 		private LocalDateTime startTime;
@@ -124,6 +130,12 @@ public class ElectionContextEntity {
 		public Builder setElectoralBoardPublicKey(final byte[] electoralBoardPublicKey) {
 			checkNotNull(electoralBoardPublicKey);
 			this.electoralBoardPublicKey = electoralBoardPublicKey;
+			return this;
+		}
+
+		public Builder setElectoralBoardSchnorrProofs(final byte[] electoralBoardSchnorrProofs) {
+			checkNotNull(electoralBoardSchnorrProofs);
+			this.electoralBoardSchnorrProofs = electoralBoardSchnorrProofs;
 			return this;
 		}
 
@@ -152,8 +164,8 @@ public class ElectionContextEntity {
 		}
 
 		public ElectionContextEntity build() {
-			return new ElectionContextEntity(electionEventEntity, combinedControlComponentPublicKeys, electoralBoardPublicKey, electionPublicKey,
-					choiceReturnCodesEncryptionPublicKey, startTime, finishTime);
+			return new ElectionContextEntity(electionEventEntity, combinedControlComponentPublicKeys, electoralBoardPublicKey,
+					electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesEncryptionPublicKey, startTime, finishTime);
 		}
 	}
 }

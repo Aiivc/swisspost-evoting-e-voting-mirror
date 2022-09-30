@@ -98,9 +98,9 @@ public class StatelessReadSharesHandler {
 		return getPrivateKey(shares, subjectPublicKey);
 	}
 
-	public String getSmartcardLabel() throws SharesException {
+	public String getSmartcardLabel(String label) throws SharesException {
 		try {
-			return smartcardService.readSmartcardLabel();
+			return smartcardService.readSmartcardLabel(label);
 		} catch (final SmartcardException e) {
 			throw new SharesException("Error while trying to read the smartcard label", e);
 		}

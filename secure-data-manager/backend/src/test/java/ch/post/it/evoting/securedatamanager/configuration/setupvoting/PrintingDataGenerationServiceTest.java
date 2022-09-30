@@ -18,8 +18,10 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
+@SecurityLevelTestingOnly
 @DisplayName("PrintingDataGenerationService")
 class PrintingDataGenerationServiceTest {
 
@@ -41,7 +43,7 @@ class PrintingDataGenerationServiceTest {
 				pathResolver);
 		final VoterReturnCodesPayloadService voterReturnCodesPayloadService = new VoterReturnCodesPayloadService(
 				voterReturnCodesPayloadFileRepository);
-		printingDataGenerationService = new PrintingDataGenerationService(objectMapper, pathResolver, voterReturnCodesPayloadService);
+		printingDataGenerationService = new PrintingDataGenerationService(pathResolver, voterReturnCodesPayloadService);
 	}
 
 	@Test
@@ -53,7 +55,7 @@ class PrintingDataGenerationServiceTest {
 	@Test
 	@DisplayName("calling generate with wrong partial line format throws")
 	void generateWrongPartialLineThrows() {
-		IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> printingDataGenerationService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_WRONG_FORMAT));
 
 		assertTrue(illegalStateException.getMessage().startsWith("Partial printing data line does not match expected format."));
@@ -62,7 +64,7 @@ class PrintingDataGenerationServiceTest {
 	@Test
 	@DisplayName("calling generate with a null VoterReturnCodes throws")
 	void generateNullVoterReturnCodesPartialLineThrows() {
-		IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
+		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
 				() -> printingDataGenerationService.generate(ELECTION_EVENT_ID, VOTING_CARD_SET_NULL_VOTER_RETURN_CODES));
 
 		assertTrue(illegalStateException.getMessage().startsWith("VoterReturnCodes must not be null."));

@@ -46,17 +46,14 @@ public class ElectionEventService {
 		checkNotNull(electionEventId);
 		checkNotNull(encryptionGroup);
 
-		final ElectionEventEntity electionEventEntity = new ElectionEventEntity();
-		electionEventEntity.setElectionEventId(electionEventId);
-
 		final byte[] encryptionGroupBytes;
 		try {
 			encryptionGroupBytes = objectMapper.writeValueAsBytes(encryptionGroup);
 		} catch (final JsonProcessingException e) {
 			throw new IllegalArgumentException("Encryption group could not be deserialized.", e);
 		}
-		electionEventEntity.setEncryptionGroup(encryptionGroupBytes);
 
+		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
 		return electionEventRepository.save(electionEventEntity);
 	}
 

@@ -7,7 +7,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -22,7 +21,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentMatchers;
-import org.mockito.MockedStatic;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -34,9 +32,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevel;
-import ch.post.it.evoting.cryptoprimitives.securitylevel.SecurityLevelConfig;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
+@SecurityLevelTestingOnly
 @DisplayName("ElectionContextServiceTest")
 class ElectionContextServiceTest {
 
@@ -55,13 +53,10 @@ class ElectionContextServiceTest {
 		final URL electionContextPayloadUrl = ElectionContextServiceTest.class.getResource(
 				"/configuration/electioncontext/election-event-context-payload.json");
 		final GqGroup encryptionParameters;
-		try (MockedStatic<SecurityLevelConfig> mockedSecurityLevel = mockStatic(SecurityLevelConfig.class)) {
-			mockedSecurityLevel.when(SecurityLevelConfig::getSystemSecurityLevel).thenReturn(SecurityLevel.TESTING_ONLY);
-			final ElectionEventContextPayload electionEventContextPayload = mapper.readValue(electionContextPayloadUrl,
-					ElectionEventContextPayload.class);
-			electionEventContext = electionEventContextPayload.getElectionEventContext();
-			encryptionParameters = electionEventContextPayload.getEncryptionGroup();
-		}
+		final ElectionEventContextPayload electionEventContextPayload = mapper.readValue(electionContextPayloadUrl,
+				ElectionEventContextPayload.class);
+		electionEventContext = electionEventContextPayload.getElectionEventContext();
+		encryptionParameters = electionEventContextPayload.getEncryptionGroup();
 		electionEventId = electionEventContext.electionEventId();
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, encryptionParameters);
 
@@ -69,6 +64,7 @@ class ElectionContextServiceTest {
 				.setElectionEventEntity(electionEventEntity)
 				.setCombinedControlComponentPublicKey(mapper.writeValueAsBytes(electionEventContext.combinedControlComponentPublicKeys()))
 				.setElectoralBoardPublicKey(mapper.writeValueAsBytes(electionEventContext.electoralBoardPublicKey()))
+				.setElectoralBoardSchnorrProofs(mapper.writeValueAsBytes(electionEventContext.electoralBoardSchnorrProofs()))
 				.setElectionPublicKey(mapper.writeValueAsBytes(electionEventContext.electionPublicKey()))
 				.setChoiceReturnCodesEncryptionPublicKey(mapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey()))
 				.setStartTime(electionEventContext.startTime())

@@ -31,6 +31,6 @@ public class ControlComponentLCCSharePayloadDeserializer extends JsonDeserialize
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ControlComponentLCCSharePayload(gqGroup, payload, node.get("requestId").asText(), signature);
+		return new ControlComponentLCCSharePayload(gqGroup, payload, signature);
 	}
 }

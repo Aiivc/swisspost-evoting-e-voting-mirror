@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.Collections;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -28,8 +29,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -135,7 +136,8 @@ class LongVoteCastReturnCodesAllowListUploadServiceTest {
 
 	private static SetupComponentLVCCAllowListPayload validLongVoteCastReturnCodesAllowListPayload() {
 		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
-				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Collections.singletonList("A"));
+				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID,
+						Collections.singletonList(Base64.getEncoder().encodeToString(new byte[] { 1 })));
 
 		final byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
 

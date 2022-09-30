@@ -15,9 +15,7 @@ ENV TC_HTTP_PORT=8000 \
 RUN chown evote:evote -R /data/appl
 
 # REST TIME OUT PROPERTIES
-ENV READ_TIME_OUT=60
-ENV WRITE_TIME_OUT=60
-ENV CONNECTION_TIME_OUT=60
+ENV OK_HTTP_TIMEOUT=120
 
 ENV tenantpasswordsdirectory=${CATALINA_HOME}/conf/password/tenant
 

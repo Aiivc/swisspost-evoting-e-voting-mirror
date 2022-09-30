@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -11,14 +12,18 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.security.SecureRandom;
+import java.util.List;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
 class VerifyVotingClientProofsContextTest {
@@ -29,7 +34,9 @@ class VerifyVotingClientProofsContextTest {
 	private final SecureRandom srand = new SecureRandom();
 
 	private final String electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final String ballotBoxId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+	private final PrimesMappingTable pTable = PrimesMappingTable.from(
+			List.of(new PrimesMappingTableEntry("57a30570-1722-3a7e-a8f9-7dd643d7f33",
+					PrimeGqElementFactory.getSmallPrimeGroupMembers(GroupTestData.getGqGroup(), 1).get(0))));
 
 	@Test
 	@DisplayName("Valid parameters do not throw")
@@ -41,6 +48,7 @@ class VerifyVotingClientProofsContextTest {
 				.setElectionEventId(electionEventId)
 				.setNumberOfSelectableVotingOptions(selectableVotingOptions)
 				.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
+				.setPrimesMappingTable(pTable)
 				.build());
 
 		assertEquals(context.getElectionEventId(), electionEventId, "Context electionEventId no equal");
@@ -66,8 +74,21 @@ class VerifyVotingClientProofsContextTest {
 
 		@Test
 		@DisplayName("electionEventId is null")
-		void constructWithElectionEventId() {
+		void constructWithoutElectionEventId() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
+					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns);
+
+			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+
+			assertNull(ex.getMessage());
+		}
+
+		@Test
+		@DisplayName("pTable is null")
+		void constructWithoutPrimesMappingTable() {
+			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setElectionEventId(electionEventId)
 					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
 					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns);
 
@@ -92,7 +113,8 @@ class VerifyVotingClientProofsContextTest {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setElectionEventId(invalidElectionEventId)
 					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
-					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne);
+					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+					.setPrimesMappingTable(pTable);
 
 			final FailedValidationException ex = assertThrows(FailedValidationException.class, builder::build);
 
@@ -109,7 +131,8 @@ class VerifyVotingClientProofsContextTest {
 		void invalidNumberOfSelectableVotingOptionsTest() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setElectionEventId(electionEventId)
-					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne);
+					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+					.setPrimesMappingTable(pTable);
 
 			assertAll(
 					() -> {
@@ -136,7 +159,8 @@ class VerifyVotingClientProofsContextTest {
 		void invalidNumberOfAllowedWriteInsPlusOneTest() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
 					.setElectionEventId(electionEventId)
-					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions);
+					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
+					.setPrimesMappingTable(pTable);
 
 			assertAll(
 					() -> {

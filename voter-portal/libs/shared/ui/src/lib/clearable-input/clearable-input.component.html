@@ -1,0 +1,18 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<ng-content select=".form-control"></ng-content>
+
+<button
+  #clearButton
+  #t="ngbTooltip"
+  [hidden]="!clearableInput?.value"
+  type="button"
+  class="btn btn-clear"
+  container="body"
+  [ngClass]="{ 'btn-lg': inputIsLarge, 'btn-sm': inputIsSmall }"
+  [ngbTooltip]="buttonLabel | translate"
+  (click)="t.close(false); clearInput();">
+  <swp-icon name="x-lg"></swp-icon>
+  <span class="visually-hidden">{{ buttonLabel | translate }}</span>
+</button>

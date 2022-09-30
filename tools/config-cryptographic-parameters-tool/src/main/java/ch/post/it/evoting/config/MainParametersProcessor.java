@@ -49,14 +49,14 @@ public class MainParametersProcessor {
 		try {
 			cmd = parser.parse(options, args);
 		} catch (final ParseException e) {
+			LOGGER.error("Command error: {}", e.getMessage());
 			printHelp(options);
 			return null;
 		}
 
-		MutuallyExclusiveCommand mutuallyExclusiveCommand = null;
+		MutuallyExclusiveCommand mutuallyExclusiveCommand = MutuallyExclusiveCommand.HELP;
 
 		if (cmd.hasOption(MutuallyExclusiveCommand.HELP.getCommandName())) {
-			mutuallyExclusiveCommand = MutuallyExclusiveCommand.HELP;
 			printHelp(options);
 		} else {
 			final Option[] optionVector = cmd.getOptions();
@@ -116,7 +116,7 @@ public class MainParametersProcessor {
 		final HelpFormatter formatter = new HelpFormatter();
 		formatter.printHelp("program", options, true);
 
-		try (InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream("config-cmd.help.txt");
+		try (final InputStream is = Thread.currentThread().getContextClassLoader().getResourceAsStream("config-cmd.help.txt");
 				PrintWriter pw = new PrintWriter(System.out)) {
 			IOUtils.copy(is, pw, StandardCharsets.UTF_8);
 		} catch (final IOException e) {

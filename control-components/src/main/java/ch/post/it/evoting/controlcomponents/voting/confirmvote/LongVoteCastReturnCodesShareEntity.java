@@ -5,8 +5,6 @@ package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.math.BigInteger;
-
 import javax.persistence.Entity;
 import javax.persistence.FetchType;
 import javax.persistence.GeneratedValue;

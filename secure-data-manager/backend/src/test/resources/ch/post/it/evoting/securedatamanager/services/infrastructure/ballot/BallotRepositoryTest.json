@@ -98,6 +98,95 @@
             "value": 1
           }
         ]
+      },
+      {
+        "id": "fcf9f6b14e114c2bada557a0d117b546",
+        "defaultTitle": "Test e2e 20161013 CC 343",
+        "defaultDescription": "01",
+        "alias": "343",
+        "electionEvent": {
+          "id": "101549c5a4a04c7b88a0cb9be8ab3df6"
+        },
+        "type": "votation",
+        "options": [
+          {
+            "id": "f1442b5bf5a04055973c4c899c145059",
+            "defaultText": "eyJhbHRlcm5hdGUiOnsidGl0bGUiOiJNbWUuIiwic3VybmFtZSI6IkxFR0lTTEFUSVZFIFMgMDEwMSIsIm5hbWUiOiJQcsOpbm9tIFMgMDEwMSJ9LCJidWxsZXRpbiI6bnVsbCwiY2lyY3VsYXIiOm51bGwsImNhbmRpZGF0ZSI6eyJ0aXRsZSI6Ik0uIiwic3VybmFtZSI6IkxFR0lTTEFUSVZFIDAxMDEiLCJuYW1lIjoiUHLDqW5vbSAwMTAxIn0sIm9yZGVyIjoxfQ==",
+            "alias": "011",
+            "representation": "5",
+            "attributes": [
+              "52f5f70381a84e1fa63f37d27907eb4a"
+            ]
+          },
+          {
+            "id": "a5b4d0efe0904a8ab2d407db78039d49",
+            "defaultText": "eyJhbHRlcm5hdGUiOnsidGl0bGUiOiJNLiIsInN1cm5hbWUiOiJMRUdJU0xBVElWRSBTIDAxMDIiLCJuYW1lIjoiUHLDqW5vbSBTIDAxMDIifSwiYnVsbGV0aW4iOm51bGwsImNpcmN1bGFyIjpudWxsLCJjYW5kaWRhdGUiOnsidGl0bGUiOiJNbWUuIiwic3VybmFtZSI6IkxFR0lTTEFUSVZFIDAxMDIiLCJuYW1lIjoiUHLDqW5vbSAwMTAyIn0sIm9yZGVyIjoyfQ==",
+            "alias": "012",
+            "representation": "73",
+            "attributes": [
+              "52f5f70381a84e1fa63f37d27907eb4a"
+            ]
+          },
+          {
+            "id": "d29f0299df634b5596423e39902d5a20",
+            "defaultText": "eyJhbHRlcm5hdGUiOnsidGl0bGUiOiJNLiIsInN1cm5hbWUiOiJMRUdJU0xBVElWRSBTIDAxMDMiLCJuYW1lIjoiUHLDqW5vbSBTIDAxMDMifSwiYnVsbGV0aW4iOm51bGwsImNpcmN1bGFyIjpudWxsLCJjYW5kaWRhdGUiOnsidGl0bGUiOiJNLiIsInN1cm5hbWUiOiJMRUdJU0xBVElWRSAwMTAzIiwibmFtZSI6IlByw6lub20gMDEwMyJ9LCJvcmRlciI6M30=",
+            "alias": "013",
+            "representation": "2",
+            "attributes": [
+              "52f5f70381a84e1fa63f37d27907eb4a"
+            ]
+          },
+          {
+            "id": "e6edb6cc09ab44f4a47366f112c923ec",
+            "defaultText": "eyJhbHRlcm5hdGUiOnsidGl0bGUiOiJNLiIsInN1cm5hbWUiOiJMRUdJU0xBVElWRSBTIDAxMDQiLCJuYW1lIjoiUHLDqW5vbSBTIDAxMDQifSwiYnVsbGV0aW4iOm51bGwsImNpcmN1bGFyIjpudWxsLCJjYW5kaWRhdGUiOnsidGl0bGUiOiJNbWUuIiwic3VybmFtZSI6IkxFR0lTTEFUSVZFIDAxMDQiLCJuYW1lIjoiUHLDqW5vbSAwMTA0In0sIm9yZGVyIjo0fQ==",
+            "alias": "014",
+            "representation": "67",
+            "attributes": [
+              "52f5f70381a84e1fa63f37d27907eb4a"
+            ]
+          },
+          {
+            "id": "2dc843d2cb554a00950cc134da43ddd9",
+            "defaultText": "eyJhbHRlcm5hdGUiOnsidGl0bGUiOiJNLiIsInN1cm5hbWUiOiJMRUdJU0xBVElWRSBTIDAxMDUiLCJuYW1lIjoiUHLDqW5vbSBTIDAxMDUifSwiYnVsbGV0aW4iOm51bGwsImNpcmN1bGFyIjpudWxsLCJjYW5kaWRhdGUiOnsidGl0bGUiOiJNbWUuIiwic3VybmFtZSI6IkxFR0lTTEFUSVZFIDAxMDUiLCJuYW1lIjoiUHLDqW5vbSAwMTA1In0sIm9yZGVyIjo1fQ==",
+            "alias": "015",
+            "representation": "83",
+            "attributes": [
+              "52f5f70381a84e1fa63f37d27907eb4a"
+            ]
+          },
+          {
+            "id": "21b59b4a150d451b95886756c54c1621",
+            "defaultText": "eyJibGFuayI6IDEsICJ0ZXh0IjogIlZvdGUgYmxhbmMiIH0=",
+            "alias": "BLANK",
+            "representation": "59",
+            "attributes": [
+              "52f5f70381a84e1fa63f37d27907eb4a"
+            ]
+          }
+        ],
+        "optionsAttributes": [
+          {
+            "id": "52f5f70381a84e1fa63f37d27907eb4a",
+            "defaultText": "hola",
+            "type": "group",
+            "alias": "Test_Question_1",
+            "correctness": true
+          }
+        ],
+        "clauses": [
+          {
+            "id": "3fb45cfe219a4c90aec217619daa5216",
+            "refersTo": "52f5f70381a84e1fa63f37d27907eb4a",
+            "type": "MIN",
+            "value": 1
+          },
+          {
+            "id": "49201fffde4f4b7395e769b233a827b3",
+            "refersTo": "52f5f70381a84e1fa63f37d27907eb4a",
+            "type": "MAX",
+            "value": 1
+          }
+        ]
       }
     ],
     "details": "Synchronized",

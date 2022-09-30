@@ -26,9 +26,10 @@ cryptographic algorithms.
 
 ## Usage
 
-The voter portal is packaged as an AngularJS application.
+The voter portal is packaged as an Angular application.
 
-In our productive infrastructure, we deploy the voter portal behind a reverse proxy, which makes sure that the following [HTTP Response Headers](https://owasp.org/www-project-secure-headers) are set:
+In our productive infrastructure, we deploy the voter portal behind a reverse proxy, which makes sure that the
+following [HTTP Response Headers](https://owasp.org/www-project-secure-headers) are set:
 
 | HTTP Response Header         | Value                                                                                                                                                                                                          |
 |------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -46,16 +47,11 @@ In our productive infrastructure, we deploy the voter portal behind a reverse pr
 | X-Content-Type-Options       | nosniff                                                                                                                                                                                                        |
 | X-Frame-Options              | DENY                                                                                                                                                                                                           |
 
-Moreover, our productive infrastructure enforces best practices in server configuration such as [DNSSEC](https://www.nic.ch/security/dnssec/), [OCSP](https://www.ietf.org/rfc/rfc2560.txt), and [CAA records](https://support.dnsimple.com/articles/caa-record/).
+Moreover, our productive infrastructure enforces best practices in server configuration such as [DNSSEC](https://www.nic.ch/security/dnssec/)
+, [OCSP](https://www.ietf.org/rfc/rfc2560.txt), and [CAA records](https://support.dnsimple.com/articles/caa-record/).
 
 ## Development
 
 Check the build instructions in the readme of the repository 'evoting' for compiling the voter-portal.
 
-The file `gulpfile.js` contains the compilation tasks, and the file `paths.json` configures the corresponding files and folders.
-
-[Browserify](https://browserify.org/) allows the voter portal to use node.js style modules in the browser. We define dependencies, and then Browserify bundles it all up into a single JavaScript file.
-
-
-## Attribution
-- Bootstrap (MIT) - [https://github.com/twbs/bootstrap](https://github.com/twbs/bootstrap/blob/v4.0.0/LICENSE) 
+The file `package.json` contains the script section for building and test the Voter Portal.

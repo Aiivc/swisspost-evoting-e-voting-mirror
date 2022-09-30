@@ -29,6 +29,8 @@ import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -36,6 +38,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
@@ -67,15 +70,10 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 			@Autowired
 			final ElectionContextService electionContextService,
 			@Autowired
-			final VerificationCardSetService verificationCardSetService,
-			@Autowired
-			final BallotBoxService ballotBoxService) {
+			final VerificationCardSetService verificationCardSetService) {
 
 		// Save election event.
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, gqGroup);
-
-		// Save election context
-		electionContextService.save(electionEventContext);
+		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventContext.electionEventId(), gqGroup);
 
 		// Save verification card sets.
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContext.verificationCardSetContexts();
@@ -87,8 +85,8 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 			verificationCardSetService.save(verificationCardSetEntity);
 		});
 
-		// Save ballot boxes.
-		ballotBoxService.saveFromContexts(verificationCardSetContexts);
+		// Save election context
+		electionContextService.save(electionEventContext);
 
 		ballotBoxIdToMix = verificationCardSetContexts.get(0).ballotBoxId();
 	}
@@ -117,10 +115,15 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 	private static ElectionEventContext createElectionEventContext(final String electionEventId, final int verificationCardSetContextNbr,
 			final int l) {
 
+		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(
+				gqGroup, 1);
+		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
+
 		final List<VerificationCardSetContext> verificationCardSetContexts = Stream.generate(() -> {
 					final String verificationCardSetId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
 					final String ballotBoxId = RandomFactory.createRandom().genRandomBase16String(32).toLowerCase();
-					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1, 10, 900);
+					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, 1, 10, 900, primesMappingTable);
 				})
 				.limit(verificationCardSetContextNbr)
 				.toList();
@@ -131,16 +134,17 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 				.forEach(nodeId -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId, l)));
 
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = elGamalGenerator.genRandomPublicKey(l);
+		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = generateSchnorrProofs(l);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccrChoiceReturnCodesEncryptionPublicKey)
+				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
 				.collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmEBElectionPublicKeys = Streams.concat(
 				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::ccmElectionPublicKey),
+						.map(ControlComponentPublicKeys::ccmjElectionPublicKey),
 				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmEBElectionPublicKeys);
@@ -149,20 +153,23 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 
 		return new ElectionEventContext(electionEventId, verificationCardSetContexts, combinedControlComponentPublicKeys, electoralBoardPublicKey,
-				electionPublicKey, choiceReturnCodesPublicKey, startTime, finishTime);
+				electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesPublicKey, startTime, finishTime);
 	}
 
 	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId, final int l) {
+		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = generateSchnorrProofs(l);
+		final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesPublicKey = elGamalGenerator.genRandomPublicKey(l);
+
+		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesPublicKey, schnorrProofs,
+				ccmjElectionKeyPairs.get(nodeId - 1).getPublicKey(), schnorrProofs);
+	}
+
+	private static GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs(final int l) {
 		final ZqGroup zqGroup = ZqGroup.sameOrderAs(gqGroup);
 		final ZqElement e = ZqElement.create(2, zqGroup);
 		final ZqElement z = ZqElement.create(2, zqGroup);
 		final SchnorrProof schnorrProof = new SchnorrProof(e, z);
-		final GroupVector<SchnorrProof, ZqGroup> schnorrProofs = Collections.nCopies(5, schnorrProof).stream().collect(GroupVector.toGroupVector());
-
-		final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesPublicKey = elGamalGenerator.genRandomPublicKey(l);
-
-		return new ControlComponentPublicKeys(nodeId, ccrjChoiceReturnCodesPublicKey, ccmjElectionKeyPairs.get(nodeId - 1).getPublicKey(),
-				schnorrProofs);
+		return Collections.nCopies(l, schnorrProof).stream().collect(GroupVector.toGroupVector());
 	}
 
 	protected void addResponseMessage(final int nodeId, final String electionEventId, final String ballotBoxId, final Message responseMessage) {

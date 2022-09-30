@@ -18,10 +18,9 @@ class MutuallyExclusiveCommandTest {
 	void checkAllCommandsOptionGroupIsRight() {
 		final OptionGroup options = MutuallyExclusiveCommand.getCommandsOptionGroup();
 		final Collection<String> optionNames = options.getNames();
-		assertEquals(4, optionNames.size());
+		assertEquals(3, optionNames.size());
 		assertTrue(optionNames.contains(MutuallyExclusiveCommand.HELP.getCommandName()));
-		assertTrue(optionNames.contains(MutuallyExclusiveCommand.GEN_ENCRYPTION_PARAM.getCommandName()));
-		assertTrue(optionNames.contains(MutuallyExclusiveCommand.GEN_PRIME_GROUP_MEMBERS.getCommandName()));
+		assertTrue(optionNames.contains(MutuallyExclusiveCommand.GEN_ENCRYPTION_AND_PRIMES_PARAM.getCommandName()));
 		assertTrue(optionNames.contains(MutuallyExclusiveCommand.GEN_KEY_STORE.getCommandName()));
 	}
 
@@ -33,22 +32,9 @@ class MutuallyExclusiveCommandTest {
 
 	@Test
 	void checkGenPreConfigCommandParametersAreRight() {
-		final List<CommandParameter> parameters = MutuallyExclusiveCommand.GEN_ENCRYPTION_PARAM.getCommandParameters();
-		assertEquals(5, parameters.size());
-		assertTrue(parameters.contains(CommandParameter.P12_PATH));
+		final List<CommandParameter> parameters = MutuallyExclusiveCommand.GEN_ENCRYPTION_AND_PRIMES_PARAM.getCommandParameters();
+		assertEquals(2, parameters.size());
 		assertTrue(parameters.contains(CommandParameter.SEED_PATH));
-		assertTrue(parameters.contains(CommandParameter.SEED_SIG_PATH));
-		assertTrue(parameters.contains(CommandParameter.TRUSTED_CA_PATH));
 		assertTrue(parameters.contains(CommandParameter.OUT));
-	}
-
-	@Test
-	void checkGeneratePrimeGroupMembersCommandParametersAreRight() {
-		final List<CommandParameter> parameters = MutuallyExclusiveCommand.GEN_PRIME_GROUP_MEMBERS.getCommandParameters();
-		assertEquals(4, parameters.size());
-		assertTrue(parameters.contains(CommandParameter.ENCRYPTION_PARAMS));
-		assertTrue(parameters.contains(CommandParameter.OUT));
-		assertTrue(parameters.contains(CommandParameter.TRUSTED_CA_PATH));
-		assertTrue(parameters.contains(CommandParameter.P12_PATH));
 	}
 }

@@ -25,11 +25,16 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.db.document.ODatabaseDocument;
 import com.orientechnologies.orient.core.iterator.ORecordIteratorClass;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseFixture;
@@ -106,6 +111,26 @@ class BallotRepositoryTest {
 	void testUpdateRelatedBallotBoxNoyFound() {
 		final List<String> unknownBallot = singletonList("unknownBallot");
 		assertThrows(DatabaseException.class, () -> repository.updateRelatedBallotBox(unknownBallot));
+	}
+
+	@Test
+	void updateBallotContests() throws JsonProcessingException {
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+		final String bb = "3d3da2b8ad05485c9a5daab870e8c1c5";
+
+		final ObjectNode options = objectMapper.createObjectNode()
+				.put("id", "ac5fb87096e7407d97aeeadb83ca3d4b")
+				.put("representation", "187009")
+				.put("attribute", "4b856ad7759a4c389fa3c080165537d4");
+		final ObjectNode contest = objectMapper.createObjectNode().set(JsonConstants.BALLOT_OPTIONS, objectMapper.createArrayNode().add(options));
+		final String newBallotContestsJson = objectMapper.createArrayNode().add(contest).add(contest).toString();
+		repository.updateBallotContests(bb, newBallotContestsJson);
+
+		final JsonNode updated = DomainObjectMapper.getNewInstance().readTree(repository.find(bb))
+				.get(JsonConstants.BALLOT_CONTESTS)
+				.get(0)
+				.get(JsonConstants.BALLOT_OPTIONS);
+		assertEquals(1, updated.size());
 	}
 
 	@Test

@@ -35,7 +35,6 @@ export default angular
 
 		const electionEventIdPattern = '{electionEventId}';
 		const ballotBoxIdPattern = '{ballotBoxId}';
-		const ballotBoxStatusPattern = '{bbStatus}';
 
 		const BALLOT_BOX_SELECT_MSG_ID = 'Please select first a Ballot box';
 		const BALLOT_BOX_TEST_MSG_ID = 'Test';
@@ -56,14 +55,13 @@ export default angular
 		const BALLOT_BOX_SIGNING_MSG_ID = 'Ballot Box signing';
 		const BALLOT_BOX_SELECT_SIGNING_MSG_ID = 'Please, select a ballot box to sign from the list';
 		const BALLOT_BOX_SIGNED_MSG_ID = 'Ballot box(es) signed!';
-		const BALLOT_BOX_SAME_STATUS_TO_BE_PROCESSED_MSG_ID = 'All the ballot boxes to be processed must have the same status';
-		const BALLOT_BOX_SAME_STATUS_AS_SELECTED_MSG_ID = 'Please note that all ballot boxes with the same status as the selected ones will be processed';
-		const BALLOT_BOX_GENERATE_OK_MSG_ID = 'Generate';
 		const ADMIN_BOARD_ACTIVATE_MSG_ID = 'Please, activate the administration board.';
 		const ADMIN_BOARD_ACTIVATE_OK_MSG_ID = 'Activate now';
 		const ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID = 'The Administration Board could not be activated';
-		const CUSTOM_FILES_MSG_ID = 'Custom files';
-		const CUSTOM_FILES_GENERATED_MSG_ID = 'Custom files generated successfully';
+		const TALLY_FILES_MSG_ID = 'Tally files generation';
+		const TALLY_FILES_GENERATED_MSG_ID = 'Tally files generation success';
+		const TALLY_FILES_GENERATION_STARTED_MSG_ID = 'Tally files generation started';
+		const TALLY_FILES_GENERATION_BUTTON_MSG_ID = 'Tally files generation button hint';
 		const CONTACT_SUPPORT_MSG_ID = 'Something went wrong. Contact with Support';
 		const ERROR_CODE_MSG_ID = 'Error code';
 
@@ -793,6 +791,12 @@ export default angular
 			return check ? selectBallotBoxText : '';
 		};
 
+		$scope.getTextTallyFilesGeneration= function () {
+			const text = gettextCatalog.getString(TALLY_FILES_GENERATION_BUTTON_MSG_ID);
+			const check = $scope.areAllBallotBoxesReadyForTallyFilesGeneration();
+			return check ? '' : text;
+		};
+
 		/**
 		 * Check if the responses might be ok because a extra fast double click in  an action
 		 * @param responses
@@ -816,146 +820,48 @@ export default angular
 			return val === 'true' ? ballotBoxTestDesc : ballotBoxRegularDesc;
 		};
 
-		$scope.generatePostVotingOutputsEnabled = function () {
-			return sessionService.isGeneratePostVotingOutputsEnabled();
-		};
-
-		$scope.generatePostVotingOutputs = function () {
-			const boxesSelected = _.filter($scope.ballotBoxes.result, 'selected');
-
-			function internalRequest(privateKeyInBase64) {
-				const url =
-					endpoints.host() +
-					endpoints.generatePostVotingOutputs
-						.replace(electionEventIdPattern, $scope.selectedElectionEventId)
-						.replace(ballotBoxStatusPattern, boxesSelected[0].status.toLowerCase());
-				const body = {
-					privateKeyInBase64: privateKeyInBase64,
-				};
-
-				$http
-					.post(url, body)
-					.then(function (res) {
-						$mdToast.show(
-							toastCustom.topCenter(
-								gettextCatalog.getString(CUSTOM_FILES_GENERATED_MSG_ID),
-								'success',
-							),
-						);
-					})
-					.catch(function (e) {
-						if (e.data.error == '4005') {
-							$mdDialog.show(
-								$mdDialog.customAlert({
-									locals: {
-										title: gettextCatalog.getString(CUSTOM_FILES_MSG_ID),
-										content: gettextCatalog.getString(ErrorsDict(e.data.error)),
-									},
-								}),
-							);
-						} else {
-							$mdToast.show(
-								toastCustom.topCenter(
-									`${gettextCatalog.getString(CUSTOM_FILES_MSG_ID)}: ${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}. ${gettextCatalog.getString(ERROR_CODE_MSG_ID)}: ${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`
-									, 'error'
-								),
-							);
-						}
-					});
-			}
-
-			privateKeyBase64 = null;
-			if (sessionService.getSelectedAdminBoard()) {
-				privateKeyBase64 = sessionService.getSelectedAdminBoard().privateKey;
-			}
-
-			if (!$scope.isAdminAuthorityActivated() || !privateKeyBase64) {
-				const adminBoardDialog = $mdDialog.show(
-					$mdDialog.customConfirm({
-						locals: {
-							title: gettextCatalog.getString(CUSTOM_FILES_MSG_ID),
-							content: gettextCatalog.getString(ADMIN_BOARD_ACTIVATE_MSG_ID),
-							ok: gettextCatalog.getString(ADMIN_BOARD_ACTIVATE_OK_MSG_ID),
-						},
-					}),
-				);
-				adminBoardDialog.then(
-					function () {
-						boardActivation.init('adminBoard');
-						boardActivation.adminBoardActivate().then(function (response) {
-							if (response && response.data && response.data.error !== '') {
-								$mdToast.show(
-									toastCustom.topCenter(gettextCatalog.getString(ADMIN_BOARD_ACTIVATION_ERROR_MSG_ID), 'error'),
-								);
-							} else {
-								boardActivation.openBoardAdmin().then(function () {
-									$scope.generatePostVotingOutputs();
-								});
-							}
-						});
-					},
-					function (error) {
-						//Not possible to open the $mdDialog
-					},
-				);
-				return;
-			}
-
-			const sameStatusBB = boxesSelected.every((val, i, arr) => val.status === arr[0].status);
-
-			if (!sameStatusBB) {
-				new CustomDialog()
-					.title(
-						gettextCatalog.getString(BALLOT_BOX_SAME_STATUS_TO_BE_PROCESSED_MSG_ID),
-					)
-					.show();
-				return;
-			}
-
-			const statusSelected = boxesSelected[0].status;
-
-			const boxesWithStatus = _.filter($scope.ballotBoxes.result, {
-				status: statusSelected,
-			});
-
-			if (boxesWithStatus.length > boxesSelected.length) {
-				const ballotBoxesDialog = $mdDialog.show(
-					$mdDialog.customConfirm({
-						locals: {
-							title: gettextCatalog.getString(CUSTOM_FILES_MSG_ID),
-							content: gettextCatalog.getString(BALLOT_BOX_SAME_STATUS_AS_SELECTED_MSG_ID),
-							ok: gettextCatalog.getString(BALLOT_BOX_GENERATE_OK_MSG_ID)
-						},
-					}),
-				);
-				ballotBoxesDialog.then(function () {
-					internalRequest(privateKeyBase64);
-				});
-			} else {
-				internalRequest(privateKeyBase64);
-			}
-		};
-
-		$scope.isThereNoBBSelectedWithAppropiateStatus = function () {
+		$scope.areAllBallotBoxesReadyForTallyFilesGeneration = function () {
+			const isDecryptedAndSynchronized = (box) => box.status === 'DECRYPTED' && box.synchronized === 'true';
 			if ($scope.ballotBoxes) {
-				const boxesSelected = _.filter($scope.ballotBoxes.result, 'selected');
-				if (boxesSelected.length === 0) {
-					return true;
-				}
-				for (const box of boxesSelected) {
-					if (
-						box.status === 'LOCKED' ||
-						box.status === 'READY' ||
-						box.status === 'SIGNED' ||
-						box.status === 'CLOSED'
-					) {
-						return true;
-					}
-				}
+				return $scope.ballotBoxes.result.every(isDecryptedAndSynchronized)
 			}
-
 			return false;
 		};
+
+		$scope.generateTallyFiles = function () {
+			$mdToast.show(
+				toastCustom.topCenter(
+					gettextCatalog.getString(TALLY_FILES_GENERATION_STARTED_MSG_ID),
+					'success',
+				),
+			);
+
+			const url =
+				endpoints.host() +
+				endpoints.generateTallyFiles
+					.replace(electionEventIdPattern, $scope.selectedElectionEventId);
+
+			$http
+				.post(url)
+				.then(function () {
+					$mdToast.show(
+						toastCustom.topCenter(
+							gettextCatalog.getString(TALLY_FILES_GENERATED_MSG_ID),
+							'success',
+						),
+					);
+				})
+				.catch(function (e) {
+					$mdToast.show(
+						toastCustom.topCenter(
+							`${gettextCatalog.getString(TALLY_FILES_MSG_ID)}: 
+							${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}. ${gettextCatalog.getString(ERROR_CODE_MSG_ID)}: 
+							${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`
+							, 'error'
+						),
+					);
+				});
+		}
 
 //initialize && populate view
 // -------------------------------------------------------------

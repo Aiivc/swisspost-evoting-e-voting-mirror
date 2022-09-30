@@ -25,38 +25,30 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 @JsonPropertyOrder({ "electionEventId", "electoralBoardHashes", "signature" })
 public class ElectoralBoardHashesPayload implements SignedPayload {
 
-	@JsonProperty
 	private final String electionEventId;
 
-	@JsonProperty
 	private final List<String> electoralBoardHashes;
 
-	@JsonProperty
 	private CryptoPrimitivesSignature signature;
 
 	@JsonCreator
 	public ElectoralBoardHashesPayload(
 			@JsonProperty("electionEventId")
 			final String electionEventId,
-
 			@JsonProperty("electoralBoardHashes")
 			final List<String> electoralBoardHashes,
-
 			@JsonProperty("signature")
 			final CryptoPrimitivesSignature signature
 	) {
 		this.electionEventId = validateUUID(electionEventId);
-
 		this.electoralBoardHashes = List.copyOf(checkNotNull(electoralBoardHashes));
 		checkArgument(this.electoralBoardHashes.size() >= 2);
 		this.electoralBoardHashes.forEach(Validations::validateBase64Encoded);
-
 		this.signature = checkNotNull(signature);
 	}
 
 	public ElectoralBoardHashesPayload(final String electionEventId, final List<byte[]> electoralBoardHashes) {
 		this.electionEventId = validateUUID(electionEventId);
-
 		final List<byte[]> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
 		checkArgument(electoralBoardHashesCopy.size() >= 2);
 		this.electoralBoardHashes = electoralBoardHashesCopy.stream()

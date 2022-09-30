@@ -6,7 +6,6 @@ package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -29,7 +28,6 @@ import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 
 @ExtendWith(MockitoExtension.class)
 class PartialDecryptServiceTest {
@@ -38,8 +36,6 @@ class PartialDecryptServiceTest {
 	private VerificationCardService verificationCardService;
 	@Mock
 	private ElectionContextService electionContextService;
-	@Mock
-	private BallotBoxService ballotBoxService;
 	@InjectMocks
 	private PartialDecryptService partialDecryptService;
 
@@ -63,7 +59,6 @@ class PartialDecryptServiceTest {
 
 			when(electionContextEntity.getStartTime()).thenReturn(electionStartTime);
 			when(electionContextEntity.getFinishTime()).thenReturn(electionEndTime);
-			when(ballotBoxService.getBallotBox(any(VerificationCardSetEntity.class))).thenReturn(ballotBoxEntity);
 			when(electionContextService.getElectionContextEntity(anyString())).thenReturn(electionContextEntity);
 			when(verificationCardService.getVerificationCardEntity(anyString()).getVerificationCardSetEntity()).thenReturn(
 					new VerificationCardSetEntity());
@@ -77,7 +72,8 @@ class PartialDecryptServiceTest {
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 
 			// when
-			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime);
+			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionStartTime,
+					ballotBoxEntity);
 
 			// then
 			assertThatCode(validation).doesNotThrowAnyException();
@@ -91,7 +87,8 @@ class PartialDecryptServiceTest {
 			when(ballotBoxEntity.getGracePeriod()).thenReturn(GRACE_PERIOD);
 
 			// when
-			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime);
+			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> electionEndTime,
+					ballotBoxEntity);
 
 			// then
 			assertThatCode(validation).doesNotThrowAnyException();
@@ -106,7 +103,7 @@ class PartialDecryptServiceTest {
 
 			// when
 			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID,
-					() -> electionStartTime.minusSeconds(1));
+					() -> electionStartTime.minusSeconds(1), ballotBoxEntity);
 
 			// then
 			assertThatThrownBy(validation)
@@ -125,7 +122,7 @@ class PartialDecryptServiceTest {
 
 			// when
 			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID,
-					() -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1));
+					() -> electionEndTime.plusSeconds(GRACE_PERIOD).plusSeconds(1), ballotBoxEntity);
 
 			// then
 			assertThatThrownBy(validation)
@@ -143,7 +140,7 @@ class PartialDecryptServiceTest {
 			when(ballotBoxEntity.getBallotBoxId()).thenReturn(ANY_ID);
 
 			// when
-			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> currentTime);
+			final ThrowingCallable validation = () -> partialDecryptService.validateVoteIsAllowed(ANY_ID, ANY_ID, () -> currentTime, ballotBoxEntity);
 
 			// then
 			assertThatThrownBy(validation)

@@ -32,14 +32,8 @@ public class HideVvRemoteCertificateServiceImpl extends RemoteCertificateService
 		try {
 			CryptoAPIX509Certificate cert = CryptoUtils.createCryptoAPIx509Certificate("certificate", CertificateParameters.Type.SIGN, keyPair);
 			String certificateContent = new String(cert.getPemEncoded(), StandardCharsets.UTF_8);
-			CertificateEntity certificateEntity = new CertificateEntity();
-			certificateEntity.setCertificateContent(certificateContent);
-			certificateEntity.setCertificateName(CERTIFICATE_NAME);
-			certificateEntity.setElectionEventId(ELECTION_EVENT_ID);
-			certificateEntity.setPlatformName(PLATFORM_NAME);
-			certificateEntity.setTenantId(TENANT_ID);
 
-			return certificateEntity;
+			return new CertificateEntity(TENANT_ID, ELECTION_EVENT_ID, CERTIFICATE_NAME, PLATFORM_NAME, certificateContent);
 		} catch (Exception e) {
 			e.printStackTrace();
 			return null;

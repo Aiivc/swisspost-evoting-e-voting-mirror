@@ -136,7 +136,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(),
-					verificationCardSetEntity, false, 1, 10, 900);
+					verificationCardSetEntity, false, 1, 10, 900, new byte[] {});
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			doReturn(true).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());
@@ -159,7 +159,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(),
-					verificationCardSetEntity, false, 1, 10, 900);
+					verificationCardSetEntity, false, 1, 10, 900, new byte[] {});
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 					() -> decryptPCCAlgorithm.decryptPCC(returnCodesNodeContextSpy, decryptPCCInput));
@@ -176,7 +176,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(),
-					verificationCardSetEntity, false, 1, 10, 900);
+					verificationCardSetEntity, false, 1, 10, 900, new byte[] {});
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			// Encrypted partial choice return codes of size psi - 1
@@ -207,7 +207,7 @@ class DecryptPCCAlgorithmTest extends TestGroupSetup {
 			when(verificationCardSetServiceMock.getVerificationCardSet(returnCodesNodeContext.verificationCardSetId())).thenReturn(
 					verificationCardSetEntity);
 			final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(ID_STRING_LENGTH).toLowerCase(),
-					verificationCardSetEntity, false, 1, 10, 900);
+					verificationCardSetEntity, false, 1, 10, 900, new byte[] {});
 			when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
 
 			doReturn(false).when(zeroKnowledgeProofMock).verifyExponentiation(any(), any(), any(), anyList());

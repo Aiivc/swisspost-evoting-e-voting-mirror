@@ -48,8 +48,8 @@ public class AbstractJsonSerializable implements JsonSerializable {
 			return MAPPER.readValue(json, objectClass);
 		} catch (final JsonMappingException e) {
 			final Throwable cause = e.getCause();
-			if (cause instanceof GeneralCryptoLibException) {
-				throw (GeneralCryptoLibException) cause;
+			if (cause instanceof GeneralCryptoLibException generalCryptoLibException) {
+				throw generalCryptoLibException;
 			} else {
 				throw new GeneralCryptoLibException("Failed to deserialize instance from JSON.", e);
 			}

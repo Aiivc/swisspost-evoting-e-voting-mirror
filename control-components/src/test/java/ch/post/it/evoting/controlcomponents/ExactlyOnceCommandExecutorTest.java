@@ -162,8 +162,7 @@ class ExactlyOnceCommandExecutorTest {
 				.build();
 		final byte[] responseBytes1 = assertDoesNotThrow(() -> processor.process(task));
 
-		verify(commandService, times(1)).saveRequest(any(), any());
-		verify(commandService, times(1)).saveResponse(any(), any());
+		verify(commandService, times(1)).save(any(), any(), any(), any(), any());
 		assertTrue(commandService.findIdenticalCommand(commandId).isPresent());
 		assertEquals(objectMapper.writeValueAsString(testPayload), new String(responseBytes1));
 

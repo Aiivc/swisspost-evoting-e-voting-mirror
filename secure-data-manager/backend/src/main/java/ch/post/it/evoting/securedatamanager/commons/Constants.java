@@ -17,8 +17,6 @@ public final class Constants {
 
 	public static final String EMPTY = "";
 
-	public static final String SEMICOLON = ";";
-
 	// ////////////////////////////////////
 	//
 	// file extensions
@@ -67,13 +65,11 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_ELECTIONS_CONFIG_JSON_SIGN = CONFIG_FILE_NAME_ELECTIONS_CONFIG_JSON + ".p7";
 
-	public static final String CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_JSON = "encryptionParameters.json";
-
-	public static final String CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_SIGN_JSON = "encryptionParameters.json.sign";
+	public static final String CONFIG_FILE_NAME_ENCRYPTION_PARAMETERS_PAYLOAD_JSON = "encryptionParametersPayload.json";
 
 	public static final String CONFIG_FILE_NAME_PLATFORM_ROOT_CA = "platformRootCA.pem";
 
-	public static final String CONFIG_FILE_NAME_PREFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD = "choiceCodeGenerationRequestPayload.";
+	public static final String CONFIG_FILE_NAME_PREFIX_SETUP_COMPONENT_VERIFICATION_DATA_PAYLOAD = "setupComponentVerificationDataPayload.";
 
 	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_TALLY_DATA_PAYLOAD = "setupComponentTallyDataPayload.json";
 
@@ -85,11 +81,7 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload.json";
 
-	public static final String CONFIG_ELECTORAL_BOARD_HASHES_PAYLOAD = "electoralBoardHashesPayload.json";
-
-	public static final String CONFIG_FILE_NAME_REPRESENTATIONS_CSV = "primes.csv";
-
-	public static final String CONFIG_FILE_NAME_REPRESENTATIONS_CSV_SIGN = "primes.csv.p7";
+	public static final String CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD = "setupComponentElectoralBoardHashesPayload.json";
 
 	public static final String CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED = "configuration-anonymized.xml";
 
@@ -101,13 +93,9 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_SIGNED_BALLOTBOX_JSON = CONFIG_DIR_NAME_BALLOTBOX_JSON + SIGN;
 
-	public static final String CONFIG_FILE_NAME_SUFFIX_CHOICE_CODE_GENERATION_REQUEST_PAYLOAD = ".json";
-
 	public static final String CONFIG_FILE_NAME_TENANT_CA_PATTERN = "tenant-%s-CA.pem";
 
 	public static final String CONFIG_FILE_NAME_TRUSTED_CA_PEM = "integrationCA.pem";
-
-	public static final String CONFIG_FILE_NAME_TRUSTED_CHAIN_PEM = "trustedChain.pem";
 
 	public static final String CONFIG_VERIFICATION_CARD_SECRET_KEYS_DIRECTORY = "verificationCardSecretKeys";
 
@@ -133,6 +121,12 @@ public final class Constants {
 
 	public static final String SETUP_KEY_PAIR_FILE_NAME = "setupKeyPair.json";
 
+	public static final String SETUP_COMPONENT_EVOTING_PRINT_XML = "evoting-print_%s.xml";
+
+	public static final String TALLY_COMPONENT_DECRYPT_XML = "evoting-decrypt_%s.xml";
+
+	public static final String TALLY_COMPONENT_ECH_0110_XML = "eCH-0110_%s.xml";
+
 	// ////////////////////////////////////
 	//
 	// directories
@@ -152,6 +146,8 @@ public final class Constants {
 	public static final String CONFIG_DIR_NAME_ELECTIONINFORMATION = "electionInformation";
 
 	public static final String CONFIG_DIR_NAME_OFFLINE = "OFFLINE";
+
+	public static final String PRIMES_MAPPING_TABLES_DIR = "primesMappingTables";
 
 	public static final String CONFIG_DIR_NAME_ONLINE = "ONLINE";
 
@@ -179,6 +175,8 @@ public final class Constants {
 
 	public static final String CONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/config";
 
+	public static final String SDMCONFIG_FILES_BASE_DIR = SDM_DIR_NAME + "/" + SDM_CONFIG_DIR_NAME;
+
 	public static final String INTEGRATION_FILES_BASE_DIR = SDM_DIR_NAME + "/integration";
 
 	public static final String INTEGRATION_DIR_NAME_ELECTION_EVENTS = "electionEvents";
@@ -200,8 +198,6 @@ public final class Constants {
 	public static final int SVK_LENGTH = 24;
 
 	public static final String SVK_ALPHABET = "23456789abcdefghijkmnpqrstuvwxyz";
-
-	public static final int NUMBER_CCG = 4;
 
 	// ////////////////////////////////////
 	//
@@ -227,11 +223,11 @@ public final class Constants {
 
 	public static final String CERT_SN = "cert_sn";
 
-	public static final String CHOICE_CODES_GENERATION_REQUEST_FILENAME = "choiceCodeGenerationRequestPayload";
+	public static final String SETUP_COMPONENT_VERIFICATION_DATA_FILENAME = "setupComponentVerificationDataPayload";
 
 	public static final String CONFIG_FILE_NAME_CREDENTIAL_DATA = "credentialData";
 
-	public static final String CONFIG_FILE_NAME_NODE_CONTRIBUTIONS = "nodeContributions";
+	public static final String CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD = "controlComponentCodeSharesPayload";
 
 	public static final String CONFIG_FILE_NAME_VOTER_INFORMATION = "voterInformation";
 
@@ -334,16 +330,6 @@ public final class Constants {
 	public static final String MIX_DEC_KEY_LABEL = "mixDecKey";
 
 	public static final String NULL_ELECTION_EVENT_ID = "";
-
-	// ////////////////////////////////////
-	//
-	// characters
-	//
-	// ////////////////////////////////////
-
-	public static final String BALLOT_BOX_PATH = "mixdec/tenant/{tenantId}/electionevent/{electionEventId}/ballotbox/{ballotBoxId}";
-
-	public static final String BALLOT_BOXES_PATH = "mixdec/tenant/{tenantId}/electionevent/{electionEventId}/ballotboxes";
 
 	private Constants() {
 	}

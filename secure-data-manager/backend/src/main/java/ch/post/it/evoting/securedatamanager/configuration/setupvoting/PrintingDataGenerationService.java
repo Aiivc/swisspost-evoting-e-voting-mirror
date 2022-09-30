@@ -19,10 +19,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.domain.configuration.ChoiceReturnCodeToEncodedVotingOptionEntry;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodes;
 import ch.post.it.evoting.domain.configuration.VoterReturnCodesPayload;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -31,23 +31,20 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver
 @Service
 public class PrintingDataGenerationService {
 
-	// Partial printing line structure: (votingCardId, (verificationCardId), electionEventId), (ballotCastingKey), (ballotId, [svk2, alias | startVotingKey])
-	private static final String PARTIAL_PRINTING_LINE_REGEXP = "([0-9a-f]{32};([0-9a-f]{32});[0-9a-f]{32});(\\d{9});(.*)";
+	// Partial printing line structure: (verificationCardSetId, votingCardId, (verificationCardId), electionEventId), (ballotCastingKey), (ballotId, [svk2, alias | startVotingKey])
+	private static final String PARTIAL_PRINTING_LINE_REGEXP = "([0-9a-f]{32};[0-9a-f]{32};([0-9a-f]{32});[0-9a-f]{32});(\\d{9});(.*)";
 	private static final Pattern PARTIAL_PRINTING_LINE_PATTERN = Pattern.compile(PARTIAL_PRINTING_LINE_REGEXP);
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PrintingDataGenerationService.class);
 	private static final String PARTIAL_PRINTING_DATA_FILE = Constants.PARTIAL_PRINTING_DATA + Constants.CSV;
 	private static final String PRINTING_DATA_FILE = Constants.PRINTING_DATA + Constants.CSV;
 
-	private final ObjectMapper objectMapper;
 	private final PathResolver pathResolver;
 	private final VoterReturnCodesPayloadService voterReturnCodesPayloadService;
 
 	public PrintingDataGenerationService(
-			final ObjectMapper objectMapper,
 			final PathResolver pathResolver,
 			final VoterReturnCodesPayloadService voterReturnCodesPayloadService) {
-		this.objectMapper = objectMapper;
 		this.pathResolver = pathResolver;
 		this.voterReturnCodesPayloadService = voterReturnCodesPayloadService;
 	}
@@ -113,12 +110,9 @@ public class PrintingDataGenerationService {
 
 	private String prepareLine(final String lineStart, final String ballotCastingKey, final String lineEnd, final VoterReturnCodes voterReturnCodes) {
 		final String choiceReturnCodesToEncodedVotingOptions;
-		try {
-			choiceReturnCodesToEncodedVotingOptions = objectMapper.writeValueAsString(voterReturnCodes.choiceReturnCodesToEncodedVotingOptions());
-		} catch (final JsonProcessingException e) {
-			throw new UncheckedIOException(String.format("Unable to serialized choiceReturnCodesToEncodedVotingOptions. [verificationCardId: %s]",
-					voterReturnCodes.verificationCardId()), e);
-		}
+		choiceReturnCodesToEncodedVotingOptions = writeChoiceReturnCodesToEncodedVotingOptions(
+				voterReturnCodes.choiceReturnCodesToEncodedVotingOptions());
+
 		return String.format("%s;%s;%s;%s;%s", lineStart, choiceReturnCodesToEncodedVotingOptions, ballotCastingKey,
 				voterReturnCodes.voteCastReturnCode(), lineEnd);
 	}
@@ -126,6 +120,23 @@ public class PrintingDataGenerationService {
 	private Path getPrintingVotingCardSetPath(final String electionEventId, final String votingCardSetId) {
 		final Path printingPath = pathResolver.resolvePrintingPath(electionEventId);
 		return printingPath.resolve(votingCardSetId);
+	}
+
+	private String writeChoiceReturnCodesToEncodedVotingOptions(
+			final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions) {
+		final StringBuilder str = new StringBuilder();
+		str.append("{");
+		choiceReturnCodesToEncodedVotingOptions.forEach(entry -> {
+			str.append("\"");
+			str.append(entry.choiceReturnCode());
+			str.append("\":");
+			str.append(entry.encodedVotingOption().getValueAsInt());
+			str.append(",");
+		});
+		str.deleteCharAt(str.lastIndexOf(","));
+		str.append("}");
+
+		return str.toString();
 	}
 
 }

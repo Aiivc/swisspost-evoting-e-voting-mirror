@@ -12,6 +12,8 @@ import java.security.PublicKey;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -27,24 +29,37 @@ import ch.post.it.evoting.securedatamanager.config.shares.shares.exception.Smart
  */
 class FileSystemSmartCardService implements SmartCardService {
 
+
+
+	Map<String, Integer> labelToIndexMap = new ConcurrentHashMap<>();
+	final String SMARTCARDS_PROFILE_AUTOMATIC="e2e-automatic";
+
 	private static final Logger LOGGER = LoggerFactory.getLogger(FileSystemSmartCardService.class);
 
 	private static final Path SMART_CARD_FOLDER = Paths.get(System.getProperty("user.home") + "/sdm/smart-cards");
+	private static final String SMARTCARDS_PROFILE = System.getenv("SMARTCARDS_PROFILE");
 
 	private static final Path SMART_CARD_FILE_PATH = Paths.get(SMART_CARD_FOLDER.toString(), "/smart-card.b64");
 
 	@Override
-	public void write(final Share share, final String name, final String oldPinPuk, final String newPinPuk, final PrivateKey signingPrivateKey)
+	public void write(final Share share, final String label, final Integer indexOfShare, final String oldPinPuk, final String newPinPuk, final PrivateKey signingPrivateKey)
 			throws SmartcardException {
 
+		Path path;
 		try {
+			if(SMARTCARDS_PROFILE_AUTOMATIC.equalsIgnoreCase(SMARTCARDS_PROFILE)) {
+				path = SMART_CARD_FOLDER.resolve("smart-card.b64.ab"+indexOfShare);
+				labelToIndexMap.put(label,indexOfShare);
+			} else {
+				path = SMART_CARD_FILE_PATH;
+			}
+
 			final EncryptedShare encryptedShare = new EncryptedShare(share, signingPrivateKey);
 			Files.createDirectories(SMART_CARD_FOLDER);
-			final Path path = SMART_CARD_FILE_PATH;
 			LOGGER.info("Saving smartcard to: {}", path.toAbsolutePath());
 			Files.write(path, Arrays.asList(Base64.getEncoder().encodeToString(encryptedShare.getEncryptedShareBytes()),
 					Base64.getEncoder().encodeToString(encryptedShare.getEncryptedShareSignature()),
-					Base64.getEncoder().encodeToString(encryptedShare.getSecretKeyBytes()), name));
+					Base64.getEncoder().encodeToString(encryptedShare.getSecretKeyBytes()), label));
 		} catch (final IOException e) {
 			throw new SmartcardException(e.getMessage(), e);
 		}
@@ -54,7 +69,7 @@ class FileSystemSmartCardService implements SmartCardService {
 	public Share read(final String pin, final PublicKey signatureVerificationPublicKey) throws SmartcardException {
 
 		try {
-			final List<String> lines = readFile();
+			final List<String> lines = readFile(SMART_CARD_FILE_PATH);
 
 			final EncryptedShare es = new EncryptedShare(Base64.getDecoder().decode(lines.get(0)), Base64.getDecoder().decode(lines.get(1)),
 					signatureVerificationPublicKey);
@@ -82,18 +97,25 @@ class FileSystemSmartCardService implements SmartCardService {
 	 * @throws SmartcardException if an {@link IOException} occurs.
 	 */
 	@Override
-	public String readSmartcardLabel() throws SmartcardException {
+	public String readSmartcardLabel(String label) throws SmartcardException {
+
+		Path path;
+		if(SMARTCARDS_PROFILE_AUTOMATIC.equalsIgnoreCase(SMARTCARDS_PROFILE)) {
+			Integer indexOfShare = labelToIndexMap.get(label);
+			path = SMART_CARD_FOLDER.resolve("smart-card.b64.ab"+indexOfShare);
+		} else {
+			path = SMART_CARD_FILE_PATH;
+		}
 		try {
-			final List<String> lines = readFile();
+			final List<String> lines = readFile(path);
 			return lines.get(3);
 		} catch (final IOException e) {
 			throw new SmartcardException(e.getMessage(), e);
 		}
 	}
 
-	private List<String> readFile() throws IOException {
-		Files.createDirectories(SMART_CARD_FOLDER);
-		return Files.readAllLines(SMART_CARD_FILE_PATH);
+	private List<String> readFile(Path smartCardFilePath) throws IOException {
+		return Files.readAllLines(smartCardFilePath);
 	}
 
 }

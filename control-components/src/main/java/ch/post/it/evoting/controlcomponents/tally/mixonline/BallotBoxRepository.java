@@ -21,4 +21,5 @@ public interface BallotBoxRepository extends CrudRepository<BallotBoxEntity, Lon
 	boolean existsByBallotBoxId(final String ballotBoxId);
 
 	Optional<BallotBoxEntity> findByVerificationCardSetEntity(final VerificationCardSetEntity verificationCardSetEntity);
+
 }

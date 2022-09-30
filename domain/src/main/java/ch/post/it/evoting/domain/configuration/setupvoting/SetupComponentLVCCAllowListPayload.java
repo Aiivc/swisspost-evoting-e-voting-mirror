@@ -4,8 +4,10 @@
 package ch.post.it.evoting.domain.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Base64;
 import java.util.List;
 import java.util.Objects;
 
@@ -57,6 +59,14 @@ public class SetupComponentLVCCAllowListPayload implements SignedPayload {
 		this.electionEventId = validateUUID(electionEventId);
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.longVoteCastReturnCodesAllowList = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
+
+		checkArgument(!this.longVoteCastReturnCodesAllowList.isEmpty(), "The long Vote Cast Return Codes Allow List must not be empty.");
+		checkArgument(this.longVoteCastReturnCodesAllowList.stream().allMatch(Objects::nonNull),
+				"The long Vote Cast Return Codes Allow List must not contain null elements.");
+		checkArgument(this.longVoteCastReturnCodesAllowList.stream().noneMatch(String::isBlank),
+				"The long Vote Cast Return Codes Allow List must not contain empty or whitespace strings.");
+		// The long Vote Cast Return Codes Allow List must only contain Base64 strings.
+		this.longVoteCastReturnCodesAllowList.forEach(Base64.getDecoder()::decode);
 	}
 
 	public String getElectionEventId() {

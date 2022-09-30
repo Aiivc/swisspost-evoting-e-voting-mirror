@@ -20,11 +20,17 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
+import com.google.common.collect.MoreCollectors;
+
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -35,14 +41,14 @@ import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
-import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.EntityHelper;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
-import ch.post.it.evoting.securedatamanager.services.application.service.EntityHelper;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
@@ -60,6 +66,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService;
+	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
@@ -71,6 +78,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final VerificationCardSecretKeyService verificationCardSecretKeyService,
+			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.entityHelper = entityHelper;
@@ -79,6 +87,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.verificationCardSecretKeyService = verificationCardSecretKeyService;
+		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
 	}
@@ -106,14 +115,18 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		LOGGER.info("Generating setup component verification card keystores payloads... [electionEventId: {}]", electionEventId);
 
 		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final ElectionEventContextPayload electionEventContextPayload = loadElectionEventContextPayload(electionEventId);
+		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 
 		final List<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads = votingCardSetIds.stream()
 				.map(votingCardSetId -> {
 					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
-					final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
-							loadSetupComponentTallyDataPayload(electionEventId, verificationCardSetId);
-					final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = setupComponentTallyDataPayload.getPrimesMappingTable().getPTable();
+					final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
+							.filter(vcsContext -> vcsContext.verificationCardSetId().equals(verificationCardSetId))
+							.collect(MoreCollectors.onlyElement());
+
+					final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = verificationCardSetContext.primesMappingTable().getPTable();
 
 					final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = pTable.stream()
 							.map(PrimesMappingTableEntry::encodedVotingOption)
@@ -123,6 +136,8 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 							.map(PrimesMappingTableEntry::actualVotingOption)
 							.toList();
 
+					final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
+							verificationCardSetId);
 					final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
 					final List<VerificationCardSecretKey> verificationCardSecretKeysList = verificationCardIds.stream()
 							.map(verificationCardId -> verificationCardSecretKeyService.load(electionEventId, verificationCardSetId,
@@ -194,9 +209,34 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		return setupComponentVerificationCardKeystoresPayload;
 	}
 
+	private ElectionEventContextPayload loadElectionEventContextPayload(final String electionEventId) {
+		final ElectionEventContextPayload electionEventContextPayload = electionEventContextPayloadService.load(electionEventId);
+
+		final CryptoPrimitivesSignature signature = electionEventContextPayload.getSignature();
+
+		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+
+		final boolean isSignatureValid;
+		try {
+			isSignatureValid = signatureKeystoreService.verifySignature(Alias.SDM_CONFIG, electionEventContextPayload,
+					additionalContextData, electionEventContextPayload.getSignature().signatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the election event context payload. [electionEventId: %s]", electionEventId));
+		}
+
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(ElectionEventContextPayload.class, String.format("[electionEventId: %s]", electionEventId));
+		}
+
+		return electionEventContextPayload;
+	}
+
 	private SetupComponentTallyDataPayload loadSetupComponentTallyDataPayload(final String electionEventId, final String verificationCardSetId) {
-		final SetupComponentTallyDataPayload setupComponentTallyDataPayload =
-				setupComponentTallyDataPayloadService.load(electionEventId, verificationCardSetId);
+		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = setupComponentTallyDataPayloadService.load(electionEventId,
+				verificationCardSetId);
 
 		final CryptoPrimitivesSignature signature = setupComponentTallyDataPayload.getSignature();
 

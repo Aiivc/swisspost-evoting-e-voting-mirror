@@ -10,12 +10,10 @@ import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.mock.mockito.SpyBean;
@@ -28,22 +26,16 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
-
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
 @SpringBootTest
+@SecurityLevelTestingOnly
 @ContextConfiguration(initializers = TestKeyStoreInitializer.class)
 @ActiveProfiles("test")
-@ExtendWith(SystemStubsExtension.class)
 @DisplayName("ElectionEventService")
 class ElectionEventServiceTest {
 
 	private static final Random random = RandomFactory.createRandom();
-
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
 
 	private String electionEventId;
 	private GqGroup encryptionGroup;
@@ -53,11 +45,6 @@ class ElectionEventServiceTest {
 
 	@SpyBean
 	private ElectionEventRepository electionEventRepository;
-
-	@BeforeAll
-	static void setUpAll() {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
-	}
 
 	@BeforeEach
 	void setUp() {

@@ -28,12 +28,6 @@ public final class JsonConstants {
 
 	public static final String ENCRYPTION_PARAMETERS = "encryptionParameters";
 
-	public static final String ENCRYPTION_PARAMETERS_FILE = "encryptionParametersFile";
-
-	public static final String REPRESENTATIONS_FILE = "representationsFile";
-
-	public static final String REPRESENTATIONS_SIGNATURE_FILE = "representationsSignatureFile";
-
 	public static final String BALLOT_BOXES = "ballotBoxes";
 
 	public static final String SETTINGS = "settings";
@@ -57,6 +51,12 @@ public final class JsonConstants {
 	public static final String TRANSLATIONS = "translations";
 
 	public static final String BALLOTTEXT = "ballottext";
+
+	public static final String BALLOT_ATTRIBUTES = "attributes";
+
+	public static final String BALLOT_CONTESTS = "contests";
+
+	public static final String BALLOT_OPTIONS = "options";
 
 	public static final String LOCALE = "locale";
 

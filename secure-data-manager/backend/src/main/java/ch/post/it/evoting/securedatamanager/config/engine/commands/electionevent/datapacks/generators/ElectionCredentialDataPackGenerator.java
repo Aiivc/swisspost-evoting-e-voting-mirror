@@ -56,42 +56,36 @@ public class ElectionCredentialDataPackGenerator extends CredentialDataPackGener
 			dataPack.setKeyPair(keyPair);
 
 			switch (name) {
-			case Constants.CONFIGURATION_ELECTION_CA_JSON_TAG:
+			case Constants.CONFIGURATION_ELECTION_CA_JSON_TAG ->
 				// log success - Key Pairs successfully generated and stored
-				LOGGER.info(ConfigGeneratorLogEvents.GENEECA_SUCCESS_KEYPAIR_GENERATED_STORED.getInfo(), electionInputDataPack.getEeid(),
-						Constants.ADMIN_ID);
-				break;
-			case Constants.CONFIGURATION_ADMINBOARD_CA_JSON_TAG:
+					LOGGER.info(ConfigGeneratorLogEvents.GENEECA_SUCCESS_KEYPAIR_GENERATED_STORED.getInfo(), electionInputDataPack.getEeid(),
+							Constants.ADMIN_ID);
+			case Constants.CONFIGURATION_ADMINBOARD_CA_JSON_TAG ->
 				// log success - key pair successfully generated and stored
-				LOGGER.info(ConfigGeneratorLogEvents.GENABK_SUCCESS_KEYPAIR_GENERATED_STORED.getInfo(), electionInputDataPack.getEeid(),
-						Constants.ADMIN_ID);
-				break;
-			case Constants.CONFIGURATION_SERVICES_CA_JSON_TAG:
-			case Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG:
-			case Constants.CONFIGURATION_AUTHORITIES_CA_JSON_TAG:
-			case Constants.CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG:
+					LOGGER.info(ConfigGeneratorLogEvents.GENABK_SUCCESS_KEYPAIR_GENERATED_STORED.getInfo(), electionInputDataPack.getEeid(),
+							Constants.ADMIN_ID);
+			case Constants.CONFIGURATION_SERVICES_CA_JSON_TAG, Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG, Constants.CONFIGURATION_AUTHORITIES_CA_JSON_TAG, Constants.CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG -> {
 				final String successMessage = "success - key pair successfully generated and stored. [{}, {}]";
 				LOGGER.info(successMessage, electionInputDataPack.getEeid(), Constants.ADMIN_ID);
-				break;
-			default:
-				LOGGER.warn("Unknown Json tag when generating key pair: {}.", name);
-				break;
+			}
+			default -> LOGGER.warn("Unknown Json tag when generating key pair: {}.", name);
 			}
 		} catch (final Exception e) {
 
 			switch (name) {
-			case Constants.CONFIGURATION_ELECTION_CA_JSON_TAG:
+			case Constants.CONFIGURATION_ELECTION_CA_JSON_TAG -> {
 				// log error - Error generating the key pair for the CA Certificate
 				LOGGER.error(ConfigGeneratorLogEvents.GENEECA_ERROR_GENERATING_KEYPAIR_CA_CERTIFICATE.getInfo(), electionInputDataPack.getEeid(),
 						Constants.ADMIN_ID, Constants.ERR_DESC, e.getMessage());
 				throw new GenerateElectionEventCAException(e);
-			case Constants.CONFIGURATION_ADMINBOARD_CA_JSON_TAG:
+			}
+			case Constants.CONFIGURATION_ADMINBOARD_CA_JSON_TAG -> {
 				// log error - Error generating the key pair of the AB
 				LOGGER.error(ConfigGeneratorLogEvents.GENABK_ERROR_GENERATING_KEYPAIR_AB.getInfo(), electionInputDataPack.getEeid(),
 						Constants.ADMIN_ID, Constants.ERR_DESC, e.getMessage());
 				throw new GenerateAdminBoardKeysException(e);
-			default:
-				throw new CreateElectionEventException(e);
+			}
+			default -> throw new CreateElectionEventException(e);
 			}
 		}
 
@@ -105,46 +99,39 @@ public class ElectionCredentialDataPackGenerator extends CredentialDataPackGener
 			dataPack.setCertificate(certificate);
 
 			switch (name) {
-			case Constants.CONFIGURATION_ADMINBOARD_CA_JSON_TAG:
+			case Constants.CONFIGURATION_ADMINBOARD_CA_JSON_TAG ->
 				// log success - AB Certificate correctly generated
-				LOGGER.info(ConfigGeneratorLogEvents.GENABK_SUCCESS_AB_CERTIFICATE_GENERATED.getInfo(), electionInputDataPack.getEeid(),
-						Constants.ADMIN_ID, Constants.CERT_CN, dataPack.getCertificate().getSubjectDn().getCommonName(), Constants.CERT_SN,
-						dataPack.getCertificate().getSerialNumber());
-				break;
-			case Constants.CONFIGURATION_BALLOTBOX_JSON_TAG:
-				LOGGER.info(ConfigGeneratorLogEvents.GENBB_SUCCESS_CERTIFICATE_GENERATED.getInfo(), electionInputDataPack.getEeid(),
-						Constants.ADMIN_ID, Constants.CERT_CN, dataPack.getCertificate().getSubjectDn().getCommonName(), Constants.CERT_SN,
-						dataPack.getCertificate().getSerialNumber());
-				break;
-			case Constants.CONFIGURATION_ELECTION_CA_JSON_TAG:
-			case Constants.CONFIGURATION_SERVICES_CA_JSON_TAG:
-			case Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG:
-			case Constants.CONFIGURATION_AUTHORITIES_CA_JSON_TAG:
-			case Constants.CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG:
+					LOGGER.info(ConfigGeneratorLogEvents.GENABK_SUCCESS_AB_CERTIFICATE_GENERATED.getInfo(), electionInputDataPack.getEeid(),
+							Constants.ADMIN_ID, Constants.CERT_CN, dataPack.getCertificate().getSubjectDn().getCommonName(), Constants.CERT_SN,
+							dataPack.getCertificate().getSerialNumber());
+			case Constants.CONFIGURATION_BALLOTBOX_JSON_TAG ->
+					LOGGER.info(ConfigGeneratorLogEvents.GENBB_SUCCESS_CERTIFICATE_GENERATED.getInfo(), electionInputDataPack.getEeid(),
+							Constants.ADMIN_ID, Constants.CERT_CN, dataPack.getCertificate().getSubjectDn().getCommonName(), Constants.CERT_SN,
+							dataPack.getCertificate().getSerialNumber());
+			case Constants.CONFIGURATION_ELECTION_CA_JSON_TAG, Constants.CONFIGURATION_SERVICES_CA_JSON_TAG, Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG, Constants.CONFIGURATION_AUTHORITIES_CA_JSON_TAG, Constants.CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG -> {
 				final String successMessage = "success - certificate correctly generated. [{}, {}, {}, {}, {}, {}]";
 				LOGGER.info(successMessage, electionInputDataPack.getEeid(), Constants.ADMIN_ID, Constants.CERT_CN,
 						dataPack.getCertificate().getSubjectDn().getCommonName(), Constants.CERT_SN, dataPack.getCertificate().getSerialNumber());
-				break;
-			default:
-				LOGGER.warn("Unknown Json tag when generating certificate: {}.", name);
-				break;
+			}
+			default -> LOGGER.warn("Unknown Json tag when generating certificate: {}.", name);
 			}
 		} catch (final Exception e) {
 
 			switch (name) {
-			case Constants.CONFIGURATION_ADMINBOARD_CA_JSON_TAG:
+			case Constants.CONFIGURATION_ADMINBOARD_CA_JSON_TAG -> {
 				// log error - Error generating the AB certificate
 				LOGGER.info(ConfigGeneratorLogEvents.GENABK_ERROR_GENERATING_AB_CERTIFICATE.getInfo(), electionInputDataPack.getEeid(),
 						Constants.ADMIN_ID, Constants.CERT_CN, dataPack.getCertificate().getSubjectDn().getCommonName(), Constants.CERT_SN,
 						dataPack.getCertificate().getSerialNumber().toString());
 				throw new GenerateAdminBoardKeysException(e);
-			case Constants.CONFIGURATION_BALLOTBOX_JSON_TAG:
+			}
+			case Constants.CONFIGURATION_BALLOTBOX_JSON_TAG -> {
 				LOGGER.info(ConfigGeneratorLogEvents.GENBB_ERROR_GENERATING_CERTIFICATE.getInfo(), electionInputDataPack.getEeid(),
 						Constants.ADMIN_ID, Constants.CERT_CN, dataPack.getCertificate().getSubjectDn().getCommonName(), Constants.CERT_SN,
 						dataPack.getCertificate().getSerialNumber().toString());
 				throw new GenerateAdminBoardKeysException(e);
-			default:
-				throw new CreateElectionEventException(e);
+			}
+			default -> throw new CreateElectionEventException(e);
 			}
 		}
 

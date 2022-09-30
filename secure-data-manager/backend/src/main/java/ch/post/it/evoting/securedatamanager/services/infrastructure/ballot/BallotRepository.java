@@ -8,6 +8,7 @@ import static java.util.Collections.singletonMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.IntStream;
 
 import javax.annotation.PostConstruct;
 
@@ -16,10 +17,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Repository;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import com.orientechnologies.common.exception.OException;
 import com.orientechnologies.orient.core.record.impl.ODocument;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseManager;
@@ -92,6 +98,36 @@ public class BallotRepository extends AbstractEntityRepository {
 			}
 		} catch (final OException e) {
 			throw new DatabaseException("Failed to update related ballot box.", e);
+		}
+	}
+
+	/**
+	 * Updates the ballot options for every contest.
+	 *
+	 * @param ballotId              - identifier of the ballot to be updated
+	 * @param newBallotContestsJson - contests of the ballot
+	 */
+	public void updateBallotContests(final String ballotId, final String newBallotContestsJson) {
+		try {
+			final ODocument ballot = getDocument(ballotId);
+			final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
+			final JsonNode ballotContests = objectMapper.readTree(ballot.toJSON()).get(JsonConstants.BALLOT_CONTESTS);
+			final JsonNode newBallotContests = objectMapper.readTree(newBallotContestsJson);
+
+			IntStream.range(0, ballotContests.size()).forEach(i -> {
+				final JsonNode newBallotOptions = newBallotContests.get(i).get(JsonConstants.BALLOT_OPTIONS);
+				((ObjectNode) ballotContests.get(i)).replace(JsonConstants.BALLOT_OPTIONS, newBallotOptions);
+
+				final JsonNode newBallotAttributes = newBallotContests.get(i).get(JsonConstants.BALLOT_ATTRIBUTES);
+				((ObjectNode) ballotContests.get(i)).replace(JsonConstants.BALLOT_ATTRIBUTES, newBallotAttributes);
+			});
+
+			final String updatedBallotJson = ((ObjectNode) objectMapper.readTree(ballot.toJSON()))
+					.set(JsonConstants.BALLOT_CONTESTS, ballotContests).toString();
+			final ODocument updatedBallot = new ODocument().fromJSON(updatedBallotJson);
+			saveDocument(updatedBallot);
+		} catch (final OException | JsonProcessingException e) {
+			throw new DatabaseException("Failed to update ballot contests.", e);
 		}
 	}
 

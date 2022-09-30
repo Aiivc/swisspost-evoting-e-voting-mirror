@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Base64;
 import java.util.Collections;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -31,8 +32,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
@@ -69,6 +70,18 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 
 		setupComponentLVCCAllowListPayloadService = new SetupComponentLVCCAllowListPayloadService(
 				setupComponentLVCCAllowListPayloadFileRepository);
+	}
+
+	private static SetupComponentLVCCAllowListPayload validLongVoteCastReturnCodesAllowListPayload() {
+		final String lVCC = Base64.getEncoder().encodeToString(new byte[] { 2, 65, 35 });
+		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
+				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Collections.singletonList(lVCC));
+
+		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
+
+		setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
+
+		return setupComponentLVCCAllowListPayload;
 	}
 
 	@Nested
@@ -195,17 +208,6 @@ class SetupComponentLVCCAllowListPayloadServiceTest {
 					ELECTION_EVENT_ID, NON_EXISTING_VERIFICATION_CARD_SET_ID), Throwables.getRootCause(illegalStateException).getMessage());
 		}
 
-	}
-
-	private static SetupComponentLVCCAllowListPayload validLongVoteCastReturnCodesAllowListPayload() {
-		final SetupComponentLVCCAllowListPayload setupComponentLVCCAllowListPayload =
-				new SetupComponentLVCCAllowListPayload(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID, Collections.singletonList("singleElement"));
-
-		byte[] payloadHash = hash.recursiveHash(setupComponentLVCCAllowListPayload);
-
-		setupComponentLVCCAllowListPayload.setSignature(new CryptoPrimitivesSignature(payloadHash));
-
-		return setupComponentLVCCAllowListPayload;
 	}
 
 }

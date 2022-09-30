@@ -1,0 +1,64 @@
+<!--
+  (c) Copyright 2022 Swiss Post Ltd.
+-->
+<!-- Full birthdate authentification -->
+<div class="mt-5" *ngIf="identification === Identification.DATE_OF_BIRTH">
+  <label class="form-label h4" for="dateOfBirth">
+    {{ 'startvoting.dob' | translate }}
+  </label>
+  <div class="input-group input-group-lg">
+    <swp-clearable-input buttonLabel="startvoting.dob.clear">
+      <input
+          id="dateOfBirth"
+          class="form-control form-control-lg form-control-monospace"
+          ngbDatepicker
+          #d="ngbDatepicker"
+          [formControl]="dobOrYob"
+          [class.is-invalid]="showErrors && dobOrYob.invalid"
+          [placeholder]="'datepicker.placeholder' | translate"
+          [inputMask]="dateOfBirthMask"
+          (dateSelect)="setDateOfBirth($event)"
+      >
+    </swp-clearable-input>
+    <button class="btn btn-outline-dark" (click)="d.toggle()" type="button">
+      <swp-icon name="calendar"></swp-icon>
+      <span class="visually-hidden">{{'datepicker.open' | translate}}</span>
+    </button>
+  </div>
+
+  <div
+      id="dateOfBirth-required"
+      class="alert alert-warning mt-3"
+      *ngIf="showErrors && dobOrYob?.invalid"
+  >
+    {{ 'startvoting.validation.dob.required' | translate }}
+  </div>
+</div>
+
+<!-- Year of birth authentification -->
+<div class="mt-5" *ngIf="identification === Identification.YEAR_OF_BIRTH">
+  <label for="yearOfBirth" class="form-label h4">
+    {{ 'startvoting.yob' | translate }}
+  </label>
+
+  <swp-clearable-input buttonLabel="startvoting.yob.clear">
+    <input
+        id="yearOfBirth"
+        class="form-control form-control-lg form-control-monospace"
+        type="text"
+        placeholder="____"
+        aria-describedby="yearOfBirth-required"
+        [formControl]="dobOrYob"
+        [inputMask]="yearOfBirthMask"
+        [class.is-invalid]="showErrors && dobOrYob?.invalid"
+    />
+  </swp-clearable-input>
+
+  <div
+      id="yearOfBirth-required"
+      class="alert alert-warning mt-3"
+      *ngIf="showErrors && dobOrYob?.invalid"
+  >
+    {{ 'startvoting.validation.yob.required' | translate }}
+  </div>
+</div>

@@ -7,6 +7,9 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
+import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 /**
  * Regroups the outputs of the SetupTallyEB algorithm. The outputs are :
@@ -19,12 +22,14 @@ public class SetupTallyEBOutput {
 
 	private final ElGamalMultiRecipientPublicKey electionPublicKey;
 	private final ElGamalMultiRecipientPublicKey electoralBoardPublicKey;
+	private final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs;
 
 	/**
 	 * Constructor for a SetupTallyEBOutput.
 	 *
 	 * @param electionPublicKey       EL<sub>pk</sub>, the election public key. Non-null.
 	 * @param electoralBoardPublicKey EB<sub>pk</sub>, the electoral board public key. Non-null.
+	 * @param electoralBoardSchnorrProofs pi<sub>EB</sub>, the Schnorr proofs of knowledge. Non-null.
 	 * @throws NullPointerException     if any of the input parameters is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
@@ -32,9 +37,11 @@ public class SetupTallyEBOutput {
 	 *                                      <li>the election public key has not the same group as the electoral board keys.</li>
 	 *                                  </ul>
 	 */
-	SetupTallyEBOutput(final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey electoralBoardPublicKey) {
+	SetupTallyEBOutput(final ElGamalMultiRecipientPublicKey electionPublicKey, final ElGamalMultiRecipientPublicKey electoralBoardPublicKey, final
+			GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs) {
 		checkNotNull(electionPublicKey);
 		checkNotNull(electoralBoardPublicKey);
+		checkNotNull(electoralBoardSchnorrProofs);
 		checkArgument(electionPublicKey.size() == electoralBoardPublicKey.size(),
 				"The election public key and the electoral board keys must be of same size.");
 		checkArgument(electionPublicKey.getGroup().equals(electoralBoardPublicKey.getGroup()),
@@ -42,6 +49,7 @@ public class SetupTallyEBOutput {
 
 		this.electionPublicKey = electionPublicKey;
 		this.electoralBoardPublicKey = electoralBoardPublicKey;
+		this.electoralBoardSchnorrProofs = electoralBoardSchnorrProofs;
 	}
 
 	public ElGamalMultiRecipientPublicKey getElectionPublicKey() {
@@ -50,5 +58,9 @@ public class SetupTallyEBOutput {
 
 	public ElGamalMultiRecipientPublicKey getElectoralBoardPublicKey() {
 		return this.electoralBoardPublicKey;
+	}
+
+	public GroupVector<SchnorrProof, ZqGroup> getElectoralBoardSchnorrProofs() {
+		return electoralBoardSchnorrProofs;
 	}
 }

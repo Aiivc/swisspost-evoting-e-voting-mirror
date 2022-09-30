@@ -88,7 +88,7 @@ public class BallotBoxInformationUploadService {
 
 			boolean uploadResultBBInformation = false;
 			try {
-				uploadResultBBInformation = uploadBallotBoxConfiguration(electionEventId, ballotBoxId, ballotId, adminBoardId);
+				uploadResultBBInformation = uploadBallotBoxConfiguration(electionEventId, ballotId, ballotBoxId, adminBoardId);
 			} catch (final IOException e) {
 				LOGGER.error(MessageFormat.format("Error trying to find ballot box configuration to upload for ballot box id {0}, skipping: {1} ",
 						ballotBoxId, e));
@@ -100,11 +100,11 @@ public class BallotBoxInformationUploadService {
 	/**
 	 * Uploads ballot box configuration
 	 */
-	private boolean uploadBallotBoxConfiguration(final String electionEventId, final String ballotBoxId, final String ballotId,
+	private boolean uploadBallotBoxConfiguration(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final String adminBoardId) throws IOException {
 
 		LOGGER.info("Loading the signed ballot box configuration");
-		final JsonObject ballotBoxConfiguration = loadFilesToUpload(electionEventId, ballotBoxId, ballotId);
+		final JsonObject ballotBoxConfiguration = loadFilesToUpload(electionEventId, ballotId, ballotBoxId);
 
 		LOGGER.info("Uploading the signed ballot box configuration");
 		final WebTarget target = ClientBuilder.newClient().target(electionInformationBaseURL + ENDPOINT_BALLOT_BOX_CONTENTS);
@@ -124,12 +124,12 @@ public class BallotBoxInformationUploadService {
 	/**
 	 * Retrieve json files on filesystem to upload
 	 */
-	private JsonObject loadFilesToUpload(final String electionEventId, final String ballotBoxId, final String ballotId) throws IOException {
+	private JsonObject loadFilesToUpload(final String electionEventId, final String ballotId, final String ballotBoxId) throws IOException {
 
 		final JsonFactory jsonFactory = new JsonFactory();
 		final ObjectMapper jsonMapper = new ObjectMapper(jsonFactory);
 
-		final Path ballotBoxConfigurationFilesPath = getCommonPathForConfigurationFiles(electionEventId, ballotBoxId, ballotId);
+		final Path ballotBoxConfigurationFilesPath = getCommonPathForConfigurationFiles(electionEventId, ballotId, ballotBoxId);
 		final JsonNode ballotBoxNode = getBallotBoxSignature(jsonFactory, jsonMapper, ballotBoxConfigurationFilesPath);
 
 		return (Json.createObjectBuilder().add(CONSTANT_BALLOT_BOX_DATA, ballotBoxNode.toString())).build();
@@ -141,7 +141,7 @@ public class BallotBoxInformationUploadService {
 				new File(ballotBoxConfigurationFilesPath.resolve(Constants.CONFIG_FILE_NAME_SIGNED_BALLOTBOX_JSON).toAbsolutePath().toString())));
 	}
 
-	private Path getCommonPathForConfigurationFiles(final String electionEventId, final String ballotBoxId, final String ballotId) {
+	private Path getCommonPathForConfigurationFiles(final String electionEventId, final String ballotId, final String ballotBoxId) {
 		return pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
 				.resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION).resolve(Constants.CONFIG_DIR_NAME_BALLOTS).resolve(ballotId)
 				.resolve(Constants.CONFIG_DIR_NAME_BALLOTBOXES).resolve(ballotBoxId);

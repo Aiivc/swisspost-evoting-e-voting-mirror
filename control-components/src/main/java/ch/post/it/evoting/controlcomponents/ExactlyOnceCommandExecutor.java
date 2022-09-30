@@ -6,10 +6,13 @@ package ch.post.it.evoting.controlcomponents;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
+import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.List;
 import java.util.concurrent.Callable;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
@@ -25,7 +28,10 @@ import ch.post.it.evoting.commandmessaging.CommandService;
 @Service
 public class ExactlyOnceCommandExecutor {
 
+	private static final Logger LOGGER = LoggerFactory.getLogger(ExactlyOnceCommandExecutor.class);
+
 	private final CommandService commandService;
+
 	@Value("${nodeID}")
 	private int nodeId;
 
@@ -49,6 +55,7 @@ public class ExactlyOnceCommandExecutor {
 	@Transactional(propagation = Propagation.REQUIRES_NEW)
 	public byte[] process(final ExactlyOnceCommand exactlyOnceCommand) {
 		checkNotNull(exactlyOnceCommand);
+		final LocalDateTime requestDateTime = LocalDateTime.now();
 		final String correlationId = exactlyOnceCommand.getCorrelationId();
 		final String contextId = exactlyOnceCommand.getContextId();
 		final String context = exactlyOnceCommand.getContext();
@@ -69,6 +76,8 @@ public class ExactlyOnceCommandExecutor {
 			final byte[] requestPayload = identicalCommand.get(0).getRequestPayload();
 			// Check if the identical command request payload is the same as the new request payload.
 			if (Arrays.equals(requestContent, requestPayload)) {
+				LOGGER.warn("Request already processed, returning previously calculated payload. [correlationId: {}, contextId: {}, context: {}]",
+						correlationId, contextId, context);
 				return identicalCommand.get(0).getResponsePayload();
 			} else {
 				final String errorMessage = String.format(
@@ -77,15 +86,13 @@ public class ExactlyOnceCommandExecutor {
 				throw new IllegalStateException(errorMessage);
 			}
 		} else {
-			commandService.saveRequest(commandId, requestContent);
 			try {
 				result = task.call();
 			} catch (Exception e) {
 				throw new IllegalStateException("Failed to obtain response payload", e);
 			}
 
-			// Create and send response message.
-			commandService.saveResponse(commandId, result);
+			commandService.save(commandId, requestContent, requestDateTime, result, LocalDateTime.now());
 			return result;
 		}
 	}

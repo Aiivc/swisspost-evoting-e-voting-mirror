@@ -90,7 +90,7 @@ class VotingCardCredentialDataPackGeneratorTest {
 		when(storesServiceMock.createKeyStore()).thenReturn(cryptoExtendedKeyStoreWithPBKDFMock);
 
 		final Properties credentialsAuthCertificatePropertiesAsString = getCertificateParameters(
-				"certificateProperties/credentialAuthX509Certificate.properties");
+				"sdmConfig/certificateProperties/credentialAuthX509Certificate.properties");
 		final VotingCardCredentialInputDataPack votingCardCredentialInputDataPack = createInputDataPack();
 
 		assertDoesNotThrow(() -> votingCardCredentialDataPackGenerator
@@ -118,7 +118,7 @@ class VotingCardCredentialDataPackGeneratorTest {
 		credentialAuthProperties.setCredentialType(CertificateParameters.Type.SIGN);
 		credentialAuthProperties.setName("credentialAuth");
 		credentialAuthProperties.setParentName("credentialsca");
-		credentialAuthProperties.setPropertiesFile("certificateProperties/credentialAuthX509Certificate.properties");
+		credentialAuthProperties.setPropertiesFile("sdmConfig/certificateProperties/credentialAuthX509Certificate.properties");
 
 		final VotingCardCredentialInputDataPack inputDataPack = new VotingCardCredentialInputDataPack(credentialAuthProperties);
 		inputDataPack.setParentKeyPair(asymmetricService.getKeyPairForSigning());

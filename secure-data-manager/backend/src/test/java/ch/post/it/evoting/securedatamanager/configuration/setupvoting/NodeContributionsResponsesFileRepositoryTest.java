@@ -22,16 +22,16 @@ import org.junit.jupiter.api.Test;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
 @DisplayName("NodeContributionsResponsesFileRepository")
 class NodeContributionsResponsesFileRepositoryTest {
 
 	private static final String WRONG_ID = "0123456789abcdef0123456789abcdef";
-	private static final String ELECTION_EVENT_ID = "970d20971abc4b1bb53e7d98c6e84dee";
-	private static final String VERIFICATION_CARD_SET_ID = "1c007cb1885f47daaaf264d266a1154b";
+	private static final String ELECTION_EVENT_ID = "be658216a38b421b943457846c6a68f9";
+	private static final String VERIFICATION_CARD_SET_ID = "cf6e7db5681b48a19d36ae875b2d532e";
 
 	private static final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 

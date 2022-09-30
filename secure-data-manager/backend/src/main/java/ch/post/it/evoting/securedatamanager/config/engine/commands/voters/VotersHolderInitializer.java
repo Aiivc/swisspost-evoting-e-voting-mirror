@@ -29,7 +29,7 @@ import ch.post.it.evoting.cryptolib.extendedkeystore.cryptoapi.CryptoAPIExtended
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.domain.election.helpers.ReplacementsHolder;
-import ch.post.it.evoting.securedatamanager.EncryptionParametersService;
+import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.config.commons.config.exceptions.CreateVotingCardSetException;
 import ch.post.it.evoting.securedatamanager.config.commons.domain.common.ConfigurationInput;
@@ -49,14 +49,14 @@ public class VotersHolderInitializer {
 
 	private final KeyStoreService storesService;
 
-	private final EncryptionParametersService encryptionParametersService;
+	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
 
 	public VotersHolderInitializer(final ConfigurationInputReader configurationInputReader, final X509CertificateLoader x509CertificateLoader,
-			final KeyStoreService storesService, final EncryptionParametersService encryptionParametersService) {
+			final KeyStoreService storesService, final EncryptionParametersPayloadService encryptionParametersPayloadService) {
 		this.configurationInputReader = configurationInputReader;
 		this.x509CertificateLoader = x509CertificateLoader;
 		this.storesService = storesService;
-		this.encryptionParametersService = encryptionParametersService;
+		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 
 	}
 
@@ -157,7 +157,7 @@ public class VotersHolderInitializer {
 		votingCardSetCredentialInputDataPack.setStartDate(startValidityPeriod);
 		votingCardSetCredentialInputDataPack.setEndDate(endValidityPeriod);
 
-		final GqGroup encryptionGroup = encryptionParametersService.load(holder.getEeid());
+		final GqGroup encryptionGroup = encryptionParametersPayloadService.loadEncryptionGroup(holder.getEeid());
 		final EncryptionParameters encryptionParameters = new EncryptionParameters(encryptionGroup.getP().toString(),
 				encryptionGroup.getQ().toString(), encryptionGroup.getGenerator().getValue().toString());
 

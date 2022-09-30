@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.security.SecureRandom;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -137,6 +138,28 @@ class CommandServiceTest {
 		final byte[] responsePayload = new byte[10];
 		secureRandom.nextBytes(responsePayload);
 		assertThrows(IllegalStateException.class, () -> commandService.saveResponse(commandIdOneNodeOne, responsePayload));
+
+	}
+
+
+	@Test
+	void saveSuccessfully() {
+		final CommandId commandIdOneNodeOne = CommandId.builder()
+				.contextId(CONTEXT_ID_ONE)
+				.context(CONTEXT_KEY_GENERATION)
+				.correlationId(CORRELATION_ID_THREE)
+				.nodeId(NODE_ID_ONE)
+				.build();
+
+		final byte[] requestPayload = new byte[10];
+		secureRandom.nextBytes(requestPayload);
+		final LocalDateTime requestDateTime = LocalDateTime.now();
+		final byte[] responsePayload = new byte[10];
+		secureRandom.nextBytes(responsePayload);
+		final LocalDateTime responseDateTime = LocalDateTime.now();
+
+		final Command command = commandService.save(commandIdOneNodeOne, requestPayload, requestDateTime, responsePayload, responseDateTime);
+		assertNotNull(command.getResponsePayload());
 
 	}
 

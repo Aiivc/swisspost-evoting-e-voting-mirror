@@ -93,8 +93,8 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 	}
 
 	/**
-	 * In this implementation of {@link GroupElement}, the multiply operation returns ZpSubgroupElement whose value is {@code (this * element) mod
-	 * p}.
+	 * In this implementation of {@link GroupElement}, the multiply operation returns ZpSubgroupElement whose value is
+	 * {@code (this * element) mod p}.
 	 *
 	 * @return {@code (this * element) mod p}.
 	 * @throws GeneralCryptoLibException if {@code element} is not valid.
@@ -107,8 +107,8 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 	}
 
 	/**
-	 * In this implementation of {@link GroupElement}, the exponentiate operation returns ZpSubgroupElement whose value is {@code
-	 * (this<sup>exponent</sup>) mod p}.
+	 * In this implementation of {@link GroupElement}, the exponentiate operation returns ZpSubgroupElement whose value is
+	 * {@code (this<sup>exponent</sup>) mod p}.
 	 *
 	 * @return {@code (this<sup>exponent</sup>) mod p}.
 	 * @throws GeneralCryptoLibException if {@code exponent} is not valid.
@@ -203,16 +203,14 @@ public final class ZpGroupElement extends AbstractJsonSerializable implements Gr
 
 		Validate.notNull(groupElement, "Zp group element");
 
-		final ZpGroupElement zpSubgroupElement;
-		if (groupElement instanceof ZpGroupElement) {
-			zpSubgroupElement = (ZpGroupElement) groupElement;
+		if (groupElement instanceof ZpGroupElement zpSubgroupElement) {
+			if (!q.equals(zpSubgroupElement.getQ()) && !p.equals(zpSubgroupElement.getP())) {
+				throw new GeneralCryptoLibException("Operations can only be performed on group elements which are members of the same group");
+			}
 		} else {
 			throw new GeneralCryptoLibException("This Zp group element is not a member of a Zp subgroup.");
 		}
 
-		if (!q.equals(zpSubgroupElement.getQ()) && !p.equals(zpSubgroupElement.getP())) {
-			throw new GeneralCryptoLibException("Operations can only be performed on group elements which are members of the same group");
-		}
 	}
 
 	private void validateReceivedExponent(final Exponent exponent) throws GeneralCryptoLibException {

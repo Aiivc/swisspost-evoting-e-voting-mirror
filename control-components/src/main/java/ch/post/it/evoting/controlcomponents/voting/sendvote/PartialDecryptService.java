@@ -23,9 +23,11 @@ import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -85,14 +87,18 @@ public class PartialDecryptService {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
-		final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardService.getVerificationCardEntity(verificationCardId)
+				.getVerificationCardSetEntity();
+		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSetEntity);
 
-		validateVoteIsAllowed(electionEventId, verificationCardId, LocalDateTime::now);
+		validateVoteIsAllowed(electionEventId, verificationCardId, LocalDateTime::now, ballotBox);
 
 		LOGGER.debug("Starting partial decryption of partial Choice Return Codes. [contextIds: {}]", contextIds);
 
 		// Verify the encrypted vote's zero-knowledge proofs.
-		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, gqGroup);
+		final PrimesMappingTable primesMappingTable = ballotBoxService.getBallotBoxPrimesMappingTable(verificationCardSetEntity);
+		final VerifyBallotCCRContext verifyBallotCCRContext = new VerifyBallotCCRContext(nodeId, electionEventId, verificationCardSetId,
+				primesMappingTable);
 
 		final GqElement verificationCardPublicKey = verificationCardService.getVerificationCard(verificationCardId).verificationCardPublicKey()
 				.get(0);
@@ -114,7 +120,7 @@ public class PartialDecryptService {
 				.setPlaintextEqualityProof(encryptedVerifiableVote.plaintextEqualityProof())
 				.build();
 
-		if (!verifyBallotCCRAlgorithm.verifyBallotCCR(context, input)) {
+		if (!verifyBallotCCRAlgorithm.verifyBallotCCR(verifyBallotCCRContext, input)) {
 			LOGGER.error("The client's encrypted vote zero-knowledge proofs are invalid. [contextIds: {}]", contextIds);
 			throw new IllegalStateException("The client's encrypted vote zero-knowledge proofs are invalid.");
 		}
@@ -125,6 +131,9 @@ public class PartialDecryptService {
 				.getCcrjReturnCodesKeys(electionEventId).ccrjChoiceReturnCodesEncryptionKeyPair();
 
 		// Perform partial decryption of the encrypted partial Choice Return codes.
+		final ReturnCodesNodeContext partialDecryptPCCContext = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId,
+				encryptedVerifiableVote.encryptedVote().getGroup());
+
 		final PartialDecryptPCCInput partialDecryptPCCInput = new PartialDecryptPCCInputBuilder()
 				.setVerificationCardId(verificationCardId)
 				.setEncryptedVote(encryptedVerifiableVote.encryptedVote())
@@ -133,7 +142,8 @@ public class PartialDecryptService {
 				.setCcrjChoiceReturnCodesEncryptionPublicKey(ccrjChoiceReturnCodesEncryptionKeyPair.getPublicKey())
 				.setCcrjChoiceReturnCodesEncryptionSecretKey(ccrjChoiceReturnCodesEncryptionKeyPair.getPrivateKey())
 				.createPartialDecryptPCCInput();
-		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCAlgorithm.partialDecryptPCC(context, partialDecryptPCCInput);
+		final PartialDecryptPCCOutput partialDecryptPCCOutput = partialDecryptPCCAlgorithm.partialDecryptPCC(partialDecryptPCCContext,
+				partialDecryptPCCInput);
 
 		LOGGER.info("Successfully partially decrypted the encrypted partial Choice Return Codes. [contextIds: {}]", contextIds);
 
@@ -144,10 +154,10 @@ public class PartialDecryptService {
 	}
 
 	@VisibleForTesting
-	void validateVoteIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now) {
+	void validateVoteIsAllowed(final String electionEventId, final String verificationCardId, final Supplier<LocalDateTime> now,
+			final BallotBoxEntity ballotBox) {
+
 		final ElectionContextEntity electionContextEntity = electionContextService.getElectionContextEntity(electionEventId);
-		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(
-				verificationCardService.getVerificationCardEntity(verificationCardId).getVerificationCardSetEntity());
 
 		final LocalDateTime electionStartTime = electionContextEntity.getStartTime();
 		final LocalDateTime electionEndTime = electionContextEntity.getFinishTime();

@@ -43,13 +43,4 @@ public class EaPlatformCaEntity extends PlatformCAEntity {
 	public Long getId() {
 		return id;
 	}
-
-	/**
-	 * Sets the identifier for this entity..
-	 *
-	 * @param id New value of The identifier for this entity..
-	 */
-	public void setId(Long id) {
-		this.id = id;
-	}
 }

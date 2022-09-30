@@ -1,7 +1,7 @@
 {
   "encryptionGroup": {
-	"p": "0x3B",
-	"q": "0x1D",
+	"p": "0xB",
+	"q": "0x5",
 	"g": "0x3"
   },
   "encryptedVerifiableVote": {
@@ -11,38 +11,37 @@
 	  "verificationCardId": "dd4063884c144446a6dfb63c42eb9e86"
 	},
 	"encryptedVote": {
-	  "gamma": "0x23",
+	  "gamma": "0x4",
 	  "phis": [
-		"0x39",
-		"0x4"
+		  "0x3",
+		  "0x5"
 	  ]
 	},
 	"exponentiatedEncryptedVote": {
-	  "gamma": "0x2E",
+	  "gamma": "0x4",
 	  "phis": [
-		"0x7"
+		  "0x3"
 	  ]
 	},
 	"encryptedPartialChoiceReturnCodes": {
 	  "gamma": "0x4",
 	  "phis": [
-		"0x11",
-		"0x15"
+		  "0x3",
+		  "0x5"
 	  ]
 	},
 	"exponentiationProof": {
-	  "e": "0xB",
-	  "z": "0x1C"
+	  "e": "0x2",
+	  "z": "0x3"
 	},
 	"plaintextEqualityProof": {
-	  "e": "0x15",
+	  "e": "0x2",
 	  "z": [
-		"0x9",
-		"0x1"
+		  "0x2",
+		  "0x3"
 	  ]
 	}
   },
-  "requestId": "4",
   "signature": {
 	"signatureContents": "LcGbYRWDKHOuep1txPMmJtJDlOyJ3eCKJCjvtyMaNvU="
   }

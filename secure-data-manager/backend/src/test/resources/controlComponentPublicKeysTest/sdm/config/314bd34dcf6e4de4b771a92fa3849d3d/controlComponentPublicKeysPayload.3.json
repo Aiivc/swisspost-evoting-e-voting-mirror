@@ -7,25 +7,31 @@
 	"electionEventId": "314bd34dcf6e4de4b771a92fa3849d3d",
 	"controlComponentPublicKeys": {
 		"nodeId": 3,
-		"ccrChoiceReturnCodesEncryptionPublicKey": [
+		"ccrjChoiceReturnCodesEncryptionPublicKey": [
 			"0x5",
 			"0x1B",
 			"0x4"
 		],
-		"ccmElectionPublicKey": [
+		"ccrjSchnorrProofs": [
+			{
+				"_e": "0x2",
+				"_z": "0x2"
+			},
+			{
+				"_e": "0x2",
+				"_z": "0x2"
+			},
+			{
+				"_e": "0x2",
+				"_z": "0x2"
+			}
+		],
+		"ccmjElectionPublicKey": [
 			"0x9",
 			"0x16",
 			"0x29"
 		],
-		"schnorrProofs": [
-			{
-				"_e": "0x2",
-				"_z": "0x2"
-			},
-			{
-				"_e": "0x2",
-				"_z": "0x2"
-			},
+		"ccmjSchnorrProofs": [
 			{
 				"_e": "0x2",
 				"_z": "0x2"

@@ -9,7 +9,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.util.ArrayList;
+import java.util.TreeMap;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.ws.rs.client.Entity;
@@ -28,6 +28,10 @@ import org.mockito.Mockito;
 import org.mockito.MockitoAnnotations;
 import org.slf4j.Logger;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
@@ -57,6 +61,9 @@ class ReturnCodesMappingTableResourceTest extends JerseyTest {
 	@Mock
 	VoteVerificationAdminClient voteVerificationAdminClient;
 
+	@Mock
+	ObjectMapper objectMapper;
+
 	@InjectMocks
 	ReturnCodesMappingTableResource returnCodesMappingTableResource;
 
@@ -77,13 +84,21 @@ class ReturnCodesMappingTableResourceTest extends JerseyTest {
 		when(voteVerificationAdminClient
 				.saveReturnCodesMappingTable(eq(electionEventId), eq(verificationCardSetId), any(), any(), any(), eq(X_FORWARDER_VALUE), eq(trackId)))
 				.thenReturn(callMock);
+		when(objectMapper.writeValueAsBytes(any())).thenReturn(new byte[] { 1, 2 });
+
+		final SetupComponentCMTablePayload request = new SetupComponentCMTablePayload.Builder()
+				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
+				.setReturnCodesMappingTable(new TreeMap<>())
+				.setSignature(new CryptoPrimitivesSignature(new byte[] { 1, 21 }))
+				.build();
 
 		final int status = target(
 				"/vv/api/v1/configuration/returncodesmappingtable/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
 				.resolveTemplate("electionEventId", electionEventId)
 				.resolveTemplate("verificationCardSetId", verificationCardSetId)
 				.request()
-				.post(Entity.entity(new ArrayList<>(), MediaType.APPLICATION_JSON_TYPE))
+				.post(Entity.entity(request, MediaType.APPLICATION_JSON_TYPE))
 				.getStatus();
 
 		assertEquals(200, status);
@@ -100,6 +115,7 @@ class ReturnCodesMappingTableResourceTest extends JerseyTest {
 				bind(trackIdGenerator).to(TrackIdGenerator.class);
 				bind(servletRequest).to(HttpServletRequest.class);
 				bind(voteVerificationAdminClient).to(VoteVerificationAdminClient.class);
+				bind(objectMapper).to(ObjectMapper.class);
 			}
 		};
 		forceSet(TestProperties.CONTAINER_PORT, "0");

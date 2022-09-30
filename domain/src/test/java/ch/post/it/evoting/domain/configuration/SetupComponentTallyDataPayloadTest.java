@@ -23,10 +23,8 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.domain.SerializationUtils;
 
 class SetupComponentTallyDataPayloadTest {
@@ -39,12 +37,11 @@ class SetupComponentTallyDataPayloadTest {
 
 	@BeforeAll
 	static void setupAll() throws JsonProcessingException {
-
 		// Create payload.
 		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxAlias = random.genRandomBase16String(32).toLowerCase();
 		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
-		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		final List<String> verificationCardIds = List.of(
 				random.genRandomBase16String(32).toLowerCase(),
 				random.genRandomBase16String(32).toLowerCase(),
@@ -53,12 +50,9 @@ class SetupComponentTallyDataPayloadTest {
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());
-		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genPrimeMember();
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", encodedVotingOption)));
 
-		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, encryptionGroup,
-				verificationCardIds, verificationCardPublicKeys, primesMappingTable);
+		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, ballotBoxAlias, encryptionGroup,
+				verificationCardIds, verificationCardPublicKeys);
 
 		final byte[] payloadHash = hash.recursiveHash(setupComponentTallyDataPayload);
 
@@ -69,11 +63,12 @@ class SetupComponentTallyDataPayloadTest {
 		rootNode = mapper.createObjectNode();
 		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(electionEventId)));
 		rootNode.set("verificationCardSetId", mapper.readTree(mapper.writeValueAsString(verificationCardSetId)));
+		rootNode.set("ballotBoxAlias", mapper.readTree(mapper.writeValueAsString(ballotBoxAlias)));
 		rootNode.set("encryptionGroup", mapper.readTree(mapper.writeValueAsString(encryptionGroup)));
 		rootNode.set("verificationCardIds", mapper.readTree(mapper.writeValueAsString(verificationCardIds)));
 		rootNode.set("verificationCardPublicKeys", mapper.readTree(mapper.writeValueAsString(verificationCardPublicKeys)));
-		rootNode.set("primesMappingTable", mapper.readTree(mapper.writeValueAsString(primesMappingTable)));
 		rootNode.set("signature", mapper.readTree(mapper.writeValueAsString(signature)));
+
 	}
 
 	@Test

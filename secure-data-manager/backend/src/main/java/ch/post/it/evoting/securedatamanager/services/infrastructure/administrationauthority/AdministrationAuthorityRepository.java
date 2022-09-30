@@ -7,6 +7,8 @@ import javax.annotation.PostConstruct;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import ch.post.it.evoting.securedatamanager.services.domain.model.administrationauthority.AdministrationAuthority;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.AbstractEntityRepository;
@@ -16,6 +18,7 @@ import ch.post.it.evoting.securedatamanager.services.infrastructure.DatabaseMana
  * Implementation of operations with election event.
  */
 @Repository
+@Transactional(propagation = Propagation.MANDATORY)
 public class AdministrationAuthorityRepository extends AbstractEntityRepository {
 
 	/**

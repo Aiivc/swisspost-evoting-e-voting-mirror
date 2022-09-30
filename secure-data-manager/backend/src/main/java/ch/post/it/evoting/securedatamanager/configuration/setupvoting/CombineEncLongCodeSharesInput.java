@@ -4,12 +4,14 @@
 
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
+import java.util.Set;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -19,9 +21,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
  * Regroups the inputs needed by the CombineEncLongCodeShares algorithm.
  *
  * <ul>
- *    <li>C<sub>expPCC</sub>, the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes.</li>
- *    <li>C<sub>expCK</sub>, the Matrix of exponentiated, encrypted, hashed Confirmation Keys.</li>
- *    <li>vc, the List of Verification card ids.</li>
+ *    <li>C<sub>expPCC</sub>, the matrix of exponentiated, encrypted, hashed partial Choice Return Codes. Must be non-null.</li>
+ *    <li>C<sub>expCK</sub>, the matrix of exponentiated, encrypted, hashed Confirmation Keys. Must be non-null.</li>
+ *    <li>vc, the list of verification card ids.</li>
  * </ul>
  **/
 public class CombineEncLongCodeSharesInput {
@@ -69,7 +71,7 @@ public class CombineEncLongCodeSharesInput {
 		}
 
 		public Builder setVerificationCardIds(final List<String> verificationCardIds) {
-			this.verificationCardIds = verificationCardIds != null ? List.copyOf(verificationCardIds) : null;
+			this.verificationCardIds = verificationCardIds;
 			return this;
 		}
 
@@ -79,78 +81,64 @@ public class CombineEncLongCodeSharesInput {
 		 * @throws NullPointerException      if any of the fields is null.
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
-		 *                                     <li>The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have exactly four columns.</li>
-		 *                                     <li>The Matrix of exponentiated, encrypted, hashed Confirmation Keys does not have exactly four columns.</li>
-		 *                                     <li>The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have any rows.</li>
-		 *                                     <li>The Matrix of exponentiated, encrypted, hashed Confirmation Keys does not have any rows.</li>
-		 *                                     <li>The exponentiated, encrypted, hashed partial Choice Return Codes Matrix and exponentiated, encrypted, hashed Confirmation Keys Matrix
+		 *                                     <li>The matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have exactly four columns.</li>
+		 *                                     <li>The matrix of exponentiated, encrypted, hashed Confirmation Keys does not have exactly four columns.</li>
+		 *                                     <li>The matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have any rows.</li>
+		 *                                     <li>The matrix of exponentiated, encrypted, hashed Confirmation Keys does not have any rows.</li>
+		 *                                     <li>The exponentiated, encrypted, hashed partial Choice Return Codes matrix and exponentiated, encrypted, hashed Confirmation Keys matrix
 		 *                                     do not have the same number of rows.</li>
 		 *                                     <li>The Vector of verification card ids does not have the same size as the number of rows of the matrix's</li>
 		 *                                     <li>All inputs do not have the same Gq group.</li>
 		 *                                   </ul>
-		 * @throws FailedValidationException if any of the Vector of verification card ids does not comply with the required UUID format.
+		 * @throws FailedValidationException if any verification card id does not comply with the required UUID format.
 		 */
 		public CombineEncLongCodeSharesInput build() {
+			checkNotNull(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix);
+			checkNotNull(exponentiatedEncryptedHashedConfirmationKeysMatrix);
+			checkNotNull(verificationCardIds);
 
-			final int NUM_COLUMNS = 4;
-			final int EXPONENTIATED_ENCRYPTED_CONFIRMATION_KEYS_CIPHERTEXT_SIZE = 1;
-
-			checkNotNull(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix,
-					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes must not be null.");
-			checkNotNull(exponentiatedEncryptedHashedConfirmationKeysMatrix,
-					"The Matrix of exponentiated, encrypted, hashed Confirmation Keys must not be null.");
-			checkNotNull(verificationCardIds,
-					"The Vector of verification card ids must not be null.");
-
-			verificationCardIds.forEach(Validations::validateUUID);
+			final List<String> verificationCardIdsCopy = List.copyOf(verificationCardIds);
+			verificationCardIdsCopy.forEach(Validations::validateUUID);
+			checkArgument(Set.copyOf(verificationCardIdsCopy).size() == verificationCardIdsCopy.size(),
+					"The verification card id list must not have duplicates.");
+			checkArgument(!verificationCardIdsCopy.isEmpty(), "The vector of verification card Ids must have at least one element.");
 
 			// Size checks.
-			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns() == NUM_COLUMNS,
-					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes must have exactly %s columns. [cols: %s].",
-					NUM_COLUMNS, exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns());
-			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns() == NUM_COLUMNS,
-					"The Matrix of exponentiated, encrypted, hashed Confirmation Keys must have exactly %s columns. [cols: %s].",
-					NUM_COLUMNS, exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns());
+			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns()
+							== exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns(),
+					"C_expPCC and C_expCK must have the same number of columns.");
+			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns() == NODE_IDS.size(),
+					"The matrix of exponentiated, encrypted, hashed partial Choice Return Codes does not have the expected number of columns. [expected: %s, actual: %s]",
+					NODE_IDS.size(), exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numColumns());
+			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns() == NODE_IDS.size(),
+					"The matrix of exponentiated, encrypted, hashed Confirmation Keys does not have the expected number of columns. [expected: %s, actual: %s]",
+					NODE_IDS.size(), exponentiatedEncryptedHashedConfirmationKeysMatrix.numColumns());
 
-			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows() > 0,
-					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes must have more than zero rows.");
-			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.numRows() > 0,
-					"The Matrix of exponentiated, encrypted, hashed Confirmation Keys must have more than zero rows.");
-			checkArgument(!verificationCardIds.isEmpty(),
-					"The Vector of verification card Ids must have more than zero elements.");
-
-			checkArgument(
-					exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows()
+			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows()
 							== exponentiatedEncryptedHashedConfirmationKeysMatrix.numRows(),
-					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes and Matrix of exponentiated, encrypted, hashed "
-							+ "Confirmation Keys must have the same number of rows. [rows: 1): %s, 2): %s]",
-					exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows(),
-					exponentiatedEncryptedHashedConfirmationKeysMatrix.numRows());
-			checkArgument(
-					exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows() == verificationCardIds.size(),
-					"The Matrix of exponentiated, encrypted, hashed partial Choice Return Codes and Vector of Verification Card Ids must have the "
-							+ "same number of rows. [rows: 1): %s, 2): %s]",
-					exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows(),
-					verificationCardIds.size());
+					"C_expPCC and C_expCK must have the same number of rows.");
+			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows() > 0,
+					"The matrix of exponentiated, encrypted, hashed partial Choice Return Codes must have at least one row.");
+			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.numRows() > 0,
+					"The matrix of exponentiated, encrypted, hashed Confirmation Keys must have at least one row.");
+			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.numRows() == verificationCardIdsCopy.size(),
+					"The number of rows of each matrix C_expPCC and C_expCK must be equal to the number of verification card ids.");
 
 			final int ciphertextSize = exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.get(0, 0).size();
-
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.rowStream()
-							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhis().size() != ciphertextSize)),
-					"The size of each of the ciphertexts in the Matrix of exponentiated, encrypted, hashed partial Choice Return Codes must be the same.");
+							.allMatch(columns -> columns.stream().allMatch(ciphertext -> ciphertext.size() == ciphertextSize)),
+					"All ciphertext in the matrix of exponentiated, encrypted, hashed partial Choice Return Codes must have the same size.");
 
 			checkArgument(exponentiatedEncryptedHashedConfirmationKeysMatrix.rowStream()
-							.noneMatch(cols -> cols.stream().anyMatch(c -> c.getPhis().size() != EXPONENTIATED_ENCRYPTED_CONFIRMATION_KEYS_CIPHERTEXT_SIZE)),
-					"The size of each of the ciphertexts in the Matrix of exponentiated, encrypted, hashed Confirmation Keys must be %s.",
-					EXPONENTIATED_ENCRYPTED_CONFIRMATION_KEYS_CIPHERTEXT_SIZE);
+							.allMatch(columns -> columns.stream().allMatch(ciphertext -> ciphertext.size() == 1)),
+					"All ciphertext in the matrix of exponentiated, encrypted, hashed Confirmation Keys must be of size 1.");
 
 			// Cross group checks.
 			checkArgument(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix.getGroup()
-					.equals(exponentiatedEncryptedHashedConfirmationKeysMatrix.getGroup()), "All input must have the same Gq group.");
+					.equals(exponentiatedEncryptedHashedConfirmationKeysMatrix.getGroup()), "All input must have the same encryption group.");
 
 			return new CombineEncLongCodeSharesInput(exponentiatedEncryptedHashedPartialChoiceReturnCodesMatrix,
-					exponentiatedEncryptedHashedConfirmationKeysMatrix,
-					verificationCardIds);
+					exponentiatedEncryptedHashedConfirmationKeysMatrix, verificationCardIdsCopy);
 		}
 	}
 }

@@ -124,14 +124,6 @@ function MathematicalService(options) {
                 checkNumberLength(q, 224, type, 'Q');
                 break;
 
-            case groupType.QR_2048:
-                checkNumberLength(q, 2047, type, 'Q');
-                if (!p.equals(q.multiply(TWO).add(ONE))) {
-                    throw new TypeError(
-                        'Expected P to equal 2Q + 1 for group type ' + type);
-                }
-                break;
-
             case groupType.QR_3072:
                 checkNumberLength(q, 3071, type, 'Q');
                 if (!p.equals(q.multiply(TWO).add(ONE))) {

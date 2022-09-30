@@ -29,35 +29,28 @@ public enum MutuallyExclusiveCommand {
 
 		@Override
 		public Option generateOption() {
-			return Option.builder("h").longOpt("help").desc("Prints help.").build();
+			return Option.builder("h")
+					.longOpt("help")
+					.desc("Prints help.")
+					.build();
 		}
 	},
-	GEN_ENCRYPTION_PARAM("genEncryptionParameters") {
+	GEN_ENCRYPTION_AND_PRIMES_PARAM("encryptionParameters") {
 		@Override
 		public List<CommandParameter> getCommandParameters() {
 			final List<CommandParameter> commandParams = new ArrayList<>();
-			Collections.addAll(commandParams, CommandParameter.P12_PATH, CommandParameter.SEED_PATH, CommandParameter.SEED_SIG_PATH,
-					CommandParameter.TRUSTED_CA_PATH, CommandParameter.OUT);
-			return commandParams;
-		}
-
-		@Override
-		public Option generateOption() {
-			return Option.builder(getCommandName()).longOpt("generatePreConfiguration").desc("generates the pre-configuration.").build();
-		}
-	},
-	GEN_PRIME_GROUP_MEMBERS("primeGroupMembers") {
-		@Override
-		public List<CommandParameter> getCommandParameters() {
-			final List<CommandParameter> commandParams = new ArrayList<>();
-			Collections.addAll(commandParams, CommandParameter.P12_PATH, CommandParameter.ENCRYPTION_PARAMS, CommandParameter.TRUSTED_CA_PATH,
+			Collections.addAll(commandParams,
+					CommandParameter.SEED_PATH,
 					CommandParameter.OUT);
 			return commandParams;
 		}
 
 		@Override
 		public Option generateOption() {
-			return Option.builder(getCommandName()).longOpt("primeGroupMembers").desc("generates the a list of prime group members.").build();
+			return Option.builder(getCommandName())
+					.longOpt("genEncryptionParametersAndPrimes")
+					.desc("generates the pre-configuration parameters.")
+					.build();
 		}
 	},
 	GEN_KEY_STORE("keystore") {
@@ -73,7 +66,7 @@ public enum MutuallyExclusiveCommand {
 
 		@Override
 		public Option generateOption() {
-			return Option.builder(getCommandName()).longOpt("keystore")
+			return Option.builder(getCommandName())
 					.desc("generates the key store containing a private key, the password file to open it and the certificate matching the key.")
 					.build();
 		}

@@ -18,44 +18,31 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 public class ControlComponentlVCCSharePayloadDeserializer extends JsonDeserializer<ControlComponentlVCCSharePayload> {
 
 	@Override
-	public ControlComponentlVCCSharePayload deserialize(final JsonParser parser, final DeserializationContext context)
-			throws IOException {
+	public ControlComponentlVCCSharePayload deserialize(final JsonParser parser, final DeserializationContext context) throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 
 		final JsonNode node = mapper.readTree(parser);
 
-		final boolean isVerified = node.get("isVerified").asBoolean();
+		final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
+		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
+		final String verificationCardId = mapper.readValue(node.get("verificationCardId").toString(), String.class);
+		final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
+
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
 		final GqGroup encryptionGroup = mapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
-		final ConfirmationKey confirmationKey = mapper.reader().withAttribute("group", encryptionGroup)
+
+		final ConfirmationKey confirmationKey = mapper.reader()
+				.withAttribute("group", encryptionGroup)
 				.readValue(node.get("confirmationKey"), ConfirmationKey.class);
+		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		if (isVerified) {
-			final LongVoteCastReturnCodesShare share = mapper.reader().withAttribute("group", encryptionGroup)
-					.readValue(node.get("longVoteCastReturnCodesShare"), LongVoteCastReturnCodesShare.class);
+		final boolean isVerified = node.get("isVerified").asBoolean();
+		final LongVoteCastReturnCodesShare share = isVerified ?
+				mapper.reader().withAttribute("group", encryptionGroup)
+						.readValue(node.get("longVoteCastReturnCodesShare"), LongVoteCastReturnCodesShare.class) :
+				null;
 
-			final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
-
-			final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
-			final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
-			final String verificationCardId = mapper.readValue(node.get("verificationCardId").toString(), String.class);
-			final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
-
-			return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
-					verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey, signature);
-		} else {
-			final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
-
-			final String electionEventId = mapper.readValue(node.get("electionEventId").toString(), String.class);
-			final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
-			final String verificationCardId = mapper.readValue(node.get("verificationCardId").toString(), String.class);
-			final int nodeId = mapper.readValue(node.get("nodeId").toString(), Integer.class);
-
-			final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload = new ControlComponentlVCCSharePayload(encryptionGroup,
-					electionEventId,
-					verificationCardSetId, verificationCardId, nodeId, confirmationKey, isVerified);
-			controlComponentlVCCSharePayload.setSignature(signature);
-			return controlComponentlVCCSharePayload;
-		}
+		return new ControlComponentlVCCSharePayload(electionEventId, verificationCardSetId,
+				verificationCardId, nodeId, encryptionGroup, share, isVerified, confirmationKey, signature);
 	}
 }

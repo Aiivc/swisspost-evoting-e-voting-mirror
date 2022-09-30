@@ -21,34 +21,26 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
-import ch.post.it.evoting.cryptoprimitives.domain.mixnet.exceptions.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.SerializationUtils;
-import ch.post.it.evoting.domain.configuration.PrimesMappingTable;
-import ch.post.it.evoting.domain.configuration.PrimesMappingTableEntry;
 import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.PathResolver;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith(SystemStubsExtension.class)
+@SecurityLevelTestingOnly
 @DisplayName("A SetupComponentTallyDataPayloadFileRepository")
 class SetupComponentTallyDataPayloadFileRepositoryTest {
 	private static final Random random = RandomFactory.createRandom();
@@ -61,14 +53,10 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 	private static ObjectMapper objectMapper;
 	private static SetupComponentTallyDataPayloadFileRepository setupComponentTallyDataPayloadFileRepository;
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
 	@BeforeAll
 	static void setUpAll(
 			@TempDir
 			final Path tempDir) throws IOException {
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
 
 		objectMapper = DomainObjectMapper.getNewInstance();
 
@@ -86,7 +74,6 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 	private static SetupComponentTallyDataPayload validSetupComponentTallyDataPayload(final String electionEventId,
 			final String verificationCardSetId) {
 		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
-		final GqGroupGenerator gqGroupGenerator = new GqGroupGenerator(encryptionGroup);
 		final List<String> verificationCardIds = List.of(
 				random.genRandomBase16String(32).toLowerCase(),
 				random.genRandomBase16String(32).toLowerCase(),
@@ -95,12 +82,10 @@ class SetupComponentTallyDataPayloadFileRepositoryTest {
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());
-		final PrimeGqElement encodedVotingOption = gqGroupGenerator.genPrimeMember();
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", encodedVotingOption)));
 
+		final String ballotBoxAlias = random.genRandomBase16String(32).toLowerCase();
 		final SetupComponentTallyDataPayload setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId,
-				verificationCardSetId, encryptionGroup, verificationCardIds, verificationCardPublicKeys, primesMappingTable);
+				verificationCardSetId, ballotBoxAlias, encryptionGroup, verificationCardIds, verificationCardPublicKeys);
 
 		final byte[] payloadHash = hashService.recursiveHash(setupComponentTallyDataPayload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);

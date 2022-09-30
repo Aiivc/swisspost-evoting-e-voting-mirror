@@ -99,9 +99,9 @@ class EncryptedLongReturnCodeSharesServiceTest extends VotingCardSetServiceTestB
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
 
 		assertAll(() -> assertDoesNotThrow(() -> votingCardSetDownloadService.download(VOTING_CARD_SET_ID, ELECTION_EVENT_ID)),
-				() -> assertTrue(exists(folder.resolve(Constants.CONFIG_FILE_NAME_NODE_CONTRIBUTIONS + ".0" + Constants.JSON))),
-				() -> assertTrue(exists(folder.resolve(Constants.CONFIG_FILE_NAME_NODE_CONTRIBUTIONS + ".1" + Constants.JSON))),
-				() -> assertTrue(exists(folder.resolve(Constants.CONFIG_FILE_NAME_NODE_CONTRIBUTIONS + ".2" + Constants.JSON))));
+				() -> assertTrue(exists(folder.resolve(Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + ".0" + Constants.JSON))),
+				() -> assertTrue(exists(folder.resolve(Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + ".1" + Constants.JSON))),
+				() -> assertTrue(exists(folder.resolve(Constants.CONFIG_FILE_CONTROL_COMPONENT_CODE_SHARES_PAYLOAD + ".2" + Constants.JSON))));
 
 	}
 

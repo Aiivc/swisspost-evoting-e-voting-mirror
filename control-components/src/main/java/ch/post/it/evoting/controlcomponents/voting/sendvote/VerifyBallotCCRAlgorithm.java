@@ -21,12 +21,14 @@ import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement.GqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
@@ -65,19 +67,26 @@ public class VerifyBallotCCRAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public boolean verifyBallotCCR(final ReturnCodesNodeContext context, final VerifyBallotCCRInput input) {
+	public boolean verifyBallotCCR(final VerifyBallotCCRContext context, final VerifyBallotCCRInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
 		// Cross group check.
-		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
 		// Context.
-		final GqGroup encryptionGroup = context.encryptionGroup();
+		final GqGroup encryptionGroup = context.getEncryptionGroup();
 		final String ee = context.electionEventId();
 		final String vcs = context.verificationCardSetId();
 		final int psi = getPsi(vcs);
 		final int delta_hat = getDeltaHat(vcs);
+		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = context.primesMappingTable().getPTable();
+		final List<String> v_tilde = pTable.stream()
+				.map(PrimesMappingTableEntry::actualVotingOption)
+				.toList();
+		final GroupVector<PrimeGqElement, GqGroup> p_tilde = pTable.stream()
+				.map(PrimesMappingTableEntry::encodedVotingOption)
+				.collect(GroupVector.toGroupVector());
 
 		// Input.
 		final String vc_id = input.getVerificationCardId();
@@ -110,7 +119,12 @@ public class VerifyBallotCCRAlgorithm {
 				Stream.of("CreateVote"),
 				Stream.of(ee, vc_id),
 				EL_pk.stream().map(EL_pk_i -> integerToString(EL_pk_i.getValue())),
-				E1.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue()))
+				E1.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
+				Stream.of("EncodedVotingOptions"),
+				p_tilde.stream().map(p_tilde_i -> integerToString(p_tilde_i.getValue())),
+				Stream.of("VotingOptions"),
+				v_tilde.stream()
+
 		).toList();
 
 		final GqElement g = encryptionGroup.getGenerator();

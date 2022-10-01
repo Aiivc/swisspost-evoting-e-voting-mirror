@@ -6,11 +6,11 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting</artifactId>
-		<version>1.0.0.0</version>
+		<version>1.0.0.1</version>
 	</parent>
 
 	<artifactId>evoting-dependencies</artifactId>
-	<version>1.0.0.0</version>
+	<version>1.0.0.1</version>
 	<packaging>pom</packaging>
 
 	<name>evoting-dependencies</name>
@@ -27,7 +27,6 @@
 		<domain.version>${project.version}</domain.version>
 		<command-messaging.version>${project.version}</command-messaging.version>
 		<ech-file-converter.version>${project.version}</ech-file-converter.version>
-		<integration-tools-packager.version>${project.version}</integration-tools-packager.version>
 		<admin-portal.version>${project.version}</admin-portal.version>
 		<secure-data-manager.version>${project.version}</secure-data-manager.version>
 		<tools-commons.version>${project.version}</tools-commons.version>
@@ -39,9 +38,9 @@
 		<awaitility.version>4.2.0</awaitility.version>
 		<bouncycastle.version>1.71.1</bouncycastle.version>
 		<build.version>${project.version}</build.version>
-		<crypto-primitives.version>1.0.0.0</crypto-primitives.version>
-		<crypto-primitives-domain.version>1.0.0.0</crypto-primitives-domain.version>
-		<crypto-primitives-ts.version>1.0.0.0</crypto-primitives-ts.version>
+		<crypto-primitives.version>1.0.0.1</crypto-primitives.version>
+		<crypto-primitives-domain.version>1.0.0.1</crypto-primitives-domain.version>
+		<crypto-primitives-ts.version>1.0.0.1</crypto-primitives-ts.version>
 		<commons-beanutils.version>1.9.4</commons-beanutils.version>
 		<commons-cli.version>1.5.0</commons-cli.version>
 		<commons-codec.version>1.15</commons-codec.version>
@@ -844,9 +843,15 @@
 					<version>${reproducible-build-maven-plugin.version}</version>
 					<executions>
 						<execution>
+							<id>strip-jaxb</id>
+							<goals>
+								<goal>strip-jaxb</goal>
+							</goals>
+						</execution>
+						<execution>
+							<id>strip-jar</id>
 							<goals>
 								<goal>strip-jar</goal>
-								<goal>strip-jaxb</goal>
 							</goals>
 						</execution>
 					</executions>

@@ -107,7 +107,7 @@ public class VerifyMixDecOnlineAlgorithm {
 
 		// Operation.
 		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = ccmElectionPublicKeys.stream()
-				.map(ccmElectionPublicKey -> ccmElectionPublicKey.getKeyElements().subList(0, delta))
+				.map(ccmElectionPublicKey -> GroupVector.from(ccmElectionPublicKey.getKeyElements().subList(0, delta)))
 				.map(ElGamalMultiRecipientPublicKey::new)
 				.toList();
 

@@ -113,7 +113,7 @@ echo "E-voting successfully built!"
 echo "Creating hashes_256.txt file. Please wait..."
 find_file_selection=" -not -path "*/.m2/*" -a
 (
--name "control-components*.jar"
+-name "control-components-runnable*.jar"
 -o -name "*-rest.war"
 -o -name "*message-broker-orchestrator-*.jar"
 -o -name "*secure-data-manager-*.zip"
@@ -124,11 +124,15 @@ find e-voting \( $find_file_selection \) -exec sha256sum {} >> hashes_256.txt \;
 
 # Archive result of builds, computed hashes and evoting-e2e-dev into a build.tar.gz file.
 echo "Creating the archive of builds and hashes into build.tar.gz. Please wait..."
+
+rm -rf "e-voting/voter-portal/node_modules/.bin/resolve"
+rm -rf "e-voting/voter-portal/node_modules/.bin/import-local-fixture"
+
 export_default_folders="e-voting/ evoting-e2e-dev/ hashes_256.txt"
 if [ $fullexport == "true" ]; then
-  tar czf build.tar.gz $export_default_folders crypto-primitives/ crypto-primitives-ts/ crypto-primitives-domain/
+  tar czfh build.tar.gz $export_default_folders crypto-primitives/ crypto-primitives-ts/ crypto-primitives-domain/
 else
-  tar czf build.tar.gz $export_default_folders
+  tar czfh build.tar.gz $export_default_folders
 fi
 
 mv build.tar.gz ${export_dir}

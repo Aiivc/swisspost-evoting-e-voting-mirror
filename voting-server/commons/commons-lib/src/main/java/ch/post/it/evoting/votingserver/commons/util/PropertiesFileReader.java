@@ -25,8 +25,7 @@ public enum PropertiesFileReader {
 
 	PropertiesFileReader() {
 		properties = new Properties();
-		try {
-			final InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(FILE_NAME_APPLICATION_PROPERTIES);
+		try (final InputStream inputStream = Thread.currentThread().getContextClassLoader().getResourceAsStream(FILE_NAME_APPLICATION_PROPERTIES)){
 			properties.load(inputStream);
 		} catch (final IOException ioE) {
 			logger.error("Error trying to get resource " + FILE_NAME_APPLICATION_PROPERTIES, ioE);

@@ -34,11 +34,11 @@ public class EncryptedLongReturnCodeSharesController {
 	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesController.class);
 
 	private final BroadcastCommandProducer broadcastCommandProducer;
-
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 
-	public EncryptedLongReturnCodeSharesController(BroadcastCommandProducer broadcastCommandProducer,
-												   EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
+	public EncryptedLongReturnCodeSharesController(
+			final BroadcastCommandProducer broadcastCommandProducer,
+			final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {
 		this.broadcastCommandProducer = broadcastCommandProducer;
 		this.encryptedLongReturnCodeSharesService = encryptedLongReturnCodeSharesService;
 	}
@@ -52,13 +52,13 @@ public class EncryptedLongReturnCodeSharesController {
 			@PathVariable
 			final int chunkId,
 			@RequestBody
-			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload
-	) {
+			final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
+
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		LOGGER.info("Received request to generate EncLongCodeShares [electionEventId: {}, verificationCardSetId:{},  chunkId:{}]", electionEventId,
-				verificationCardSetId, chunkId);
+		LOGGER.debug("Received request to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
 
 		final String contextId = String.join("-", electionEventId, verificationCardSetId, String.valueOf(chunkId));
 
@@ -70,6 +70,9 @@ public class EncryptedLongReturnCodeSharesController {
 				.build();
 
 		broadcastCommandProducer.sendMessagesAndForget(broadcastCommand);
+
+		LOGGER.info("Broadcasted requests to generate EncLongCodeShares. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
 
 		return new ResponseEntity<>(HttpStatus.CREATED);
 	}
@@ -86,15 +89,18 @@ public class EncryptedLongReturnCodeSharesController {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		LOGGER.info("Received request to check EncLongCodeShares generation status, [electionEventId: {}, verificationCardSetId:{},  chunkCount:{}]", electionEventId,
+		LOGGER.debug(
+				"Received request to check EncLongCodeShares generation status. [electionEventId: {}, verificationCardSetId: {},  chunkCount: {}]",
+				electionEventId, verificationCardSetId, chunkCount);
+
+		final ComputingStatus computingStatus = encryptedLongReturnCodeSharesService.getEncLongCodeSharesComputingStatus(electionEventId,
 				verificationCardSetId, chunkCount);
 
-		ComputingStatus computingStatus = encryptedLongReturnCodeSharesService.getEncLongCodeSharesComputingStatus(electionEventId, verificationCardSetId,
-				chunkCount);
+		LOGGER.info("Checked computing status. [electionEventId: {}, verificationCardSetId: {},  chunkCount: {}, status: {}]", electionEventId,
+				verificationCardSetId, chunkCount, computingStatus);
 
 		return new ResponseEntity<>(computingStatus, HttpStatus.OK);
 	}
-
 
 	@GetMapping("/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}/chunk/{chunkId}/download")
 	public ResponseEntity<List<ControlComponentCodeSharesPayload>> downloadGenEncLongCodeShares(
@@ -108,10 +114,17 @@ public class EncryptedLongReturnCodeSharesController {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 
-		LOGGER.info("Received request to download EncLongCodeShares, [electionEventId: {}, verificationCardSetId:{},  chunkId:{}]", electionEventId,
-				verificationCardSetId, chunkId);
+		LOGGER.debug(
+				"Received request to download control component code shares payload. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
 
-		return new ResponseEntity<>(encryptedLongReturnCodeSharesService.getEncLongCodeShares(electionEventId, verificationCardSetId, chunkId), HttpStatus.OK);
+		final List<ControlComponentCodeSharesPayload> controlComponentCodeSharesPayloads = encryptedLongReturnCodeSharesService.getEncLongCodeShares(
+				electionEventId, verificationCardSetId, chunkId);
+
+		LOGGER.info("Retrieved control component code shares payload for download. [electionEventId: {}, verificationCardSetId: {},  chunkId: {}]",
+				electionEventId, verificationCardSetId, chunkId);
+
+		return new ResponseEntity<>(controlComponentCodeSharesPayloads, HttpStatus.OK);
 	}
 
 }

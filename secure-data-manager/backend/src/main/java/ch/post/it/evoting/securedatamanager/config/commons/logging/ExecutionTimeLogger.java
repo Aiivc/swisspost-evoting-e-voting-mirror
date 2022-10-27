@@ -27,7 +27,7 @@ public class ExecutionTimeLogger {
 	private long logAction(final String actionName, long invocationTimestamp) {
 		long currentActionInvocationTimestamp = System.currentTimeMillis();
 		if (LOGGER.isTraceEnabled()) {
-			LOGGER.trace(operationName + "." + actionName + ": " + (currentActionInvocationTimestamp - invocationTimestamp));
+			LOGGER.trace("{}.{}: {}", operationName, actionName, (currentActionInvocationTimestamp - invocationTimestamp));
 		}
 		return currentActionInvocationTimestamp;
 	}

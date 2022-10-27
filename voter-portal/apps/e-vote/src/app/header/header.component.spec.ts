@@ -4,7 +4,6 @@
 import {DebugElement} from '@angular/core';
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {By, Title} from '@angular/platform-browser';
-import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {MockStore, provideMockStore} from '@ngrx/store/testing';
 import {TranslateService} from '@ngx-translate/core';
 import {environment} from '@swiss-post/backend';
@@ -38,8 +37,7 @@ describe('HeaderComponent', () => {
       imports: [
         TranslateTestingModule
           .withTranslations(translations)
-          .withDefaultLanguage(defaultLanguage.id),
-        NgbModule,
+          .withDefaultLanguage(defaultLanguage.id)
       ],
       declarations: [HeaderComponent, MockComponent(IconComponent)],
       providers: [

@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.domain.configuration;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;

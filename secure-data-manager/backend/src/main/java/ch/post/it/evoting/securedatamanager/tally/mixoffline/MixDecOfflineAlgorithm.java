@@ -132,7 +132,7 @@ public class MixDecOfflineAlgorithm {
 			EB_sk_elements.add(EB_sk_i);
 			// EB_pk is computed during the generation of the key pair (EB_pk, EB_sk).
 		}
-		final ElGamalMultiRecipientPrivateKey EB_sk = new ElGamalMultiRecipientPrivateKey(EB_sk_elements);
+		final ElGamalMultiRecipientPrivateKey EB_sk = new ElGamalMultiRecipientPrivateKey(GroupVector.from(EB_sk_elements));
 		final ElGamalMultiRecipientKeyPair EB_pk_EB_sk = ElGamalMultiRecipientKeyPair.from(EB_sk, group.getGenerator());
 		final ElGamalMultiRecipientPublicKey EB_pk = EB_pk_EB_sk.getPublicKey();
 

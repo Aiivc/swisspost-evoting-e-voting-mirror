@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.configuration.setupvoting;
 
 import static ch.post.it.evoting.domain.SharedQueue.GEN_KEYS_CCR_REQUEST_PATTERN;

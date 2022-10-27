@@ -54,9 +54,10 @@ class ProcessPlaintextsAlgorithmOutputTest {
 	@Test
 	@DisplayName("any null input throws a NullPointerException.")
 	void nullInputThrows() {
+		final List<List<String>> emptyList = List.of();
 		assertAll(
-				() -> assertThrows(NullPointerException.class, () -> new ProcessPlaintextsAlgorithmOutput(null, L_decodedVotes)),
-				() -> assertThrows(NullPointerException.class, () -> new ProcessPlaintextsAlgorithmOutput(L_votes, null))
+				() -> assertThrows(NullPointerException.class, () -> new ProcessPlaintextsAlgorithmOutput(null, L_decodedVotes, emptyList)),
+				() -> assertThrows(NullPointerException.class, () -> new ProcessPlaintextsAlgorithmOutput(L_votes, null, emptyList))
 		);
 	}
 
@@ -64,8 +65,9 @@ class ProcessPlaintextsAlgorithmOutputTest {
 	@DisplayName("inputs of different sizes throws an IllegalArgumentException.")
 	void differentSizesInputThrows() {
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> smallerL_votes = GroupVector.of(L_votes.get(0));
+		final List<List<String>> emptyList = List.of();
 		final IllegalArgumentException illegalArgumentException1 = assertThrows(IllegalArgumentException.class,
-				() -> new ProcessPlaintextsAlgorithmOutput(smallerL_votes, L_decodedVotes));
+				() -> new ProcessPlaintextsAlgorithmOutput(smallerL_votes, L_decodedVotes, emptyList));
 
 		assertEquals(String.format(
 				"The size of the list of all selected encoded voting options and the size of the list of all selected decoded voting options must be equal. [L_votes_size: %s, L_decodedVotes_size: %s]",
@@ -73,7 +75,7 @@ class ProcessPlaintextsAlgorithmOutputTest {
 
 		final List<List<String>> smallerL_decodedVotes = List.of(L_decodedVotes.get(0));
 		final IllegalArgumentException illegalArgumentException2 = assertThrows(IllegalArgumentException.class,
-				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, smallerL_decodedVotes));
+				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, smallerL_decodedVotes, emptyList));
 
 		assertEquals(String.format(
 				"The size of the list of all selected encoded voting options and the size of the list of all selected decoded voting options must be equal. [L_votes_size: %s, L_decodedVotes_size: %s]",
@@ -86,8 +88,9 @@ class ProcessPlaintextsAlgorithmOutputTest {
 		final List<List<String>> differentElementSizesL_decodedVotes = List.of(
 				L_decodedVotes.get(0),
 				L_decodedVotes.get(1).subList(0, 1));
+		final List<List<String>> emptyLists = List.of(List.of(), List.of());
 		final IllegalArgumentException illegalArgumentException2 = assertThrows(IllegalArgumentException.class,
-				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, differentElementSizesL_decodedVotes));
+				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, differentElementSizesL_decodedVotes, emptyLists));
 
 		assertEquals("All selected decoded voting options must have the same size.", Throwables.getRootCause(illegalArgumentException2).getMessage());
 	}
@@ -98,8 +101,9 @@ class ProcessPlaintextsAlgorithmOutputTest {
 		final List<List<String>> differentElementSizesL_decodedVotes = List.of(
 				L_decodedVotes.get(0).subList(0, 1),
 				L_decodedVotes.get(1).subList(0, 1));
+		final List<List<String>> emptyLists = List.of(List.of(), List.of());
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, differentElementSizesL_decodedVotes));
+				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, differentElementSizesL_decodedVotes, emptyLists));
 
 		final int encodedVotesSize = L_votes.getElementSize();
 		final int decodedVotesSize = differentElementSizesL_decodedVotes.get(0).size();
@@ -113,7 +117,7 @@ class ProcessPlaintextsAlgorithmOutputTest {
 	@DisplayName("valid inputs behaves as expected.")
 	void happyPath() {
 		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = assertDoesNotThrow(
-				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, L_decodedVotes));
+				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, L_decodedVotes, List.of(List.of(), List.of())));
 
 		assertEquals(L_votes, processPlaintextsAlgorithmOutput.L_votes());
 		assertEquals(L_decodedVotes, processPlaintextsAlgorithmOutput.L_decodedVotes());
@@ -122,8 +126,9 @@ class ProcessPlaintextsAlgorithmOutputTest {
 	@ParameterizedTest(name = "inputs with {0} decoded voting options throws an IllegalArgumentException.")
 	@MethodSource("provideInvalidDecodedVotingOptions")
 	void invalidDecodedVotingOptionsSizesInputsThrows(final String usecase, final List<List<String>> invalidDecodedVotingOptions) {
+		final List<List<String>> emptyLists = List.of(List.of(), List.of());
 		final IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class,
-				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, invalidDecodedVotingOptions));
+				() -> new ProcessPlaintextsAlgorithmOutput(L_votes, invalidDecodedVotingOptions, emptyLists));
 
 		assertEquals(String.format("The selected decoded voting options must be non-blank strings and their length must not exceed %s.",
 				MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH), Throwables.getRootCause(illegalArgumentException).getMessage());

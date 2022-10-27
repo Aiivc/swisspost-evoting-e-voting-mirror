@@ -15,12 +15,16 @@
 
 		<!-- Admin Portal -->
 		<fileSet>
-			<directory>${project.basedir}/../admin-portal/admin-workflow/admin-webapp/src/main/resources/db/migration</directory>
-			<outputDirectory>schema</outputDirectory>
+			<directory>${project.basedir}/../admin-portal/assembly/db</directory>
+			<outputDirectory>schema/admin_portal</outputDirectory>
 		</fileSet>
 		<fileSet>
-			<directory>${project.basedir}/../admin-portal/admin-workflow/admin-webapp/src/test/resources/db/testdata</directory>
-			<outputDirectory>testdata</outputDirectory>
+			<directory>${project.basedir}/../admin-portal/admin-workflow/admin-webapp/src/test/resources/db</directory>
+			<outputDirectory>testdata/h2/admin_portal</outputDirectory>
+		</fileSet>
+		<fileSet>
+			<directory>${project.basedir}/../admin-portal/admin-workflow/admin-webapp/src/test/resources/db</directory>
+			<outputDirectory>testdata/oracle/admin_portal</outputDirectory>
 		</fileSet>
 
 		<!-- Control Components -->

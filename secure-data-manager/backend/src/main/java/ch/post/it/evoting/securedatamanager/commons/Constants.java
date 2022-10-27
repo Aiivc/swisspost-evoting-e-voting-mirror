@@ -127,6 +127,8 @@ public final class Constants {
 
 	public static final String TALLY_COMPONENT_ECH_0110_XML = "eCH-0110_%s.xml";
 
+	public static final String TALLY_COMPONENT_ECH_0222_XML = "eCH-0222_%s.xml";
+
 	// ////////////////////////////////////
 	//
 	// directories

@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.securedatamanager.config.engine.commands.voters.datapacks.generators;
 
 import static org.mockito.Mockito.mock;

@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.TreeMap;
@@ -24,6 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessIn
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.symmetric.Symmetric;
@@ -45,13 +45,16 @@ public class ExtractCRCAlgorithm {
 	private final BallotRepository ballotRepository;
 	private final Symmetric symmetric;
 	private final KeyDerivation keyDerivation;
+	private final Base64 base64;
 
 	@Inject
-	public ExtractCRCAlgorithm(final Hash hash, final BallotRepository ballotRepository, final Symmetric symmetric, final KeyDerivation keyDerivation) {
+	public ExtractCRCAlgorithm(final Hash hash, final BallotRepository ballotRepository, final Symmetric symmetric, final KeyDerivation keyDerivation,
+			final Base64 base64) {
 		this.hash = hash;
 		this.ballotRepository = ballotRepository;
-		this.keyDerivation = keyDerivation;
 		this.symmetric = symmetric;
+		this.keyDerivation = keyDerivation;
+		this.base64 = base64;
 	}
 
 	/**
@@ -99,7 +102,7 @@ public class ExtractCRCAlgorithm {
 			final byte[] lCC_id_i = hash.recursiveHash(pC_id_i, HashableString.from(vc_id), HashableString.from(ee),
 					HashableString.from(combinedCorrectnessInformation.getCorrectnessIdForSelectionIndex(i)));
 
-			final String key = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lCC_id_i)));
+			final String key = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lCC_id_i)));
 
 			if (!CMtable.containsKey(key)) {
 				throw new ResourceNotFoundException(
@@ -110,7 +113,7 @@ public class ExtractCRCAlgorithm {
 			} else {
 				final String ctCC_id_i_encoded = CMtable.get(key);
 
-				final byte[] ctCC_id_i_combined = Base64.getDecoder().decode(ctCC_id_i_encoded);
+				final byte[] ctCC_id_i_combined = base64.base64Decode(ctCC_id_i_encoded);
 
 				final int length = ctCC_id_i_combined.length;
 

@@ -9,7 +9,6 @@ import {IconComponent} from '@swiss-post/shared/icons';
 import {VerifyComponent} from './verify.component';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {InputMaskModule} from '@ngneat/input-mask';
-import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {MockComponent, MockProvider} from 'ng-mocks';
 import '@angular/localize/init';
 import {
@@ -76,8 +75,7 @@ describe('VerifyComponent', () => {
         ReactiveFormsModule,
         InputMaskModule,
         RouterTestingModule,
-        TranslateTestingModule.withTranslations({}),
-        NgbModule,
+        TranslateTestingModule.withTranslations({})
       ],
       declarations: [
         VerifyComponent,

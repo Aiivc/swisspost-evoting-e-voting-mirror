@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.votingserver.messagebrokerorchestrator.voting;
 
 import static org.hamcrest.CoreMatchers.equalTo;

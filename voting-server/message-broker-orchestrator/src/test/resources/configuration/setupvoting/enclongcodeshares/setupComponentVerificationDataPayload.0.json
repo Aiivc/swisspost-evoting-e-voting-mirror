@@ -191,12 +191,14 @@
 	  {
 		"correctnessId": "75498cb1b05f43819bd49837162f34cc",
 		"numberOfSelections": 1,
-		"numberOfVotingOptions": 3
+		"numberOfVotingOptions": 3,
+		"listOfWriteInOptions": []
 	  },
 	  {
 		"correctnessId": "20ede3a109254eb5bab67d947e86dc26",
 		"numberOfSelections": 1,
-		"numberOfVotingOptions": 6
+		"numberOfVotingOptions": 6,
+		"listOfWriteInOptions": []
 	  }
 	]
   },

@@ -9,12 +9,12 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.0.0.2</version>
+		<version>1.1.0.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<artifactId>voter-portal</artifactId>
-	<version>1.0.0.2</version>
+	<version>1.1.0.0</version>
 	<packaging>pom</packaging>
 	<name>SwissPost Voting Portal Frontend</name>
 
@@ -198,19 +198,6 @@
 							<arguments>
 								<argument>run</argument>
 								<argument>build:without-cache</argument>
-							</arguments>
-						</configuration>
-					</execution>
-					<execution>
-						<id>reproducible (compile)</id>
-						<goals>
-							<goal>exec</goal>
-						</goals>
-						<phase>compile</phase>
-						<configuration>
-							<executable>bash</executable>
-							<arguments>
-								<argument>reproducible.sh</argument>
 							</arguments>
 						</configuration>
 					</execution>

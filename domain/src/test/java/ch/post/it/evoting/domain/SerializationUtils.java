@@ -53,7 +53,7 @@ public class SerializationUtils {
 	}
 
 	public static GqGroup getGqGroup() {
-			return new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
+		return new GqGroup(BigInteger.valueOf(11), BigInteger.valueOf(5), BigInteger.valueOf(3));
 	}
 
 	// ===============================================================================================================================================
@@ -61,7 +61,8 @@ public class SerializationUtils {
 	// ===============================================================================================================================================
 
 	static ElGamalMultiRecipientMessage getMessage() {
-		final List<GqElement> messageElements = Arrays.asList(GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup),
+		final GroupVector<GqElement, GqGroup> messageElements = GroupVector.of(
+				GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup),
 				GqElementFactory.fromValue(BigInteger.valueOf(5), gqGroup));
 
 		return new ElGamalMultiRecipientMessage(messageElements);
@@ -103,13 +104,15 @@ public class SerializationUtils {
 	}
 
 	public static ElGamalMultiRecipientPublicKey getPublicKey() {
-		final List<GqElement> keyElements = Arrays.asList(GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup),
+		final GroupVector<GqElement, GqGroup> keyElements = GroupVector.of(
+				GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup),
 				GqElementFactory.fromValue(BigInteger.valueOf(9), gqGroup));
 		return new ElGamalMultiRecipientPublicKey(keyElements);
 	}
 
 	public static ElGamalMultiRecipientPrivateKey getPrivateKey() {
-		final List<ZqElement> keyElements = Arrays.asList(ZqElement.create(BigInteger.valueOf(2), zqGroup),
+		final GroupVector<ZqElement, ZqGroup> keyElements = GroupVector.of(
+				ZqElement.create(BigInteger.valueOf(2), zqGroup),
 				ZqElement.create(BigInteger.valueOf(3), zqGroup));
 		return new ElGamalMultiRecipientPrivateKey(keyElements);
 	}
@@ -275,7 +278,6 @@ public class SerializationUtils {
 		return rootNode;
 	}
 
-
 	public static JsonNode createVotesNode(final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes) {
 		try {
 			return mapper.readTree(mapper.writeValueAsString(votes));
@@ -289,6 +291,14 @@ public class SerializationUtils {
 			return mapper.readTree(mapper.writeValueAsString(actualSelectedVotingOptions));
 		} catch (JsonProcessingException e) {
 			throw new UncheckedIOException("Failed to construct actual selected voting options node.", e);
+		}
+	}
+
+	public static JsonNode createDecodedWriteInVotesNode(final List<List<String>> decodedWriteInVotes) {
+		try {
+			return mapper.readTree(mapper.writeValueAsString(decodedWriteInVotes));
+		} catch (JsonProcessingException e) {
+			throw new UncheckedIOException("Failed to construct decoded write-in votes node.", e);
 		}
 	}
 

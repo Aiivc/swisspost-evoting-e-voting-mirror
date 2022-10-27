@@ -17,7 +17,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.security.SignatureException;
 import java.util.Collections;
-import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
 import java.util.UUID;
@@ -48,6 +47,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPay
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
@@ -227,13 +227,11 @@ class ElectionContextProcessorIT extends VotingIntegrationTestBase {
 			final VerificationCardService verificationCardService) {
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(electionEventId, GroupTestData.getGqGroup());
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-				savedElectionEventEntity);
-		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
-		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+				savedElectionEventEntity, new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 		for (int i = 0; i < 10; i++) {
 			final VerificationCard verificationCard = new VerificationCard(genValidUUID(), verificationCardSetId,
-					new ElGamalMultiRecipientPublicKey(List.of(GroupTestData.getGqGroup().getGenerator())));
+					new ElGamalMultiRecipientPublicKey(GroupVector.of(GroupTestData.getGqGroup().getGenerator())));
 			verificationCardService.save(verificationCard);
 		}
 	}

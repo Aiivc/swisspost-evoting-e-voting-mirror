@@ -17,7 +17,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 import com.google.common.base.Throwables;
 
@@ -32,13 +31,12 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.securedatamanager.tally.DecodeVotingOptionsAlgorithm;
+import ch.post.it.evoting.securedatamanager.tally.IntegerToWriteInAlgorithm;
+import ch.post.it.evoting.securedatamanager.tally.QuadraticResidueToWriteInAlgorithm;
 
-import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
-
-@ExtendWith({ SystemStubsExtension.class })
+@SecurityLevelTestingOnly
 @DisplayName("ProcessPlaintexts with")
 class ProcessPlaintextsAlgorithmTest {
 
@@ -48,28 +46,27 @@ class ProcessPlaintextsAlgorithmTest {
 
 	private static ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
 
-	@SystemStub
-	private static EnvironmentVariables environmentVariables;
-
 	private PrimesMappingTable primesMappingTable;
 	private GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes;
+
+	private GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions;
 	private int numberOfSelectableVotes;
 	private int numberOfAllowedWriteInsPlusOne;
 
 	@BeforeAll
 	static void setupAll() {
-		processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(new FactorizeService(), new DecodeVotingOptionsAlgorithm(),
-				ElGamalFactory.createElGamal());
-
-		environmentVariables.set("SECURITY_LEVEL", "TESTING_ONLY");
+		final IntegerToWriteInAlgorithm integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
+		final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm = new QuadraticResidueToWriteInAlgorithm(
+				integerToWriteInAlgorithm);
+		final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(new IsWriteInOptionAlgorithm(),
+				quadraticResidueToWriteInAlgorithm);
+		processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(ElGamalFactory.createElGamal(), new FactorizeService(),
+				decodeWriteInsAlgorithm, new DecodeVotingOptionsAlgorithm());
 	}
 
 	@BeforeEach
 	void setup() {
-		final PrimeGqElement five = PrimeGqElementFactory.fromValue(5, GQ_GROUP);
-		final PrimeGqElement seven = PrimeGqElementFactory.fromValue(7, GQ_GROUP);
-		final PrimeGqElement eleven = PrimeGqElementFactory.fromValue(11, GQ_GROUP);
-		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = GroupVector.of(five, seven, eleven);
+		final GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions = PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP, 3);
 
 		final List<String> actualVotingOptions = List.of(
 				"57a30570-1722-3a7e-a8f9-7dd643d7f33",
@@ -86,6 +83,9 @@ class ProcessPlaintextsAlgorithmTest {
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
 		final int n = RANDOM.nextInt(4) + 2;
 		plaintextVotes = elGamalGenerator.genRandomMessageVector(n, numberOfAllowedWriteInsPlusOne);
+		writeInVotingOptions = numberOfAllowedWriteInsPlusOne == 1 ?
+				GroupVector.of() :
+				PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP, numberOfAllowedWriteInsPlusOne - 1);
 	}
 
 	@DisplayName("valid inputs behaves as expected")
@@ -110,11 +110,11 @@ class ProcessPlaintextsAlgorithmTest {
 
 		final GqElement gqElement = GqElement.GqElementFactory.fromValue(BigInteger.valueOf(21), gqGroup);
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes = GroupVector.of(
-				new ElGamalMultiRecipientMessage(List.of(gqElement)),
-				new ElGamalMultiRecipientMessage(List.of(gqElement)));
+				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)),
+				new ElGamalMultiRecipientMessage(GroupVector.of(gqElement)));
 
 		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = assertDoesNotThrow(
-				() -> processPlaintextsAlgorithm.processPlaintexts(pTable, plaintextVotes, 2, 1));
+				() -> processPlaintextsAlgorithm.processPlaintexts(gqGroup, pTable, plaintextVotes, GroupVector.of(), 2, 1));
 
 		final GroupVector<PrimeGqElement, GqGroup> encodedVotes = Stream.of(3, 7)
 				.map(value -> PrimeGqElement.PrimeGqElementFactory.fromValue(value, gqGroup))
@@ -134,13 +134,13 @@ class ProcessPlaintextsAlgorithmTest {
 	void processPlaintextsWithInputsOfDifferentGroupsThrows() {
 		final PrimesMappingTable primesMappingTableFromOtherGroup = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("57a30570-1722-3a7e-a8f9-7dd643d7f33",
-						PrimeGqElementFactory.fromValue(5, GroupTestData.getGroupP59()))));
+						PrimeGqElementFactory.getSmallPrimeGroupMembers(GroupTestData.getGqGroup(), 1).get(0))));
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(primesMappingTableFromOtherGroup, plaintextVotes, numberOfSelectableVotes,
-						numberOfAllowedWriteInsPlusOne));
+				() -> processPlaintextsAlgorithm.processPlaintexts(GQ_GROUP, primesMappingTableFromOtherGroup, plaintextVotes, writeInVotingOptions,
+						numberOfSelectableVotes, numberOfAllowedWriteInsPlusOne));
 
-		assertEquals("The group of the plaintext votes and of the primes mapping table must be equal.",
+		assertEquals("The group of the primes mapping table must be equal to the context group.",
 				Throwables.getRootCause(exception).getMessage());
 	}
 
@@ -151,8 +151,8 @@ class ProcessPlaintextsAlgorithmTest {
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> singlePlaintextVotes = elGamalGenerator.genRandomMessageVector(1,
 				numberOfAllowedWriteInsPlusOne);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(primesMappingTable, singlePlaintextVotes, numberOfSelectableVotes,
-						numberOfAllowedWriteInsPlusOne));
+				() -> processPlaintextsAlgorithm.processPlaintexts(GQ_GROUP, primesMappingTable, singlePlaintextVotes, writeInVotingOptions,
+						numberOfSelectableVotes, numberOfAllowedWriteInsPlusOne));
 
 		assertEquals(String.format("There must be at least two mixed votes. [N_c_hat: %s]", singlePlaintextVotes.size()),
 				Throwables.getRootCause(exception).getMessage());
@@ -163,8 +163,8 @@ class ProcessPlaintextsAlgorithmTest {
 	void processPlaintextsWithTooSmallNumberOfSelectableVotesThrows() {
 		final int tooSmallNumberOfSelectableVotes = 0;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(primesMappingTable, plaintextVotes, tooSmallNumberOfSelectableVotes,
-						numberOfAllowedWriteInsPlusOne));
+				() -> processPlaintextsAlgorithm.processPlaintexts(GQ_GROUP, primesMappingTable, plaintextVotes, writeInVotingOptions,
+						tooSmallNumberOfSelectableVotes, numberOfAllowedWriteInsPlusOne));
 		assertEquals(
 				String.format("The number of selectable voting options must be greater or equal to 1. [psi: %s]", tooSmallNumberOfSelectableVotes),
 				Throwables.getRootCause(exception).getMessage());
@@ -175,8 +175,8 @@ class ProcessPlaintextsAlgorithmTest {
 	void processPlaintextsWithTooBigNumberOfSelectableVotesThrows() {
 		final int tooBigNumberOfSelectableVotes = 121;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(primesMappingTable, plaintextVotes, tooBigNumberOfSelectableVotes,
-						numberOfAllowedWriteInsPlusOne));
+				() -> processPlaintextsAlgorithm.processPlaintexts(GQ_GROUP, primesMappingTable, plaintextVotes, writeInVotingOptions,
+						tooBigNumberOfSelectableVotes, numberOfAllowedWriteInsPlusOne));
 		assertEquals(
 				String.format("The number of selectable voting options must be smaller or equal to 120. [psi: %s]", tooBigNumberOfSelectableVotes),
 				Throwables.getRootCause(exception).getMessage());
@@ -187,7 +187,8 @@ class ProcessPlaintextsAlgorithmTest {
 	void processPlaintextsWithTooSmallNumberOfAllowedWriteInsPlusOneThrows() {
 		final int tooSmallNumberOfWriteInsPlusOne = 0;
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(primesMappingTable, plaintextVotes, numberOfSelectableVotes,
+				() -> processPlaintextsAlgorithm.processPlaintexts(GQ_GROUP, primesMappingTable, plaintextVotes, writeInVotingOptions,
+						numberOfSelectableVotes,
 						tooSmallNumberOfWriteInsPlusOne));
 		assertEquals(String.format("The number of allowed write-ins + 1 must be strictly greater than 0. [delta_hat: %s]",
 				tooSmallNumberOfWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
@@ -197,9 +198,12 @@ class ProcessPlaintextsAlgorithmTest {
 	@DisplayName("processPlaintexts with number of write-ins + 1 bigger than number of elements in the decrypted votes throws an IllegalArgumentException")
 	void processPlaintextsWithTooSmallBigNumberOfAllowedWriteInsPlusOneThrows() {
 		final int tooBigNumberOfWriteInsPlusOne = plaintextVotes.getElementSize() + 1;
+		final GroupVector<PrimeGqElement, GqGroup> anotherWriteInVotingOption = PrimeGqElementFactory.getSmallPrimeGroupMembers(GQ_GROUP,
+				tooBigNumberOfWriteInsPlusOne - 1);
+
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> processPlaintextsAlgorithm.processPlaintexts(primesMappingTable, plaintextVotes, numberOfSelectableVotes,
-						tooBigNumberOfWriteInsPlusOne));
+				() -> processPlaintextsAlgorithm.processPlaintexts(GQ_GROUP, primesMappingTable, plaintextVotes, anotherWriteInVotingOption,
+						numberOfSelectableVotes, tooBigNumberOfWriteInsPlusOne));
 		assertEquals(String.format(
 				"The number of allowed write-ins + 1 must be smaller or equal to the number of elements in the decrypted votes. [delta_hat: %s, l: %s]",
 				tooBigNumberOfWriteInsPlusOne, plaintextVotes.getElementSize()), Throwables.getRootCause(exception).getMessage());

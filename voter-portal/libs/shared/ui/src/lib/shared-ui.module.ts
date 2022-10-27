@@ -4,12 +4,11 @@
 import {NgModule} from '@angular/core';
 import {CommonModule} from '@angular/common';
 import {RouterModule} from '@angular/router';
+import {NgbAccordionModule, NgbModalModule, NgbTooltipModule} from '@ng-bootstrap/ng-bootstrap';
 import {ConfirmationModalComponent} from './confirmation/confirmation-modal/confirmation-modal.component';
-
 import {BackendErrorComponent} from './error/backend-error/backend-error.component';
 import {ErrorMessagePipe} from './error/error-message.pipe';
 import {FAQModalComponent} from './faq/faq-modal/faq-modal.component';
-import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {ProgressModalComponent} from './progress/progress-modal/progress-modal.component';
 import {TranslateModule} from '@ngx-translate/core';
 import {SharedIconsModule} from '@swiss-post/shared/icons';
@@ -22,8 +21,10 @@ import {ClearableInputComponent} from './clearable-input/clearable-input.compone
   imports: [
     CommonModule,
     RouterModule,
-    NgbModule,
     TranslateModule,
+    NgbModalModule,
+    NgbAccordionModule,
+    NgbTooltipModule,
     SharedIconsModule,
     SharedConfigurationModule,
   ],

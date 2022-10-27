@@ -246,7 +246,8 @@
 	  {
 		"correctnessId": "4e29aa6ab98a48b5b3ecd4dd4d842954",
 		"numberOfSelections": 1,
-		"numberOfVotingOptions": 3
+		"numberOfVotingOptions": 3,
+		"listOfWriteInOptions": []
 	  }
 	]
   },

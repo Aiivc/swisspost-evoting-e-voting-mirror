@@ -14,9 +14,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(propagation = Propagation.MANDATORY)
 public interface EncLongCodeShareRepository extends CrudRepository<EncLongCodeShareEntity, Long> {
 
-	List<EncLongCodeShareEntity> findAllByElectionEventIdAndVerificationCardSetId(final String electionEventId, final String verificationCardSetId);
+	long countByElectionEventIdAndVerificationCardSetId(final String electionEventId, final String verificationCardSetId);
 
-	List<EncLongCodeShareEntity> findAllByElectionEventIdAndVerificationCardSetIdAndChunkId(final String electionEventId,
+	List<EncLongCodeShareEntity> findByElectionEventIdAndVerificationCardSetIdAndChunkId(final String electionEventId,
 			final String verificationCardSetId, int chunkId);
 
 }

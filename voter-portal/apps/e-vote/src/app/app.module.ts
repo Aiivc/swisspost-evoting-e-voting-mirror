@@ -19,8 +19,7 @@ import {environment} from '@swiss-post/backend';
 import {
   NgbDateAdapter,
   NgbDateParserFormatter,
-  NgbDatepickerI18n,
-  NgbModule,
+  NgbDatepickerI18n
 } from '@ng-bootstrap/ng-bootstrap';
 import {HeaderComponent} from './header/header.component';
 import {HttpClient, HttpClientModule} from '@angular/common/http';
@@ -69,7 +68,6 @@ export function HttpLoaderFactory(http: HttpClient) {
     ),
     EffectsModule.forRoot([]),
     !environment.production ? StoreDevtoolsModule.instrument() : [],
-    NgbModule,
     HttpClientModule,
     TranslateModule.forRoot({
       defaultLanguage:

@@ -17,12 +17,8 @@ import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.security.KeyStoreException;
-import java.security.NoSuchAlgorithmException;
-import java.security.UnrecoverableKeyException;
 import java.util.Scanner;
 
-import org.bouncycastle.cms.CMSException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -30,7 +26,6 @@ import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.SignaturesVerifierService;
@@ -102,8 +97,7 @@ class ImportExportOrientDbServiceTest {
 	}
 
 	@Test
-	void exportOrientDb() throws IOException, ResourceNotFoundException, GeneralCryptoLibException,
-			UnrecoverableKeyException, KeyStoreException, NoSuchAlgorithmException, CMSException {
+	void exportOrientDb() throws IOException, ResourceNotFoundException {
 
 		// given
 		when(administrationAuthorityRepository.list()).thenReturn(getAdministrationBoardJson());

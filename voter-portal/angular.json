@@ -120,7 +120,7 @@
       "prefix": "swp",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:browser",
+          "builder": "./:browser",
           "outputs": [
             "{options.outputPath}"
           ],
@@ -161,7 +161,8 @@
           },
           "configurations": {
             "production": {
-              "optimization": false,
+              "optimization": true,
+              "namedChunks": true,
               "budgets": [
                 {
                   "type": "initial",
@@ -196,7 +197,7 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "options": {
-            "browserTarget": "e-vote:buid",
+            "browserTarget": "e-vote:build",
             "proxyConfig": "apps/e-vote/src/proxy.conf.json"
           },
           "configurations": {

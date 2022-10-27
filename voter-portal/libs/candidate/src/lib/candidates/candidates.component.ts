@@ -2,8 +2,10 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 import {Component, Input, OnChanges, SimpleChanges, TemplateRef} from '@angular/core';
+import { FormArray, FormControl, FormGroup } from '@angular/forms';
 import {TranslateService} from '@ngx-translate/core';
-import {ElectionContest, ICandidate, ICandidateDetail, IContest, IContestUserData} from '@swiss-post/types';
+import { FAQService } from '@swiss-post/shared/ui';
+import {ElectionContest, FAQSection, ICandidate, ICandidateDetail, IContest, IContestUserData} from '@swiss-post/types';
 
 interface ICandidateTemplateContext {
   candidate: ICandidate | null;
@@ -16,11 +18,23 @@ interface ICandidateTemplateContext {
   styleUrls: ['./candidates.component.scss'],
 })
 export class CandidatesComponent implements OnChanges {
+  readonly FAQSection = FAQSection;
   @Input() electionContest!: ElectionContest;
-  @Input() contestUserData: IContestUserData | undefined;
+  @Input() contestFormGroup: FormGroup | undefined;
   @Input() rightColumnTemplate: TemplateRef<ICandidateTemplateContext> | undefined;
   @Input() showCandidateDetails = false;
+  @Input() showErrors = false;
   candidateSeats!: (ICandidate | null)[];
+
+  private _contestUserData: IContestUserData | undefined;
+
+  get contestUserData(): IContestUserData | undefined {
+    return this._contestUserData || this.contestFormGroup?.value;
+  }
+
+  @Input() set contestUserData(value: IContestUserData | undefined) {
+    this._contestUserData = value;
+  }
 
   @Input() set contest(value: IContest | undefined) {
     if (value) {
@@ -29,6 +43,7 @@ export class CandidatesComponent implements OnChanges {
   }
 
   constructor(
+    public readonly faqService: FAQService,
     private readonly translate: TranslateService,
   ) {
   }
@@ -45,6 +60,18 @@ export class CandidatesComponent implements OnChanges {
       ? this.contestUserData?.candidates[candidateIndex].candidateId
       : null;
     return this.electionContest.getCandidate(candidateId);
+  }
+
+  getWriteInControl(candidateIndex: number): FormControl | undefined {
+    const candidatesFromArray = this.contestFormGroup?.get('candidates') as FormArray;
+    const candidateFormGroup = candidatesFromArray?.controls[candidateIndex];
+    return candidateFormGroup?.get('writeIn') as FormControl;
+  }
+
+  getWriteInValue(candidateIndex: number): string | null {
+    return this.contestUserData?.candidates
+      ? this.contestUserData?.candidates[candidateIndex].writeIn
+      : null;
   }
 
   getCandidateDetails(candidate: ICandidate | null): string[] {

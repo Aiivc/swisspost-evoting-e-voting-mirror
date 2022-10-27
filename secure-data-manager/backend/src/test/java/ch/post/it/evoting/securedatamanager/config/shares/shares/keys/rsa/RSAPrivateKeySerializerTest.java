@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.securedatamanager.config.shares.shares.keys.rsa;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -99,23 +99,6 @@ public final class JsonUtils {
 		return rootNode.toString();
 	}
 
-	/**
-	 * This method unescapes a JSON string in order to make it more human readable.
-	 *
-	 * @param json The JSON string to unescape.
-	 */
-	public static String unescapeJsonString(final String json) {
-		String unescapedJson = json;
-
-		do {
-			unescapedJson = unescapedJson.replace("\\\\", "\\");
-		} while (unescapedJson.contains("\\\\"));
-
-		unescapedJson = unescapedJson.replace("\\\"", "\"").replace("\"{", "{").replace("}\"", "}").replace("\"[", "[").replace("]\"", "]");
-
-		return unescapedJson;
-	}
-
 	// This method removes the fields having the names from the given fieldNames array. It is called
 	// recursively in order to
 	// go deep in the structure until an object is found. The type of the given node is always checked
@@ -127,8 +110,7 @@ public final class JsonUtils {
 
 		if (node instanceof ObjectNode) {
 			nodeFieldsRemoved = removeThem(node, fieldNames);
-		} else if (node instanceof ArrayNode) {
-			final ArrayNode array = (ArrayNode) node;
+		} else if (node instanceof ArrayNode array) {
 			for (final JsonNode jsonNodeFromArray : array) {
 				remove(jsonNodeFromArray, fieldNames);
 			}
@@ -140,8 +122,7 @@ public final class JsonUtils {
 		for (final JsonNode jsonNode : nodeFieldsRemoved) {
 			if (jsonNode instanceof ObjectNode) {
 				removeThem(jsonNode, fieldNames);
-			} else if (jsonNode instanceof ArrayNode) {
-				final ArrayNode array = (ArrayNode) jsonNode;
+			} else if (jsonNode instanceof ArrayNode array) {
 				for (final JsonNode jsonNodeFromArray : array) {
 					remove(jsonNodeFromArray, fieldNames);
 				}
@@ -156,8 +137,8 @@ public final class JsonUtils {
 	// without checking first if exists.
 	private static JsonNode removeThem(final JsonNode jsonNode, final String... fieldNames) {
 		final ObjectNode object = (ObjectNode) jsonNode;
-		for (int index = 0; index < fieldNames.length; index++) {
-			object.remove(fieldNames[index]);
+		for (final String fieldName : fieldNames) {
+			object.remove(fieldName);
 		}
 		return jsonNode;
 	}

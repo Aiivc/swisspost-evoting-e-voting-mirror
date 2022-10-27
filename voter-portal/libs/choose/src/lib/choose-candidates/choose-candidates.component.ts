@@ -2,10 +2,11 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 import {Component, Input, OnDestroy, OnInit} from '@angular/core';
-import {FormArray, FormControl, FormGroup} from '@angular/forms';
+import {FormArray, FormGroup} from '@angular/forms';
 import {NgbModal} from '@ng-bootstrap/ng-bootstrap';
 import {CandidateSelectionModalComponent} from '@swiss-post/candidate';
-import {ElectionContest, ICandidate, ICandidateUserData, IContest} from '@swiss-post/types';
+import { FAQService } from '@swiss-post/shared/ui';
+import { ElectionContest, FAQSection, ICandidate, ICandidateUserData, IContest } from '@swiss-post/types';
 import {Subscription} from 'rxjs';
 
 @Component({
@@ -15,6 +16,7 @@ import {Subscription} from 'rxjs';
 })
 export class ChooseCandidatesComponent implements OnInit, OnDestroy {
   @Input() contestFormGroup!: FormGroup;
+  @Input() showErrors = false;
   electionContest!: ElectionContest;
   candidatesCumulMap!: Map<string, number>;
   unoccupiedSeat: FormGroup | undefined;
@@ -36,6 +38,7 @@ export class ChooseCandidatesComponent implements OnInit, OnDestroy {
 
   constructor(
     private readonly modalService: NgbModal,
+    private readonly fAQService: FAQService
   ) {
   }
 
@@ -48,6 +51,10 @@ export class ChooseCandidatesComponent implements OnInit, OnDestroy {
 
   ngOnDestroy() {
     this.subscription.unsubscribe();
+  }
+
+  showWriteInsFAQ() {
+    this.fAQService.showFAQ(FAQSection.HowToUseWriteIns);
   }
 
   getCandidateMaxCumul(candidate: ICandidate | null): number {
@@ -64,12 +71,15 @@ export class ChooseCandidatesComponent implements OnInit, OnDestroy {
 
     modalRef.result
       .then((selectedCandidate: ICandidate) => {
-        this.getCandidateIdControl(candidateIndex)?.setValue(selectedCandidate.id);
+        this.getCandidateFormGroup(candidateIndex)?.setValue({
+          candidateId: selectedCandidate.id,
+          writeIn: null,
+        })
       })
       .catch(() => null);
   }
 
-  candidatCanCumulate(candidate: ICandidate) {
+  candidateCanCumulate(candidate: ICandidate) {
     const candidateCumul = this.candidatesCumulMap.get(candidate.id) ?? 0;
     const candidateMaxCumul = candidate.allRepresentations?.length ?? 0;
     return candidateCumul < candidateMaxCumul;
@@ -82,12 +92,14 @@ export class ChooseCandidatesComponent implements OnInit, OnDestroy {
   }
 
   clearCandidate(candidateIndex: number): void {
-    this.getCandidateIdControl(candidateIndex)?.setValue(null);
+    this.getCandidateFormGroup(candidateIndex)?.setValue({
+      candidateId: null,
+      writeIn: null,
+    });
   }
 
-  private getCandidateIdControl(candidateIndex: number): FormControl | undefined {
-    const candidateFormGroup = this.candidates?.controls[candidateIndex] as FormGroup;
-    return candidateFormGroup.get('candidateId') as FormControl;
+  private getCandidateFormGroup(candidateIndex: number): FormGroup | undefined {
+    return this.candidates?.controls[candidateIndex] as FormGroup;
   }
 
   private getUnoccupiedSeat(): FormGroup | undefined {

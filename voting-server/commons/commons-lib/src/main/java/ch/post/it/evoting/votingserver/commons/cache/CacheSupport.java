@@ -47,7 +47,6 @@ public class CacheSupport<K, V> implements Cache<K, V> {
 			cache.put(key, value);
 		} catch (CacheException cE) {
 			LOGGER.info("Error trying to put key/value {}/{}.", key, value, cE);
-			return;
 		}
 	}
 
@@ -57,7 +56,6 @@ public class CacheSupport<K, V> implements Cache<K, V> {
 			cache.remove(key);
 		} catch (CacheException cE) {
 			LOGGER.error("Error trying to remove key {}.", key, cE);
-			return;
 		}
 	}
 }

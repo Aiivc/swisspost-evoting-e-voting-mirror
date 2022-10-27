@@ -1,0 +1,49 @@
+<!--
+  ~ (c) Copyright 2022 Swiss Post Ltd.
+  -->
+<input
+  #writeIn="ngModel"
+  (ngModelChange)="setWriteIn(writeIn.value)"
+  [attr.aria-label]="'listandcandidates.writein.label.screenreader' | translate: { position: position }"
+  [maxlength]="writeInMaxLength"
+  [ngModel]="initialWriteIn"
+  [placeholder]="'listandcandidates.writein.placeholder' | translate"
+  aria-labelledby="writeIn--invalid-characters writeIn--invalid-format"
+  class="form-control"
+  id="candidate--write-in"
+  type="text"
+>
+
+<ng-container *ngIf="showErrors">
+  <div
+      *ngIf="writeInControl.errors?.incorrectCharacters"
+      class="alert alert-warning mt-3 d-flex align-items-center gap-2"
+      id="writeIn--invalid-characters"
+  >
+    {{ 'listandcandidates.writein.invalidcharacters' | translate }}
+    <a
+        (click)="showWriteInsFAQ()"
+        [routerLink]="[]"
+        class="btn btn-link"
+    >
+      <swp-icon name="question-circle"></swp-icon>
+      <span>{{ 'listandcandidates.writein.invalidcharacters.seevalidones' | translate }}</span>
+    </a>
+  </div>
+
+  <div
+      *ngIf="writeInControl.errors?.incorrectFormat"
+      class="alert alert-warning mt-3 d-flex align-items-center gap-2"
+      id="writeIn--invalid-format"
+  >
+    {{ 'listandcandidates.writein.invalidformat' | translate }}
+    <a
+        (click)="showWriteInsFAQ()"
+        [routerLink]="[]"
+        class="btn btn-link"
+    >
+      <swp-icon name="question-circle"></swp-icon>
+      <span>{{ 'listandcandidates.instructions.howtousewriteins' | translate }}</span>
+    </a>
+  </div>
+</ng-container>

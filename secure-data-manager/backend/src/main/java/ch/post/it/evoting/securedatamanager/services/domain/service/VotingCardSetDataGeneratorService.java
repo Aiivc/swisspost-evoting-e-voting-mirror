@@ -43,7 +43,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.impl.VotersP
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.progress.VotingCardSetProgressManagerService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
@@ -59,7 +58,6 @@ public class VotingCardSetDataGeneratorService {
 
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final BallotBoxRepository ballotBoxRepository;
-	private final ElectionEventRepository electionEventRepository;
 	private final PathResolver pathResolver;
 	private final VotingCardSetProgressManagerService votingCardSetProgressManagerService;
 	private final PlatformRootCAService platformRootCAService;
@@ -75,13 +73,11 @@ public class VotingCardSetDataGeneratorService {
 	private ExecutorService jobCompletionExecutor;
 
 	public VotingCardSetDataGeneratorService(final VotingCardSetRepository votingCardSetRepository, final BallotBoxRepository ballotBoxRepository,
-			final ElectionEventRepository electionEventRepository, final PathResolver pathResolver,
-			final VotingCardSetProgressManagerService votingCardSetProgressManagerService, final PlatformRootCAService platformRootCAService,
-			final ConfigurationService configurationService, final VotersParametersHolderAdapter votersParametersHolderAdapter,
-			final ApplicationEventPublisher applicationEventPublisher) {
+			final PathResolver pathResolver, final VotingCardSetProgressManagerService votingCardSetProgressManagerService,
+			final PlatformRootCAService platformRootCAService, final ConfigurationService configurationService,
+			final VotersParametersHolderAdapter votersParametersHolderAdapter, final ApplicationEventPublisher applicationEventPublisher) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
-		this.electionEventRepository = electionEventRepository;
 		this.pathResolver = pathResolver;
 		this.votingCardSetProgressManagerService = votingCardSetProgressManagerService;
 		this.platformRootCAService = platformRootCAService;
@@ -123,7 +119,6 @@ public class VotingCardSetDataGeneratorService {
 			final JsonObject ballotBox = JsonUtils.getJsonObject(ballotBoxAsJson);
 			final String ballotId = ballotBox.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
 			final String electoralAuthorityId = ballotBox.getJsonObject(JsonConstants.ELECTORAL_AUTHORITY).getString(JsonConstants.ID);
-			final JsonObject electionEvent = JsonUtils.getJsonObject(electionEventRepository.find(electionEventId));
 			final Path destinationBallotFilePath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
 					.resolve(Constants.CONFIG_DIR_NAME_ONLINE).resolve(Constants.CONFIG_DIR_NAME_ELECTIONINFORMATION)
 					.resolve(Constants.CONFIG_DIR_NAME_BALLOTS).resolve(ballotId).resolve(Constants.CONFIG_FILE_NAME_BALLOT_JSON);

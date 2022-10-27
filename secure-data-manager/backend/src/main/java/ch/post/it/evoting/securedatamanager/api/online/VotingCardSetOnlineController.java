@@ -69,7 +69,7 @@ public class VotingCardSetOnlineController {
 			@ApiParam(value = "String", required = true)
 			@PathVariable
 			final String votingCardSetId)
-			throws IOException, PayloadStorageException, SignatureException, ResourceNotFoundException {
+			throws PayloadStorageException, SignatureException {
 
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);

@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.tally;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;

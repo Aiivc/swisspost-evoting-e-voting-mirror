@@ -25,7 +25,7 @@
 
         <div>
             <md-button class="md-raised md-primary"
-                       id="synchronize" ng-click="synchronize()" title="{{'Sync'|translate}}">
+                       id="synchronize" ng-click="synchronize()" title="{{'Sync'|translate}}" ng-if="isSyncEnabled()">
                 <md-icon aria-label="{{'Sync'|translate}}" md-svg-src="assets/icons/ic_autorenew_24px.svg" ng-class="{'spin':isSync()}"></md-icon>
                 <span class="hide-xs" translate>Sync</span>
             </md-button>

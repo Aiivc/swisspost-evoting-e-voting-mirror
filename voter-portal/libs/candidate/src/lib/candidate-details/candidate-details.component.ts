@@ -11,6 +11,7 @@ import {ICandidate} from '@swiss-post/types';
 })
 export class CandidateDetailsComponent {
   @Input() candidate: ICandidate | null | undefined;
+  @Input() candidateWriteIn: string | null | undefined;
   @Input() candidatePlaceholder: string | null | undefined;
   @Input() headingLevel: number | null | undefined;
   @Input() headingDisplayLevel: number | null | undefined;

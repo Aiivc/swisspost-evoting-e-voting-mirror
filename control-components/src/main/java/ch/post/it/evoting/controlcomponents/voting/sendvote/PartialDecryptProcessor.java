@@ -167,7 +167,7 @@ public class PartialDecryptProcessor {
 	private byte[] generatePartiallyDecryptedEncryptedPayload(final VotingServerEncryptedVotePayload votingServerEncryptedVotePayload) {
 		final EncryptedVerifiableVote encryptedVerifiableVote = votingServerEncryptedVotePayload.getEncryptedVerifiableVote();
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
-		final GqGroup gqGroup = encryptedVerifiableVote.encryptedVote().getGroup();
+		final GqGroup encryptionGroup = encryptedVerifiableVote.encryptedVote().getGroup();
 
 		encryptedVerifiableVoteService.save(encryptedVerifiableVote);
 		LOGGER.info("Saved encrypted verifiable vote. [contextIds: {}]", contextIds);
@@ -177,7 +177,7 @@ public class PartialDecryptProcessor {
 
 		// Create and sign response payload.
 		final ControlComponentPartialDecryptPayload controlComponentPartialDecryptPayload =
-				new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC);
+				new ControlComponentPartialDecryptPayload(encryptionGroup, partiallyDecryptedEncryptedPCC);
 
 		controlComponentPartialDecryptPayload.setSignature(getPayloadSignature(controlComponentPartialDecryptPayload));
 

@@ -18,7 +18,6 @@ import ch.post.it.evoting.cryptolib.certificates.factory.CryptoX509Certificate;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReader;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.KeystoreReaderFactory;
 import ch.post.it.evoting.cryptolib.stores.keystore.configuration.NodeIdentifier;
-import ch.post.it.evoting.votingserver.commons.infrastructure.config.InfrastructureConfig;
 
 public class SignedRequestKeyManager {
 

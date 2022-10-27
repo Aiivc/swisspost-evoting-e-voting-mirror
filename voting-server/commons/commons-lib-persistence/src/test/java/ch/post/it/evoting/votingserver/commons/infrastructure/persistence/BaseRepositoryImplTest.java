@@ -61,7 +61,7 @@ public abstract class BaseRepositoryImplTest<T, ID extends Serializable> {
 	@SuppressWarnings("unchecked")
 	@Test
 	public void find() {
-		idMock = (ID) new Integer(1);
+		idMock = (ID) Integer.valueOf(1);
 		id = idMock;
 		when(entityManagerMock.find(persistentClassMock, idMock)).thenReturn(objectMock);
 

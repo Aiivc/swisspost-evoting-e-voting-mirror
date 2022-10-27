@@ -872,7 +872,6 @@
 	<xs:simpleType name="frankingAreaType">
 		<xs:restriction base="xs:string">
 			<xs:enumeration value="SWITZERLAND"/>
-			<xs:enumeration value="GERMANY"/>
 			<xs:enumeration value="EUROPE"/>
 			<xs:enumeration value="OVERSEA"/>
 			<xs:enumeration value="OTHER"/>

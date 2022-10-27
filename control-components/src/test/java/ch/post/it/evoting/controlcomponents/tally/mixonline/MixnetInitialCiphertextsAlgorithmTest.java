@@ -11,7 +11,6 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.math.BigInteger;
-import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -33,6 +32,7 @@ import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteEntity;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteRepository;
 import ch.post.it.evoting.controlcomponents.VerificationCardEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -57,7 +57,6 @@ import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 class MixnetInitialCiphertextsAlgorithmTest {
 
 	private static final Random RANDOM_SERVICE = RandomFactory.createRandom();
-	private static final SecureRandom RANDOM = new SecureRandom();
 
 	private static ObjectMapper objectMapper;
 	private static EncryptedVerifiableVoteRepository encryptedVerifiableVoteRepository;
@@ -98,7 +97,8 @@ class MixnetInitialCiphertextsAlgorithmTest {
 		encryptedVerifiableVote2 = genEncryptedVerifiableVote(elGamalGenerator, contextIds2);
 
 		final ElectionEventEntity electionEventEntity = new ElectionEventEntity(electionEventId, gqGroup);
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity,
+				new CombinedCorrectnessInformation(Collections.emptyList()));
 		final VerificationCardEntity verificationCardEntity1 = new VerificationCardEntity(verificationCardId1, verificationCardSetEntity,
 				new byte[] {});
 		final VerificationCardEntity verificationCardEntity2 = new VerificationCardEntity(verificationCardId2, verificationCardSetEntity,

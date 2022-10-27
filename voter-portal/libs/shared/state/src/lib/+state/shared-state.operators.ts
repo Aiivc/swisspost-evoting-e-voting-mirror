@@ -1,5 +1,5 @@
 /*
- * Copyright 2022 by Swiss Post, Information Technology
+ * (c) Copyright 2022 Swiss Post Ltd.
  */
 import {select} from '@ngrx/store';
 import {pipe} from 'rxjs';
@@ -33,4 +33,9 @@ export const getHasVoteResponse = pipe(
 export const getHasConfirmVoteResponse = pipe(
   select(SharedSelectors.getConfirmVoteResponse),
   map((confirmVoteResponse) => isDefined(confirmVoteResponse))
+);
+
+export const getDefinedWriteInAlphabet = pipe(
+  select(SharedSelectors.getWriteInAlphabet),
+  filter(isDefined)
 );

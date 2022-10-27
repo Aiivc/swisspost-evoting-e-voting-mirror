@@ -23,12 +23,7 @@ public class HealthCheckRegistry {
 	 * @return true if registered, false if it already exists an health-check with the same name
 	 */
 	public boolean register(final HealthCheckValidationType healthCheckValidationType, final HealthCheck healthCheck) {
-		registry.putIfAbsent(healthCheckValidationType, healthCheck);
-		if (!registry.containsKey(healthCheckValidationType)) {
-			registry.put(healthCheckValidationType, healthCheck);
-			return true;
-		}
-		return false;
+		return registry.putIfAbsent(healthCheckValidationType, healthCheck) == null;
 	}
 
 	/**

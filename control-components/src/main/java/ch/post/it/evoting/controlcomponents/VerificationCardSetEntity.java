@@ -37,9 +37,6 @@ public class VerificationCardSetEntity {
 	@JoinColumn(name = "ELECTION_EVENT_FK_ID", referencedColumnName = "ID")
 	private ElectionEventEntity electionEventEntity;
 
-	@Convert(converter = AllowListConverter.class)
-	private List<String> partialChoiceReturnCodesAllowList;
-
 	@Convert(converter = NullableListConverter.class)
 	private List<String> longVoteCastReturnCodesAllowList;
 
@@ -52,9 +49,12 @@ public class VerificationCardSetEntity {
 	public VerificationCardSetEntity() {
 	}
 
-	public VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity) {
+	public VerificationCardSetEntity(final String verificationCardSetId, final ElectionEventEntity electionEventEntity,
+			final CombinedCorrectnessInformation combinedCorrectnessInformation) {
+
 		this.verificationCardSetId = validateUUID(verificationCardSetId);
 		this.electionEventEntity = checkNotNull(electionEventEntity);
+		this.combinedCorrectnessInformation = checkNotNull(combinedCorrectnessInformation);
 	}
 
 	public String getVerificationCardSetId() {
@@ -63,14 +63,6 @@ public class VerificationCardSetEntity {
 
 	public ElectionEventEntity getElectionEventEntity() {
 		return electionEventEntity;
-	}
-
-	public List<String> getPartialChoiceReturnCodesAllowList() {
-		return partialChoiceReturnCodesAllowList;
-	}
-
-	public void setPartialChoiceReturnCodesAllowList(final List<String> partialChoiceReturnCodesAllowList) {
-		this.partialChoiceReturnCodesAllowList = checkNotNull(partialChoiceReturnCodesAllowList);
 	}
 
 	public List<String> getLongVoteCastReturnCodesAllowList() {
@@ -84,10 +76,6 @@ public class VerificationCardSetEntity {
 							verificationCardSetId));
 		}
 		this.longVoteCastReturnCodesAllowList = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
-	}
-
-	public void setCombinedCorrectnessInformation(final CombinedCorrectnessInformation combinedCorrectnessInformation) {
-		this.combinedCorrectnessInformation = checkNotNull(combinedCorrectnessInformation);
 	}
 
 	public CombinedCorrectnessInformation getCombinedCorrectnessInformation() {

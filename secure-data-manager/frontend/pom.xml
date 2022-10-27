@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.0.0.2</version>
+		<version>1.1.0.0</version>
 	</parent>
 
 	<artifactId>frontend</artifactId>
@@ -35,12 +35,6 @@
 							<filesets>
 								<fileset>
 									<directory>dist</directory>
-								</fileset>
-								<fileset>
-									<directory>electron-tmp</directory>
-								</fileset>
-								<fileset>
-									<directory>server</directory>
 								</fileset>
 							</filesets>
 						</configuration>

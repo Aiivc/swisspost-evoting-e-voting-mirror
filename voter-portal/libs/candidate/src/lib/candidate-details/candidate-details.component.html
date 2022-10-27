@@ -9,9 +9,13 @@
 >
   <span class="visually-hidden" *ngIf="screenReaderLabel">{{ screenReaderLabel }}</span>
 
-  <span [class.fst-italic]="!candidate">
-    {{ candidate ? candidate.details.candidateType_attribute1 : candidatePlaceholder }}
+  <span *ngIf="candidate; else noCandidate">
+    {{ candidate.isWriteIn ? candidateWriteIn : candidate.details.candidateType_attribute1 }}
   </span>
+
+  <ng-template #noCandidate>
+    <span class="fst-italic">{{ candidatePlaceholder }}</span>
+  </ng-template>
 
   <strong *ngIf="candidate?.details?.candidateType_attribute3">
     {{ candidate?.details?.candidateType_attribute3 }}

@@ -4,6 +4,7 @@
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS;
+import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_WRITE_IN_OPTION_LENGTH;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -30,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
+import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyService;
 
 /**
  * Handles the processing plaintexts step of the offline mixing.
@@ -43,17 +45,17 @@ public class ProcessPlaintextsService {
 	private final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final TallyComponentVotesService tallyComponentVotesService;
-	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository;
+	private final EncryptionParametersTallyService encryptionParametersTallyService;
 
 	public ProcessPlaintextsService(final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreService,
 			final TallyComponentVotesService tallyComponentVotesService,
-			final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository) {
+			final EncryptionParametersTallyService encryptionParametersTallyService) {
 		this.processPlaintextsAlgorithm = processPlaintextsAlgorithm;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.tallyComponentVotesService = tallyComponentVotesService;
-		this.votePrimeFactorsFileRepository = votePrimeFactorsFileRepository;
+		this.encryptionParametersTallyService = encryptionParametersTallyService;
 	}
 
 	/**
@@ -72,7 +74,7 @@ public class ProcessPlaintextsService {
 	 */
 	public void processPlaintexts(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne, final TallyComponentShufflePayload finalPayload,
-			final PrimesMappingTable primesMappingTable) {
+			final PrimesMappingTable primesMappingTable, final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions) {
 
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
@@ -96,28 +98,41 @@ public class ProcessPlaintextsService {
 				"The final payload and primes mapping table must have the same group.");
 
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = finalPayload.getVerifiablePlaintextDecryption().getDecryptedVotes();
+		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
 
-		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(
-				primesMappingTable, decryptedVotes, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
+		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(encryptionGroup,
+				primesMappingTable, decryptedVotes, writeInVotingOptions, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_votes();
 		final List<List<String>> actualSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_decodedVotes();
-
-		votePrimeFactorsFileRepository.saveDecompressedVotes(encodedSelectedVotingOptions, electionEventId, ballotId, ballotBoxId);
-		LOGGER.info("Decompressed votes persisted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
+		final List<List<String>> decodedWriteInVotes = processPlaintextsAlgorithmOutput.L_writeIns();
 
 		final TallyComponentVotesPayload tallyComponentVotesPayload = createTallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
-				decryptedVotes.getGroup(), encodedSelectedVotingOptions, actualSelectedVotingOptions);
+				decryptedVotes.getGroup(), encodedSelectedVotingOptions, actualSelectedVotingOptions, decodedWriteInVotes);
 		tallyComponentVotesService.save(tallyComponentVotesPayload);
 		LOGGER.info("Persisted tally component votes. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 	}
 
 	private TallyComponentVotesPayload createTallyComponentVotesPayload(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final GqGroup encryptionGroup, final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions,
-			final List<List<String>> actualSelectedVotingOptions) {
+			final List<List<String>> actualSelectedVotingOptions, final List<List<String>> decodedWriteInVotes) {
+
+		final List<List<String>> sanitizedDecodedWriteInVotes = decodedWriteInVotes.stream()
+				.map(decodedWriteInVote -> decodedWriteInVote.stream()
+						.map(decodedWriteIn -> {
+							if (decodedWriteIn.length() > MAXIMUM_WRITE_IN_OPTION_LENGTH) {
+								LOGGER.warn("Write-in voting option with length exceeding maximum. "
+												+ "It has been truncated to maximum supported size. [maximum: {}, write-in's length: {}]",
+										MAXIMUM_WRITE_IN_OPTION_LENGTH, decodedWriteIn.length());
+								return decodedWriteIn.substring(0, MAXIMUM_WRITE_IN_OPTION_LENGTH);
+							}
+							return decodedWriteIn;
+						})
+						.toList())
+				.toList();
 
 		final TallyComponentVotesPayload tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId,
-				encryptionGroup, encodedSelectedVotingOptions, actualSelectedVotingOptions);
+				encryptionGroup, encodedSelectedVotingOptions, actualSelectedVotingOptions, sanitizedDecodedWriteInVotes);
 
 		final CryptoPrimitivesSignature signature = getPayloadSignature(tallyComponentVotesPayload);
 		tallyComponentVotesPayload.setSignature(signature);

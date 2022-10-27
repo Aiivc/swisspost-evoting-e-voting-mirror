@@ -9,10 +9,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.when;
 
-import java.util.Collections;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -22,12 +20,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -53,10 +45,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	private static final int PSI = 5;
 	private static final int DELTA = 1;
 	private static final int l_ID = 32;
-	private static final String CORRECTNESS_ID = "1";
 	private static final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
-	private static final VerificationCardSetService verificationCardSetServiceMock = mock(VerificationCardSetService.class);
-	private static final BallotBoxService ballotBoxService = mock(BallotBoxService.class);
 
 	private static VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
 	private final Random random = RandomFactory.createRandom();
@@ -69,7 +58,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 
 	@BeforeAll
 	static void setUpAll() {
-		verifyBallotCCRAlgorithm = new VerifyBallotCCRAlgorithm(zeroKnowledgeProof, verificationCardSetServiceMock, ballotBoxService);
+		verifyBallotCCRAlgorithm = new VerifyBallotCCRAlgorithm(zeroKnowledgeProof);
 	}
 
 	@BeforeEach
@@ -80,7 +69,7 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 				1);
 		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
-		context = new VerifyBallotCCRContext(NODE_ID, electionEventId, verificationCardSetId, primesMappingTable);
+		context = new VerifyBallotCCRContext(gqGroup, NODE_ID, electionEventId, verificationCardSetId, PSI, DELTA, primesMappingTable);
 
 		builder = new VerifyBallotCCRInput.Builder();
 		final String verificationCardId = random.genRandomBase16String(l_ID).toLowerCase();
@@ -108,22 +97,11 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 				.setExponentiationProof(exponentiationProof)
 				.setPlaintextEqualityProof(plaintextEqualityProof)
 				.build();
-
-		reset(verificationCardSetServiceMock);
 	}
 
 	@Test
 	@DisplayName("valid parameters does not throw")
 	void validParams() {
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-				Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA, 10, 900, new byte[] {});
-		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
-
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(true);
 		when(zeroKnowledgeProof.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
 
@@ -133,16 +111,6 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("invalid proofs return false")
 	void invalidExponentiationProof() {
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-				Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(
-				verificationCardSetEntity);
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA, 10, 900, new byte[] {});
-		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
-
 		when(zeroKnowledgeProof.verifyExponentiation(any(), any(), any(), any())).thenReturn(false);
 		when(zeroKnowledgeProof.verifyPlaintextEquality(any(), any(), any(), any(), any(), any())).thenReturn(true);
 		assertFalse(verifyBallotCCRAlgorithm.verifyBallotCCR(context, input));
@@ -170,8 +138,8 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 				otherGqGroup, 1);
 		final PrimesMappingTable otherPrimesMappingTable = PrimesMappingTable.from(
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
-		final VerifyBallotCCRContext otherContext = new VerifyBallotCCRContext(NODE_ID, electionEventId, verificationCardSetId,
-				otherPrimesMappingTable);
+		final VerifyBallotCCRContext otherContext = new VerifyBallotCCRContext(otherGqGroup, NODE_ID, electionEventId,
+				verificationCardSetId, PSI, DELTA, otherPrimesMappingTable);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(otherContext, input));
@@ -181,57 +149,40 @@ class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 	@Test
 	@DisplayName("wrong size encrypted partial Choice Return Codes")
 	void wrongSizeEncryptedPartialChoiceReturnCodes() {
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-				Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, 4, PSI)));
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(
-				verificationCardSetEntity);
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA, 10, 900, new byte[] {});
-		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
+		final VerifyBallotCCRContext contextWrongSizePsi = new VerifyBallotCCRContext(context.encryptionGroup(), context.nodeId(),
+				context.electionEventId(), context.verificationCardSetId(), 4, context.numberOfAllowedWriteInsPlusOne(),
+				context.primesMappingTable());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(context, input));
-		assertEquals(String.format("The encrypted partial Choice Return Codes size must be equal to psi. [psi: %s]", 4),
+				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(contextWrongSizePsi, input));
+		assertEquals(String.format(
+						"The encrypted partial Choice Return Codes size must be equal to number of selectable voting options. [psi: %s]", 4),
 				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
-	@DisplayName("psi bigger than phi throws IllegalArgumentException")
+	@DisplayName("numberOfSelectableVotingOptions bigger than phi throws IllegalArgumentException")
 	void wrongSizePsi() {
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-				Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PHI + 1, PHI + 1)));
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA, 10, 900, new byte[] {});
-		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
-
 		final ElGamalMultiRecipientCiphertext diff = elGamalGenerator.genRandomCiphertext(PHI + 1);
 		final VerifyBallotCCRInput.Builder otherInput = builder.setEncryptedPartialChoiceReturnCodes(diff);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, otherInput::build);
-		assertEquals(String.format("psi must be smaller or equal to phi. [psi: %s, phi: %s]", PHI + 1, PHI),
+		assertEquals(String.format("numberOfSelectableVotingOptions must be smaller or equal to phi. [numberOfSelectableVotingOptions: %s, phi: %s]",
+						PHI + 1, PHI),
 				Throwables.getRootCause(exception).getMessage());
 	}
 
 	@Test
-	@DisplayName("delta_hat bigger than delta throws IllegalArgumentException")
+	@DisplayName("numberOfAllowedWriteInsPlusOne bigger than delta throws IllegalArgumentException")
 	void wrongSizeDeltaHat() {
-		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
-				Collections.singletonList(new CorrectnessInformation(CORRECTNESS_ID, PSI, PSI)));
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity();
-		verificationCardSetEntity.setCombinedCorrectnessInformation(combinedCorrectnessInformation);
-		when(verificationCardSetServiceMock.getVerificationCardSet(verificationCardSetId)).thenReturn(verificationCardSetEntity);
-		final BallotBoxEntity ballotBoxEntity = new BallotBoxEntity(random.genRandomBase16String(l_ID).toLowerCase(),
-				verificationCardSetEntity, false, DELTA + 1, 10, 900, new byte[] {});
-		when(ballotBoxService.getBallotBox(verificationCardSetEntity)).thenReturn(ballotBoxEntity);
+		final VerifyBallotCCRContext contextWrongSizeDeltaHat = new VerifyBallotCCRContext(context.encryptionGroup(), context.nodeId(),
+				context.electionEventId(), context.verificationCardSetId(), context.numberOfSelectableVotingOptions(), DELTA + 1,
+				context.primesMappingTable());
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(context, input));
-		assertEquals(String.format("The encrypted vote size must be equal to delta_hat. [delta_hat: %s]", DELTA + 1),
+				() -> verifyBallotCCRAlgorithm.verifyBallotCCR(contextWrongSizeDeltaHat, input));
+		assertEquals(String.format("The encrypted vote size must be equal to the number of allowed write-ins + 1. [delta_hat: %s]",
+						DELTA + 1),
 				Throwables.getRootCause(exception).getMessage());
 	}
 

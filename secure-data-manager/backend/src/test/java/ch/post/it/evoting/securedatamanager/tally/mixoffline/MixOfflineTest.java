@@ -1,3 +1,6 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
@@ -31,6 +34,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -52,6 +56,9 @@ import ch.post.it.evoting.securedatamanager.services.application.service.BallotB
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.DecodeVotingOptionsAlgorithm;
+import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyService;
+import ch.post.it.evoting.securedatamanager.tally.IntegerToWriteInAlgorithm;
+import ch.post.it.evoting.securedatamanager.tally.QuadraticResidueToWriteInAlgorithm;
 
 @DisplayName("MixOffline with")
 class MixOfflineTest {
@@ -61,6 +68,7 @@ class MixOfflineTest {
 	private static String ballotId;
 	private static BallotBox ballotBox;
 	private static ElectionEventContextPayload electionEventContextPayload;
+	private static EncryptionParametersPayload encryptionParametersPayload;
 	private static SetupComponentTallyDataPayload setupComponentTallyDataPayload;
 	private static Ballot ballot;
 	private static List<ControlComponentBallotBoxPayload> controlComponentBallotBoxPayloads;
@@ -72,9 +80,9 @@ class MixOfflineTest {
 			ControlComponentBallotBoxPayloadFileRepository.class);
 	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository = mock(
 			TallyComponentShufflePayloadFileRepository.class);
+	private final EncryptionParametersTallyService encryptionParametersTallyService = mock(EncryptionParametersTallyService.class);
 	private final TallyComponentVotesService tallyComponentVotesService = mock(TallyComponentVotesService.class);
 	private final SignatureKeystore<Alias> signatureKeystore = mock(SignatureKeystore.class);
-	private final VotePrimeFactorsFileRepository votePrimeFactorsFileRepository = mock(VotePrimeFactorsFileRepository.class);
 	private VerifyMixDecOfflineAlgorithm verifyMixDecOfflineAlgorithm;
 	private VerifyMixOfflineService verifyMixOfflineService;
 	private MixDecOfflineService mixDecOfflineService;
@@ -166,7 +174,6 @@ class MixOfflineTest {
 		passwords.forEach(pw -> assertArrayEquals(new char[] { '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0', '0' }, pw));
 		verify(tallyComponentShufflePayloadFileRepository, times(1)).savePayload(any(), any(), any(), any());
 		verify(tallyComponentVotesService, times(1)).save(any());
-		verify(votePrimeFactorsFileRepository, times(1)).saveDecompressedVotes(any(), any(), any(), any());
 	}
 
 	private static void loadTestData() throws IOException {
@@ -175,6 +182,9 @@ class MixOfflineTest {
 		final URL electionContextPayloadUrl = MixOfflineFacadeTest.class.getResource(
 				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/electionEventContextPayload.json");
 		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
+		final URL encryptionParametersPayloadUrl = MixOfflineFacadeTest.class.getResource(
+				"/" + MixOfflineFacadeTest.class.getSimpleName() + "/encryptionParametersPayload.json");
+		encryptionParametersPayload = mapper.readValue(encryptionParametersPayloadUrl, EncryptionParametersPayload.class);
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 		final List<VerificationCardSetContext> verificationCardSetContexts = electionEventContextPayload.getElectionEventContext()
 				.verificationCardSetContexts();
@@ -254,12 +264,20 @@ class MixOfflineTest {
 	void setUpProcessPlaintexts() {
 		final FactorizeService factorizeService = new FactorizeService();
 		final DecodeVotingOptionsAlgorithm decodeVotingOptionsAlgorithm = new DecodeVotingOptionsAlgorithm();
+		final IntegerToWriteInAlgorithm integerToWriteInAlgorithm = new IntegerToWriteInAlgorithm();
+		final QuadraticResidueToWriteInAlgorithm quadraticResidueToWriteInAlgorithm = new QuadraticResidueToWriteInAlgorithm(
+				integerToWriteInAlgorithm);
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
-		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(factorizeService, decodeVotingOptionsAlgorithm,
-				elGamal);
+		final DecodeWriteInsAlgorithm decodeWriteInsAlgorithm = new DecodeWriteInsAlgorithm(new IsWriteInOptionAlgorithm(),
+				quadraticResidueToWriteInAlgorithm);
+		final ProcessPlaintextsAlgorithm processPlaintextsAlgorithm = new ProcessPlaintextsAlgorithm(elGamal, factorizeService,
+				decodeWriteInsAlgorithm, decodeVotingOptionsAlgorithm
+		);
+
+		when(encryptionParametersTallyService.loadEncryptionGroup(electionEventId)).thenReturn(encryptionParametersPayload.getEncryptionGroup());
 
 		processPlaintextsService = new ProcessPlaintextsService(processPlaintextsAlgorithm,
-				signatureKeystore, tallyComponentVotesService, votePrimeFactorsFileRepository);
+				signatureKeystore, tallyComponentVotesService, encryptionParametersTallyService);
 	}
 
 	void setUpMixOfflineFacade() throws SignatureException {
@@ -293,7 +311,8 @@ class MixOfflineTest {
 		when(signatureKeystore.generateSignature(any(), any())).thenReturn(electionEventContextPayload.getSignature().signatureContents());
 
 		mixOfflineFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService, mixDecOfflineService,
-				processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystore, verifyMixOfflineService);
+				processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystore, verifyMixOfflineService,
+				encryptionParametersTallyService);
 	}
 
 }

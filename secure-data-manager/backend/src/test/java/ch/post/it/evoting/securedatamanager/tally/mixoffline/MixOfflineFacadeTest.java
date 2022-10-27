@@ -50,12 +50,12 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Check
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
+import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyService;
 
 @ExtendWith(MockitoExtension.class)
 class MixOfflineFacadeTest {
 
 	private static ElectionEventContextPayload electionEventContextPayload;
-
 	@Mock
 	private BallotBoxService ballotBoxService;
 
@@ -73,6 +73,9 @@ class MixOfflineFacadeTest {
 
 	@Mock
 	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
+
+	@Mock
+	private EncryptionParametersTallyService encryptionParametersTallyService;
 
 	@Mock
 	private SignatureKeystore<Alias> signatureKeystoreSdmTallyService;
@@ -112,7 +115,8 @@ class MixOfflineFacadeTest {
 					verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm);
 
 			mixFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService, mixDecOfflineService,
-					processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystoreSdmTallyService, verifyMixOfflineService);
+					processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystoreSdmTallyService, verifyMixOfflineService,
+					encryptionParametersTallyService);
 
 			electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
 			ballotBoxId = electionEventContextPayload.getElectionEventContext().verificationCardSetContexts().get(0).ballotBoxId();

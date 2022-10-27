@@ -1,6 +1,6 @@
 {
   "name": "swiss-post",
-  "version": "1.0.0-2",
+  "version": "1.1.0-0",
   "license": "MIT",
   "scripts": {
     "ng": "nx",
@@ -45,6 +45,7 @@
     "zone.js": "0.11.4"
   },
   "devDependencies": {
+    "@angular-devkit/architect": "0.1402.6",
     "@angular-devkit/build-angular": "13.3.9",
     "@angular-eslint/eslint-plugin": "13.0.1",
     "@angular-eslint/eslint-plugin-template": "13.0.1",
@@ -79,6 +80,8 @@
     "nx": "13.10.3",
     "prettier": "2.5.1",
     "ts-jest": "27.0.5",
-    "typescript": "4.6.3"
-  }
+    "typescript": "4.6.3",
+    "webpack": "5.74.0"
+  },
+  "builders": "builders.json"
 }

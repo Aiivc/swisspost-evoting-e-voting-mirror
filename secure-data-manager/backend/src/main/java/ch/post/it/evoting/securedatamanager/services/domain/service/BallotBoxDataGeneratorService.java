@@ -97,7 +97,6 @@ public class BallotBoxDataGeneratorService {
 			result.setSuccessful(false);
 			return result;
 		}
-		final JsonObject electionEvent = JsonUtils.getJsonObject(electionEventAsJson);
 
 		final Path configPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR);
 		final Path configElectionEventPath = configPath.resolve(electionEventId);

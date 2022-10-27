@@ -5,15 +5,9 @@ package ch.post.it.evoting.controlcomponents;
 
 import java.io.IOException;
 
-import javax.sql.DataSource;
-
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.support.PropertySourcesPlaceholderConfigurer;
-import org.springframework.integration.jdbc.lock.DefaultLockRepository;
-import org.springframework.integration.jdbc.lock.JdbcLockRegistry;
-import org.springframework.integration.jdbc.lock.LockRepository;
-import org.springframework.integration.support.locks.LockRegistry;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
@@ -23,6 +17,8 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
@@ -34,13 +30,17 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
-
 @Configuration
 public class ControlComponentsConfig {
 
 	@Bean
 	public Hash hash() {
 		return HashFactory.createHash();
+	}
+
+	@Bean
+	public Base64 base64() {
+		return BaseEncodingFactory.createBase64();
 	}
 
 	@Bean
@@ -71,16 +71,6 @@ public class ControlComponentsConfig {
 	@Bean
 	ObjectMapper objectMapper() {
 		return DomainObjectMapper.getNewInstance();
-	}
-
-	@Bean
-	DefaultLockRepository defaultLockRepository(final DataSource datasource) {
-		return new DefaultLockRepository(datasource);
-	}
-
-	@Bean
-	LockRegistry jdbcLockRegistry(final LockRepository lockRepository) {
-		return new JdbcLockRegistry(lockRepository);
 	}
 
 	@Bean

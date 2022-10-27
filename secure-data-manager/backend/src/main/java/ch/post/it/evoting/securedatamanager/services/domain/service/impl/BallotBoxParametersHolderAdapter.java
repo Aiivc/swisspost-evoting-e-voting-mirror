@@ -47,7 +47,7 @@ public final class BallotBoxParametersHolderAdapter {
 		electionInputDataPack.setEndDate(endValidityPeriod);
 
 		return new BallotBoxParametersHolder(ballotID, electoralAuthorityId, ballotBoxID, alias, absolutePath, eeID, electionInputDataPack, isTest,
-				gracePeriod, input.getWriteInAlphabet());
+				gracePeriod);
 	}
 
 	private String validatePathAndExtractEeID(final Path outputPath) {

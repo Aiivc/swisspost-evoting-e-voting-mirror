@@ -27,14 +27,12 @@ public class BallotBoxParametersHolder {
 	private final String electoralAuthorityID;
 	private final String eeID;
 	private final ElectionInputDataPack electionInputDataPack;
-	private final String writeInAlphabet;
 	private EncryptionParameters encryptionParameters;
 	private String test;
 	private String gracePeriod;
 
 	public BallotBoxParametersHolder(final String ballotID, final String electoralAuthorityID, final String ballotBoxID, final String alias,
-			final Path outputPath, final String eeID, final ElectionInputDataPack electionInputDataPack, final String test, final String gracePeriod,
-			final String writeInAlphabet) {
+			final Path outputPath, final String eeID, final ElectionInputDataPack electionInputDataPack, final String test, final String gracePeriod) {
 		this.ballotID = ballotID;
 		this.electoralAuthorityID = electoralAuthorityID;
 		this.ballotBoxID = ballotBoxID;
@@ -44,7 +42,6 @@ public class BallotBoxParametersHolder {
 		this.electionInputDataPack = electionInputDataPack;
 		this.test = test;
 		this.gracePeriod = gracePeriod;
-		this.writeInAlphabet = writeInAlphabet;
 	}
 
 	public String getBallotBoxID() {
@@ -97,10 +94,6 @@ public class BallotBoxParametersHolder {
 
 	public String getAlias() {
 		return alias;
-	}
-
-	public String getWriteInAlphabet() {
-		return writeInAlphabet;
 	}
 
 }

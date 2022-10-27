@@ -19,6 +19,8 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
@@ -38,6 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
@@ -49,10 +52,9 @@ public class ElectoralBoardPersistenceService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardPersistenceService.class);
 
-	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 0;
-
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final BallotBoxRepository ballotBoxRepository;
+	private final BallotConfigService ballotConfigService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final ElectionEventService electionEventService;
 	private final PrimesMappingTableService primesMappingTableService;
@@ -62,6 +64,7 @@ public class ElectoralBoardPersistenceService {
 	public ElectoralBoardPersistenceService(
 			final VotingCardSetRepository votingCardSetRepository,
 			final BallotBoxRepository ballotBoxRepository,
+			final BallotConfigService ballotConfigService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final ElectionEventService electionEventService,
 			final PrimesMappingTableService primesMappingTableService,
@@ -70,6 +73,7 @@ public class ElectoralBoardPersistenceService {
 			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
+		this.ballotConfigService = ballotConfigService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.electionEventService = electionEventService;
 		this.primesMappingTableService = primesMappingTableService;
@@ -168,8 +172,11 @@ public class ElectoralBoardPersistenceService {
 				.map(votingCardSetId -> {
 					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 					final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
+					final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
+					final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
+
 					final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
-					final int numberOfWriteInFields = MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS;
+					final int numberOfWriteInFields = new CombinedCorrectnessInformation(ballot).getTotalNumberOfWriteInOptions();
 					final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
 					final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
 

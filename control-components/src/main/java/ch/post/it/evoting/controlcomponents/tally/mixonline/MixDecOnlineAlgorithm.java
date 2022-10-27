@@ -102,7 +102,7 @@ public class MixDecOnlineAlgorithm {
 
 		// Operations.
 		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = EL_pk.stream()
-				.map(EL_pk_k -> new ElGamalMultiRecipientPublicKey(EL_pk_k.getKeyElements().subList(0, delta)))
+				.map(EL_pk_k -> new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_k.getKeyElements().subList(0, delta))))
 				.toList();
 
 		// The specification uses 1 indexing, but we are bound to 0 indexing

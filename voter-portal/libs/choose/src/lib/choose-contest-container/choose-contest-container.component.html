@@ -23,9 +23,10 @@
 
       <swp-choose-candidates
           *ngIf="contest.template === TemplateType.LISTS_AND_CANDIDATES"
+          [contestFormGroup]="contestFormGroup"
           [contest]="contest"
           [id]="'contest-' + contest.id"
-          [contestFormGroup]="contestFormGroup"
+          [showErrors]="!!formSubmitted"
       >
       </swp-choose-candidates>
     </div>

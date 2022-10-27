@@ -122,7 +122,6 @@ class ImportExportFileSystemServiceTest {
 			createTestFile(baseDirectory, ballotBoxDirectory + "controlComponentShufflePayload_3.json");
 			createTestFile(baseDirectory, ballotBoxDirectory + "controlComponentShufflePayload_4.json");
 			createTestFile(baseDirectory, ballotBoxDirectory + "controlComponentShufflePayload_5.json"); // unwanted file
-			createTestFile(baseDirectory, ballotBoxDirectory + "decompressedVotes.csv");
 			createTestFile(baseDirectory, ballotBoxDirectory + "tallyComponentShufflePayload.json");
 			createTestFile(baseDirectory, ballotBoxDirectory + "tallyComponentVotesPayload.json");
 		}
@@ -206,7 +205,6 @@ class ImportExportFileSystemServiceTest {
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentShufflePayload_3.json")).exists();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentShufflePayload_4.json")).exists();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "controlComponentShufflePayload_5.json")).doesNotExist();
-			assertThat(baseDirectory.resolve(ballotBoxDirectory + "decompressedVotes.csv")).exists();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "tallyComponentShufflePayload.json")).exists();
 			assertThat(baseDirectory.resolve(ballotBoxDirectory + "tallyComponentVotesPayload.json")).exists();
 		}

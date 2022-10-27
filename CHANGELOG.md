@@ -1,15 +1,29 @@
 # Changelog
 
-## Release 1.0
+## Release 1.1
 
-Release 1.0 fixes the following known issues and incorporates feedback from the Federal Chancellery's mandated experts. We want to thank the experts
+Release 1.1 fixes the following known issues and incorporates feedback from the Federal Chancellery's mandated experts. We want to thank the experts
 for their high-quality, constructive remarks:
 
 * Vanessa Teague (Thinking Cybersecurity), Olivier Pereira (Université catholique Louvain), Thomas Edmund Haines (Australian National University)
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
 
-Release 1.0 includes the following functionalities and improvements:
+Release 1.1 includes the following functionalities and improvements:
+
+* Support elections with write-in (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Implement the generation of the eCH-0222 file in the Secure Data Manager.
+* Improved the input validation of the voting client's and control component's voting phase algorithms (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Integrated the Base16, Base32, and Base64 encoder and decoder wrapper methods (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Reproducible build improvements.
+* Updated dependencies and third-party libraries.
+
+---
+
+## Release 1.0
+
+Release 1.0 incorporates feedback from the Federal Chancellery's mandated experts (see above), improves the alignment of the Swiss Post Voting
+System, and contains the following changes:
 
 * Switched the security level to EXTENDED (3072 bit modulus) (feedback from
   Aleksander Essex, Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis, Vanessa Teague, Olivier Pereira, and Thomas Haines).

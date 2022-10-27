@@ -3,6 +3,7 @@
  */
 import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormArray, FormGroup} from '@angular/forms';
+import {provideMockStore} from '@ngrx/store/testing';
 import {CandidatesComponent} from '@swiss-post/candidate';
 import {ElectionContest} from '@swiss-post/types';
 import {MockComponent} from 'ng-mocks';
@@ -21,6 +22,9 @@ describe('ChooseCandidateListComponent', () => {
         ChooseCandidatesComponent,
         MockComponent(ChooseListComponent),
         MockComponent(CandidatesComponent),
+      ],
+      providers: [
+        provideMockStore({}),
       ],
       imports: [
         TranslateTestingModule.withTranslations({}),

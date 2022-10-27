@@ -112,3 +112,8 @@ export const getElectionEventId = createSelector(
   getSharedState,
   (state: SharedState) => state.config.electionEventId
 );
+
+export const getWriteInAlphabet = createSelector(
+  getBallot,
+  (ballotResponse) => ballotResponse?.ballot.writeInAlphabet
+);

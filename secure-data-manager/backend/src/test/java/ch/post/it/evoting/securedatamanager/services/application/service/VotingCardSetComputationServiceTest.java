@@ -105,7 +105,7 @@ class VotingCardSetComputationServiceTest extends VotingCardSetServiceTestBase {
 				2, combinedCorrectnessInformation.getTotalNumberOfVotingOptions());
 
 		final ElGamalMultiRecipientPublicKey verificationCardPublicKey = new ElGamalMultiRecipientPublicKey(
-				List.of(GqElement.GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup)));
+				GroupVector.of(GqElement.GqElementFactory.fromValue(BigInteger.valueOf(4), gqGroup)));
 
 		final List<SetupComponentVerificationData> setupComponentVerificationData = List.of(
 				new SetupComponentVerificationData(VERIFICATION_CARD_ID_1, ciphertextsConfirmationKey.get(0), ciphertexts.get(1),

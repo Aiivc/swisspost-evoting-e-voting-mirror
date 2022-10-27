@@ -25,8 +25,7 @@
     "authTokenExpirationTime": 3600,
     "numberVotesPerVotingCard": 1,
     "numberVotesPerAuthToken": 1,
-    "maximumNumberOfAttempts": 5,
-    "writeInAlphabet": "IyAnKCksLS4vMDEyMzQ1Njc4OUFCQ0RFRkdISUpLTE1OT1BRUlNUVVZXWFlaYWJjZGVmZ2hpamtsbW5vcHFyc3R1dnd4eXrCoMKixaDFocW9xb7FksWTxbjDgMOBw4LDg8OEw4XDhsOHw4jDicOKw4vDjMONw47Dj8OQw5HDksOTw5TDlcOWw5jDmcOaw5vDnMOdw57Dn8Ogw6HDosOjw6TDpcOmw6fDqMOpw6rDq8Osw63DrsOvw7DDscOyw7PDtMO1w7bDuMO5w7rDu8O8w73DvsO/"
+    "maximumNumberOfAttempts": 5
   },
   "details": "07/05/2019 13:20:16",
   "synchronized": "false"

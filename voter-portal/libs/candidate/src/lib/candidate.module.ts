@@ -13,6 +13,7 @@ import {CandidatesComponent} from './candidates/candidates.component';
 import {SharedIconsModule} from '@swiss-post/shared/icons';
 import {CandidateSelectorComponent} from './candidate-selector/candidate-selector.component';
 import {CandidateDetailsComponent} from './candidate-details/candidate-details.component';
+import { CandidateWriteInComponent } from './candidate-write-in/candidate-write-in.component';
 
 @NgModule({
   imports: [
@@ -30,6 +31,7 @@ import {CandidateDetailsComponent} from './candidate-details/candidate-details.c
     CandidateSelectorComponent,
     CandidatesComponent,
     CandidateDetailsComponent,
+    CandidateWriteInComponent,
   ],
   exports: [CandidateSelectionModalComponent, CandidatesComponent],
 })

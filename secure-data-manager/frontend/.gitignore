@@ -1,34 +1,5 @@
-# Generated directories
+target/
 node_modules/
-bower_components/
-
-release/
 dist/
-nexus/
-cache/
-electron-tmp/
 
-# sass cache folder
-.sass-cache/
-
-# Idea folder
-.idea
-
-# Mac OS X hidden files
-.DS_Store
-
-# Vim swap files
-.*.sw?
-
-# Gedit swap files
-*~
-
-# Logs
-*.log
 *.iml
-
-*.tern-port
-.project
-
-*.mo
-server/responses/langs

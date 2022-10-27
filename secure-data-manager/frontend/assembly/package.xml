@@ -9,7 +9,7 @@
 	<includeBaseDirectory>false</includeBaseDirectory>
 	<fileSets>
 		<fileSet>
-			<directory>${project.basedir}/electron-tmp/win-unpacked</directory>
+			<directory>${project.basedir}/target/electron/win-unpacked</directory>
 			<includes>
 				<include>**</include>
 			</includes>

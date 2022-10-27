@@ -170,7 +170,7 @@ class ConcurrentDatabaseAccessIT {
 
 		final VerificationCardSetEntity verificationCardSetEntity = assertDoesNotThrow(
 				() -> verificationCardSetService.getVerificationCardSet(verificationCardId));
-		assertEquals(firstUpdateSize, verificationCardSetEntity.getPartialChoiceReturnCodesAllowList().size());
+		assertEquals(firstUpdateSize, verificationCardSetEntity.getLongVoteCastReturnCodesAllowList().size());
 
 		final Throwable cause = getCause(updateSecond);
 		assertInstanceOf(OptimisticLockingFailureException.class, cause);
@@ -185,8 +185,8 @@ class ConcurrentDatabaseAccessIT {
 
 				awaitOneSecondWithRuntimeException(checkLatch);
 
-				final List<String> partialChoiceReturnCodesAllowList = List.of(Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }));
-				verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(partialChoiceReturnCodesAllowList);
+				final List<String> longVoteCastReturnCodesAllowList = List.of(Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }));
+				verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList);
 				verificationCardSetService.save(verificationCardSetEntity);
 				saveLatch.countDown();
 			} catch (final IllegalStateException ignored) {
@@ -203,9 +203,8 @@ class ConcurrentDatabaseAccessIT {
 				awaitOneSecondWithRuntimeException(checkLatch);
 				awaitOneSecondWithRuntimeException(saveLatch);
 
-				final List<String> partialChoiceReturnCodesAllowList = List.of(Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }),
-						Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }));
-				verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(partialChoiceReturnCodesAllowList);
+				final List<String> longVoteCastReturnCodesAllowList = List.of(Base64.getEncoder().encodeToString(new byte[] { 1, 2, 3 }));
+				verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(longVoteCastReturnCodesAllowList);
 				verificationCardSetService.save(verificationCardSetEntity);
 			} catch (final IllegalStateException ignored) {
 			}
@@ -218,9 +217,7 @@ class ConcurrentDatabaseAccessIT {
 
 		// Save verification card set.
 		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId,
-				savedElectionEventEntity);
-		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
-		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+				savedElectionEventEntity, new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetService.save(verificationCardSetEntity);
 
 		// Save verification card.

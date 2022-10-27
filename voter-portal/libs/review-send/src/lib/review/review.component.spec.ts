@@ -8,7 +8,6 @@ import {
   tick,
 } from '@angular/core/testing';
 import {RouterTestingModule} from '@angular/router/testing';
-import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {MockStore, provideMockStore} from '@ngrx/store/testing';
 import {ReviewComponent} from './review.component';
 import {TranslateTestingModule} from 'ngx-translate-testing';

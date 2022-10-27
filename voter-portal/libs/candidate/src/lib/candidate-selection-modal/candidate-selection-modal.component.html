@@ -42,7 +42,7 @@
       </label>
       <select id="candidate-filter--list" class="form-select" formControlName="listId">
         <option [ngValue]="null">{{ 'candidateselection.listfilter.alllists' | translate }}</option>
-        <option *ngFor="let list of candidateLists" [ngValue]="list.id">{{ list.details?.listType_attribute1 }}</option>
+        <option *ngFor="let list of contest.realLists" [ngValue]="list.id">{{ list.details?.listType_attribute1 }}</option>
       </select>
     </div>
 
@@ -105,4 +105,18 @@
       ></swp-candidate-selector>
     </li>
   </ul>
+
+  <div
+      *ngIf="contest.candidatesQuestion?.hasWriteIns && contest.writeInCandidates[candidateIndex] as writeInCandidate"
+      class="list-group list-group-flush border-top border-2 mt-3 pt-3"
+  >
+    <div class="list-group-item">
+      <swp-candidate-selector
+          [candidate]="writeInCandidate"
+          [electionContest]="contest"
+          [candidateIndex]="candidateIndex"
+          [contestUserData]="contestUserData"
+      ></swp-candidate-selector>
+    </div>
+  </div>
 </div>

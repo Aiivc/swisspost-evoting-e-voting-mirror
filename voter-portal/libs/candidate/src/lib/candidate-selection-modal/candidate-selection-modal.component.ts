@@ -8,7 +8,6 @@ import {
   ElectionContest,
   ICandidate,
   ICandidateFilters,
-  ICandidateList,
   IContestUserData
 } from '@swiss-post/types';
 import {Subscription} from 'rxjs';
@@ -22,7 +21,6 @@ export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
   @Input() contest!: ElectionContest;
   @Input() contestUserData!: IContestUserData;
   @Input() candidateIndex!: number;
-  candidateLists!: ICandidateList[];
   candidatesByList!: ReadonlyMap<string, ICandidate[]>;
   candidates!: ICandidate[];
   filteredCandidates!: ICandidate[];
@@ -36,7 +34,7 @@ export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
   get searchResultsArgs(): object {
     return {
       resultCount: this.filteredCandidates.length,
-      listCount: this.candidates.length,
+      candidateCount: this.candidates.length,
       searchTerm: this.searchTerm.value
     };
   }
@@ -53,7 +51,6 @@ export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit() {
-    this.candidateLists = this.getCandidateLists();
     this.candidatesByList = this.getCandidatesByList();
     this.filteredCandidates = this.candidates = this.getAllCandidates();
     this.filtersSubscription = this.filters.valueChanges.subscribe(filters => this.filterCandidates(filters));
@@ -63,12 +60,8 @@ export class CandidateSelectionModalComponent implements OnInit, OnDestroy {
     this.filtersSubscription.unsubscribe();
   }
 
-  private getCandidateLists(): ICandidateList[] {
-    return this.contest.lists ? this.contest.lists.filter(list => !list.isBlank && !list.isWriteIn) : [];
-  }
-
   private getCandidatesByList(): Map<string, ICandidate[]> {
-    return this.candidateLists.reduce((candidatesByList, list) => {
+    return this.contest.realLists.reduce((candidatesByList, list) => {
       const listCandidates = list.candidates.filter(candidate => !candidate.isBlank && !candidate.isWriteIn);
       return candidatesByList.set(list.id, listCandidates);
     }, new Map());

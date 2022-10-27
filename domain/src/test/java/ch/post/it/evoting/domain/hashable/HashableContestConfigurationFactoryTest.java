@@ -25,7 +25,7 @@ class HashableContestConfigurationFactoryTest {
 		final JAXBContext context = JAXBContext.newInstance(Configuration.class);
 		final Unmarshaller unmarshaller = context.createUnmarshaller();
 		final Configuration configuration = (Configuration) unmarshaller.unmarshal(inputXml);
-		final Hashable hashableConfiguration = HashableContestConfigurationFactory.fromConfiguration(configuration);
+		final Hashable hashableConfiguration = HashableSetupComponentConfigFactory.fromConfiguration(configuration);
 
 		assertNotNull(hashableConfiguration);
 	}

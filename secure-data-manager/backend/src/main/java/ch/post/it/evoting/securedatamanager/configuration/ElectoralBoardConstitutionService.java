@@ -17,6 +17,8 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -27,32 +29,42 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBInput;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBOutput;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
+import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isConfig")
 public class ElectoralBoardConstitutionService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardConstitutionService.class);
-	private static final int MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS = 0;
-
 	private final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;
 	private final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm;
 	private final SetupTallyEBAlgorithm setupTallyEBAlgorithm;
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
 	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
+	private final VotingCardSetRepository votingCardSetRepository;
+	private final BallotBoxRepository ballotBoxRepository;
+	private final BallotConfigService ballotConfigService;
 
 	public ElectoralBoardConstitutionService(
 			final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
 			final GenVerCardSetKeysAlgorithm genVerCardSetKeysAlgorithm,
 			final SetupTallyEBAlgorithm setupTallyEBAlgorithm,
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
-			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService) {
+			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService,
+			final VotingCardSetRepository votingCardSetRepository,
+			final BallotBoxRepository ballotBoxRepository,
+			final BallotConfigService ballotConfigService) {
 		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
 		this.genVerCardSetKeysAlgorithm = genVerCardSetKeysAlgorithm;
 		this.setupTallyEBAlgorithm = setupTallyEBAlgorithm;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
 		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
+		this.votingCardSetRepository = votingCardSetRepository;
+		this.ballotBoxRepository = ballotBoxRepository;
+		this.ballotConfigService = ballotConfigService;
 	}
 
 	/**
@@ -105,10 +117,23 @@ public class ElectoralBoardConstitutionService {
 				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
 
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+		final List<CombinedCorrectnessInformation> combinedCorrectnessInformations = votingCardSetIds.stream()
+				.map(votingCardSetId -> {
+					final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
+					final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
+					final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
+					return new CombinedCorrectnessInformation(ballot);
+				})
+				.toList();
+		final int maximumNumberOfWriteIns = combinedCorrectnessInformations.stream()
+				.mapToInt(CombinedCorrectnessInformation::getTotalNumberOfWriteInOptions)
+				.max()
+				.orElseThrow(IllegalArgumentException::new);
+
 		final SetupTallyEBOutput setupTallyEBOutput =
 				setupTallyEBAlgorithm.setupTallyEB(
-						new SetupTallyEBInput(ccmElectionPublicKeys, ccmjSchnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, passwords),
-						electionEventId);
+						new SetupTallyEBInput(ccmElectionPublicKeys, ccmjSchnorrProofs, maximumNumberOfWriteIns, passwords), electionEventId);
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupTallyEBOutput.getElectoralBoardPublicKey();

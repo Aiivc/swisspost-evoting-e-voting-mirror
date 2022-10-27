@@ -7,9 +7,6 @@ import javax.ejb.Stateless;
 import javax.persistence.NoResultException;
 import javax.persistence.TypedQuery;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.persistence.BaseRepositoryImpl;
@@ -21,8 +18,6 @@ import ch.post.it.evoting.votingserver.electioninformation.services.domain.model
  */
 @Stateless
 public class VoteCastCodeRepositoryImpl extends BaseRepositoryImpl<VoteCastCode, Integer> implements VoteCastCodeRepository {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(VoteCastCodeRepositoryImpl.class);
 
 	private static final String PARAMETER_TENANT_ID = "tenantId";
 	private static final String PARAMETER_ELECTION_EVENT_ID = "electionEventId";

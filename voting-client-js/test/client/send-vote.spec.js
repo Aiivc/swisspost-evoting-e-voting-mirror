@@ -3,12 +3,12 @@
  */
 /* global OV */
 
-describe('Send vote', function () {
+describe('Send vote service', function () {
 	'use strict';
 
 	const response = require('../parsers/mocks/ballot_with_writeins.json');
 
-	it('send a vote', function () {
+	it('should send a vote', function () {
 		expect(OV).toBeDefined();
 		expect(response).toBeDefined();
 

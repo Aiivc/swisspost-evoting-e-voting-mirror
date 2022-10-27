@@ -4,14 +4,11 @@
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
-import static ch.post.it.evoting.cryptoprimitives.utils.Validations.allEqual;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.Arrays;
 import java.util.List;
-import java.util.function.Function;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
@@ -19,20 +16,13 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.VerificationCardStateService;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
@@ -43,54 +33,44 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 public class PartialDecryptPCCAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final VerificationCardSetService verificationCardSetService;
 	private final VerificationCardStateService verificationCardStateService;
-	private final BallotBoxService ballotBoxService;
 
 	public PartialDecryptPCCAlgorithm(
 			final ZeroKnowledgeProof zeroKnowledgeProof,
-			final VerificationCardSetService verificationCardSetService,
-			final VerificationCardStateService verificationCardStateService,
-			final BallotBoxService ballotBoxService) {
+			final VerificationCardStateService verificationCardStateService) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
-		this.verificationCardSetService = verificationCardSetService;
 		this.verificationCardStateService = verificationCardStateService;
-		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
 	 * Strips the partial Choice Return Codes' encryption layer.
 	 *
-	 * @param context the {@link ReturnCodesNodeContext} containing necessary ids and group.
+	 * @param context the {@link DecryptPCCContext} containing necessary ids and group.
 	 * @param input   the {@link PartialDecryptPCCInput} containing all needed inputs. Non-null.
 	 * @return the exponentiated gamma elements and exponentiation proofs encapsulated in a {@link PartialDecryptPCCOutput}.
 	 * @throws NullPointerException     if any input parameter is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
-	 *                                      <li>There is no combined correctness information for the election event ID and verification card set ID.</li>
-	 *                                      <li>There are not psi encrypted partial Choice Return Codes in the {@code input}.</li>
+	 *                                      <li>There are not numberOfSelectableVotingOptions encrypted partial Choice Return Codes in the {@code input}.</li>
+	 *                                      <li>There are not numberOfAllowedWriteInsPlusOne encrypted vote elements in the {@code input}.</li>
 	 *                                      <li>The partial Choice Return Codes have already been partially decrypted.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public PartialDecryptPCCOutput partialDecryptPCC(final ReturnCodesNodeContext context, final PartialDecryptPCCInput input) {
+	public PartialDecryptPCCOutput partialDecryptPCC(final DecryptPCCContext context, final PartialDecryptPCCInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross group check.
-		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
+		// Context.
+		final GqGroup encryptionGroup = context.getEncryptionGroup();
+		final GqElement g = encryptionGroup.getGenerator();
+		final int j = context.getNodeId();
+		final String ee = context.getElectionEventId();
+		final int psi = context.getNumberOfSelectableVotingOptions();
+		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
 
-		final String vcs = context.verificationCardSetId();
-		final int psi = getPsi(vcs);
-		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
-				"There must be psi encrypted partial Choice Return Codes. [psi: %s]", psi);
-		final int delta_hat = getDeltaHat(vcs);
-		checkArgument(input.getEncryptedVote().size() == delta_hat, "There must be delta_hat encrypted vote elements. [delta_hat: %s]", delta_hat);
-
-		// Variables.
-		final int j = context.nodeId();
-		final String ee = context.electionEventId();
+		// Input.
 		final String vc_id = input.getVerificationCardId();
 		final ElGamalMultiRecipientCiphertext E1 = input.getEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();
@@ -101,8 +81,15 @@ public class PartialDecryptPCCAlgorithm {
 		final GqElement gamma_2 = E2.getGamma();
 		final ElGamalMultiRecipientPrivateKey sk_CCR_j = input.getCcrjChoiceReturnCodesEncryptionSecretKey();
 		final ElGamalMultiRecipientPublicKey pk_CCR_j = input.getCcrjChoiceReturnCodesEncryptionPublicKey();
-		final GqElement g = context.encryptionGroup().getGenerator();
 
+		// Cross-checks.
+		checkArgument(encryptionGroup.equals(input.getGroup()), "The context and input must have the same group.");
+		checkArgument(input.getEncryptedPartialChoiceReturnCodes().size() == psi,
+				"There must be numberOfSelectableVotingOptions encrypted partial Choice Return Codes. [numberOfSelectableVotingOptions: %s]", psi);
+		checkArgument(input.getEncryptedVote().size() == delta_hat,
+				"There must be numberOfAllowedWriteInsPlusOne encrypted vote elements. [numberOfAllowedWriteInsPlusOne: %s]", delta_hat);
+
+		// Require.
 		// Ensure vc_id ∉ L_decPCC,j.
 		checkArgument(verificationCardStateService.isNotPartiallyDecrypted(vc_id),
 				"The partial Choice Return Codes have already been partially decrypted.");
@@ -137,184 +124,5 @@ public class PartialDecryptPCCAlgorithm {
 		return new PartialDecryptPCCOutput(
 				verifiablePartialDecryptPCCS.stream().map(VerifiablePartialDecryptPCC::d_i_j).collect(GroupVector.toGroupVector()),
 				verifiablePartialDecryptPCCS.stream().map(VerifiablePartialDecryptPCC::pi).collect(GroupVector.toGroupVector()));
-	}
-
-	private int getPsi(final String verificationCardSetId) {
-		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		return verificationCardSet.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
-	}
-
-	private int getDeltaHat(final String verificationCardSetId) {
-		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSet);
-		return ballotBox.getNumberOfWriteInsPlusOne();
-	}
-
-	/**
-	 * Regroups the inputs needed by the PartialDecryptPCC<sub>j</sub> algorithm.
-	 */
-	public static class PartialDecryptPCCInput {
-
-		private final String verificationCardId;
-		private final ElGamalMultiRecipientCiphertext encryptedVote;
-		private final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
-		private final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-		private final ElGamalMultiRecipientPrivateKey ccrjChoiceReturnCodesEncryptionSecretKey;
-		private final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesEncryptionPublicKey;
-
-		private PartialDecryptPCCInput(final String verificationCardId,
-				final ElGamalMultiRecipientCiphertext encryptedVote,
-				final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote,
-				final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes,
-				final ElGamalMultiRecipientPrivateKey ccrjChoiceReturnCodesEncryptionSecretKey,
-				final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesEncryptionPublicKey) {
-			this.verificationCardId = verificationCardId;
-			this.encryptedVote = encryptedVote;
-			this.exponentiatedEncryptedVote = exponentiatedEncryptedVote;
-			this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
-			this.ccrjChoiceReturnCodesEncryptionSecretKey = ccrjChoiceReturnCodesEncryptionSecretKey;
-			this.ccrjChoiceReturnCodesEncryptionPublicKey = ccrjChoiceReturnCodesEncryptionPublicKey;
-		}
-
-		public String getVerificationCardId() {
-			return verificationCardId;
-		}
-
-		public ElGamalMultiRecipientCiphertext getEncryptedVote() {
-			return encryptedVote;
-		}
-
-		public ElGamalMultiRecipientCiphertext getExponentiatedEncryptedVote() {
-			return exponentiatedEncryptedVote;
-		}
-
-		public ElGamalMultiRecipientCiphertext getEncryptedPartialChoiceReturnCodes() {
-			return encryptedPartialChoiceReturnCodes;
-		}
-
-		public ElGamalMultiRecipientPrivateKey getCcrjChoiceReturnCodesEncryptionSecretKey() {
-			return ccrjChoiceReturnCodesEncryptionSecretKey;
-		}
-
-		public ElGamalMultiRecipientPublicKey getCcrjChoiceReturnCodesEncryptionPublicKey() {
-			return ccrjChoiceReturnCodesEncryptionPublicKey;
-		}
-
-		public GqGroup getGroup() {
-			return encryptedVote.getGroup();
-		}
-
-	}
-
-	/**
-	 * Builder performing input validations and cross-validations before constructing a {@link PartialDecryptPCCInput}.
-	 */
-	public static class PartialDecryptPCCInputBuilder {
-
-		private String verificationCardId;
-		private ElGamalMultiRecipientCiphertext encryptedVote;
-		private ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote;
-		private ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes;
-		private ElGamalMultiRecipientPrivateKey ccrjChoiceReturnCodesEncryptionSecretKey;
-		private ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesEncryptionPublicKey;
-
-		public PartialDecryptPCCInputBuilder setVerificationCardId(final String verificationCardId) {
-			this.verificationCardId = verificationCardId;
-			return this;
-		}
-
-		public PartialDecryptPCCInputBuilder setEncryptedVote(final ElGamalMultiRecipientCiphertext encryptedVote) {
-			this.encryptedVote = encryptedVote;
-			return this;
-		}
-
-		public PartialDecryptPCCInputBuilder setExponentiatedEncryptedVote(final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote) {
-			this.exponentiatedEncryptedVote = exponentiatedEncryptedVote;
-			return this;
-		}
-
-		public PartialDecryptPCCInputBuilder setEncryptedPartialChoiceReturnCodes(
-				final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes) {
-			this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
-			return this;
-		}
-
-		public PartialDecryptPCCInputBuilder setCcrjChoiceReturnCodesEncryptionSecretKey(
-				final ElGamalMultiRecipientPrivateKey ccrjChoiceReturnCodesEncryptionSecretKey) {
-			this.ccrjChoiceReturnCodesEncryptionSecretKey = ccrjChoiceReturnCodesEncryptionSecretKey;
-			return this;
-		}
-
-		public PartialDecryptPCCInputBuilder setCcrjChoiceReturnCodesEncryptionPublicKey(
-				final ElGamalMultiRecipientPublicKey ccrjChoiceReturnCodesEncryptionPublicKey) {
-			this.ccrjChoiceReturnCodesEncryptionPublicKey = ccrjChoiceReturnCodesEncryptionPublicKey;
-			return this;
-		}
-
-		/**
-		 * Creates the PartialDecryptPCCInput. All fields must have been set and be non-null.
-		 *
-		 * @return a new PartialDecryptPCCInput.
-		 * @throws NullPointerException     if any of the fields is null.
-		 * @throws IllegalArgumentException if
-		 *                                  <ul>
-		 *                                      <li>The encrypted vote and the exponentiated encrypted vote do not have the same size.</li>
-		 *                                      <li>The secret key does not have phi elements.</li>
-		 *                                      <li>The public key does not have phi elements.</li>
-		 *                                      <li>Not all inputs have the same Gq group.</li>
-		 *                                      <li>The secret key has a different group order.</li>
-		 *                                      <li>The secret and public key do not match.</li>
-		 *                                  </ul>
-		 */
-		public PartialDecryptPCCInput createPartialDecryptPCCInput() {
-			checkNotNull(verificationCardId);
-			checkNotNull(encryptedVote);
-			checkNotNull(exponentiatedEncryptedVote);
-			checkNotNull(encryptedPartialChoiceReturnCodes);
-			checkNotNull(ccrjChoiceReturnCodesEncryptionSecretKey);
-			checkNotNull(ccrjChoiceReturnCodesEncryptionPublicKey);
-
-			// Size checks.
-			checkArgument(exponentiatedEncryptedVote.size() == 1, "The exponentiated encrypted vote must be of size 1.");
-
-			// Cross group checks.
-			final List<GqGroup> gqGroups = Arrays.asList(encryptedVote.getGroup(), exponentiatedEncryptedVote.getGroup(),
-					encryptedPartialChoiceReturnCodes.getGroup(), ccrjChoiceReturnCodesEncryptionPublicKey.getGroup());
-			checkArgument(allEqual(gqGroups.stream(), Function.identity()), "All input Gq groups must be the same.");
-
-			checkArgument(gqGroups.get(0).hasSameOrderAs(ccrjChoiceReturnCodesEncryptionSecretKey.getGroup()),
-					"The secret key must have the same group order than the other inputs.");
-
-			// Keypair validation.
-			final ElGamalMultiRecipientKeyPair keyPair = ElGamalMultiRecipientKeyPair.from(ccrjChoiceReturnCodesEncryptionSecretKey,
-					ccrjChoiceReturnCodesEncryptionPublicKey.getGroup().getGenerator());
-			checkArgument(keyPair.getPublicKey().equals(ccrjChoiceReturnCodesEncryptionPublicKey), "The secret and public keys do not match.");
-
-			return new PartialDecryptPCCAlgorithm.PartialDecryptPCCInput(verificationCardId, encryptedVote, exponentiatedEncryptedVote,
-					encryptedPartialChoiceReturnCodes, ccrjChoiceReturnCodesEncryptionSecretKey, ccrjChoiceReturnCodesEncryptionPublicKey);
-		}
-	}
-
-	/**
-	 * Holds the output of the PartialDecryptPCC<sub>j</sub> algorithm.
-	 */
-	public record PartialDecryptPCCOutput(GroupVector<GqElement, GqGroup> exponentiatedGammas,
-										  GroupVector<ExponentiationProof, ZqGroup> exponentiationProofs) {
-
-		public PartialDecryptPCCOutput {
-
-			checkNotNull(exponentiatedGammas);
-			checkNotNull(exponentiationProofs);
-
-			// Size checks.
-			checkArgument(exponentiatedGammas.size() == exponentiationProofs.size(),
-					"There must be as many exponentiated gammas as there are exponentiation proofs.");
-
-			// Cross group checks.
-			checkArgument(exponentiatedGammas.getGroup().hasSameOrderAs(exponentiationProofs.getGroup()),
-					"The exponentiated gammas and exponentiation proofs do not have the same group order.");
-
-		}
-
 	}
 }

@@ -68,7 +68,6 @@ class WhiteList {
 				createEntry(
 						online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/controlComponentShufflePayload_[1-4]{1}\\.json"),
 				/*check if possible to remove*/
-				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/decompressedVotes\\.csv"),
 				createEntry(online + "electionInformation/ballots/[a-z0-9]{32}/ballotBoxes/[a-z0-9]{32}/tallyComponent(Shuffle|Votes)Payload\\.json"),
 				createEntry(online + "extendedAuthentication/[a-z0-9]{32}/extendedAuthentication\\.[0-9]+\\.csv"),
 				createEntry(online + "extendedAuthentication/[a-z0-9]{32}/extendedAuthentication\\.[0-9]+\\.csv\\.sign"),

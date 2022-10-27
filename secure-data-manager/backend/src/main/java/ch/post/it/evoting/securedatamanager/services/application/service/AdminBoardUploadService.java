@@ -105,8 +105,10 @@ public class AdminBoardUploadService {
 				final String adminBoardId = adminBoard.getString(JsonConstants.ID);
 
 				final Path signedCertificatePath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR, Constants.CSR_FOLDER, adminBoardId + ".pem");
-				final FileInputStream fisTargetFile = new FileInputStream(signedCertificatePath.toFile());
-				final String content = IOUtils.toString(fisTargetFile, StandardCharsets.UTF_8);
+				final String content;
+				try (final FileInputStream fisTargetFile = new FileInputStream(signedCertificatePath.toFile())) {
+					content = IOUtils.toString(fisTargetFile, StandardCharsets.UTF_8);
+				}
 				final X509Certificate certificate = (X509Certificate) PemUtils.certificateFromPem(content);
 				final CryptoX509Certificate cryptoX509Certificate = new CryptoX509Certificate(certificate);
 				final String certificateName = cryptoX509Certificate.getSubjectDn().getCommonName();

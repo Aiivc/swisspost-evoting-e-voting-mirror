@@ -37,11 +37,17 @@ export class LegalTermsComponent implements OnInit {
   }
 
   agree(): void {
+    const platformRootCA = this.configurationService.configuration?.platformRootCA;
+
+    if (!platformRootCA || platformRootCA.trim() === '') {
+      throw new Error("The platformRootCA is undefined or empty.")
+    }
+
     const config: IBackendConfig = {
       lib: this.libPath,
       lang: this.translate.currentLang,
       tenantId: this.tenantId,
-      platformRootCA: this.configurationService.configuration?.platformRootCA ?? '',
+      platformRootCA: platformRootCA,
       electionEventId: this.electionEventId,
     };
 

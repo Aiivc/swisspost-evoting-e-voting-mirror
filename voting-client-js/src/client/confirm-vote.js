@@ -5,6 +5,8 @@
 /* global OV */
 
 const createConfirmMessageAlgorithm = require("../algorithm/create-confirm-message");
+const config = require("./config");
+const {validateUUID} = require("../validations/validations");
 
 module.exports = (function () {
 	'use strict';
@@ -21,9 +23,13 @@ module.exports = (function () {
 		const primitivesParams = session('primitivesParams');
 
 		const confirmationKey = createConfirmMessageAlgorithm.createConfirmMessage(
+			{
+				encryptionGroup: primitivesParams.encryptionGroup,
+				electionEventId: validateUUID(config('electionEventId')),
+				characterLengthOfTheBallotCastingKey: 9
+			},
 			ballotCastingKey,
-			session('verificationCardSecretKey'),
-			primitivesParams.encryptionGroup
+			session('verificationCardSecretKey')
 		);
 
 		// encode the confirmation key in base 64

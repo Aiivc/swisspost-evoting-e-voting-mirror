@@ -52,6 +52,8 @@ class TallyComponentVoteFileRepositoryTest {
 
 	private GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
 	private List<List<String>> actualSelectedVotingOptions;
+
+	private List<List<String>> decodedWriteInVotes;
 	private TallyComponentVotesPayload tallyComponentVotesPayload;
 
 	@BeforeAll
@@ -71,8 +73,11 @@ class TallyComponentVoteFileRepositoryTest {
 		actualSelectedVotingOptions = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
 
+		decodedWriteInVotes = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
+
 		tallyComponentVotesPayload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes.getGroup(), votes,
-				actualSelectedVotingOptions, signature);
+				actualSelectedVotingOptions, decodedWriteInVotes, signature);
 	}
 
 	@Test

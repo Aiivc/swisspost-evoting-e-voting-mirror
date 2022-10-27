@@ -12,16 +12,10 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -37,27 +31,16 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProo
 @Service
 public class DecryptPCCAlgorithm {
 
-	private final int nodeID;
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final VerificationCardSetService verificationCardSetService;
-	private final BallotBoxService ballotBoxService;
 
-	public DecryptPCCAlgorithm(
-			@Value("${nodeID}")
-			final int nodeID,
-			final ZeroKnowledgeProof zeroKnowledgeProof,
-			final VerificationCardSetService verificationCardSetService,
-			final BallotBoxService ballotBoxService) {
-		this.nodeID = nodeID;
+	public DecryptPCCAlgorithm(final ZeroKnowledgeProof zeroKnowledgeProof) {
 		this.zeroKnowledgeProof = zeroKnowledgeProof;
-		this.verificationCardSetService = verificationCardSetService;
-		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
 	 * Decrypts the partial Choice Return Codes.
 	 *
-	 * @param context the {@link ReturnCodesNodeContext} containing necessary ids and group. Non-null.
+	 * @param context the {@link DecryptPCCContext} containing necessary ids and group. Non-null.
 	 * @param input   the {@link DecryptPCCInput} containing all needed inputs. Non-null.
 	 * @return the decrypted partial choice return codes.
 	 * @throws NullPointerException     if any of the parameters is null.
@@ -65,24 +48,21 @@ public class DecryptPCCAlgorithm {
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>the context's encryption group is different from the input's group.</li>
-	 *                                      <li>the size of the encrypted vote is different from delta_hat.</li>
-	 *                                      <li>the size of the input's encrypted partial choice return codes is different from psi.</li>
+	 *                                      <li>the size of the encrypted vote is different from numberOfAllowedWriteInsPlusOne.</li>
+	 *                                      <li>the size of the input's encrypted partial choice return codes is different from numberOfSelectableVotingOptions.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public GroupVector<GqElement, GqGroup> decryptPCC(final ReturnCodesNodeContext context, final DecryptPCCInput input) {
+	public GroupVector<GqElement, GqGroup> decryptPCC(final DecryptPCCContext context, final DecryptPCCInput input) {
 		checkNotNull(context);
 		checkNotNull(input);
-		checkArgument(context.encryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
 
 		// Context.
-		final GqGroup encryptionGroup = context.encryptionGroup();
-		final int j = nodeID;
-		final List<Integer> j_hat = getOtherCcrIndexes(j);
-		final String ee = context.electionEventId();
-		final String vcs = context.verificationCardSetId();
-		final int psi = getPsi(vcs);
-		final int delta_hat = getDeltaHat(vcs);
+		final GqGroup encryptionGroup = context.getEncryptionGroup();
+		final List<Integer> j_hat = context.getOtherNodeIds();
+		final String ee = context.getElectionEventId();
+		final int psi = context.getNumberOfSelectableVotingOptions();
+		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
 
 		// Input.
 		final String vc_id = input.getVerificationCardId();
@@ -94,11 +74,12 @@ public class DecryptPCCAlgorithm {
 		final ElGamalMultiRecipientCiphertext E1_tilde = input.getExponentiatedEncryptedVote();
 		final ElGamalMultiRecipientCiphertext E2 = input.getEncryptedPartialChoiceReturnCodes();
 
-		// Cross size checks.
-		checkArgument(E1.size() == delta_hat, "The encrypted vote size must be equal to delta_hat. [delta_hat: %s]", delta_hat);
+		// Cross-checks.
+		checkArgument(encryptionGroup.equals(d_j.getGroup()), "The context and input must have the same group.");
 		checkArgument(E2.size() == psi, "The encrypted partial Choice Return Codes size must be equal to psi. [psi: %s]", psi);
+		checkArgument(E1.size() == delta_hat, "The encrypted vote size must be equal to delta_hat. [delta_hat: %s]", delta_hat);
 
-		// Requires.
+		// Require.
 		// delta_hat <= psi <= phi is ensured by DecryptPCCInput.
 
 		// Operations.
@@ -144,29 +125,5 @@ public class DecryptPCCAlgorithm {
 		return IntStream.range(0, psi)
 				.mapToObj(i -> Phi_2.get(i).multiply(d.get(i).invert()))
 				.collect(GroupVector.toGroupVector());
-	}
-
-	/**
-	 * Returns a list containing the indexes of the other control components.
-	 *
-	 * @param j the index of this control component.
-	 * @return a list with indexes 1 to 4 not containing j.
-	 */
-	private List<Integer> getOtherCcrIndexes(final int j) {
-		return IntStream.rangeClosed(1, 4)
-				.boxed()
-				.filter(i -> !i.equals(j))
-				.toList();
-	}
-
-	private int getPsi(final String verificationCardSetId) {
-		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		return verificationCardSet.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
-	}
-
-	private int getDeltaHat(final String verificationCardSetId) {
-		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSet);
-		return ballotBox.getNumberOfWriteInsPlusOne();
 	}
 }

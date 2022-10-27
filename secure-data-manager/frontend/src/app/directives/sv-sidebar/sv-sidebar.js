@@ -12,7 +12,7 @@ angular
         $state,
         sessionService,
         entitiesCounterService,
-        configElectionConstants,
+        configElectionConstants
     ) {
         'use strict';
 
@@ -20,13 +20,12 @@ angular
             restrict: 'E',
             transclude: true,
             template: svSidebarTemplate,
-            scope: {
-                titleLong: '=',
-                titleShort: '=',
-            },
             link: function (scope) {
                 // init
                 scope.state = $state.current.name;
+
+                scope.titleLong = sessionService.getServerMode();
+                scope.titleShort = sessionService.getServerMode();
 
                 // get the numbers of each group of items
                 scope.entitiesCounterService = entitiesCounterService.model;

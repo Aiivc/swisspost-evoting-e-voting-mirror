@@ -8,7 +8,9 @@ import static org.swisspush.supermachine.BeanScanner.from;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -25,10 +27,17 @@ import com.google.common.collect.MoreCollectors;
 import ch.ech.xmlns.ech_0058._5.HeaderType;
 import ch.ech.xmlns.ech_0058._5.SendingApplicationType;
 import ch.ech.xmlns.ech_0110._4.BallotResultType;
+import ch.ech.xmlns.ech_0110._4.CandidateInformationType;
+import ch.ech.xmlns.ech_0110._4.CandidateListResultType;
+import ch.ech.xmlns.ech_0110._4.CandidateResultType;
 import ch.ech.xmlns.ech_0110._4.CountOfVotersInformationType;
 import ch.ech.xmlns.ech_0110._4.CountingCircleResultsType;
 import ch.ech.xmlns.ech_0110._4.Delivery;
+import ch.ech.xmlns.ech_0110._4.ElectionGroupResultsType;
+import ch.ech.xmlns.ech_0110._4.ElectionResultType;
 import ch.ech.xmlns.ech_0110._4.EventResultDelivery;
+import ch.ech.xmlns.ech_0110._4.ListInformationType;
+import ch.ech.xmlns.ech_0110._4.ListResultsType;
 import ch.ech.xmlns.ech_0110._4.ReportingBodyType;
 import ch.ech.xmlns.ech_0110._4.ResultDetailType;
 import ch.ech.xmlns.ech_0110._4.StandardBallotResultType;
@@ -39,6 +48,9 @@ import ch.ech.xmlns.ech_0155._4.BallotDescriptionInformationType;
 import ch.ech.xmlns.ech_0155._4.BallotQuestionType;
 import ch.ech.xmlns.ech_0155._4.ContestType;
 import ch.ech.xmlns.ech_0155._4.CountingCircleType;
+import ch.ech.xmlns.ech_0155._4.ElectionDescriptionInformationType;
+import ch.ech.xmlns.ech_0155._4.ElectionGroupDescriptionType;
+import ch.ech.xmlns.ech_0155._4.ElectionType;
 import ch.ech.xmlns.ech_0155._4.TieBreakQuestionType;
 import ch.ech.xmlns.ech_0155._4.TieBreakQuestionType.TieBreakQuestionInfo;
 import ch.ech.xmlns.ech_0155._4.VoteDescriptionInformationType;
@@ -46,7 +58,12 @@ import ch.ech.xmlns.ech_0155._4.VoteType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationObjectType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.BallotType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidatePositionType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidateType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionDescriptionInformationType.ElectionDescriptionInfo;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.ListType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.RegisterType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardAnswerType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardBallotType;
@@ -54,6 +71,7 @@ import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardQuestionType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.TiebreakAnswerType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotElectionType;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotVoteType;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.DomainOfInfluenceType;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
@@ -65,6 +83,14 @@ import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
 public interface DeliveryMapper {
 
 	DeliveryMapper INSTANCE = Mappers.getMapper(DeliveryMapper.class);
+
+	BigInteger PROPORTIONAL = BigInteger.valueOf(2);
+	BigInteger MAJORAL = BigInteger.ONE;
+
+	String BLANK_STR = "BLANK";
+	String EMPTY_STR = "EMPTY";
+	String NO_STR = "NO";
+	String YES_STR = "YES";
 
 	@Mapping(target = "EVotingPeriod.EVotingPeriodFrom", source = "contestType.evotingFromDate")
 	@Mapping(target = "EVotingPeriod.EVotingPeriodTill", source = "contestType.evotingToDate")
@@ -83,6 +109,17 @@ public interface DeliveryMapper {
 	@Mapping(target = "tieBreakQuestion", source = "ballotQuestionInfo.ballotQuestion")
 	TieBreakQuestionInfo mapToTieBreakQuestionInfo(
 			final ch.post.it.evoting.domain.xmlns.evotingconfig.BallotQuestionType.BallotQuestionInfo ballotQuestionInfo);
+
+	ElectionType mapToElectionType(final ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionType electionType);
+
+	@Mapping(target = "candidateReference", source = "candidateType.referenceOnPosition")
+	@Mapping(target = "officialCandidateYesNo", expression = "java(candidateType.getCandidateIdentification() != null)")
+	CandidateInformationType mapToCandidateInformationType(final ch.post.it.evoting.domain.xmlns.evotingconfig.CandidateType candidateType);
+
+	ListInformationType mapToListInformationType(final ListType listType);
+
+	ElectionDescriptionInformationType.ElectionDescriptionInfo mapToElectionGroupDescription(
+			final ElectionDescriptionInfo electionDescriptionInfo);
 
 	default Delivery map(final String electionEventId, final Configuration configuration, final Results results) {
 
@@ -121,7 +158,7 @@ public interface DeliveryMapper {
 				.withCountingCircleResults(mapToCountingCircleResultsTypes(configuration, results));
 	}
 
-	default ReportingBodyType mapToReportingBodyType() {
+	private ReportingBodyType mapToReportingBodyType() {
 
 		final XMLGregorianCalendar creationDateTime;
 		try {
@@ -135,7 +172,7 @@ public interface DeliveryMapper {
 				.withCreationDateTime(creationDateTime);
 	}
 
-	default List<CountingCircleResultsType> mapToCountingCircleResultsTypes(final Configuration configuration, final Results results) {
+	private List<CountingCircleResultsType> mapToCountingCircleResultsTypes(final Configuration configuration, final Results results) {
 
 		return configuration.getAuthorizations().getAuthorization().stream()
 				.map(AuthorizationType::getAuthorizationObject)
@@ -147,12 +184,14 @@ public interface DeliveryMapper {
 						.withCountingCircleName(countingCircleType.getName()))
 				.map(countingCircleType -> new CountingCircleResultsType()
 						.withCountingCircle(countingCircleType)
-						.withVotingCardsInformation(mapToVotingCardsInformation(countingCircleType.getCountingCircleId(), results))
-						.withVoteResults(mapToVoteResults(configuration, results, countingCircleType.getCountingCircleId())))
+						.withVotingCardsInformation(mapToVotingCardsInformationType(countingCircleType.getCountingCircleId(), results))
+						.withVoteResults(mapToVoteResults(configuration, results, countingCircleType.getCountingCircleId()))
+						.withElectionGroupResults(mapToElectionGroupResultsType(configuration, results, countingCircleType.getCountingCircleId()))
+				)
 				.toList();
 	}
 
-	default VotingCardsInformationType mapToVotingCardsInformation(final String countingCircleIdentification, final Results results) {
+	private VotingCardsInformationType mapToVotingCardsInformationType(final String countingCircleIdentification, final Results results) {
 
 		final BigInteger countOfReceivedValidVotingCardsTotal = BigInteger.valueOf(
 				from(results)
@@ -166,34 +205,538 @@ public interface DeliveryMapper {
 				.withCountOfReceivedInvalidVotingCardsTotal(BigInteger.ZERO);
 	}
 
-	default List<VoteResultType> mapToVoteResults(final Configuration configuration, final Results results,
+	private List<VoteResultType> mapToVoteResults(final Configuration configuration, final Results results,
 			final String countingCircleIdentification) {
 
-		final List<AuthorizationType> authorizations = configuration.getAuthorizations().getAuthorization();
+		final List<AuthorizationType> authorizationTypes = configuration.getAuthorizations().getAuthorization();
 		final List<VoteInformationType> voteInformationTypes = configuration.getContest().getVoteInformation();
-		final RegisterType register = configuration.getRegister();
+		final RegisterType registerType = configuration.getRegister();
 
 		return voteInformationTypes.stream()
 				.map(VoteInformationType::getVote)
 				.filter(voteType ->
-						isDomainOfInfluenceInCountingCircle(voteType.getDomainOfInfluence(), countingCircleIdentification, authorizations))
-				.map(voteType -> new VoteResultType()
-						.withVote(new VoteType()
-								.withVoteIdentification(voteType.getVoteIdentification())
-								.withDomainOfInfluenceIdentification(voteType.getDomainOfInfluence())
-								.withVoteDescription(mapToVoteDescription(voteType.getVoteDescription())))
-						.withCountOfVotersInformation(new CountOfVotersInformationType()
-								.withCountOfVotersTotal(
-										getCountOfVotersTotal(register, countingCircleIdentification, voteType.getDomainOfInfluence(),
-												authorizations)))
-						.withBallotResult(mapToBallotResultTypes(voteType, results, countingCircleIdentification)))
+						isDomainOfInfluenceInCountingCircle(voteType.getDomainOfInfluence(), countingCircleIdentification, authorizationTypes))
+				.map(voteType -> {
+					final String domainOfInfluence = voteType.getDomainOfInfluence();
+
+					return new VoteResultType()
+							.withVote(new VoteType()
+									.withVoteIdentification(voteType.getVoteIdentification())
+									.withDomainOfInfluenceIdentification(domainOfInfluence)
+									.withVoteDescription(mapToVoteDescription(voteType.getVoteDescription())))
+							.withCountOfVotersInformation(new CountOfVotersInformationType()
+									.withCountOfVotersTotal(
+											getCountOfVotersTotal(registerType, countingCircleIdentification, domainOfInfluence, authorizationTypes)))
+							.withBallotResult(mapToBallotResultTypes(voteType, results, countingCircleIdentification));
+				})
 				.toList();
 	}
 
-	private static boolean isDomainOfInfluenceInCountingCircle(final String domainOfInfluenceIdentification,
-			final String countingCircleIdentification, final List<AuthorizationType> authorizations) {
+	private List<ElectionGroupResultsType> mapToElectionGroupResultsType(final Configuration configuration, final Results results,
+			final String countingCircleIdentification) {
 
-		return authorizations.stream()
+		final List<AuthorizationType> authorizationTypes = configuration.getAuthorizations().getAuthorization();
+		final RegisterType registerType = configuration.getRegister();
+		final List<ElectionInformationType> electionInformationTypes = configuration.getContest().getElectionInformation();
+
+		return configuration.getContest().getElectionInformation().stream()
+				.map(ElectionInformationType::getElection)
+				.filter(electionType -> isDomainOfInfluenceInCountingCircle(electionType.getDomainOfInfluence(), countingCircleIdentification,
+						authorizationTypes))
+				.map(electionType -> mapToElectionGroupResultsType(results, countingCircleIdentification, electionInformationTypes,
+						authorizationTypes, registerType,
+						electionType))
+				.toList();
+	}
+
+	private ElectionGroupResultsType mapToElectionGroupResultsType(final Results results, final String countingCircleIdentification,
+			final List<ElectionInformationType> electionInformationTypes, final List<AuthorizationType> authorizationTypes,
+			final RegisterType registerType,
+			final ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionType electionType) {
+
+		final String domainOfInfluenceIdentification = electionType.getDomainOfInfluence();
+		final String electionIdentification = electionType.getElectionIdentification();
+
+		final ElectionInformationType electionInformationType = electionInformationTypes.stream()
+				.filter(eit -> eit.getElection().getElectionIdentification().equals(electionIdentification))
+				.collect(MoreCollectors.onlyElement());
+
+		final List<ListType> listTypes = electionInformationType.getList();
+
+		final List<BallotElectionType> ballotElectionTypes = from(results)
+				.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType.class)
+				.filter(countingCircleType -> countingCircleType.getCountingCircleIdentification().equals(countingCircleIdentification))
+				.find(DomainOfInfluenceType.class)
+				.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification()
+						.equals(domainOfInfluenceIdentification))
+				.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.ElectionType.class)
+				.filter(et -> et.getElectionIdentification().equals(electionIdentification))
+				.find(BallotElectionType.class).stream()
+				.toList();
+
+		final List<BallotElectionTypeExtended> ballotElectionTypesExtended = toBallotElectionTypeExtended(ballotElectionTypes, listTypes);
+
+		final BigInteger countOfUnaccountedBlankBallots = getCountOfUnaccountedBlankBallots(ballotElectionTypesExtended);
+		final BigInteger countOfUnaccountedInvalidBallots = BigInteger.ZERO;
+
+		final ElectionGroupResultsType electionGroupResultsType = new ElectionGroupResultsType()
+				.withElectionResults(mapToElectionResultType(electionInformationType, ballotElectionTypesExtended))
+				.withDomainOfInfluenceIdentification(domainOfInfluenceIdentification)
+				.withElectionGroupDescription(mapToElectionGroupDescriptionType(electionInformationType))
+				.withCountOfVotersInformation(new CountOfVotersInformationType().withCountOfVotersTotal(
+						getCountOfVotersTotal(registerType, countingCircleIdentification, domainOfInfluenceIdentification,
+								authorizationTypes)))
+				.withCountOfReceivedBallotsTotal(new ResultDetailType().withTotal(BigInteger.valueOf(ballotElectionTypesExtended.size())))
+				.withCountOfUnaccountedInvalidBallots(new ResultDetailType().withTotal(countOfUnaccountedInvalidBallots))
+				.withCountOfUnaccountedBlankBallots(new ResultDetailType().withTotal(countOfUnaccountedBlankBallots))
+				.withCountOfUnaccountedBallots(new ResultDetailType()
+						.withTotal(countOfUnaccountedBlankBallots.add(countOfUnaccountedInvalidBallots)));
+
+		final BigInteger countOfReceivedBallotsTotal = electionGroupResultsType.getCountOfReceivedBallotsTotal().getTotal();
+		final BigInteger countOfUnaccountedBallots = electionGroupResultsType.getCountOfUnaccountedBallots().getTotal();
+		return electionGroupResultsType
+				.withCountOfAccountedBallots(new ResultDetailType()
+						.withTotal(countOfReceivedBallotsTotal.subtract(countOfUnaccountedBallots)));
+	}
+
+	private ElectionGroupDescriptionType mapToElectionGroupDescriptionType(final ElectionInformationType electionInformationType) {
+
+		final List<ElectionDescriptionInfo> electionDescriptionInfo = electionInformationType.getElection().getElectionDescription()
+				.getElectionDescriptionInfo();
+
+		return new ElectionGroupDescriptionType()
+				.withElectionDescriptionInfo(electionDescriptionInfo.stream()
+						.map(this::mapToElectionGroupDescription)
+						.toList());
+	}
+
+	private BigInteger getCountOfUnaccountedBlankBallots(final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+		return BigInteger.valueOf(ballotElectionTypesExtended.stream()
+				.filter(BallotElectionTypeExtended::isBlank)
+				.count());
+	}
+
+	private ElectionResultType mapToElectionResultType(final ElectionInformationType electionInformationType,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+		final ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionType election = electionInformationType.getElection();
+		final BigInteger typeOfElection = election.getTypeOfElection();
+
+		final ElectionResultType electionResultType = new ElectionResultType()
+				.withElection(mapToElectionType(election));
+
+		if (PROPORTIONAL.equals(typeOfElection)) {
+			return electionResultType
+					.withProportionalElection(mapToProportionalElection(typeOfElection, electionInformationType, ballotElectionTypesExtended));
+		} else if (MAJORAL.equals(typeOfElection)) {
+			return electionResultType
+					.withMajoralElection(mapToMajoralElection(typeOfElection, electionInformationType, ballotElectionTypesExtended));
+		} else {
+			throw new IllegalStateException(String.format("Unknown type of election. [typeOfElection: %s]", typeOfElection));
+		}
+	}
+
+	private ElectionResultType.ProportionalElection mapToProportionalElection(final BigInteger typeOfElection,
+			final ElectionInformationType electionInformationType, final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		final List<CandidateType> candidateTypes = electionInformationType.getCandidate();
+		final List<ListType> listTypes = electionInformationType.getList();
+
+		return new ElectionResultType.ProportionalElection()
+				.withCountOfChangedBallotsWithPartyAffiliation(
+						getCountOfChangedBallotsWithPartyAffiliation(ballotElectionTypesExtended))
+				.withCountOfChangedBallotsWithoutPartyAffiliation(
+						getCountOfChangedBallotsWithoutPartyAffiliation(ballotElectionTypesExtended))
+				.withCountOfEmptyVotesOfChangedBallotsWithoutPartyAffiliation(
+						getCountOfEmptyVotesOfChangedBallotsWithoutPartyAffiliation(ballotElectionTypesExtended))
+				.withList(mapToListResults(listTypes, ballotElectionTypesExtended))
+				.withCandidate(mapToCandidateResultTypes(typeOfElection, listTypes, candidateTypes, ballotElectionTypesExtended));
+	}
+
+	private ResultDetailType getCountOfEmptyVotesOfChangedBallotsWithoutPartyAffiliation(
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		return new ResultDetailType()
+				.withTotal(BigInteger.valueOf(ballotElectionTypesExtended.stream()
+						.filter(ballotElectionTypeExtended -> ballotElectionTypeExtended.isChangedBallot
+								&& !ballotElectionTypeExtended.isWithPartyAffiliation)
+						.mapToLong(BallotElectionTypeExtended::emptyVotes)
+						.sum()));
+	}
+
+	private ResultDetailType getCountOfChangedBallotsWithoutPartyAffiliation(final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		return new ResultDetailType()
+				.withTotal(BigInteger.valueOf(ballotElectionTypesExtended.stream()
+						.filter(ballotElectionTypeExtended -> ballotElectionTypeExtended.isChangedBallot
+								&& !ballotElectionTypeExtended.isWithPartyAffiliation)
+						.count()));
+	}
+
+	private ResultDetailType getCountOfChangedBallotsWithPartyAffiliation(final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		return new ResultDetailType()
+				.withTotal(BigInteger.valueOf(ballotElectionTypesExtended.stream()
+						.filter(ballotElectionTypeExtended -> ballotElectionTypeExtended.isChangedBallot
+								&& ballotElectionTypeExtended.isWithPartyAffiliation)
+						.count()));
+	}
+
+	private List<CandidateResultType> mapToCandidateResultTypes(final BigInteger typeOfElection, final List<ListType> listTypes,
+			final List<CandidateType> candidateTypes, final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		final List<CandidateResultType> candidateResultTypes = new ArrayList<>();
+		candidateResultTypes.addAll(candidateTypes.stream()
+				.map(candidate -> {
+					final String candidateIdentification = candidate.getCandidateIdentification();
+
+					final CandidateResultType candidateResultType = new CandidateResultType()
+							.withCandidateInformation(mapToCandidateInformationType(candidate))
+							.withListResults(
+									mapToCandidateListResultsForProportional(candidateIdentification, listTypes, ballotElectionTypesExtended));
+
+					return candidateResultType.withCountOfVotesTotal(
+							getCountOfVotesTotal(typeOfElection, listTypes, ballotElectionTypesExtended, candidateResultType));
+				})
+				.toList());
+
+		candidateResultTypes.addAll(ballotElectionTypesExtended.stream()
+				.map(ballotElectionTypeExtended -> {
+					final List<String> chosenWriteInsCandidateValues = ballotElectionTypeExtended.ballotElectionType.getChosenWriteInsCandidateValue();
+
+					return chosenWriteInsCandidateValues.stream()
+							.map(chosenWriteInsCandidateValue -> new CandidateResultType()
+									.withWriteIn(chosenWriteInsCandidateValue)
+									.withListResults(listTypes.stream()
+											.map(list -> {
+
+												final boolean isChosenList = list.getListIdentification()
+														.equals(ballotElectionTypeExtended.chosenListIdentification);
+
+												return new CandidateListResultType()
+														.withListIdentification(list.getListIdentification())
+														.withCountOfvotesFromUnchangedBallots(
+																new ResultDetailType().withTotal(isChosenList ? BigInteger.ONE : BigInteger.ZERO))
+														.withCountOfvotesFromChangedBallots(new ResultDetailType().withTotal(BigInteger.ZERO));
+											})
+											.toList())
+									.withCountOfVotesTotal(BigInteger.ONE)
+							)
+							.toList();
+				})
+				.flatMap(Collection::stream)
+				.toList());
+
+		return Collections.unmodifiableList(candidateResultTypes);
+	}
+
+	private BigInteger getCountOfVotesTotal(final BigInteger typeOfElection, final List<ListType> listTypes,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended, final CandidateResultType candidateResultType) {
+
+		final BigInteger countOfVotesTotal;
+
+		if (PROPORTIONAL.equals(typeOfElection)) {
+			record CountOfVotes(BigInteger fromUnchangedBallots, BigInteger fromChangedBallots) {
+			}
+
+			final List<CountOfVotes> countOfVotes = candidateResultType.getListResults().stream()
+					.map(listResult -> new CountOfVotes(listResult.getCountOfvotesFromUnchangedBallots().getTotal(),
+							listResult.getCountOfvotesFromChangedBallots().getTotal()))
+					.toList();
+
+			final BigInteger countOfvotesFromUnchangedBallots = countOfVotes.stream()
+					.map(CountOfVotes::fromUnchangedBallots)
+					.reduce(BigInteger.ZERO, BigInteger::add);
+
+			final BigInteger countOfvotesFromChangedBallots = countOfVotes.stream()
+					.map(CountOfVotes::fromChangedBallots)
+					.reduce(BigInteger.ZERO, BigInteger::add);
+
+			countOfVotesTotal = countOfvotesFromUnchangedBallots.add(countOfvotesFromChangedBallots);
+
+		} else if (MAJORAL.equals(typeOfElection)) {
+
+			final List<CandidatePositionType> candidatePositionTypes = listTypes.stream()
+					.map(ListType::getCandidatePosition)
+					.flatMap(Collection::stream)
+					.toList();
+
+			final String candidateIdentification = candidateResultType.getCandidateInformation().getCandidateIdentification();
+
+			countOfVotesTotal = getCountOfVotesTotalWithoutWriteIns(candidateIdentification, ballotElectionTypesExtended, candidatePositionTypes);
+
+		} else {
+			throw new IllegalStateException(String.format("Unknown type of election. [typeOfElection: %s]", typeOfElection));
+		}
+
+		return countOfVotesTotal;
+	}
+
+	private List<ListResultsType> mapToListResults(final List<ListType> listTypes,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		return listTypes.stream()
+				.map(list -> {
+					final String listIdentification = list.getListIdentification();
+					final boolean isEmptyList = list.isListEmpty();
+
+					final ListResultsType listResultsType = new ListResultsType()
+							.withListInformation(mapToListInformationType(list))
+							.withCountOfChangedBallots(getCountOfChangedBallots(listIdentification, ballotElectionTypesExtended))
+							.withCountOfUnchangedBallots(getCountOfUnchangedBallots(listIdentification, ballotElectionTypesExtended))
+							.withCountOfCandidateVotes(getCountOfCandidateVotes(listIdentification, ballotElectionTypesExtended))
+							.withCountOfAdditionalVotes(
+									getCountOfAdditionalVotes(listIdentification, isEmptyList, ballotElectionTypesExtended));
+
+					final BigInteger countOfCandidateVotes = listResultsType.getCountOfCandidateVotes().getTotal();
+					final BigInteger countOfAdditionalVotes = listResultsType.getCountOfAdditionalVotes().getTotal();
+
+					return listResultsType
+							.withCountOfPartyVotes(
+									new ResultDetailType().withTotal(isEmptyList ?
+											BigInteger.ZERO :
+											countOfCandidateVotes.add(countOfAdditionalVotes)));
+				})
+				.toList();
+	}
+
+	private ResultDetailType getCountOfAdditionalVotes(final String listIdentification,
+			final boolean isEmptyList, final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		if (isEmptyList) {
+			return new ResultDetailType().withTotal(BigInteger.ZERO);
+		}
+
+		return new ResultDetailType()
+				.withTotal(BigInteger.valueOf(
+						ballotElectionTypesExtended.stream()
+								.filter(ballotElectionTypeExtended -> listIdentification.equals(ballotElectionTypeExtended.chosenListIdentification))
+								.mapToLong(BallotElectionTypeExtended::emptyVotes)
+								.sum()));
+	}
+
+	private ResultDetailType getCountOfCandidateVotes(final String listIdentification,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		return new ResultDetailType()
+				.withTotal(BigInteger.valueOf(
+						ballotElectionTypesExtended.stream()
+								.filter(ballotElectionTypeExtended -> listIdentification.equals(ballotElectionTypeExtended.chosenListIdentification))
+								.mapToLong(BallotElectionTypeExtended::numberOfCandidatesFromChosenList)
+								.sum()));
+	}
+
+	private ResultDetailType getCountOfChangedBallots(final String listIdentification,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+		return new ResultDetailType()
+				.withTotal(BigInteger.valueOf(
+						ballotElectionTypesExtended.stream()
+								.filter(ballotElectionTypeExtended -> listIdentification.equals(ballotElectionTypeExtended.chosenListIdentification))
+								.filter(BallotElectionTypeExtended::isChangedBallot)
+								.count()));
+
+	}
+
+	private ResultDetailType getCountOfUnchangedBallots(final String listIdentification,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+		return new ResultDetailType()
+				.withTotal(BigInteger.valueOf(
+						ballotElectionTypesExtended.stream()
+								.filter(ballotElectionTypeExtended -> listIdentification.equals(ballotElectionTypeExtended.chosenListIdentification))
+								.filter(ballotElectionTypeExtended -> !ballotElectionTypeExtended.isChangedBallot)
+								.count()));
+
+	}
+
+	private List<BallotElectionTypeExtended> toBallotElectionTypeExtended(final List<BallotElectionType> ballotElectionTypes,
+			final List<ListType> listTypes) {
+
+		final ListType emptyListType = listTypes.stream()
+				.filter(ListType::isListEmpty)
+				.collect(MoreCollectors.onlyElement());
+
+		final List<String> emptyListCandidateListIdentifications = emptyListType.getCandidatePosition().stream()
+				.map(CandidatePositionType::getCandidateListIdentification)
+				.toList();
+
+		return ballotElectionTypes.stream()
+				.map(ballotElectionType -> {
+					final String chosenListIdentification = ballotElectionType.getChosenListIdentification();
+
+					final List<String> chosenWriteInsCandidateValues = ballotElectionType.getChosenWriteInsCandidateValue();
+					final List<String> chosenCandidateListIdentifications = ballotElectionType.getChosenCandidateListIdentification();
+					final List<String> chosenCandidateIdentifications = ballotElectionType.getChosenCandidateIdentification();
+
+					final ListType chosenListType = listTypes.stream()
+							.filter(list -> list.getListIdentification().equals(chosenListIdentification))
+							.findFirst()
+							.orElse(null);
+
+					final List<String> candidateListIdentificationsFromChosenList =
+							chosenListType == null ? List.of() : chosenListType.getCandidatePosition().stream()
+									.map(CandidatePositionType::getCandidateListIdentification)
+									.toList();
+
+					final long emptyVotes = chosenCandidateListIdentifications.stream()
+							.filter(emptyListCandidateListIdentifications::contains)
+							.count();
+
+					final long numberOfCandidatesFromChosenList = chosenCandidateListIdentifications.stream()
+							.filter(candidateListIdentificationsFromChosenList::contains)
+							.count();
+
+					final boolean isEmptyListChosen = emptyListType.getListIdentification().equals(chosenListIdentification);
+
+					final boolean isBlank =
+							(Objects.isNull(chosenListIdentification) || (isEmptyListChosen && emptyListCandidateListIdentifications.containsAll(
+									chosenCandidateListIdentifications)))
+									&& chosenCandidateIdentifications.stream().allMatch(Objects::isNull)
+									&& chosenWriteInsCandidateValues.stream().allMatch(Objects::isNull);
+
+					final boolean ballotHasWriteIn = !chosenWriteInsCandidateValues.isEmpty();
+
+					final boolean allCandidatesFromListHaveBeenChosen = chosenCandidateListIdentifications.containsAll(
+							candidateListIdentificationsFromChosenList);
+
+					final boolean allChosenCandidatesAreFromList = candidateListIdentificationsFromChosenList.containsAll(
+							chosenCandidateListIdentifications);
+
+					final boolean chosenCandidatesNumberMatchNumberCandidatesFromList =
+							chosenCandidateListIdentifications.size() == candidateListIdentificationsFromChosenList.size();
+
+					final boolean isChangedBallot = ballotHasWriteIn || !allCandidatesFromListHaveBeenChosen || !allChosenCandidatesAreFromList
+							|| !chosenCandidatesNumberMatchNumberCandidatesFromList;
+
+					final boolean isWithPartyAffiliation = !isEmptyListChosen;
+
+					return new BallotElectionTypeExtended(ballotElectionType, chosenListIdentification, isBlank, isChangedBallot,
+							isWithPartyAffiliation, emptyVotes, numberOfCandidatesFromChosenList);
+				})
+				.toList();
+	}
+
+	private ElectionResultType.MajoralElection mapToMajoralElection(final BigInteger typeOfElection,
+			final ElectionInformationType electionInformationType,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		final List<CandidateType> candidateTypes = electionInformationType.getCandidate();
+		final List<ListType> listTypes = electionInformationType.getList();
+
+		final BigInteger countOfInvalidVotesTotal = BigInteger.ZERO;
+
+		return new ElectionResultType.MajoralElection()
+				.withCandidate(mapToCandidateResultTypes(typeOfElection, listTypes, candidateTypes, ballotElectionTypesExtended))
+				.withCountOfInvalidVotesTotal(new ResultDetailType().withTotal(countOfInvalidVotesTotal));
+	}
+
+	private BigInteger getCountOfVotesTotalWithoutWriteIns(final String candidateIdentification,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended, final List<CandidatePositionType> candidatePositionTypes) {
+		return BigInteger.valueOf(ballotElectionTypesExtended.stream()
+				.map(BallotElectionTypeExtended::ballotElectionType)
+				.mapToLong(ballotElectionType ->
+
+						// Candidate chosen directly
+						ballotElectionType.getChosenCandidateIdentification().stream()
+								.filter(chosenCandidateIdentification -> chosenCandidateIdentification.equals(candidateIdentification))
+								.count()
+
+								+
+
+								// Candidate chosen through list
+								ballotElectionType.getChosenCandidateListIdentification().stream()
+										.map(chosenCandidateListIdentification -> candidatePositionTypes.stream()
+												.filter(candidatePosition ->
+														candidateIdentification.equals(candidatePosition.getCandidateIdentification())
+																&& candidatePosition.getCandidateListIdentification()
+																.equals(chosenCandidateListIdentification))
+												.toList())
+										.mapToLong(Collection::size)
+										.sum()
+				)
+				.sum());
+	}
+
+	private List<CandidateListResultType> mapToCandidateListResultsForProportional(final String candidateIdentification,
+			final List<ListType> listTypes,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		final List<CandidatePositionType> candidatePositionTypes = listTypes.stream()
+				.map(ListType::getCandidatePosition)
+				.flatMap(Collection::stream)
+				.toList();
+
+		return listTypes.stream()
+				.map(list -> new CandidateListResultType()
+						.withListIdentification(list.getListIdentification())
+						.withCountOfvotesFromUnchangedBallots(
+								getCountOfvotesFromUnchangedBallot(candidateIdentification, list, ballotElectionTypesExtended))
+						.withCountOfvotesFromChangedBallots(
+								getCountOfvotesFromChangedBallot(candidateIdentification, list, candidatePositionTypes, ballotElectionTypesExtended)))
+				.toList();
+	}
+
+	private ResultDetailType getCountOfvotesFromChangedBallot(final String candidateIdentification, final ListType listType,
+			final List<CandidatePositionType> candidatePositionTypes, final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		final BigInteger countOfvotesFromChangedBallot = ballotElectionTypesExtended.stream()
+				.filter(BallotElectionTypeExtended::isChangedBallot)
+				.map(ballotElectionTypeExtended -> {
+					final String chosenListIdentification = ballotElectionTypeExtended.chosenListIdentification;
+
+					if (!listType.getListIdentification().equals(chosenListIdentification)) {
+						return BigInteger.ZERO;
+					}
+
+					final List<String> chosenCandidateListIdentifications = ballotElectionTypeExtended.ballotElectionType.getChosenCandidateListIdentification();
+
+					return BigInteger.valueOf(chosenCandidateListIdentifications.stream()
+							.filter(chosenCandidateListIdentification ->
+									candidatePositionTypes.stream()
+											.anyMatch(candidatePosition ->
+													candidateIdentification.equals(candidatePosition.getCandidateIdentification())
+															&& candidatePosition.getCandidateListIdentification()
+															.equals(chosenCandidateListIdentification)))
+							.count());
+				})
+				.reduce(BigInteger.ZERO, BigInteger::add);
+
+		return new ResultDetailType().withTotal(countOfvotesFromChangedBallot);
+	}
+
+	private ResultDetailType getCountOfvotesFromUnchangedBallot(final String candidateIdentification, final ListType listTypes,
+			final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
+
+		final BigInteger countOfvotesFromUnchangedBallot = ballotElectionTypesExtended.stream()
+				.filter(ballotElectionTypeExtended -> !ballotElectionTypeExtended.isChangedBallot)
+				.map(ballotElectionTypeExtended -> {
+					final String chosenListIdentification = ballotElectionTypeExtended.chosenListIdentification;
+
+					if (!listTypes.getListIdentification().equals(chosenListIdentification) || listTypes.isListEmpty()) {
+						return BigInteger.ZERO;
+					}
+
+					final List<String> chosenCandidateListIdentifications = ballotElectionTypeExtended.ballotElectionType.getChosenCandidateListIdentification();
+
+					final List<CandidatePositionType> candidatePositionTypes = listTypes.getCandidatePosition();
+
+					return BigInteger.valueOf(chosenCandidateListIdentifications.stream()
+							.filter(chosenCandidateListIdentification ->
+									candidatePositionTypes.stream()
+											.anyMatch(candidatePosition ->
+													candidateIdentification.equals(candidatePosition.getCandidateIdentification())
+															&& candidatePosition.getCandidateListIdentification()
+															.equals(chosenCandidateListIdentification)))
+							.count());
+				})
+				.reduce(BigInteger.ZERO, BigInteger::add);
+
+		return new ResultDetailType()
+				.withTotal(countOfvotesFromUnchangedBallot);
+	}
+
+	private static boolean isDomainOfInfluenceInCountingCircle(final String domainOfInfluenceIdentification,
+			final String countingCircleIdentification, final List<AuthorizationType> authorizationTypes) {
+
+		return authorizationTypes.stream()
 				.map(AuthorizationType::getAuthorizationObject)
 				.flatMap(Collection::stream)
 				.filter(authorizationObjectType -> authorizationObjectType.getDomainOfInfluence().getId().equals(domainOfInfluenceIdentification))
@@ -203,49 +746,54 @@ public interface DeliveryMapper {
 	}
 
 	private static BigInteger getCountOfVotersTotal(final RegisterType registerType, final String countingCircleIdentification,
-			final String domainOfInfluenceIdentification, final List<AuthorizationType> authorizations) {
-		final String authorizationIdentification = getAuthorizationIdentification(countingCircleIdentification, domainOfInfluenceIdentification,
-				authorizations);
+			final String domainOfInfluenceIdentification, final List<AuthorizationType> authorizationTypes) {
+		final List<String> authorizationIdentificationList = getAuthorizationIdentificationList(countingCircleIdentification,
+				domainOfInfluenceIdentification, authorizationTypes);
 
 		return BigInteger.valueOf(registerType.getVoter().stream()
-				.filter(voterType -> voterType.getAuthorization().equals(authorizationIdentification))
+				.filter(voterType -> authorizationIdentificationList.stream()
+						.anyMatch(authorizationIdentification -> voterType.getAuthorization().equals(authorizationIdentification)))
 				.count());
 	}
 
-	private static String getAuthorizationIdentification(final String countingCircleIdentification, final String domainOfInfluenceIdentification,
-			final List<AuthorizationType> authorizations) {
+	private static List<String> getAuthorizationIdentificationList(final String countingCircleIdentification,
+			final String domainOfInfluenceIdentification, final List<AuthorizationType> authorizationTypes) {
 
-		return authorizations.stream()
+		return authorizationTypes.stream()
 				.filter(authorizationType -> authorizationType.getAuthorizationObject().stream()
 						.anyMatch(authorizationObjectType ->
 								authorizationObjectType.getDomainOfInfluence().getId().equals(domainOfInfluenceIdentification) &&
 										authorizationObjectType.getCountingCircle().getId().equals(countingCircleIdentification)))
-				.collect(MoreCollectors.onlyElement())
-				.getAuthorizationIdentification();
-	}
-
-	default List<BallotResultType> mapToBallotResultTypes(final ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType voteType,
-			final Results results,
-			final String countingCircleIdentification) {
-
-		return voteType.getBallot().stream()
-				.map(ballotType -> mapToBallotResult(ballotType, results, countingCircleIdentification, voteType.getDomainOfInfluence()))
+				.map(AuthorizationType::getAuthorizationIdentification)
 				.toList();
 	}
 
-	default BallotResultType mapToBallotResult(final BallotType ballotType, final Results results,
-			final String countingCircleIdentification, final String domainOfInfluenceIdentification) {
+	private List<BallotResultType> mapToBallotResultTypes(final ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType voteType,
+			final Results results, final String countingCircleIdentification) {
 
-		final List<BallotVoteType> allBallotVotes = from(results)
+		final String voteIdentification = voteType.getVoteIdentification();
+		final String domainOfInfluenceIdentification = voteType.getDomainOfInfluence();
+
+		return voteType.getBallot().stream()
+				.map(ballotType -> mapToBallotResultType(ballotType, results, countingCircleIdentification, domainOfInfluenceIdentification,
+						voteIdentification))
+				.toList();
+	}
+
+	private BallotResultType mapToBallotResultType(final BallotType ballotType, final Results results,
+			final String countingCircleIdentification, final String domainOfInfluenceIdentification, final String voteIdentification) {
+
+		final List<BallotVoteType> allBallotVoteTypes = from(results)
 				.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType.class)
 				.filter(countingCircleType -> countingCircleType.getCountingCircleIdentification().equals(countingCircleIdentification))
 				.find(DomainOfInfluenceType.class)
 				.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification().equals(domainOfInfluenceIdentification))
 				.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType.class)
+				.filter(voteType -> voteType.getVoteIdentification().equals(voteIdentification))
 				.find(BallotVoteType.class).stream()
 				.toList();
 
-		final List<String> allAnswersIdentifications = allBallotVotes.stream()
+		final List<String> allAnswersIdentifications = allBallotVoteTypes.stream()
 				.map(BallotVoteType::getChosenAnswerIdentification)
 				.flatMap(Collection::stream)
 				.toList();
@@ -254,11 +802,11 @@ public interface DeliveryMapper {
 				.withBallotIdentification(ballotType.getBallotIdentification())
 				.withBallotPosition(ballotType.getBallotPosition())
 				.withBallotDescription(mapToBallotDescriptionInformation(ballotType.getBallotDescription()))
-				.withCountOfReceivedBallotsTotal(new ResultDetailType().withTotal(BigInteger.valueOf(allBallotVotes.size())))
-				.withStandardBallot(mapToStandardBallotResult(ballotType.getStandardBallot(), allAnswersIdentifications))
-				.withVariantBallot(mapToVariantBallotResult(ballotType.getVariantBallot(), allAnswersIdentifications));
+				.withCountOfReceivedBallotsTotal(new ResultDetailType().withTotal(BigInteger.valueOf(allBallotVoteTypes.size())))
+				.withStandardBallot(mapToStandardBallotResultType(ballotType.getStandardBallot(), allAnswersIdentifications))
+				.withVariantBallot(mapToVariantBallotResultType(ballotType.getVariantBallot(), allAnswersIdentifications));
 
-		final Counts counts = getCounts(ballotType, allBallotVotes, ballotResultType);
+		final Counts counts = getCounts(ballotType, allBallotVoteTypes, ballotResultType);
 
 		ballotResultType
 				.withCountOfAccountedBallotsTotal(new ResultDetailType().withTotal(counts.countOfAccountedBallotsTotal))
@@ -272,16 +820,14 @@ public interface DeliveryMapper {
 		return ballotResultType;
 	}
 
-	record Counts(BigInteger countOfAccountedBallotsTotal, BigInteger countOfUnaccountedBlankBallots) {
-	}
-
-	private static Counts getCounts(final BallotType ballotType, final List<BallotVoteType> allBallotVotes, final BallotResultType ballotResultType) {
+	private static Counts getCounts(final BallotType ballotType, final List<BallotVoteType> allBallotVoteTypes,
+			final BallotResultType ballotResultType) {
 		if (ballotType.getStandardBallot() != null) {
-			final StandardBallotResultType standardBallot = ballotResultType.getStandardBallot();
+			final StandardBallotResultType standardBallotType = ballotResultType.getStandardBallot();
 
-			final BigInteger countOfAccountedBallotsTotal = standardBallot.getCountOfAnswerYes().getTotal()
-					.add(standardBallot.getCountOfAnswerNo().getTotal());
-			final BigInteger countOfUnaccountedBlankBallots = standardBallot.getCountOfAnswerEmpty().getTotal();
+			final BigInteger countOfAccountedBallotsTotal = standardBallotType.getCountOfAnswerYes().getTotal()
+					.add(standardBallotType.getCountOfAnswerNo().getTotal());
+			final BigInteger countOfUnaccountedBlankBallots = standardBallotType.getCountOfAnswerEmpty().getTotal();
 
 			checkState(ballotResultType.getCountOfReceivedBallotsTotal().getTotal().subtract(countOfUnaccountedBlankBallots)
 					.equals(countOfAccountedBallotsTotal));
@@ -290,7 +836,7 @@ public interface DeliveryMapper {
 
 		} else if (ballotType.getVariantBallot() != null) {
 
-			final List<List<String>> allVariantBallotsMapped = allBallotVotes.stream()
+			final List<List<String>> allVariantBallotsMapped = allBallotVoteTypes.stream()
 					.map(BallotVoteType::getChosenAnswerIdentification)
 					.map(listOfAnswersPerVoter -> listOfAnswersPerVoter.stream()
 							.map(answer -> mapAnswer(answer, ballotType.getVariantBallot()))
@@ -299,11 +845,11 @@ public interface DeliveryMapper {
 					.toList();
 
 			final BigInteger countOfAccountedBallotsTotal = BigInteger.valueOf(allVariantBallotsMapped.stream()
-					.filter(listOfMappedAnswersPerVoter -> listOfMappedAnswersPerVoter.stream().anyMatch(answer -> !answer.equals("BLANK")))
+					.filter(listOfMappedAnswersPerVoter -> listOfMappedAnswersPerVoter.stream().anyMatch(answer -> !answer.equals(BLANK_STR)))
 					.count());
 
 			final BigInteger countOfUnaccountedBlankBallots = BigInteger.valueOf(allVariantBallotsMapped.stream()
-					.filter(listOfMappedAnswersPerVoter -> listOfMappedAnswersPerVoter.stream().allMatch(answer -> answer.equals("BLANK")))
+					.filter(listOfMappedAnswersPerVoter -> listOfMappedAnswersPerVoter.stream().allMatch(answer -> answer.equals(BLANK_STR)))
 					.count());
 
 			return new Counts(countOfAccountedBallotsTotal, countOfUnaccountedBlankBallots);
@@ -312,19 +858,19 @@ public interface DeliveryMapper {
 		}
 	}
 
-	private static String mapAnswer(final String answer, final VariantBallotType variantBallot) {
-		for (final StandardQuestionType standardQuestion : variantBallot.getStandardQuestion()) {
+	private static String mapAnswer(final String answer, final VariantBallotType variantBallotType) {
+		for (final StandardQuestionType standardQuestionType : variantBallotType.getStandardQuestion()) {
 
-			final StandardAnswerType yesAnswerType = standardQuestion.getAnswer().stream()
-					.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals("YES"))
+			final StandardAnswerType yesAnswerType = standardQuestionType.getAnswer().stream()
+					.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(YES_STR))
 					.collect(MoreCollectors.onlyElement());
 
-			final StandardAnswerType noAnswerType = standardQuestion.getAnswer().stream()
-					.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals("NO"))
+			final StandardAnswerType noAnswerType = standardQuestionType.getAnswer().stream()
+					.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(NO_STR))
 					.collect(MoreCollectors.onlyElement());
 
-			final StandardAnswerType emptyAnswerType = standardQuestion.getAnswer().stream()
-					.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals("EMPTY"))
+			final StandardAnswerType emptyAnswerType = standardQuestionType.getAnswer().stream()
+					.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(EMPTY_STR))
 					.collect(MoreCollectors.onlyElement());
 
 			if (answer.equals(yesAnswerType.getAnswerIdentification())) {
@@ -332,20 +878,20 @@ public interface DeliveryMapper {
 			} else if (answer.equals(noAnswerType.getAnswerIdentification())) {
 				return noAnswerType.getStandardAnswerType();
 			} else if (answer.equals(emptyAnswerType.getAnswerIdentification())) {
-				return "BLANK";
+				return BLANK_STR;
 			}
 		}
 
-		for (final ch.post.it.evoting.domain.xmlns.evotingconfig.TieBreakQuestionType tieBreakQuestion : variantBallot.getTieBreakQuestion()) {
-			final TiebreakAnswerType emptyAnswerType = tieBreakQuestion.getAnswer().stream()
+		for (final ch.post.it.evoting.domain.xmlns.evotingconfig.TieBreakQuestionType tieBreakQuestionType : variantBallotType.getTieBreakQuestion()) {
+			final TiebreakAnswerType emptyAnswerType = tieBreakQuestionType.getAnswer().stream()
 					.filter(TiebreakAnswerType::isHiddenAnswer)
 					.collect(MoreCollectors.onlyElement());
 
 			if (answer.equals(emptyAnswerType.getAnswerIdentification())) {
-				return "BLANK";
+				return BLANK_STR;
 			}
 
-			for (final TiebreakAnswerType tiebreakAnswerType : tieBreakQuestion.getAnswer()) {
+			for (final TiebreakAnswerType tiebreakAnswerType : tieBreakQuestionType.getAnswer()) {
 				final String questionIdentification = tiebreakAnswerType.getStandardQuestionReference();
 
 				checkState(questionIdentification != null, "The question identification cannot be null.");
@@ -359,22 +905,23 @@ public interface DeliveryMapper {
 		return null;
 	}
 
-	default StandardBallotResultType mapToStandardBallotResult(final StandardBallotType standardBallot, final List<String> answersIdentifications) {
+	private StandardBallotResultType mapToStandardBallotResultType(final StandardBallotType standardBallotType,
+			final List<String> answersIdentifications) {
 
-		if (standardBallot == null) {
+		if (standardBallotType == null) {
 			return null;
 		}
 
-		final StandardAnswerType yesAnswerType = standardBallot.getAnswer().stream()
-				.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals("YES"))
+		final StandardAnswerType yesAnswerType = standardBallotType.getAnswer().stream()
+				.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(YES_STR))
 				.collect(MoreCollectors.onlyElement());
 
-		final StandardAnswerType noAnswerType = standardBallot.getAnswer().stream()
-				.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals("NO"))
+		final StandardAnswerType noAnswerType = standardBallotType.getAnswer().stream()
+				.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(NO_STR))
 				.collect(MoreCollectors.onlyElement());
 
-		final StandardAnswerType emptyAnswerType = standardBallot.getAnswer().stream()
-				.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals("EMPTY"))
+		final StandardAnswerType emptyAnswerType = standardBallotType.getAnswer().stream()
+				.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(EMPTY_STR))
 				.collect(MoreCollectors.onlyElement());
 
 		final long totalYes = answersIdentifications.stream()
@@ -390,33 +937,34 @@ public interface DeliveryMapper {
 				.count();
 
 		return new StandardBallotResultType()
-				.withQuestionIdentification(standardBallot.getQuestionIdentification())
-				.withQuestion(mapToBallotQuestion(standardBallot.getBallotQuestion()))
+				.withQuestionIdentification(standardBallotType.getQuestionIdentification())
+				.withQuestion(mapToBallotQuestion(standardBallotType.getBallotQuestion()))
 				.withCountOfAnswerYes(new ResultDetailType().withTotal(BigInteger.valueOf(totalYes)))
 				.withCountOfAnswerNo(new ResultDetailType().withTotal(BigInteger.valueOf(totalNo)))
 				.withCountOfAnswerInvalid(new ResultDetailType().withTotal(BigInteger.ZERO))
 				.withCountOfAnswerEmpty(new ResultDetailType().withTotal(BigInteger.valueOf(totalEmpty)));
 	}
 
-	default VariantBallotResultType mapToVariantBallotResult(final VariantBallotType variantBallot, final List<String> answersIdentifications) {
+	private VariantBallotResultType mapToVariantBallotResultType(final VariantBallotType variantBallotType,
+			final List<String> answersIdentifications) {
 
-		if (variantBallot == null) {
+		if (variantBallotType == null) {
 			return null;
 		}
 
-		final List<StandardBallotResultType> questionInformation = variantBallot.getStandardQuestion().stream()
+		final List<StandardBallotResultType> questionInformationTypes = variantBallotType.getStandardQuestion().stream()
 				.map(standardQuestion -> {
 
 					final StandardAnswerType yesAnswerType = standardQuestion.getAnswer().stream()
-							.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals("YES"))
+							.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(YES_STR))
 							.collect(MoreCollectors.onlyElement());
 
 					final StandardAnswerType noAnswerType = standardQuestion.getAnswer().stream()
-							.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals("NO"))
+							.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(NO_STR))
 							.collect(MoreCollectors.onlyElement());
 
 					final StandardAnswerType emptyAnswerType = standardQuestion.getAnswer().stream()
-							.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals("EMPTY"))
+							.filter(standardAnswerType -> standardAnswerType.getStandardAnswerType().equals(EMPTY_STR))
 							.collect(MoreCollectors.onlyElement());
 
 					final long totalYes = answersIdentifications.stream()
@@ -441,7 +989,7 @@ public interface DeliveryMapper {
 				})
 				.toList();
 
-		final List<VariantBallotResultType.TieBreak> tieBreak = variantBallot.getTieBreakQuestion().stream()
+		final List<VariantBallotResultType.TieBreak> tieBreak = variantBallotType.getTieBreakQuestion().stream()
 				.map(tieBreakQuestion -> {
 
 					final TiebreakAnswerType emptyAnswerType = tieBreakQuestion.getAnswer().stream()
@@ -454,7 +1002,7 @@ public interface DeliveryMapper {
 
 					return new VariantBallotResultType.TieBreak()
 							.withQuestionIdentification(tieBreakQuestion.getQuestionIdentification())
-							.withTieBreakQuestion(mapToTieBreakQuestion(tieBreakQuestion.getBallotQuestion()))
+							.withTieBreakQuestion(mapToTieBreakQuestionType(tieBreakQuestion.getBallotQuestion()))
 							.withCountOfAnswerInvalid(new ResultDetailType().withTotal(BigInteger.ZERO))
 							.withCountOfAnswerEmpty(new ResultDetailType().withTotal(BigInteger.valueOf(totalEmpty)))
 							.withCountInFavourOf(mapToCountInFavourOf(tieBreakQuestion, answersIdentifications));
@@ -462,14 +1010,15 @@ public interface DeliveryMapper {
 				.toList();
 
 		return new VariantBallotResultType()
-				.withQuestionInformation(questionInformation)
+				.withQuestionInformation(questionInformationTypes)
 				.withTieBreak(tieBreak);
 	}
 
 	private static List<VariantBallotResultType.TieBreak.CountInFavourOf> mapToCountInFavourOf(
-			final ch.post.it.evoting.domain.xmlns.evotingconfig.TieBreakQuestionType tieBreakQuestion, final List<String> answersIdentifications) {
+			final ch.post.it.evoting.domain.xmlns.evotingconfig.TieBreakQuestionType tieBreakQuestionType,
+			final List<String> answersIdentifications) {
 
-		return tieBreakQuestion.getAnswer().stream()
+		return tieBreakQuestionType.getAnswer().stream()
 				.map(tiebreakAnswerType -> {
 
 					final String questionIdentification = tiebreakAnswerType.getStandardQuestionReference();
@@ -486,12 +1035,21 @@ public interface DeliveryMapper {
 				.toList();
 	}
 
-	default TieBreakQuestionType mapToTieBreakQuestion(final ch.post.it.evoting.domain.xmlns.evotingconfig.BallotQuestionType ballotQuestion) {
+	private TieBreakQuestionType mapToTieBreakQuestionType(
+			final ch.post.it.evoting.domain.xmlns.evotingconfig.BallotQuestionType ballotQuestionType) {
 
 		return new TieBreakQuestionType()
-				.withTieBreakQuestionInfo(ballotQuestion.getBallotQuestionInfo().stream()
+				.withTieBreakQuestionInfo(ballotQuestionType.getBallotQuestionInfo().stream()
 						.map(this::mapToTieBreakQuestionInfo)
 						.toList());
+	}
+
+	record BallotElectionTypeExtended(BallotElectionType ballotElectionType, String chosenListIdentification, boolean isBlank,
+									  boolean isChangedBallot,
+									  boolean isWithPartyAffiliation, long emptyVotes, long numberOfCandidatesFromChosenList) {
+	}
+
+	record Counts(BigInteger countOfAccountedBallotsTotal, BigInteger countOfUnaccountedBlankBallots) {
 	}
 
 }

@@ -142,9 +142,8 @@ class LongVoteCastReturnCodeShareVerifyProcessorIT extends VotingIntegrationTest
 		encryptionGroup = GroupTestData.getLargeGqGroup();
 
 		savedElectionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity);
-		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
-		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
+		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, savedElectionEventEntity,
+				new CombinedCorrectnessInformation(Collections.emptyList()));
 		verificationCardSetEntity.setLongVoteCastReturnCodesAllowList(L_lVCC);
 		verificationCardSetService.save(verificationCardSetEntity);
 

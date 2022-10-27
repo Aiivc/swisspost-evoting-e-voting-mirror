@@ -35,7 +35,6 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 
 	private final Random random = RandomFactory.createRandom();
 	private final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(gqGroup);
-	private final ElGamalGenerator otherElGamalGenerator = new ElGamalGenerator(otherGqGroup);
 
 	private String verificationCardId;
 	private ElGamalMultiRecipientCiphertext encryptedVote;
@@ -95,7 +94,7 @@ class VerifyBallotCCRInputTest extends TestGroupSetup {
 				.setPlaintextEqualityProof(plaintextEqualityProof);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, builder::build);
-		assertEquals(String.format("delta_hat must be smaller than or equal to delta. [delta_hat: %s, delta: %s]", wrongEncryptedVote.size(),
+		assertEquals(String.format("numberOfAllowedWriteInsPlusOne must be smaller than or equal to delta. [numberOfAllowedWriteInsPlusOne: %s, delta: %s]", wrongEncryptedVote.size(),
 						electionPublicKey.size()),
 				Throwables.getRootCause(exception).getMessage());
 	}

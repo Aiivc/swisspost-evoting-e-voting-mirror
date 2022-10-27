@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.HashSet;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeAll;
@@ -44,6 +43,8 @@ class TallyComponentVotesServiceTest {
 	private static GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> votes;
 	private static List<List<String>> actualSelectedVotingOptions;
 
+	private static List<List<String>> decodedWriteInVotes;
+
 	@BeforeAll
 	static void setUp(
 			@TempDir
@@ -52,11 +53,14 @@ class TallyComponentVotesServiceTest {
 		final GqGroup gqGroup = GroupTestData.getGroupP59();
 
 		final int desiredNumberOfPrimes = 3;
-		final GroupVector<PrimeGqElement, GqGroup> primeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup, desiredNumberOfPrimes);
+		final GroupVector<PrimeGqElement, GqGroup> primeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
+				desiredNumberOfPrimes);
 
 		votes = GroupVector.of(GroupVector.from(primeGroupMembers), GroupVector.from(primeGroupMembers));
 		actualSelectedVotingOptions = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
+		decodedWriteInVotes = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
 
 		final PathResolver pathResolverMock = Mockito.mock(PathResolver.class);
 		when(pathResolverMock.resolveBallotBoxPath(anyString(), anyString(), anyString())).thenReturn(tempDir);
@@ -84,7 +88,7 @@ class TallyComponentVotesServiceTest {
 	@DisplayName("persist tally component votes payload")
 	void testSaveAndLoad() {
 		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, votes.getGroup(), votes,
-				actualSelectedVotingOptions);
+				actualSelectedVotingOptions, decodedWriteInVotes);
 		payload.setSignature(new CryptoPrimitivesSignature("".getBytes(StandardCharsets.UTF_8)));
 
 		final IllegalStateException ise1 = assertThrows(IllegalStateException.class,

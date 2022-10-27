@@ -10,7 +10,7 @@ export default angular
 		$http,
 		$state,
 		$interval,
-		sessionService,
+		sessionService
 	) {
 		// admin boards initialization
 		const listAdminBoards = function () {
@@ -39,7 +39,8 @@ export default angular
 					listAdminBoards();
 					$rootScope.getConfig();
 				}
-				sessionService.setHostMode(data.hostMode);
+				sessionService.setServerMode(data.serverMode);
+				console.info(`Host server mode : ${sessionService.getServerMode()}`);
 			}, function () {
 				console.warn(`Host not yet reachable : ${endpoints.host() + endpoints.status}`);
 			});

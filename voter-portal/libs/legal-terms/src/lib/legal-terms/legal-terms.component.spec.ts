@@ -8,30 +8,51 @@ import {TranslateTestingModule} from 'ngx-translate-testing';
 import {HttpClientTestingModule} from '@angular/common/http/testing';
 
 import {LegalTermsComponent} from './legal-terms.component';
+import {ConfigurationService} from "@swiss-post/shared/configuration";
+import {MockProvider} from "ng-mocks";
+import {Identification, IVoterPortalConfig} from "@swiss-post/types";
 
 describe('LegalTermsComponent', () => {
-  let component: LegalTermsComponent;
-  let fixture: ComponentFixture<LegalTermsComponent>;
+	let component: LegalTermsComponent;
+	let fixture: ComponentFixture<LegalTermsComponent>;
+	let voterPortalConfig: IVoterPortalConfig;
 
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        RouterTestingModule,
-        HttpClientTestingModule,
-        TranslateTestingModule.withTranslations({}),
-      ],
-      declarations: [LegalTermsComponent],
-      providers: [provideMockStore({})],
-    }).compileComponents();
-  });
+	beforeEach(async () => {
+		voterPortalConfig = {
+			identification: Identification.YEAR_OF_BIRTH,
+			contestsCapabilities: {
+				writeIns: true,
+			},
+			platformRootCA: ''
+		};
 
-  beforeEach(() => {
-    fixture = TestBed.createComponent(LegalTermsComponent);
-    component = fixture.componentInstance;
-    fixture.detectChanges();
-  });
+		await TestBed.configureTestingModule({
+			imports: [
+				RouterTestingModule,
+				HttpClientTestingModule,
+				TranslateTestingModule.withTranslations({}),
+			],
+			declarations: [LegalTermsComponent],
+			providers: [
+				provideMockStore({}),
+				MockProvider(ConfigurationService, {
+					configuration: voterPortalConfig
+				}),
+			],
+		}).compileComponents();
+	});
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+	beforeEach(() => {
+		fixture = TestBed.createComponent(LegalTermsComponent);
+		component = fixture.componentInstance;
+		fixture.detectChanges();
+	});
+
+	it('should create', () => {
+		expect(component).toBeTruthy();
+	});
+
+	it('platform root ca undefined', () => {
+		expect(() => component.agree()).toThrowError("The platformRootCA is undefined or empty.")
+	});
 });

@@ -6,153 +6,154 @@ const createVoteAlgorithm = require('../../src/algorithm/create-vote');
 const {ElGamalMultiRecipientPublicKey} = require("crypto-primitives-ts/lib/cjs/elgamal/elgamal_multi_recipient_public_key");
 const {ZqGroup} = require("crypto-primitives-ts/lib/cjs/math/zq_group");
 const authResponse = require("../tools/data/authResponse.json");
-const {getGqGroup, getLargeGqGroup} = require("../tools/data/group-test-data");
+const {getGqGroup} = require("../tools/data/group-test-data");
 const GqGroupGenerator = require("../tools/generators/gq-group-generator");
 const ZqGroupGenerator = require("../tools/generators/zq-group-generator");
 const {ElGamalMultiRecipientCiphertext} = require("crypto-primitives-ts/lib/cjs/elgamal/elgamal_multi_recipient_ciphertext");
 const {ExponentiationProof} = require("crypto-primitives-ts/lib/cjs/zeroknowledgeproofs/exponentiation_proof");
 const {PlaintextEqualityProof} = require("crypto-primitives-ts/lib/cjs/zeroknowledgeproofs/plaintext_equality_proof");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
-const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_big_integer");
-const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
-const {deserializeGqGroup} = require("../../src/model/primitives-deserializer");
 const primitivesParamsParser = require("../../src/parsers/primitives-params");
+const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
 
 describe('Create vote algorithm', function () {
-	'use strict';
+  'use strict';
 
-	const gqGroup = getLargeGqGroup();
-	const gqGroupGenerator = new GqGroupGenerator(gqGroup);
+  const primitivesParams = primitivesParamsParser.parsePrimitivesParams(authResponse);
+  const gqGroupGenerator = new GqGroupGenerator(primitivesParams.encryptionGroup);
 
-	const gqElementsEl = gqGroupGenerator.genRandomGqElements(2);
-	const elGamalMultiRecipientPublicKeyEl = new ElGamalMultiRecipientPublicKey(gqElementsEl);
+  const gqElementsEl = gqGroupGenerator.genRandomGqElements(2);
+  const electionPublicKey = new ElGamalMultiRecipientPublicKey(gqElementsEl);
 
-	const gqElementsCcr = gqGroupGenerator.genRandomGqElements(6);
-	const elGamalMultiRecipientPublicKeyCcr = new ElGamalMultiRecipientPublicKey(gqElementsCcr);
+  const gqElementsCcr = gqGroupGenerator.genRandomGqElements(6);
+  const choiceReturnCodesEncryptionPublicKey = new ElGamalMultiRecipientPublicKey(gqElementsCcr);
 
-	const zqGroup = ZqGroup.sameOrderAs(gqGroup);
-	const zqGroupGenerator = new ZqGroupGenerator(zqGroup);
-	const zqElement = zqGroupGenerator.genRandomZqElementMember();
+  const zqGroup = ZqGroup.sameOrderAs(primitivesParams.encryptionGroup);
+  const zqGroupGenerator = new ZqGroupGenerator(zqGroup);
+  const verificationCardSecretKey = zqGroupGenerator.genRandomZqElementMember();
 
-	const testDataGqGroup = deserializeGqGroup(authResponse.votingClientPublicKeys.encryptionParameters);
-	const primitivesParams = primitivesParamsParser.parsePrimitivesParams(authResponse);
+  function getEncodedVotingOptionsList(length) {
+    return gqGroupGenerator.getSmallPrimeMembers(length);
+  }
 
-	function getCorrectSelection(length) {
-		return gqGroupGenerator.genRandomMembers(length).map(member => member.intValue());
-	}
+  function getSelectedEncodedVotingOptions(encodedVotingOptions, length) {
+    return GroupVector.from(encodedVotingOptions.slice(0, length));
+  }
 
-	function getEncodedWriteIns(length) {
-		return new GroupVector(gqGroupGenerator.genRandomGqElements(length));
-	}
+  function getEncodedVotingOptions(rawEncodedVotingOptions) {
+    return GroupVector.from(rawEncodedVotingOptions);
+  }
 
-	function getSelectedEncodedVotingOptions(votersSelections) {
-		return votersSelections.map(prime => {
-			const immutablePrime = ImmutableBigInteger.fromNumber(prime);
-			return GqElement.fromValue(immutablePrime, testDataGqGroup);
-		});
-	}
+  function getEncodedWriteIns(length) {
+    return new GroupVector(gqGroupGenerator.genRandomGqElements(length));
+  }
 
-	function runCreateVote(testParameters = {}) {
-		return createVoteAlgorithm.createVote(
-			{
-				electionEventId: testParameters.electionEventId || authResponse.authenticationToken.voterInformation.electionEventId,
-				encodedVotingOptions: primitivesParams.encodedVotingOptions,
-				actualVotingOptions: primitivesParams.actualVotingOptions,
-			},
-			testParameters.verificationCardId || authResponse.verificationCard.id,
-			testParameters.selectedEncodedVotingOptions || getSelectedEncodedVotingOptions(getCorrectSelection(5)),
-			testParameters.encodedWriteIns || getEncodedWriteIns(1),
-			testParameters.electionPublicKey || elGamalMultiRecipientPublicKeyEl,
-			testParameters.choiceReturnCodesEncryptionPublicKey || elGamalMultiRecipientPublicKeyCcr,
-			testParameters.verificationCardSecretKey || zqElement
-		);
-	}
+  const encodedVotingOptionsList = getEncodedVotingOptionsList(9);
 
-	it('must create a vote with correct information', function () {
-		const createVoteResult = runCreateVote();
-		const expectedResultInterface = {
-			encryptedVote: ElGamalMultiRecipientCiphertext,
-			encryptedPartialChoiceReturnCodes: ElGamalMultiRecipientCiphertext,
-			exponentiatedEncryptedVote: ElGamalMultiRecipientCiphertext,
-			exponentiationProof: ExponentiationProof,
-			plaintextEqualityProof: PlaintextEqualityProof
-		};
+  function runCreateVote(testParameters = {}) {
+    return createVoteAlgorithm.createVote(
+      {
+        encryptionGroup: primitivesParams.encryptionGroup,
+        electionEventId: testParameters.electionEventId || authResponse.authenticationToken.voterInformation.electionEventId,
+        numberOfSelectableVotingOptions: 2,
+        encodedVotingOptions: getEncodedVotingOptions(encodedVotingOptionsList),
+        actualVotingOptions: primitivesParams.actualVotingOptions,
+      },
+      testParameters.verificationCardId || authResponse.verificationCard.id,
+      testParameters.selectedEncodedVotingOptions || getSelectedEncodedVotingOptions(encodedVotingOptionsList, 2),
+      testParameters.encodedWriteIns || getEncodedWriteIns(1),
+      testParameters.electionPublicKey || electionPublicKey,
+      testParameters.choiceReturnCodesEncryptionPublicKey || choiceReturnCodesEncryptionPublicKey,
+      testParameters.verificationCardSecretKey || verificationCardSecretKey
+    );
+  }
 
-		Object.keys(expectedResultInterface).forEach(propertyName => {
-			const expectedDataType = expectedResultInterface[propertyName];
-			expect(createVoteResult[propertyName]).toEqual(jasmine.any(expectedDataType));
-		});
-	});
+  it('must create a vote with correct information', function () {
+    const createVoteResult = runCreateVote();
+    const expectedResultInterface = {
+      encryptedVote: ElGamalMultiRecipientCiphertext,
+      encryptedPartialChoiceReturnCodes: ElGamalMultiRecipientCiphertext,
+      exponentiatedEncryptedVote: ElGamalMultiRecipientCiphertext,
+      exponentiationProof: ExponentiationProof,
+      plaintextEqualityProof: PlaintextEqualityProof
+    };
 
-	describe('should fail with', function () {
-		const otherGqGroup = getGqGroup();
-		const otherGqGroupGenerator = new GqGroupGenerator(otherGqGroup);
+    Object.keys(expectedResultInterface).forEach(propertyName => {
+      const expectedDataType = expectedResultInterface[propertyName];
+      expect(createVoteResult[propertyName]).toEqual(jasmine.any(expectedDataType));
+    });
+  });
 
-		const EL_pk_k_id_group_error = "The election public key and the verification card secret key must have the same group order.";
-		const EL_pk_p_hat_id_group_error = "The election public key and the selected encoded voting options must have the same group order.";
-		const s_id_length_error = "The number of selectable voting options must be greater than zero and less than or" +
-			" equal to the maximum value of voting options.";
 
-		it('an election public key and encryption public keys of different groups', function () {
-			const differentGroupGqElements = otherGqGroupGenerator.genRandomGqElements(2);
-			const differentGroupKey = new ElGamalMultiRecipientPublicKey(differentGroupGqElements);
+  describe('should fail with', function () {
+    const otherGqGroup = getGqGroup();
+    const otherGqGroupGenerator = new GqGroupGenerator(otherGqGroup);
 
-			expect(() => runCreateVote({electionPublicKey: differentGroupKey}))
-				.toThrow(new Error(EL_pk_p_hat_id_group_error));
-		});
+    const context_group_EL_pk_group_error = "The encryption group of the context must equal the encryption group of the election public key.";
+    const context_group_pk_CCR_group_error =
+      "The encryption group of the context must equal the encryption group of the choice return codes encryption public key.";
+    const EL_pk_k_id_group_error = "The encryption group of the context must equal the order of the verification card secret key.";
+    const s_id_length_error = "The size of the vector of selected encoded voting options must be equal to the number of selectable voting options";
 
-		it('a verification card secret key from a different group', function () {
-			const otherZqGroup = ZqGroup.sameOrderAs(otherGqGroup);
-			const otherZqGroupGenerator = new ZqGroupGenerator(otherZqGroup);
-			const differentGroupZqElement = otherZqGroupGenerator.genRandomZqElementMember();
+    it('a different group between context and election public key', function () {
+      const differentGroupGqElements = otherGqGroupGenerator.genRandomGqElements(2);
+      const differentGroupKey = new ElGamalMultiRecipientPublicKey(differentGroupGqElements);
 
-			expect(() => runCreateVote({verificationCardSecretKey: differentGroupZqElement}))
-				.toThrow(new Error(EL_pk_k_id_group_error));
-		});
+      expect(() => runCreateVote({electionPublicKey: differentGroupKey}))
+        .toThrow(new Error(context_group_EL_pk_group_error));
+    });
 
-		it('no selections', function () {
-			const emptySelection = getCorrectSelection(0);
+    it('a different group between context and choice return codes encryption public key', function () {
+      const differentGroupGqElements = otherGqGroupGenerator.genRandomGqElements(2);
+      const differentGroupKey = new ElGamalMultiRecipientPublicKey(differentGroupGqElements);
 
-			expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(emptySelection)}))
-				.toThrow(new Error(s_id_length_error));
-		});
+      expect(() => runCreateVote({choiceReturnCodesEncryptionPublicKey: differentGroupKey}))
+        .toThrow(new Error(context_group_pk_CCR_group_error));
+    });
 
-		it('more than phi selections', function () {
-			const selectionWithMoreThanPhiElements = getCorrectSelection(121);
+    it('a verification card secret key from a different group', function () {
+      const otherZqGroup = ZqGroup.sameOrderAs(otherGqGroup);
+      const otherZqGroupGenerator = new ZqGroupGenerator(otherZqGroup);
+      const differentGroupZqElement = otherZqGroupGenerator.genRandomZqElementMember();
 
-			expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(selectionWithMoreThanPhiElements)}))
-				.toThrow(new Error(s_id_length_error));
-		});
+      expect(() => runCreateVote({verificationCardSecretKey: differentGroupZqElement}))
+        .toThrow(new Error(EL_pk_k_id_group_error));
+    });
 
-		it('duplicate selections', function () {
-			const correctSelection = getCorrectSelection(7);
-			const selectedEncodedVotingOptions = getSelectedEncodedVotingOptions(correctSelection);
-			const selectedEncodedVotingOptionsWithDuplicates = [selectedEncodedVotingOptions[0], ...selectedEncodedVotingOptions];
+    it('no selections', function () {
+      expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(encodedVotingOptionsList, 0)}))
+        .toThrow(new Error(s_id_length_error));
+    });
 
-			expect(() => runCreateVote({selectedEncodedVotingOptions: selectedEncodedVotingOptionsWithDuplicates}))
-				.toThrow(new Error("The voter cannot select the same option twice."));
-		});
+    it('more than phi selections', function () {
+      expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(encodedVotingOptionsList, 3)}))
+        .toThrow(new Error(s_id_length_error));
+    });
 
-		it('negative selections', function () {
-			const correctSelection = getCorrectSelection(6);
-			const selectionWithNegativeElements = [-1 * correctSelection[0], correctSelection.slice(1)];
+    it('duplicate selections', function () {
+      const selectionWithDuplicates = [encodedVotingOptionsList[0], ...encodedVotingOptionsList];
 
-			expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(selectionWithNegativeElements)})).toThrow();
-		});
+      expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(selectionWithDuplicates, 2)}))
+        .toThrow(new Error("The voter cannot select the same option twice."));
+    });
 
-		it('a zero selected', function () {
-			const correctSelection = getCorrectSelection(8);
-			const selectionWithAZero = [0, ...correctSelection];
+    it('negative selections', function () {
+      const selectionWithNegativeElements = [-1 * encodedVotingOptionsList[0], encodedVotingOptionsList.slice(1)];
 
-			expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(selectionWithAZero)})).toThrow();
-		});
+      expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(selectionWithNegativeElements, 2)})).toThrow();
+    });
 
-		it('more write-ins than election public key elements', function () {
-			const writeIns = getEncodedWriteIns(2);
-			expect(() => runCreateVote({encodedWriteIns: writeIns})).toThrow();
-		});
+    it('a zero selected', function () {
+      const selectionWithAZero = [0, ...encodedVotingOptionsList];
+      expect(() => runCreateVote({selectedEncodedVotingOptions: getSelectedEncodedVotingOptions(selectionWithAZero, 2)})).toThrow();
+    });
 
-	});
+    it('more write-ins than election public key elements', function () {
+      const writeIns = getEncodedWriteIns(2);
+      expect(() => runCreateVote({encodedWriteIns: writeIns})).toThrow();
+    });
+
+  });
 });
 
 

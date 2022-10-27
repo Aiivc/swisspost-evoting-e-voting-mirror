@@ -18,7 +18,6 @@ import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.Rest
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 
 import okhttp3.RequestBody;
-import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;

@@ -14,7 +14,6 @@ import java.io.File;
 import java.io.IOException;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -55,7 +54,6 @@ import ch.post.it.evoting.securedatamanager.services.domain.service.impl.VotersP
 import ch.post.it.evoting.securedatamanager.services.domain.service.impl.progress.VotingCardSetProgressManagerService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.electionevent.ElectionEventRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -67,7 +65,6 @@ class VotingCardSetDataGeneratorServiceTest {
 	private static final String votingCardSetId = "4652f56eb88a4d7dac24a4239fbe16c3";
 	private static final String votingCardSetRepositoryPath = "/votingCardSetRepository.json";
 	private static final String ballotBoxRepositoryPath = "/ballotBoxRepository.json";
-	private static final String electionEventRepositoryPath = "/electionEventRepository.json";
 	private static final String PLATFORM_ROOT_CA_PEM = "platformRootCA.pem";
 	private static final String certificatePropertiesDirname = "certificateProperties";
 	private static final String credentialAuthCertificatePropertiessFilename = "credentialAuthX509Certificate.properties";
@@ -76,7 +73,6 @@ class VotingCardSetDataGeneratorServiceTest {
 	private static PathResolver resourcesPathResolver;
 	private static JsonObject votingCardSetRepositoryJson;
 	private static JsonObject ballotBoxRepositoryJson;
-	private static JsonObject electionEventRepositoryJson;
 	private static X509Certificate platformRootCA;
 
 	@Spy
@@ -88,9 +84,6 @@ class VotingCardSetDataGeneratorServiceTest {
 
 	@Mock
 	private BallotBoxRepository ballotBoxRepositoryMock;
-
-	@Mock
-	private ElectionEventRepository electionEventRepositoryMock;
 
 	@Mock
 	private PlatformRootCAService platformRootCAServiceMock;
@@ -118,20 +111,16 @@ class VotingCardSetDataGeneratorServiceTest {
 	private static void setDefaultMockedReturnValues() throws URISyntaxException, IOException, GeneralCryptoLibException {
 		URL repoUrl = VotingCardSetDataGeneratorServiceTest.class.getResource(votingCardSetRepositoryPath);
 		Path repoPath = Paths.get(repoUrl.toURI());
-		votingCardSetRepositoryJson = JsonUtils.getJsonObject(new String(Files.readAllBytes(repoPath), StandardCharsets.UTF_8));
+		votingCardSetRepositoryJson = JsonUtils.getJsonObject(Files.readString(repoPath));
 
 		repoUrl = VotingCardSetDataGeneratorServiceTest.class.getResource(ballotBoxRepositoryPath);
 		repoPath = Paths.get(repoUrl.toURI());
-		ballotBoxRepositoryJson = JsonUtils.getJsonObject(new String(Files.readAllBytes(repoPath), StandardCharsets.UTF_8));
-
-		repoUrl = VotingCardSetDataGeneratorServiceTest.class.getResource(electionEventRepositoryPath);
-		repoPath = Paths.get(repoUrl.toURI());
-		electionEventRepositoryJson = JsonUtils.getJsonObject(new String(Files.readAllBytes(repoPath), StandardCharsets.UTF_8));
+		ballotBoxRepositoryJson = JsonUtils.getJsonObject(Files.readString(repoPath));
 
 		repoUrl = VotingCardSetDataGeneratorServiceTest.class.getClassLoader()
 				.getResource(RESOURCES_FOLDER_NAME + File.separator + PLATFORM_ROOT_CA_PEM);
 		repoPath = Paths.get(repoUrl.toURI());
-		platformRootCA = (X509Certificate) PemUtils.certificateFromPem(new String(Files.readAllBytes(repoPath), StandardCharsets.UTF_8));
+		platformRootCA = (X509Certificate) PemUtils.certificateFromPem(Files.readString(repoPath));
 	}
 
 	@BeforeEach
@@ -144,7 +133,6 @@ class VotingCardSetDataGeneratorServiceTest {
 	void generate() throws Exception {
 		when(votingCardSetRepositoryMock.find(anyString())).thenReturn(votingCardSetRepositoryJson.toString());
 		when(ballotBoxRepositoryMock.find(anyString())).thenReturn(ballotBoxRepositoryJson.toString());
-		when(electionEventRepositoryMock.find(anyString())).thenReturn(electionEventRepositoryJson.toString());
 		when(platformRootCAServiceMock.load()).thenReturn(platformRootCA);
 
 		final String jobId = "123e4567-e89b-42d3-a456-556642440000";
@@ -188,7 +176,6 @@ class VotingCardSetDataGeneratorServiceTest {
 		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "pathResolver", resourcesPathResolver);
 		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "votingCardSetRepository", votingCardSetRepositoryMock);
 		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "ballotBoxRepository", ballotBoxRepositoryMock);
-		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "electionEventRepository", electionEventRepositoryMock);
 		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "platformRootCAService", platformRootCAServiceMock);
 		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "jobCompletionExecutor", mock(ExecutorService.class));
 	}

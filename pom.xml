@@ -5,7 +5,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.0.0.2</version>
+	<version>1.1.0.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -26,7 +26,8 @@
 		<module>tools/config-cryptographic-parameters-tool</module>
 		<module>tools/config-tenant</module>
 		<module>tools/config-platformroot</module>
-		<module>tools/xml-signer</module>
+		<module>tools/xml-signature</module>
+		<module>tools/protocol-simulator</module>
 		<module>database</module>
 		<module>end-to-end</module>
 	</modules>
@@ -48,7 +49,7 @@
 		<spring-boot-maven-plugin.version>2.7.0</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2022-10-01T11:57:09+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2022-10-27T18:56:57+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

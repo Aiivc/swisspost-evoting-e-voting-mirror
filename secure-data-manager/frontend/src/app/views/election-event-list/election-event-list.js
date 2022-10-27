@@ -90,8 +90,12 @@ export default angular
 		};
 
 		$scope.isRequestCCKeysEnabled = function () {
-			return sessionService.getHostMode() === 'ONLINE';
-		}
+			return sessionService.isOnlineMode();
+		};
+
+		$scope.isSecureEnabled = function () {
+			return sessionService.isSetupMode();
+		};
 
 		/**
 		 * Requests the Control Components keys for the selected election event.

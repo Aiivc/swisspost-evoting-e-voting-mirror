@@ -53,8 +53,11 @@ class TallyComponentVotesPayloadTest {
 		final List<List<String>> actualSelectedVotingOptions = votes.stream()
 				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "124124aa-154153").toList()).toList();
 
+		final List<List<String>> decodedWriteInVotes = votes.stream()
+				.map(actualSelectedVotingOption -> actualSelectedVotingOption.stream().map(v -> "James Bond").toList()).toList();
+
 		final TallyComponentVotesPayload payload = new TallyComponentVotesPayload(electionEventId, ballotId, ballotBoxId, gqGroup, votes,
-				actualSelectedVotingOptions);
+				actualSelectedVotingOptions, decodedWriteInVotes);
 		final byte[] payloadHash = hash.recursiveHash(payload);
 		final CryptoPrimitivesSignature signature = new CryptoPrimitivesSignature(payloadHash);
 		payload.setSignature(signature);
@@ -76,6 +79,9 @@ class TallyComponentVotesPayloadTest {
 
 		final JsonNode actualSelectedVotingOptionsNode = SerializationUtils.createActualSelectedVotingOptionsNode(actualSelectedVotingOptions);
 		rootNode.set("actualSelectedVotingOptions", actualSelectedVotingOptionsNode);
+
+		final JsonNode decodedWriteInVotesNode = SerializationUtils.createDecodedWriteInVotesNode(decodedWriteInVotes);
+		rootNode.set("decodedWriteInVotes", decodedWriteInVotesNode);
 
 		final JsonNode signatureNode = SerializationUtils.createSignatureNode(signature);
 		rootNode.set("signature", signatureNode);

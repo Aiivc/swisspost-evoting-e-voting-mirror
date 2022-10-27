@@ -35,9 +35,15 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Contest;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributes;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEvent;
+import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.cryptoprimitives.domain.election.Question;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
@@ -57,6 +63,7 @@ import ch.post.it.evoting.domain.configuration.ControlComponentPublicKeysPayload
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBAlgorithm;
+import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
@@ -95,6 +102,7 @@ class ElectoralBoardConstitutionServiceTest {
 
 	private static final VotingCardSetRepository votingCardSetRepositoryMock = mock(VotingCardSetRepository.class);
 	private static final BallotBoxRepository ballotBoxRepositoryMock = mock(BallotBoxRepository.class);
+	private static final BallotConfigService ballotConfigServiceMock = mock(BallotConfigService.class);
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
 
@@ -139,6 +147,13 @@ class ElectoralBoardConstitutionServiceTest {
 
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(any())).thenReturn(VERIFICATION_CARD_SET_ID);
 		when(votingCardSetRepositoryMock.getBallotBoxId(any())).thenReturn(BALLOT_BOX_ID);
+		when(ballotConfigServiceMock.getBallot(any(), any())).thenReturn(new Ballot(BALLOT_BOX_ID, new ElectionEvent(ELECTION_EVENT_ID),
+				List.of(new Contest("a637b36e00ed41dca58706d80f26138a", "Prop", "Prop", "10000", "options", "false",
+						List.of(new ElectionOption("e3e7cd576f8c4373b5b7b64db0b57743", "5", "1acc68705cde4e4e8242170af12309c8")),
+						List.of(new ElectionAttributes("1acc68705cde4e4e8242170af12309c8", "57a30570-1722-3a7e-a8f9-7dd643d7f339",
+								List.of("5d9966cd54574185a54431d9d3dc7322"), false)),
+						List.of(new Question("7f5853a189bd453b93dfed086f1b5a18", 1, 0, 1, "true", "84266e43770f410e86698ebc78a834ec",
+								"42bf189bc05045b8909bd171ec346176", "5d9966cd54574185a54431d9d3dc7322", List.of()))))));
 		when(ballotBoxRepositoryMock.isTestBallotBox(any())).thenReturn(true);
 		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
@@ -171,13 +186,14 @@ class ElectoralBoardConstitutionServiceTest {
 		when(primesMappingTableServiceMock.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
 
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(votingCardSetRepositoryMock,
-				ballotBoxRepositoryMock, electionEventContextPayloadService, electionEventServiceMock, primesMappingTableServiceMock,
-				signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
+				ballotBoxRepositoryMock, ballotConfigServiceMock, electionEventContextPayloadService, electionEventServiceMock,
+				primesMappingTableServiceMock, signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
 				GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM, SETUP_TALLY_EB_ALGORITHM, electoralBoardPersistenceService,
-				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock);
+				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, votingCardSetRepositoryMock,
+				ballotBoxRepositoryMock, ballotConfigServiceMock);
 	}
 
 	@Test

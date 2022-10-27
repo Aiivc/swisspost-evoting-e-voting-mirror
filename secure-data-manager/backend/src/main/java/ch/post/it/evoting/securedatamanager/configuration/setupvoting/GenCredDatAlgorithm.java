@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH;
@@ -13,7 +12,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
-import java.util.Base64;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -33,6 +31,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableBigInteger;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -49,11 +48,13 @@ public class GenCredDatAlgorithm {
 
 	private final Hash hash;
 	private final Symmetric symmetric;
+	private final Base64 base64;
 	private final Argon2 argon2 = Argon2Factory.createArgon2(new Argon2Context(14, 1, 2));
 
-	public GenCredDatAlgorithm(final Hash hash, final Symmetric symmetric) {
+	public GenCredDatAlgorithm(final Hash hash, final Symmetric symmetric, final Base64 base64) {
 		this.hash = hash;
 		this.symmetric = symmetric;
+		this.base64 = base64;
 	}
 
 	/**
@@ -104,7 +105,7 @@ public class GenCredDatAlgorithm {
 				Stream.of(from("ciVotingOptions")), ciVotingOptions.stream().map(HashableString::from)
 		).collect(HashableList.toHashableList());
 
-		final String i_aux = Base64.getEncoder().encodeToString(hash.recursiveHash(h_aux));
+		final String i_aux = base64.base64Encode(hash.recursiveHash(h_aux));
 
 		final List<String> VCks = IntStream.range(0, N_E)
 				.parallel()
@@ -124,7 +125,7 @@ public class GenCredDatAlgorithm {
 					final byte[] VCks_id_ciphertext = VCks_id_ciphertextSymmetric.getCiphertext();
 					final byte[] VCks_id_nonce = VCks_id_ciphertextSymmetric.getNonce();
 
-					return Base64.getEncoder().encodeToString(Bytes.concat(VCks_id_ciphertext, VCks_id_nonce, VCks_id_salt));
+					return base64.base64Encode(Bytes.concat(VCks_id_ciphertext, VCks_id_nonce, VCks_id_salt));
 				})
 				.toList();
 

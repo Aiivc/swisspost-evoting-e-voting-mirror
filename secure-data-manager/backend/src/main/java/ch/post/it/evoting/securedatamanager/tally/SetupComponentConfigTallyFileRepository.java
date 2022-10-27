@@ -23,7 +23,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.XsdConstants;
-import ch.post.it.evoting.domain.hashable.HashableContestConfigurationFactory;
+import ch.post.it.evoting.domain.hashable.HashableSetupComponentConfigFactory;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.securedatamanager.XmlFileRepository;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -84,7 +84,7 @@ public class SetupComponentConfigTallyFileRepository extends XmlFileRepository<C
 
 	private boolean isSignatureValid(final Configuration configuration, final String electionEventId) {
 		final byte[] signature = configuration.getSignature();
-		final Hashable hashable = HashableContestConfigurationFactory.fromConfiguration(configuration);
+		final Hashable hashable = HashableSetupComponentConfigFactory.fromConfiguration(configuration);
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentConfig();
 		try {
 			return signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, hashable, additionalContextData, signature);

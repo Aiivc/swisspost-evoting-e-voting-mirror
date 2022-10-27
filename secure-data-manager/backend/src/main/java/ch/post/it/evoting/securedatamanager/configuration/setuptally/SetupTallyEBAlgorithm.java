@@ -91,10 +91,14 @@ public class SetupTallyEBAlgorithm {
 		checkArgument(k >= 2, "Requires k >= 2.");
 
 		// Operation.
-		final ElGamalMultiRecipientPublicKey EL_pk_1_prime = new ElGamalMultiRecipientPublicKey(EL_pk_1.getKeyElements().subList(0, delta));
-		final ElGamalMultiRecipientPublicKey EL_pk_2_prime = new ElGamalMultiRecipientPublicKey(EL_pk_2.getKeyElements().subList(0, delta));
-		final ElGamalMultiRecipientPublicKey EL_pk_3_prime = new ElGamalMultiRecipientPublicKey(EL_pk_3.getKeyElements().subList(0, delta));
-		final ElGamalMultiRecipientPublicKey EL_pk_4_prime = new ElGamalMultiRecipientPublicKey(EL_pk_4.getKeyElements().subList(0, delta));
+		final ElGamalMultiRecipientPublicKey EL_pk_1_prime =
+				new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_1.getKeyElements().subList(0, delta)));
+		final ElGamalMultiRecipientPublicKey EL_pk_2_prime =
+				new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_2.getKeyElements().subList(0, delta)));
+		final ElGamalMultiRecipientPublicKey EL_pk_3_prime =
+				new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_3.getKeyElements().subList(0, delta)));
+		final ElGamalMultiRecipientPublicKey EL_pk_4_prime =
+				new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_4.getKeyElements().subList(0, delta)));
 
 		final List<String> i_aux_1 = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(1));
 		final List<String> i_aux_2 = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(2));
@@ -132,7 +136,7 @@ public class SetupTallyEBAlgorithm {
 			pi_EB_elements.add(pi_EB_i);
 		}
 
-		final ElGamalMultiRecipientPublicKey EB_pk = new ElGamalMultiRecipientPublicKey(EB_pk_elements);
+		final ElGamalMultiRecipientPublicKey EB_pk = new ElGamalMultiRecipientPublicKey(GroupVector.from(EB_pk_elements));
 		final GroupVector<SchnorrProof, ZqGroup> pi_EB = GroupVector.from(pi_EB_elements);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_prime_vector_EB_pk = GroupVector.of(EL_pk_1_prime, EL_pk_2_prime,
 				EL_pk_3_prime, EL_pk_4_prime, EB_pk);

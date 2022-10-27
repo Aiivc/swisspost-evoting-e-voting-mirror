@@ -21,9 +21,6 @@ import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
@@ -38,8 +35,6 @@ import retrofit2.http.Body;
 @Path("/mo")
 @TransactionAttribute(TransactionAttributeType.NOT_SUPPORTED)
 public class GenEncLongCodeSharesResource {
-
-	private static final Logger LOGGER = LoggerFactory.getLogger(GenEncLongCodeSharesResource.class);
 
 	@Inject
 	private MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;

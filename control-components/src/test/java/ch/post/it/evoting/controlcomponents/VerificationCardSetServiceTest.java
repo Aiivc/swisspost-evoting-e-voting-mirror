@@ -57,16 +57,13 @@ class VerificationCardSetServiceTest {
 		final ElectionEventEntity savedElectionEventEntity = electionEventService.save(ELECTION_EVENT_ID, encryptionGroup);
 
 		// Create and save verification card sets
-		final VerificationCardSetEntity verificationCardSet1 = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, savedElectionEventEntity);
-		verificationCardSet1.setPartialChoiceReturnCodesAllowList(Collections.singletonList("PartialChoiceReturnCodesAllowList"));
-		verificationCardSet1.setCombinedCorrectnessInformation(
-				new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation("correctnessId", 1, 1))));
+		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(
+				Collections.singletonList(new CorrectnessInformation("correctnessId", 1, 1, Collections.emptyList())));
+		final VerificationCardSetEntity verificationCardSet1 = new VerificationCardSetEntity(VERIFICATION_CARD_SET_ID, savedElectionEventEntity,
+				combinedCorrectnessInformation);
 
-		final VerificationCardSetEntity verificationCardSet2 =
-				new VerificationCardSetEntity(ALREADY_SET_VERIFICATION_CARD_SET_ID, savedElectionEventEntity);
-		verificationCardSet2.setPartialChoiceReturnCodesAllowList(Collections.singletonList("PartialChoiceReturnCodesAllowList"));
-		verificationCardSet2.setCombinedCorrectnessInformation(
-				new CombinedCorrectnessInformation(Collections.singletonList(new CorrectnessInformation("correctnessId", 1, 1))));
+		final VerificationCardSetEntity verificationCardSet2 = new VerificationCardSetEntity(ALREADY_SET_VERIFICATION_CARD_SET_ID,
+				savedElectionEventEntity, combinedCorrectnessInformation);
 		verificationCardSet2.setLongVoteCastReturnCodesAllowList(Collections.emptyList());
 
 		verificationCardSetRepository.saveAll(Arrays.asList(verificationCardSet1, verificationCardSet2));

@@ -27,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
 import ch.post.it.evoting.domain.election.VotingClientPublicKeysData;
@@ -73,10 +74,10 @@ class VotingClientPublicKeysRepositoryImplTest {
 
 		final VotingClientPublicKeysData expected = new VotingClientPublicKeysData();
 		expected.setEncryptionParameters(encryptionParameters);
-		final List<String> publicKey = new ElGamalMultiRecipientPublicKey(gqElements).getKeyElements().stream().map(pk -> {
+		final List<String> publicKey = new ElGamalMultiRecipientPublicKey(GroupVector.from(gqElements)).getKeyElements().stream().map(pk -> {
 			try {
 				return objectMapper.writeValueAsString(pk);
-			} catch (JsonProcessingException e) {
+			} catch (final JsonProcessingException e) {
 				return "";
 			}
 		}).collect(Collectors.toList());

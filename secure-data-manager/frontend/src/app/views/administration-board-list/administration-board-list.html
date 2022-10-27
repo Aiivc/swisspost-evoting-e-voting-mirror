@@ -7,7 +7,8 @@
                        id="constitute"
                        ng-attr-title="{{checkSelectedText()}}"
                        ng-click="constituteAdminboard()"
-                       ng-disabled="checkSelected()">
+                       ng-disabled="checkSelected()"
+                       ng-if="isConstituteVisible()">
                 <md-icon aria-label="{{'Constitute' | translate}}" md-svg-src="assets/icons/ic_person_24px.svg"></md-icon>
                 <span class="hide-xs" translate>Constitute</span>
             </md-button>

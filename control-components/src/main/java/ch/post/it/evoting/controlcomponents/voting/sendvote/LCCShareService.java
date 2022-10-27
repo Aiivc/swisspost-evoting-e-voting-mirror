@@ -3,8 +3,9 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.sendvote;
 
-import static ch.post.it.evoting.controlcomponents.voting.sendvote.CreateLCCShareAlgorithm.CreateLCCShareOutput;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
+import static com.google.common.base.Preconditions.checkArgument;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.util.Comparator;
 import java.util.List;
@@ -17,8 +18,12 @@ import org.springframework.stereotype.Service;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
+import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
+import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
@@ -46,6 +51,9 @@ public class LCCShareService {
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
 	private final ElectionContextService electionContextService;
+	private final ElectionEventService electionEventService;
+	private final VerificationCardSetService verificationCardSetService;
+	private final BallotBoxService ballotBoxService;
 
 	@Value("${nodeID}")
 	private int nodeId;
@@ -55,12 +63,18 @@ public class LCCShareService {
 			final CreateLCCShareAlgorithm createLCCShareAlgorithm,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
-			final ElectionContextService electionContextService) {
+			final ElectionContextService electionContextService,
+			final ElectionEventService electionEventService,
+			final VerificationCardSetService verificationCardSetService,
+			final BallotBoxService ballotBoxService) {
 		this.decryptPCCAlgorithm = decryptPCCAlgorithm;
 		this.createLCCShareAlgorithm = createLCCShareAlgorithm;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
 		this.electionContextService = electionContextService;
+		this.electionEventService = electionEventService;
+		this.verificationCardSetService = verificationCardSetService;
+		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
@@ -75,21 +89,46 @@ public class LCCShareService {
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
-		final GqGroup gqGroup = controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup();
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
+
+		checkArgument(controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup().equals(encryptionGroup),
+				"The control component partial decrypt payloads do not have the expected encryption group.");
 
 		LOGGER.debug("Starting decryption of the partially decrypted encrypted Choice Return Codes. [contextIds: {}]", contextIds);
 
+		final VerificationCardSetEntity verificationCardSetEntity = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
+		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSetEntity);
+		final int numberOfSelectableVotingOptions = verificationCardSetEntity.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
+		final int numberOfAllowedWriteInsPlusOne = ballotBox.getNumberOfWriteInsPlusOne();
+
 		// Decrypt.
-		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, gqGroup);
+		final DecryptPCCContext decryptPCCContext = new DecryptPCCContext.Builder()
+				.setEncryptionGroup(encryptionGroup)
+				.setNodeId(nodeId)
+				.setElectionEventId(electionEventId)
+				.setVerificationCardSetId(verificationCardSetId)
+				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
+				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+				.build();
+
 		final DecryptPCCInput decryptPCCInput = buildDecryptPCCInput(controlComponentPartialDecryptPayloads, contextIds);
 
-		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceReturnCodes = decryptPCCAlgorithm.decryptPCC(context, decryptPCCInput);
+		final GroupVector<GqElement, GqGroup> decryptedPartialChoiceReturnCodes = decryptPCCAlgorithm.decryptPCC(decryptPCCContext, decryptPCCInput);
 
 		// Create LCC shares.
+		final List<String> allowList = verificationCardSetService.getPartialChoiceReturnCodesAllowList(verificationCardSetId);
+		checkState(!allowList.isEmpty(),
+				"The partial Choice Return Codes allow list must exist for verification card set. [verificationCardSetId: %s]",
+				verificationCardSetId);
+		final CreateLCCShareContext createLCCShareContext = new CreateLCCShareContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId,
+				numberOfSelectableVotingOptions, allowList);
+
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final ZqElement ccrjReturnCodesGenerationSecretKey = ccrjReturnCodesKeys.ccrjReturnCodesGenerationSecretKey();
-		final CreateLCCShareOutput createLCCShareOutput = createLCCShareAlgorithm.createLCCShare(context, decryptedPartialChoiceReturnCodes,
-				ccrjReturnCodesGenerationSecretKey, verificationCardId);
+		final CreateLCCShareInput createLCCShareInput = new CreateLCCShareInput(decryptedPartialChoiceReturnCodes, ccrjReturnCodesGenerationSecretKey,
+				verificationCardId);
+
+		final CreateLCCShareOutput createLCCShareOutput = createLCCShareAlgorithm.createLCCShare(createLCCShareContext, createLCCShareInput);
 
 		return new LongChoiceReturnCodesShare(electionEventId, verificationCardSetId, verificationCardId, nodeId,
 				createLCCShareOutput.getLongChoiceReturnCodeShare(), createLCCShareOutput.getExponentiationProof());
@@ -97,7 +136,6 @@ public class LCCShareService {
 
 	private DecryptPCCInput buildDecryptPCCInput(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads,
 			final ContextIds contextIds) {
-
 		final String verificationCardId = contextIds.verificationCardId();
 		final String electionEventId = contextIds.electionEventId();
 

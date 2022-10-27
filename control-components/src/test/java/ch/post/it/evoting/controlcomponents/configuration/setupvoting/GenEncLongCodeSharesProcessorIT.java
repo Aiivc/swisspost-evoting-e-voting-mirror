@@ -14,7 +14,7 @@ import static org.mockito.Mockito.when;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.SignatureException;
-import java.util.Collections;
+import java.util.List;
 import java.util.UUID;
 
 import org.junit.jupiter.api.AfterAll;
@@ -35,13 +35,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
-import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.voting.VotingIntegrationTestBase;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.ControlComponentCodeSharesPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SetupComponentVerificationDataPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
@@ -64,6 +60,9 @@ class GenEncLongCodeSharesProcessorIT extends VotingIntegrationTestBase {
 	@Autowired
 	private RabbitTemplate rabbitTemplate;
 
+	@Autowired
+	private PCCAllowListChunkService pccAllowListChunkService;
+
 	@SpyBean
 	private GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 
@@ -80,13 +79,11 @@ class GenEncLongCodeSharesProcessorIT extends VotingIntegrationTestBase {
 			@Autowired
 			final ElectionEventService electionEventService,
 			@Autowired
-			final VerificationCardSetService verificationCardSetService,
-			@Autowired
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService
 	) throws IOException {
 
 		final Resource payloadsResource = new ClassPathResource(
-				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.0.json");
+				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.3.json");
 
 		setupComponentVerificationDataPayload = objectMapper.readValue(payloadsResource.getFile(),
 				SetupComponentVerificationDataPayload.class);
@@ -99,14 +96,7 @@ class GenEncLongCodeSharesProcessorIT extends VotingIntegrationTestBase {
 		// Save election event.
 		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
 
-		final ElectionEventEntity electionEventEntity = electionEventService.save(electionEventId, encryptionGroup);
-
-		// Save verification card set.
-		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
-		final VerificationCardSetEntity verificationCardSetEntity = new VerificationCardSetEntity(verificationCardSetId, electionEventEntity);
-		verificationCardSetEntity.setPartialChoiceReturnCodesAllowList(Collections.emptyList());
-		verificationCardSetEntity.setCombinedCorrectnessInformation(new CombinedCorrectnessInformation(Collections.emptyList()));
-		verificationCardSetService.save(verificationCardSetEntity);
+		electionEventService.save(electionEventId, encryptionGroup);
 
 		final ZqGroupGenerator zqGroupGenerator = new ZqGroupGenerator(ZqGroup.sameOrderAs(encryptionGroup));
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(encryptionGroup);
@@ -155,4 +145,50 @@ class GenEncLongCodeSharesProcessorIT extends VotingIntegrationTestBase {
 		assertEquals(setupComponentVerificationDataPayload.getVerificationCardSetId(), controlComponentCodeSharesPayload.getVerificationCardSetId());
 		assertEquals(setupComponentVerificationDataPayload.getChunkId(), controlComponentCodeSharesPayload.getChunkId());
 	}
+
+	@Test
+	@DisplayName("Happy Path concurrent Gen Enc Long Code Share Processing")
+	void happyPathConcurrentGenEncLongCodeShareProcessing() throws SignatureException, IOException {
+		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(electionEventId.getBytes(StandardCharsets.UTF_8));
+		when(signatureKeystoreService.verifySignature(eq(Alias.SDM_CONFIG), any(), any(), any())).thenReturn(true);
+
+		final Resource payloadsResource0 = new ClassPathResource(
+				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.0.json");
+
+		final Resource payloadsResource1 = new ClassPathResource(
+				"configuration/setupvoting/enclongcodeshares/setupComponentVerificationDataPayload.1.json");
+
+		final SetupComponentVerificationDataPayload payload0 = objectMapper.readValue(payloadsResource0.getFile(),
+				SetupComponentVerificationDataPayload.class);
+		final byte[] requestPayloadBytes0 = objectMapper.writeValueAsBytes(payload0);
+		final byte[] requestPayloadBytes1 = objectMapper.writeValueAsBytes(objectMapper.readValue(payloadsResource1.getFile(),
+				SetupComponentVerificationDataPayload.class));
+
+		final MessageProperties messageProperties0 = new MessageProperties();
+		final String correlationId0 = UUID.randomUUID().toString();
+		messageProperties0.setCorrelationId(correlationId0);
+		final Message message0 = new Message(requestPayloadBytes0, messageProperties0);
+
+		final MessageProperties messageProperties1 = new MessageProperties();
+		final String correlationId1 = UUID.randomUUID().toString();
+		messageProperties1.setCorrelationId(correlationId1);
+		final Message message1 = new Message(requestPayloadBytes1, messageProperties1);
+
+		// Send two messages roughly at the same time to test that when two chunks are processed at the same time, one will success and one fail
+		// to create the verification card set. The failing one will retry once and will be able to process the message. Depending on the thread
+		// execution order, it may or may not generate a concurrent creation of the verification card set.
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1, message0);
+		rabbitTemplate.send(RABBITMQ_EXCHANGE, GEN_ENC_LONG_CODE_SHARES_REQUEST_QUEUE_1, message1);
+
+		final Message responseMessage0 = rabbitTemplate.receive(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, 30000);
+		final Message responseMessage1 = rabbitTemplate.receive(GEN_ENC_LONG_CODE_SHARES_RESPONSE_QUEUE_1, 30000);
+
+		assertNotNull(responseMessage0);
+		assertNotNull(responseMessage1);
+
+		// In the end, two chunks must have been successfully saved, regardless of concurrency.
+		final List<PCCAllowListChunkEntity> pccAllowListChunks = pccAllowListChunkService.getPCCAllowLists(payload0.getVerificationCardSetId());
+		assertEquals(2, pccAllowListChunks.size());
+	}
+
 }

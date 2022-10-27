@@ -13,15 +13,17 @@
 					<span class="hide-xs" translate>Request CC keys</span>
 				</md-button>
 			</span>
-			<md-button aria-label="{{'Secure' || translate}}"
-					   class="md-primary md-raised"
-					   id="Secure"
-					   ng-attr-title="{{getTextIsEESelected()}}"
-					   ng-click="secureElectionEvent()"
-					   ng-disabled="checkSelected()">
-				<md-icon aria-label="{{'Secure' | translate}}" md-svg-src="assets/icons/ic_security_24px.svg"></md-icon>
-				<span class="hide-xs" translate>Secure</span>
-			</md-button>
+			<span ng-if="isSecureEnabled()">
+				<md-button aria-label="{{'Secure' || translate}}"
+						   class="md-primary md-raised"
+						   id="Secure"
+						   ng-attr-title="{{getTextIsEESelected()}}"
+						   ng-click="secureElectionEvent()"
+						   ng-disabled="checkSelected()">
+					<md-icon aria-label="{{'Secure' | translate}}" md-svg-src="assets/icons/ic_security_24px.svg"></md-icon>
+					<span class="hide-xs" translate>Secure</span>
+				</md-button>
+			</span>
 			<span ng-if="importExportEnabled()">
                 <md-button
 						aria-label="{{'Export' || translate}}"

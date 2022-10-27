@@ -12,7 +12,6 @@ import static org.mockito.Mockito.when;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.Deque;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,6 +27,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.internal.utils.VerificationSuccess;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
@@ -36,7 +36,6 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.Mixnet;
 import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.cryptoprimitives.utils.VerificationResult;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
@@ -61,12 +60,12 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 	@BeforeAll
 	static void setUpAll() {
 		final Mixnet mixnet = mock(Mixnet.class);
-		when(mixnet.verifyShuffle(any(), any(), any(), any())).thenReturn(new VerificationSuccessTest());
+		when(mixnet.verifyShuffle(any(), any(), any(), any())).thenReturn(VerificationSuccess.INSTANCE);
 
 		final ElGamal elGamal = ElGamalFactory.createElGamal();
 
 		final ZeroKnowledgeProof zeroKnowledgeProof = mock(ZeroKnowledgeProof.class);
-		when(zeroKnowledgeProof.verifyDecryptions(any(), any(), any(), any())).thenReturn(new VerificationSuccessTest());
+		when(zeroKnowledgeProof.verifyDecryptions(any(), any(), any(), any())).thenReturn(VerificationSuccess.INSTANCE);
 
 		verifyMixDecOnlineAlgorithm = new VerifyMixDecOnlineAlgorithm(mixnet, elGamal, zeroKnowledgeProof);
 	}
@@ -182,19 +181,6 @@ class VerifyMixDecOnlineAlgorithmTest extends TestGroupSetup {
 				() -> verifyMixDecOnlineAlgorithm.verifyMixDecOnline(context, wrongShufflesInput));
 		final String errorMessage = String.format("Wrong number of verifiable shuffles. [expected: %s, actual: %s]", NODE_ID - 1, 2);
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
-	}
-
-	static class VerificationSuccessTest implements VerificationResult {
-
-		@Override
-		public boolean isVerified() {
-			return true;
-		}
-
-		@Override
-		public Deque<String> getErrorMessages() {
-			return null;
-		}
 	}
 
 }

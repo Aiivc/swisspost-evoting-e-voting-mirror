@@ -4,7 +4,7 @@
 package ch.post.it.evoting.cryptolib.extendedkeystore.service;
 
 import java.io.FileInputStream;
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.security.KeyStore.PasswordProtection;
@@ -73,12 +73,16 @@ public class ExtendedKeyStoreService extends CryptolibService implements KeyStor
 	}
 
 	@Override
-	public CryptoAPIExtendedKeyStore loadKeyStore(final Path path, final char[] password) throws GeneralCryptoLibException, FileNotFoundException {
+	public CryptoAPIExtendedKeyStore loadKeyStore(final Path path, final char[] password) throws GeneralCryptoLibException, IOException {
 
 		Validate.notNull(path, "Key store path");
 		Validate.notNullOrBlank(password, KEY_STORE_PASSWORD_LABEL);
 
-		return loadKeyStore(new FileInputStream(path.toFile()), password);
+		final CryptoAPIExtendedKeyStore keyStore;
+		try (final FileInputStream fileInputStream = new FileInputStream(path.toFile())){
+			keyStore = loadKeyStore(fileInputStream, password);
+		}
+		return keyStore;
 	}
 
 	@Override

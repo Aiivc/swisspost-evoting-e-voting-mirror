@@ -64,42 +64,41 @@ public class DecryptPCCInput {
 		this.encryptedPartialChoiceReturnCodes = encryptedPartialChoiceReturnCodes;
 	}
 
-	public String getVerificationCardId() {
+	String getVerificationCardId() {
 		return verificationCardId;
 	}
 
-	public GroupVector<GqElement, GqGroup> getExponentiatedGammaElements() {
+	GroupVector<GqElement, GqGroup> getExponentiatedGammaElements() {
 		return exponentiatedGammaElements;
 	}
 
-	public GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> getOtherCcrExponentiatedGammaElements() {
+	GroupVector<GroupVector<GqElement, GqGroup>, GqGroup> getOtherCcrExponentiatedGammaElements() {
 		return otherCcrExponentiatedGammaElements;
 	}
 
-	public GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> getOtherCcrExponentiationProofs() {
+	GroupVector<GroupVector<ExponentiationProof, ZqGroup>, ZqGroup> getOtherCcrExponentiationProofs() {
 		return otherCcrExponentiationProofs;
 	}
 
-	public GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getOtherCcrChoiceReturnCodesEncryptionKeys() {
+	GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> getOtherCcrChoiceReturnCodesEncryptionKeys() {
 		return otherCcrChoiceReturnCodesEncryptionKeys;
 	}
 
-	public ElGamalMultiRecipientCiphertext getEncryptedVote() {
+	ElGamalMultiRecipientCiphertext getEncryptedVote() {
 		return encryptedVote;
 	}
 
-	public ElGamalMultiRecipientCiphertext getExponentiatedEncryptedVote() {
+	ElGamalMultiRecipientCiphertext getExponentiatedEncryptedVote() {
 		return exponentiatedEncryptedVote;
 	}
 
-	public ElGamalMultiRecipientCiphertext getEncryptedPartialChoiceReturnCodes() {
+	ElGamalMultiRecipientCiphertext getEncryptedPartialChoiceReturnCodes() {
 		return encryptedPartialChoiceReturnCodes;
 	}
 
-	public GqGroup getGroup() {
-		return encryptedVote.getGroup();
-	}
-
+	/**
+	 * Builder performing input validations and cross-validations before constructing a {@link DecryptPCCInput}.
+	 */
 	public static class Builder {
 
 		private String verificationCardId;
@@ -161,13 +160,13 @@ public class DecryptPCCInput {
 		 * @throws FailedValidationException if the verification card id is not a valid UUID.
 		 * @throws IllegalArgumentException  if
 		 *                                   <ul>
-		 *                                       <li>at least one psi is different.</li>
-		 *                                       <li>psi is not in the range [1, 120].</li>
+		 *                                       <li>at least one numberOfSelectableVotingOptions is different.</li>
+		 *                                       <li>numberOfSelectableVotingOptions is not in the range [1, 120].</li>
 		 *                                       <li>the other CCR's lists are not of size 3.</li>
-		 *                                       <li>delta_hat is not strictly positive.</li>
+		 *                                       <li>numberOfAllowedWriteInsPlusOne is not strictly positive.</li>
 		 *                                       <li>at least one group is different.</li>
-		 *                                       <li>delta_hat is strictly greater than psi.</li>
-		 *                                       <li>psi is strictly greater than phi.</li>
+		 *                                       <li>numberOfAllowedWriteInsPlusOne is strictly greater than numberOfSelectableVotingOptions.</li>
+		 *                                       <li>numberOfSelectableVotingOptions is strictly greater than phi.</li>
 		 *                                   </ul>
 		 */
 		public DecryptPCCInput build() {
@@ -186,9 +185,9 @@ public class DecryptPCCInput {
 			checkArgument(allEqual(sizes.stream(), Function.identity()),
 					"The exponentiated gamma elements, the other CCR's exponentiated gamma elements, the other CCR's exponentiation proofs "
 							+ "and the encrypted partial Choice Return Codes must have the same size.");
-			checkArgument(!exponentiatedGammaElements.isEmpty(), "psi should be at least 1.");
-			checkArgument(exponentiatedGammaElements.size() <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS, "psi should be at most %s.",
-					MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
+			checkArgument(!exponentiatedGammaElements.isEmpty(), "numberOfSelectableVotingOptions should be at least 1.");
+			checkArgument(exponentiatedGammaElements.size() <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
+					"numberOfSelectableVotingOptions should be at most %s.", MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS);
 
 			checkArgument(otherCcrExponentiatedGammaElements.size() == 3,
 					"There must be exactly 3 vectors of other CCR's exponentiated gamma elements.");
@@ -220,10 +219,13 @@ public class DecryptPCCInput {
 			// Requires
 			final int delta_hat = encryptedVote.size();
 			final int psi = exponentiatedGammaElements.size();
-			checkArgument(delta_hat <= psi, "delta_hat must be smaller or equal to psi. [delta_hat: %s, psi: %s]", delta_hat, psi);
+			checkArgument(delta_hat <= psi,
+					"numberOfAllowedWriteInsPlusOne must be smaller or equal to numberOfSelectableVotingOptions. [numberOfAllowedWriteInsPlusOne: %s, numberOfSelectableVotingOptions: %s]",
+					delta_hat, psi);
 
 			final int phi = otherCcrChoiceReturnCodesEncryptionKeys.getElementSize();
-			checkArgument(psi <= phi, "psi must be smaller or equal to phi. [psi: %s, phi: %s]", psi, phi);
+			checkArgument(psi <= phi,
+					"numberOfSelectableVotingOptions must be smaller or equal to phi. [numberOfSelectableVotingOptions: %s, phi: %s]", psi, phi);
 
 			return new DecryptPCCInput(verificationCardId, exponentiatedGammaElements, otherCcrExponentiatedGammaElements,
 					otherCcrExponentiationProofs, otherCcrChoiceReturnCodesEncryptionKeys, encryptedVote, exponentiatedEncryptedVote,

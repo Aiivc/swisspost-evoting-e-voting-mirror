@@ -8,7 +8,6 @@ import {VerifyQuestionListComponent} from './verify-question-list/verify-questio
 import {VerifyComponent} from './verify/verify.component';
 import {VerifyRoutingModule} from './verify-routing-module';
 import {TranslateModule} from '@ngx-translate/core';
-import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {ReactiveFormsModule} from '@angular/forms';
 import {InputMaskModule} from '@ngneat/input-mask';
 import {VerifyContestContainerComponent} from './verify-contest-container/verify-contest-container.component';
@@ -23,7 +22,6 @@ import {CandidateModule} from '@swiss-post/candidate';
     CommonModule,
     VerifyRoutingModule,
     TranslateModule,
-    NgbModule,
     ReactiveFormsModule,
     InputMaskModule,
     SharedIconsModule,

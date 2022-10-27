@@ -10,8 +10,6 @@ const {ImmutableBigInteger} = require("crypto-primitives-ts/lib/cjs/immutable_bi
 const {GqGroup} = require("crypto-primitives-ts/lib/cjs/math/gq_group");
 const {ImmutableArray} = require("crypto-primitives-ts/lib/cjs/immutable_array");
 const {RandomService} = require("crypto-primitives-ts/lib/cjs/math/random_service");
-const authResponse = require("./authResponse.json");
-const primitivesParamsParser = require("../../../src/parsers/primitives-params");
 
 const smallTestGroups = getSmallTestGroups();
 const random = new RandomService();
@@ -25,17 +23,6 @@ module.exports = {
 	 */
 	getGqGroup: function () {
 		return getRandomGqGroupFrom(smallTestGroups);
-	},
-
-	/**
-	 * Creates a large GqGroup for testing purposes.
-	 *
-	 * @function getLargeGqGroup
-	 * @returns {GqGroup} large test group.
-	 */
-	getLargeGqGroup: function () {
-		const primitivesParams = primitivesParamsParser.parsePrimitivesParams(authResponse);
-		return primitivesParams.encryptionGroup;
 	}
 };
 

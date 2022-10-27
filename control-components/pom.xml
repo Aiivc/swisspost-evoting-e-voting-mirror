@@ -5,13 +5,13 @@
 	<parent>
 		<groupId>ch.post.it.evoting</groupId>
 		<artifactId>evoting-dependencies</artifactId>
-		<version>1.0.0.2</version>
+		<version>1.1.0.0</version>
 		<relativePath>../evoting-dependencies/pom.xml</relativePath>
 	</parent>
 
 	<groupId>ch.post.it.evoting.controlcomponents</groupId>
 	<artifactId>control-components</artifactId>
-	<version>1.0.0.2</version>
+	<version>1.1.0.0</version>
 	<packaging>jar</packaging>
 	<name>Control Components</name>
 
@@ -343,7 +343,7 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>io.github.zlika</groupId>
+				<groupId>ch.galinet</groupId>
 				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
 		</plugins>

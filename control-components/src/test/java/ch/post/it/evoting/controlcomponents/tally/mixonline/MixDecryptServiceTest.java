@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.controlcomponents.tally.mixonline;
 
 import static org.assertj.core.api.Assertions.assertThatCode;

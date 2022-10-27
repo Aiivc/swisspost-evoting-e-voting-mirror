@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.google.gson.JsonArray;
@@ -32,35 +31,33 @@ import retrofit2.Response;
 @Service
 public class EncryptedLongReturnCodeSharesService {
 
-	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
-
 	private final VotingCardSetRepository votingCardSetRepository;
-
+	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository;
 
-	@Autowired
-	public EncryptedLongReturnCodeSharesService(MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-												VotingCardSetRepository votingCardSetRepository,
-												SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
-		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
+	public EncryptedLongReturnCodeSharesService(
+			final VotingCardSetRepository votingCardSetRepository,
+			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
+			final SetupComponentVerificationDataPayloadFileSystemRepository setupComponentVerificationDataPayloadFileSystemRepository) {
 		this.votingCardSetRepository = votingCardSetRepository;
+		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
 		this.setupComponentVerificationDataPayloadFileSystemRepository = setupComponentVerificationDataPayloadFileSystemRepository;
 	}
 
 	/**
-	 * Send the Setup Component verification data to the control components to generate the encrypted long Return Code Shares (encrypted long Choice Return Code shares and encrypted long Vote Cast Return Code shares).
+	 * Send the Setup Component verification data to the control components to generate the encrypted long Return Code Shares (encrypted long Choice
+	 * Return Code shares and encrypted long Vote Cast Return Code shares).
 	 */
 	public void computeGenEncLongCodeShares(final SetupComponentVerificationDataPayload setupComponentVerificationDataPayload) {
-
-		String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
-		String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
-		int chunkId = setupComponentVerificationDataPayload.getChunkId();
+		final String electionEventId = setupComponentVerificationDataPayload.getElectionEventId();
+		final String verificationCardSetId = setupComponentVerificationDataPayload.getVerificationCardSetId();
+		final int chunkId = setupComponentVerificationDataPayload.getChunkId();
 
 		final Response<Void> response;
 		try {
 			response = messageBrokerOrchestratorClient.computeGenEncLongCodeShares(electionEventId, verificationCardSetId, chunkId,
 					setupComponentVerificationDataPayload).execute();
-		} catch (IOException e) {
+		} catch (final IOException e) {
 			throw new UncheckedIOException(e);
 		}
 
@@ -69,7 +66,9 @@ public class EncryptedLongReturnCodeSharesService {
 	}
 
 	/**
-	 * Check if the control components finished the generation of the encrypted long Return Code Shares and update the status of the voting card set they belong to. The SDM checks if the number of generated encrypted long Return Code Shares (number of chunks) in the voting server corresponds to the number of Setup Component verification data (number of chunks) in the SDM.
+	 * Check if the control components finished the generation of the encrypted long Return Code Shares and update the status of the voting card set
+	 * they belong to. The SDM checks if the number of generated encrypted long Return Code Shares (number of chunks) in the voting server corresponds
+	 * to the number of Setup Component verification data (number of chunks) in the SDM.
 	 */
 	public void updateVotingCardSetsComputationStatus(final String electionEventId) throws IOException {
 		final Map<String, Object> votingCardSetsParams = new HashMap<>();
@@ -90,14 +89,14 @@ public class EncryptedLongReturnCodeSharesService {
 				throw new IllegalStateException(e);
 			}
 
-			Response<ComputingStatus> computingStatusResponse = messageBrokerOrchestratorClient.checkGenEncLongCodeSharesStatus(electionEventId,
+			final Response<ComputingStatus> computingStatusResponse = messageBrokerOrchestratorClient.checkGenEncLongCodeSharesStatus(electionEventId,
 					verificationCardSetId, chunkCount).execute();
 
 			checkState(computingStatusResponse.isSuccessful() && computingStatusResponse.body() != null,
-					"Get status unsuccessful. [electionEventId: {}, verificationCardSetId: {}, chunkCount: {}]", electionEventId,
+					"Get status unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkCount: %s]", electionEventId,
 					verificationCardSetId, chunkCount);
 
-			ComputingStatus computingStatus = computingStatusResponse.body();
+			final ComputingStatus computingStatus = computingStatusResponse.body();
 
 			votingCardSetInArray.addProperty(JsonConstants.STATUS, computingStatus.toString());
 			votingCardSetRepository.update(votingCardSetInArray.toString());
@@ -114,7 +113,7 @@ public class EncryptedLongReturnCodeSharesService {
 				electionEventId, verificationCardSetId, chunkId).execute();
 
 		checkState(response.isSuccessful() && response.body() != null,
-				"Download unsuccessful. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}]", electionEventId, verificationCardSetId,
+				"Download unsuccessful. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]", electionEventId, verificationCardSetId,
 				chunkId);
 
 		return response.body();

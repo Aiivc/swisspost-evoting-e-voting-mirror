@@ -10,6 +10,7 @@ const {deserializeElGamalMultiRecipientPublicKey, deserializeGqGroup} = require(
 const {checkArgument, checkNotNull} = require("crypto-primitives-ts/lib/cjs/validation/preconditions");
 const {GqElement} = require("crypto-primitives-ts/lib/cjs/math/gq_element");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
+const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
 
 module.exports = (function () {
 	'use strict';
@@ -44,8 +45,8 @@ module.exports = (function () {
 		// Encoded voting options
 		const encodedVotingOptionsList = tokenResponse.verificationCard.encodedVotingOptions
 			.map(encodedVotingOptionString => {
-				const encodedVotingOption = ImmutableBigInteger.fromNumber(parseInt(encodedVotingOptionString, 10));
-				return GqElement.fromValue(encodedVotingOption, encryptionParameters);
+				const encodedVotingOption = parseInt(encodedVotingOptionString, 10);
+				return PrimeGqElement.fromValue(encodedVotingOption, encryptionParameters);
 			});
 		const encodedVotingOptions = GroupVector.from(encodedVotingOptionsList);
 
@@ -61,6 +62,7 @@ module.exports = (function () {
 		 * @property {string[]} actualVotingOptions actualVotingOptions, the ballot actual voting options.
 		 * @property {string[]} correctnessInformationSelections ciSelections, the correctness information for selections.
 		 * @property {string[]} correctnessInformationVotingOptions ciVotingOptions, the correctness information for voting options.
+		 * @property {number} totalNumberOfWriteIns totalNumberOfWriteIns, the total number write-ins.
 		 */
 		return {
 			electionPublicKey: electionPublicKey,
@@ -69,7 +71,8 @@ module.exports = (function () {
 			encodedVotingOptions: encodedVotingOptions,
 			actualVotingOptions: tokenResponse.verificationCard.actualVotingOptions,
 			correctnessInformationSelections: tokenResponse.verificationCard.ciSelections,
-			correctnessInformationVotingOptions: tokenResponse.verificationCard.ciVotingOptions
+			correctnessInformationVotingOptions: tokenResponse.verificationCard.ciVotingOptions,
+			totalNumberOfWriteIns: tokenResponse.verificationCard.totalNumberOfWriteIns,
 		};
 	}
 

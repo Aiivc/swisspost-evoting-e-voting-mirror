@@ -3,17 +3,27 @@
  */
 package ch.post.it.evoting.controlcomponents.voting.confirmvote;
 
+import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateBase64Encoded;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.Validations;
 
 /**
- * Regroups the inputs of the VerifyLVCCHash<sub>j</sub> algorithm.
+ * Regroups the inputs needed by the VerifyLVCCHash<sub>j</sub> algorithm.
+ *
+ * <ul>
+ * <li>L<sub>lVCC</sub>, the long Vote Case Return Codes allow list. Not null and not empty.</li>
+ * <li>hlVCC<sub>id,j</sub>, the CCRj's hashed long Vote Cast Return Code share. Not null.</li>
+ * <li>(hlVCC<sub>id, j_hat_1</sub>, hlVCC<sub>id, j_hat_2</sub>, hlVCC<sub>id, j_hat_3</sub>), the other CCRj's hashed long Vote Cast Return Code shares. Not null.</li>
+ * <li>vc_id, the verification card id. Not null and a valid UUID.</li>
+ * </ul>
  */
 public class VerifyLVCCHashInput {
 
@@ -33,19 +43,19 @@ public class VerifyLVCCHashInput {
 		this.verificationCardId = verificationCardId;
 	}
 
-	public List<String> getLongVoteCastReturnCodesAllowList() {
+	List<String> getLongVoteCastReturnCodesAllowList() {
 		return List.copyOf(longVoteCastReturnCodesAllowList);
 	}
 
-	public String getCcrjHashedLongVoteCastReturnCode() {
+	String getCcrjHashedLongVoteCastReturnCode() {
 		return ccrjHashedLongVoteCastReturnCode;
 	}
 
-	public List<String> getOtherCCRsHashedLongVoteCastReturnCodes() {
+	List<String> getOtherCCRsHashedLongVoteCastReturnCodes() {
 		return List.copyOf(otherCCRsHashedLongVoteCastReturnCodes);
 	}
 
-	public String getVerificationCardId() {
+	String getVerificationCardId() {
 		return verificationCardId;
 	}
 
@@ -57,39 +67,21 @@ public class VerifyLVCCHashInput {
 
 		public Builder setLongVoteCastReturnCodesAllowList(final List<String> longVoteCastReturnCodesAllowList) {
 			this.longVoteCastReturnCodesAllowList = List.copyOf(checkNotNull(longVoteCastReturnCodesAllowList));
-
-			checkArgument(!this.longVoteCastReturnCodesAllowList.isEmpty(), "The Long Vote Cast Return codes allow list cannot be empty.");
-			this.longVoteCastReturnCodesAllowList.forEach(Validations::validateBase64Encoded);
-			this.longVoteCastReturnCodesAllowList.forEach(element -> checkArgument(element.length() == 44,
-					"The length of the Long Vote Cast Return Codes allow list elements must be 44."));
-
 			return this;
 		}
 
 		public Builder setCcrjHashedLongVoteCastReturnCode(final String ccrjHashedLongVoteCastReturnCode) {
 			this.ccrjHashedLongVoteCastReturnCode = ccrjHashedLongVoteCastReturnCode;
-			validateBase64Encoded(this.ccrjHashedLongVoteCastReturnCode);
-			checkArgument(this.ccrjHashedLongVoteCastReturnCode.length() == 44,
-					"The length of the CCRj hashed long Vote Cast Return Code shares elements must be 44.");
-
 			return this;
 		}
 
 		public Builder setOtherCCRsHashedLongVoteCastReturnCodes(final List<String> otherCCRsHashedLongVoteCastReturnCodes) {
-
 			this.otherCCRsHashedLongVoteCastReturnCodes = List.copyOf(checkNotNull(otherCCRsHashedLongVoteCastReturnCodes));
-			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == 3,
-					"There must be exactly 3 other CCRs hashed long vote cast return codes.");
-			this.otherCCRsHashedLongVoteCastReturnCodes.forEach(Validations::validateBase64Encoded);
-			this.otherCCRsHashedLongVoteCastReturnCodes.forEach(element -> checkArgument(element.length() == 44,
-					"The length of the other CCRj hashed long Vote Cast Return Code shares elements must be 44."));
-
 			return this;
 		}
 
 		public Builder setVerificationCardId(final String verificationCardId) {
-			this.verificationCardId = validateUUID(verificationCardId);
-
+			this.verificationCardId = verificationCardId;
 			return this;
 		}
 
@@ -97,7 +89,26 @@ public class VerifyLVCCHashInput {
 			checkNotNull(longVoteCastReturnCodesAllowList);
 			checkNotNull(ccrjHashedLongVoteCastReturnCode);
 			checkNotNull(otherCCRsHashedLongVoteCastReturnCodes);
-			checkNotNull(verificationCardId);
+			validateUUID(verificationCardId);
+
+			// Size checks.
+			checkArgument(!this.longVoteCastReturnCodesAllowList.isEmpty(), "The Long Vote Cast Return codes allow list cannot be empty.");
+			checkArgument(this.otherCCRsHashedLongVoteCastReturnCodes.size() == NODE_IDS.size() - 1,
+					"There number of other CCRs hashed long Vote Cast Return Codes must be equal to the number of known node ids - 1.");
+
+			// Cross-size checks.
+			checkArgument(longVoteCastReturnCodesAllowList.stream().map(String::length).collect(Collectors.toSet()).size() == 1,
+					"The length of all long Vote Cast Return Codes allow list entries must be equal.");
+			checkArgument(otherCCRsHashedLongVoteCastReturnCodes.stream().map(String::length).collect(Collectors.toSet()).size() == 1,
+					"The length of all the other CCRj hashed long Vote Cast Return Code shares must be equal.");
+			checkArgument(Stream.of(longVoteCastReturnCodesAllowList.get(0).length(), ccrjHashedLongVoteCastReturnCode.length(),
+							otherCCRsHashedLongVoteCastReturnCodes.get(0).length()).collect(Collectors.toSet()).size() == 1,
+					"The length of each long Vote Cast Return Codes must be equal to the length of each long Vote Cast Return Code share.");
+
+			// Base64 checks.
+			this.longVoteCastReturnCodesAllowList.forEach(Validations::validateBase64Encoded);
+			validateBase64Encoded(this.ccrjHashedLongVoteCastReturnCode);
+			this.otherCCRsHashedLongVoteCastReturnCodes.forEach(Validations::validateBase64Encoded);
 
 			return new VerifyLVCCHashInput(longVoteCastReturnCodesAllowList, ccrjHashedLongVoteCastReturnCode, otherCCRsHashedLongVoteCastReturnCodes,
 					verificationCardId);

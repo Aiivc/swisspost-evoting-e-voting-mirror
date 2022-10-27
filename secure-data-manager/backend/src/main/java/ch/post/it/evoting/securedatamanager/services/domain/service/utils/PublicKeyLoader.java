@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.services.domain.service.utils;
 
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -56,9 +55,10 @@ public class PublicKeyLoader {
 
 	private PublicKey getPublicKeyFromCertificatePemFile(final String path) throws IOException, GeneralCryptoLibException {
 
-		final InputStream inputStream = new FileInputStream(new File(path));
-
-		final String certificateAsPemString = IOUtils.toString(inputStream, CHAR_SET);
+		final String certificateAsPemString;
+		try (final InputStream inputStream = new FileInputStream(path)) {
+			certificateAsPemString = IOUtils.toString(inputStream, CHAR_SET);
+		}
 
 		final Certificate cert = PemUtils.certificateFromPem(certificateAsPemString);
 

@@ -63,7 +63,7 @@ public class TallyComponentDecryptService {
 		LOGGER.debug("Generating tally component decrypt file... [electionEventId: {}]", electionEventId);
 
 		final Configuration configuration = setupComponentConfigTallyService.load(electionEventId);
-		final Results results = ContestResultsMapper.toResults(configuration, getAuthorizationAliasToTallyComponentVotesPayloadMap(electionEventId));
+		final Results results = ResultDeliveryMapper.toResults(configuration, getAuthorizationAliasToTallyComponentVotesPayloadMap(electionEventId));
 
 		tallyComponentDecryptFileRepository.save(electionEventId, results);
 

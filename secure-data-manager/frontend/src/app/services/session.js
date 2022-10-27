@@ -56,13 +56,25 @@ angular
 		this.status = ''; // partial|voted
 		this.membersPoll = {};
 
-		const setHostMode = function (hostMode) {
-			this.hostMode = hostMode;
-		}
+		const setServerMode = function (serverMode) {
+			this.serverMode = serverMode;
+		};
 
-		const getHostMode = function () {
-			return this.hostMode;
-		}
+		const getServerMode = function () {
+			return this.serverMode;
+		};
+
+		const isOnlineMode = function () {
+			return this.serverMode === 'SERVER_MODE_ONLINE' || this.serverMode === 'SERVER_MODE_TESTING';
+		};
+
+		const isTallyMode = function () {
+			return this.serverMode === 'SERVER_MODE_TALLY' || this.serverMode === 'SERVER_MODE_TESTING';
+		};
+
+		const isSetupMode = function () {
+			return this.serverMode === 'SERVER_MODE_SETUP' || this.serverMode === 'SERVER_MODE_TESTING';
+		};
 
 		const setElectionEvents = function (electionEvents) {
 			this.electionEvents = electionEvents;
@@ -237,8 +249,11 @@ angular
 		};
 
 		return {
-			setHostMode: setHostMode,
-			getHostMode: getHostMode,
+			setServerMode: setServerMode,
+			getServerMode: getServerMode,
+			isOnlineMode: isOnlineMode,
+			isSetupMode: isSetupMode,
+			isTallyMode: isTallyMode,
 			getElectionEvents: getElectionEvents,
 			setElectionEvents: setElectionEvents,
 			setAdminBoards: setAdminBoards,

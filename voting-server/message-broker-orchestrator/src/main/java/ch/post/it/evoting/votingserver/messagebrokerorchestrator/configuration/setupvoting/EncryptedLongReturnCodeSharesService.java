@@ -9,6 +9,8 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.List;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,45 +23,57 @@ import ch.post.it.evoting.domain.configuration.setupvoting.ComputingStatus;
 @Service
 public class EncryptedLongReturnCodeSharesService {
 
-	private final EncLongCodeShareRepository encLongCodeShareRepository;
+	private static final Logger LOGGER = LoggerFactory.getLogger(EncryptedLongReturnCodeSharesService.class);
 
 	private final ObjectMapper objectMapper;
+	private final EncLongCodeShareRepository encLongCodeShareRepository;
 
-	public EncryptedLongReturnCodeSharesService(EncLongCodeShareRepository encLongCodeShareRepository, ObjectMapper objectMapper) {
-		this.encLongCodeShareRepository = encLongCodeShareRepository;
+	public EncryptedLongReturnCodeSharesService(
+			final ObjectMapper objectMapper,
+			final EncLongCodeShareRepository encLongCodeShareRepository) {
 		this.objectMapper = objectMapper;
+		this.encLongCodeShareRepository = encLongCodeShareRepository;
 	}
 
 	@Transactional
-	public List<ControlComponentCodeSharesPayload> getEncLongCodeShares(String electionEventId, String verificationCardSetId, int chunkId) {
+	public List<ControlComponentCodeSharesPayload> getEncLongCodeShares(final String electionEventId, final String verificationCardSetId,
+			final int chunkId) {
 
-		List<EncLongCodeShareEntity> encLongCodeShareEntities = encLongCodeShareRepository.findAllByElectionEventIdAndVerificationCardSetIdAndChunkId(
+		final List<EncLongCodeShareEntity> encLongCodeShareEntities = encLongCodeShareRepository.findByElectionEventIdAndVerificationCardSetIdAndChunkId(
 				electionEventId, verificationCardSetId, chunkId);
 
-		int numberOfEncLongCodeShares = encLongCodeShareEntities.size();
-		int numberOfControlComponents = NODE_IDS.size();
+		final int numberOfEncLongCodeShares = encLongCodeShareEntities.size();
+		final int numberOfControlComponents = NODE_IDS.size();
 
-		if(numberOfEncLongCodeShares % numberOfControlComponents != 0 ) {
-			throw new IllegalStateException(String.format("The number of enc long code shares doesn't match the number of nodes. [numberOfEncLongCodeShares: %s, numberOfControlComponents: %s]", numberOfEncLongCodeShares, numberOfControlComponents));
+		if (numberOfEncLongCodeShares % numberOfControlComponents != 0) {
+			throw new IllegalStateException(String.format(
+					"The number of enc long code shares doesn't match the number of nodes. [numberOfEncLongCodeShares: %s, numberOfControlComponents: %s]",
+					numberOfEncLongCodeShares, numberOfControlComponents));
 		}
 
-		return encLongCodeShareEntities.stream().map(e -> {
-			byte[] bytes = e.getEncLongCodeShare();
-			try {
-				return objectMapper.readValue(bytes, ControlComponentCodeSharesPayload.class);
-			} catch (IOException ex) {
-				throw new UncheckedIOException(ex);
-			}
-		}).toList();
+		return encLongCodeShareEntities.stream()
+				.map(encLongCodeShareEntity -> {
+					final byte[] bytes = encLongCodeShareEntity.getEncLongCodeShare();
+					try {
+						return objectMapper.readValue(bytes, ControlComponentCodeSharesPayload.class);
+					} catch (final IOException e) {
+						throw new UncheckedIOException(String.format(
+								"Failed to deserialize the enc long code shares. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s]",
+								electionEventId, verificationCardSetId, chunkId), e);
+					}
+				})
+				.toList();
 	}
 
 	@Transactional
-	public ComputingStatus getEncLongCodeSharesComputingStatus(String electionEventId, String verificationCardSetId, int chunkCount) {
+	public ComputingStatus getEncLongCodeSharesComputingStatus(final String electionEventId, final String verificationCardSetId,
+			final int chunkCount) {
 
-		int actualCount = encLongCodeShareRepository.findAllByElectionEventIdAndVerificationCardSetId(
-				electionEventId, verificationCardSetId).size();
+		final int expectedCount = NODE_IDS.size() * chunkCount;
+		final long actualCount = encLongCodeShareRepository.countByElectionEventIdAndVerificationCardSetId(electionEventId, verificationCardSetId);
 
-		int expectedCount = NODE_IDS.size() * chunkCount;
+		LOGGER.debug("Asked for computing status. [electionEventId: {}, verificationCardSetId: {}, expectedCount: {}, actualCount: {}]",
+				electionEventId, verificationCardSetId, expectedCount, actualCount);
 
 		if (actualCount < expectedCount) {
 			return ComputingStatus.COMPUTING;
@@ -70,21 +84,27 @@ public class EncryptedLongReturnCodeSharesService {
 		}
 	}
 
-	public void saveControlComponentCodeSharesPayload(ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+	@Transactional
+	public void saveControlComponentCodeSharesPayload(final ControlComponentCodeSharesPayload controlComponentCodeSharesPayload) {
+		final String electionEventId = controlComponentCodeSharesPayload.getElectionEventId();
+		final String verificationCardSetId = controlComponentCodeSharesPayload.getVerificationCardSetId();
+		final int chunkId = controlComponentCodeSharesPayload.getChunkId();
+		final int nodeId = controlComponentCodeSharesPayload.getNodeId();
 
-		String electionEventId = controlComponentCodeSharesPayload.getElectionEventId();
-		String verificationCardSetId = controlComponentCodeSharesPayload.getVerificationCardSetId();
-		int chunkId = controlComponentCodeSharesPayload.getChunkId();
-		int nodeId = controlComponentCodeSharesPayload.getNodeId();
-
-		byte[] bytes;
+		final byte[] encLongCodeShare;
 		try {
-			bytes = objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload);
-		} catch (JsonProcessingException e) {
-			throw new UncheckedIOException(e);
+			encLongCodeShare = objectMapper.writeValueAsBytes(controlComponentCodeSharesPayload);
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(String.format(
+					"Failed to serialize control component code shares payload. [electionEventId: %s, verificationCardSetId: %s, chunkId: %s, nodeId: %s]",
+					electionEventId, verificationCardSetId, chunkId, nodeId), e);
 		}
 
-		EncLongCodeShareEntity encLongCodeShareEntity = new EncLongCodeShareEntity(electionEventId, verificationCardSetId, chunkId, nodeId, bytes);
+		final EncLongCodeShareEntity encLongCodeShareEntity = new EncLongCodeShareEntity(electionEventId, verificationCardSetId, chunkId, nodeId,
+				encLongCodeShare);
 		encLongCodeShareRepository.save(encLongCodeShareEntity);
+
+		LOGGER.debug("Saved enc long code share entity. [electionEventId: {}, verificationCardSetId: {}, chunkId: {}, nodeId: {}]",
+				electionEventId, verificationCardSetId, chunkId, nodeId);
 	}
 }

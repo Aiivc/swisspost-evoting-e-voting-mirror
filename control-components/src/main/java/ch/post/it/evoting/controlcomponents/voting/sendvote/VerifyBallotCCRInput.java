@@ -26,10 +26,15 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
  * Regroups the input values needed by the VerifyBallotCCR<sub>j</sub> algorithm.
  *
  * <ul>
- * <li>partiallyDecryptedVotes c<sub>dec,j</sub>, a list of ciphertexts. Not null.</li>
- * <li>(EL<sub>pk,1</sub>, EL<sub>pk,2</sub>, EL<sub>pk,3</sub>, EL<sub>pk,4</sub>), a list of elgamal public keys. Not null.</li>
- * <li>EB<sub>pk</sub>, an elgamal public key. Not null.</li>
- * <li>EL<sub>sk,j</sub>, an elgamal secret key. Not null.</li>
+ * <li>vc<sub>id</sub>, the verification card id. Not null and a valid UUID.</li>
+ * <li>E1, the encrypted vote. Not null.</li>
+ * <li>E1_tilde, the exponentiated encrypted vote. Not null.</li>
+ * <li>E2, the encrypted partial Choice Return Codes. Not null.</li>
+ * <li>K<sub>id</sub>, the verification card public key. Not null.</li>
+ * <li>EL<sub>pk</sub>, the election public key. Not null.</li>
+ * <li>pk<sub>CCR</sub>, the Choice Return Codes encryption public key. Not null.</li>
+ * <li>pi<sub>Exp</sub>, the exponentiation proof. Not null.</li>
+ * <li>pi<sub>EqEnc</sub>, the plaintext equality proof. Not null.</li>
  * </ul>
  */
 public class VerifyBallotCCRInput {
@@ -64,44 +69,40 @@ public class VerifyBallotCCRInput {
 		this.plaintextEqualityProof = plaintextEqualityProof;
 	}
 
-	public String getVerificationCardId() {
+	String getVerificationCardId() {
 		return verificationCardId;
 	}
 
-	public ElGamalMultiRecipientCiphertext getEncryptedVote() {
+	ElGamalMultiRecipientCiphertext getEncryptedVote() {
 		return encryptedVote;
 	}
 
-	public ElGamalMultiRecipientCiphertext getExponentiatedEncryptedVote() {
+	ElGamalMultiRecipientCiphertext getExponentiatedEncryptedVote() {
 		return exponentiatedEncryptedVote;
 	}
 
-	public ElGamalMultiRecipientCiphertext getEncryptedPartialChoiceReturnCodes() {
+	ElGamalMultiRecipientCiphertext getEncryptedPartialChoiceReturnCodes() {
 		return encryptedPartialChoiceReturnCodes;
 	}
 
-	public GqElement getVerificationCardPublicKey() {
+	GqElement getVerificationCardPublicKey() {
 		return verificationCardPublicKey;
 	}
 
-	public ElGamalMultiRecipientPublicKey getElectionPublicKey() {
+	ElGamalMultiRecipientPublicKey getElectionPublicKey() {
 		return electionPublicKey;
 	}
 
-	public ElGamalMultiRecipientPublicKey getChoiceReturnCodesEncryptionPublicKey() {
+	ElGamalMultiRecipientPublicKey getChoiceReturnCodesEncryptionPublicKey() {
 		return choiceReturnCodesEncryptionPublicKey;
 	}
 
-	public ExponentiationProof getExponentiationProof() {
+	ExponentiationProof getExponentiationProof() {
 		return exponentiationProof;
 	}
 
-	public PlaintextEqualityProof getPlaintextEqualityProof() {
+	PlaintextEqualityProof getPlaintextEqualityProof() {
 		return plaintextEqualityProof;
-	}
-
-	public GqGroup getGroup() {
-		return encryptedVote.getGroup();
 	}
 
 	/**
@@ -194,15 +195,15 @@ public class VerifyBallotCCRInput {
 
 			// Size checks.
 			final int delta_hat = encryptedVote.size();
-			checkArgument(delta_hat > 0, "The size of the encrypted vote must be strictly positive. [delta_hat: %s]", delta_hat);
+			checkArgument(delta_hat > 0, "The size of the encrypted vote must be strictly positive. [numberOfAllowedWriteInsPlusOne: %s]", delta_hat);
 			checkArgument(delta_hat <= MAXIMUM_NUMBER_OF_WRITE_IN_OPTIONS + 1,
-					"The size of the encrypted vote must be smaller or equal to the maximum number of writing options + 1. [delta_hat: %s]",
+					"The size of the encrypted vote must be smaller or equal to the maximum number of writing options + 1. [numberOfAllowedWriteInsPlusOne: %s]",
 					delta_hat);
 			checkArgument(exponentiatedEncryptedVote.size() == 1,
 					"The size of the exponentiated encrypted vote must be equal to 1.");
 			final int psi = encryptedPartialChoiceReturnCodes.size();
 			checkArgument(psi <= MAXIMUM_NUMBER_OF_SELECTABLE_VOTING_OPTIONS,
-					"The size of the encrypted partial Choice Return Codes must be smaller or equal to the maximum number of selectable voting options. [psi: %s]",
+					"The size of the encrypted partial Choice Return Codes must be smaller or equal to the maximum number of selectable voting options. [numberOfSelectableVotingOptions: %s]",
 					psi);
 
 			// Cross group checks.
@@ -216,12 +217,15 @@ public class VerifyBallotCCRInput {
 			checkArgument(gqGroups.get(0).hasSameOrderAs(plaintextEqualityProof.getGroup()),
 					"The plaintext equality proof must have the same group order than the other inputs.");
 
-			// Requires.
+			// Require.
 			final int phi = choiceReturnCodesEncryptionPublicKey.size();
-			checkArgument(psi <= phi, "psi must be smaller or equal to phi. [psi: %s, phi: %s]", psi, phi);
+			checkArgument(psi <= phi,
+					"numberOfSelectableVotingOptions must be smaller or equal to phi. [numberOfSelectableVotingOptions: %s, phi: %s]", psi, phi);
 
 			final int delta = electionPublicKey.size();
-			checkArgument(delta_hat <= delta, "delta_hat must be smaller than or equal to delta. [delta_hat: %s, delta: %s]", delta_hat, delta);
+			checkArgument(delta_hat <= delta,
+					"numberOfAllowedWriteInsPlusOne must be smaller than or equal to delta. [numberOfAllowedWriteInsPlusOne: %s, delta: %s]",
+					delta_hat, delta);
 
 			return new VerifyBallotCCRInput(verificationCardId, encryptedVote, exponentiatedEncryptedVote,
 					encryptedPartialChoiceReturnCodes, verificationCardPublicKey, electionPublicKey, choiceReturnCodesEncryptionPublicKey,

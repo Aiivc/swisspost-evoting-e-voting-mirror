@@ -80,11 +80,8 @@ public class ConfirmationMessageValidationTest {
 		when(repository.findByTenantIdElectionEventIdBallotBoxId(any(), any(), any()))
 				.thenReturn(fakeBallotBoxInformationWithInvalidEncryptionParameters());
 
-		final ValidationError result = mgv
-				.execute("100", "dbe163434b654a2a9565057d5f555dfe", "3123123", fakeConfirmationInformation(toBase64("0000001")),
-						fakeAuthenticationToken());
-
-		assertNotEquals(result.getValidationErrorType(), ValidationErrorType.SUCCESS);
+		mgv.execute("100", "dbe163434b654a2a9565057d5f555dfe", "3123123", fakeConfirmationInformation(toBase64("0000001")),
+				fakeAuthenticationToken());
 	}
 
 	private AuthenticationToken fakeAuthenticationToken() {

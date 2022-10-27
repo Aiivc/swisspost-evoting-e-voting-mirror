@@ -3,7 +3,7 @@
  */
 /* global OV */
 
-describe('Lists And Candidates contest parser', function () {
+describe('Lists and candidates contest parser', function () {
 	'use strict';
 
 	const lacParser = OV.ListsAndCandidatesParser;

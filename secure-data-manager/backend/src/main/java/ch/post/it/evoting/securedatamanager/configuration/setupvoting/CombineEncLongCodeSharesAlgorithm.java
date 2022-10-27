@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
@@ -9,7 +8,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.stream.IntStream;
 
@@ -22,6 +20,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupMatrix;
@@ -35,12 +34,15 @@ public class CombineEncLongCodeSharesAlgorithm {
 
 	private final Hash hash;
 	private final ElGamal elGamal;
+	private final Base64 base64;
 
 	public CombineEncLongCodeSharesAlgorithm(
 			final Hash hash,
-			final ElGamal elGamal) {
+			final ElGamal elGamal,
+			final Base64 base64) {
 		this.hash = hash;
 		this.elGamal = elGamal;
+		this.base64 = base64;
 	}
 
 	/**
@@ -101,8 +103,7 @@ public class CombineEncLongCodeSharesAlgorithm {
 						final HashableList i_aux_1 = HashableList.of(HashableString.from("CreateLVCCShare"), HashableString.from(ee),
 								HashableString.from(vcs), HashableString.from(vc_id), HashableString.from(integerToString(j + 1)));
 
-						final HashableString hlVCC_id_j = HashableString.from(
-								Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_1, lVCC_id_j)));
+						final HashableString hlVCC_id_j = HashableString.from(base64.base64Encode(hash.recursiveHash(i_aux_1, lVCC_id_j)));
 
 						lVCC_id.add(lVCC_id_j);
 						hlVCC_id.add(hlVCC_id_j);
@@ -115,7 +116,7 @@ public class CombineEncLongCodeSharesAlgorithm {
 							HashableString.from(vcs),
 							HashableString.from(vc_id));
 
-					final String hhlVCC_id = Base64.getEncoder().encodeToString(hash.recursiveHash(i_aux_2, hlVCC_id.get(0), hlVCC_id.get(1),
+					final String hhlVCC_id = base64.base64Encode(hash.recursiveHash(i_aux_2, hlVCC_id.get(0), hlVCC_id.get(1),
 							hlVCC_id.get(2), hlVCC_id.get(3)));
 
 					// L_lVCC ← L_lVCC ∪ (hhlVCC_id)

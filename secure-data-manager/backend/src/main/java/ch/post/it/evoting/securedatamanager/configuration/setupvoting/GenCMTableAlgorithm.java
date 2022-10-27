@@ -7,7 +7,6 @@ import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
-import java.util.Base64;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +29,7 @@ import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateK
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableByteArray;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -59,19 +59,22 @@ public class GenCMTableAlgorithm {
 	private final Random random;
 	private final ElGamal elGamal;
 	private final Symmetric symmetric;
+	private final Base64 base64;
 
 	public GenCMTableAlgorithm(final KeyDerivation keyDerivation,
 			final Hash hash,
 			final BallotConfigService ballotConfigService,
 			final Random random,
 			final ElGamal elGamal,
-			final Symmetric symmetric) {
+			final Symmetric symmetric,
+			final Base64 base64) {
 		this.keyDerivation = keyDerivation;
 		this.hash = hash;
 		this.ballotConfigService = ballotConfigService;
 		this.random = random;
 		this.elGamal = elGamal;
 		this.symmetric = symmetric;
+		this.base64 = base64;
 	}
 
 	/**
@@ -141,9 +144,8 @@ public class GenCMTableAlgorithm {
 						final SymmetricCiphertext ctCC_id_k = symmetric.genCiphertextSymmetric(skcc_id_k, Conversions.stringToByteArray(CC_id.get(k)),
 								Collections.emptyList());
 
-						final String lCC_id_k_HB64 = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lCC_id_k)));
-						final String ctCC_id_k_B64 = Base64.getEncoder()
-								.encodeToString(Bytes.concat(ctCC_id_k.getCiphertext(), ctCC_id_k.getNonce()));
+						final String lCC_id_k_HB64 = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lCC_id_k)));
+						final String ctCC_id_k_B64 = base64.base64Encode(Bytes.concat(ctCC_id_k.getCiphertext(), ctCC_id_k.getNonce()));
 						CMtable.put(lCC_id_k_HB64, ctCC_id_k_B64);
 					}
 
@@ -158,8 +160,8 @@ public class GenCMTableAlgorithm {
 					final SymmetricCiphertext ctVCC_id = symmetric.genCiphertextSymmetric(skvcc_id, Conversions.stringToByteArray(VCC_id),
 							Collections.emptyList());
 
-					final String lVCC_id_HB64 = Base64.getEncoder().encodeToString(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
-					final String ctVCC_id_B64 = Base64.getEncoder().encodeToString(Bytes.concat(ctVCC_id.getCiphertext(), ctVCC_id.getNonce()));
+					final String lVCC_id_HB64 = base64.base64Encode(hash.recursiveHash(HashableByteArray.from(lVCC_id)));
+					final String ctVCC_id_B64 = base64.base64Encode(Bytes.concat(ctVCC_id.getCiphertext(), ctVCC_id.getNonce()));
 					CMtable.put(lVCC_id_HB64, ctVCC_id_B64);
 
 					return new ReturnCodes(CC_id, VCC_id);

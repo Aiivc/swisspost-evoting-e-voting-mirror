@@ -93,7 +93,7 @@ public class VerifyMixDecOfflineAlgorithm {
 
 		// Operation
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_1To4_prime = EL_pk_1To4.stream()
-				.map(EL_pk_j -> EL_pk_j.getKeyElements().subList(0, delta))
+				.map(EL_pk_j -> GroupVector.from(EL_pk_j.getKeyElements().subList(0, delta)))
 				.map(ElGamalMultiRecipientPublicKey::new)
 				.collect(GroupVector.toGroupVector());
 		final VerificationResult shuffleVerif_1 = mixnet.verifyShuffle(c_init_1, c_mix.get(0), pi_mix.get(0), EL_pk);

@@ -25,8 +25,6 @@ public class CreateBallotBoxesInput {
 
 	private String gracePeriod;
 
-	private String writeInAlphabet;
-
 	public String getBallotID() {
 		return ballotID;
 	}
@@ -105,14 +103,6 @@ public class CreateBallotBoxesInput {
 
 	public void setAlias(final String alias) {
 		this.alias = alias;
-	}
-
-	public String getWriteInAlphabet() {
-		return writeInAlphabet;
-	}
-
-	public void setWriteInAlphabet(final String writeInAlphabet) {
-		this.writeInAlphabet = writeInAlphabet;
 	}
 
 }

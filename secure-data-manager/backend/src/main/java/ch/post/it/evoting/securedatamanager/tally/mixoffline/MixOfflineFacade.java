@@ -36,6 +36,9 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePa
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
@@ -46,6 +49,7 @@ import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPa
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyService;
 
 /**
  * Handles the offline mixing steps.
@@ -64,6 +68,7 @@ public class MixOfflineFacade {
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
 	private final VerifyMixOfflineService verifyMixOfflineService;
+	private final EncryptionParametersTallyService encryptionParametersTallyService;
 
 	@Autowired
 	MixOfflineFacade(final BallotBoxService ballotBoxService,
@@ -74,7 +79,8 @@ public class MixOfflineFacade {
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
 			@Qualifier("keystoreServiceSdmTally")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
-			final VerifyMixOfflineService verifyMixOfflineService) {
+			final VerifyMixOfflineService verifyMixOfflineService,
+			final EncryptionParametersTallyService encryptionParametersTallyService) {
 		this.ballotBoxService = ballotBoxService;
 		this.ballotTallyService = ballotTallyService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
@@ -83,6 +89,7 @@ public class MixOfflineFacade {
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
 		this.verifyMixOfflineService = verifyMixOfflineService;
+		this.encryptionParametersTallyService = encryptionParametersTallyService;
 	}
 
 	/**
@@ -134,8 +141,13 @@ public class MixOfflineFacade {
 
 		final PrimesMappingTable primesMappingTable = verificationCardSetContext.primesMappingTable();
 
+		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
+		final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions = combinedCorrectnessInformation.getTotalListOfWriteInOptions().stream()
+				.map(option -> PrimeGqElement.PrimeGqElementFactory.fromValue(option.intValue(), encryptionGroup))
+				.collect(GroupVector.toGroupVector());
+
 		processPlaintextsService.processPlaintexts(electionEventId, ballotId, ballotBoxId, numberOfSelectableVotingOptions,
-				numberOfAllowedWriteInsPlusOne, tallyComponentShufflePayload, primesMappingTable);
+				numberOfAllowedWriteInsPlusOne, tallyComponentShufflePayload, primesMappingTable, writeInVotingOptions);
 		LOGGER.info("Voter selections factorized. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
 	}
 

@@ -44,7 +44,6 @@ import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -234,7 +233,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 		final boolean isVerified = verifyLVCCHashAlgorithm.verifyLVCCHash(
-				new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, encryptionGroup), verifyLVCCHashInput);
+				new LVCCContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId), verifyLVCCHashInput);
 
 		final ControlComponentlVCCSharePayload controlComponentlVCCSharePayload;
 
@@ -305,7 +304,8 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 
 			return new CryptoPrimitivesSignature(signature);
 		} catch (final SignatureException e) {
-			throw new IllegalStateException(String.format("Could not generate Control Component lVCC Share payload signature. [contextIds: %s]", contextIds));
+			throw new IllegalStateException(
+					String.format("Could not generate Control Component lVCC Share payload signature. [contextIds: %s]", contextIds));
 		}
 
 	}

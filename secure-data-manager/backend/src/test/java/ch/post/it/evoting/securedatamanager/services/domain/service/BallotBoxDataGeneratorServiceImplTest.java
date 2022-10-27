@@ -114,6 +114,6 @@ class BallotBoxDataGeneratorServiceImplTest {
 
 		final Path outputFolder = temporaryFolder;
 
-		return new BallotBoxParametersHolder("", "", "", "", outputFolder, "", null, null, null, null);
+		return new BallotBoxParametersHolder("", "", "", "", outputFolder, "", null, null, null);
 	}
 }

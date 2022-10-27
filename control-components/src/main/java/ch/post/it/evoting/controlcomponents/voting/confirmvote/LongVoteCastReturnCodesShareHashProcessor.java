@@ -35,7 +35,6 @@ import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
@@ -106,7 +105,6 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final VotingServerConfirmPayload votingServerConfirmPayload = objectMapper.readValue(messageBytes, VotingServerConfirmPayload.class);
 
 		verifyPayloadSignature(votingServerConfirmPayload);
-		verifyPayloadConsistency(votingServerConfirmPayload);
 
 		final VotingServerConfirmPayload unsignedVotingServerConfirmPayload = new VotingServerConfirmPayload(
 				votingServerConfirmPayload.getEncryptionGroup(), votingServerConfirmPayload.getConfirmationKey());
@@ -165,42 +163,28 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		}
 	}
 
-	private void verifyPayloadConsistency(final VotingServerConfirmPayload votingServerConfirmPayload) {
-		final ContextIds contextIds = votingServerConfirmPayload.getConfirmationKey().contextIds();
-		final String electionEventId = contextIds.electionEventId();
-		final String verificationCardSetId = contextIds.verificationCardSetId();
-
-		final GqGroup ccGqGroup = electionEventService.getEncryptionGroup(electionEventId);
-
-		if (!ccGqGroup.equals(votingServerConfirmPayload.getEncryptionGroup())) {
-			throw new IllegalStateException(String.format(
-					"The voting server confirm payload's group is different from the control-component's group. [electionEventId: %s, verificationCardSetId: %s]",
-					electionEventId, verificationCardSetId));
-		}
-	}
-
 	private byte[] generateControlComponenthlVCCPayload(final VotingServerConfirmPayload unsignedVotingServerConfirmPayload) {
 		final ConfirmationKey confirmationKey = unsignedVotingServerConfirmPayload.getConfirmationKey();
 		final ContextIds contextIds = confirmationKey.contextIds();
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
-		final GqGroup encryptionGroup = confirmationKey.element().getGroup();
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		// Compute the LVCC share hash.
 		final ZqElement secretKey = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId).ccrjReturnCodesGenerationSecretKey();
 
 		// Long Vote Cast Return Code share computation.
-		final ReturnCodesNodeContext context = new ReturnCodesNodeContext(nodeId, electionEventId, verificationCardSetId, encryptionGroup);
-		final CreateLVCCShareOutput createLVCCShareOutput = createLVCCShareAlgorithm.createLVCCShare(context, confirmationKey.element(),
-				secretKey, verificationCardId);
+		final LVCCContext context = new LVCCContext(encryptionGroup, nodeId, electionEventId, verificationCardSetId);
+		final CreateLVCCShareInput input = new CreateLVCCShareInput(confirmationKey.element(), secretKey, verificationCardId);
+		final CreateLVCCShareOutput createLVCCShareOutput = createLVCCShareAlgorithm.createLVCCShare(context, input);
 
 		LOGGER.info("Successfully generated the Long Vote Cast Return Codes Share. [contextIds: {}]", contextIds);
 
 		longVoteCastReturnCodesShareService.saveLVCCShare(confirmationKey, createLVCCShareOutput);
 
 		final ControlComponenthlVCCPayload payload = new ControlComponenthlVCCPayload(encryptionGroup, nodeId,
-				createLVCCShareOutput.getHashedLongVoteCasteReturnCodeShare(), confirmationKey);
+				createLVCCShareOutput.getHashedLongVoteCastReturnCodeShare(), confirmationKey);
 
 		payload.setSignature(getPayloadSignature(payload));
 		LOGGER.info("Successfully signed Control Component hlVCC payload. [contextIds: {}]", contextIds);

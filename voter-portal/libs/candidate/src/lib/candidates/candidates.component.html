@@ -11,20 +11,33 @@
   >
     <div class="candidate row gap-3 gap-md-0">
       <div class="col-md-9">
-        <swp-candidate-details
-            [candidate]="getCandidate(i)"
-            [candidatePlaceholder]="getCandidatePlaceholder(i)"
-            [showAllDetails]="showCandidateDetails"
-            [headingLevel]="electionContest.hasListQuestion ? 4 : 3"
-            [headingDisplayLevel]="5"
-            [screenReaderLabel]="getScreenReaderLabel(i)"
-        ></swp-candidate-details>
+        <ng-container
+            *ngIf="getCandidate(i)?.isWriteIn && getWriteInControl(i) as writeInControl; else candidateDetails"
+        >
+          <swp-candidate-write-in
+              [writeInControl]="writeInControl"
+              [position]="i + 1"
+              [showErrors]="showErrors"
+          ></swp-candidate-write-in>
+        </ng-container>
+
+        <ng-template #candidateDetails>
+          <swp-candidate-details
+              [candidatePlaceholder]="getCandidatePlaceholder(i)"
+              [candidateWriteIn]="getWriteInValue(i)"
+              [candidate]="getCandidate(i)"
+              [headingDisplayLevel]="5"
+              [headingLevel]="electionContest.hasListQuestion ? 4 : 3"
+              [screenReaderLabel]="getScreenReaderLabel(i)"
+              [showAllDetails]="showCandidateDetails"
+          ></swp-candidate-details>
+        </ng-template>
       </div>
 
       <div class="col">
         <ng-container
-            [ngTemplateOutlet]="$any(rightColumnTemplate)"
             [ngTemplateOutletContext]="getTemplateContext(i)"
+            [ngTemplateOutlet]="$any(rightColumnTemplate)"
         ></ng-container>
       </div>
     </div>

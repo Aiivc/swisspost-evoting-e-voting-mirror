@@ -1,7 +1,6 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -13,14 +12,20 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.stream.Stream;
 
-import com.google.common.base.Throwables;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
+
+import com.google.common.base.Throwables;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hash;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Base64;
+import ch.post.it.evoting.cryptoprimitives.math.BaseEncodingFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
@@ -35,9 +40,6 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
 
 @DisplayName("GenCredDatAlgorithm")
 class GenCredDatAlgorithmTest {
@@ -75,6 +77,7 @@ class GenCredDatAlgorithmTest {
 			.limit(maxSize).toList();
 	private final Hash hash = HashFactory.createHash();
 	private final Symmetric symmetric = SymmetricFactory.createSymmetric();
+	private final Base64 base64 = BaseEncodingFactory.createBase64();
 
 	private GenCredDatContext context;
 	private GenCredDatInput input;
@@ -88,7 +91,7 @@ class GenCredDatAlgorithmTest {
 		assertNotNull(hash, "hashService");
 		assertNotNull(symmetric, "symmetricService");
 
-		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric);
+		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64);
 	}
 
 	@Test
@@ -119,7 +122,7 @@ class GenCredDatAlgorithmTest {
 		assertNotNull(hash, "hashService");
 		assertNotNull(symmetric, "symmetricService");
 
-		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric);
+		genCredDatAlgorithm = new GenCredDatAlgorithm(hash, symmetric, base64);
 
 		IllegalArgumentException illegalArgumentException = assertThrows(IllegalArgumentException.class, ()->genCredDatAlgorithm.genCredDat(context, input));
 		assertEquals(String.format("Voting options should match a valid xml xs:token",

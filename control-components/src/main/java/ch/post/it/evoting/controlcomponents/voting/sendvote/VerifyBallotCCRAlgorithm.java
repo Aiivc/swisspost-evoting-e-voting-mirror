@@ -16,11 +16,6 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
-import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
-import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxService;
-import ch.post.it.evoting.controlcomponents.voting.ReturnCodesNodeContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -34,36 +29,30 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEquality
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
 /**
- * Implements the VerifyBallotCCR_j algorithm.
+ * Implements the VerifyBallotCCR<sub>j</sub> algorithm.
  */
 @Service
 public class VerifyBallotCCRAlgorithm {
 
 	private final ZeroKnowledgeProof zeroKnowledgeProof;
-	private final VerificationCardSetService verificationCardSetService;
-	private final BallotBoxService ballotBoxService;
 
 	public VerifyBallotCCRAlgorithm(
-			final ZeroKnowledgeProof zeroKnowledgeProof,
-			final VerificationCardSetService verificationCardSetService,
-			final BallotBoxService ballotBoxService) {
+			final ZeroKnowledgeProof zeroKnowledgeProof) {
 		this.zeroKnowledgeProof = checkNotNull(zeroKnowledgeProof);
-		this.verificationCardSetService = verificationCardSetService;
-		this.ballotBoxService = ballotBoxService;
 	}
 
 	/**
 	 * Checks the voting client's encrypted vote by verifying the zero-knowledge proofs.
 	 *
-	 * @param context the {@link ReturnCodesNodeContext} containing necessary ids and group.
+	 * @param context the {@link VerifyBallotCCRContext} containing necessary ids and group.
 	 * @param input   the {@link VerifyBallotCCRInput} containing all needed inputs. Non-null.
 	 * @return {@code true} if the verification is successful, {@code false} otherwise.
 	 * @throws NullPointerException     if any input parameter is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>The context and input do not have the same group.</li>
-	 *                                      <li>The encrypted vote size is not equal to delta_hat.</li>
-	 *                                      <li>The encrypted partial Choice Return Codes size is not equal to psi.</li>
+	 *                                      <li>The encrypted vote size is not equal to numberOfAllowedWriteInsPlusOne.</li>
+	 *                                      <li>The encrypted partial Choice Return Codes size is not equal to numberOfSelectableVotingOptions.</li>
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
@@ -71,15 +60,11 @@ public class VerifyBallotCCRAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
-		// Cross group check.
-		checkArgument(context.getEncryptionGroup().equals(input.getGroup()), "The context and input must have the same group.");
-
 		// Context.
-		final GqGroup encryptionGroup = context.getEncryptionGroup();
+		final GqGroup encryptionGroup = context.encryptionGroup();
 		final String ee = context.electionEventId();
-		final String vcs = context.verificationCardSetId();
-		final int psi = getPsi(vcs);
-		final int delta_hat = getDeltaHat(vcs);
+		final int psi = context.numberOfSelectableVotingOptions();
+		final int delta_hat = context.numberOfAllowedWriteInsPlusOne();
 		final GroupVector<PrimesMappingTableEntry, GqGroup> pTable = context.primesMappingTable().getPTable();
 		final List<String> v_tilde = pTable.stream()
 				.map(PrimesMappingTableEntry::actualVotingOption)
@@ -99,11 +84,16 @@ public class VerifyBallotCCRAlgorithm {
 		final ExponentiationProof pi_Exp = input.getExponentiationProof();
 		final PlaintextEqualityProof pi_EqEnc = input.getPlaintextEqualityProof();
 
-		// Cross size checks.
-		checkArgument(E1.size() == delta_hat, "The encrypted vote size must be equal to delta_hat. [delta_hat: %s]", delta_hat);
-		checkArgument(E2.size() == psi, "The encrypted partial Choice Return Codes size must be equal to psi. [psi: %s]", psi);
+		// Cross group check.
+		checkArgument(encryptionGroup.equals(K_id.getGroup()), "The context and input must have the same group.");
 
-		// Requires.
+		// Cross size checks.
+		checkArgument(E2.size() == psi,
+				"The encrypted partial Choice Return Codes size must be equal to number of selectable voting options. [psi: %s]", psi);
+		checkArgument(E1.size() == delta_hat,
+				"The encrypted vote size must be equal to the number of allowed write-ins + 1. [delta_hat: %s]", delta_hat);
+
+		// Require.
 		// psi <= phi ensured by VerifyBallotCCRInput.
 		// delta_hat <= delta ensured by VerifyBallotCCRInput.
 
@@ -140,16 +130,5 @@ public class VerifyBallotCCRAlgorithm {
 		final boolean verifEqEnc = zeroKnowledgeProof.verifyPlaintextEquality(E1_tilde, E2_tilde, EL_pk.get(0), pk_CCR_tilde, pi_EqEnc, i_aux);
 
 		return verifExp && verifEqEnc;
-	}
-
-	private int getPsi(final String verificationCardSetId) {
-		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		return verificationCardSet.getCombinedCorrectnessInformation().getTotalNumberOfSelections();
-	}
-
-	private int getDeltaHat(final String verificationCardSetId) {
-		final VerificationCardSetEntity verificationCardSet = verificationCardSetService.getVerificationCardSet(verificationCardSetId);
-		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSet);
-		return ballotBox.getNumberOfWriteInsPlusOne();
 	}
 }

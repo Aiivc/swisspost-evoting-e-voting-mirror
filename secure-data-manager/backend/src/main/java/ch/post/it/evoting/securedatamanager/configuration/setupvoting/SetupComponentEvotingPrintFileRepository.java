@@ -22,7 +22,7 @@ import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.XsdConstants;
-import ch.post.it.evoting.domain.hashable.HashableVotingCardListFactory;
+import ch.post.it.evoting.domain.hashable.HashableSetupComponentEvotingPrintFactory;
 import ch.post.it.evoting.domain.xmlns.evotingprint.VotingCardList;
 import ch.post.it.evoting.securedatamanager.XmlFileRepository;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
@@ -75,7 +75,7 @@ public class SetupComponentEvotingPrintFileRepository extends XmlFileRepository<
 	}
 
 	private byte[] getSignature(final VotingCardList votingCardList, final String electionEventId) {
-		final Hashable hashable = HashableVotingCardListFactory.fromVotingCardList(votingCardList);
+		final Hashable hashable = HashableSetupComponentEvotingPrintFactory.fromVotingCardList(votingCardList);
 		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentEvotingPrint();
 
 		try {

@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.PrivateKey;
-import java.util.function.Supplier;
+import java.util.function.BooleanSupplier;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -39,7 +39,8 @@ public class ExtendedAuthenticationService {
 	public boolean signExtendedAuthentication(final String electionEventId, final String votingCardSetId, final PrivateKey privateKey)
 			throws IOException {
 
-		final Path extendAuthPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId).resolve(Constants.CONFIG_DIR_NAME_ONLINE)
+		final Path extendAuthPath = pathResolver.resolve(Constants.CONFIG_FILES_BASE_DIR).resolve(electionEventId)
+				.resolve(Constants.CONFIG_DIR_NAME_ONLINE)
 				.resolve(Constants.CONFIG_FILE_EXTENDED_AUTHENTICATION_DATA).resolve(votingCardSetId);
 
 		final boolean result = evaluateSignatureProccess(() -> {
@@ -75,8 +76,8 @@ public class ExtendedAuthenticationService {
 		return result;
 	}
 
-	private boolean evaluateSignatureProccess(final Supplier<Boolean> arg) {
-		return arg.get();
+	private boolean evaluateSignatureProccess(final BooleanSupplier arg) {
+		return arg.getAsBoolean();
 	}
 
 }

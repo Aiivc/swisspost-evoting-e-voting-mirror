@@ -79,6 +79,10 @@ export default angular
 			return !$scope.selectedAuthority;
 		};
 
+		$scope.isConstituteVisible = function () {
+			return sessionService.isSetupMode();
+		};
+
 		$scope.checkSelectedText = function () {
 			const check = $scope.checkSelected();
 			const selectAdminBoardText = gettextCatalog.getString(

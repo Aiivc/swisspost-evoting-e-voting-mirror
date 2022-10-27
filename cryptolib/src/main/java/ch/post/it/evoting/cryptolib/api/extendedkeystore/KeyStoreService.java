@@ -3,7 +3,7 @@
  */
 package ch.post.it.evoting.cryptolib.api.extendedkeystore;
 
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.security.KeyStore.PasswordProtection;
@@ -61,7 +61,7 @@ public interface KeyStoreService {
 	 * @return the key store loaded.
 	 * @throws GeneralCryptoLibException if there is a problem reading the store or if there is an I/O or format problem with the key store data.
 	 */
-	CryptoAPIExtendedKeyStore loadKeyStore(Path path, char[] password) throws GeneralCryptoLibException, FileNotFoundException;
+	CryptoAPIExtendedKeyStore loadKeyStore(Path path, char[] password) throws GeneralCryptoLibException, IOException;
 
 	/**
 	 * Loads a key store. The store is expected in JSON format, see {@link CryptoAPIExtendedKeyStore#toJSON(char[])}.

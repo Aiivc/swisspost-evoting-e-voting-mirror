@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.0.0.2</version>
+		<version>1.1.0.0</version>
 	</parent>
 
 	<artifactId>backend</artifactId>
@@ -28,7 +28,7 @@
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
 		<super-machine.version>0.1.0</super-machine.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
-		<xml-extractor.version>1.3</xml-extractor.version>
+		<xml-extractor.version>1.4</xml-extractor.version>
 		<zip4j.version>2.10.0</zip4j.version>
 	</properties>
 
@@ -601,27 +601,7 @@
 				</configuration>
 			</plugin>
 			<plugin>
-				<groupId>org.jvnet.jaxb2.maven2</groupId>
-				<artifactId>maven-jaxb2-plugin</artifactId>
-				<version>${maven-jaxb2-plugin.version}</version>
-				<executions>
-					<execution>
-						<id>plugins</id>
-						<goals>
-							<goal>generate</goal>
-						</goals>
-						<configuration>
-							<schemaDirectory>${basedir}/src/main/resources/xsd</schemaDirectory>
-							<schemaIncludes>plugins.xsd</schemaIncludes>
-							<generateDirectory>${basedir}/target/generated-sources/java/plugins</generateDirectory>
-							<generatePackage>ch.post.it.evoting.securedatamanager.integration.plugin</generatePackage>
-							<episode>false</episode>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>io.github.zlika</groupId>
+				<groupId>ch.galinet</groupId>
 				<artifactId>reproducible-build-maven-plugin</artifactId>
 			</plugin>
 		</plugins>

@@ -23,16 +23,22 @@ describe('Create confirm message algorithm', function () {
 	it('should generate a confirmation key', function () {
 
 		const confirmationKey = createConfirmMessageAlgorithm.createConfirmMessage(
-			'123456789',
-			verificationCardSecretKey,
-			primitivesParams.encryptionGroup
+			{
+				encryptionGroup: primitivesParams.encryptionGroup,
+				electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+				characterLengthOfTheBallotCastingKey: 9
+			},
+			'712586677',
+			verificationCardSecretKey
 		);
 
-		expect('30237084418607795550482948915455574524324769834759122449417102212937516477418792708418018156588219205751246529019571671217426745923' +
-			'78051126083205488054592190381749588984636599639149384618283983925177245295753070304269883566140891342637367591715894046187266523800767' +
-			'40702158682388154879087858985367126682180361590884042252325328874022824979185777726761994470786553391585955476294854621228605972848389' +
-			'67888551052395294271990169498855482437174480586811553153512999168389726675501161758598750568265332414150322703508972498495118715617854' +
-			'8516381523202356041602119393274161291037703559678021554780317421785605212539582308')
+		expect('748056306261241592909899823473213768367344014236780172678177848026050824431399517453586830362645095403535636630630276325687925060599517' +
+			'03868474544474618287760108912086038589107931356372989372001545052915626264562136607147140877105479964368885721591877536420424292877781978738' +
+			'39673649857540309708934621308014174747442170859392682622394076434847236952302307582648422026588420548721195575666631239663599440600675322873' +
+			'88384174816105513614599378727073633873244807064478677982960255613401382320582874564637370798061153642264792088185355016660797558996857535889' +
+			'70871087198340222795170173880597883962292970179370105759811117656279054841194132846927267416821182521958264602316333245434282878429168172868' +
+			'06355582738627180136027412876282924815490319914473293944837037014613938469711827606098912685096676251453884033254383970627385004911069985799' +
+			'53022154005817565913786783606947313519542847805014687208720928121224766514091063201264530')
 			.toBe(confirmationKey.value.toString());
 	});
 
@@ -46,63 +52,99 @@ describe('Create confirm message algorithm', function () {
 				description: "a shorter ballot casting key",
 				bck: "12345678",
 				vcsk: verificationCardSecretKey,
-				group: primitivesParams.encryptionGroup,
+				context: {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+					characterLengthOfTheBallotCastingKey: 9
+				},
 				error: new Error(bck_length_error)
 			},
 			{
 				description: "a longer ballot casting key",
 				bck: "1234567890",
 				vcsk: verificationCardSecretKey,
-				group: primitivesParams.encryptionGroup,
+				context: {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+					characterLengthOfTheBallotCastingKey: 9
+				},
 				error: new Error(bck_length_error)
 			},
 			{
 				description: "a zero ballot casting key",
 				bck: "000000000",
 				vcsk: verificationCardSecretKey,
-				group: primitivesParams.encryptionGroup,
+				context: {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+					characterLengthOfTheBallotCastingKey: 9
+				},
 				error: new Error("The ballot casting key must contain one non-zero element")
 			},
 			{
 				description: "a non-numeric ballot casting key",
 				bck: "1A3456789",
 				vcsk: verificationCardSecretKey,
-				group: primitivesParams.encryptionGroup,
+				context: {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+					characterLengthOfTheBallotCastingKey: 9
+				},
 				error: new Error(bck_numeric_error)
 			},
 			{
 				description: "a space starting ballot casting key",
 				bck: " 23456789",
 				vcsk: verificationCardSecretKey,
-				group: primitivesParams.encryptionGroup,
+				context: {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+					characterLengthOfTheBallotCastingKey: 9
+				},
 				error: new Error(bck_numeric_error)
 			},
 			{
 				description: "a space ending ballot casting key",
 				bck: "12345678 ",
 				vcsk: verificationCardSecretKey,
-				group: primitivesParams.encryptionGroup,
+				context: {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+					characterLengthOfTheBallotCastingKey: 9
+				},
 				error: new Error(bck_numeric_error)
 			},
 			{
 				description: "a null ballot casting key",
 				bck: null,
 				vcsk: verificationCardSecretKey,
-				group: primitivesParams.encryptionGroup,
+				context: {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+					characterLengthOfTheBallotCastingKey: 9
+				},
 				error: new Error()
 			},
 			{
 				description: "a null verification card secret key",
-				bck: 123456789,
+				bck: '123456789',
 				vcsk: null,
-				group: primitivesParams.encryptionGroup,
+				context: {
+					encryptionGroup: primitivesParams.encryptionGroup,
+					electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+					characterLengthOfTheBallotCastingKey: 9
+				},
 				error: new Error()
 			},
 			{
 				description: "a null encryption params",
 				bck: 123456789,
 				vcsk: verificationCardSecretKey,
-				group: null,
+				context: {
+					encryptionGroup: null,
+					electionEventId: authResponse.authenticationToken.voterInformation.electionEventId,
+					characterLengthOfTheBallotCastingKey: 9
+				},
 				error: new Error()
 			}
 		];
@@ -111,9 +153,9 @@ describe('Create confirm message algorithm', function () {
 			it(parameter.description, function () {
 				expect(function () {
 					createConfirmMessageAlgorithm.createConfirmMessage(
+						parameter.context,
 						parameter.bck,
-						parameter.vcsk,
-						parameter.group
+						parameter.vcsk
 					)
 				}).toThrow(parameter.error);
 			});

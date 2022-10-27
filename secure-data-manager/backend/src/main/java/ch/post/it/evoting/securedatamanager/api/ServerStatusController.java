@@ -6,6 +6,8 @@ package ch.post.it.evoting.securedatamanager.api;
 import javax.json.Json;
 import javax.json.JsonObjectBuilder;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,26 +29,53 @@ import io.swagger.annotations.ApiOperation;
 @RequestMapping("/sdm-backend")
 @Api(value = "Server status REST API")
 public class ServerStatusController {
+	private static final Logger LOGGER = LoggerFactory.getLogger(ServerStatusController.class);
+
 	private static final String OPEN_STATUS = "OPEN";
 	private static final String CLOSED_STATUS = "CLOSED";
-	private static final String ONLINE_MODE = "ONLINE";
-	private static final String OFFLINE_MODE = "OFFLINE";
 
 	private final OrientManager manager;
+	private final boolean isAdminPortalEnabled;
+	private final boolean isVotingPortalEnabled;
+	private final boolean isTally;
+	private final boolean isConfig;
+	private final String serverModeName;
 
-	@Value("${admin.portal.enabled}")
-	private boolean isAdminPortalEnabled;
+	public ServerStatusController(
+			final OrientManager manager,
 
-	@Value("${voting.portal.enabled}")
-	private boolean isVotingPortalEnabled;
+			@Value("${admin.portal.enabled}")
+			final boolean isAdminPortalEnabled,
 
-	public ServerStatusController(final OrientManager manager) {
+			@Value("${voting.portal.enabled}")
+			final boolean isVotingPortalEnabled,
+
+			@Value("${role.isTally}")
+			final boolean isTally,
+
+			@Value("${role.isConfig}")
+			final boolean isConfig) {
+
 		this.manager = manager;
+		this.isAdminPortalEnabled = isAdminPortalEnabled;
+		this.isVotingPortalEnabled = isVotingPortalEnabled;
+		this.isTally = isTally;
+		this.isConfig = isConfig;
+
+		this.serverModeName = getServerMode().name();
+		if (this.serverModeName.equals(ServerMode.SERVER_MODE_TESTING.name())) {
+			LOGGER.warn(
+					"Server mode is {}. This should only be used for testing purposes. Ensure this is the expected running mode before going any further.",
+					ServerMode.SERVER_MODE_TESTING.name());
+		} else {
+			LOGGER.info("Server mode is {}.", serverModeName);
+		}
 	}
 
 	/**
-	 * Returns the server status [{@value ServerStatusController#OPEN_STATUS} | {@value ServerStatusController#CLOSED_STATUS}] and host mode
-	 * [{@value ServerStatusController#ONLINE_MODE} | {@value ServerStatusController#OFFLINE_MODE}].
+	 * Returns the server status [{@value ServerStatusController#OPEN_STATUS} | {@value ServerStatusController#CLOSED_STATUS}] and server mode
+	 * [{@link ServerMode#SERVER_MODE_ONLINE} | {@link ServerMode#SERVER_MODE_SETUP} |	 {@link ServerMode#SERVER_MODE_TALLY} |
+	 * {@link ServerMode#SERVER_MODE_TESTING}].
 	 */
 	@GetMapping(value = "/status", produces = "application/json")
 	@ResponseStatus(value = HttpStatus.OK)
@@ -55,8 +84,7 @@ public class ServerStatusController {
 		final JsonObjectBuilder builder = Json.createObjectBuilder();
 		final String status = manager.isActive() ? OPEN_STATUS : CLOSED_STATUS;
 		builder.add(JsonConstants.STATUS, status);
-		final String mode = isAdminPortalEnabled || isVotingPortalEnabled ? ONLINE_MODE : OFFLINE_MODE;
-		builder.add(JsonConstants.HOST_MODE, mode);
+		builder.add(JsonConstants.SERVER_MODE, serverModeName);
 		return builder.build().toString();
 	}
 
@@ -72,5 +100,27 @@ public class ServerStatusController {
 		builder.add(JsonConstants.STATUS, CLOSED_STATUS);
 
 		return builder.build().toString();
+	}
+
+	private ServerMode getServerMode() {
+		if (isAdminPortalEnabled || isVotingPortalEnabled) {
+			if (!isTally && !isConfig) {
+				return ServerMode.SERVER_MODE_ONLINE;
+			}
+			if (isTally && isConfig) {
+				return ServerMode.SERVER_MODE_TESTING;
+			}
+		} else {
+			if (isTally && !isConfig) {
+				return ServerMode.SERVER_MODE_TALLY;
+			}
+			if (!isTally && isConfig) {
+				return ServerMode.SERVER_MODE_SETUP;
+			}
+		}
+
+		throw new IllegalStateException(String.format(
+				"Application has an unexpected configuration. [isAdminPortalEnabled: %s, isVotingPortalEnabled: %s, isTally: %s, isConfig: %s]",
+				isAdminPortalEnabled, isVotingPortalEnabled, isTally, isConfig));
 	}
 }

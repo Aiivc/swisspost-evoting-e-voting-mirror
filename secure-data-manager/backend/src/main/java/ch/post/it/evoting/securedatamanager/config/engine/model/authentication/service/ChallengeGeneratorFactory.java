@@ -21,13 +21,9 @@ public class ChallengeGeneratorFactory {
 	private SequentialProvidedChallengeSource providedChallengeSource;
 
 	public ChallengeGenerator createStrategy(final ChallengeGeneratorStrategyType challengeGeneratorStrategy) {
-
-		switch (challengeGeneratorStrategy) {
-		case NONE:
-			return new NoneChallengeGenerator();
-		case PROVIDED:
-			return new ProvidedChallengeGenerator(providedChallengeSource);
-		}
-		throw new UnsupportedOperationException();
+		return switch (challengeGeneratorStrategy) {
+			case NONE -> new NoneChallengeGenerator();
+			case PROVIDED -> new ProvidedChallengeGenerator(providedChallengeSource);
+		};
 	}
 }

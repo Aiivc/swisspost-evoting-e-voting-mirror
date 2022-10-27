@@ -60,7 +60,8 @@ public class TenantActivatorTools {
 	/**
 	 * Constructs a list of the tenants, based on the password files that exist in the specified directory.
 	 *
-	 * @param passwordsFilePath the passwords file path
+	 * @param pathOfDirectoryContainingPasswordFiles the passwords file path
+	 * @param serviceName the name of the service
 	 * @return the list tenants from password files
 	 * @throws IOException Signals that an I/O exception has occurred.
 	 */

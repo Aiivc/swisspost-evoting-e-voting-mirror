@@ -55,11 +55,11 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 	}
 
 	private Hashable calculateVoterHash(final VoterType source) {
-		return HashableContestConfigurationFactory.fromVoter(source);
+		return HashableSetupComponentConfigFactory.fromVoter(source);
 	}
 
 	private Hashable calculateConfigurationHash() {
-		return HashableContestConfigurationFactory.fromConfigurationStreamedVoters(configuration, voterHashes.stream().collect(
+		return HashableSetupComponentConfigFactory.fromConfigurationStreamedVoters(configuration, voterHashes.stream().collect(
 				HashableList.toHashableList()));
 	}
 

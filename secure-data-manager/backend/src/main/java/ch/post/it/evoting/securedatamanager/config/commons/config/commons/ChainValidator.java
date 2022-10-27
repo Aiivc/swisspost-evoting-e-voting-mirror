@@ -15,6 +15,10 @@ import ch.post.it.evoting.cryptolib.certificates.utils.X509CertificateChainValid
 
 public class ChainValidator {
 
+	private ChainValidator() {
+		// Intentionally left blank.
+	}
+
 	public static void validateChain(Certificate trustedCertificate, Certificate[] chain, Certificate subjectCertificate, X509CertificateType type)
 			throws GeneralCryptoLibException {
 		// Trusted certificate
@@ -41,12 +45,6 @@ public class ChainValidator {
 
 		// Validate chain
 		validateCert(signerCertificate, subjectDnTenantCA, type, certificateChain, subjectDns, rootCA);
-	}
-
-	public static void validateChain(Certificate rootCertificate, Certificate subjectCertificate, X509CertificateType type)
-			throws GeneralCryptoLibException {
-		Certificate[] nullChain = new Certificate[] {};
-		validateChain(rootCertificate, nullChain, subjectCertificate, type);
 	}
 
 	private static X509DistinguishedName getDistinguishName(X509Certificate x509Cert) throws GeneralCryptoLibException {

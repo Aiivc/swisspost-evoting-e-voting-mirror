@@ -175,5 +175,9 @@ export default angular
 			}
 		};
 
+		$scope.isSyncEnabled = function () {
+			return sessionService.isOnlineMode();
+		};
+
 		$scope.listAdminBoards();
 	});

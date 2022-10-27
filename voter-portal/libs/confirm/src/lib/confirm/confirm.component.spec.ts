@@ -12,7 +12,6 @@ import {MockComponent, MockProvider} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {ConfirmComponent} from './confirm.component';
 import {MockStore, provideMockStore} from '@ngrx/store/testing';
-import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import '@angular/localize/init';
 import {FAQSection, IConfirmVoteResponse} from '@swiss-post/types';
 import {SHARED_FEATURE_KEY} from '@swiss-post/shared/state';
@@ -41,7 +40,7 @@ describe('ConfirmComponent', () => {
 
     await TestBed.configureTestingModule({
       declarations: [ConfirmComponent, MockComponent(IconComponent)],
-      imports: [NgbModule, TranslateTestingModule.withTranslations({})],
+      imports: [TranslateTestingModule.withTranslations({})],
       providers: [
         provideMockStore({
           initialState: {[SHARED_FEATURE_KEY]: initialState},

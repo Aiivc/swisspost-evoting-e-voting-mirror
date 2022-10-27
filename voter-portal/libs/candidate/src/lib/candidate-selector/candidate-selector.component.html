@@ -14,11 +14,18 @@
 
 <div class="row flex-column gap-2 flex-sm-row gap-sm-0">
   <div class="col">
-    <swp-candidate-details
-        [candidate]="candidate"
-        [showAllDetails]="true"
-        [headingLevel]="6"
-    ></swp-candidate-details>
+    <h6 *ngIf="candidate.isWriteIn; else candidateDetails">
+      {{ 'candidateselection.candidateresult.writeInPosition' | translate }}
+    </h6>
+
+    <ng-template #candidateDetails>
+      <swp-candidate-details
+          *ngIf="!candidate.isWriteIn"
+          [candidate]="candidate"
+          [headingLevel]="6"
+          [showAllDetails]="true"
+      ></swp-candidate-details>
+    </ng-template>
   </div>
   <div class="col-sm-3">
 
@@ -28,10 +35,10 @@
         3- Alliance allowed AND candidate has not been selected in another list
     -->
     <button
-        *ngIf="!isSelectedOnCurrentPosition && !isAliasSelected && ((!isCandidateSelected) || (isCumulAllowed && candidateCumul < candidateMaxAllowedCumul))"
-        class="btn btn-outline-dark w-100"
         (click)="selectCandidate()"
+        *ngIf="!isSelectedOnCurrentPosition && !isAliasSelected && ((!isCandidateSelected) || (isCumulAllowed && candidateCumul < candidateMaxAllowedCumul))"
         [disabled]="isSelectedOnCurrentPosition"
+        class="btn btn-outline-dark w-100"
         type="button"
     >
 
@@ -73,9 +80,9 @@
     -->
     <button
         *ngIf="isSelectedOnCurrentPosition || (!isCumulAllowed && isCandidateSelected) || (candidateCumul === candidateMaxAllowedCumul)"
-        type="button"
         class="btn btn-outline-dark w-100"
         disabled
+        type="button"
     >
       {{ 'candidateselection.candidateresult.selected' | translate }}
     </button>
@@ -85,9 +92,9 @@
     -->
     <button
         *ngIf="isAliasSelected"
-        type="button"
         class="btn btn-outline-dark w-100"
         disabled
+        type="button"
     >{{ 'candidateselection.candidateresult.selectedinanotherlist' | translate }}</button>
 
     <!-- show only if the candidate has some cumul -->

@@ -11,17 +11,16 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 
 public class CreateLVCCShareOutput {
 
-	private final int confirmationAttempts;
 	private final GqElement hashedSquaredConfirmationKey;
 	private final GqElement longVoteCastReturnCodeShare;
-	private final String hashedLongVoteCasteReturnCodeShare;
+	private final String hashedLongVoteCastReturnCodeShare;
 	private final GqElement voterVoteCastReturnCodeGenerationPublicKey;
 	private final ExponentiationProof exponentiationProof;
+	private final int confirmationAttempts;
 
-	CreateLVCCShareOutput(final int confirmationAttempts, final GqElement hashedSquaredConfirmationKey,
-			final GqElement longVoteCastReturnCodeShare, final String hashedLongVoteCastReturnCodeShare,
-			final GqElement voterVoteCastReturnCodeGenerationPublicKey,
-			final ExponentiationProof exponentiationProof) {
+	CreateLVCCShareOutput(final GqElement hashedSquaredConfirmationKey, final GqElement longVoteCastReturnCodeShare,
+			final String hashedLongVoteCastReturnCodeShare, final GqElement voterVoteCastReturnCodeGenerationPublicKey,
+			final ExponentiationProof exponentiationProof, final int confirmationAttempts) {
 
 		checkArgument(confirmationAttempts >= 0);
 		checkArgument(confirmationAttempts < CreateLVCCShareAlgorithm.MAX_CONFIRMATION_ATTEMPTS);
@@ -42,16 +41,12 @@ public class CreateLVCCShareOutput {
 		this.confirmationAttempts = confirmationAttempts;
 		this.hashedSquaredConfirmationKey = hashedSquaredConfirmationKey;
 		this.longVoteCastReturnCodeShare = longVoteCastReturnCodeShare;
-		this.hashedLongVoteCasteReturnCodeShare = hashedLongVoteCastReturnCodeShare;
+		this.hashedLongVoteCastReturnCodeShare = hashedLongVoteCastReturnCodeShare;
 		this.voterVoteCastReturnCodeGenerationPublicKey = voterVoteCastReturnCodeGenerationPublicKey;
 		this.exponentiationProof = exponentiationProof;
 	}
 
-	public int getConfirmationAttempts() {
-		return confirmationAttempts;
-	}
-
-	public GqElement getHashedSquaredConfirmationKey() {
+	GqElement getHashedSquaredConfirmationKey() {
 		return hashedSquaredConfirmationKey;
 	}
 
@@ -59,15 +54,19 @@ public class CreateLVCCShareOutput {
 		return longVoteCastReturnCodeShare;
 	}
 
-	public String getHashedLongVoteCasteReturnCodeShare() {
-		return hashedLongVoteCasteReturnCodeShare;
+	public String getHashedLongVoteCastReturnCodeShare() {
+		return hashedLongVoteCastReturnCodeShare;
 	}
 
-	public GqElement getVoterVoteCastReturnCodeGenerationPublicKey() {
+	GqElement getVoterVoteCastReturnCodeGenerationPublicKey() {
 		return voterVoteCastReturnCodeGenerationPublicKey;
 	}
 
-	public ExponentiationProof getExponentiationProof() {
+	ExponentiationProof getExponentiationProof() {
 		return exponentiationProof;
+	}
+
+	int getConfirmationAttempts() {
+		return confirmationAttempts;
 	}
 }

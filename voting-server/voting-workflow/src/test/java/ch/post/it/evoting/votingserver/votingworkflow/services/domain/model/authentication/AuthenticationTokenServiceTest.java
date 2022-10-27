@@ -30,6 +30,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqElement;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.domain.election.EncryptionParameters;
@@ -134,7 +135,7 @@ class AuthenticationTokenServiceTest {
 		final EncryptionParameters encryptionParameters = new EncryptionParameters("11", "5", "3");
 		final List<GqElement> gqElements = Collections.singletonList(GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup));
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final List<String> publicKey = new ElGamalMultiRecipientPublicKey(gqElements).getKeyElements().stream().map(pk -> {
+		final List<String> publicKey = new ElGamalMultiRecipientPublicKey(GroupVector.from(gqElements)).getKeyElements().stream().map(pk -> {
 			try {
 				return objectMapper.writeValueAsString(pk);
 			} catch (final JsonProcessingException e) {
@@ -315,7 +316,7 @@ class AuthenticationTokenServiceTest {
 		final EncryptionParameters encryptionParameters = new EncryptionParameters("11", "5", "3");
 		final List<GqElement> gqElements = Collections.singletonList(GqElement.GqElementFactory.fromValue(BigInteger.ONE, gqGroup));
 		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
-		final List<String> publicKey = new ElGamalMultiRecipientPublicKey(gqElements).getKeyElements().stream().map(pk -> {
+		final List<String> publicKey = new ElGamalMultiRecipientPublicKey(GroupVector.from(gqElements)).getKeyElements().stream().map(pk -> {
 			try {
 				return objectMapper.writeValueAsString(pk);
 			} catch (final JsonProcessingException e) {

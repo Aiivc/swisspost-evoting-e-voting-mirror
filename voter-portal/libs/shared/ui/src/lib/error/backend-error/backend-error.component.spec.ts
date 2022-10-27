@@ -6,7 +6,6 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {BackendErrorComponent} from './backend-error.component';
 import {TranslateTestingModule} from 'ngx-translate-testing';
 import {HttpClientTestingModule} from '@angular/common/http/testing';
-import {NgbModule} from '@ng-bootstrap/ng-bootstrap';
 import {MockPipe} from 'ng-mocks';
 import '@angular/localize/init';
 import {ErrorMessagePipe} from '../error-message.pipe';
@@ -20,7 +19,6 @@ describe('BackendErrorComponent', () => {
       imports: [
         TranslateTestingModule.withTranslations({}).withDefaultLanguage('fr'),
         HttpClientTestingModule,
-        NgbModule,
       ],
       declarations: [BackendErrorComponent, MockPipe(ErrorMessagePipe)],
     }).compileComponents();

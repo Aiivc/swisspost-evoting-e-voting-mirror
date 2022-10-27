@@ -20,12 +20,15 @@ public class TallyComponentFilesService {
 
 	private final TallyComponentDecryptService tallyComponentDecryptService;
 	private final TallyComponentEch0110Service tallyComponentEch0110Service;
+	private final TallyComponentEch0222Service tallyComponentEch0222Service;
 
 	public TallyComponentFilesService(
 			final TallyComponentDecryptService tallyComponentDecryptService,
-			final TallyComponentEch0110Service tallyComponentEch0110Service) {
+			final TallyComponentEch0110Service tallyComponentEch0110Service,
+			final TallyComponentEch0222Service tallyComponentEch0222Service) {
 		this.tallyComponentDecryptService = tallyComponentDecryptService;
 		this.tallyComponentEch0110Service = tallyComponentEch0110Service;
+		this.tallyComponentEch0222Service = tallyComponentEch0222Service;
 	}
 
 	/**
@@ -36,13 +39,13 @@ public class TallyComponentFilesService {
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	public void generate(final String electionEventId) {
-
 		validateUUID(electionEventId);
 
 		LOGGER.debug("Generating tally files... [electionEventId: {}]", electionEventId);
 
 		tallyComponentDecryptService.generate(electionEventId);
 		tallyComponentEch0110Service.generate(electionEventId);
+		tallyComponentEch0222Service.generate(electionEventId);
 
 		LOGGER.info("Tally files successfully generated. [electionEventId: {}]", electionEventId);
 	}

@@ -444,4 +444,11 @@ public final class ChannelSecurityContextData {
 		return HashableString.from("eCH 0110");
 	}
 
+	/**
+	 * @return The additional context data for the message eCH 0222 XML.
+	 */
+	public static Hashable tallyComponentEch0222() {
+		return HashableString.from("eCH 0222");
+	}
+
 }

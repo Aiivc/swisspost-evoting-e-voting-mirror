@@ -101,7 +101,6 @@ public class BallotBoxGenerator {
 		ballotBox.setElectoralAuthorityId(holder.getElectoralAuthorityID());
 		ballotBox.setTest(Boolean.parseBoolean(holder.getTest()));
 		ballotBox.setGracePeriod(holder.getGracePeriod());
-		ballotBox.setWriteInAlphabet(holder.getWriteInAlphabet());
 		ballotBox.setEncryptionParameters(holder.getEncryptionParameters());
 
 		final Path pathFile = Paths.get(onlinePath.toString(), Constants.CONFIG_DIR_NAME_BALLOTBOX_JSON);

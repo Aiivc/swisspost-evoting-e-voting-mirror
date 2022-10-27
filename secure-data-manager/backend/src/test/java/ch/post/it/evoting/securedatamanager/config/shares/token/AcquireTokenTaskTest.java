@@ -1,7 +1,6 @@
 /*
  * (c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.
  */
-
 package ch.post.it.evoting.securedatamanager.config.shares.token;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;

@@ -17,13 +17,9 @@ import ch.post.it.evoting.securedatamanager.config.commons.config.model.authenti
 public class AuthenticationGeneratorFactory {
 
 	public AuthenticationKeyGenerator createStrategy(final AuthenticationKeyGeneratorStrategyType authGeneratorStrategy) {
-
-		switch (authGeneratorStrategy) {
-		case SIMPLE:
-			return new SimpleAuthenticationKeyGenerator();
-		case SINGLESECRET:
-			return new SingleSecretAuthenticationKeyGenerator();
-		}
-		throw new UnsupportedOperationException();
+		return switch (authGeneratorStrategy) {
+			case SIMPLE -> new SimpleAuthenticationKeyGenerator();
+			case SINGLESECRET -> new SingleSecretAuthenticationKeyGenerator();
+		};
 	}
 }

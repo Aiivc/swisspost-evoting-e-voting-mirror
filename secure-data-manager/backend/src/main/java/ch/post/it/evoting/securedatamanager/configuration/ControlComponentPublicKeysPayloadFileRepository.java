@@ -134,8 +134,8 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 	}
 
 	/**
-	 * Retrieves all control component public keys payloads corresponding to the given election event id. The returned list is ordered by the {@link
-	 * ControlComponentPublicKeys}.nodeId.
+	 * Retrieves all control component public keys payloads corresponding to the given election event id. The returned list is ordered by the
+	 * {@link ControlComponentPublicKeys}.nodeId.
 	 *
 	 * @param electionEventId the election event id for which to retrieve the payloads.
 	 * @return all payloads for {@code electionEventId} ordered by node id.
@@ -153,11 +153,17 @@ public class ControlComponentPublicKeysPayloadFileRepository {
 			return Collections.emptyList();
 		}
 
-		try (final Stream<Path> paths = Files.walk(electionEventPath, 1)) {
+		try (final Stream<Path> paths = Files.walk(electionEventPath, 1).parallel()) {
 			return paths.filter(path -> patternPredicate.test(path.getFileName().toString()))
 					.map(payloadPath -> {
 						try {
-							return objectMapper.readValue(payloadPath.toFile(), ControlComponentPublicKeysPayload.class);
+							LOGGER.debug("Reading control component public keys payload... [electionEventId: {}, path: {}]", electionEventId,
+									payloadPath);
+							final ControlComponentPublicKeysPayload controlComponentPublicKeysPayload = objectMapper.readValue(payloadPath.toFile(),
+									ControlComponentPublicKeysPayload.class);
+							LOGGER.debug("Successfully read control component public keys payload. [electionEventId: {}, path: {}]", electionEventId,
+									payloadPath);
+							return controlComponentPublicKeysPayload;
 						} catch (final IOException e) {
 							throw new UncheckedIOException(
 									String.format("Failed to deserialize control component public keys payload. [electionEventId: %s, path: %s]",

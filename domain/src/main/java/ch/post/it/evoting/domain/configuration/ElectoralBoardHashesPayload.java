@@ -51,7 +51,7 @@ public class ElectoralBoardHashesPayload implements SignedPayload {
 		this.electionEventId = validateUUID(electionEventId);
 		final List<byte[]> electoralBoardHashesCopy = List.copyOf(checkNotNull(electoralBoardHashes));
 		checkArgument(electoralBoardHashesCopy.size() >= 2);
-		this.electoralBoardHashes = electoralBoardHashesCopy.stream()
+		this.electoralBoardHashes = electoralBoardHashesCopy.stream().parallel()
 				.map(byte[]::clone)
 				.map(hash -> Base64.getEncoder().encodeToString(hash))
 				.toList();

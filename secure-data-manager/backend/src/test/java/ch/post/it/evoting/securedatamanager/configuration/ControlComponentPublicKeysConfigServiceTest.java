@@ -19,7 +19,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,13 +49,12 @@ class ControlComponentPublicKeysConfigServiceTest {
 	private static final String TOO_MANY_ELECTION_EVENT_ID = "714bd34dcf6e4de4b771a92fa3849d3d";
 	private static final String INVALID_ID = "invalidId";
 
-	private static ObjectMapper objectMapper;
 	private static ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService;
 	private static SignatureKeystore<Alias> signatureKeystore;
 
 	@BeforeAll
 	static void setUpAll() throws URISyntaxException {
-		objectMapper = DomainObjectMapper.getNewInstance();
+		final ObjectMapper objectMapper = DomainObjectMapper.getNewInstance();
 		final Path path = Paths.get(
 				Objects.requireNonNull(ControlComponentPublicKeysConfigServiceTest.class.getResource("/controlComponentPublicKeysTest/")).toURI());
 		final PathResolver pathResolver = new PathResolver(path.toString());
@@ -83,11 +81,11 @@ class ControlComponentPublicKeysConfigServiceTest {
 		@Test
 		@DisplayName("existing election event returns all payloads")
 		void loadExistingElectionEvent() {
-			final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.load(ELECTION_EVENT_ID);
+			final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.loadOrderByNodeId(ELECTION_EVENT_ID);
 
 			final List<Integer> payloadsNodeIds = controlComponentPublicKeys.stream()
 					.map(ControlComponentPublicKeys::nodeId)
-					.collect(Collectors.toList());
+					.toList();
 
 			assertEquals(NODE_IDS.size(), controlComponentPublicKeys.size());
 			assertTrue(payloadsNodeIds.containsAll(NODE_IDS));
@@ -96,14 +94,14 @@ class ControlComponentPublicKeysConfigServiceTest {
 		@Test
 		@DisplayName("invalid election event id throws FailedValidationException")
 		void loadInvalidElectionEventId() {
-			assertThrows(FailedValidationException.class, () -> controlComponentPublicKeysConfigService.load(INVALID_ID));
+			assertThrows(FailedValidationException.class, () -> controlComponentPublicKeysConfigService.loadOrderByNodeId(INVALID_ID));
 		}
 
 		@Test
 		@DisplayName("existing election event with missing payloads throws IllegalStateException")
 		void loadMissingPayloads() {
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> controlComponentPublicKeysConfigService.load(NOT_ENOUGH_ELECTION_EVENT_ID));
+					() -> controlComponentPublicKeysConfigService.loadOrderByNodeId(NOT_ENOUGH_ELECTION_EVENT_ID));
 
 			final String errorMessage = String.format("Wrong number of control component public keys payloads. [required node ids: %s, found: %s]",
 					NODE_IDS, Collections.singletonList(1));
@@ -114,7 +112,7 @@ class ControlComponentPublicKeysConfigServiceTest {
 		@DisplayName("existing election event with too many payloads throws IllegalStateException")
 		void loadTooManyPayloads() {
 			final IllegalStateException exception = assertThrows(IllegalStateException.class,
-					() -> controlComponentPublicKeysConfigService.load(TOO_MANY_ELECTION_EVENT_ID));
+					() -> controlComponentPublicKeysConfigService.loadOrderByNodeId(TOO_MANY_ELECTION_EVENT_ID));
 
 			final String errorMessage = String.format("Wrong number of control component public keys payloads. [required node ids: %s, found: %s]",
 					NODE_IDS, Arrays.asList(1, 2, 3, 4, 4));
@@ -127,7 +125,7 @@ class ControlComponentPublicKeysConfigServiceTest {
 			when(signatureKeystore.verifySignature(any(), any(), any(), any())).thenReturn(false);
 
 			final InvalidPayloadSignatureException exception = assertThrows(InvalidPayloadSignatureException.class,
-					() -> controlComponentPublicKeysConfigService.load(ELECTION_EVENT_ID));
+					() -> controlComponentPublicKeysConfigService.loadOrderByNodeId(ELECTION_EVENT_ID));
 
 			final String errorMessage = String.format(
 					"Signature of payload %s is invalid. [electionEventId: %s, nodeId: %s]",

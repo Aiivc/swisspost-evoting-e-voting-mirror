@@ -64,14 +64,14 @@ public class SetupComponentEvotingPrintService {
 	public void generate(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		LOGGER.debug("Generating setup component evoting print... [electionEventId: {}]", electionEventId);
+		LOGGER.info("Generating setup component evoting print... [electionEventId: {}]", electionEventId);
 
+		// Gathering all data to generate evoting print file
 		final Configuration configuration = setupComponentConfigConfigService.load(electionEventId);
-		final List<VoterPrintingData> printingDataLines = voterPrintingDataService.loadAll(electionEventId);
+		final Map<String, VoterPrintingData> voterPrintingDataMap = voterPrintingDataService.loadAll(electionEventId);
 		final Map<String, PrimesMappingTable> primesMappingTableMap = primesMappingTableService.loadAll(electionEventId);
-
 		final List<String> verificationCardSetIds = new ArrayList<>(primesMappingTableMap.keySet());
-		final Map<String, Ballot> ballotMap = verificationCardSetIds.stream()
+		final Map<String, Ballot> ballotMap = verificationCardSetIds.stream().parallel()
 				.map(verificationCardSetId -> {
 					final String ballotBoxId = votingCardSetConfigService.getBallotBoxIdFromVerificationCardSetId(verificationCardSetId);
 					final String ballotId = ballotBoxService.getBallotId(ballotBoxId);
@@ -82,7 +82,8 @@ public class SetupComponentEvotingPrintService {
 						VerificationCardSetBallot::ballot
 				));
 
-		final VotingCardList votingCardList = VotingCardListMapper.toVotingCardList(configuration, printingDataLines, primesMappingTableMap,
+		// Map data to the voting card list
+		final VotingCardList votingCardList = VotingCardListMapper.toVotingCardList(configuration, voterPrintingDataMap, primesMappingTableMap,
 				ballotMap);
 
 		setupComponentEvotingPrintFileRepository.save(electionEventId, votingCardList);

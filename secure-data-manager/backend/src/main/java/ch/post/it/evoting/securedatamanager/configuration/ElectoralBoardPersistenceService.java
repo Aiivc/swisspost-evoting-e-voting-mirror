@@ -52,31 +52,19 @@ public class ElectoralBoardPersistenceService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardPersistenceService.class);
 
-	private final VotingCardSetRepository votingCardSetRepository;
-	private final BallotBoxRepository ballotBoxRepository;
-	private final BallotConfigService ballotConfigService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
 	private final ElectionEventService electionEventService;
-	private final PrimesMappingTableService primesMappingTableService;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
 
 	public ElectoralBoardPersistenceService(
-			final VotingCardSetRepository votingCardSetRepository,
-			final BallotBoxRepository ballotBoxRepository,
-			final BallotConfigService ballotConfigService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
 			final ElectionEventService electionEventService,
-			final PrimesMappingTableService primesMappingTableService,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig,
 			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
-		this.votingCardSetRepository = votingCardSetRepository;
-		this.ballotBoxRepository = ballotBoxRepository;
-		this.ballotConfigService = ballotConfigService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
 		this.electionEventService = electionEventService;
-		this.primesMappingTableService = primesMappingTableService;
 		this.signatureKeystoreServiceSdmConfig = signatureKeystoreServiceSdmConfig;
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
 	}
@@ -97,8 +85,8 @@ public class ElectoralBoardPersistenceService {
 	 */
 	public void persist(final String electionEventId, final List<ControlComponentPublicKeys> controlComponentPublicKeys,
 			final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey, final ElGamalMultiRecipientPublicKey electionPublicKey,
-			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey, GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
-			final List<byte[]> electoralBoardMembersHashes) {
+			final ElGamalMultiRecipientPublicKey electoralBoardPublicKey, final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs,
+			final List<byte[]> electoralBoardMembersHashes, final List<VerificationCardSetContext> verificationCardSetContexts) {
 
 		validateUUID(electionEventId);
 		checkNotNull(controlComponentPublicKeys);
@@ -114,8 +102,6 @@ public class ElectoralBoardPersistenceService {
 		electoralBoardHashesPayloadService.save(electoralBoardHashesPayload);
 
 		LOGGER.info("Electoral board hashes payload successfully persisted. [electionEventId: {}]", electionEventId);
-
-		final List<VerificationCardSetContext> verificationCardSetContexts = buildVerificationCardSetContexts(electionEventId);
 
 		final LocalDateTime startTime = electionEventService.getDateFrom(electionEventId);
 		final LocalDateTime finishTime = electionEventService.getDateTo(electionEventId);
@@ -163,36 +149,6 @@ public class ElectoralBoardPersistenceService {
 					String.format("Failed to generate payload signature. [%s, %s]", payload.getClass().getName(), additionalContextData));
 		}
 
-	}
-
-	private List<VerificationCardSetContext> buildVerificationCardSetContexts(final String electionEventId) {
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
-
-		return votingCardSetIds.stream()
-				.map(votingCardSetId -> {
-					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
-					final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
-					final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
-					final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
-
-					final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
-					final int numberOfWriteInFields = new CombinedCorrectnessInformation(ballot).getTotalNumberOfWriteInOptions();
-					final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
-					final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
-
-					final int numberOfVotingCards;
-					try {
-						numberOfVotingCards = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
-					} catch (final ResourceNotFoundException e) {
-						throw new IllegalStateException(
-								String.format("Number of voting cards not found. [electionEventId: %s, votingCardSetId: %s]", electionEventId,
-										votingCardSetId));
-					}
-
-					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields,
-							numberOfVotingCards, gracePeriod, primesMappingTable);
-				})
-				.toList();
 	}
 
 }

@@ -129,7 +129,7 @@ class PrimesMappingTableFileRepository {
 		final List<Path> verificationCarSetIdPaths;
 		final Path primesMappingTablesPath = pathResolver.resolvePrimesMappingTablesPath(electionEventId);
 
-		try (final Stream<Path> paths = Files.walk(primesMappingTablesPath, 1)) {
+		try (final Stream<Path> paths = Files.walk(primesMappingTablesPath, 1).parallel()) {
 			verificationCarSetIdPaths = paths
 					.filter(path -> !primesMappingTablesPath.equals(path))
 					.filter(Files::isDirectory)
@@ -140,7 +140,7 @@ class PrimesMappingTableFileRepository {
 							primesMappingTablesPath), e);
 		}
 
-		return verificationCarSetIdPaths.stream()
+		return verificationCarSetIdPaths.stream().parallel()
 				.map(verificationCarSetIdPath -> findByVerificationCardSetId(electionEventId,
 						verificationCarSetIdPath.getFileName().toString()))
 				.flatMap(Optional::stream)

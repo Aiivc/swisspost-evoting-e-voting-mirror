@@ -170,6 +170,7 @@
 		"Precompute": "Precompute",
 		"Print file generation": "Generate print file",
 		"Print file generation button hint": "All voting card set must be signed",
+		"Print file generation in progress": "Print file generation in progress",
 		"Print file generation started": "Print file generation started",
 		"Print file generation success": "Print file successfully generated",
 		"Queued...": "Queued...",

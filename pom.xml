@@ -5,7 +5,7 @@
 
 	<groupId>ch.post.it.evoting</groupId>
 	<artifactId>evoting</artifactId>
-	<version>1.1.0.0</version>
+	<version>1.1.1.0</version>
 	<packaging>pom</packaging>
 	<name>evoting</name>
 
@@ -49,7 +49,7 @@
 		<spring-boot-maven-plugin.version>2.7.0</spring-boot-maven-plugin.version>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.build.outputTimestamp>2022-10-27T18:56:57+02:00</project.build.outputTimestamp>
+		<project.build.outputTimestamp>2022-11-03T16:47:58+02:00</project.build.outputTimestamp>
 		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
 		<!-- Sonar -->

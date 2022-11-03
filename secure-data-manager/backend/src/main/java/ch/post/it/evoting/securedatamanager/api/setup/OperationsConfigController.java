@@ -46,7 +46,6 @@ public class OperationsConfigController {
 		validateUUID(electionEventId);
 
 		setupComponentEvotingPrintService.generate(electionEventId);
-
 		return new ResponseEntity<>(HttpStatus.OK);
 	}
 

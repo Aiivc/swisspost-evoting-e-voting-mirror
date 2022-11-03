@@ -20,7 +20,6 @@ import java.nio.CharBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.security.PrivateKey;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -98,6 +97,8 @@ public class ElectoralBoardConfigService {
 
 		final List<byte[]> hashes = hashElectoralBoardMembersPasswords(passwords);
 
+		LOGGER.debug("Hashed electoral board members passwords. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId, electoralAuthorityId);
+
 		electoralBoardConstitutionService.constitute(electionEventId, passwords, hashes);
 
 		if (updateElectoralAuthorityStatus(electoralAuthorityId)) {
@@ -121,9 +122,11 @@ public class ElectoralBoardConfigService {
 	 */
 	private List<byte[]> hashElectoralBoardMembersPasswords(final List<char[]> electoralBoardMembersPasswords) {
 		checkNotNull(electoralBoardMembersPasswords);
-		final List<byte[]> hashedPasswords = new ArrayList<>();
-		electoralBoardMembersPasswords.forEach(pw -> hashedPasswords.add(hashEBPassword(pw)));
-		return hashedPasswords.stream().map(byte[]::clone).toList();
+
+		return electoralBoardMembersPasswords.stream().parallel()
+				.map(this::hashEBPassword)
+				.map(byte[]::clone)
+				.toList();
 	}
 
 	/**
@@ -186,7 +189,7 @@ public class ElectoralBoardConfigService {
 		final String status;
 		try {
 			status = loadElectoralAuthorityJsonObject(electoralAuthorityId).getString("status");
-		} catch (ResourceNotFoundException e) {
+		} catch (final ResourceNotFoundException e) {
 			LOGGER.warn(String.format("Could not load the electoral authority JSON object. [electoralAuthorityId: %s]", electoralAuthorityId), e);
 			return false;
 		}

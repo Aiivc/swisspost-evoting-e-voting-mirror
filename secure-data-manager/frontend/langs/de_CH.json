@@ -170,6 +170,7 @@
 		"Precompute": "Vorab berechnen",
 		"Print file generation": "DE: Generate print file",
 		"Print file generation button hint": "DE: All voting card set must be signed",
+		"Print file generation in progress": "DE: Print file generation in progress",
 		"Print file generation started": "DE: Print file generation started",
 		"Print file generation success": "DE: Print file successfully generated",
 		"Queued...": "In der Warteschleife ...",

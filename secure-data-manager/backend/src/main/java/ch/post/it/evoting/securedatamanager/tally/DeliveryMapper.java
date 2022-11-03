@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.tally;
 
 import static com.google.common.base.Preconditions.checkState;
-import static org.swisspush.supermachine.BeanScanner.from;
 
 import java.math.BigInteger;
 import java.time.LocalDateTime;
@@ -71,6 +70,7 @@ import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardQuestionType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.TiebreakAnswerType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VariantBallotType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotBoxType;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotElectionType;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.BallotVoteType;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.DomainOfInfluenceType;
@@ -194,11 +194,17 @@ public interface DeliveryMapper {
 	private VotingCardsInformationType mapToVotingCardsInformationType(final String countingCircleIdentification, final Results results) {
 
 		final BigInteger countOfReceivedValidVotingCardsTotal = BigInteger.valueOf(
-				from(results)
-						.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType.class)
+				results.getBallotsBox().stream().parallel()
+						.map(BallotBoxType::getCountingCircle)
+						.flatMap(Collection::stream)
 						.filter(countingCircleType -> countingCircleType.getCountingCircleIdentification().equals(countingCircleIdentification))
-						.find(BallotVoteType.class).stream()
-						.count());
+						.map(ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType::getDomainOfInfluence)
+						.flatMap(Collection::stream)
+						.map(DomainOfInfluenceType::getVote)
+						.flatMap(Collection::stream)
+						.map(ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType::getBallot)
+						.mapToLong(Collection::size)
+						.sum());
 
 		return new VotingCardsInformationType()
 				.withCountOfReceivedValidVotingCardsTotal(countOfReceivedValidVotingCardsTotal)
@@ -263,15 +269,18 @@ public interface DeliveryMapper {
 
 		final List<ListType> listTypes = electionInformationType.getList();
 
-		final List<BallotElectionType> ballotElectionTypes = from(results)
-				.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType.class)
+		final List<BallotElectionType> ballotElectionTypes = results.getBallotsBox().stream().parallel()
+				.map(BallotBoxType::getCountingCircle)
+				.flatMap(Collection::stream)
 				.filter(countingCircleType -> countingCircleType.getCountingCircleIdentification().equals(countingCircleIdentification))
-				.find(DomainOfInfluenceType.class)
-				.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification()
-						.equals(domainOfInfluenceIdentification))
-				.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.ElectionType.class)
+				.map(ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType::getDomainOfInfluence)
+				.flatMap(Collection::stream)
+				.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification().equals(domainOfInfluenceIdentification))
+				.map(DomainOfInfluenceType::getElection)
+				.flatMap(Collection::stream)
 				.filter(et -> et.getElectionIdentification().equals(electionIdentification))
-				.find(BallotElectionType.class).stream()
+				.map(ch.post.it.evoting.domain.xmlns.evotingdecrypt.ElectionType::getBallot)
+				.flatMap(Collection::stream)
 				.toList();
 
 		final List<BallotElectionTypeExtended> ballotElectionTypesExtended = toBallotElectionTypeExtended(ballotElectionTypes, listTypes);
@@ -783,14 +792,18 @@ public interface DeliveryMapper {
 	private BallotResultType mapToBallotResultType(final BallotType ballotType, final Results results,
 			final String countingCircleIdentification, final String domainOfInfluenceIdentification, final String voteIdentification) {
 
-		final List<BallotVoteType> allBallotVoteTypes = from(results)
-				.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType.class)
+		final List<BallotVoteType> allBallotVoteTypes = results.getBallotsBox().stream().parallel()
+				.map(BallotBoxType::getCountingCircle)
+				.flatMap(Collection::stream)
 				.filter(countingCircleType -> countingCircleType.getCountingCircleIdentification().equals(countingCircleIdentification))
-				.find(DomainOfInfluenceType.class)
+				.map(ch.post.it.evoting.domain.xmlns.evotingdecrypt.CountingCircleType::getDomainOfInfluence)
+				.flatMap(Collection::stream)
 				.filter(domainOfInfluenceType -> domainOfInfluenceType.getDomainOfInfluenceIdentification().equals(domainOfInfluenceIdentification))
-				.find(ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType.class)
+				.map(DomainOfInfluenceType::getVote)
+				.flatMap(Collection::stream)
 				.filter(voteType -> voteType.getVoteIdentification().equals(voteIdentification))
-				.find(BallotVoteType.class).stream()
+				.map(ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType::getBallot)
+				.flatMap(Collection::stream)
 				.toList();
 
 		final List<String> allAnswersIdentifications = allBallotVoteTypes.stream()

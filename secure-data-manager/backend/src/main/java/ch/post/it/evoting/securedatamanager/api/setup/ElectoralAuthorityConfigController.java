@@ -73,6 +73,9 @@ public class ElectoralAuthorityConfigController {
 		checkNotNull(electoralBoardPasswords);
 		checkArgument(electoralBoardPasswords.size() >= 2);
 
+		LOGGER.info("Received request to constitute electoral board. [electionEventId: {}, electoralAuthorityId: {}]", electionEventId,
+				electoralAuthorityId);
+
 		if (electoralBoardConfigService.constitute(electionEventId, electoralAuthorityId, electoralBoardPasswords)) {
 			return new ResponseEntity<>(HttpStatus.OK);
 		}

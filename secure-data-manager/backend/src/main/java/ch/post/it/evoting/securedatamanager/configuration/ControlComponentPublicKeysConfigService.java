@@ -62,14 +62,16 @@ public class ControlComponentPublicKeysConfigService {
 	 *                                   </ul>
 	 */
 	@Cacheable("controlComponentPublicKeys")
-	public List<ControlComponentPublicKeys> load(final String electionEventId) {
+	public List<ControlComponentPublicKeys> loadOrderByNodeId(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final List<ControlComponentPublicKeysPayload> controlComponentPublicKeysPayloads =
 				controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(electionEventId);
 
+		LOGGER.debug("Retrieved all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
+
 		// Ensure we received all payloads corresponds to the node ids.
-		final List<Integer> payloadsNodeIds = controlComponentPublicKeysPayloads.stream()
+		final List<Integer> payloadsNodeIds = controlComponentPublicKeysPayloads.stream().parallel()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.map(ControlComponentPublicKeys::nodeId)
 				.toList();
@@ -82,9 +84,9 @@ public class ControlComponentPublicKeysConfigService {
 		controlComponentPublicKeysPayloads
 				.forEach(controlComponentPublicKeysPayload -> validateSignature(controlComponentPublicKeysPayload, electionEventId));
 
-		LOGGER.info("Signature of all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
+		LOGGER.debug("Signature of all control component public keys payloads are valid. [electionEventId: {}]", electionEventId);
 
-		return controlComponentPublicKeysPayloads.stream()
+		return controlComponentPublicKeysPayloads.stream().parallel()
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.sorted(Comparator.comparingInt(ControlComponentPublicKeys::nodeId))
 				.toList();

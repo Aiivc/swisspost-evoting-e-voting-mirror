@@ -100,7 +100,7 @@ public class PrimesMappingTableService {
 					String.format("Map of verificationCardSetIds and primes mapping tables not found. [electionEventId: %s]", electionEventId));
 		}
 
-		final Map<String, PrimesMappingTable> primesMappingTableMap = primesMappingTableFileEntities.stream()
+		final Map<String, PrimesMappingTable> primesMappingTableMap = primesMappingTableFileEntities.stream().parallel()
 				.collect(Collectors.toMap(
 						PrimesMappingTableFileEntity::verificationCardSetId,
 						PrimesMappingTableFileEntity::primesMappingTable

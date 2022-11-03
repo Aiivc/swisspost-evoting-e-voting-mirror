@@ -11,8 +11,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collection;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
 import com.fasterxml.jackson.databind.MappingIterator;
@@ -39,14 +42,15 @@ public class VoterPrintingDataService {
 	}
 
 	/**
-	 * Loads all the voter printing data corresponding to the given election event id.
+	 * Loads a map of voterId and voter printing data corresponding to the given election event id.
 	 *
 	 * @param electionEventId the corresponding election event id.
-	 * @return the list of voter printing data.
+	 * @return the map of voterId and voter printing data.
 	 * @throws FailedValidationException if {@code electionEventId} is invalid.
 	 * @throws IllegalStateException     if no voter printing data is found for the given id.
 	 */
-	public List<VoterPrintingData> loadAll(final String electionEventId) {
+	@Cacheable("AllVoterPrintingData")
+	public Map<String, VoterPrintingData> loadAll(final String electionEventId) {
 		validateUUID(electionEventId);
 
 		final List<Path> votingCarSetIdPaths;
@@ -62,11 +66,11 @@ public class VoterPrintingDataService {
 					String.format("Unable to find voter printing data. [electionEventId: %s, path: %s]", electionEventId, printingPath), e);
 		}
 
-		return votingCarSetIdPaths.stream()
+		return votingCarSetIdPaths.stream().parallel()
 				.map(votingCarSetIdPath -> votingCarSetIdPath.resolve(PRINTING_DATA_FILE))
 				.map(this::readPrintingDataFile)
 				.flatMap(Collection::stream)
-				.toList();
+				.collect(Collectors.toMap(VoterPrintingData::voterId, voterPrintingData -> voterPrintingData));
 	}
 
 	private List<VoterPrintingData> readPrintingDataFile(final Path printingDataFilePath) {

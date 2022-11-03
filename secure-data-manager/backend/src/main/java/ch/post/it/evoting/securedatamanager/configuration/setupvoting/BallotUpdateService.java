@@ -7,14 +7,15 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
-import static org.swisspush.supermachine.BeanScanner.from;
 
 import java.io.IOException;
 import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Stream;
 
@@ -39,6 +40,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationEx
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidatePositionType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.ElectionInformationType;
@@ -48,6 +50,9 @@ import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardBallotType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.StandardQuestionType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.TieBreakQuestionType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.TiebreakAnswerType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VariantBallotType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteInformationType;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType;
 import ch.post.it.evoting.securedatamanager.EncryptionParametersPayloadService;
 
 /**
@@ -172,31 +177,47 @@ public class BallotUpdateService {
 
 		final String emptyAnswerType = "EMPTY";
 
+		final List<BallotType> ballotTypeList = configuration.getContest().getVoteInformation().stream().parallel()
+				.map(VoteInformationType::getVote)
+				.map(VoteType::getBallot)
+				.flatMap(Collection::stream)
+				.toList();
+
 		return Stream.concat(
 				Stream.concat(
 						// Standard Question
-						from(configuration.getContest())
-								.find(StandardBallotType.class)
+						ballotTypeList.stream().parallel()
+								.map(BallotType::getStandardBallot)
+								.filter(Objects::nonNull)
 								.filter(standardBallotType -> standardBallotType.getQuestionIdentification().equals(aliasOfRelatedAttribute))
-								.find(StandardAnswerType.class)
-								.filter(standardAnswerType -> emptyAnswerType.equals(standardAnswerType.getStandardAnswerType())).stream()
+								.map(StandardBallotType::getAnswer)
+								.flatMap(Collection::stream)
+								.filter(standardAnswerType -> emptyAnswerType.equals(standardAnswerType.getStandardAnswerType()))
 								.map(StandardAnswerType::getAnswerIdentification),
 
 						// Variant Question
-						from(configuration.getContest())
-								.find(StandardQuestionType.class)
+						ballotTypeList.stream().parallel()
+								.map(BallotType::getVariantBallot)
+								.filter(Objects::nonNull)
+								.map(VariantBallotType::getStandardQuestion)
+								.flatMap(Collection::stream)
 								.filter(standardQuestionType -> standardQuestionType.getQuestionIdentification().equals(aliasOfRelatedAttribute))
-								.find(StandardAnswerType.class)
-								.filter(standardAnswerType -> emptyAnswerType.equals(standardAnswerType.getStandardAnswerType())).stream()
+								.map(StandardQuestionType::getAnswer)
+								.flatMap(Collection::stream)
+								.filter(standardAnswerType -> emptyAnswerType.equals(standardAnswerType.getStandardAnswerType()))
 								.map(StandardAnswerType::getAnswerIdentification)
 				),
 
 				// Tie-break Question
-				from(configuration.getContest())
-						.find(TieBreakQuestionType.class)
+				ballotTypeList.stream().parallel()
+						.map(BallotType::getVariantBallot)
+						.filter(Objects::nonNull)
+						.map(VariantBallotType::getTieBreakQuestion)
+						.flatMap(Collection::stream)
 						.filter(tieBreakQuestionType -> tieBreakQuestionType.getQuestionIdentification().equals(aliasOfRelatedAttribute))
-						.find(TiebreakAnswerType.class)
-						.filter(tiebreakAnswerType -> tiebreakAnswerType.getStandardQuestionReference() == null).stream()
+						.map(TieBreakQuestionType::getAnswer)
+						.flatMap(Collection::stream)
+						.filter(tiebreakAnswerType -> tiebreakAnswerType.getStandardQuestionReference() == null)
 						.map(TiebreakAnswerType::getAnswerIdentification)
 
 		).collect(MoreCollectors.onlyElement());

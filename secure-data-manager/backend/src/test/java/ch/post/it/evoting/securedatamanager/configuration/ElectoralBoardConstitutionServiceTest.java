@@ -142,7 +142,7 @@ class ElectoralBoardConstitutionServiceTest {
 				.map(ControlComponentPublicKeysPayload::getControlComponentPublicKeys)
 				.toList();
 
-		when(controlComponentPublicKeysConfigServiceMock.load(ELECTION_EVENT_ID)).thenReturn(controlComponentPublicKeysList);
+		when(controlComponentPublicKeysConfigServiceMock.loadOrderByNodeId(ELECTION_EVENT_ID)).thenReturn(controlComponentPublicKeysList);
 		when(votingCardSetRepositoryMock.findAllVotingCardSetIds(any())).thenReturn(Collections.singletonList("1"));
 
 		when(votingCardSetRepositoryMock.getVerificationCardSetId(any())).thenReturn(VERIFICATION_CARD_SET_ID);
@@ -185,15 +185,15 @@ class ElectoralBoardConstitutionServiceTest {
 				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
 		when(primesMappingTableServiceMock.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
 
-		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(votingCardSetRepositoryMock,
-				ballotBoxRepositoryMock, ballotConfigServiceMock, electionEventContextPayloadService, electionEventServiceMock,
-				primesMappingTableServiceMock, signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
+		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(
+				electionEventContextPayloadService, electionEventServiceMock,
+				signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
 				GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM, SETUP_TALLY_EB_ALGORITHM, electoralBoardPersistenceService,
 				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, votingCardSetRepositoryMock,
-				ballotBoxRepositoryMock, ballotConfigServiceMock);
+				ballotBoxRepositoryMock, ballotConfigServiceMock, primesMappingTableServiceMock);
 	}
 
 	@Test

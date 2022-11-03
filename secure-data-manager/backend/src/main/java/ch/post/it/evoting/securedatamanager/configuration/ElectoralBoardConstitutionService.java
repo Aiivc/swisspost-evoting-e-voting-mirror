@@ -20,6 +20,8 @@ import com.google.common.base.Preconditions;
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
+import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -32,6 +34,7 @@ import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyE
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
+import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -47,6 +50,7 @@ public class ElectoralBoardConstitutionService {
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final BallotConfigService ballotConfigService;
+	private final PrimesMappingTableService primesMappingTableService;
 
 	public ElectoralBoardConstitutionService(
 			final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
@@ -56,7 +60,8 @@ public class ElectoralBoardConstitutionService {
 			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final BallotBoxRepository ballotBoxRepository,
-			final BallotConfigService ballotConfigService) {
+			final BallotConfigService ballotConfigService,
+			final PrimesMappingTableService primesMappingTableService) {
 		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
 		this.genVerCardSetKeysAlgorithm = genVerCardSetKeysAlgorithm;
 		this.setupTallyEBAlgorithm = setupTallyEBAlgorithm;
@@ -65,6 +70,7 @@ public class ElectoralBoardConstitutionService {
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.ballotConfigService = ballotConfigService;
+		this.primesMappingTableService = primesMappingTableService;
 	}
 
 	/**
@@ -82,21 +88,27 @@ public class ElectoralBoardConstitutionService {
 		validateUUID(electionEventId);
 		checkNotNull(electoralBoardMembersPasswords);
 		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
-		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
-		passwords.forEach(Preconditions::checkNotNull);
+		final List<char[]> passwords = electoralBoardMembersPasswords.stream().parallel().map(char[]::clone).toList();
+		passwords.stream().parallel().forEach(Preconditions::checkNotNull);
 		checkArgument(passwords.size() >= 2);
+
 		// Wipe the passwords after usage
-		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
+		electoralBoardMembersPasswords.stream().parallel().forEach(pw -> Arrays.fill(pw, '0'));
 
 		checkNotNull(electoralBoardMembersHashes);
-		electoralBoardMembersHashes.forEach(Preconditions::checkNotNull);
-		final List<byte[]> passwordHashes = checkNotNull(electoralBoardMembersHashes).stream().map(byte[]::clone).toList();
-		passwordHashes.forEach(Preconditions::checkNotNull);
-		passwordHashes.forEach(hash -> checkArgument(hash.length > 0));
+		electoralBoardMembersHashes.stream().parallel().forEach(Preconditions::checkNotNull);
+		final List<byte[]> passwordHashes = checkNotNull(electoralBoardMembersHashes).stream().parallel().map(byte[]::clone).toList();
+		passwordHashes.stream().parallel().forEach(Preconditions::checkNotNull);
+		passwordHashes.stream().parallel().forEach(hash -> checkArgument(hash.length > 0));
 
 		checkArgument(passwords.size() == passwordHashes.size());
 
-		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.load(electionEventId);
+		LOGGER.debug("Loading control component public keys... [electionEventId: {}]", electionEventId);
+
+		final List<ControlComponentPublicKeys> controlComponentPublicKeys = controlComponentPublicKeysConfigService.loadOrderByNodeId(
+				electionEventId);
+
+		LOGGER.debug("Loaded control component public keys. [electionEventId: {}]", electionEventId);
 
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrjChoiceReturnCodesEncryptionPublicKeys = controlComponentPublicKeys.stream()
 				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey)
@@ -117,30 +129,33 @@ public class ElectoralBoardConstitutionService {
 				.map(ControlComponentPublicKeys::ccmjSchnorrProofs)
 				.collect(GroupVector.toGroupVector());
 
-		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
-		final List<CombinedCorrectnessInformation> combinedCorrectnessInformations = votingCardSetIds.stream()
-				.map(votingCardSetId -> {
-					final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
-					final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
-					final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
-					return new CombinedCorrectnessInformation(ballot);
-				})
-				.toList();
-		final int maximumNumberOfWriteIns = combinedCorrectnessInformations.stream()
-				.mapToInt(CombinedCorrectnessInformation::getTotalNumberOfWriteInOptions)
+		LOGGER.debug("Building Verification Card Set Contexts... [electionEventId: {}]", electionEventId);
+
+		final List<VerificationCardSetContext> verificationCardSetContexts = buildVerificationCardSetContexts(electionEventId);
+
+		LOGGER.debug("Built Verification Card Set Contexts. [electionEventId: {}]", electionEventId);
+
+		final int maximumNumberOfWriteIns = verificationCardSetContexts.stream().parallel()
+				.mapToInt(VerificationCardSetContext::numberOfWriteInFields)
 				.max()
 				.orElseThrow(IllegalArgumentException::new);
+
+		LOGGER.debug("Performing Setup Tally EB algorithm... [electionEventId: {}]", electionEventId);
 
 		final SetupTallyEBOutput setupTallyEBOutput =
 				setupTallyEBAlgorithm.setupTallyEB(
 						new SetupTallyEBInput(ccmElectionPublicKeys, ccmjSchnorrProofs, maximumNumberOfWriteIns, passwords), electionEventId);
 
+		LOGGER.debug("Setup Tally EB algorithm successfully performed. [electionEventId: {}]", electionEventId);
+
 		final ElGamalMultiRecipientPublicKey electionPublicKey = setupTallyEBOutput.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupTallyEBOutput.getElectoralBoardPublicKey();
 		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = setupTallyEBOutput.getElectoralBoardSchnorrProofs();
 
+		LOGGER.debug("Persisting Electoral Board... [electionEventId: {}]", electionEventId);
+
 		electoralBoardPersistenceService.persist(electionEventId, controlComponentPublicKeys, choiceReturnCodesEncryptionPublicKey, electionPublicKey,
-				electoralBoardPublicKey, electoralBoardSchnorrProofs, passwordHashes);
+				electoralBoardPublicKey, electoralBoardSchnorrProofs, passwordHashes, verificationCardSetContexts);
 
 		LOGGER.info("Electoral board successfully constituted and persisted. [electionEventId: {}]", electionEventId);
 
@@ -149,6 +164,47 @@ public class ElectoralBoardConstitutionService {
 
 		LOGGER.info("Successfully generated and persisted setup component verification card keystores payloads. [electionEventId: {}]",
 				electionEventId);
+	}
+
+
+	/**
+	 * Builds the list of {@link VerificationCardSetContext} for the given election event id.
+	 *
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @return the list of {@link VerificationCardSetContext}.
+	 * @throws NullPointerException      if the input is null.
+	 * @throws FailedValidationException if the input is not a valid UUID.
+	 */
+	private List<VerificationCardSetContext> buildVerificationCardSetContexts(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		final List<String> votingCardSetIds = votingCardSetRepository.findAllVotingCardSetIds(electionEventId);
+
+		return votingCardSetIds.stream().parallel()
+				.map(votingCardSetId -> {
+					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
+					final String ballotBoxId = votingCardSetRepository.getBallotBoxId(votingCardSetId);
+					final String ballotId = ballotBoxRepository.getBallotId(ballotBoxId);
+					final Ballot ballot = ballotConfigService.getBallot(electionEventId, ballotId);
+
+					final boolean testBallotBox = ballotBoxRepository.isTestBallotBox(ballotBoxId);
+					final int numberOfWriteInFields = new CombinedCorrectnessInformation(ballot).getTotalNumberOfWriteInOptions();
+					final int gracePeriod = ballotBoxRepository.getGracePeriod(ballotBoxId);
+					final PrimesMappingTable primesMappingTable = primesMappingTableService.load(electionEventId, verificationCardSetId);
+
+					final int numberOfVotingCards;
+					try {
+						numberOfVotingCards = votingCardSetRepository.getNumberOfVotingCards(electionEventId, votingCardSetId);
+					} catch (final ResourceNotFoundException e) {
+						throw new IllegalStateException(
+								String.format("Number of voting cards not found. [electionEventId: %s, votingCardSetId: %s]", electionEventId,
+										votingCardSetId));
+					}
+
+					return new VerificationCardSetContext(verificationCardSetId, ballotBoxId, testBallotBox, numberOfWriteInFields,
+							numberOfVotingCards, gracePeriod, primesMappingTable);
+				})
+				.toList();
 	}
 
 }

@@ -119,10 +119,12 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
 
 		final List<SetupComponentVerificationCardKeystoresPayload> setupComponentVerificationCardKeystoresPayloads = votingCardSetIds.stream()
+				.parallel()
 				.map(votingCardSetId -> {
 					final String verificationCardSetId = votingCardSetRepository.getVerificationCardSetId(votingCardSetId);
 
 					final VerificationCardSetContext verificationCardSetContext = electionEventContext.verificationCardSetContexts().stream()
+							.parallel()
 							.filter(vcsContext -> vcsContext.verificationCardSetId().equals(verificationCardSetId))
 							.collect(MoreCollectors.onlyElement());
 
@@ -139,7 +141,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 					final SetupComponentTallyDataPayload setupComponentTallyDataPayload = loadSetupComponentTallyDataPayload(electionEventId,
 							verificationCardSetId);
 					final List<String> verificationCardIds = setupComponentTallyDataPayload.getVerificationCardIds();
-					final List<VerificationCardSecretKey> verificationCardSecretKeysList = verificationCardIds.stream()
+					final List<VerificationCardSecretKey> verificationCardSecretKeysList = verificationCardIds.stream().parallel()
 							.map(verificationCardId -> verificationCardSecretKeyService.load(electionEventId, verificationCardSetId,
 									verificationCardId))
 							.toList();
@@ -149,7 +151,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 							.flatMap(Collection::stream)
 							.collect(toGroupVector());
 
-					final List<String> startVotingKeys = verificationCardIds.stream()
+					final List<String> startVotingKeys = verificationCardIds.stream().parallel()
 							.map(verificationCardId -> startVotingKeyService.load(electionEventId, verificationCardSetId, verificationCardId))
 							.toList();
 
@@ -169,22 +171,28 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
 					final GenCredDatInput genCredDatInput = new GenCredDatInput(verificationCardIds, verificationCardSecretKeys, startVotingKeys);
 
+					LOGGER.debug("Performing GenCredDat algorithm... [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+							verificationCardSetId);
+
 					final GenCredDatOutput genCredDatOutput = genCredDatAlgorithm.genCredDat(genCredDatContext, genCredDatInput);
+
+					LOGGER.debug("GenCredDat algorithm successfully performed. [electionEventId: {}, verificationCardSetId: {}]", electionEventId,
+							verificationCardSetId);
 
 					return createSetupComponentVerificationCardKeystoresPayload(electionEventId, verificationCardSetId, verificationCardIds,
 							genCredDatOutput);
 				}).toList();
 
-		setupComponentVerificationCardKeystoresPayloads.forEach(setupComponentVerificationCardKeystoresPayloadService::save);
+		setupComponentVerificationCardKeystoresPayloads.stream().parallel().forEach(setupComponentVerificationCardKeystoresPayloadService::save);
 
-		LOGGER.info("Generated ans saved setup component verification card keystores payloads. [electionEventId: {}]", electionEventId);
+		LOGGER.info("Generated and saved setup component verification card keystores payloads. [electionEventId: {}]", electionEventId);
 
 		return setupComponentVerificationCardKeystoresPayloads;
 	}
 
 	private SetupComponentVerificationCardKeystoresPayload createSetupComponentVerificationCardKeystoresPayload(final String electionEventId,
 			final String verificationCardSetId, final List<String> verificationCardIds, final GenCredDatOutput genCredDatOutput) {
-		final List<VerificationCardKeystore> verificationCardKeystores = IntStream.range(0, verificationCardIds.size())
+		final List<VerificationCardKeystore> verificationCardKeystores = IntStream.range(0, verificationCardIds.size()).parallel()
 				.mapToObj(i -> new VerificationCardKeystore(verificationCardIds.get(i), genCredDatOutput.verificationCardKeystores().get(i)))
 				.toList();
 

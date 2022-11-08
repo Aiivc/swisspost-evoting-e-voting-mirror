@@ -6,7 +6,6 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.math.BigInteger;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -294,10 +293,8 @@ public class VotingCardListMapper {
 						candidateListTypes = toCandidateLists(configListType.getCandidatePosition(), primesMappingTable,
 								encodedVotingOptionToChoiceCodeMap);
 					} else {
-						final BigInteger candidateAccumulation = configurationElectionInformationType.getElection().getCandidateAccumulation();
 						candidateListTypes = toCandidateEmptyLists(configListType.getCandidatePosition(), primesMappingTable,
-								encodedVotingOptionToChoiceCodeMap,
-								candidateAccumulation);
+								encodedVotingOptionToChoiceCodeMap);
 					}
 
 					return new ListType()
@@ -348,20 +345,15 @@ public class VotingCardListMapper {
 	}
 
 	private static List<CandidateListType> toCandidateEmptyLists(final List<CandidatePositionType> candidatePositionTypeList,
-			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap,
-			final BigInteger candidateAccumulation) {
+			final PrimesMappingTable primesMappingTable, final Map<Integer, String> encodedVotingOptionToChoiceCodeMap) {
 
 		final List<String> choiceCodesList = getChoiceCodeListFromActualVotingOption(
 				candidatePositionTypeList.get(0).getCandidateListIdentification(), primesMappingTable, encodedVotingOptionToChoiceCodeMap);
 
 		return IntStream.range(0, candidatePositionTypeList.size())
-				.mapToObj(i -> {
-							final int fromIndex = i * candidateAccumulation.intValue();
-							final int toIndex = (i + 1) * candidateAccumulation.intValue();
-							return new CandidateListType()
-									.withCandidateListIdentification(candidatePositionTypeList.get(i).getCandidateListIdentification())
-									.withChoiceCode(choiceCodesList.subList(fromIndex, toIndex));
-						}
+				.mapToObj(i -> new CandidateListType()
+						.withCandidateListIdentification(candidatePositionTypeList.get(i).getCandidateListIdentification())
+						.withChoiceCode(choiceCodesList.get(i))
 				)
 				.toList();
 	}

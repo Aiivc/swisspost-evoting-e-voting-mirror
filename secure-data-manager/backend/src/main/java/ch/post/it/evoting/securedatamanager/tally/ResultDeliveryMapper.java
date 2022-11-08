@@ -175,9 +175,15 @@ public class ResultDeliveryMapper {
 		final Map<IdentificationIds, BallotVoteType> ballotVoteTypes = new HashMap<>();
 		final Map<IdentificationIds, BallotElectionType> ballotElectionTypes = new HashMap<>();
 
+		final List<String> domainOfInfluencesOfBallotBox = ballotBoxType.getCountingCircle().stream().parallel()
+				.map(CountingCircleType::getDomainOfInfluence)
+				.flatMap(Collection::stream)
+				.map(DomainOfInfluenceType::getDomainOfInfluenceIdentification)
+				.toList();
+
 		int currentWriteInIndex = 0;
 		for (final String answer : listOfActualSelectedVotingOptionsPerVoter) {
-			final AnswerAdditionalInformation answerAdditionalInformation = getAnswerAdditionalInformation(contestType, answer);
+			final AnswerAdditionalInformation answerAdditionalInformation = getAnswerAdditionalInformation(contestType, domainOfInfluencesOfBallotBox, answer);
 
 			switch (answerAdditionalInformation.type) {
 			case VOTE_IDENTIFICATION -> {
@@ -259,7 +265,7 @@ public class ResultDeliveryMapper {
 	}
 
 	private static AnswerAdditionalInformation getAnswerAdditionalInformation(final ContestType contestType,
-			final String actualSelectedVotingOption) {
+			final List<String> domainOfInfluencesOfBallotBox, final String actualSelectedVotingOption) {
 
 		final Optional<AnswerAdditionalInformation> optionalVoteAnswerAdditionalInformation =
 				contestType.getVoteInformation().stream().parallel()
@@ -311,7 +317,7 @@ public class ResultDeliveryMapper {
 			}
 
 			// Write ins candidate value.
-			if (actualSelectedVotingOption.startsWith("WRITE_IN_")) {
+			if (actualSelectedVotingOption.startsWith("WRITE_IN_") && domainOfInfluencesOfBallotBox.contains(domainOfInfluence)) {
 				return new AnswerAdditionalInformation(AnswerAdditionalInformationEnum.WRITE_INS_CANDIDATE_VALUE,
 						new IdentificationIds(domainOfInfluence, electionInformation.getElection().getElectionIdentification()));
 			}

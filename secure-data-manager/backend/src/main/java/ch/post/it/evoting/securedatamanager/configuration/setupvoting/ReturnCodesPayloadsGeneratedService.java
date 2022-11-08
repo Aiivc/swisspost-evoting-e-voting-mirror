@@ -148,7 +148,7 @@ public class ReturnCodesPayloadsGeneratedService {
 		final List<List<String>> shortChoiceReturnCodesList = returnCodesGenerationOutput.getShortChoiceReturnCodes();
 		final List<String> shortVoteCastReturnCodes = returnCodesGenerationOutput.getShortVoteCastReturnCodes();
 
-		final List<VoterReturnCodes> voterReturnCodes = IntStream.range(0, verificationCardIds.size())
+		final List<VoterReturnCodes> voterReturnCodes = IntStream.range(0, verificationCardIds.size()).parallel()
 				.mapToObj(i -> {
 					final List<String> shortChoiceReturnCodes = shortChoiceReturnCodesList.get(i);
 

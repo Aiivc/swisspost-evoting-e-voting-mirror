@@ -62,8 +62,8 @@ public class ElectionEventDataAUResource {
 	private static final String QUERY_PARAMETER_ADMIN_BOARD_ID = "adminBoardId";
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectionEventDataAUResource.class);
 	private final XForwardedForFactory xForwardedForFactory = XForwardedForFactoryImpl.getInstance();
-	private AuthenticationAdminClient authenticationAdminClient;
-	private TrackIdGenerator trackIdGenerator;
+	private final AuthenticationAdminClient authenticationAdminClient;
+	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
 	ElectionEventDataAUResource(AuthenticationAdminClient authenticationAdminClient, TrackIdGenerator trackIdGenerator) {

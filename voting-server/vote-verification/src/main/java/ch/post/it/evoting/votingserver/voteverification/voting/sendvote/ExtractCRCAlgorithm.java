@@ -10,13 +10,10 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.TreeMap;
 
 import javax.inject.Inject;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
@@ -70,7 +67,6 @@ public class ExtractCRCAlgorithm {
 	 *                                       <li>the corresponding ballot is not found.</li>
 	 *                                       <li>the corresponding key is not found in the CMTable.</li>
 	 *                                   </ul>
-	 * @throws JsonProcessingException   if the corresponding ballot cannot be parsed.
 	 */
 	@SuppressWarnings("java:S117")
 	public ExtractCRCOutput extractCRC(final ExtractCRCContext context, final ExtractCRCInput input) throws ResourceNotFoundException {
@@ -123,17 +119,16 @@ public class ExtractCRCAlgorithm {
 
 				final byte[] ctCC_id_i_nonce = Arrays.copyOfRange(ctCC_id_i_combined, split, length);
 
-				final byte[] skcc_id_i = keyDerivation.KDF(lCC_id_i, Collections.emptyList(), KEY_DERIVATION_BYTES_LENGTH);
+				final byte[] skcc_id_i = keyDerivation.KDF(lCC_id_i, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
-				final byte[] CC_id_i_plaintext = symmetric.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce,
-						Collections.emptyList());
+				final byte[] CC_id_i_bytes = symmetric.getPlaintextSymmetric(skcc_id_i, ctCC_id_i_ciphertext, ctCC_id_i_nonce, List.of());
 
-				final String CC_id_i = byteArrayToString(CC_id_i_plaintext);
+				final String CC_id_i = byteArrayToString(CC_id_i_bytes);
 				CC_id.add(CC_id_i);
 			}
 		}
 
-		return new ExtractCRCOutput(CC_id, psi);
+		return new ExtractCRCOutput(CC_id);
 	}
 
 	private Ballot getBallot(final ExtractCRCContext context) throws ResourceNotFoundException {

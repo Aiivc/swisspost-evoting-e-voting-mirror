@@ -34,6 +34,7 @@ import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
+import ch.post.it.evoting.controlcomponents.IdentifierValidator;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -58,6 +59,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	private final ObjectMapper objectMapper;
 	private final RabbitTemplate rabbitTemplate;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final IdentifierValidator identifierValidator;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
@@ -72,6 +74,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 	LongVoteCastReturnCodesShareHashProcessor(
 			final ObjectMapper objectMapper,
 			final RabbitTemplate rabbitTemplate,
+			final IdentifierValidator identifierValidator,
 			final ElectionEventService electionEventService,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
 			final SignatureKeystore<Alias> signatureKeystoreService,
@@ -83,6 +86,7 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		this.rabbitTemplate = rabbitTemplate;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
 		this.electionEventService = electionEventService;
+		this.identifierValidator = identifierValidator;
 		this.signatureKeystoreService = signatureKeystoreService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.createLVCCShareAlgorithm = createLVCCShareAlgorithm;
@@ -111,6 +115,8 @@ public class LongVoteCastReturnCodesShareHashProcessor {
 		final byte[] messageContent = Conversions.stringToByteArray(objectMapper.writeValueAsString(unsignedVotingServerConfirmPayload));
 
 		final ContextIds contextIds = votingServerConfirmPayload.getConfirmationKey().contextIds();
+
+		identifierValidator.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();

@@ -39,6 +39,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
+/**
+ * Tests of GenVerCardSetKeysAlgorithm.
+ */
 @DisplayName("A GenVerCardSetKeysAlgorithm calling genVerCardSetKeys with")
 class GenVerCardSetKeysAlgorithmTest {
 

@@ -7,12 +7,10 @@ import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations
 import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.security.PrivateKey;
 
-import org.jetbrains.annotations.NotNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,17 +21,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentCMTablePayload;
+import ch.post.it.evoting.securedatamanager.commons.ChunkedRequestBodyCreator;
 import ch.post.it.evoting.securedatamanager.services.application.service.KeyStoreService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoteVerificationClient;
 
-import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
-import okhttp3.internal.Util;
-import okio.BufferedSink;
-import okio.Okio;
-import okio.Source;
 import retrofit2.Retrofit;
 
 @Repository
@@ -44,7 +38,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 
 	private final ObjectMapper objectMapper;
 
-	@Value("${voting.portal.enabled:true}")
+	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	@Value("${VV_URL}")
@@ -80,7 +74,7 @@ public class SetupComponentCMTablePayloadUploadRepository {
 					String.format("Failed to serialize SetupComponentCMTablePayload. [electionEventId: %s, verificationCardSetId: %s]",
 							electionEventId, verificationCardSetId), e);
 		}
-		final RequestBody requestBody = createRequestBody(setupComponentCMTablePayloadBytes);
+		final RequestBody requestBody = ChunkedRequestBodyCreator.forJsonPayload(setupComponentCMTablePayloadBytes);
 
 		final retrofit2.Response<ResponseBody> response;
 		try {
@@ -99,29 +93,6 @@ public class SetupComponentCMTablePayloadUploadRepository {
 
 		LOGGER.info("Successfully uploaded setup component CMTable payloads. [electionEventId: {}, verificationCardSetId: {}}]", electionEventId,
 				verificationCardSetId);
-	}
-
-	/**
-	 * Creates a {@link RequestBody} without a content size to enforce chunked transfer encoding.
-	 */
-	private RequestBody createRequestBody(final byte[] setupComponentCMTablePayloadBytes) {
-		return new RequestBody() {
-			@NotNull
-			@Override
-			public MediaType contentType() {
-				return MediaType.get(javax.ws.rs.core.MediaType.APPLICATION_JSON);
-			}
-
-			@Override
-			public void writeTo(
-					@NotNull
-					BufferedSink bufferedSink) throws IOException {
-				try (final Source source = Okio.source(new ByteArrayInputStream(setupComponentCMTablePayloadBytes))) {
-					bufferedSink.writeAll(source);
-					Util.closeQuietly(source);
-				}
-			}
-		};
 	}
 
 	/**

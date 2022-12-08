@@ -68,8 +68,6 @@ public class VotingCardSetDataGeneratorService {
 	private String tenantId;
 	@Value("${credential.auth.certificate.properties}")
 	private String credentialAuthCertificateProperties;
-	@Value("${verification.card.set.certificate.properties}")
-	private String verificationCardSetCertificateProperties;
 	private ExecutorService jobCompletionExecutor;
 
 	public VotingCardSetDataGeneratorService(final VotingCardSetRepository votingCardSetRepository, final BallotBoxRepository ballotBoxRepository,
@@ -173,15 +171,12 @@ public class VotingCardSetDataGeneratorService {
 
 		LOGGER.info("Obtaining certificate properties from the following paths:");
 		LOGGER.info(" {}", credentialAuthCertificateProperties);
-		LOGGER.info(" {}", verificationCardSetCertificateProperties);
 
 		final CreateVotingCardSetCertificatePropertiesContainer createVotingCardSetCertificateProperties = new CreateVotingCardSetCertificatePropertiesContainer();
 
 		final Properties loadedCredentialAuthCertificateProperties = getCertificateParameters(credentialAuthCertificateProperties);
-		final Properties loadedVerificationCardSetCertificateProperties = getCertificateParameters(verificationCardSetCertificateProperties);
 
 		createVotingCardSetCertificateProperties.setCredentialAuthCertificateProperties(loadedCredentialAuthCertificateProperties);
-		createVotingCardSetCertificateProperties.setVerificationCardSetCertificateProperties(loadedVerificationCardSetCertificateProperties);
 
 		LOGGER.info("Obtained certificate properties");
 

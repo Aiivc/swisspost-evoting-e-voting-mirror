@@ -35,6 +35,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
+/**
+ * Tests of DecryptPCCAlgorithm.
+ */
 @DisplayName("DecryptPCCService")
 class DecryptPCCAlgorithmTest extends TestGroupSetup {
 

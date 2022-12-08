@@ -20,6 +20,8 @@ import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.IdentifierValidator;
+import ch.post.it.evoting.controlcomponents.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponents.VerificationCardService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
@@ -46,9 +48,11 @@ public class PartialDecryptService {
 
 	private final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm;
 	private final VerificationCardService verificationCardService;
+	private final IdentifierValidator identifierValidator;
 	private final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm;
 	private final ElectionContextService electionContextService;
 	private final ElectionEventService electionEventService;
+	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final BallotBoxService ballotBoxService;
 
@@ -58,16 +62,20 @@ public class PartialDecryptService {
 	public PartialDecryptService(
 			final VerifyBallotCCRAlgorithm verifyBallotCCRAlgorithm,
 			final VerificationCardService verificationCardService,
+			final IdentifierValidator identifierValidator,
 			final PartialDecryptPCCAlgorithm partialDecryptPCCAlgorithm,
 			final ElectionContextService electionContextService,
 			final ElectionEventService electionEventService,
+			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final BallotBoxService ballotBoxService) {
 		this.verifyBallotCCRAlgorithm = verifyBallotCCRAlgorithm;
 		this.verificationCardService = verificationCardService;
+		this.identifierValidator = identifierValidator;
 		this.partialDecryptPCCAlgorithm = partialDecryptPCCAlgorithm;
 		this.electionContextService = electionContextService;
 		this.electionEventService = electionEventService;
+		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.ballotBoxService = ballotBoxService;
 	}
@@ -84,9 +92,13 @@ public class PartialDecryptService {
 		checkNotNull(encryptedVerifiableVote);
 
 		final ContextIds contextIds = encryptedVerifiableVote.contextIds();
+
+		identifierValidator.validateContextIds(contextIds);
+
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
+
 		final VerificationCardSetEntity verificationCardSetEntity = verificationCardService.getVerificationCardEntity(verificationCardId)
 				.getVerificationCardSetEntity();
 		final BallotBoxEntity ballotBox = ballotBoxService.getBallotBox(verificationCardSetEntity);
@@ -106,10 +118,10 @@ public class PartialDecryptService {
 		final GqElement verificationCardPublicKey = verificationCardService.getVerificationCard(verificationCardId).verificationCardPublicKey()
 				.get(0);
 
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = electionContextService.getChoiceReturnCodesEncryptionPublicKey(
+		final ElGamalMultiRecipientPublicKey choiceReturnCodesEncryptionPublicKey = setupComponentPublicKeysService.getChoiceReturnCodesEncryptionPublicKey(
 				electionEventId);
 
-		final ElGamalMultiRecipientPublicKey electionPublicKey = electionContextService.getElectionPublicKey(electionEventId);
+		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
 
 		final VerifyBallotCCRInput input = new VerifyBallotCCRInput.Builder()
 				.setVerificationCardId(verificationCardId)

@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.List;
+import java.util.stream.IntStream;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,6 +26,7 @@ import ch.post.it.evoting.securedatamanager.services.application.exception.Check
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.IdleStatusService;
 import ch.post.it.evoting.securedatamanager.services.domain.common.IdleState;
+import ch.post.it.evoting.securedatamanager.tally.ElectoralBoardTallyService;
 import ch.post.it.evoting.securedatamanager.tally.mixoffline.MixOfflineFacade;
 
 import io.swagger.annotations.Api;
@@ -42,12 +44,15 @@ public class MixDecryptTallyController {
 
 	private final MixOfflineFacade mixOfflineFacade;
 	private final IdleStatusService idleStatusService;
+	private final ElectoralBoardTallyService electoralBoardTallyService;
 
 	public MixDecryptTallyController(
 			final MixOfflineFacade mixOfflineFacade,
-			final IdleStatusService idleStatusService) {
+			final IdleStatusService idleStatusService,
+			final ElectoralBoardTallyService electoralBoardTallyService) {
 		this.mixOfflineFacade = mixOfflineFacade;
 		this.idleStatusService = idleStatusService;
+		this.electoralBoardTallyService = electoralBoardTallyService;
 	}
 
 	/**
@@ -84,8 +89,13 @@ public class MixDecryptTallyController {
 			validateUUID(ballotBoxId);
 			checkNotNull(electoralBoardPasswords);
 			checkArgument(electoralBoardPasswords.size() >= 2);
-		} catch (final IllegalArgumentException e) {
-			LOGGER.warn("A malformed ID was requested to be mixed");
+
+			IntStream.range(0, electoralBoardPasswords.size())
+					.forEach(memberIndex -> checkArgument(
+							electoralBoardTallyService.verifyElectoralBoardMemberPassword(electionEventId, memberIndex,
+									electoralBoardPasswords.get(memberIndex))));
+		} catch (final Exception e) {
+			LOGGER.warn("Some of the received parameters are invalid.");
 			return ResponseEntity.badRequest().build();
 		}
 

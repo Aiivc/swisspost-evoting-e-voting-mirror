@@ -1,8 +1,8 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
 import {Component} from '@angular/core';
-import {Title} from '@angular/platform-browser';
 import {Store} from '@ngrx/store';
 import * as Actions from '@swiss-post/shared/state';
 import {TranslateService} from '@ngx-translate/core';
@@ -24,8 +24,7 @@ export class HeaderComponent {
   constructor(
     private readonly store: Store,
     private readonly translate: TranslateService,
-    private readonly faqService: FAQService,
-    private readonly titleService: Title
+    private readonly faqService: FAQService
   ) {
     this.currentLang$ = this.store
       .select(getConfig)
@@ -34,7 +33,6 @@ export class HeaderComponent {
         tap(lang => {
           translate.use(lang);
           document.documentElement.lang = lang;
-          this.titleService.setTitle(this.translate.instant('common.pageTitle'));
         })
       );
   }

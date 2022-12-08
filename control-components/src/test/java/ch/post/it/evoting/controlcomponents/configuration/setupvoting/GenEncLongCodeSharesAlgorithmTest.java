@@ -47,6 +47,9 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
+/**
+ * Tests of GenEncLongCodeSharesAlgorithm.
+ */
 @DisplayName("A GenEncLongCodeSharesAlgorithm")
 class GenEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 

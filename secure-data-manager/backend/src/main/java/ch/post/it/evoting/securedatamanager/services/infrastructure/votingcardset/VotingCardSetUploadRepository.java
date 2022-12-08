@@ -9,15 +9,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 
-import javax.ws.rs.core.MediaType;
-
 import org.apache.commons.io.IOUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Repository;
 
 import ch.post.it.evoting.domain.configuration.CredentialDataPayload;
+import ch.post.it.evoting.domain.configuration.VoterInformationDataPayload;
 import ch.post.it.evoting.domain.configuration.setupvoting.ExtendedAuthenticationDataPayload;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.InputStreamTypedOutput;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.RestClientService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.ExtendedAuthenticationClient;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.clients.VoterMaterialClient;
@@ -33,7 +31,7 @@ import retrofit2.Retrofit;
 @Repository
 public class VotingCardSetUploadRepository {
 
-	private static final MediaType TEXT_CSV_TYPE = new MediaType("text", "csv");
+	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 
 	private final VoterMaterialClient voterMaterialClient;
 	private final ExtendedAuthenticationClient extendedAuthenticationClient;
@@ -41,7 +39,7 @@ public class VotingCardSetUploadRepository {
 	@Value("${tenantID}")
 	private String tenantId;
 
-	@Value("${voting.portal.enabled:true}")
+	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	public VotingCardSetUploadRepository(
@@ -78,12 +76,13 @@ public class VotingCardSetUploadRepository {
 	public void uploadVoterInformation(final String electionEventId, final String votingCardSetId, final String adminBoardId,
 			final InputStream stream) throws IOException {
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
-		final InputStreamTypedOutput body = new InputStreamTypedOutput(TEXT_CSV_TYPE.toString(), stream);
+		final byte[] byteArray = IOUtils.toByteArray(stream);
+		VoterInformationDataPayload voterInformationDataPayload = new VoterInformationDataPayload(byteArray);
 
 		final Response<ResponseBody> response = voterMaterialClient
-				.saveVoterInformationData(tenantId, electionEventId, votingCardSetId, adminBoardId, body).execute();
+				.saveVoterInformationData(tenantId, electionEventId, votingCardSetId, adminBoardId, voterInformationDataPayload).execute();
 
 		handleErrorResponse(response, "Failed to upload voter information: ");
 	}
@@ -99,7 +98,7 @@ public class VotingCardSetUploadRepository {
 	public void uploadCredentialData(final String electionEventId, final String votingCardSetId, final String adminBoardId, final InputStream stream)
 			throws IOException {
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final byte[] byteArray = IOUtils.toByteArray(stream);
 		CredentialDataPayload credentialDataPayload = new CredentialDataPayload(byteArray);
@@ -120,7 +119,7 @@ public class VotingCardSetUploadRepository {
 	 */
 	public void uploadExtendedAuthData(final String electionEventId, final String adminBoardId, final InputStream stream) throws IOException {
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final byte[] byteArray = IOUtils.toByteArray(stream);
 		final ExtendedAuthenticationDataPayload extendedAuthenticationDataPayload = new ExtendedAuthenticationDataPayload(byteArray);

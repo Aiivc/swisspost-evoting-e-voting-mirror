@@ -11,7 +11,7 @@ public class ElectionConfigDefaults {
    static final String NUMBER_VOTES_PER_VOTING_CARD_DEFAULT = "1";
    static final String NUMBER_VOTES_PER_AUTH_TOKEN_DEFAULT = "1" ;
    static final String NAME_MAXIMUM_NUMBER_OF_ATTEMPTS_DEFAULT = "5";
-   static final String AUTH_TOKEN_EXPIRATION_TIME_DEFAULT = "3600";
+   static final String AUTH_TOKEN_EXPIRATION_TIME_DEFAULT = "72000"; // 20 hours in seconds
 
    private ElectionConfigDefaults() {
       super();

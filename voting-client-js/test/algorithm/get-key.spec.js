@@ -7,7 +7,7 @@
 
 const primitivesParamsParser = require("../../src/parsers/primitives-params");
 const getKeyAlgorithm = require("../../src/algorithm/get-key");
-const authResponse = require("../tools/data/authResponse.json");
+const authResponse = require("../tools/data/authResponse-get-key.json");
 
 describe('Get key algorithm', function () {
 
@@ -27,7 +27,7 @@ describe('Get key algorithm', function () {
 				ciVotingOptions: primitivesParams.correctnessInformationVotingOptions,
 				characterLengthOfTheStartVotingKey: 24
 			},
-			'jwwjecjkixjo7r6mdfxcim7x',
+			'4d65ej2adb4ia6ghhzb52kg6',
 			authResponse.verificationCard.verificationCardKeystore,
 			authResponse.verificationCard.id
 		);

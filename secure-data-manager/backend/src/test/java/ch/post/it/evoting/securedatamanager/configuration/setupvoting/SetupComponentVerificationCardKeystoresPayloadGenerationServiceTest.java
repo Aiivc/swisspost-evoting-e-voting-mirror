@@ -61,6 +61,7 @@ import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPa
 import ch.post.it.evoting.securedatamanager.configuration.EntityHelper;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
+import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @DisplayName("SetupComponentVerificationCardKeystoresPayloadGenerationService")
@@ -84,6 +85,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 	private final StartVotingKeyService startVotingKeyService = mock(StartVotingKeyService.class);
 	private final VerificationCardSecretKeyService verificationCardSecretKeyService = mock(VerificationCardSecretKeyService.class);
 	private final GenCredDatAlgorithm genCredDatAlgorithm = mock(GenCredDatAlgorithm.class);
+	private final ElectionEventService electionEventService = mock(ElectionEventService.class);
 	private final SignatureKeystoreService<Alias> signatureKeystoreService = mock(SignatureKeystoreService.class);
 	private final ElectionEventContextPayloadService electionEventContextPayloadService = mock(ElectionEventContextPayloadService.class,
 			RETURNS_DEEP_STUBS);
@@ -96,6 +98,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 			new SetupComponentVerificationCardKeystoresPayloadGenerationService(
 					entityHelper,
 					genCredDatAlgorithm,
+					electionEventService,
 					startVotingKeyService,
 					votingCardSetRepository,
 					signatureKeystoreService,
@@ -117,6 +120,14 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 		}
 
 		@Test
+		@DisplayName("an election event id not in the database throws an IllegalArgumentException")
+		void nonExistingElectionEventIdArgument() {
+			final String nonExistingElectionEventId = "0123456789abcdef0123456789abcdef";
+			assertThrows(IllegalArgumentException.class,
+					() -> sut.generate(nonExistingElectionEventId, choiceReturnCodesEncryptionPublicKey, electionPublicKey));
+		}
+
+		@Test
 		@DisplayName("any null input throws a NullPointerException.")
 		void nullArguments() {
 			assertAll(
@@ -132,6 +143,8 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 		@Test
 		@DisplayName("inputs with different groups throws an IllegalArgumentException.")
 		void invalidArguments() {
+			when(electionEventService.exists(electionEventId)).thenReturn(true);
+
 			final GqGroup gqGroupDifferent = GroupTestData.getDifferentGqGroup(gqGroup);
 			final ElGamalGenerator elGamalGeneratorDifferentGroup = new ElGamalGenerator(gqGroupDifferent);
 
@@ -191,6 +204,7 @@ class SetupComponentVerificationCardKeystoresPayloadGenerationServiceTest {
 					new GenCredDatOutput(Stream.generate(() -> random.genRandomBase16String(SIZE)).limit(SIZE).toList());
 
 			// Services mocks:
+			when(electionEventService.exists(electionEventId)).thenReturn(true);
 
 			// In generate method:
 			when(votingCardSetRepository.findAllVotingCardSetIds(anyString())).thenReturn(votingCardSetIds);

@@ -8,10 +8,6 @@ import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.util.Map;
-import java.util.stream.Collectors;
-
-import javax.json.JsonArray;
-import javax.json.JsonObject;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,14 +15,13 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 
+import com.google.common.base.Preconditions;
+
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.tally.TallyComponentVotesPayload;
+import ch.post.it.evoting.domain.xmlns.evotingconfig.AuthorizationType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.Configuration;
 import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
-import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.tally.mixoffline.TallyComponentVotesService;
 
 @Service
 @ConditionalOnProperty("role.isTally")
@@ -34,58 +29,45 @@ public class TallyComponentDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentDecryptService.class);
 
-	private final BallotBoxRepository ballotBoxRepository;
-	private final TallyComponentVotesService tallyComponentVotesService;
-	private final SetupComponentConfigTallyService setupComponentConfigTallyService;
+	private final CantonConfigTallyService cantonConfigTallyService;
 	private final TallyComponentDecryptFileRepository tallyComponentDecryptFileRepository;
 
 	public TallyComponentDecryptService(
-			final BallotBoxRepository ballotBoxRepository,
-			final TallyComponentVotesService tallyComponentVotesService,
-			final SetupComponentConfigTallyService setupComponentConfigTallyService,
+			final CantonConfigTallyService cantonConfigTallyService,
 			final TallyComponentDecryptFileRepository tallyComponentDecryptFileRepository) {
-		this.ballotBoxRepository = ballotBoxRepository;
-		this.tallyComponentVotesService = tallyComponentVotesService;
-		this.setupComponentConfigTallyService = setupComponentConfigTallyService;
+		this.cantonConfigTallyService = cantonConfigTallyService;
 		this.tallyComponentDecryptFileRepository = tallyComponentDecryptFileRepository;
 	}
 
 	/**
 	 * Generates and persists the tally component decrypt file.
 	 *
-	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
-	 * @throws NullPointerException      if the election event id is null.
+	 * @param electionEventId                                   the election event id. Must be non-null and a valid UUID.
+	 * @param authorizationToTallyComponentVotesPayloadInputMap the map of configuration authorizations to corresponding tally component votes payload
+	 *                                                          to be included in the decrypt file. Must be non-null and not contain any null entry.
+	 * @throws NullPointerException      if any input is null or if {@code authorizationToTallyComponentVotesPayloadInputMap} contains a null entry,
+	 *                                   key or value.
 	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
-	public void generate(final String electionEventId) {
+	public void generate(final String electionEventId,
+			final Map<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadInputMap) {
 		validateUUID(electionEventId);
+		checkNotNull(authorizationToTallyComponentVotesPayloadInputMap);
+		authorizationToTallyComponentVotesPayloadInputMap.entrySet().stream().parallel().forEach(Preconditions::checkNotNull);
+		authorizationToTallyComponentVotesPayloadInputMap.keySet().stream().parallel().forEach(Preconditions::checkNotNull);
+		authorizationToTallyComponentVotesPayloadInputMap.values().stream().parallel().forEach(Preconditions::checkNotNull);
+		final Map<AuthorizationType, TallyComponentVotesPayload> authorizationToTallyComponentVotesPayloadMap = Map.copyOf(
+				authorizationToTallyComponentVotesPayloadInputMap);
 
 		LOGGER.debug("Generating tally component decrypt file... [electionEventId: {}]", electionEventId);
 
-		final Configuration configuration = setupComponentConfigTallyService.load(electionEventId);
-		final Results results = ResultDeliveryMapper.toResults(configuration, getAuthorizationAliasToTallyComponentVotesPayloadMap(electionEventId));
+		final Configuration configuration = cantonConfigTallyService.load(electionEventId);
+
+		final Results results = ResultDeliveryMapper.toResults(configuration, authorizationToTallyComponentVotesPayloadMap);
 
 		tallyComponentDecryptFileRepository.save(electionEventId, results);
 
 		LOGGER.info("Tally component decrypt file successfully generated. [electionEventId: {}]", electionEventId);
-	}
-
-	private Map<String, TallyComponentVotesPayload> getAuthorizationAliasToTallyComponentVotesPayloadMap(final String electionEventId) {
-		final JsonArray ballotBoxesJsonArray = JsonUtils.getJsonObject(ballotBoxRepository.listByElectionEvent(electionEventId))
-				.getJsonArray(JsonConstants.RESULT);
-
-		record TallyComponentVotesTuple(String authorizationAlias, TallyComponentVotesPayload payload) {
-		}
-
-		return ballotBoxesJsonArray.stream()
-				.map(ballotBoxJsonValue -> {
-					final JsonObject ballotBoxJsonObject = (JsonObject) ballotBoxJsonValue;
-					final String ballotId = ballotBoxJsonObject.getJsonObject(JsonConstants.BALLOT).getString(JsonConstants.ID);
-					final String ballotBoxId = ballotBoxJsonObject.getString(JsonConstants.ID);
-					final String ballotBoxAlias = ballotBoxJsonObject.getString(JsonConstants.ALIAS);
-
-					return new TallyComponentVotesTuple(ballotBoxAlias, tallyComponentVotesService.load(electionEventId, ballotId, ballotBoxId));
-				}).collect(Collectors.toMap(TallyComponentVotesTuple::authorizationAlias, TallyComponentVotesTuple::payload));
 	}
 
 	/**

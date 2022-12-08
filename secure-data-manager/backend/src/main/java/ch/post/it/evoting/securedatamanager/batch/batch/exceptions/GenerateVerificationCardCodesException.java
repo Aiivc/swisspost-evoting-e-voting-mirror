@@ -13,11 +13,4 @@ public class GenerateVerificationCardCodesException extends CreateVotingCardSetE
 		super(message);
 	}
 
-	public GenerateVerificationCardCodesException(final String message, final Throwable cause) {
-		super(message, cause);
-	}
-
-	public GenerateVerificationCardCodesException(final Throwable cause) {
-		super(cause);
-	}
 }

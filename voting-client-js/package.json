@@ -2,7 +2,7 @@
 	"name": "voting-client-js",
 	"license": "(c) Original Developers indicated in attribution.txt, 2022. All Rights Reserved.",
 	"private": true,
-	"version": "1.1.2-0",
+	"version": "1.2.0-0",
 	"scripts": {
 		"force-resolutions": "npx npm-force-resolutions",
 		"clean-package-lock": "shx sed -i '/\"resolved\":/d' package-lock.json",
@@ -22,17 +22,17 @@
 		"src"
 	],
 	"dependencies": {
-		"core-js": "3.25.3",
+		"core-js": "3.26.1",
 		"cryptolib-js": "file:vendor/cryptolib-js",
 		"crypto-primitives-ts": "file:vendor/crypto-primitives-ts",
-		"jsrsasign": "10.5.27",
+		"jsrsasign": "10.6.1",
 		"lodash": "4.17.21",
 		"q": "1.5.1",
 		"xhr2": "0.2.1"
 	},
 	"devDependencies": {
-		"@babel/core": "7.19.3",
-		"@babel/preset-env": "7.19.3",
+		"@babel/core": "7.20.5",
+		"@babel/preset-env": "7.20.2",
 		"babelify": "10.0.0",
 		"browserify": "17.0.0",
 		"browserify-istanbul": "3.0.1",
@@ -60,7 +60,7 @@
 		"uglify-es": "3.3.9",
 		"vinyl-buffer": "1.0.1",
 		"vinyl-source-stream": "2.0.0",
-		"yargs": "17.5.1"
+		"yargs": "17.6.2"
 	},
 	"resolutions": {
 		"glob-parent": "6.0.2"

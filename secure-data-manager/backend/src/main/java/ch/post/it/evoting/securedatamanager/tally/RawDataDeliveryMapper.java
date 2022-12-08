@@ -12,12 +12,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.xml.datatype.DatatypeConfigurationException;
 import javax.xml.datatype.DatatypeFactory;
 import javax.xml.datatype.XMLGregorianCalendar;
+
+import org.apache.commons.lang3.StringUtils;
 
 import ch.ech.xmlns.ech_0058._5.HeaderType;
 import ch.ech.xmlns.ech_0058._5.SendingApplicationType;
@@ -158,7 +160,7 @@ public class RawDataDeliveryMapper {
 					} else {
 						final VoteRawDataType voteRawDataType = new VoteRawDataType();
 						voteRawDataType.setVoteIdentification(vote.getVoteIdentification());
-						voteRawDataType.setBallotRawData(createVoteBallotRawData(vote, voteConfig.get(), countingCircleId));
+						voteRawDataType.setBallotRawData(createVoteBallotRawData(vote, voteConfig.get()));
 						return voteRawDataType;
 					}
 				})
@@ -217,16 +219,11 @@ public class RawDataDeliveryMapper {
 	}
 
 	private static List<VoteRawDataType.BallotRawData> createVoteBallotRawData(final VoteType voteType,
-			final ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType voteConfig, final String countingCircleId) {
+			final ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType voteConfig) {
 
-		final AtomicInteger ballotCounter = new AtomicInteger(1);
 		return voteType.getBallot().stream()
 				.map(ballotVote -> {
 					final VoteRawDataType.BallotRawData ballotRawData = new VoteRawDataType.BallotRawData();
-
-					final String ballotIdentification = String.format("%s#%s#%s", countingCircleId, voteType.getVoteIdentification(),
-							ballotCounter.getAndIncrement());
-					ballotRawData.setBallotIdentification(ballotIdentification);
 
 					final VoteRawDataType.BallotRawData.BallotCasted casted = new VoteRawDataType.BallotRawData.BallotCasted();
 
@@ -234,6 +231,11 @@ public class RawDataDeliveryMapper {
 							.map(answerId -> {
 								final String questionId = findQuestionIdentification(answerId, voteConfig);
 								final BigInteger answerType = findAnswerType(answerId, voteConfig);
+
+								if (StringUtils.isEmpty(ballotRawData.getBallotIdentification())) {
+									final String ballotIdentification = findBallotIdentificationFromQuestionIdentification(questionId, voteConfig);
+									ballotRawData.setBallotIdentification(ballotIdentification);
+								}
 
 								final VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData questionRawData = new VoteRawDataType.BallotRawData.BallotCasted.QuestionRawData();
 								questionRawData.setQuestionIdentification(questionId);
@@ -537,6 +539,24 @@ public class RawDataDeliveryMapper {
 				}
 			}
 		}
+	}
+
+	private static String findBallotIdentificationFromQuestionIdentification(final String questionId,
+			final ch.post.it.evoting.domain.xmlns.evotingconfig.VoteType voteConfig) {
+		return voteConfig.getBallot().stream()
+				.parallel()
+				.filter(ballotType -> {
+					if (ballotType.getStandardBallot() != null) {
+						return questionId.equals(ballotType.getStandardBallot().getQuestionIdentification());
+					} else {
+						return Stream.concat(
+										ballotType.getVariantBallot().getStandardQuestion().stream().map(StandardQuestionType::getQuestionIdentification),
+										ballotType.getVariantBallot().getTieBreakQuestion().stream().map(TieBreakQuestionType::getQuestionIdentification))
+								.anyMatch(questionId::equals);
+					}
+				}).findFirst()
+				.orElseThrow(() -> new IllegalStateException(String.format("BallotIdentification not found. [questionId: %s]", questionId)))
+				.getBallotIdentification();
 	}
 
 	private static XMLGregorianCalendar currentXMLGregorianCalendar() {

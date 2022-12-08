@@ -117,10 +117,7 @@ public class VotingCardSetPreparationService {
 	 * @param privateKeyPEM   the signing key. Must be non-null.
 	 */
 	public void prepare(final String electionEventId, final String votingCardSetId, final String privateKeyPEM) {
-		checkNotNull(electionEventId);
 		validateUUID(electionEventId);
-
-		checkNotNull(votingCardSetId);
 		validateUUID(votingCardSetId);
 
 		checkNotNull(privateKeyPEM);
@@ -130,9 +127,7 @@ public class VotingCardSetPreparationService {
 		if (isChallengeProfileActive()) {
 			LOGGER.info("The challenge profile is activated, preparation step should be executed");
 
-			// Create printing directory
 			final Path printingPath = pathResolver.resolvePrintingPath(electionEventId);
-			createDirectory(printingPath);
 
 			// Create voting card set directory
 			final Path votingCardSetPath = printingPath.resolve(votingCardSetId);
@@ -193,7 +188,7 @@ public class VotingCardSetPreparationService {
 	List<List<String>> extractVcAliasesAndEaCodes(final String electionEventId, final String votingCardSetAlias) {
 		try {
 			final Path inputPath = pathResolver.resolveInputPath(electionEventId);
-			final URL xsdLocation = this.getClass().getResource(XsdConstants.SETUP_COMPONENT_CONFIG_XSD);
+			final URL xsdLocation = this.getClass().getResource(XsdConstants.CANTON_CONFIG_XSD);
 			final Supplier<InputStream> xmlContent = () -> {
 				try {
 					return new FileInputStream(inputPath.resolve(CONFIG_FILE_NAME_CONFIGURATION_ANONYMIZED).toFile());

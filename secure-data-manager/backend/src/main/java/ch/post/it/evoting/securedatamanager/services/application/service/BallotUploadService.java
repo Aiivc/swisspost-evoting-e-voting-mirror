@@ -137,8 +137,8 @@ public class BallotUploadService {
 		ballotParams.put(JsonConstants.STATUS, BallotBoxStatus.SIGNED.name());
 	}
 
-	private boolean thereIsAnElectionEventAsAParameter(final String electionEvent) {
-		return !NULL_ELECTION_EVENT_ID.equals(electionEvent);
+	private boolean thereIsAnElectionEventAsAParameter(final String electionEventId) {
+		return !NULL_ELECTION_EVENT_ID.equals(electionEventId);
 	}
 
 }

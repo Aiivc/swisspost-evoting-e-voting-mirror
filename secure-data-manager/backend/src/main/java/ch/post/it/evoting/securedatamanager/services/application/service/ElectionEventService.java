@@ -11,7 +11,6 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
-import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Set;
@@ -66,7 +65,7 @@ public class ElectionEventService {
 	private final ElectionEventDataGeneratorService electionEventDataGeneratorService;
 	private final ControlComponentPublicKeysService controlComponentPublicKeysService;
 
-	@Value("${voting.portal.enabled:true}")
+	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	public ElectionEventService(
@@ -191,20 +190,26 @@ public class ElectionEventService {
 	public LocalDateTime getDateFrom(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return LocalDateTime.parse(electionEventRepository.getDateFrom(electionEventId), DateTimeFormatter.ISO_DATE_TIME.withZone(ZoneOffset.UTC));
+		return LocalDateTime.parse(electionEventRepository.getDateFrom(electionEventId), DateTimeFormatter.ISO_DATE_TIME);
 	}
 
 	public LocalDateTime getDateTo(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return LocalDateTime.parse(electionEventRepository.getDateTo(electionEventId), DateTimeFormatter.ISO_DATE_TIME.withZone(ZoneOffset.UTC));
+		return LocalDateTime.parse(electionEventRepository.getDateTo(electionEventId), DateTimeFormatter.ISO_DATE_TIME);
 	}
 
-	public boolean existingCCKeys(final String electionEventId){
+	public boolean exists(final String electionEventId) {
 		validateUUID(electionEventId);
-      
-        LOGGER.info("Check if control component keys exist. [electionEventId: {}]", electionEventId);
-      
+
+		return electionEventRepository.exists(electionEventId);
+	}
+
+	public boolean existingCCKeys(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		LOGGER.info("Check if control component keys exist. [electionEventId: {}]", electionEventId);
+
 		return controlComponentPublicKeysService.exist(electionEventId);
 	}
 

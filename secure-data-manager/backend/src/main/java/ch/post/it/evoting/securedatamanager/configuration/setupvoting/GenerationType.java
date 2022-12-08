@@ -10,7 +10,7 @@ public enum GenerationType {
 
 	private final String type;
 
-	private GenerationType(final String type) {
+	GenerationType(final String type) {
 		this.type = type;
 	}
 }

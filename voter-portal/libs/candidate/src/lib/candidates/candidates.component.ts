@@ -1,11 +1,12 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {Component, Input, OnChanges, SimpleChanges, TemplateRef} from '@angular/core';
+import { Component, Input, OnInit, TemplateRef } from '@angular/core';
 import { FormArray, FormControl, FormGroup } from '@angular/forms';
-import {TranslateService} from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import { FAQService } from '@swiss-post/shared/ui';
-import {ElectionContest, FAQSection, ICandidate, ICandidateDetail, IContest, IContestUserData} from '@swiss-post/types';
+import { ElectionContest, FAQSection, ICandidate, IContest, IContestUserData } from '@swiss-post/types';
+import { merge, Observable, of } from 'rxjs';
 
 interface ICandidateTemplateContext {
   candidate: ICandidate | null;
@@ -15,16 +16,21 @@ interface ICandidateTemplateContext {
 @Component({
   selector: 'swp-candidates',
   templateUrl: './candidates.component.html',
-  styleUrls: ['./candidates.component.scss'],
+  styleUrls: [ './candidates.component.scss' ],
 })
-export class CandidatesComponent implements OnChanges {
+export class CandidatesComponent implements OnInit {
   readonly FAQSection = FAQSection;
   @Input() electionContest!: ElectionContest;
   @Input() contestFormGroup: FormGroup | undefined;
   @Input() rightColumnTemplate: TemplateRef<ICandidateTemplateContext> | undefined;
   @Input() showCandidateDetails = false;
   @Input() showErrors = false;
-  candidateSeats!: (ICandidate | null)[];
+  candidateSelection!: (ICandidate | null)[];
+
+  constructor(
+    public readonly faqService: FAQService,
+    private readonly translate: TranslateService
+  ) {}
 
   private _contestUserData: IContestUserData | undefined;
 
@@ -42,24 +48,14 @@ export class CandidatesComponent implements OnChanges {
     }
   }
 
-  constructor(
-    public readonly faqService: FAQService,
-    private readonly translate: TranslateService,
-  ) {
-  }
-
-  ngOnChanges({contest, electionContest}: SimpleChanges) {
-    const newContest: IContest = contest?.currentValue || electionContest?.currentValue;
-    if (newContest) {
-      this.candidateSeats = Array.from({length: newContest.candidatesQuestion?.maxChoices ?? 0});
-    }
-  }
-
-  getCandidate(candidateIndex: number): ICandidate | null {
-    const candidateId = this.contestUserData?.candidates
-      ? this.contestUserData?.candidates[candidateIndex].candidateId
-      : null;
-    return this.electionContest.getCandidate(candidateId);
+  ngOnInit() {
+    merge(of(this.contestUserData), this.contestFormGroup?.valueChanges as Observable<IContestUserData>)
+      .subscribe(() => {
+        this.candidateSelection = Array.from(
+          { length: this.electionContest.candidatesQuestion?.maxChoices ?? 0 },
+          (_, i) => this.getCandidate(i),
+        );
+      });
   }
 
   getWriteInControl(candidateIndex: number): FormControl | undefined {
@@ -69,36 +65,21 @@ export class CandidatesComponent implements OnChanges {
   }
 
   getWriteInValue(candidateIndex: number): string | null {
-    return this.contestUserData?.candidates
-      ? this.contestUserData?.candidates[candidateIndex].writeIn
-      : null;
-  }
-
-  getCandidateDetails(candidate: ICandidate | null): string[] {
-    const candidateDetailKeys: (keyof ICandidateDetail)[] = [
-      "candidateType_attribute3",
-      "candidateType_attribute2",
-    ];
-
-    return candidateDetailKeys.reduce((candidateDetails, detailKey) => {
-      const detail = candidate && candidate.details[detailKey];
-      return detail ? [...candidateDetails, detail] : candidateDetails;
-    }, [] as string[]);
+    return this.contestUserData?.candidates ? this.contestUserData?.candidates[candidateIndex].writeIn : null;
   }
 
   getCandidatePlaceholder(index: number): string {
     if (!this.contestUserData) {
-      return this.translate.instant('listandcandidates.selection', {position: index + 1});
+      return this.translate.instant('listandcandidates.selection', { position: index + 1 });
     }
 
-    return this.electionContest.blankCandidate?.details?.text ||
-      this.translate.instant('listandcandidates.nocandidatechosen');
+    return this.electionContest.blankCandidate?.details?.text || this.translate.instant(
+      'listandcandidates.nocandidatechosen');
   }
 
   getScreenReaderLabel(index: number): string | null {
     const positionDetails = {
-      position: index + 1,
-      maxChoices: this.electionContest.candidatesQuestion?.maxChoices
+      position: index + 1, maxChoices: this.electionContest.candidatesQuestion?.maxChoices,
     };
 
     return this.contestUserData
@@ -106,7 +87,11 @@ export class CandidatesComponent implements OnChanges {
       : null;
   }
 
-  getTemplateContext(index: number): ICandidateTemplateContext {
-    return {candidate: this.getCandidate(index), candidateIndex: index};
+  private getCandidate(candidateIndex: number): ICandidate | null {
+    const candidateId = this.contestUserData?.candidates
+      ? this.contestUserData.candidates[candidateIndex]?.candidateId
+      : null;
+
+    return this.electionContest.getCandidate(candidateId);
   }
 }

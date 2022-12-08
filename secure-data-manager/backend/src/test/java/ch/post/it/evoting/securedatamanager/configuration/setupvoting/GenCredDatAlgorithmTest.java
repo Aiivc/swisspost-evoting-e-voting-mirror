@@ -41,6 +41,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.GqGroupGenerator
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ZqGroupGenerator;
 import ch.post.it.evoting.securedatamanager.commons.Constants;
 
+/**
+ * Tests of GenCredDatAlgorithm.
+ */
 @DisplayName("GenCredDatAlgorithm")
 class GenCredDatAlgorithmTest {
 

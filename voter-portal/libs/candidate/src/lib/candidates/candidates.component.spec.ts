@@ -20,7 +20,7 @@ describe('CandidatesComponent', () => {
   beforeEach(() => {
     fixture = TestBed.createComponent(CandidatesComponent);
     component = fixture.componentInstance;
-    component.candidateSeats = [];
+    component.candidateSelection = [];
     fixture.detectChanges();
   });
 

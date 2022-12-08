@@ -32,6 +32,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.JsonData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.serialization.TestParameters;
 
+/**
+ * Tests of QuadraticResidueToWriteInAlgorithm.
+ */
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @DisplayName("quadraticResidueToWriteIn with")
 class QuadraticResidueToWriteInAlgorithmTest extends TestGroupSetup {

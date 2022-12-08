@@ -15,7 +15,7 @@
         [attr.aria-labelledby]="'question-' + question.id"
     >
       <div class="form-check" *ngFor="let option of question.options">
-        <input
+        <input #test
             class="question--option form-check-input rounded-1"
             type="radio"
             formControlName="chosenOption"
@@ -24,7 +24,7 @@
             [attr.name]="'answer-' + question.id"
         />
         <label
-            class="form-check-label word-break ps-3 h4"
+            class="form-check-label word-break ps-3 h5 fw-bold"
             [for]="'option-' + option.id"
         >{{ option.text }}</label
         >
@@ -33,7 +33,7 @@
 
     <div class="col text-lg-end">
       <button
-          (click)="resetRadioButtons(i)"
+          (click)="resetRadioButtons(i);"
           *ngIf="question.optionsMinChoices === 0"
           [disabled]="!getChosenOption(i)"
           aria-live="polite"
@@ -44,10 +44,6 @@
         <swp-icon name="x-lg"></swp-icon>
         <span aria-hidden="true">{{'common.clear' | translate}}</span>
         <span class="visually-hidden">{{ 'choose.options.clearcurrent' | translate }}</span>
-        <span
-            *ngIf="!getChosenOption(i)"
-            class="visually-hidden"
-        >{{ 'choose.options.noptionchoosen' | translate }}</span>
       </button>
     </div>
   </div>

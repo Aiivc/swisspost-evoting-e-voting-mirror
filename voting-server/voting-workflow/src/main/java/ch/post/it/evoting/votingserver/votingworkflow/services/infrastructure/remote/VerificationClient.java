@@ -132,25 +132,22 @@ public interface VerificationClient {
 	 * Find the voting client public keys given an election event.
 	 *
 	 * @param trackId               the track id for logging purposes.
-	 * @param electionContextPath   the election event context path.
+	 * @param setupComponentPublicKeysPath   the election event context path.
 	 * @param tenantId              the tenant id.
 	 * @param electionEventId       the election event id.
-	 * @param verificationCardSetId the verification card set id.
 	 * @return the voting client public keys for the given election event id.
 	 * @throws ResourceNotFoundException when the webservice fails
 	 */
-	@GET("{electionContextPath}/tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@GET("{setupComponentPublicKeysPath}/tenant/{tenantId}/electionevent/{electionEventId}")
 	Call<VotingClientPublicKeysData> getVotingClientPublicKeys(
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackId,
-			@Path(Constants.PARAMETER_ELECTION_CONTEXT_PATH)
-			final String electionContextPath,
+			@Path(Constants.PARAMETER_SETUP_COMPONENT_PUBLIC_KEYS_PATH)
+			final String setupComponentPublicKeysPath,
 			@Path(Constants.PARAMETER_VALUE_TENANT_ID)
 			final String tenantId,
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@Path(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
-			final String verificationCardSetId) throws ResourceNotFoundException;
+			final String electionEventId) throws ResourceNotFoundException;
 
 	/**
 	 * Find verification card keystore by election event, verification card set and verification card.

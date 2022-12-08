@@ -83,8 +83,8 @@ public class HttpRequestSanitizer extends HttpServletRequestWrapper {
 				.map(s -> s.split("=", -1))
 				.filter(s -> s.length == 1 || s.length == 2)
 				.map(s -> {
-					String key = URLDecoder.decode(s[0], StandardCharsets.UTF_8);
-					String value = s.length == 2 ? URLDecoder.decode(s[1], StandardCharsets.UTF_8) : "";
+					final String key = URLDecoder.decode(s[0], StandardCharsets.UTF_8);
+					final String value = s.length == 2 ? URLDecoder.decode(s[1], StandardCharsets.UTF_8) : "";
 
 					HtmlSanitizer.checkSanitized(key);
 					HtmlSanitizer.checkSanitized(value);
@@ -95,7 +95,8 @@ public class HttpRequestSanitizer extends HttpServletRequestWrapper {
 				.orElse("");
 
 		if (!sanitizedQuery.equals(query)) {
-			throw new IllegalArgumentException(String.format("Data does not pass sanitization. [input=%s, sanitize=%s]", query, sanitizedQuery));
+			final String loggedQuery = query.replaceAll("[\n\r\t]", "_");
+			throw new IllegalArgumentException(String.format("Data does not pass sanitization. [input=%s, sanitize=%s]", loggedQuery, sanitizedQuery));
 		}
 
 		return sanitizedQuery;

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
@@ -25,14 +26,14 @@ public class ControlComponentPartialDecryptPayloadDeserializer extends JsonDeser
 
 		final JsonNode node = mapper.readTree(parser);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup gqGroup = mapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
-		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = mapper.reader().withAttribute("group", gqGroup)
+		final PartiallyDecryptedEncryptedPCC partiallyDecryptedEncryptedPCC = mapper.reader().withAttribute("group", encryptionGroup)
 				.readValue(node.get("partiallyDecryptedEncryptedPCC"), PartiallyDecryptedEncryptedPCC.class);
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ControlComponentPartialDecryptPayload(gqGroup, partiallyDecryptedEncryptedPCC, signature);
+		return new ControlComponentPartialDecryptPayload(encryptionGroup, partiallyDecryptedEncryptedPCC, signature);
 	}
 
 }

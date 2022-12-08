@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptolib.commons.configuration.Provider;
 
+/**
+ * Tests of MessageDigestAlgorithmProviderPair.
+ */
 class MessageDigestAlgorithmProviderPairTest {
 
 	@Test

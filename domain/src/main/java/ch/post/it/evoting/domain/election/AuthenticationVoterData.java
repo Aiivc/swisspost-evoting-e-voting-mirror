@@ -14,8 +14,6 @@ public class AuthenticationVoterData {
 
 	private String servicesCA;
 
-	private String authoritiesCA;
-
 	private String credentialsCA;
 
 	private String adminBoard;
@@ -36,14 +34,6 @@ public class AuthenticationVoterData {
 
 	public void setElectionRootCA(final String electionRootCA) {
 		this.electionRootCA = electionRootCA;
-	}
-
-	public String getAuthoritiesCA() {
-		return authoritiesCA;
-	}
-
-	public void setAuthoritiesCA(final String authoritiesCA) {
-		this.authoritiesCA = authoritiesCA;
 	}
 
 	public String getServicesCA() {

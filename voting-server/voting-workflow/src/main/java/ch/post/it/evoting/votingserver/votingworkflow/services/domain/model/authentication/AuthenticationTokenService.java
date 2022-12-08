@@ -114,8 +114,7 @@ public class AuthenticationTokenService {
 		authTokenObjectBuilder.add(AUTHENTICATION_TOKEN, authTokenJsonObject).add(VALIDATION_ERROR, validationJson)
 				.add(VOTING_CARD_STATE, votingCardStateValue.name());
 
-		// Always add the ballot information to the result so that the FE can either show the
-		// ballot info
+		// Always add the ballot information to the result so that the FE can show the ballot info
 		addBallotAndVerificationDataToAuthToken(tenantId, electionEventId, authToken, authTokenObjectBuilder);
 
 		return authTokenObjectBuilder.build();

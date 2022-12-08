@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.infrastructure.ballot;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import javax.json.JsonObject;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.client.Entity;
@@ -29,6 +31,9 @@ public class BallotUploadRepository {
 
 	private static final String UPLOAD_BALLOT_URL = "ballotdata/tenant/{tenantId}/electionevent/{electionEventId}/ballot/{ballotId}/adminboard/{adminBoardId}";
 
+	@Value("${voting.portal.enabled}")
+	private boolean isVotingPortalEnabled;
+
 	@Value("${EI_URL}")
 	private String electionInformationUrl;
 
@@ -39,6 +44,8 @@ public class BallotUploadRepository {
 	 * Uploads the available ballots and ballot texts to the voter portal.
 	 */
 	public boolean uploadBallot(final JsonObject jsonBallot, final String electionEventId, final String ballotId, final String adminBoardId) {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		final WebTarget target = ClientBuilder.newClient().target(electionInformationUrl);
 		final Response response = target.path(UPLOAD_BALLOT_URL).resolveTemplate(TENANT_ID_PARAM, tenantId)

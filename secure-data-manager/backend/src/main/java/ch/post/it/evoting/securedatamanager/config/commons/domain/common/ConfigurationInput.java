@@ -17,43 +17,11 @@ public class ConfigurationInput {
 
 	private CredentialProperties authTokenSigner;
 
-	private CredentialProperties secureDataManager;
-
-	private CredentialProperties ballotBox;
-
 	private CredentialProperties credentialSign;
 
 	private CredentialProperties credentialAuth;
 
-	private CredentialProperties verificationCardSet;
-
-	private CredentialProperties verificationCard;
-
 	private CredentialProperties votingCardSet;
-
-	public CredentialProperties getVerificationCard() {
-		return verificationCard;
-	}
-
-	public void setVerificationCard(final CredentialProperties verificationCard) {
-		this.verificationCard = verificationCard;
-	}
-
-	public CredentialProperties getVerificationCardSet() {
-		return verificationCardSet;
-	}
-
-	public void setVerificationCardSet(final CredentialProperties verificationCardSet) {
-		this.verificationCardSet = verificationCardSet;
-	}
-
-	public CredentialProperties getBallotBox() {
-		return ballotBox;
-	}
-
-	public void setBallotBox(final CredentialProperties ballotBox) {
-		this.ballotBox = ballotBox;
-	}
 
 	public CredentialProperties getAuthTokenSigner() {
 		return authTokenSigner;
@@ -93,13 +61,5 @@ public class ConfigurationInput {
 
 	public void setVotingCardSet(final CredentialProperties votingCardSet) {
 		this.votingCardSet = votingCardSet;
-	}
-
-	public CredentialProperties getSecureDataManager() {
-		return secureDataManager;
-	}
-
-	public void setSecureDataManager(final CredentialProperties secureDataManager) {
-		this.secureDataManager = secureDataManager;
 	}
 }

@@ -39,7 +39,6 @@ public class VoteCastCodeRepositoryImpl implements VoteCastCodeRepository {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VoteCastCodeRepositoryImpl.class);
 
 	@Inject
-
 	private TrackIdInstance trackId;
 
 	private VerificationClient verificationClient;

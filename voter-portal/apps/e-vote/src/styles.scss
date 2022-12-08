@@ -8,3 +8,13 @@
 @import 'styles/bootstrap-import.scss';
 
 @import 'styles/components';
+
+ngb-datepicker {
+  .ngb-dp-weekday {
+    color: var(--bs-primary);
+  }
+}
+
+.border-dashed {
+  border-style: dashed !important;
+}

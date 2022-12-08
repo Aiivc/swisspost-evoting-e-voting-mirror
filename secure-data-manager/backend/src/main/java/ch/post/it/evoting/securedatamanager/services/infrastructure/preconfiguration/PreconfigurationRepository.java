@@ -125,11 +125,58 @@ public class PreconfigurationRepository {
 	@Value("${admin.portal.url}")
 	private String adminPortalBaseURL;
 
-	@Value("${admin.portal.enabled:true}")
+	@Value("${admin.portal.enabled}")
 	private boolean isAdminPortalEnabled;
 
 	@Value("${encryption.parameters.payload.location}")
 	private String encryptedParameterLocation;
+
+	/**
+	 * Download configuration data from administration portal and save it on a json file.
+	 *
+	 * @param filename the name of the file where the data is stored.
+	 * @return True if the preconfigurations are successfully downloaded. Otherwise, false.
+	 * @throws IOException if there are any problem writing the configuration file.
+	 */
+	public boolean download(final String filename) throws IOException {
+
+		checkState(isAdminPortalEnabled, "The admin-portal connection is not enabled.");
+
+		LOGGER.info("Trying to download from {}", adminPortalBaseURL);
+		final AdminPortalClient client = getAdminPortalClient(adminPortalBaseURL);
+
+		final Response<ResponseBody> response;
+		try {
+			response = client.export(tenantId).execute();
+		} catch (final IOException e) {
+			LOGGER.error("Failed to communicate with admin portal.", e);
+			throw new IOException("Failed to communicate with admin portal.");
+		}
+
+		if (!response.isSuccessful()) {
+			final String errMsg = MessageFormat.format(ERROR_DOWNLOADING_DATA, response.code());
+			LOGGER.error(errMsg);
+			throw new IOException(errMsg);
+		}
+
+		final int status = response.code();
+		final boolean result = status == javax.ws.rs.core.Response.Status.OK.getStatusCode();
+		LOGGER.info("Connected to the Admin Portal: {}", result);
+
+		// Extract the Admin portal configuration
+		final String originalConfigurationContestsJson = new String(response.body().bytes(), StandardCharsets.UTF_8);
+
+		// Filter valid election events and store related files.
+		LOGGER.info("Filter election events and store related files");
+		final String filteredConfigurationContestsJson = filterElectionEventsAndStoreFiles(originalConfigurationContestsJson);
+
+		// Save the configuration to a file
+		LOGGER.info("Store configuration to file {}", filename);
+		saveJson(filename, filteredConfigurationContestsJson);
+
+		LOGGER.info("Admin Portal configuration successfully downloaded and saved into {}", filename);
+		return result;
+	}
 
 	/**
 	 * Reads a json of configuration from a file and save the data related with each contests.
@@ -407,53 +454,6 @@ public class PreconfigurationRepository {
 	}
 
 	/**
-	 * Download configuration data from administration portal and save it on a json file.
-	 *
-	 * @param filename the name of the file where the data is stored.
-	 * @return True if the preconfigurations are successfully downloaded. Otherwise, false.
-	 * @throws IOException if there are any problem writing the configuration file.
-	 */
-	public boolean download(final String filename) throws IOException {
-
-		checkState(isAdminPortalEnabled, "The admin-portal connection is not enabled.");
-
-		LOGGER.info("Trying to download from {}", adminPortalBaseURL);
-		final AdminPortalClient client = getAdminPortalClient(adminPortalBaseURL);
-
-		final Response<ResponseBody> response;
-		try {
-			response = client.export(tenantId).execute();
-		} catch (final IOException e) {
-			LOGGER.error("Failed to communicate with admin portal.", e);
-			throw new IOException("Failed to communicate with admin portal.");
-		}
-
-		if (!response.isSuccessful()) {
-			final String errMsg = MessageFormat.format(ERROR_DOWNLOADING_DATA, response.code());
-			LOGGER.error(errMsg);
-			throw new IOException(errMsg);
-		}
-
-		final int status = response.code();
-		final boolean result = status == javax.ws.rs.core.Response.Status.OK.getStatusCode();
-		LOGGER.info("Connected to the Admin Portal: {}", result);
-
-		// Extract the Admin portal configuration
-		final String originalConfigurationContestsJson = new String(response.body().bytes(), StandardCharsets.UTF_8);
-
-		// Filter valid election events and store related files.
-		LOGGER.info("Filter election events and store related files");
-		final String filteredConfigurationContestsJson = filterElectionEventsAndStoreFiles(originalConfigurationContestsJson);
-
-		// Save the configuration to a file
-		LOGGER.info("Store configuration to file {}", filename);
-		saveJson(filename, filteredConfigurationContestsJson);
-
-		LOGGER.info("Admin Portal configuration successfully downloaded and saved into {}", filename);
-		return result;
-	}
-
-	/**
 	 * Filters the valid election events and stores the files related to each election event.
 	 * <p>
 	 * Only the election events for which the corresponding local configuration exists in the Secure Data Manager integration output directory are
@@ -483,24 +483,14 @@ public class PreconfigurationRepository {
 					filteredElectionEvents.add(electionEvent);
 
 					final String electionEventId = electionEvent.get(JsonConstants.ID).asText();
-
-					// Output directory creation
 					final Path electionEventOutputFolder = pathResolver.resolveOutputPath(electionEventId);
-					if (!Files.exists(electionEventOutputFolder)) {
-						Files.createDirectories(electionEventOutputFolder);
-						LOGGER.info("Election event output directory created: {}", electionEventOutputFolder);
-					}
 
 					// Integration files copy
 					copyIntegrationElectionEventOutputFiles(sourceIntegrationOutputPath, electionEventOutputFolder);
 					LOGGER.info("Integration output files copied for election event: {}", electionEventId);
 
-					// Input directory creation
 					final Path electionEventInputFolder = pathResolver.resolveInputPath(electionEventId);
-					if (!Files.exists(electionEventInputFolder)) {
-						Files.createDirectories(electionEventInputFolder);
-						LOGGER.info("Election event input directory created: {}", electionEventInputFolder);
-					}
+
 					copyConfigurationAnonymizedFiles(electionEventAlias, electionEventInputFolder);
 					copyEncryptionParametersPayloadFile(electionEventId);
 				}

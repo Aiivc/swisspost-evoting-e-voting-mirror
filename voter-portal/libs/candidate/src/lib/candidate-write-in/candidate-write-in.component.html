@@ -12,6 +12,7 @@
   class="form-control"
   id="candidate--write-in"
   type="text"
+  required
 >
 
 <ng-container *ngIf="showErrors">
@@ -20,15 +21,15 @@
       class="alert alert-warning mt-3 d-flex align-items-center gap-2"
       id="writeIn--invalid-characters"
   >
-    {{ 'listandcandidates.writein.invalidcharacters' | translate }}
-    <a
+    <p class="mb-0">{{ 'listandcandidates.writein.invalidcharacters' | translate }}</p>
+    <button
         (click)="showWriteInsFAQ()"
-        [routerLink]="[]"
         class="btn btn-link"
+        type="button"
     >
       <swp-icon name="question-circle"></swp-icon>
       <span>{{ 'listandcandidates.writein.invalidcharacters.seevalidones' | translate }}</span>
-    </a>
+    </button>
   </div>
 
   <div
@@ -36,14 +37,14 @@
       class="alert alert-warning mt-3 d-flex align-items-center gap-2"
       id="writeIn--invalid-format"
   >
-    {{ 'listandcandidates.writein.invalidformat' | translate }}
-    <a
+    <p class="mb-0">{{ 'listandcandidates.writein.invalidformat' | translate }}</p>
+    <button
         (click)="showWriteInsFAQ()"
-        [routerLink]="[]"
         class="btn btn-link"
+        type="button"
     >
       <swp-icon name="question-circle"></swp-icon>
       <span>{{ 'listandcandidates.instructions.howtousewriteins' | translate }}</span>
-    </a>
+    </button>
   </div>
 </ng-container>

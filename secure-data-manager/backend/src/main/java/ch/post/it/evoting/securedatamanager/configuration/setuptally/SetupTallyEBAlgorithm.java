@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setuptally;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -14,8 +13,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
+
+import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
@@ -54,10 +57,10 @@ public class SetupTallyEBAlgorithm {
 	 * Generates the last key pair (electoral board key pair (EB<sub>pk</sub>, EB<sub>sk</sub>)) and combines the CCMs' election public keys to yield
 	 * the election public key (EL<sub>pk</sub>).
 	 *
-	 * @param input           the {@link SetupTallyEBInput} containing all needed inputs. Non-null.
-	 * @param electionEventId ee, the identifier of the election event. Must be non-null and a valid UUID.
+	 * @param context the {@link SetupTallyEBContext} containing all needed context. Non-null.
+	 * @param input   the {@link SetupTallyEBInput} containing all needed inputs. Non-null.
 	 * @return the election public key and the electoral board public key encapsulated in a {@link SetupTallyEBOutput}.
-	 * @throws NullPointerException     if the input parameter or the {@code electionEventId} is null.
+	 * @throws NullPointerException     if any parameter is null.
 	 * @throws IllegalArgumentException if
 	 *                                  <ul>
 	 *                                      <li>δ is not smaller or equal to μ.</li>
@@ -65,60 +68,56 @@ public class SetupTallyEBAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public SetupTallyEBOutput setupTallyEB(final SetupTallyEBInput input, final String electionEventId) {
+	public SetupTallyEBOutput setupTallyEB(final SetupTallyEBContext context, final SetupTallyEBInput input) {
+		checkNotNull(context);
 		checkNotNull(input);
 
 		// Context.
-		final GqGroup group = input.ccmElectionPublicKeys().getGroup();
-		final BigInteger q = group.getQ();
-		final String ee = validateUUID(electionEventId);
+		final GqGroup encryptionGroup = context.encryptionGroup();
+		final BigInteger q = encryptionGroup.getQ();
+		final String ee = context.electionEventId();
 
 		// Variables.
-		final ElGamalMultiRecipientPublicKey EL_pk_1 = input.ccmElectionPublicKeys().get(0);
-		final ElGamalMultiRecipientPublicKey EL_pk_2 = input.ccmElectionPublicKeys().get(1);
-		final ElGamalMultiRecipientPublicKey EL_pk_3 = input.ccmElectionPublicKeys().get(2);
-		final ElGamalMultiRecipientPublicKey EL_pk_4 = input.ccmElectionPublicKeys().get(3);
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_list = input.ccmElectionPublicKeys();
 		final GroupVector<GroupVector<SchnorrProof, ZqGroup>, ZqGroup> pi_EL_pk = input.schnorrProofs();
 		final int delta = input.maxWriteInsInAllVerificationCardSets() + 1;
-		final HashableList PW = input.electoralBoardMembersPasswords().stream()
+		final List<HashableByteArray> PW = input.electoralBoardMembersPasswords().stream()
 				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
-				.collect(HashableList.toHashableList());
-		final int k = PW.toHashableForm().size();
-		final int mu = EL_pk_1.getKeyElements().size();
+				.toList();
+		final int k = PW.size();
+		final int mu = EL_pk_list.getElementSize();
+
+		// Group cross-check
+		checkArgument(EL_pk_list.getGroup().equals(encryptionGroup),
+				"The group of the CCM election public keys must be equal to the context group.");
 
 		// Require.
 		checkArgument(delta <= mu, "Requires delta <= mu.");
 		checkArgument(k >= 2, "Requires k >= 2.");
 
 		// Operation.
-		final ElGamalMultiRecipientPublicKey EL_pk_1_prime =
-				new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_1.getKeyElements().subList(0, delta)));
-		final ElGamalMultiRecipientPublicKey EL_pk_2_prime =
-				new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_2.getKeyElements().subList(0, delta)));
-		final ElGamalMultiRecipientPublicKey EL_pk_3_prime =
-				new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_3.getKeyElements().subList(0, delta)));
-		final ElGamalMultiRecipientPublicKey EL_pk_4_prime =
-				new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_4.getKeyElements().subList(0, delta)));
+		final List<ElGamalMultiRecipientPublicKey> EL_pk_prime = new ArrayList<>(4);
+		final List<List<String>> i_aux = new ArrayList<>(4);
+		IntStream.range(0, 4)
+				.forEach(j -> {
+					final ElGamalMultiRecipientPublicKey EL_pk_j_prime =
+							new ElGamalMultiRecipientPublicKey(GroupVector.from(EL_pk_list.get(j).getKeyElements().subList(0, delta)));
+					final List<String> i_aux_j = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(j + 1));
 
-		final List<String> i_aux_1 = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(1));
-		final List<String> i_aux_2 = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(2));
-		final List<String> i_aux_3 = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(3));
-		final List<String> i_aux_4 = Arrays.asList(ee, SETUP_TALLY_CCM, integerToString(4));
+					EL_pk_prime.add(EL_pk_j_prime);
+					i_aux.add(i_aux_j);
+				});
 
 		final List<String> i_aux_EB = Arrays.asList(ee, "SetupTallyEB");
-
-		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_1 = pi_EL_pk.get(0);
-		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_2 = pi_EL_pk.get(1);
-		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_3 = pi_EL_pk.get(2);
-		final GroupVector<SchnorrProof, ZqGroup> pi_EL_pk_4 = pi_EL_pk.get(3);
 
 		final List<GqElement> EB_pk_elements = new ArrayList<>();
 		final List<SchnorrProof> pi_EB_elements = new ArrayList<>();
 		for (int i = 0; i < delta; i++) {
-			final boolean verifSch_1 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_1.get(i), EL_pk_1_prime.get(i), i_aux_1);
-			final boolean verifSch_2 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_2.get(i), EL_pk_2_prime.get(i), i_aux_2);
-			final boolean verifSch_3 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_3.get(i), EL_pk_3_prime.get(i), i_aux_3);
-			final boolean verifSch_4 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk_4.get(i), EL_pk_4_prime.get(i), i_aux_4);
+			// Since we have 0-indexing in Java, the indexes 1-4 become indexes 0-3 in the lines below
+			final boolean verifSch_1 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk.get(0).get(i), EL_pk_list.get(0).get(i), i_aux.get(0));
+			final boolean verifSch_2 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk.get(1).get(i), EL_pk_list.get(1).get(i), i_aux.get(1));
+			final boolean verifSch_3 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk.get(2).get(i), EL_pk_list.get(2).get(i), i_aux.get(2));
+			final boolean verifSch_4 = zeroKnowledgeProof.verifySchnorrProof(pi_EL_pk.get(3).get(i), EL_pk_list.get(3).get(i), i_aux.get(3));
 
 			if (!(verifSch_1 && verifSch_2 && verifSch_3 && verifSch_4)) {
 				throw new IllegalStateException(String.format(
@@ -127,9 +126,9 @@ public class SetupTallyEBAlgorithm {
 			}
 
 			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
-					(HashableList.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
-							HashableBigInteger.from(BigInteger.valueOf(i)), PW)));
-			final GqElement EB_pk_i = group.getGenerator().exponentiate(EB_sk_i);
+					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(ee),
+							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));
+			final GqElement EB_pk_i = encryptionGroup.getGenerator().exponentiate(EB_sk_i);
 			final SchnorrProof pi_EB_i = zeroKnowledgeProof.genSchnorrProof(EB_sk_i, EB_pk_i, i_aux_EB);
 
 			EB_pk_elements.add(EB_pk_i);
@@ -138,12 +137,13 @@ public class SetupTallyEBAlgorithm {
 
 		final ElGamalMultiRecipientPublicKey EB_pk = new ElGamalMultiRecipientPublicKey(GroupVector.from(EB_pk_elements));
 		final GroupVector<SchnorrProof, ZqGroup> pi_EB = GroupVector.from(pi_EB_elements);
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_prime_vector_EB_pk = GroupVector.of(EL_pk_1_prime, EL_pk_2_prime,
-				EL_pk_3_prime, EL_pk_4_prime, EB_pk);
+		// Since we have 0-indexing in Java, the indexes 1-4 become indexes 0-3
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> EL_pk_prime_vector_EB_pk = GroupVector.of(EL_pk_prime.get(0), EL_pk_prime.get(1),
+				EL_pk_prime.get(2), EL_pk_prime.get(3), EB_pk);
 		final ElGamalMultiRecipientPublicKey EL_pk = elGamal.combinePublicKeys(EL_pk_prime_vector_EB_pk);
 
 		// Wipe the passwords after usage
-		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));
+		PW.forEach(PW_i -> Arrays.fill(PW_i.toHashableForm(), (byte) 0));
 		input.electoralBoardMembersPasswords().forEach(PW_i -> Arrays.fill(PW_i, '0'));
 
 		// Output.

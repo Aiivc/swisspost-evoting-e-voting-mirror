@@ -189,13 +189,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
 					() -> controlComponentPublicKeysPayloadFileRepository.findById(CORRUPTED_ELECTION_EVENT_ID, CORRUPTED_NODE_ID));
 
-			final Path electionEventPath = pathResolver.resolveElectionEventPath(CORRUPTED_ELECTION_EVENT_ID);
-			final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, CORRUPTED_NODE_ID));
-			final String errorMessage = String.format(
-					"Failed to deserialize control component public keys payload. [electionEventId: %s, nodeId: %s, path: %s]",
-					CORRUPTED_ELECTION_EVENT_ID, CORRUPTED_NODE_ID, payloadPath);
-
-			assertEquals(errorMessage, exception.getMessage());
+			assertEquals("Failed to deserialize encryption group.", exception.getMessage());
 		}
 
 	}
@@ -228,12 +222,7 @@ class ControlComponentPublicKeysPayloadFileRepositoryTest {
 			final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
 					() -> controlComponentPublicKeysPayloadFileRepository.findAllOrderByNodeId(CORRUPTED_ELECTION_EVENT_ID));
 
-			final Path electionEventPath = pathResolver.resolveElectionEventPath(CORRUPTED_ELECTION_EVENT_ID);
-			final Path payloadPath = electionEventPath.resolve(String.format(PAYLOAD_FILE_NAME, CORRUPTED_NODE_ID));
-			final String errorMessage = String.format("Failed to deserialize control component public keys payload. [electionEventId: %s, path: %s]",
-					CORRUPTED_ELECTION_EVENT_ID, payloadPath);
-
-			assertEquals(errorMessage, exception.getMessage());
+			assertEquals("Failed to deserialize encryption group.", exception.getMessage());
 		}
 
 	}

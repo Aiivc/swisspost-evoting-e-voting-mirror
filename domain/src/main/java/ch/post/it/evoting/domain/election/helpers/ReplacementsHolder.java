@@ -10,7 +10,7 @@ import java.util.Map;
  * This class holds replacements that are pairs composed of placeholders and value. The replacements can be applied to String that have the expected
  * replacements. By default has two pairs eeid and id.
  */
-public class ReplacementsHolder {
+public final class ReplacementsHolder {
 
 	private static final String EEID_PLACEHOLDER = "\\$\\{eeid\\}";
 	private static final String ID_PLACEHOLDER = "\\$\\{id\\}";

@@ -15,18 +15,16 @@
           type="button"
       >
         <ng-container *ngIf="list; else chooseList">
-          <span aria-hidden="true">{{ 'listandcandidates.change' | translate }}</span>
+          <span>{{ 'listandcandidates.change' | translate }}</span>
           <span class="visually-hidden">
-              {{ 'listandcandidates.currentlistis' | translate }}
+            {{ 'listandcandidates.currentlistis' | translate }}
             {{ list.details.listType_attribute1 }}
-            </span>
+          </span>
         </ng-container>
 
         <ng-template #chooseList>
-          {{ 'listandcandidates.choose' | translate }}
-          <span class="visually-hidden">
-              {{ electionContest.blankList?.details?.text || 'listandcandidates.nolistchosen' | translate }}
-            </span>
+          <span aria-hidden="true">{{ 'listandcandidates.choose' | translate }}</span>
+          <span class="visually-hidden">{{ 'listandcandidates.chooselist.screenreader' | translate }}</span>
         </ng-template>
       </button>
       <button
@@ -38,8 +36,9 @@
         <swp-icon name="x-lg"></swp-icon>
         <span>{{ 'listandcandidates.list.clear' | translate }}</span>
         <span class="visually-hidden">
-              {{ 'listandcandidates.list.clear.screenreader' | translate }}
-            </span>
+          {{ 'listandcandidates.currentlistis' | translate }}
+          {{ list.details.listType_attribute1 }}
+        </span>
       </button>
     </div>
   </ng-template>

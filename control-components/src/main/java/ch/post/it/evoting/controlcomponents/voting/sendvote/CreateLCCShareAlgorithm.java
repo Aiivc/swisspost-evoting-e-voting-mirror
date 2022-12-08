@@ -60,6 +60,9 @@ public class CreateLCCShareAlgorithm {
 
 	/**
 	 * Generates the long Choice Return Codes shares and proves correct exponentiation.
+	 * <p>
+	 * By contract the context ids are verified prior to calling this method.
+	 * </p>
 	 *
 	 * @param context the {@link CreateLCCShareContext}. Not null.
 	 * @param input   the {@link CreateLCCShareInput}. Not null.

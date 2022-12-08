@@ -43,7 +43,7 @@ class CsvObjectReaderTest {
 	@Test
 	void testReadCsvWithSemicolonSeparator() throws IOException {
 		final File testCsvFile = new File(
-				URLDecoder.decode(this.getClass().getClassLoader().getResource("csvDataTest.csv").getPath(), StandardCharsets.UTF_8.toString()));
+				URLDecoder.decode(this.getClass().getClassLoader().getResource("csvDataTest.csv").getPath(), StandardCharsets.UTF_8));
 		final Path path = Paths.get(testCsvFile.toURI());
 		try (final Reader reader = newBufferedReader(path, StandardCharsets.UTF_8);
 				final MappingIterator<FooSecond> iterator = CsvObjectReader.readCsv(reader, FooSecond.class, ';', "name", "value")) {

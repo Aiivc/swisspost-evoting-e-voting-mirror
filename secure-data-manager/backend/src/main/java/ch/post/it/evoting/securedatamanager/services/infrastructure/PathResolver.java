@@ -6,6 +6,9 @@ package ch.post.it.evoting.securedatamanager.services.infrastructure;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
@@ -21,7 +24,8 @@ public class PathResolver {
 	private final String workspace;
 
 	public PathResolver(
-			@Value("${sdm.workspace}") final String workspace) {
+			@Value("${sdm.workspace}")
+			final String workspace) {
 		this.workspace = workspace;
 	}
 
@@ -45,17 +49,6 @@ public class PathResolver {
 	 */
 	public Path resolveConfigPath() {
 		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR);
-	}
-
-	/**
-	 * Provides the {@value Constants#SDM_CONFIG_DIR_NAME} directory path in the SDM workspace.
-	 * <p>
-	 * The path corresponds to the location {@value Constants#SDMCONFIG_FILES_BASE_DIR}.
-	 *
-	 * @return the config directory path.
-	 */
-	public Path resolveSdmConfigPath() {
-		return Paths.get(workspace, Constants.SDMCONFIG_FILES_BASE_DIR);
 	}
 
 	/**
@@ -95,7 +88,8 @@ public class PathResolver {
 	 * Provides the directory path in the SDM workspace to the primes mapping tables.
 	 * <p>
 	 * The path corresponds to the location
-	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_OFFLINE}/{@value Constants#PRIMES_MAPPING_TABLES_DIR}.
+	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_OFFLINE}/{@value
+	 * Constants#PRIMES_MAPPING_TABLES_DIR}.
 	 *
 	 * @param electionEventId the election event id for which to retrieve the election information directory. Must be non-null and a valid UUID.
 	 * @return the primes mapping tables path.
@@ -179,6 +173,8 @@ public class PathResolver {
 	 * The path corresponds to the location
 	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_ONLINE}/{@value
 	 * Constants#CONFIG_DIR_NAME_PRINTING}.
+	 * <p>
+	 * If the folder {@value Constants#CONFIG_DIR_NAME_PRINTING} does not exist, it will be created.
 	 *
 	 * @param electionEventId the election event the printing directory belongs to. Must be non-null and a valid UUID.
 	 * @return the election event printing path in the SDM workspace.
@@ -188,8 +184,12 @@ public class PathResolver {
 	public Path resolvePrintingPath(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
+		final Path printingPath = Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_ONLINE,
 				Constants.CONFIG_DIR_NAME_PRINTING);
+
+		createFolderIfNotExists(printingPath);
+
+		return printingPath;
 	}
 
 	/**
@@ -198,6 +198,8 @@ public class PathResolver {
 	 * The path corresponds to the location
 	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_CUSTOMER}/{@value
 	 * Constants#CONFIG_DIR_NAME_OUTPUT}.
+	 * <p>
+	 * If the folder {@value Constants#CONFIG_DIR_NAME_OUTPUT} does not exist, it will be created.
 	 *
 	 * @param electionEventId the election event the customer output directory belongs to. Must be non-null and a valid UUID.
 	 * @return the election event customer output path in the SDM workspace.
@@ -207,8 +209,12 @@ public class PathResolver {
 	public Path resolveOutputPath(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_CUSTOMER,
+		final Path outputPath = Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_CUSTOMER,
 				Constants.CONFIG_DIR_NAME_OUTPUT);
+
+		createFolderIfNotExists(outputPath);
+
+		return outputPath;
 	}
 
 	/**
@@ -217,6 +223,8 @@ public class PathResolver {
 	 * The path corresponds to the location
 	 * {@value Constants#CONFIG_FILES_BASE_DIR}/{@code electionEventId}/{@value Constants#CONFIG_DIR_NAME_CUSTOMER}/{@value
 	 * Constants#CONFIG_DIR_NAME_INPUT}.
+	 * <p>
+	 * If the folder {@value Constants#CONFIG_DIR_NAME_INPUT} does not exist, it will be created.
 	 *
 	 * @param electionEventId the election event the customer input directory belongs to. Must be non-null and a valid UUID.
 	 * @return the election event customer input path in the SDM workspace.
@@ -226,8 +234,12 @@ public class PathResolver {
 	public Path resolveInputPath(final String electionEventId) {
 		validateUUID(electionEventId);
 
-		return Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_CUSTOMER,
+		final Path inputPath = Paths.get(workspace, Constants.CONFIG_FILES_BASE_DIR, electionEventId, Constants.CONFIG_DIR_NAME_CUSTOMER,
 				Constants.CONFIG_DIR_NAME_INPUT);
+
+		createFolderIfNotExists(inputPath);
+
+		return inputPath;
 	}
 
 	/**
@@ -264,5 +276,15 @@ public class PathResolver {
 
 		return Paths.get(workspace, Constants.INTEGRATION_FILES_BASE_DIR, Constants.INTEGRATION_DIR_NAME_ELECTION_EVENTS, electionEventAlias,
 				Constants.INTEGRATION_DIR_NAME_INPUT);
+	}
+
+	private void createFolderIfNotExists(final Path path) {
+		if (!Files.exists(path)) {
+			try {
+				Files.createDirectories(path);
+			} catch (final IOException e) {
+				throw new UncheckedIOException(String.format("An error occurred while creating the folder. [folder: %s]", path), e);
+			}
+		}
 	}
 }

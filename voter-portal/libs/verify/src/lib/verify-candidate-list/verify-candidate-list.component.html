@@ -9,7 +9,7 @@
 >
   <ng-template #listChoiceCode>
     <span class="visually-hidden">{{ 'verify.main.yourchoicecode' | translate }}</span>
-    <p class="word-break ps-3 h4">{{ getListChoiceCode() }}</p>
+    <p class="word-break ps-3 h4 mb-0">{{ getListChoiceCode() }}</p>
   </ng-template>
 </swp-list>
 
@@ -20,6 +20,6 @@
 >
   <ng-template #candidateChoiceCode let-candidateIndex="candidateIndex">
     <span class="visually-hidden">{{ 'verify.main.yourchoicecode' | translate }}</span>
-    <p class="word-break ps-3 h4">{{ getCandidateChoiceCode(candidateIndex) }}</p>
+    <p class="word-break ps-3 h4 mb-0">{{ getCandidateChoiceCode(candidateIndex) }}</p>
   </ng-template>
 </swp-candidates>

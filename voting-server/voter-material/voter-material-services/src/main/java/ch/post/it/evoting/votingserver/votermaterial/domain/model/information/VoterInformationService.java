@@ -3,8 +3,8 @@
  */
 package ch.post.it.evoting.votingserver.votermaterial.domain.model.information;
 
-import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 
 import javax.ejb.Stateless;
@@ -35,10 +35,9 @@ public class VoterInformationService {
 	 * @param pageSize        the page size
 	 * @return the list
 	 * @throws ResourceNotFoundException    the resource not found exception
-	 * @throws UnsupportedEncodingException the unsupported encoding exception
 	 */
 	public List<VoterInformation> searchVoterInformation(final String tenantId, final String electionEventId, String idSearchTerm,
-			final int pageNumber, final int pageSize) throws ResourceNotFoundException, UnsupportedEncodingException {
+			final int pageNumber, final int pageSize) throws ResourceNotFoundException {
 
 		logger.info("Searching the voting cards for tenant: {} election event: {} and id search term: {}.", tenantId, electionEventId, idSearchTerm);
 
@@ -64,10 +63,9 @@ public class VoterInformationService {
 	 * @param idSearchTerm    the id search term
 	 * @return the count of voting cards
 	 * @throws ResourceNotFoundException    the resource not found exception
-	 * @throws UnsupportedEncodingException the unsupported encoding exception
 	 */
 	public long getCountOfVotingCardsForSearchTerms(final String tenantId, final String electionEventId, String idSearchTerm)
-			throws ResourceNotFoundException, UnsupportedEncodingException {
+			throws ResourceNotFoundException {
 
 		String idSearchTermDecoded = decodeAnySpecialCharactersBeforeSearch(idSearchTerm);
 
@@ -82,10 +80,9 @@ public class VoterInformationService {
 	 *
 	 * @param term1 the term1
 	 * @return the string
-	 * @throws UnsupportedEncodingException the unsupported encoding exception
 	 */
-	private String decodeAnySpecialCharactersBeforeSearch(final String term1) throws UnsupportedEncodingException {
-		return URLDecoder.decode(term1, "UTF-8").replace("~", SQL_ESCAPE_CHARACTER + "~").replace("_", SQL_ESCAPE_CHARACTER + "_")
+	private String decodeAnySpecialCharactersBeforeSearch(final String term1) {
+		return URLDecoder.decode(term1, StandardCharsets.UTF_8).replace("~", SQL_ESCAPE_CHARACTER + "~").replace("_", SQL_ESCAPE_CHARACTER + "_")
 				.replace("percentage", SQL_ESCAPE_CHARACTER + "%");
 	}
 }

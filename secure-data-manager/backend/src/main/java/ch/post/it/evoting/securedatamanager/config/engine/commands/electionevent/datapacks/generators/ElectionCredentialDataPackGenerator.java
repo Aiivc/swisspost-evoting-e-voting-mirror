@@ -64,7 +64,7 @@ public class ElectionCredentialDataPackGenerator extends CredentialDataPackGener
 				// log success - key pair successfully generated and stored
 					LOGGER.info(ConfigGeneratorLogEvents.GENABK_SUCCESS_KEYPAIR_GENERATED_STORED.getInfo(), electionInputDataPack.getEeid(),
 							Constants.ADMIN_ID);
-			case Constants.CONFIGURATION_SERVICES_CA_JSON_TAG, Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG, Constants.CONFIGURATION_AUTHORITIES_CA_JSON_TAG, Constants.CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG -> {
+			case Constants.CONFIGURATION_SERVICES_CA_JSON_TAG, Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG, Constants.CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG -> {
 				final String successMessage = "success - key pair successfully generated and stored. [{}, {}]";
 				LOGGER.info(successMessage, electionInputDataPack.getEeid(), Constants.ADMIN_ID);
 			}
@@ -108,7 +108,7 @@ public class ElectionCredentialDataPackGenerator extends CredentialDataPackGener
 					LOGGER.info(ConfigGeneratorLogEvents.GENBB_SUCCESS_CERTIFICATE_GENERATED.getInfo(), electionInputDataPack.getEeid(),
 							Constants.ADMIN_ID, Constants.CERT_CN, dataPack.getCertificate().getSubjectDn().getCommonName(), Constants.CERT_SN,
 							dataPack.getCertificate().getSerialNumber());
-			case Constants.CONFIGURATION_ELECTION_CA_JSON_TAG, Constants.CONFIGURATION_SERVICES_CA_JSON_TAG, Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG, Constants.CONFIGURATION_AUTHORITIES_CA_JSON_TAG, Constants.CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG -> {
+			case Constants.CONFIGURATION_ELECTION_CA_JSON_TAG, Constants.CONFIGURATION_SERVICES_CA_JSON_TAG, Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG, Constants.CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG -> {
 				final String successMessage = "success - certificate correctly generated. [{}, {}, {}, {}, {}, {}]";
 				LOGGER.info(successMessage, electionInputDataPack.getEeid(), Constants.ADMIN_ID, Constants.CERT_CN,
 						dataPack.getCertificate().getSubjectDn().getCommonName(), Constants.CERT_SN, dataPack.getCertificate().getSerialNumber());

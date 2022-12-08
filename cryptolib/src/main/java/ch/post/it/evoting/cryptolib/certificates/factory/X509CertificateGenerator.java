@@ -34,21 +34,10 @@ public class X509CertificateGenerator {
 		CryptoAPIX509Certificate certificate = null;
 
 		switch (certificateParameters.getType()) {
-		case ROOT:
-			certificate = certificatesService.createRootAuthorityX509Certificate(certificateData, caPrivateKey);
-			break;
-		case INTERMEDIATE:
-			certificate = certificatesService.createIntermediateAuthorityX509Certificate(certificateData, caPrivateKey);
-			break;
-		case SIGN:
-			certificate = certificatesService.createSignX509Certificate(certificateData, caPrivateKey);
-			break;
-		case ENCRYPTION:
-			certificate = certificatesService.createEncryptionX509Certificate(certificateData, caPrivateKey);
-			break;
-		default:
-			break;
-
+		case ROOT -> certificate = certificatesService.createRootAuthorityX509Certificate(certificateData, caPrivateKey);
+		case INTERMEDIATE -> certificate = certificatesService.createIntermediateAuthorityX509Certificate(certificateData, caPrivateKey);
+		case SIGN -> certificate = certificatesService.createSignX509Certificate(certificateData, caPrivateKey);
+		case ENCRYPTION -> certificate = certificatesService.createEncryptionX509Certificate(certificateData, caPrivateKey);
 		}
 
 		return certificate;

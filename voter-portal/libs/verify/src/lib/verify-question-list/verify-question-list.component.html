@@ -4,13 +4,14 @@
 <swp-questions
     [contest]="contestVerifyData?.contest"
     [contestUserData]="contestVerifyData?.contestUserData"
+    [headingLevel]="4"
     [leftColumnTemplate]="answer"
     [rightColumnTemplate]="choiceCode"
     class="mt-bigger-big"
 ></swp-questions>
 
 <ng-template #answer let-answer="answer" let-question="question">
-  <p *ngIf="answer" class="h4 mb-0 word-break">{{ answer }}</p>
+  <p *ngIf="answer" class="word-break h4 mb-0">{{ answer }}</p>
   <span class="visually-hidden" *ngIf="answer === question?.blankOption?.text">{{
     'common.screenreader.nooptionselected' | translate
     }}</span>
@@ -21,6 +22,6 @@
     <span class="visually-hidden">{{
       'verify.main.yourchoicecode' | translate
       }}</span>
-    <p class="word-break ps-3 h4">{{ choiceCodes[i] }}</p>
+    <p class="word-break ps-3 h4 mb-0">{{ choiceCodes[i] }}</p>
   </ng-container>
 </ng-template>

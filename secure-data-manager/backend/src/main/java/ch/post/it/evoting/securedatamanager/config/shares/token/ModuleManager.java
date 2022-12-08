@@ -59,15 +59,4 @@ public final class ModuleManager {
 		}
 	}
 
-	/**
-	 * Clean references to the underlying {@link Module}.
-	 */
-	public void clean() {
-		// always finalize
-		try {
-			pkcs11Module.finalize(null);
-		} catch (final TokenException te) {
-			LOGGER.info("Error while finalizing pkcs11 module", te);
-		}
-	}
 }

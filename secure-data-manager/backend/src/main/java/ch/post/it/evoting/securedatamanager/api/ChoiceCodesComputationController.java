@@ -35,7 +35,7 @@ public class ChoiceCodesComputationController {
 
 	private final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService;
 
-	@Value("${voting.portal.enabled:true}")
+	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	public ChoiceCodesComputationController(final EncryptedLongReturnCodeSharesService encryptedLongReturnCodeSharesService) {

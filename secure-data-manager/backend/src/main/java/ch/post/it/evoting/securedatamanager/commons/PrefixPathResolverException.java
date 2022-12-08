@@ -7,10 +7,6 @@ public class PrefixPathResolverException extends RuntimeException {
 
 	private static final long serialVersionUID = 1L;
 
-	public PrefixPathResolverException(final Throwable cause) {
-		super(cause);
-	}
-
 	public PrefixPathResolverException(final String message) {
 		super(message);
 	}

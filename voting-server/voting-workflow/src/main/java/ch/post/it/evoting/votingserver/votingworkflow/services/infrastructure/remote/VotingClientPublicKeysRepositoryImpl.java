@@ -31,7 +31,7 @@ public class VotingClientPublicKeysRepositoryImpl implements VotingClientPublicK
 	 * The properties file reader.
 	 */
 	private static final PropertiesFileReader PROPERTIES = PropertiesFileReader.getInstance();
-	private static final String ELECTION_CONTEXT_PATH = PROPERTIES.getPropertyValue("ELECTION_CONTEXT_PATH");
+	private static final String SETUP_COMPONENT_PUBLIC_KEYS_PATH = PROPERTIES.getPropertyValue("SETUP_COMPONENT_PUBLIC_KEYS_PATH");
 
 	private VerificationClient verificationClient;
 
@@ -62,14 +62,12 @@ public class VotingClientPublicKeysRepositoryImpl implements VotingClientPublicK
 
 		try {
 			final VotingClientPublicKeysData votingClientPublicKeys = RetrofitConsumer.processResponse(
-					verificationClient.getVotingClientPublicKeys(trackId.getTrackId(), ELECTION_CONTEXT_PATH, tenantId, electionEventId,
-							verificationCardSetId));
+					verificationClient.getVotingClientPublicKeys(trackId.getTrackId(), SETUP_COMPONENT_PUBLIC_KEYS_PATH, tenantId, electionEventId));
 			LOGGER.info("Voting client public keys found. [tenantId: {}, electionEventId: {}, verificationCardSetId: {}]", tenantId, electionEventId,
 					verificationCardSetId);
 			return votingClientPublicKeys;
 		} catch (final ResourceNotFoundException e) {
-			LOGGER.error("Voting client public keys not found. [tenantId: {}, electionEventId: {}, verificationCardSetId: {}]", tenantId,
-					electionEventId, verificationCardSetId);
+			LOGGER.error("Voting client public keys not found. [tenantId: {}, electionEventId: {}]", tenantId, electionEventId);
 			throw e;
 		}
 	}

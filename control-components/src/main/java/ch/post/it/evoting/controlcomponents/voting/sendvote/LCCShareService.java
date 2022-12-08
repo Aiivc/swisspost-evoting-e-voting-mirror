@@ -17,9 +17,10 @@ import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
-import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponents.IdentifierValidator;
+import ch.post.it.evoting.controlcomponents.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
 import ch.post.it.evoting.controlcomponents.tally.mixonline.BallotBoxEntity;
@@ -50,9 +51,10 @@ public class LCCShareService {
 	private final CreateLCCShareAlgorithm createLCCShareAlgorithm;
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final EncryptedVerifiableVoteService encryptedVerifiableVoteService;
-	private final ElectionContextService electionContextService;
+	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
+	private final IdentifierValidator identifierValidator;
 	private final BallotBoxService ballotBoxService;
 
 	@Value("${nodeID}")
@@ -63,17 +65,19 @@ public class LCCShareService {
 			final CreateLCCShareAlgorithm createLCCShareAlgorithm,
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService,
-			final ElectionContextService electionContextService,
 			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
-			final BallotBoxService ballotBoxService) {
+			final IdentifierValidator identifierValidator,
+			final BallotBoxService ballotBoxService,
+			final SetupComponentPublicKeysService setupComponentPublicKeysService) {
 		this.decryptPCCAlgorithm = decryptPCCAlgorithm;
 		this.createLCCShareAlgorithm = createLCCShareAlgorithm;
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.encryptedVerifiableVoteService = encryptedVerifiableVoteService;
-		this.electionContextService = electionContextService;
+		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
+		this.identifierValidator = identifierValidator;
 		this.ballotBoxService = ballotBoxService;
 	}
 
@@ -86,9 +90,13 @@ public class LCCShareService {
 	 */
 	LongChoiceReturnCodesShare computeLCCShares(final List<ControlComponentPartialDecryptPayload> controlComponentPartialDecryptPayloads) {
 		final ContextIds contextIds = controlComponentPartialDecryptPayloads.get(0).getPartiallyDecryptedEncryptedPCC().contextIds();
+
+		identifierValidator.validateContextIds(contextIds);
+
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();
 		final String verificationCardId = contextIds.verificationCardId();
+
 		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
 		checkArgument(controlComponentPartialDecryptPayloads.get(0).getEncryptionGroup().equals(encryptionGroup),
@@ -160,7 +168,7 @@ public class LCCShareService {
 
 		final EncryptedVerifiableVote encryptedVerifiableVote = encryptedVerifiableVoteService.getEncryptedVerifiableVote(verificationCardId);
 
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = electionContextService.getCombinedControlComponentPublicKeys(
+		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = setupComponentPublicKeysService.getCombinedControlComponentPublicKeys(
 				electionEventId);
 		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> otherCcrjEncryptionPublicKeys = combinedControlComponentPublicKeys.stream()
 				.filter(ccpk -> ccpk.nodeId() != nodeId)

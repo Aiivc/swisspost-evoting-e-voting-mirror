@@ -41,10 +41,7 @@ public class RetrofitException extends ResourceNotFoundException {
 	}
 
 	public ResponseBody getErrorBody() {
-		if (errorMsg.isPresent()) {
-			return errorMsg.get();
-		}
-		return null;
+		return errorMsg.orElse(null);
 	}
 
 }

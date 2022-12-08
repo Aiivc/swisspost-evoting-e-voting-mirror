@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.ControlComponentConstants.NODE_IDS;
 import static ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadFileRepository.PAYLOAD_FILE_NAME;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -21,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.IntStream;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,7 +30,6 @@ import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.io.TempDir;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
@@ -42,8 +39,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetCo
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
@@ -84,36 +79,17 @@ class ElectionEventContextPayloadFileRepositoryTest {
 	private ElectionEventContextPayload validElectionEventContextPayload() {
 		final List<VerificationCardSetContext> verificationCardSetContexts = new ArrayList<>();
 
-		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
-
 		IntStream.rangeClosed(1, 2).forEach((i) -> verificationCardSetContexts.add(generatedVerificationCardSetContext()));
 
-		NODE_IDS.forEach((nodeId) -> combinedControlComponentPublicKeys.add(generateCombinedControlComponentPublicKeys(nodeId)));
-
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = SerializationUtils.getPublicKey();
-		final GroupVector<SchnorrProof, ZqGroup> electoralBoardSchnorrProofs = SerializationUtils.getSchnorrProofs(2);
-
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccrChoiceReturnCodePublicKeys = combinedControlComponentPublicKeys.stream()
-				.map(ControlComponentPublicKeys::ccrjChoiceReturnCodesEncryptionPublicKey).collect(GroupVector.toGroupVector());
-
-		final ElGamal elGamal = ElGamalFactory.createElGamal();
-		final ElGamalMultiRecipientPublicKey choiceReturnCodesPublicKey = elGamal.combinePublicKeys(ccrChoiceReturnCodePublicKeys);
-
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = Streams.concat(
-				combinedControlComponentPublicKeys.stream()
-						.map(ControlComponentPublicKeys::ccmjElectionPublicKey),
-				Stream.of(electoralBoardPublicKey)).collect(GroupVector.toGroupVector());
-
-		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmElectionPublicKeys);
+		final GqGroup gqGroup = SerializationUtils.getGqGroup();
 
 		final LocalDateTime startTime = LocalDateTime.now();
 		final LocalDateTime finishTime = startTime.plusWeeks(1);
 
 		final ElectionEventContext electionEventContext = new ElectionEventContext(EXISTING_ELECTION_EVENT_ID, verificationCardSetContexts,
-				combinedControlComponentPublicKeys, electoralBoardPublicKey, electoralBoardSchnorrProofs, electionPublicKey,
-				choiceReturnCodesPublicKey, startTime, finishTime);
+				startTime, finishTime);
 
-		return new ElectionEventContextPayload(electionPublicKey.getGroup(), electionEventContext);
+		return new ElectionEventContextPayload(gqGroup, electionEventContext);
 	}
 
 	private VerificationCardSetContext generatedVerificationCardSetContext() {

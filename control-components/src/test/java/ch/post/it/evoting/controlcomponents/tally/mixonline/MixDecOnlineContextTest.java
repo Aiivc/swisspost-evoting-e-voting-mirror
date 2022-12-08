@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
 @DisplayName("Constructing a MixDecryptContext with ")
 class MixDecOnlineContextTest {
@@ -31,6 +32,7 @@ class MixDecOnlineContextTest {
 		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase();
 		final int numberAllowedWriteInsPlusOne = RANDOM.nextInt(10) + 1;
 		mixDecOnlineContextBuilder = new MixDecOnlineContext.Builder()
+				.setEncryptionGroup(GroupTestData.getGqGroup())
 				.setElectionEventId(electionEventId)
 				.setBallotBoxId(ballotBoxId)
 				.setNumberOfAllowedWriteInsPlusOne(numberAllowedWriteInsPlusOne);
@@ -39,6 +41,9 @@ class MixDecOnlineContextTest {
 	@Test
 	@DisplayName("null arguments throws a NullPointerException")
 	void constructWithNullArgumentsThrows() {
+		final MixDecOnlineContext.Builder nullEncryptionGroup = mixDecOnlineContextBuilder.setEncryptionGroup(null);
+		assertThrows(NullPointerException.class, nullEncryptionGroup::build);
+
 		final MixDecOnlineContext.Builder nullElectionEventId = mixDecOnlineContextBuilder.setElectionEventId(null);
 		assertThrows(NullPointerException.class, nullElectionEventId::build);
 

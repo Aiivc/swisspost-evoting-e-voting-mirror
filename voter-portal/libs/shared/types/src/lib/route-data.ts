@@ -2,7 +2,7 @@
  * (c) Copyright 2022 Swiss Post Ltd.
  */
 export interface RouteData {
-  stepName: string;
+  stepKey: string;
   allowedBackPaths?: string[];
   backAction?: BackAction;
 }

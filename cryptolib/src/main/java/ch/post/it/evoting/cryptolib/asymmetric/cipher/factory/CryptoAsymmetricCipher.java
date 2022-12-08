@@ -98,11 +98,9 @@ public class CryptoAsymmetricCipher {
 			}
 		} else {
 			try {
-				if (provider == Provider.DEFAULT) {
-					cipher = Cipher.getInstance(algorithmModePadding);
-				} else {
-					cipher = Cipher.getInstance(algorithmModePadding, provider.getProviderName());
-				}
+				cipher = (provider == Provider.DEFAULT) ?
+						Cipher.getInstance(algorithmModePadding) :
+						Cipher.getInstance(algorithmModePadding, provider.getProviderName());
 			} catch (final GeneralSecurityException e) {
 				throw new GeneralCryptoLibException(
 						"Could not create asymmetric cipher instance for algorithm/mode/padding '" + algorithmModePadding + "' and provider '"

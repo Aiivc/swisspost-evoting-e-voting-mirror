@@ -49,7 +49,7 @@ public class NodeContributionsResponsesFileRepository {
 	/**
 	 * Retrieves all node contributions responses corresponding to the given election event id and verification card set id. As the node contributions
 	 * responses are separated in chunk files, it returns a {@link List} of node contributions response represented by a
-	 * List&lt;ChoiceCodeGenerationDTO&lt;ControlComponentCodeSharesPayload&gt;&gt; and is ordered by chunk id.
+	 * List&lt;List&lt;{@link ControlComponentCodeSharesPayload}&gt;&gt; and is ordered by chunk id.
 	 *
 	 * @param electionEventId       the node contributions responses' election event id. Must be non-null and a valid UUID.
 	 * @param verificationCardSetId the node contributions responses' verification card set id. Must be non-null and a valid UUID.
@@ -86,7 +86,7 @@ public class NodeContributionsResponsesFileRepository {
 											electionEventId, verificationCardSetId, chunkFilePath), e);
 						}
 					})
-					.sorted(Comparator.comparingInt(choiceCodeGenerationDTOs -> choiceCodeGenerationDTOs.get(0).getChunkId()))
+					.sorted(Comparator.comparingInt(controlComponentCodeSharesPayloads -> controlComponentCodeSharesPayloads.get(0).getChunkId()))
 					.toList();
 		} catch (final IOException e) {
 			throw new UncheckedIOException(

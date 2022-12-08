@@ -9,56 +9,47 @@
 >
   <div class="container">
     <div
-        *ngIf="
-        errorStream.error && !errorStream.loading && !errorStream.error.badKey
-      "
+        *ngIf="errorStream.error && !errorStream.loading && !errorStream.error.badKey"
         class="alert alert-danger"
         role="alert"
     >
-      <swp-backenderror
-          id="backend_error"
-          [error]="errorStream.error"
-      ></swp-backenderror>
+      <swp-backenderror id="backend_error" [error]="errorStream.error"></swp-backenderror>
     </div>
 
-    <div
+    <p
         id="warningSentButNotCast"
         *ngIf="sentButNotCast$ | async"
         class="alert alert-warning d-flex align-items-center gap-3"
         role="alert"
     >
-      <span> {{ 'verify.warning.abandonedprocess' | translate }}</span>
-    </div>
+      {{ 'verify.warning.abandonedprocess' | translate }}
+    </p>
 
     <h1 class="mt-5">{{ 'verify.main.verifyandcast' | translate }}</h1>
     <p class="mt-3">
       {{
-      'verify.main.seegeneratedchoices' | translate: placeholders.currentValue
+        'verify.main.seegeneratedchoices' | translate: placeholders.currentValue
       }}
     </p>
 
     <div class="card my-5">
       <div class="card-header">
-        <span class="card-title gap-3 h4">
-          <swp-icon
-              [label]="'verify.main.choicecodes.shape' | translate"
-              class="voting-card-symbol"
-              name="voting-card-diamond"
-          ></swp-icon>
+        <h2 class="card-title gap-3 h4">
+          <swp-icon class="voting-card-symbol" name="voting-card-diamond"></swp-icon>
           <span>{{ 'verify.main.choicecodes' | translate }}</span>
-        </span>
-        <a
-            id="show-faq-choice-codes-link"
+        </h2>
+        <button
             (click)="showFAQ(FAQSection.WhatAreChoiceCodes)"
-            [routerLink]=""
             class="btn btn-link"
+            id="show-faq-choice-codes-link"
+            type="button"
         >
           <swp-icon name="question-circle"></swp-icon>
           <span>{{ 'verify.main.choicecodes.help' | translate }}</span>
-        </a>
+        </button>
       </div>
       <div
-          *ngIf="sendVoteResponeAndContests$ | async as data"
+          *ngIf="sendVoteResponseAndContests$ | async as data"
           class="card-body"
       >
         <div
@@ -82,65 +73,66 @@
     >
       <p>
         <span>{{
-          'verify.main.docodesmatch' | translate: placeholders.currentValue
+            'verify.main.docodesmatch' | translate: placeholders.currentValue
           }}</span>
 
         <br/>
 
-        <a
-            id="show-faq-codes-do-not-match-link"
+        <button
             (click)="showFAQ(FAQSection.WhatIfCodesDoNotMatch)"
-            [routerLink]=""
             class="btn btn-link aligned-with-text"
+            id="show-faq-codes-do-not-match-link"
+            type="button"
         >
           <swp-icon name="question-circle"></swp-icon>
           <span>{{ 'verify.help.codesdonotmatch' | translate }}</span>
-        </a>
+        </button>
       </p>
 
       <div class="card my-5">
         <div class="card-header">
-          <label for="bck" class="card-title gap-3 h4">
-            <swp-icon
-                [label]="'verify.bck.shape' | translate"
-                class="voting-card-symbol"
-                name="voting-card-pentagon"
-            ></swp-icon>
-            <span>{{ 'verify.bck.label' | translate }}</span>
-          </label>
-          <a
-              id="show-faq-whatis-bck-link"
+          <h2 class="card-title h4">
+            <label for="bck" class="d-flex align-items-center gap-3">
+              <swp-icon class="voting-card-symbol" name="voting-card-pentagon"></swp-icon>
+              <span>{{ 'verify.bck.label' | translate }}</span>
+            </label>
+          </h2>
+
+          <button
               (click)="showFAQ(FAQSection.WhatIsBallotCastingKey)"
-              [routerLink]=""
               class="btn btn-link"
+              id="show-faq-whatis-bck-link"
+              type="button"
           >
             <swp-icon name="question-circle"></swp-icon>
             <span>{{ 'verify.bck.help' | translate }}</span>
-          </a>
+          </button>
         </div>
 
         <div class="card-body">
           <swp-clearable-input buttonLabel="verify.bck.clear">
             <input
-                type="text"
-                id="bck"
-                class="form-control form-control-lg form-control-monospace"
-                placeholder="____ ____ _"
-                aria-describedby="bck-required"
+                #bckInput
                 [class.is-invalid]="bck?.invalid && keyForm.submitted"
                 [inputMask]="bckMask"
+                aria-describedby="bck-required"
+                class="form-control form-control-lg form-control-monospace"
                 formControlName="ballotCastingKey"
-                #bckInput
+                id="bck"
+                inputmode="numeric"
+                placeholder="____ ____ _"
+                required
+                type="text"
             />
           </swp-clearable-input>
 
-          <div
+          <p
               id="bck-required"
               class="alert alert-warning mt-3"
               *ngIf="bck?.invalid && keyForm.submitted"
           >
             {{ 'verify.bck.required' | translate: placeholders.currentValue }}
-          </div>
+          </p>
 
           <ng-container
               *ngIf="
@@ -150,22 +142,19 @@
             "
           >
             <div id="svk-invalid" class="alert alert-danger mt-3">
-              <swp-backenderror
-                  id="backend_error_key_related"
-                  [error]="errorStream.error"
-              ></swp-backenderror>
+              <swp-backenderror id="backend_error_key_related" [error]="errorStream.error"></swp-backenderror>
             </div>
           </ng-container>
         </div>
       </div>
 
-      <div
+      <p
           class="alert alert-primary d-flex align-items-center gap-3"
           id="verify-main-warning-voteiscast"
       >
         <swp-icon name="info-circle-fill"></swp-icon>
         <span>{{ 'verify.main.warning.voteiscast' | translate }}</span>
-      </div>
+      </p>
 
       <div class="footer-nav my-5 d-flex flex-column flex-sm-row-reverse gap-3">
         <button

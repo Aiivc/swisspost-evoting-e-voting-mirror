@@ -9,7 +9,7 @@
 
 <ng-template #answerTemplate let-question="question" let-answer="answer">
   <ng-container *ngIf="answer">
-    <p class="word-break ps-3 h4">{{ answer }}</p>
+    <p class="word-break ps-3 h4 mb-0">{{ answer }}</p>
     <span
         class="visually-hidden"
         *ngIf="answer === question.blankOption.text"

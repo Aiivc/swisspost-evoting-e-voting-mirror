@@ -82,13 +82,6 @@ public class ExtendedAuthenticationService {
 		return authKeyService.encryptSVK(svk, derivedKey);
 	}
 
-	/**
-	 * Decrypts the SVK with the key generated in a AuthKey derivation
-	 */
-	public String decryptSVK(final String encryptedSVK, final AuthenticationDerivedElement derivedKey) {
-		return authKeyService.decryptSVK(encryptedSVK, derivedKey);
-	}
-
 	public ExtendedAuthInformation create(final StartVotingKey startVotingKey, final String electionEventId) {
 
 		try {

@@ -181,7 +181,7 @@ public class TenantActivatorTools {
 		try {
 			Files.delete(pathAndNameOfFileToDelete);
 		} catch (IOException e) {
-			LOGGER.warn(serviceName + " - non-fatal issue - failed to delete file: " + pathAndNameOfFileToDelete.toAbsolutePath().toString(), e);
+			LOGGER.warn(serviceName + " - non-fatal issue - failed to delete file: " + pathAndNameOfFileToDelete.toAbsolutePath(), e);
 			return false;
 		}
 		return true;

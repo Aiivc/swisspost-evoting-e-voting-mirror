@@ -150,6 +150,19 @@ public class VotingCardSetRepository extends AbstractEntityRepository {
 	}
 
 	/**
+	 * Checks if for the given election event id, the given voting card set id exists.
+	 *
+	 * @param electionEventId the election event id for which to check. Must be non-null.
+	 * @param votingCardSetId the voting card set id for which to check. Must be non-null.
+	 * @return {@code true} if the given voting card set id exists for the election event id, {@code false} otherwise.
+	 */
+	public boolean exists(final String electionEventId, final String votingCardSetId) {
+		validateUUID(electionEventId);
+		validateUUID(votingCardSetId);
+		return findAllVotingCardSetIds(electionEventId).contains(votingCardSetId);
+	}
+
+	/**
 	 * @see AbstractEntityRepository#entityName()
 	 */
 	@Override

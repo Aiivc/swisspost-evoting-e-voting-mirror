@@ -18,7 +18,6 @@ public interface VotingClientPublicKeysRepository {
 	 *
 	 * @param tenantId              the identifier of the tenant.
 	 * @param electionEventId       the identifier of the election event.
-	 * @param verificationCardSetId the identifier of the verification card set.
 	 * @return the voting client public keys
 	 * @throws ResourceNotFoundException if the election event context does not exist for the given election event id.
 	 */

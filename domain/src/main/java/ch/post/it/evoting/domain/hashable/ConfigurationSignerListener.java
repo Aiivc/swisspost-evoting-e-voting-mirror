@@ -55,16 +55,16 @@ public class ConfigurationSignerListener extends Marshaller.Listener {
 	}
 
 	private Hashable calculateVoterHash(final VoterType source) {
-		return HashableSetupComponentConfigFactory.fromVoter(source);
+		return HashableCantonConfigFactory.fromVoter(source);
 	}
 
 	private Hashable calculateConfigurationHash() {
-		return HashableSetupComponentConfigFactory.fromConfigurationStreamedVoters(configuration, voterHashes.stream().collect(
+		return HashableCantonConfigFactory.fromConfigurationStreamedVoters(configuration, voterHashes.stream().collect(
 				HashableList.toHashableList()));
 	}
 
 	private void signConfiguration(final Configuration configuration, final Hashable configurationHash) {
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentConfig();
+		final Hashable additionalContextData = ChannelSecurityContextData.cantonConfig();
 		try {
 			log.info("Signing the configuration file");
 			configuration.setSignature(signatureService.generateSignature(configurationHash, additionalContextData));

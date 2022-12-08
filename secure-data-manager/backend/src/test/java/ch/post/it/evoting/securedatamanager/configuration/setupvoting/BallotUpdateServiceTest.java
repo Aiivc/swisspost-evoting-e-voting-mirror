@@ -129,12 +129,12 @@ class BallotUpdateServiceTest {
 				encryptionParametersPayloadFileRepository);
 
 		final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig = mock(SignatureKeystore.class);
-		final SetupComponentConfigConfigFileRepository setupComponentConfigConfigFileRepository = new SetupComponentConfigConfigFileRepository(
+		final CantonConfigConfigFileRepository cantonConfigConfigFileRepository = new CantonConfigConfigFileRepository(
 				pathResolver, signatureKeystoreServiceSdmConfig);
-		final SetupComponentConfigConfigService setupComponentConfigConfigService = new SetupComponentConfigConfigService(
-				setupComponentConfigConfigFileRepository);
+		final CantonConfigConfigService cantonConfigConfigService = new CantonConfigConfigService(
+				cantonConfigConfigFileRepository);
 
-		ballotUpdateService = new BallotUpdateService(encryptionParametersPayloadService, objectMapper, setupComponentConfigConfigService);
+		ballotUpdateService = new BallotUpdateService(encryptionParametersPayloadService, objectMapper, cantonConfigConfigService);
 	}
 
 	@Test
@@ -266,7 +266,7 @@ class BallotUpdateServiceTest {
 		final IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
 				() -> ballotUpdateService.updateOptionsRepresentation(electionEventId, ballotObject1));
 
-		final String message = "The Ballot total number of options number must not be greater than the number of available primes. [#options:432, #primes:7]";
+		final String message = "The number of ballot options must be smaller than or equal to the available primes. [#options:432, #primes:7]";
 		assertEquals(message, ex.getMessage());
 	}
 

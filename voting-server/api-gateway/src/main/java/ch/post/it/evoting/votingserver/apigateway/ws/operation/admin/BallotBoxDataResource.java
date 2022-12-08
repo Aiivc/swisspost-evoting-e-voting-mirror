@@ -61,8 +61,8 @@ public class BallotBoxDataResource {
 	static final String BALLOT_BOX_DATA_PATH = PROPERTIES.getPropertyValue("BALLOT_BOX_DATA_PATH");
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotBoxDataResource.class);
 	private final XForwardedForFactory xForwardedForFactory = XForwardedForFactoryImpl.getInstance();
-	private ElectionInformationAdminClient electionInformationAdminClient;
-	private TrackIdGenerator trackIdGenerator;
+	private final ElectionInformationAdminClient electionInformationAdminClient;
+	private final TrackIdGenerator trackIdGenerator;
 
 	@Inject
 	BallotBoxDataResource(ElectionInformationAdminClient electionInformationAdminClient, TrackIdGenerator trackIdGenerator) {

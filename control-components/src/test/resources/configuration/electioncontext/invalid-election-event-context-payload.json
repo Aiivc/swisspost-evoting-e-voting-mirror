@@ -164,24 +164,8 @@
 			"0x3",
 			"0x5"
 		],
-		"startTime": [
-			2022,
-			4,
-			1,
-			14,
-			40,
-			44,
-			669000000
-		],
-		"finishTime": [
-			2035,
-			4,
-			8,
-			14,
-			40,
-			44,
-			669000000
-		]
+		"startTime": "2022-04-01T14:40:44",
+		"finishTime": "2035-04-08T14:40:44"
 	},
 	"signature": {
 		"signatureContents": "gB7TjUWV/Wh8NBale/mhsmOGJErBwM5xsFV0xalTMT8="

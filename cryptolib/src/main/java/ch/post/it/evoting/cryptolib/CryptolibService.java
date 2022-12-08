@@ -7,7 +7,7 @@ package ch.post.it.evoting.cryptolib;
 // This is a misfire of this warning, we want the constructor to be called by all subclasses, during class initialization.
 // There is no equivalent way of doing this in an interface.
 public abstract class CryptolibService {
-	public CryptolibService() {
+	protected CryptolibService() {
 		CryptolibInitializer.initialize();
 	}
 }

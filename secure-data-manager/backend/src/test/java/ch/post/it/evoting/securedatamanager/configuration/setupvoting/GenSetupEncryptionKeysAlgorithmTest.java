@@ -16,6 +16,9 @@ import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 
+/**
+ * Tests of GenSetupEncryptionKeysAlgorithm.
+ */
 @SecurityLevelTestingOnly
 @DisplayName("GenSetupEncryptionKeysAlgorithm")
 class GenSetupEncryptionKeysAlgorithmTest {

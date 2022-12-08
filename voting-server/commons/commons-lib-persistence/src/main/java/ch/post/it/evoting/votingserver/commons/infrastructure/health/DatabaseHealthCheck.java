@@ -30,7 +30,7 @@ public class DatabaseHealthCheck extends HealthCheck {
 	private final String password;
 	private final String validationQuery;
 
-	public DatabaseHealthCheck(final DataSource dataSource) {
+	DatabaseHealthCheck(final DataSource dataSource) {
 		this(dataSource, null, null, null);
 	}
 

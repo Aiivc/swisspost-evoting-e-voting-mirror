@@ -18,6 +18,7 @@ interface IQuestionTemplateContext {
 export class QuestionsComponent implements OnChanges {
   @Input() contest: IContest | undefined;
   @Input() contestUserData: IContestUserData | undefined;
+  @Input() headingLevel: number = 3;
   @Input() leftColumnTemplate: TemplateRef<IQuestionTemplateContext> | undefined;
   @Input() rightColumnTemplate: TemplateRef<IQuestionTemplateContext> | undefined;
 

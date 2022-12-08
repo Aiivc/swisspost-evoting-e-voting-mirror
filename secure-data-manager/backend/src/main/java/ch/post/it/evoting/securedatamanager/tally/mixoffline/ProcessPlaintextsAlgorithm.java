@@ -45,14 +45,9 @@ public final class ProcessPlaintextsAlgorithm {
 	/**
 	 * Factorizes each plaintext vote to retrieve the voter's encoded voting options and decodes them to the actual voting options.
 	 *
-	 * @param gqGroup                         the encryption group. Must be non-null.
-	 * @param primesMappingTable              pTable, the primes mapping table. Must be non-null.{@link PrimesMappingTableEntry} constructor validates
-	 *                                        actualVotingOption.
-	 * @param plaintextVotes                  m, the list of plaintext votes. Must be non-null.
-	 * @param writeInVotingOptions			  p&#771;<sub>w</sub>, the write-in voting options. Must be non-null.
-	 * @param numberOfSelectableVotingOptions psi, the number of selectable voting options. Must be between 1 and 120 inclusive.
-	 * @param numberOfAllowedWriteInsPlusOne  delta_hat, the number of write-ins + 1. Must be strictly positive.
-	 * @return ( L<sub>votes</sub>, L<sub>decodedVotes</sub> ) - the list of all selected encoded voting options and the list of all
+	 * @param context the context data. Must be non-null.
+	 * @param input   the input data. Must be non-null.
+	 * @return (L < sub > votes < / sub >, L < sub > decodedVotes < / sub >) - the list of all selected encoded voting options and the list of all
 	 * selected decoded voting options as a {@link ProcessPlaintextsAlgorithmOutput}.
 	 * @throws NullPointerException     if any of the inputs is null.
 	 * @throws IllegalArgumentException if
@@ -67,24 +62,27 @@ public final class ProcessPlaintextsAlgorithm {
 	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public ProcessPlaintextsAlgorithmOutput processPlaintexts(final GqGroup gqGroup, final PrimesMappingTable primesMappingTable,
-			final GroupVector<ElGamalMultiRecipientMessage, GqGroup> plaintextVotes, final GroupVector<PrimeGqElement, GqGroup> writeInVotingOptions,
-			final int numberOfSelectableVotingOptions, final int numberOfAllowedWriteInsPlusOne) {
+	public ProcessPlaintextsAlgorithmOutput processPlaintexts(final ProcessPlaintextsContext context,
+			final ProcessPlaintextsInput input) {
+		checkNotNull(context);
+		checkNotNull(input);
+
+		// Cross-group check
+		checkArgument(context.encryptionGroup().equals(input.getPlaintextVotes().getGroup()),
+				"The group of the plaintext votes must be equal to the context group.");
 
 		// Context
-		final GqGroup group = checkNotNull(gqGroup);
-		final PrimesMappingTable pTable = checkNotNull(primesMappingTable);
+		final GqGroup group = context.encryptionGroup();
+		final PrimesMappingTable pTable = context.primesMappingTable();
 		final GroupVector<PrimeGqElement, GqGroup> p_tilde = pTable.getPTable().stream()
 				.map(PrimesMappingTableEntry::encodedVotingOption)
 				.collect(GroupVector.toGroupVector());
-		checkArgument(group.equals(p_tilde.getGroup()), "The group of the primes mapping table must be equal to the context group.");
 
 		// Input
-		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = plaintextVotes;
-		checkArgument(m.getGroup().equals(group), "The group of the plaintext votes must be equal to the context group.");
-		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = checkNotNull(writeInVotingOptions);
-		final int psi = numberOfSelectableVotingOptions;
-		final int delta_hat = numberOfAllowedWriteInsPlusOne;
+		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> m = input.getPlaintextVotes();
+		final GroupVector<PrimeGqElement, GqGroup> p_w_tilde = input.getWriteInVotingOptions();
+		final int psi = input.getNumberOfSelectableVotingOptions();
+		final int delta_hat = input.getNumberOfAllowedWriteInsPlusOne();
 		checkArgument(psi >= 1, "The number of selectable voting options must be greater or equal to 1. [psi: %s]", psi);
 		checkArgument(psi <= 120, "The number of selectable voting options must be smaller or equal to 120. [psi: %s]", psi);
 		checkArgument(delta_hat > 0, "The number of allowed write-ins + 1 must be strictly greater than 0. [delta_hat: %s]", delta_hat);
@@ -96,7 +94,7 @@ public final class ProcessPlaintextsAlgorithm {
 
 		// Requires
 		final int l = m.getElementSize();
-		final int N_c_hat = plaintextVotes.size();
+		final int N_c_hat = m.size();
 		checkArgument(delta_hat <= l,
 				"The number of allowed write-ins + 1 must be smaller or equal to the number of elements in the decrypted votes. [delta_hat: %s, l: %s]",
 				delta_hat, l);
@@ -105,7 +103,8 @@ public final class ProcessPlaintextsAlgorithm {
 		// Operation
 		final ElGamalMultiRecipientMessage one_vector = elGamal.ones(group, delta_hat);
 
-		record Selected(GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions, List<String> decodedVotingOptions, List<String> decodedWriteInVotes) {
+		record Selected(GroupVector<PrimeGqElement, GqGroup> encodedVotingOptions, List<String> decodedVotingOptions,
+						List<String> decodedWriteInVotes) {
 		}
 
 		final List<Selected> selectedVotingOptionsList = m.stream()

@@ -56,9 +56,8 @@ export class VerifyComponent {
 
   ballotCastingKeyForm: FormGroup;
   bckMask = createMask('9999 9999 9');
-  bckFocused = false;
 
-  sendVoteResponeAndContests$ = this.store
+  sendVoteResponseAndContests$ = this.store
     .select(getVerifyData)
     .pipe(map((data) => this.buildModel(data)));
 
@@ -126,9 +125,9 @@ export class VerifyComponent {
   }
 
   cast() {
-    if (!this.ballotCastingKeyForm.valid) {
-      const firstInvalid =
-        document.querySelector<HTMLInputElement>('input.ng-invalid');
+    if (this.ballotCastingKeyForm.invalid) {
+      this.ballotCastingKeyForm.reset();
+      const firstInvalid = document.querySelector<HTMLInputElement>('input.ng-invalid');
       if (firstInvalid) {
         firstInvalid.focus();
       }

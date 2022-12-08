@@ -114,16 +114,18 @@ class BallotBoxServiceTest {
 
 	@Test
 	void testExistsWithBadArgumentThrows() {
-		assertThrows(NullPointerException.class, () -> ballotBoxService.exists(null));
-		assertThrows(FailedValidationException.class, () -> ballotBoxService.exists(BAD_ID));
+		assertThrows(NullPointerException.class, () -> ballotBoxService.existsForElectionEventId(null, electionEventId));
+		assertThrows(NullPointerException.class, () -> ballotBoxService.existsForElectionEventId(ballotBoxId, null));
+		assertThrows(FailedValidationException.class, () -> ballotBoxService.existsForElectionEventId(BAD_ID, electionEventId));
+		assertThrows(FailedValidationException.class, () -> ballotBoxService.existsForElectionEventId(ballotBoxId, BAD_ID));
 	}
 
 	@Test
 	void testExistsWithValidArgumentDoesNotThrow() {
-		final boolean existsBefore = ballotBoxService.exists(ballotBoxId);
+		final boolean existsBefore = ballotBoxService.existsForElectionEventId(ballotBoxId, electionEventId);
 		assertFalse(existsBefore);
 		setUpElection();
-		final boolean existsAfter = ballotBoxService.exists(ballotBoxId);
+		final boolean existsAfter = ballotBoxService.existsForElectionEventId(ballotBoxId, electionEventId);
 		assertTrue(existsAfter);
 	}
 

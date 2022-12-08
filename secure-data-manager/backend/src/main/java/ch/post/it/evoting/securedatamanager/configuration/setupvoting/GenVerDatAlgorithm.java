@@ -102,8 +102,10 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 		checkNotNull(encodedVotingOptions);
 		checkNotNull(actualVotingOptions);
 		checkArgument(actualVotingOptions.stream().allMatch(Objects::nonNull), "The actual voting options must contains only non-null elements.");
-		checkArgument(actualVotingOptions.stream().allMatch(v-> v.length() <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH), "The actual voting option length must not exceed 50 characters.");
-		checkArgument(actualVotingOptions.stream().allMatch(v-> VALID_XML_TOKEN_PATTERN.matcher(v).matches()), "Voting options should match a valid xml xs:token");
+		checkArgument(actualVotingOptions.stream().allMatch(v -> v.length() <= MAXIMUM_ACTUAL_VOTING_OPTION_LENGTH),
+				"The actual voting option length must not exceed 50 characters.");
+		checkArgument(actualVotingOptions.stream().allMatch(v -> VALID_XML_TOKEN_PATTERN.matcher(v).matches()),
+				"Voting options should match a valid xml xs:token");
 
 		final List<PrimeGqElement> p_tilde = List.copyOf(encodedVotingOptions);
 		final List<String> v_tilde = List.copyOf(actualVotingOptions);
@@ -142,16 +144,16 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 		final List<VerificationData> verificationData = IntStream.range(0, N_E).parallel()
 				.mapToObj(id -> {
 					final String vc_id = random.genRandomBase16String(l_ID).toLowerCase();
-					final ElGamalMultiRecipientKeyPair verificationCardKeyPair = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 					final String SVK_id = random.genRandomBase32String(l_SVK).toLowerCase();
+					final ElGamalMultiRecipientKeyPair K_id_k_id = ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, 1, random);
 
 					// Compute hpCC_id.
 					final List<GqElement> hpCC_id_elements = new ArrayList<>();
-					final ZqElement k_id = verificationCardKeyPair.getPrivateKey().get(0);
+					final ZqElement k_id = K_id_k_id.getPrivateKey().get(0);
 					final List<String> L_pCC_id = new ArrayList<>();
 					for (int k = 0; k < n; k++) {
-						final PrimeGqElement p_k = p_tilde.get(k);
-						final GqElement pCC_id_k = p_k.exponentiate(k_id);
+						final PrimeGqElement p_k_tilde = p_tilde.get(k);
+						final GqElement pCC_id_k = p_k_tilde.exponentiate(k_id);
 						final GqElement hpCC_id_k = hash.hashAndSquare(pCC_id_k.getValue(), gqGroup);
 						final String ci = combinedCorrectnessInformation.getCorrectnessIdForVotingOptionIndex(k);
 						final byte[] lpCC_id_k = hash.recursiveHash(hpCC_id_k, HashableString.from(vc_id), HashableString.from(ee),
@@ -184,25 +186,27 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 					final ZqElement hCKExponent = ZqElement.create(random.genRandomInteger(gqGroup.getQ()), zqGroup);
 					final ElGamalMultiRecipientCiphertext c_ck_id = elGamal.getCiphertext(hCK_id, hCKExponent, pk_setup);
 
-					return new VerificationData(vc_id, SVK_id, verificationCardKeyPair, L_pCC_id, BCK_id, c_pCC_id, c_ck_id);
+					return new VerificationData(vc_id, SVK_id, K_id_k_id, L_pCC_id, BCK_id, c_pCC_id, c_ck_id);
 				})
+				.toList();
+
+		List<String> L_pCC = verificationData.stream().flatMap(v -> v.L_pCC_id.stream()).toList();
+		L_pCC = order(new ArrayList<>(L_pCC));
+		final List<PrimesMappingTableEntry> pTable_entries = IntStream.rangeClosed(0, n - 1)
+				.mapToObj(i -> new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i)))
 				.toList();
 
 		// Outputs.
 		final List<String> vc = verificationData.stream().map(VerificationData::vc_id).toList();
 		final List<String> SVK = verificationData.stream().map(VerificationData::SVK_id).toList();
-		final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs = verificationData.stream().map(VerificationData::keyPair_id).toList();
-		List<String> L_pCC = verificationData.stream().flatMap(v -> v.L_pCC_id.stream()).toList();
 		final List<String> BCK = verificationData.stream().map(VerificationData::BCK_id).toList();
 		final List<ElGamalMultiRecipientCiphertext> c_pCC = verificationData.stream().map(VerificationData::c_pCC_id)
 				.toList();
 		final List<ElGamalMultiRecipientCiphertext> c_ck = verificationData.stream().map(VerificationData::c_ck_id)
 				.toList();
 
-		L_pCC = order(new ArrayList<>(L_pCC));
-		final List<PrimesMappingTableEntry> primesMappingTableEntries = IntStream.rangeClosed(0, n - 1)
-				.mapToObj(i -> new PrimesMappingTableEntry(v_tilde.get(i), p_tilde.get(i)))
-				.toList();
+		// The object regroups the public and secret keys of the verification card key pair
+		final List<ElGamalMultiRecipientKeyPair> verificationCardKeyPairs = verificationData.stream().map(VerificationData::keyPair_id).toList();
 
 		return new GenVerDatOutput.Builder()
 				.setVerificationCardIds(vc)
@@ -212,7 +216,7 @@ public class GenVerDatAlgorithm extends BaseVotingCardSetService {
 				.setBallotCastingKeys(BCK)
 				.setEncryptedHashedPartialChoiceReturnCodes(GroupVector.from(c_pCC))
 				.setEncryptedHashedConfirmationKeys(GroupVector.from(c_ck))
-				.setPTable(PrimesMappingTable.from(primesMappingTableEntries))
+				.setPTable(PrimesMappingTable.from(pTable_entries))
 				.build();
 	}
 

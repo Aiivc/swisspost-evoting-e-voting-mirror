@@ -49,6 +49,7 @@ import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPa
 import ch.post.it.evoting.securedatamanager.configuration.EntityHelper;
 import ch.post.it.evoting.securedatamanager.configuration.StartVotingKeyService;
 import ch.post.it.evoting.securedatamanager.configuration.VerificationCardSecretKeyService;
+import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 /**
@@ -62,6 +63,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
 	private final EntityHelper entityHelper;
 	private final GenCredDatAlgorithm genCredDatAlgorithm;
+	private final ElectionEventService electionEventService;
 	private final StartVotingKeyService startVotingKeyService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SignatureKeystore<Alias> signatureKeystoreService;
@@ -73,6 +75,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 	public SetupComponentVerificationCardKeystoresPayloadGenerationService(
 			final EntityHelper entityHelper,
 			final GenCredDatAlgorithm genCredDatAlgorithm,
+			final ElectionEventService electionEventService,
 			final StartVotingKeyService startVotingKeyService,
 			final VotingCardSetRepository votingCardSetRepository,
 			@Qualifier("keystoreServiceSdmConfig")
@@ -83,6 +86,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.entityHelper = entityHelper;
 		this.genCredDatAlgorithm = genCredDatAlgorithm;
+		this.electionEventService = electionEventService;
 		this.startVotingKeyService = startVotingKeyService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.signatureKeystoreService = signatureKeystoreService;
@@ -109,6 +113,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 		validateUUID(electionEventId);
 		checkNotNull(choiceReturnCodesEncryptionPublicKey);
 		checkNotNull(electionPublicKey);
+		checkArgument(electionEventService.exists(electionEventId));
 		checkArgument(choiceReturnCodesEncryptionPublicKey.getGroup().equals(electionPublicKey.getGroup()),
 				"The choice return codes encryption public key and the election public key must have the same group");
 
@@ -224,7 +229,7 @@ public class SetupComponentVerificationCardKeystoresPayloadGenerationService {
 
 		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
 
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
 
 		final boolean isSignatureValid;
 		try {

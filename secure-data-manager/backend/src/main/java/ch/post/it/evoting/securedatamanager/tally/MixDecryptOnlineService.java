@@ -30,7 +30,7 @@ public class MixDecryptOnlineService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptOnlineService.class);
 	private static final String COMMUNICATION_FAILURE_MESSAGE = "Failed to communicate with orchestrator.";
-
+	private static final String VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE = "The voting-portal connection is not enabled.";
 	private final BallotBoxService ballotBoxService;
 	private final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient;
 	private final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository;
@@ -42,7 +42,7 @@ public class MixDecryptOnlineService {
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
 			final ControlComponentShufflePayloadFileRepository controlComponentShufflePayloadFileRepository,
 			final ControlComponentBallotBoxPayloadFileRepository controlComponentBallotBoxPayloadFileRepository,
-			@Value("${voting.portal.enabled:true}")
+			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.ballotBoxService = ballotBoxService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;
@@ -62,7 +62,7 @@ public class MixDecryptOnlineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final Response<Void> response;
 		try {
@@ -90,7 +90,7 @@ public class MixDecryptOnlineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		final Response<BallotBoxStatus> response;
 		try {
@@ -118,7 +118,7 @@ public class MixDecryptOnlineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
+		checkState(isVotingPortalEnabled, VOTING_PORTAL_CONNECTION_NOT_ENABLED_MESSAGE);
 
 		LOGGER.info("Requesting payloads for ballot box... [ballotBoxId: {}]", ballotBoxId);
 

@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -177,7 +178,7 @@ class ImportExportOrientDbServiceTest {
 	}
 
 	private String readJson(String fileName) throws IOException {
-		try (InputStream is = getClass().getResourceAsStream("/" + fileName); Scanner scanner = new Scanner(is, "UTF-8")) {
+		try (InputStream is = getClass().getResourceAsStream("/" + fileName); Scanner scanner = new Scanner(is, StandardCharsets.UTF_8)) {
 			return scanner.useDelimiter("\\A").next();
 		}
 	}

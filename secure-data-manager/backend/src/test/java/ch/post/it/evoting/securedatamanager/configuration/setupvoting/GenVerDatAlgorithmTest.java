@@ -3,14 +3,14 @@
  */
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
-import ch.post.it.evoting.cryptoprimitives.math.*;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
-import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
-import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
-import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
-import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
-import com.google.common.base.Throwables;
+import static java.util.Arrays.asList;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.math.BigInteger;
+import java.util.List;
+import java.util.stream.Stream;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -21,14 +21,23 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.InjectMocks;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigInteger;
-import java.util.List;
-import java.util.stream.Stream;
+import com.google.common.base.Throwables;
 
-import static java.util.Arrays.asList;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
+import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
+import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement.PrimeGqElementFactory;
+import ch.post.it.evoting.cryptoprimitives.math.Random;
+import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
+import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
+import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
+import ch.post.it.evoting.securedatamanager.VotingCardSetServiceTestBase;
+import ch.post.it.evoting.securedatamanager.commons.VerificationCardSet;
 
+/**
+ * Tests of GenVerDatAlgorithm.
+ */
 @SecurityLevelTestingOnly
 @DisplayName("GenVerDatAlgorithm")
 @ExtendWith(MockitoExtension.class)

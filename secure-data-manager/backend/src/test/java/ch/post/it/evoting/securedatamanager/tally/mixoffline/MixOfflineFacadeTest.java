@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
-import static java.time.LocalDateTime.now;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatCode;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
 import static org.assertj.core.api.ThrowableAssert.ThrowingCallable;
@@ -46,8 +45,10 @@ import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
+import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentBallotBoxPayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.ControlComponentShufflePayloadFileRepository;
 import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyService;
@@ -56,6 +57,10 @@ import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyServi
 class MixOfflineFacadeTest {
 
 	private static ElectionEventContextPayload electionEventContextPayload;
+
+	@Mock
+	private IdentifierValidationService identifierValidationService;
+
 	@Mock
 	private BallotBoxService ballotBoxService;
 
@@ -70,6 +75,9 @@ class MixOfflineFacadeTest {
 
 	@Mock(answer = Answers.RETURNS_DEEP_STUBS)
 	private ElectionEventContextPayloadService electionEventContextPayloadService;
+
+	@Mock
+	private SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 
 	@Mock
 	private SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
@@ -106,16 +114,16 @@ class MixOfflineFacadeTest {
 
 		@BeforeEach
 		void setUp() {
-			final MixnetInitialCiphertextsAlgorithm mixnetInitialCiphertextsAlgorithm = new MixnetInitialCiphertextsAlgorithm(
+			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm = new GetMixnetInitialCiphertextsAlgorithm(
 					ElGamalFactory.createElGamal());
 			final ProcessPlaintextsService processPlaintextsService = mock(ProcessPlaintextsService.class);
 			final MixDecOfflineService mixDecOfflineService = mock(MixDecOfflineService.class);
-			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository,
-					controlComponentShufflePayloadFileRepository, mixnetInitialCiphertextsAlgorithm, signatureKeystoreSdmTallyService,
-					verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm);
+			final VerifyMixOfflineService verifyMixOfflineService = new VerifyMixOfflineService(controlComponentBallotBoxPayloadFileRepository, controlComponentShufflePayloadFileRepository, getMixnetInitialCiphertextsAlgorithm,
+					signatureKeystoreSdmTallyService, verifyMixDecOfflineAlgorithm, verifyVotingClientProofsAlgorithm, identifierValidationService, encryptionParametersTallyService);
 
-			mixFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService, mixDecOfflineService,
-					processPlaintextsService, setupComponentTallyDataPayloadService, signatureKeystoreSdmTallyService, verifyMixOfflineService,
+			mixFacade = new MixOfflineFacade(ballotBoxService, ballotTallyService, electionEventContextPayloadService,
+					setupComponentPublicKeysPayloadService, mixDecOfflineService, processPlaintextsService, setupComponentTallyDataPayloadService,
+					signatureKeystoreSdmTallyService, verifyMixOfflineService,
 					encryptionParametersTallyService);
 
 			electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
@@ -146,7 +154,7 @@ class MixOfflineFacadeTest {
 
 		@BeforeEach
 		void setUp() {
-			currentTime = now();
+			currentTime = LocalDateTime.now();
 			electionEndTime = currentTime.plusSeconds(3600);
 
 			when(ballotBoxService.getGracePeriod(anyString())).thenReturn(GRACE_PERIOD);

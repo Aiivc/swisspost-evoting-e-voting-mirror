@@ -113,9 +113,6 @@ public class CreateElectionEventSerializer {
 		final String servicesCA = serializeCertificate(getCertFromDataPack(dataPacksMap, Constants.CONFIGURATION_SERVICES_CA_JSON_TAG));
 		authenticationVoterData.setServicesCA(servicesCA);
 
-		final String authoritiesCA = serializeCertificate(getCertFromDataPack(dataPacksMap, Constants.CONFIGURATION_AUTHORITIES_CA_JSON_TAG));
-		authenticationVoterData.setAuthoritiesCA(authoritiesCA);
-
 		final String credentialsCA = serializeCertificate(getCertFromDataPack(dataPacksMap, Constants.CONFIGURATION_CREDENTIALS_CA_JSON_TAG));
 		authenticationVoterData.setCredentialsCA(credentialsCA);
 

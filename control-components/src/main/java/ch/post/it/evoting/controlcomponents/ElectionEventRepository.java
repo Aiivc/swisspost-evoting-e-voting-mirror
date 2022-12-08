@@ -16,4 +16,5 @@ public interface ElectionEventRepository extends CrudRepository<ElectionEventEnt
 
 	Optional<ElectionEventEntity> findByElectionEventId(final String electionEventId);
 
+	boolean existsByElectionEventId(final String electionEventId);
 }

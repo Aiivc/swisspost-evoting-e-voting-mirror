@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.domain.tally;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -13,18 +12,12 @@ import java.util.stream.Stream;
 import com.google.common.collect.Streams;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
-import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
+import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPublicKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
-import ch.post.it.evoting.cryptoprimitives.math.Random;
-import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.math.ZqElement;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.mixnet.ShuffleArgument;
@@ -34,9 +27,6 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 
 public class VerifyMixDecHelper {
 
-	private static final int l_ID = 32;
-
-	private static final Random random = RandomFactory.createRandom();
 	private static final ElGamal elGamal = ElGamalFactory.createElGamal();
 
 	private final GqGroup gqGroup;
@@ -49,14 +39,7 @@ public class VerifyMixDecHelper {
 		this.verifiableShuffleGenerator = new VerifiableShuffleGenerator(gqGroup);
 	}
 
-	public ElectionEventContext createElectionEventContext(final String electionEventId, final String ballotBoxId, final int l) {
-		final String verificationCardSetId = random.genRandomBase16String(l_ID).toLowerCase();
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimeGroupMembers = PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(gqGroup,
-				1);
-		final PrimesMappingTable primesMappingTable = PrimesMappingTable.from(
-				List.of(new PrimesMappingTableEntry("actualVotingOption", smallPrimeGroupMembers.get(0))));
-		final VerificationCardSetContext verificationCardSetContext = new VerificationCardSetContext(verificationCardSetId, ballotBoxId, true, l - 1,
-				10, 900, primesMappingTable);
+	public SetupComponentPublicKeys createSetupComponentPublicKeys(final int l) {
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
 
 		IntStream.rangeClosed(1, 4)
@@ -78,11 +61,8 @@ public class VerifyMixDecHelper {
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmElectionPublicKeys);
 
-		final LocalDateTime startTime = LocalDateTime.now();
-		final LocalDateTime finishTime = startTime.plusWeeks(1);
-
-		return new ElectionEventContext(electionEventId, Collections.singletonList(verificationCardSetContext), combinedControlComponentPublicKeys,
-				electoralBoardPublicKey, schnorrProofs, electionPublicKey, choiceReturnCodesPublicKey, startTime, finishTime);
+		return new SetupComponentPublicKeys(combinedControlComponentPublicKeys, electoralBoardPublicKey, schnorrProofs, electionPublicKey,
+				choiceReturnCodesPublicKey);
 	}
 
 	public ShuffleArgument createShuffleArgument(final int N, final int l) {

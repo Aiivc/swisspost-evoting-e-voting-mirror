@@ -19,7 +19,6 @@ import org.junit.jupiter.api.Test;
 
 import com.google.common.base.Throwables;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashFactory;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
@@ -32,6 +31,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 
+/**
+ * Tests of MixDecOfflineAlgorithm.
+ */
 @DisplayName("MixDecOfflineAlgorithm calling mixDecOffline with")
 class MixDecOfflineAlgorithmTest {
 
@@ -48,6 +50,8 @@ class MixDecOfflineAlgorithmTest {
 	private int numberOfAllowedWriteInsPlusOne;
 	private GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes;
 	private List<char[]> electoralBoardMembersPasswords;
+	private MixDecOfflineContext mixDecOfflineContext;
+	private MixDecOfflineInput mixDecOfflineInput;
 
 	@BeforeAll
 	static void setupAll() {
@@ -63,57 +67,40 @@ class MixDecOfflineAlgorithmTest {
 		electionEventId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
 		ballotBoxId = RANDOM_SERVICE.genRandomBase16String(ID_LENGTH).toLowerCase();
 		numberOfAllowedWriteInsPlusOne = RANDOM.nextInt(5) + 1;
+		mixDecOfflineContext = new MixDecOfflineContext.Builder()
+				.setEncryptionGroup(GQ_GROUP)
+				.setElectionEventId(electionEventId)
+				.setBallotBoxId(ballotBoxId)
+				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+				.build();
+
 		final int n = RANDOM.nextInt(4) + 2;
 		final ElGamalGenerator elGamalGenerator = new ElGamalGenerator(GQ_GROUP);
 		partiallyDecryptedVotes = elGamalGenerator.genRandomCiphertextVector(n, numberOfAllowedWriteInsPlusOne);
 		electoralBoardMembersPasswords = Stream.of("Password_EB1_2".toCharArray(), "Password_EB2_2".toCharArray())
 				.toList();
+		mixDecOfflineInput = new MixDecOfflineInput(partiallyDecryptedVotes, electoralBoardMembersPasswords);
 	}
 
 	@Test
 	@DisplayName("null arguments throws a NullPointerException")
 	void mixDecOfflineWithNullArgumentsThrows() {
 		assertThrows(NullPointerException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(null, ballotBoxId, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
+				() -> mixDecOfflineAlgorithm.mixDecOffline(null, mixDecOfflineInput));
 		assertThrows(NullPointerException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, null, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
-		assertThrows(NullPointerException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, null,
-						electoralBoardMembersPasswords));
-		assertThrows(NullPointerException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes,
-						null));
+				() -> mixDecOfflineAlgorithm.mixDecOffline(mixDecOfflineContext, null));
 	}
 
 	@Test
-	@DisplayName("an invalid electionEventId throws a FailedValidationException")
-	void mixDecOfflineWithElectionEventIdNotUUIDThrows() {
-		final String nonUUIDElectionEventId = "no UUID";
-		assertThrows(FailedValidationException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(nonUUIDElectionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
-						partiallyDecryptedVotes, electoralBoardMembersPasswords));
-	}
-
-	@Test
-	@DisplayName("an invalid ballotBoxId throws a FailedValidationException")
-	void mixDecOfflineWithBallotBoxIdNotUUIDThrows() {
-		final String nonUUIDBallotBoxId = "no UUID";
-		assertThrows(FailedValidationException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, nonUUIDBallotBoxId, numberOfAllowedWriteInsPlusOne,
-						partiallyDecryptedVotes, electoralBoardMembersPasswords));
-	}
-
-	@Test
-	@DisplayName("number of write-ins + 1 less than 1 throws an IllegalArgumentException")
-	void mixDecOfflineWithTooSmallNumberOfAllowedWriteInsPlusOneThrows() {
-		final int tooSmallNumberOfWriteInsPlusOne = 0;
-		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, tooSmallNumberOfWriteInsPlusOne, partiallyDecryptedVotes,
-						electoralBoardMembersPasswords));
-		assertEquals(String.format("The number of allowed write-ins + 1 must be strictly greater than 0. [delta_hat: %s]",
-				tooSmallNumberOfWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
+	@DisplayName("context and input having different groups throws an IllegalArgumentException")
+	void mixDecOfflineWithDifferentGroupsThrows() {
+		final MixDecOfflineContext contextWithDifferentGroup = new MixDecOfflineContext.Builder()
+				.setEncryptionGroup(GroupTestData.getDifferentGqGroup(GQ_GROUP))
+				.setElectionEventId(electionEventId)
+				.setBallotBoxId(ballotBoxId)
+				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+				.build();
+		assertThrows(IllegalArgumentException.class, () -> mixDecOfflineAlgorithm.mixDecOffline(contextWithDifferentGroup, mixDecOfflineInput));
 	}
 
 	@Test
@@ -122,9 +109,10 @@ class MixDecOfflineAlgorithmTest {
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> tooFewPartiallyDecryptedVotes = new ElGamalGenerator(
 				GQ_GROUP).genRandomCiphertextVector(1,
 				partiallyDecryptedVotes.getElementSize());
+		final MixDecOfflineInput tooSmallMixDecOfflineInput = new MixDecOfflineInput(tooFewPartiallyDecryptedVotes, electoralBoardMembersPasswords);
+
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
-						tooFewPartiallyDecryptedVotes, electoralBoardMembersPasswords));
+				() -> mixDecOfflineAlgorithm.mixDecOffline(mixDecOfflineContext, tooSmallMixDecOfflineInput));
 		assertEquals(String.format("There must be at least 2 partially decrypted votes. [N_c_hat: %s]", tooFewPartiallyDecryptedVotes.size()),
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -133,9 +121,14 @@ class MixDecOfflineAlgorithmTest {
 	@DisplayName("number of allowed write-ins + 1 different from number of elements of the partially decrypted votes throws an IllegalArgumentException")
 	void mixDecOfflineWithPartiallyDecryptedVotesIncorrectNumberOfElementsThrows() {
 		final int biggerNumberOfAllowedWriteInsPlusOne = numberOfAllowedWriteInsPlusOne + 1;
+		final MixDecOfflineContext tooBigMixDecOfflineContext = new MixDecOfflineContext.Builder()
+				.setEncryptionGroup(GQ_GROUP)
+				.setElectionEventId(electionEventId)
+				.setBallotBoxId(ballotBoxId)
+				.setNumberOfAllowedWriteInsPlusOne(biggerNumberOfAllowedWriteInsPlusOne)
+				.build();
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, biggerNumberOfAllowedWriteInsPlusOne,
-						partiallyDecryptedVotes, electoralBoardMembersPasswords));
+				() -> mixDecOfflineAlgorithm.mixDecOffline(tooBigMixDecOfflineContext, mixDecOfflineInput));
 		assertEquals(String.format(
 				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
 				partiallyDecryptedVotes.getElementSize(), biggerNumberOfAllowedWriteInsPlusOne), Throwables.getRootCause(exception).getMessage());
@@ -147,8 +140,7 @@ class MixDecOfflineAlgorithmTest {
 		when(ballotBoxService.isDecrypted(ballotBoxId)).thenReturn(true);
 
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-				() -> mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId, numberOfAllowedWriteInsPlusOne,
-						partiallyDecryptedVotes, electoralBoardMembersPasswords));
+				() -> mixDecOfflineAlgorithm.mixDecOffline(mixDecOfflineContext, mixDecOfflineInput));
 
 		final String errorMessage = String.format("The ballot box has already been decrypted. [ballotBoxId: %s]", ballotBoxId);
 		assertEquals(errorMessage, Throwables.getRootCause(exception).getMessage());
@@ -157,8 +149,7 @@ class MixDecOfflineAlgorithmTest {
 	@Test
 	@DisplayName("valid inputs does not throw")
 	void mixDecOfflineWithValidParametersDoesNotThrow() {
-		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne, partiallyDecryptedVotes, electoralBoardMembersPasswords);
+		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm.mixDecOffline(mixDecOfflineContext, mixDecOfflineInput);
 
 		assertEquals(numberOfAllowedWriteInsPlusOne, mixDecOfflineOutput.getVerifiableShuffle().shuffledCiphertexts().getElementSize());
 		assertEquals(partiallyDecryptedVotes.size(), mixDecOfflineOutput.getVerifiableShuffle().shuffledCiphertexts().size());

@@ -66,11 +66,7 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 					keyAndCounters.remove(oldPassword);
 				}
 			}
-			KeyAndCounter keyAndCounter = keyAndCounters.get(newPassword);
-			if (keyAndCounter == null) {
-				keyAndCounter = new KeyAndCounter(key);
-				keyAndCounters.put(newPassword, keyAndCounter);
-			}
+			final KeyAndCounter keyAndCounter = keyAndCounters.computeIfAbsent(newPassword, k -> new KeyAndCounter(key));
 			keyAndCounter.counter++;
 		}
 	}
@@ -103,6 +99,7 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 	}
 
 	private record Owner(OwnerType type, String alias) {
+
 		private static final Owner KEY_STORE_INSTANCE = new Owner(OwnerType.KEY_STORE, null);
 
 		static Owner getKeyStoreInstance() {
@@ -119,28 +116,6 @@ class DerivedKeyCacheImpl implements DerivedKeyCache {
 
 		static Owner newSecretKeyInstance(final String alias) {
 			return new Owner(OwnerType.SECRET_KEY, alias);
-		}
-
-		@Override
-		public boolean equals(final Object obj) {
-			if (this == obj) {
-				return true;
-			}
-			if (obj == null) {
-				return false;
-			}
-			if (getClass() != obj.getClass()) {
-				return false;
-			}
-			final Owner other = (Owner) obj;
-			if (alias == null) {
-				if (other.alias != null) {
-					return false;
-				}
-			} else if (!alias.equals(other.alias)) {
-				return false;
-			}
-			return type == other.type;
 		}
 
 	}

@@ -8,8 +8,9 @@
 
 .btn-clear {
   position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
+  top: 0;
+  bottom: 0;
+  border-radius: 0;
 }
 
 .input-group > :host {

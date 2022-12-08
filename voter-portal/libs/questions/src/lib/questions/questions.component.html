@@ -8,7 +8,12 @@
   >
     <div class="question row gap-3 gap-md-0">
       <div class="col-md-9" [id]="'question-' + question.id">
-        <h3 class="question--title" [innerHTML]="question.text | markdown"></h3>
+        <p
+            [attr.aria-level]="headingLevel"
+            [innerHTML]="question.text | markdown"
+            class="fs-5 question--title"
+            role="heading"
+        ></p>
 
         <ng-container
             [ngTemplateOutlet]="$any(leftColumnTemplate)"

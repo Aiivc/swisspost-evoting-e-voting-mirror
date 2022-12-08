@@ -33,6 +33,7 @@
 			$scope.isPasswordSpecialError = false;
 			$scope.isPasswordLowercaseError = false;
 			$scope.isPasswordUppercaseError = false;
+			$scope.isMemberInSelectionProcess = false;
 
 			// Two step dialog closing handling
 			$scope.twoStepsClosing = false;
@@ -43,11 +44,15 @@
 			$scope.selectMember = function (member) {
 				$scope.selectedMember = member;
 				clearPassword();
+				$scope.isMemberInSelectionProcess = false;
 				setInputFocus('1', 500);
 			};
 
 			// Passwords input keypress
 			$scope.pwd1_keypress = function (ev) {
+				if (isEmptyPassword()) {
+					return;
+				}
 				if (ev && ev.which === 13 && checkPasswordPolicy()) {
 					if ($scope.isMode('setup')) {
 						setInputFocus(2);
@@ -57,6 +62,10 @@
 				}
 			};
 			$scope.pwd2_keypress = function (ev) {
+				const confirm = $scope.confirmPassword.value;
+				if (isEmptyPassword() || confirm == null || confirm.length === 0) {
+					return;
+				}
 				if (ev && ev.which === 13) {
 					if (checkPasswordsMatch()) {
 						$scope.validatePassword();
@@ -70,6 +79,9 @@
 
 			// Password validation
 			$scope.validatePassword = function () {
+				if (isEmptyPassword() || $scope.isMemberInSelectionProcess) {
+					return;
+				}
 				if ($scope.isMode('setup')) {
 					if (checkPasswordPolicy() && checkPasswordsMatch()) {
 						setMemberStatusToDone();
@@ -156,13 +168,20 @@
 					.replace(electoralAuthorityIdPattern, $scope.selectedAuthority.id)
 					.replace(memberIndexPattern, $scope.listOfElectoralAuthorityMembers.indexOf($scope.selectedMember).toString());
 
+				$scope.isMemberInSelectionProcess = true;
 				$http.post(url, [...$scope.password.value]).then(
 					() => setMemberStatusToDone(),
-					() => toast('The password is wrong', 'error')
+					() => {
+						toast('The password is wrong', 'error');
+						$scope.isMemberInSelectionProcess = false;
+					}
 				);
 			}
 
 			function setMemberStatusToDone() {
+				if (isEmptyPassword()) {
+					return;
+				}
 				const index = $scope.listOfElectoralAuthorityMembers.indexOf($scope.selectedMember);
 				membersPasswordsValues[index] = $scope.password.value;
 				$scope.membersStatusDone[$scope.selectedMember] = true;
@@ -199,6 +218,11 @@
 			function setInputFocus(x, delay) {
 				delay = delay || 100;
 				$timeout(() => document.getElementById('pwd' + x).focus(), delay);
+			}
+
+			function isEmptyPassword() {
+				const pwd = $scope.password.value;
+				return pwd == null || pwd.length === 0;
 			}
 
 			function clearPassword() {

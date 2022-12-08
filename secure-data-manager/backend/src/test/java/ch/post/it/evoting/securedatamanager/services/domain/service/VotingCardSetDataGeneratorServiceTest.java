@@ -68,7 +68,6 @@ class VotingCardSetDataGeneratorServiceTest {
 	private static final String PLATFORM_ROOT_CA_PEM = "platformRootCA.pem";
 	private static final String certificatePropertiesDirname = "certificateProperties";
 	private static final String credentialAuthCertificatePropertiessFilename = "credentialAuthX509Certificate.properties";
-	private static final String verificationCardSetCertificateFilename = "verificationCardSetX509Certificate.properties";
 
 	private static PathResolver resourcesPathResolver;
 	private static JsonObject votingCardSetRepositoryJson;
@@ -184,12 +183,8 @@ class VotingCardSetDataGeneratorServiceTest {
 		Path certificatePropertiesPath = resourcesPathResolver.resolve(Constants.SDM_CONFIG_DIR_NAME, certificatePropertiesDirname);
 		String credentialAuthCertificatePropertiesMock = resourcesPathResolver
 				.resolve(certificatePropertiesPath.toString(), credentialAuthCertificatePropertiessFilename).toString();
-		String verificationCardSetCertificatePropertiesMock = resourcesPathResolver
-				.resolve(certificatePropertiesPath.toString(), verificationCardSetCertificateFilename).toString();
 
 		ReflectionTestUtils
 				.setField(votingCardSetDataGeneratorService, "credentialAuthCertificateProperties", credentialAuthCertificatePropertiesMock);
-		ReflectionTestUtils.setField(votingCardSetDataGeneratorService, "verificationCardSetCertificateProperties",
-				verificationCardSetCertificatePropertiesMock);
 	}
 }

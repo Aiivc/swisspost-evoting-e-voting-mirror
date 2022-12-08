@@ -21,6 +21,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
+/**
+ * Tests of SetupTallyCCMAlgorithm.
+ */
 @DisplayName("A SetupTallyCCMAlgorithm")
 class SetupTallyCCMAlgorithmTest extends TestGroupSetup {
 

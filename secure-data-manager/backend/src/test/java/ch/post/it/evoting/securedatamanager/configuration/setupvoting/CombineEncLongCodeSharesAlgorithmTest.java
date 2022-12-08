@@ -36,6 +36,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.TestGroupSetup;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 
+/**
+ * Tests of CombineEncLongCodeSharesAlgorithm.
+ */
 @DisplayName("CombineEncLongCodeSharesAlgorithm")
 class CombineEncLongCodeSharesAlgorithmTest extends TestGroupSetup {
 

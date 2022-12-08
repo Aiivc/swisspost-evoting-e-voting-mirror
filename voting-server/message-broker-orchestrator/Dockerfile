@@ -1,5 +1,5 @@
 ARG DOCKER_REGISTRY
-FROM $DOCKER_REGISTRY/ev/java:17.0.3
+FROM $DOCKER_REGISTRY/ev/java:17.0.5
 ENV TZ Europe/Zurich
 ARG JAR_FILE=target/*.jar
 COPY ${JAR_FILE} /data/appl/message-broker-orchestrator.jar

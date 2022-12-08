@@ -64,6 +64,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivation;
 import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 
+/**
+ * Tests of GenCMTableAlgorithm.
+ */
 @DisplayName("GenCMTableAlgorithm")
 class GenCMTableAlgorithmTest {
 

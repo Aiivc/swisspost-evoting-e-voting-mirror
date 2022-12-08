@@ -16,8 +16,6 @@
 		<class>
 			ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageMathematicalGroupValidationDecorator
 		</class>
-		<class>ch.post.it.evoting.votingserver.electioninformation.services.domain.service.confirmation.ConfirmationMessageSignatureValidationDecorator
-		</class>
 	</decorators>
 
 </beans>

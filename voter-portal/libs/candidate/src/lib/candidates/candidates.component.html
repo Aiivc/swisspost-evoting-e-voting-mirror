@@ -2,17 +2,22 @@
   (c) Copyright 2022 Swiss Post Ltd.
 -->
 <ul
-    *ngIf="candidateSeats.length"
-    class="candidates list-group list-group-flush"
+    *ngIf="candidateSelection.length"
+    class="candidates list-unstyled"
 >
   <li
-      *ngFor="let seat of candidateSeats; index as i"
-      class="candidates--container list-group-item bg-transparent"
+      *ngFor="let candidate of candidateSelection; index as i"
+      class="candidates--container card card-body mb-2"
+      [ngClass]="{
+        'border': !contestUserData,
+        'border-dashed': contestUserData && !candidate,
+        'text-bg-light': contestUserData && candidate
+      }"
   >
     <div class="candidate row gap-3 gap-md-0">
       <div class="col-md-9">
         <ng-container
-            *ngIf="getCandidate(i)?.isWriteIn && getWriteInControl(i) as writeInControl; else candidateDetails"
+            *ngIf="candidate?.isWriteIn && getWriteInControl(i) as writeInControl; else candidateDetails"
         >
           <swp-candidate-write-in
               [writeInControl]="writeInControl"
@@ -25,9 +30,8 @@
           <swp-candidate-details
               [candidatePlaceholder]="getCandidatePlaceholder(i)"
               [candidateWriteIn]="getWriteInValue(i)"
-              [candidate]="getCandidate(i)"
+              [candidate]="candidate"
               [headingDisplayLevel]="5"
-              [headingLevel]="electionContest.hasListQuestion ? 4 : 3"
               [screenReaderLabel]="getScreenReaderLabel(i)"
               [showAllDetails]="showCandidateDetails"
           ></swp-candidate-details>
@@ -36,7 +40,7 @@
 
       <div class="col">
         <ng-container
-            [ngTemplateOutletContext]="getTemplateContext(i)"
+            [ngTemplateOutletContext]="{ candidate: candidate, candidateIndex: i }"
             [ngTemplateOutlet]="$any(rightColumnTemplate)"
         ></ng-container>
       </div>

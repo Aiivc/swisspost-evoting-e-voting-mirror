@@ -12,23 +12,25 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
 public class VotingServerConfirmPayloadDeserializer extends JsonDeserializer<VotingServerConfirmPayload> {
+
 	@Override
-	public VotingServerConfirmPayload deserialize(JsonParser jsonParser, DeserializationContext deserializationContext)
+	public VotingServerConfirmPayload deserialize(final JsonParser jsonParser, final DeserializationContext deserializationContext)
 			throws IOException {
 		final ObjectMapper mapper = DomainObjectMapper.getNewInstance();
 		final JsonNode node = mapper.readTree(jsonParser);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup gqGroup = mapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
-		final ConfirmationKey payload = mapper.reader().withAttribute("group", gqGroup)
+		final ConfirmationKey payload = mapper.reader().withAttribute("group", encryptionGroup)
 				.readValue(node.get("confirmationKey"), ConfirmationKey.class);
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new VotingServerConfirmPayload(gqGroup, payload, signature);
+		return new VotingServerConfirmPayload(encryptionGroup, payload, signature);
 	}
 }

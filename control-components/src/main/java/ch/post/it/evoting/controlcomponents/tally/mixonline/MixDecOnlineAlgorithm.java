@@ -65,6 +65,10 @@ public class MixDecOnlineAlgorithm {
 		checkNotNull(context);
 		checkNotNull(input);
 
+		// Cross-group checks.
+		checkArgument(context.getEncryptionGroup().equals(input.getPartiallyDecryptedVotes().getGroup()),
+				"The context and input must have the same encryption group");
+
 		// Context.
 		final String ee = context.getElectionEventId();
 		final String bb = context.getBallotBoxId();
@@ -120,6 +124,6 @@ public class MixDecOnlineAlgorithm {
 		// Corresponds to L_bb_j ← L_bb_j ∪ bb
 		ballotBoxService.setMixed(bb);
 
-		return new MixDecOnlineOutput(c_mix_j_pi_mix_j, c_dec_j_pi_dec_j, EL_pk_bar);
+		return new MixDecOnlineOutput(c_mix_j_pi_mix_j, c_dec_j_pi_dec_j);
 	}
 }

@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.securedatamanager</groupId>
 		<artifactId>secure-data-manager</artifactId>
-		<version>1.1.2.0</version>
+		<version>1.2.0.0</version>
 	</parent>
 
 	<artifactId>backend</artifactId>
@@ -16,20 +16,17 @@
 	<properties>
 		<build.finalName>sdm-${project.artifactId}</build.finalName>
 		<build-helper-maven-plugin.version>3.2.0</build-helper-maven-plugin.version>
-		<caffeine.version>2.9.3</caffeine.version>
+		<caffeine.version>3.1.2</caffeine.version>
 		<httpcore.version>4.4.15</httpcore.version>
-		<javax.xml.bind.version>2.2.11</javax.xml.bind.version>
-		<jaxb-impl.version>2.3.6</jaxb-impl.version>
-		<mapstruct.version>1.5.2.Final</mapstruct.version>
+		<mapstruct.version>1.5.3.Final</mapstruct.version>
 		<maven-jaxb2-plugin.version>0.15.1</maven-jaxb2-plugin.version>
-		<orientdb.version>3.1.18</orientdb.version>
+		<orientdb.version>3.1.20</orientdb.version>
 		<spring-integration-core.version>5.5.10</spring-integration-core.version>
 		<spring-security.version>5.7.1</spring-security.version>
 		<swagger-maven-plugin.version>3.1.8</swagger-maven-plugin.version>
 		<super-machine.version>0.1.0</super-machine.version>
 		<system-lambda.version>1.2.1</system-lambda.version>
-		<xml-extractor.version>1.4</xml-extractor.version>
-		<zip4j.version>2.10.0</zip4j.version>
+		<zip4j.version>2.11.2</zip4j.version>
 	</properties>
 
 	<dependencyManagement>
@@ -53,15 +50,6 @@
 				<groupId>com.orientechnologies</groupId>
 				<artifactId>orientdb-graphdb</artifactId>
 				<version>${orientdb.version}</version>
-				<exclusions>
-					<!-- since orientdb-graphdb still use a vulnerable commons-beanutils-core version
-							 but we don't use any functionality needing it, therefore we removed it manually. As soon orientdb-graphdb
-							 is updated we should be able to remove this exclusion -->
-					<exclusion>
-						<groupId>commons-beanutils</groupId>
-						<artifactId>commons-beanutils-core</artifactId>
-					</exclusion>
-				</exclusions>
 			</dependency>
 			<dependency>
 				<groupId>org.springframework.security</groupId>
@@ -77,7 +65,7 @@
 			<dependency>
 				<groupId>javax.xml.bind</groupId>
 				<artifactId>jaxb-api</artifactId>
-				<version>${javax.xml.bind.version}</version>
+				<version>${jaxb-api.version}</version>
 			</dependency>
 			<dependency>
 				<groupId>com.sun.xml.bind</groupId>

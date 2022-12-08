@@ -18,7 +18,7 @@ module.exports = (function () {
 	 */
 	function serializeGroupElement(element) {
 		checkNotNull(element);
-		return HEX_PREFIX + element.value.toString(16).toUpperCase();
+		return HEX_PREFIX + element.value.toString(16);
 	}
 
 	/**

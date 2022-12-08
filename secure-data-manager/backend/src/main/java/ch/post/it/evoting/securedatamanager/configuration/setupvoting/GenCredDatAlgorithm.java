@@ -49,7 +49,7 @@ public class GenCredDatAlgorithm {
 	private final Hash hash;
 	private final Symmetric symmetric;
 	private final Base64 base64;
-	private final Argon2 argon2 = Argon2Factory.createArgon2(new Argon2Context(14, 1, 2));
+	private final Argon2 argon2 = Argon2Factory.createArgon2(new Argon2Context(14, 4, 1));
 
 	public GenCredDatAlgorithm(final Hash hash, final Symmetric symmetric, final Base64 base64) {
 		this.hash = hash;

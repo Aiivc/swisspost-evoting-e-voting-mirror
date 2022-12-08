@@ -116,7 +116,8 @@ public class X509CertificateChainValidator {
 		final List<String> failedValidations = new ArrayList<>();
 		final X509CertificateValidationData validationData = new X509CertificateValidationData.Builder().addDate(timeReference).build();
 
-		final X509CertificateValidator validator = new X509CertificateValidator(cryptoCertificate, validationData, X509CertificateValidationType.DATE);
+		final X509CertificateValidator validator = new X509CertificateValidator(cryptoCertificate, validationData,
+				X509CertificateValidationType.DATE);
 		final X509CertificateValidationResult validationResult = validator.validate();
 		if (!validationResult.isValidated()) {
 
@@ -175,12 +176,7 @@ public class X509CertificateChainValidator {
 			final X509Certificate elementX = allChain[pos];
 			final X509Certificate elementXplus1 = allChain[nextPos];
 
-			final X509CertificateType expectedKeyType;
-			if (pos == 0) {
-				expectedKeyType = leafCertificateKeyType;
-			} else {
-				expectedKeyType = X509CertificateType.CERTIFICATE_AUTHORITY;
-			}
+			final X509CertificateType expectedKeyType = (pos == 0) ? leafCertificateKeyType : X509CertificateType.CERTIFICATE_AUTHORITY;
 
 			final X509DistinguishedName issuerSubjectDn = new CryptoX509Certificate(allChain[nextPos]).getSubjectDn();
 

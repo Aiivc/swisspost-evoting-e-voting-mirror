@@ -3,6 +3,8 @@
  */
 package ch.post.it.evoting.securedatamanager.services.application.service;
 
+import static com.google.common.base.Preconditions.checkState;
+
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
@@ -49,6 +51,9 @@ public class BallotBoxInformationUploadService {
 	private final ElectionEventRepository electionEventRepository;
 	private final BallotBoxService ballotBoxService;
 	private final PathResolver pathResolver;
+
+	@Value("${voting.portal.enabled}")
+	private boolean isVotingPortalEnabled;
 
 	@Value("${EI_URL}")
 	private String electionInformationBaseURL;
@@ -102,6 +107,8 @@ public class BallotBoxInformationUploadService {
 	 */
 	private boolean uploadBallotBoxConfiguration(final String electionEventId, final String ballotId, final String ballotBoxId,
 			final String adminBoardId) throws IOException {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		LOGGER.info("Loading the signed ballot box configuration");
 		final JsonObject ballotBoxConfiguration = loadFilesToUpload(electionEventId, ballotId, ballotBoxId);

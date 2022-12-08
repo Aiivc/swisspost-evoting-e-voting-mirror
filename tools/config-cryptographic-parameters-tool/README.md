@@ -71,8 +71,9 @@ To see how to use this command for the certificates and keys management in e-vot
 
 ### Usage
 
-The following e-voting components require a signing keystore.
+The following e-voting participants require a signing keystore.
 
+- Canton
 - Setup Component
 - Tally Control Component
 - Voting Server
@@ -88,10 +89,11 @@ Each keystore contains the following :
 
 #### Alias
 
-Each e-voting Component involved in signing is assigned an alias.
+Each e-voting participant involved in signing is assigned an alias.
 
-| Component name          | Alias               |
+| Participant             | Alias               |
 |-------------------------|---------------------|
+| Canton                  | CANTON              |
 | Setup Component         | SDM_CONFIG          |
 | Tally Control Component | SDM_TALLY           |
 | Voting Server           | VOTING_SERVER       |
@@ -111,7 +113,7 @@ As explained in the [README.md](README.md), you can generate the wanted keystore
 ```shell
 java -jar config-cryptographic-parameters-tool-{VERSION}.jar \
      -keystore \
-     -alias <Alias of the component> \
+     -alias <Alias of the participant> \
      -valid_from <dd/MM/yyyy> \
      -valid_until <dd/MM/yyyy> \
      -certificate_common_name <string> \
@@ -135,12 +137,12 @@ Switch to the `./output/` folder and import all the certificates received into t
 
 ```shell
 keytool -import \
-        -alias <Alias of the component you are importing> \
-        -file <Alias of the component you are importing>.crt \
-        -keystore <Alias of the component you manage>.p12
+        -alias <Alias of the participant you are importing> \
+        -file <Alias of the participant you are importing>.crt \
+        -keystore <Alias of the participant you manage>.p12
 ```
 
-Now run `keytool -list -keystore <Alias of the component you manage>.p12` and check you have all the entries listed.
+Now run `keytool -list -keystore <Alias of the participant you manage>.p12` and check you have all the entries listed.
 
 ## Development
 

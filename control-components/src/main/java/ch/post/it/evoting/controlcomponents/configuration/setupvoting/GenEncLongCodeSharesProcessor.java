@@ -36,6 +36,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeys;
 import ch.post.it.evoting.controlcomponents.CcrjReturnCodesKeysService;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
 import ch.post.it.evoting.controlcomponents.Messages;
@@ -73,6 +74,7 @@ public class GenEncLongCodeSharesProcessor {
 	private final CcrjReturnCodesKeysService ccrjReturnCodesKeysService;
 	private final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm;
 	private final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor;
+	private final ElectionEventService electionEventService;
 	private final VerificationCardSetService verificationCardSetService;
 	private final PCCAllowListChunkService pccAllowListChunkService;
 
@@ -87,6 +89,7 @@ public class GenEncLongCodeSharesProcessor {
 			final CcrjReturnCodesKeysService ccrjReturnCodesKeysService,
 			final GenEncLongCodeSharesAlgorithm genEncLongCodeSharesAlgorithm,
 			final ExactlyOnceCommandExecutor exactlyOnceCommandExecutor,
+			final ElectionEventService electionEventService,
 			final VerificationCardSetService verificationCardSetService,
 			final PCCAllowListChunkService pccAllowListChunkService) {
 		this.rabbitTemplate = rabbitTemplate;
@@ -95,6 +98,7 @@ public class GenEncLongCodeSharesProcessor {
 		this.ccrjReturnCodesKeysService = ccrjReturnCodesKeysService;
 		this.genEncLongCodeSharesAlgorithm = genEncLongCodeSharesAlgorithm;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
+		this.electionEventService = electionEventService;
 		this.verificationCardSetService = verificationCardSetService;
 		this.pccAllowListChunkService = pccAllowListChunkService;
 	}
@@ -145,6 +149,7 @@ public class GenEncLongCodeSharesProcessor {
 
 	private byte[] genEncLongCodeSharesPayload(final SetupComponentVerificationDataPayload payload, final String electionEventId,
 			final String verificationCardSetId) {
+		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]", electionEventId);
 
 		final CcrjReturnCodesKeys ccrjReturnCodesKeys = ccrjReturnCodesKeysService.getCcrjReturnCodesKeys(electionEventId);
 		final GqGroup gqGroup = ccrjReturnCodesKeys.ccrjChoiceReturnCodesEncryptionKeyPair().getGroup();

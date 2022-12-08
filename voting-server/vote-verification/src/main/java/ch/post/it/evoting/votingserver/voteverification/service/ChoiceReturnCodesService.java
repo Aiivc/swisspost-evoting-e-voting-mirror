@@ -20,9 +20,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.common.annotations.VisibleForTesting;
 
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
@@ -227,29 +229,30 @@ public class ChoiceReturnCodesService {
 		// Retrieve group.
 		final ElectionEventEntity electionEventEncryptionParametersEntity = electionEventEncryptionParametersService.retrieveElectionEventEntity(
 				electionEventId);
-		final GqGroup gqGroup = objectMapper.readValue(electionEventEncryptionParametersEntity.getEncryptionGroup(), GqGroup.class);
+		final JsonNode encryptionGroupNode = objectMapper.readTree(electionEventEncryptionParametersEntity.getEncryptionGroup());
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
 
 		// Read ids, encrypted vote and proofs.
 		final ContextIds contextIds = new ContextIds(electionEventId, verificationCardSetId, verificationCardId);
 
 		final ElGamalMultiRecipientCiphertext encryptedVote = objectMapper.reader()
-				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
+				.withAttribute(GROUP_ATTRIBUTE, encryptionGroup)
 				.readValue(vote.getEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
 
 		final ElGamalMultiRecipientCiphertext exponentiatedEncryptedVote = objectMapper.reader()
-				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
+				.withAttribute(GROUP_ATTRIBUTE, encryptionGroup)
 				.readValue(vote.getExponentiatedEncryptedVote(), ElGamalMultiRecipientCiphertext.class);
 
 		final ElGamalMultiRecipientCiphertext encryptedPartialChoiceReturnCodes = objectMapper.reader()
-				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
+				.withAttribute(GROUP_ATTRIBUTE, encryptionGroup)
 				.readValue(vote.getEncryptedPartialChoiceReturnCodes(), ElGamalMultiRecipientCiphertext.class);
 
 		final ExponentiationProof exponentiationProof = objectMapper.reader()
-				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
+				.withAttribute(GROUP_ATTRIBUTE, encryptionGroup)
 				.readValue(vote.getExponentiationProof(), ExponentiationProof.class);
 
 		final PlaintextEqualityProof plaintextEqualityProof = objectMapper.reader()
-				.withAttribute(GROUP_ATTRIBUTE, gqGroup)
+				.withAttribute(GROUP_ATTRIBUTE, encryptionGroup)
 				.readValue(vote.getPlaintextEqualityProof(), PlaintextEqualityProof.class);
 
 		return new EncryptedVerifiableVote(contextIds, encryptedVote, exponentiatedEncryptedVote, encryptedPartialChoiceReturnCodes,

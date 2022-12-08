@@ -4,10 +4,8 @@
 package ch.post.it.evoting.votingserver.voteverification.ws.application.operation;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkNotNull;
 import static com.google.common.base.Preconditions.checkState;
 
-import java.io.IOException;
 import java.security.SignatureException;
 
 import javax.ejb.Stateless;
@@ -15,12 +13,10 @@ import javax.inject.Inject;
 import javax.servlet.http.HttpServletRequest;
 import javax.validation.constraints.NotNull;
 import javax.ws.rs.Consumes;
-import javax.ws.rs.GET;
 import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
-import javax.ws.rs.Produces;
 import javax.ws.rs.core.Context;
 import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
@@ -28,11 +24,10 @@ import javax.ws.rs.core.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
@@ -40,17 +35,15 @@ import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExceptionMessages;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
-import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
 import ch.post.it.evoting.votingserver.commons.ui.Constants;
 import ch.post.it.evoting.votingserver.commons.ui.ws.rs.persistence.ErrorCodes;
-import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.voteverification.service.ElectionEventContextService;
 import ch.post.it.evoting.votingserver.voteverification.service.ElectionEventService;
 
 /**
- * Web service for saving the election event context and retrieving the voting client public keys.
+ * Web service for saving the election event context.
  */
 @Stateless
 public class ElectionEventContextResource {
@@ -105,55 +98,12 @@ public class ElectionEventContextResource {
 		return Response.ok().build();
 	}
 
-	@Path("/electioncontext/tenant/{tenantId}/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
-	@GET
-	@Produces(MediaType.APPLICATION_JSON)
-	public Response getVotingClientPublicKeys(
-			@NotNull
-			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-			final String trackingId,
-			@PathParam(Constants.PARAMETER_VALUE_TENANT_ID)
-			final String tenantId,
-			@PathParam(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
-			final String electionEventId,
-			@PathParam(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID)
-			final String verificationCardSetId,
-			@Context
-			final HttpServletRequest request) throws IOException, ApplicationException {
-
-		validateInput(tenantId);
-		validateInput(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID, electionEventId);
-		validateInput(Constants.PARAMETER_VALUE_VERIFICATION_CARD_SET_ID, verificationCardSetId);
-
-		tackIdInstance.setTrackId(trackingId);
-
-		final VotingClientPublicKeys votingClientPublicKeys;
-		try {
-			votingClientPublicKeys = electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId);
-		} catch (final ResourceNotFoundException e) {
-			LOGGER.warn("No voting client public keys found. [electionEventId: {}]", electionEventId);
-			return Response.noContent().build();
-		}
-
-		final String jsonVotingClientPublicKeys = DomainObjectMapper.getNewInstance().writeValueAsString(votingClientPublicKeys);
-		return Response.ok().entity(jsonVotingClientPublicKeys).build();
-	}
-
 	private void validateInput(final String field, final String pathId) throws ApplicationException {
 		try {
 			validateUUID(pathId);
 		} catch (final FailedValidationException | NullPointerException e) {
 			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_PATH,
 					ErrorCodes.MANDATORY_FIELD, field);
-		}
-	}
-
-	private void validateInput(final String tenantId) throws ApplicationException {
-		try {
-			checkNotNull(tenantId);
-		} catch (final FailedValidationException | NullPointerException e) {
-			throw new ApplicationException(ApplicationExceptionMessages.EXCEPTION_MESSAGE_QUERY_PARAMETER_IS_NULL, RESOURCE_PATH,
-					ErrorCodes.MANDATORY_FIELD, Constants.PARAMETER_VALUE_TENANT_ID);
 		}
 	}
 
@@ -164,7 +114,7 @@ public class ElectionEventContextResource {
 
 		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
 
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
 
 		final boolean isSignatureValid;
 		try {

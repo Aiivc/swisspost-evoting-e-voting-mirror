@@ -23,6 +23,9 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
+/**
+ * Tests of DecodeVotingOptionsAlgorithm.
+ */
 @DisplayName("A DecodeVotingOptionsAlgorithm calling decodeVotingOptions")
 class DecodeVotingOptionsAlgorithmTest {
 

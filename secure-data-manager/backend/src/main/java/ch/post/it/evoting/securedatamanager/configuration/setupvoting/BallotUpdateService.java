@@ -13,6 +13,8 @@ import java.io.StringReader;
 import java.io.UncheckedIOException;
 import java.math.BigInteger;
 import java.util.Collection;
+import java.util.Deque;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -37,8 +39,6 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionAttributes;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionOption;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.BallotType;
 import ch.post.it.evoting.domain.xmlns.evotingconfig.CandidatePositionType;
@@ -65,17 +65,17 @@ public class BallotUpdateService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(BallotUpdateService.class);
 
 	private final ObjectMapper objectMapper;
-	private final SetupComponentConfigConfigService setupComponentConfigConfigService;
+	private final CantonConfigConfigService cantonConfigConfigService;
 
 	private final EncryptionParametersPayloadService encryptionParametersPayloadService;
-	private final Map<String, GroupVector<PrimeGqElement, GqGroup>> electionEventRepresentationMap = new ConcurrentHashMap<>();
-	private final Map<String, RepresentationValue> optionIdRepresentationMap = new ConcurrentHashMap<>();
+	private final Map<String, SmallPrimesTuple> electionEventRepresentationMap = new ConcurrentHashMap<>();
+	private final Map<String, String> optionIdRepresentationMap = new ConcurrentHashMap<>();
 
 	public BallotUpdateService(final EncryptionParametersPayloadService encryptionParametersPayloadService,
-			final ObjectMapper objectMapper, final SetupComponentConfigConfigService setupComponentConfigConfigService) {
+			final ObjectMapper objectMapper, final CantonConfigConfigService cantonConfigConfigService) {
 		this.encryptionParametersPayloadService = encryptionParametersPayloadService;
 		this.objectMapper = objectMapper;
-		this.setupComponentConfigConfigService = setupComponentConfigConfigService;
+		this.cantonConfigConfigService = cantonConfigConfigService;
 	}
 
 	/**
@@ -89,9 +89,9 @@ public class BallotUpdateService {
 		validateUUID(electionEventId);
 		checkNotNull(ballot);
 
-		final GroupVector<PrimeGqElement, GqGroup> representationIds = getRepresentationIds(electionEventId);
+		final SmallPrimesTuple smallPrimesTuple = getSmallPrimesTuple(electionEventId);
 
-		final JsonObject updateBallot = updateBallotOptions(ballot, representationIds);
+		final JsonObject updateBallot = updateBallotOptions(ballot, smallPrimesTuple);
 		LOGGER.info("Update ballot options' representation. [electionEventId: {}, ballotId: {}]", electionEventId, ballot.getString("id"));
 
 		return updateBallot;
@@ -110,7 +110,7 @@ public class BallotUpdateService {
 		validateUUID(electionEventId);
 		checkNotNull(ballotJsonObject);
 
-		final Configuration configuration = setupComponentConfigConfigService.load(electionEventId);
+		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
 		final Ballot ballot = toBallot(ballotJsonObject);
 
 		ballot.contests().forEach(contest -> {
@@ -223,44 +223,39 @@ public class BallotUpdateService {
 		).collect(MoreCollectors.onlyElement());
 	}
 
-	private GroupVector<PrimeGqElement, GqGroup> getRepresentationIds(final String electionEventId) {
+	private SmallPrimesTuple getSmallPrimesTuple(final String electionEventId) {
 		return electionEventRepresentationMap
 				.computeIfAbsent(electionEventId, k -> {
 					final EncryptionParametersPayload encryptionParametersPayload = encryptionParametersPayloadService.load(electionEventId);
-					return encryptionParametersPayload.getSmallPrimes();
+					final List<PrimeGqElement> primeGqElementList = encryptionParametersPayload.getSmallPrimes().stream().toList();
+					final DequeBasedSynchronizedStack<PrimeGqElement> smallPrimesDeque = new DequeBasedSynchronizedStack<>();
+					smallPrimesDeque.addAll(primeGqElementList);
+					return new SmallPrimesTuple(smallPrimesDeque, primeGqElementList.size());
 				});
 	}
 
-	private JsonObject updateBallotOptions(final JsonObject ballotObject, final GroupVector<PrimeGqElement, GqGroup> representationIds) {
+	private JsonObject updateBallotOptions(final JsonObject ballotObject, final SmallPrimesTuple smallPrimesTuple) {
 
 		final Ballot ballot = toBallot(ballotObject);
 
-		validateOptionRepresentationSizes(ballot, representationIds.size());
+		final int orderedElectionOptionsSize = ballot.getOrderedElectionOptions().size();
+		checkArgument(orderedElectionOptionsSize <= smallPrimesTuple.originalSize,
+				"The number of ballot options must be smaller than or equal to the available primes. [#options:%s, #primes:%s]",
+				orderedElectionOptionsSize, smallPrimesTuple.originalSize);
 
-		final List<Contest> contests = ballot.contests();
-		for (final Contest contest : contests) {
-			final List<ElectionOption> options = contest.options();
-			for (final ElectionOption option : options) {
-				final RepresentationValue representationValue = getRepresentationValue(option, representationIds);
-				option.setRepresentation(representationValue.representation.toString());
-			}
-		}
+		ballot.contests().stream()
+				.map(Contest::options)
+				.flatMap(Collection::stream)
+				.forEach(electionOption -> electionOption.setRepresentation(
+						getRepresentationValue(electionOption, smallPrimesTuple.smallPrimesDeque)));
 
 		return toJsonObject(ballot);
 	}
 
-	private void validateOptionRepresentationSizes(final Ballot ballot, final int primesNumbers) {
-		final List<ElectionOption> orderedElectionOptions = ballot.getOrderedElectionOptions();
-		checkArgument(orderedElectionOptions.size() <= primesNumbers,
-				"The Ballot total number of options number must not be greater than the number of available primes. [#options:%s, #primes:%s]",
-				orderedElectionOptions.size(), primesNumbers);
-	}
-
-	private RepresentationValue getRepresentationValue(final ElectionOption option, final GroupVector<PrimeGqElement, GqGroup> representationIds) {
+	private String getRepresentationValue(final ElectionOption option, final DequeBasedSynchronizedStack<PrimeGqElement> representationIds) {
 		return optionIdRepresentationMap.computeIfAbsent(option.getId(), k -> {
-			final int index = optionIdRepresentationMap.size();
-			final PrimeGqElement primeGqElement = representationIds.get(index);
-			return new RepresentationValue(primeGqElement.getValue(), index);
+			final PrimeGqElement primeGqElement = representationIds.pop();
+			return primeGqElement.getValue().toString();
 		});
 	}
 
@@ -289,7 +284,29 @@ public class BallotUpdateService {
 		return ballot;
 	}
 
-	record RepresentationValue(BigInteger representation, int position) {
+	record SmallPrimesTuple(DequeBasedSynchronizedStack<PrimeGqElement> smallPrimesDeque, int originalSize) {
+	}
+
+	private static class DequeBasedSynchronizedStack<T> {
+
+		// Internal Deque which gets decorated for synchronization.
+		private final Deque<T> dequeStore;
+
+		public DequeBasedSynchronizedStack() {
+			this.dequeStore = new LinkedList<>();
+		}
+
+		public synchronized T pop() {
+			return this.dequeStore.pop();
+		}
+
+		public synchronized boolean addAll(final Collection<T> collection) {
+			return this.dequeStore.addAll(collection);
+		}
+
+		public synchronized int size() {
+			return this.dequeStore.size();
+		}
 	}
 
 }

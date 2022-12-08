@@ -4,13 +4,11 @@
 <ng-content select=".form-control"></ng-content>
 
 <button
-  #clearButton
   #t="ngbTooltip"
-  [hidden]="!clearableInput?.value"
+  [hidden]="!isButtonShown"
   type="button"
   class="btn btn-clear"
   container="body"
-  [ngClass]="{ 'btn-lg': inputIsLarge, 'btn-sm': inputIsSmall }"
   [ngbTooltip]="buttonLabel | translate"
   (click)="t.close(false); clearInput();">
   <swp-icon name="x-lg"></swp-icon>

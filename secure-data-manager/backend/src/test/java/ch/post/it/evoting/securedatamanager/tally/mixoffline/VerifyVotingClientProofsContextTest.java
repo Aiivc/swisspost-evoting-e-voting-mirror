@@ -14,6 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.security.SecureRandom;
 import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
+import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
@@ -33,10 +35,18 @@ class VerifyVotingClientProofsContextTest {
 	private final Random rand = RandomFactory.createRandom();
 	private final SecureRandom srand = new SecureRandom();
 
-	private final String electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
-	private final PrimesMappingTable pTable = PrimesMappingTable.from(
-			List.of(new PrimesMappingTableEntry("57a30570-1722-3a7e-a8f9-7dd643d7f33",
-					PrimeGqElementFactory.getSmallPrimeGroupMembers(GroupTestData.getGqGroup(), 1).get(0))));
+	private GqGroup encryptionGroup;
+	private String electionEventId;
+	private PrimesMappingTable pTable;
+
+	@BeforeEach
+	void setup() {
+		encryptionGroup = GroupTestData.getGqGroup();
+		electionEventId = rand.genRandomBase16String(Constants.BASE16_ID_LENGTH).toLowerCase();
+		pTable = PrimesMappingTable.from(
+				List.of(new PrimesMappingTableEntry("57a30570-1722-3a7e-a8f9-7dd643d7f33",
+						PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionGroup, 1).get(0))));
+	}
 
 	@Test
 	@DisplayName("Valid parameters do not throw")
@@ -45,6 +55,7 @@ class VerifyVotingClientProofsContextTest {
 		final int allowedWriteIns = srand.nextInt(1, Integer.MAX_VALUE);
 
 		final VerifyVotingClientProofsContext context = assertDoesNotThrow(() -> new VerifyVotingClientProofsContext.Builder()
+				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
 				.setNumberOfSelectableVotingOptions(selectableVotingOptions)
 				.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
@@ -73,11 +84,27 @@ class VerifyVotingClientProofsContextTest {
 		}
 
 		@Test
+		@DisplayName("encryptionGroup is null")
+		void constructWithoutEncryptionGroup() {
+			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setElectionEventId(electionEventId)
+					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
+					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
+					.setPrimesMappingTable(pTable);
+
+			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
+
+			assertNull(ex.getMessage());
+		}
+
+		@Test
 		@DisplayName("electionEventId is null")
 		void constructWithoutElectionEventId() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
 					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
-					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns);
+					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns)
+					.setPrimesMappingTable(pTable);
 
 			final NullPointerException ex = assertThrows(NullPointerException.class, builder::build);
 
@@ -88,6 +115,7 @@ class VerifyVotingClientProofsContextTest {
 		@DisplayName("pTable is null")
 		void constructWithoutPrimesMappingTable() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
 					.setNumberOfSelectableVotingOptions(selectableVotingOptions)
 					.setNumberOfAllowedWriteInsPlusOne(allowedWriteIns);
@@ -111,6 +139,7 @@ class VerifyVotingClientProofsContextTest {
 			final String invalidElectionEventId = electionEventId.toUpperCase();
 
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(invalidElectionEventId)
 					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
@@ -130,6 +159,7 @@ class VerifyVotingClientProofsContextTest {
 		@DisplayName("numberOfSelectableVotingOptions is not between [0, 120]")
 		void invalidNumberOfSelectableVotingOptionsTest() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
 					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
 					.setPrimesMappingTable(pTable);
@@ -158,6 +188,7 @@ class VerifyVotingClientProofsContextTest {
 		@DisplayName("numberOfAllowedWriteInsPlusOne < 1")
 		void invalidNumberOfAllowedWriteInsPlusOneTest() {
 			final VerifyVotingClientProofsContext.Builder builder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(encryptionGroup)
 					.setElectionEventId(electionEventId)
 					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
 					.setPrimesMappingTable(pTable);
@@ -183,6 +214,22 @@ class VerifyVotingClientProofsContextTest {
 						assertDoesNotThrow(invalidBuilder::build);
 					}
 			);
+		}
+
+		@Test
+		@DisplayName("encryptionGroup different from primesMappingTable entries' group")
+		void incompatibleEncryptionAndPrimesMappingTableGroups() {
+			final GqGroup differentGqGroup = GroupTestData.getDifferentGqGroup(encryptionGroup);
+			final VerifyVotingClientProofsContext.Builder invalidBuilder = new VerifyVotingClientProofsContext.Builder()
+					.setEncryptionGroup(differentGqGroup)
+					.setElectionEventId(electionEventId)
+					.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
+					.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+					.setPrimesMappingTable(pTable);
+			final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, invalidBuilder::build);
+			assertEquals(
+					String.format("The primes mapping table's entries must belong to the encryption group. [encryptionGroup: %s]", differentGqGroup),
+					exception.getMessage());
 		}
 	}
 }

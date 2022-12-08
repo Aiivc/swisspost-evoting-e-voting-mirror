@@ -111,6 +111,8 @@ public final class Constants {
 
 	public static final String PARAMETER_ELECTION_CONTEXT_PATH = "electionContextPath";
 
+	public static final String PARAMETER_SETUP_COMPONENT_PUBLIC_KEYS_PATH = "setupComponentPublicKeysPath";
+
 	public static final String EA = "EA";
 
 	public static final String AU = "AU";

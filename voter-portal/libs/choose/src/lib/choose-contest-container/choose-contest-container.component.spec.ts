@@ -6,7 +6,7 @@ import {ComponentFixture, TestBed} from '@angular/core/testing';
 import {FormArray, FormControl, FormGroup} from '@angular/forms';
 import {By} from '@angular/platform-browser';
 import {MockContest} from '@swiss-post/shared/testing';
-import {AccordionComponent} from '@swiss-post/shared/ui';
+import {ContestAccordionComponent} from '@swiss-post/shared/ui';
 import {IContest, TemplateType} from '@swiss-post/types';
 import {MockComponent} from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
@@ -26,7 +26,7 @@ describe('ContestContainerComponent', () => {
     await TestBed.configureTestingModule({
       declarations: [
         ChooseContestContainerComponent,
-        MockComponent(AccordionComponent),
+        MockComponent(ContestAccordionComponent),
         MockComponent(ChooseQuestionListComponent),
         MockComponent(ChooseCandidatesComponent),
       ],
@@ -51,7 +51,7 @@ describe('ContestContainerComponent', () => {
 
     fixture.detectChanges();
 
-    accordionComponent = fixture.debugElement.query(By.css('swp-accordion'));
+    accordionComponent = fixture.debugElement.query(By.css('swp-contest-accordion'));
     questionListComponent = fixture.debugElement.query(By.css('swp-choose-question-list'));
   });
 

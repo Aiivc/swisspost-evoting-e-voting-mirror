@@ -38,6 +38,9 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
+/**
+ * Tests of CreateLVCCShareAlgorithm.
+ */
 @DisplayName("CreateLVCCShareService")
 class CreateLVCCShareAlgorithmTest extends TestGroupSetup {
 

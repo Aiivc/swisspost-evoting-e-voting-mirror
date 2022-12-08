@@ -39,6 +39,9 @@ public class DecryptPCCAlgorithm {
 
 	/**
 	 * Decrypts the partial Choice Return Codes.
+	 * <p>
+	 *     By contract the context ids are verified prior to calling this method.
+	 * </p>
 	 *
 	 * @param context the {@link DecryptPCCContext} containing necessary ids and group. Non-null.
 	 * @param input   the {@link DecryptPCCInput} containing all needed inputs. Non-null.
@@ -123,7 +126,7 @@ public class DecryptPCCAlgorithm {
 
 		final GroupVector<GqElement, GqGroup> Phi_2 = E2.getPhis();
 		return IntStream.range(0, psi)
-				.mapToObj(i -> Phi_2.get(i).multiply(d.get(i).invert()))
+				.mapToObj(i -> Phi_2.get(i).divide(d.get(i)))
 				.collect(GroupVector.toGroupVector());
 	}
 }

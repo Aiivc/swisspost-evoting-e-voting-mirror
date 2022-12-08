@@ -5,6 +5,7 @@ package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants.EMPTY_OBJECT;
+import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkState;
 import static org.apache.commons.lang3.StringUtils.isNotEmpty;
 
@@ -29,6 +30,7 @@ import ch.post.it.evoting.securedatamanager.SetupKeyPairService;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.configuration.EncryptionParametersConfigService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.JsonConstants;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
@@ -40,6 +42,7 @@ public class VotingCardSetDataGenerationService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(VotingCardSetDataGenerationService.class);
 
 	private final GenCMTableAlgorithm genCMTableAlgorithm;
+	private final ElectionEventService electionEventService;
 	private final BallotConfigService ballotConfigService;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final SetupKeyPairService setupKeyPairService;
@@ -50,6 +53,7 @@ public class VotingCardSetDataGenerationService {
 
 	public VotingCardSetDataGenerationService(
 			final GenCMTableAlgorithm genCMTableAlgorithm,
+			final ElectionEventService electionEventService,
 			final BallotConfigService ballotConfigService,
 			final BallotBoxRepository ballotBoxRepository,
 			final SetupKeyPairService setupKeyPairService,
@@ -58,6 +62,7 @@ public class VotingCardSetDataGenerationService {
 			final CombineEncLongCodeSharesAlgorithm combineEncLongCodeSharesAlgorithm,
 			final EncryptedNodeLongReturnCodeSharesService encryptedNodeLongReturnCodeSharesService) {
 		this.genCMTableAlgorithm = genCMTableAlgorithm;
+		this.electionEventService = electionEventService;
 		this.ballotConfigService = ballotConfigService;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.setupKeyPairService = setupKeyPairService;
@@ -79,6 +84,11 @@ public class VotingCardSetDataGenerationService {
 	public ReturnCodesGenerationOutput generate(final String electionEventId, final String votingCardSetId) {
 		validateUUID(electionEventId);
 		validateUUID(votingCardSetId);
+		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
+				electionEventId);
+		checkArgument(votingCardSetRepository.exists(electionEventId, votingCardSetId),
+				"The given voting card set ID does not belong to the given election event ID. [votingCardSetId: %s, electionEventId: %s]",
+				votingCardSetId, electionEventId);
 
 		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
 		final String verificationCardSetId = getVerificationCardSetId(electionEventId, votingCardSetId);

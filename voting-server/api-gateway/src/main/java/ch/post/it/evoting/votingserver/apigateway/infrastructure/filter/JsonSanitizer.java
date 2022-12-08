@@ -33,7 +33,8 @@ final class JsonSanitizer {
 		final String sanitize = sanitize(input);
 
 		if (!input.equals(sanitize)) {
-			throw new IllegalArgumentException(String.format("Data does not pass sanitization. [input=%s, sanitize=%s]", input, sanitize));
+			final String loggedInput = input.replaceAll("[\n\r\t]", "_");
+			throw new IllegalArgumentException(String.format("Data does not pass sanitization. [input=%s, sanitize=%s]", loggedInput, sanitize));
 		}
 	}
 

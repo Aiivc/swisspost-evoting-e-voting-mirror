@@ -105,6 +105,7 @@ class ElectoralBoardConstitutionServiceTest {
 	private static final BallotConfigService ballotConfigServiceMock = mock(BallotConfigService.class);
 	private static final ElectionEventService electionEventServiceMock = mock(ElectionEventService.class);
 	private static final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfigEBMock = mock(SignatureKeystore.class);
+	private static final EncryptionParametersConfigService encryptionParametersConfigServiceMock = mock(EncryptionParametersConfigService.class);
 
 	private static final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationServiceMock =
 			mock(SetupComponentVerificationCardKeystoresPayloadGenerationService.class);
@@ -157,6 +158,7 @@ class ElectoralBoardConstitutionServiceTest {
 		when(ballotBoxRepositoryMock.isTestBallotBox(any())).thenReturn(true);
 		when(electionEventServiceMock.getDateFrom(any())).thenReturn(LocalDateTime.now());
 		when(electionEventServiceMock.getDateTo(any())).thenReturn(LocalDateTime.now());
+		when(electionEventServiceMock.exists(ELECTION_EVENT_ID)).thenReturn(true);
 
 		final ZqGroup zqGroup = controlComponentPublicKeysList.get(0).ccmjSchnorrProofs().getGroup();
 		when(zeroKnowledgeProofServiceMock.genSchnorrProof(any(), any(), anyList())).thenReturn(
@@ -169,11 +171,17 @@ class ElectoralBoardConstitutionServiceTest {
 		final ElectionEventContextPayloadFileRepository electionEventContextPayloadFileRepository = new ElectionEventContextPayloadFileRepository(
 				objectMapper, pathResolver);
 
+		final SetupComponentPublicKeysPayloadFileRepository setupComponentPublicKeysPayloadFileRepository = new SetupComponentPublicKeysPayloadFileRepository(
+				objectMapper, pathResolver);
+
 		final ElectoralBoardHashesPayloadFileRepository electoralBoardHashesPayloadFileRepository = new ElectoralBoardHashesPayloadFileRepository(
 				objectMapper, pathResolver);
 
 		final ElectionEventContextPayloadService electionEventContextPayloadService = new ElectionEventContextPayloadService(
 				electionEventContextPayloadFileRepository);
+
+		final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService = new SetupComponentPublicKeysPayloadService(
+				setupComponentPublicKeysPayloadFileRepository);
 
 		final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService = new ElectoralBoardHashesPayloadService(
 				electoralBoardHashesPayloadFileRepository);
@@ -186,14 +194,17 @@ class ElectoralBoardConstitutionServiceTest {
 		when(primesMappingTableServiceMock.load(ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID)).thenReturn(primesMappingTable);
 
 		final ElectoralBoardPersistenceService electoralBoardPersistenceService = new ElectoralBoardPersistenceService(
-				electionEventContextPayloadService, electionEventServiceMock,
+				electionEventContextPayloadService, setupComponentPublicKeysPayloadService, electionEventServiceMock,
 				signatureKeystoreServiceSdmConfigEBMock, electoralBoardHashesPayloadService);
 		when(signatureKeystoreServiceSdmConfigEBMock.generateSignature(any(), any())).thenReturn(new byte[] { 1, 2, 3 });
 
+		when(encryptionParametersConfigServiceMock.loadEncryptionGroup(ELECTION_EVENT_ID)).thenReturn(
+				controlComponentPublicKeysList.get(0).ccmjElectionPublicKey().getGroup());
+
 		electoralBoardConstitutionService = new ElectoralBoardConstitutionService(controlComponentPublicKeysConfigServiceMock,
 				GENERATE_VERIFICATION_CARD_SET_KEYS_ALGORITHM, SETUP_TALLY_EB_ALGORITHM, electoralBoardPersistenceService,
-				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, votingCardSetRepositoryMock,
-				ballotBoxRepositoryMock, ballotConfigServiceMock, primesMappingTableServiceMock);
+				setupComponentVerificationCardKeystoresPayloadGenerationServiceMock, electionEventServiceMock, votingCardSetRepositoryMock,
+				ballotBoxRepositoryMock, ballotConfigServiceMock, primesMappingTableServiceMock, encryptionParametersConfigServiceMock);
 	}
 
 	@Test

@@ -18,6 +18,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
@@ -62,7 +63,7 @@ record PrimesMappingTableFileEntity(GqGroup encryptionGroup, String electionEven
 			final String verificationCardSetId = objectMapper.readValue(node.get("verificationCardSetId").toString(), String.class);
 
 			final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-			final GqGroup encryptionGroup = objectMapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
+			final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(objectMapper, encryptionGroupNode);
 
 			final PrimesMappingTable primesMappingTable = objectMapper.reader()
 					.withAttribute("group", encryptionGroup)

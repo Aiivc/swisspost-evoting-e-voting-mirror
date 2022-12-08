@@ -8,6 +8,7 @@ import static ch.post.it.evoting.votingserver.voteverification.voting.confirmvot
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -70,7 +71,7 @@ public class ExtractVCCInput {
 	}
 
 	public SortedMap<String, String> getReturnCodesMappingTable() {
-		return returnCodesMappingTable;
+		return Collections.unmodifiableSortedMap(returnCodesMappingTable);
 	}
 
 	public GqGroup getGroup() {
@@ -93,7 +94,7 @@ public class ExtractVCCInput {
 		}
 
 		public Builder setReturnCodesMappingTable(final SortedMap<String, String> returnCodesMappingTable) {
-			this.returnCodesMappingTable = returnCodesMappingTable;
+			this.returnCodesMappingTable = Collections.unmodifiableSortedMap(returnCodesMappingTable);
 			return this;
 		}
 

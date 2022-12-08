@@ -15,7 +15,7 @@ export const routes: Routes = [
   {
     path: 'legal-terms/:electionEventId',
     data: {
-      stepName: 'stepper.termsAndConditions',
+      stepKey: 'stepper.termsAndConditions',
       allowedBackPaths: ['start-voting'],
     } as RouteData,
     canActivate: [ElectionEventIdGuard],
@@ -26,7 +26,7 @@ export const routes: Routes = [
   {
     path: 'start-voting',
     data: {
-      stepName: 'stepper.startVoting',
+      stepKey: 'stepper.startVoting',
       allowedBackPaths: ['legal-terms'],
       backAction: BackAction.GoToLegalTermsPage,
     } as RouteData,
@@ -37,7 +37,7 @@ export const routes: Routes = [
   {
     path: 'choose',
     data: {
-      stepName: 'stepper.selectAnswers',
+      stepKey: 'stepper.selectAnswers',
       allowedBackPaths: ['review'],
       backAction: BackAction.ShowCancelVoteDialog,
     } as RouteData,
@@ -49,7 +49,7 @@ export const routes: Routes = [
   {
     path: 'review',
     data: {
-      stepName: 'stepper.reviewAndSeal',
+      stepKey: 'stepper.reviewAndSeal',
       allowedBackPaths: ['choose'],
     } as RouteData,
     canLoad: [BackendGuard],
@@ -60,7 +60,7 @@ export const routes: Routes = [
   {
     path: 'verify',
     data: {
-      stepName: 'stepper.verifyAndCast',
+      stepKey: 'stepper.verifyAndCast',
       allowedBackPaths: [],
       backAction: BackAction.ShowLeaveProcessDialog,
     } as RouteData,
@@ -72,7 +72,7 @@ export const routes: Routes = [
   {
     path: 'confirm',
     data: {
-      stepName: 'stepper.voteCast',
+      stepKey: 'stepper.voteCast',
       allowedBackPaths: [],
       backAction: BackAction.GoToStartVotingPage,
     } as RouteData,

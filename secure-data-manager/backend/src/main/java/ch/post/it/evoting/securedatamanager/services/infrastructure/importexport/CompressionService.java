@@ -22,6 +22,7 @@ import static java.nio.file.attribute.AclEntryType.ALLOW;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -125,12 +126,20 @@ public class CompressionService {
 				if (!Files.exists(fileLocation.getParent())) {
 					Files.createDirectories(fileLocation.getParent());
 				}
-				final byte[] buffer = new byte[1024];
-				try (final FileOutputStream fos = new FileOutputStream(fileLocation.toFile())) {
-					int len;
-					while ((len = zis.read(buffer)) != -1) {
-						fos.write(buffer, 0, len);
+
+				final String canonicalDestinationDirPath = destinationDirectory.toFile().getCanonicalPath();
+				final String canonicalFileLocation = fileLocation.toFile().getCanonicalPath();
+
+				if (canonicalFileLocation.startsWith(canonicalDestinationDirPath + File.separator)) {
+					final byte[] buffer = new byte[1024];
+					try (final FileOutputStream fos = new FileOutputStream(fileLocation.toFile())) {
+						int len;
+						while ((len = zis.read(buffer)) != -1) {
+							fos.write(buffer, 0, len);
+						}
 					}
+				} else {
+					LOGGER.warn("The zip file contains an unexpected file. [canonicalFileLocation:{}]", canonicalFileLocation);
 				}
 			}
 		}

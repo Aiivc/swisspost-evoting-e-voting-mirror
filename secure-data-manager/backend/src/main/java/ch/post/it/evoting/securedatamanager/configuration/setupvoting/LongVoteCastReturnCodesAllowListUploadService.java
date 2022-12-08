@@ -32,7 +32,7 @@ public class LongVoteCastReturnCodesAllowListUploadService {
 	public LongVoteCastReturnCodesAllowListUploadService(
 			final SetupComponentLVCCAllowListPayloadService setupComponentLVCCAllowListPayloadService,
 			final MessageBrokerOrchestratorClient messageBrokerOrchestratorClient,
-			@Value("${voting.portal.enabled:true}")
+			@Value("${voting.portal.enabled}")
 			final boolean isVotingPortalEnabled) {
 		this.setupComponentLVCCAllowListPayloadService = setupComponentLVCCAllowListPayloadService;
 		this.messageBrokerOrchestratorClient = messageBrokerOrchestratorClient;

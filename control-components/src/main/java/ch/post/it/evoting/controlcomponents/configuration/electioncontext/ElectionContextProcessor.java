@@ -126,7 +126,7 @@ public class ElectionContextProcessor {
 
 		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
 
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
 
 		final boolean isSignatureValid;
 		try {

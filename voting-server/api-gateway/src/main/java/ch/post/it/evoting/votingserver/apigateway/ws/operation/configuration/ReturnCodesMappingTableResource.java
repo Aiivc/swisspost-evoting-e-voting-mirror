@@ -3,8 +3,6 @@
  */
 package ch.post.it.evoting.votingserver.apigateway.ws.operation.configuration;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
 import java.io.UncheckedIOException;
 
 import javax.ejb.Stateless;
@@ -33,6 +31,7 @@ import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote
 import ch.post.it.evoting.votingserver.apigateway.ws.RestApplication;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
+import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.ChunkedRequestBodyCreator;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
@@ -40,10 +39,6 @@ import ch.post.it.evoting.votingserver.commons.tracking.TrackIdGenerator;
 
 import jakarta.validation.constraints.NotNull;
 import okhttp3.RequestBody;
-import okhttp3.internal.Util;
-import okio.BufferedSink;
-import okio.Okio;
-import okio.Source;
 
 /**
  * Web service for handling return codes mapping table resources
@@ -95,7 +90,7 @@ public class ReturnCodesMappingTableResource {
 					String.format("Failed to serialize SetupComponentCMTablePayload. [electionEventId: %s, verificationCardSetId: %s]",
 							electionEventId, verificationCardSetId), e);
 		}
-		final RequestBody body = createRequestBody(setupComponentCMTablePayloadBytes);
+		final RequestBody body = ChunkedRequestBodyCreator.forJsonPayload(setupComponentCMTablePayloadBytes);
 
 		try {
 			RetrofitConsumer.processResponse(
@@ -107,28 +102,4 @@ public class ReturnCodesMappingTableResource {
 			return Response.status(e.getHttpCode()).build();
 		}
 	}
-
-	/**
-	 * Creates a {@link RequestBody} without a content size to enforce chunked transfer encoding.
-	 */
-	private RequestBody createRequestBody(final byte[] setupComponentCMTablePayloadBytes) {
-		return new RequestBody() {
-			@NotNull
-			@Override
-			public okhttp3.MediaType contentType() {
-				return okhttp3.MediaType.get(javax.ws.rs.core.MediaType.APPLICATION_JSON);
-			}
-
-			@Override
-			public void writeTo(
-					@NotNull
-					BufferedSink bufferedSink) throws IOException {
-				try (final Source source = Okio.source(new ByteArrayInputStream(setupComponentCMTablePayloadBytes))) {
-					bufferedSink.writeAll(source);
-					Util.closeQuietly(source);
-				}
-			}
-		};
-	}
-
 }

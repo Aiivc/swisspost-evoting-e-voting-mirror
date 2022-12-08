@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 
 class BooleanConverterTest {
 
-	private BooleanConverter booleanConverter = new BooleanConverter();
+	private final BooleanConverter booleanConverter = new BooleanConverter();
 
 	@Test
 	void convertToDatabaseColumnReturnsExpectedValue() {

@@ -77,7 +77,7 @@ module.exports = (function () {
     const base64Service = new Base64Service();
     const symmetricService = new SymmetricService();
     const nonceLength = SymmetricEncryptionAlgorithm.AES256_GCM_NOPADDING().nonceLength;
-    const argon2Service = new Argon2Service({m: 14, p: 1, i: 2});
+    const argon2Service = new Argon2Service({m: 14, p: 4, i: 1});
     const saltLength = 16;
 
     // Cross-checks.

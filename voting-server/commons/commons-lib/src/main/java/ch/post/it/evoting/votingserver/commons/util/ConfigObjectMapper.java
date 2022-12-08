@@ -40,7 +40,7 @@ public class ConfigObjectMapper {
 	private void createFile(final File dest) {
 		try {
 			if (!dest.exists() && !dest.createNewFile()) {
-				throw new ConfigObjectMapperException("An error occurred while creating the file  " + dest.toString());
+				throw new ConfigObjectMapperException("An error occurred while creating the file  " + dest);
 			}
 		} catch (IOException e) {
 			throw new ConfigObjectMapperException("Error trying to create file.", e);

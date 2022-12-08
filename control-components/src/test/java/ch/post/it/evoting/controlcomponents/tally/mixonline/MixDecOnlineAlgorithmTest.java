@@ -35,6 +35,9 @@ import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 import ch.post.it.evoting.cryptoprimitives.test.tools.generator.ElGamalGenerator;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
+/**
+ * Tests of MixDecOnlineAlgorithm.
+ */
 @DisplayName("mixDecOnline with")
 class MixDecOnlineAlgorithmTest {
 
@@ -75,6 +78,21 @@ class MixDecOnlineAlgorithmTest {
 	}
 
 	@Test
+	@DisplayName("context with different group than input throws an IllegalArgumentException")
+	void mixDecOnlineWithDifferentGroupThrows() {
+		final GqGroup otherGroup = GroupTestData.getDifferentGqGroup(GQ_GROUP);
+		final MixDecOnlineContext otherGroupContext = new MixDecOnlineContext.Builder()
+				.setEncryptionGroup(otherGroup)
+				.setElectionEventId(mixDecOnlineContext.getElectionEventId())
+				.setBallotBoxId(mixDecOnlineContext.getBallotBoxId())
+				.setNumberOfAllowedWriteInsPlusOne(mixDecOnlineContext.getNumberOfAllowedWriteInsPlusOne())
+				.build();
+		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+				() -> mixDecOnlineAlgorithm.mixDecOnline(otherGroupContext, mixDecOnlineInput));
+		assertEquals("The context and input must have the same encryption group", Throwables.getRootCause(exception).getMessage());
+	}
+
+	@Test
 	@DisplayName("less than 2 partially decrypted votes throws an IllegalArgumentException")
 	void mixDecOnlineWithLessThanTwoPartiallyEncryptedVotesThrows() {
 		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(1, l, delta, mu, nodeId);
@@ -90,7 +108,8 @@ class MixDecOnlineAlgorithmTest {
 		final MixDecOnlineInput badMixDecOnlineInput = generateMixDecryptInput(n, l + 1, mu, delta, nodeId);
 		final IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
 				() -> mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, badMixDecOnlineInput));
-		assertEquals(String.format("The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [l: %s, delta_hat: %s]",
+		assertEquals(String.format(
+						"The number of element of each partially decrypted vote must be the allowed number of write-ins + 1. [l: %s, delta_hat: %s]",
 						badMixDecOnlineInput.getPartiallyDecryptedVotes().getElementSize(), mixDecOnlineContext.getNumberOfAllowedWriteInsPlusOne()),
 				Throwables.getRootCause(exception).getMessage());
 	}
@@ -158,6 +177,7 @@ class MixDecOnlineAlgorithmTest {
 		final String electionEventId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase();
 		final String ballotBoxId = RANDOM_SERVICE.genRandomBase16String(UUID_LENGTH).toLowerCase();
 		return new MixDecOnlineContext.Builder()
+				.setEncryptionGroup(GQ_GROUP)
 				.setElectionEventId(electionEventId)
 				.setBallotBoxId(ballotBoxId)
 				.setNumberOfAllowedWriteInsPlusOne(numberAllowedWriteInsPlusOne)

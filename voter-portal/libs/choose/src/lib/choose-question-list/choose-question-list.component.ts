@@ -25,5 +25,9 @@ export class ChooseQuestionListComponent {
 
   resetRadioButtons(questionIndex: number): void {
     this.getQuestionFormGroup(questionIndex)?.get('chosenOption')?.reset();
+
+    const question = document.querySelectorAll('.question--options').item(questionIndex) as HTMLElement;
+    const firstOption = question?.querySelectorAll('.question--option').item(0) as HTMLElement;
+    firstOption.focus();
   }
 }

@@ -14,7 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(propagation = Propagation.MANDATORY)
 public interface ShufflePayloadRepository extends CrudRepository<ShufflePayloadEntity, Long> {
 
-	List<ShufflePayloadEntity> findByElectionEventIdAndBallotBoxId(final String electionEventId, final String ballotBoxId);
+	List<ShufflePayloadEntity> findByElectionEventIdAndBallotBoxIdOrderByNodeId(final String electionEventId, final String ballotBoxId);
 
 	Integer countByElectionEventIdAndBallotBoxId(final String electionEventId, final String ballotBoxId);
 }

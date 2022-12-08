@@ -5,7 +5,7 @@ package ch.post.it.evoting.securedatamanager.config.engine.commands.voters;
 
 import java.nio.file.Path;
 
-public class NodeContributionsPath {
+public final class NodeContributionsPath {
 
 	private Path input;
 

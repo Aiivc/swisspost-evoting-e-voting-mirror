@@ -10,7 +10,6 @@ import static com.google.common.base.Preconditions.checkNotNull;
 import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.Base64;
-import java.util.Collections;
 import java.util.List;
 import java.util.SortedMap;
 import java.util.TreeMap;
@@ -39,7 +38,7 @@ public class ExtractVCCAlgorithm {
 	private final KeyDerivation keyDerivation;
 
 	@Inject
-	public ExtractVCCAlgorithm(final Hash hash, final Symmetric symmetric, KeyDerivation keyDerivation) {
+	public ExtractVCCAlgorithm(final Hash hash, final Symmetric symmetric, final KeyDerivation keyDerivation) {
 		this.hash = hash;
 		this.keyDerivation = keyDerivation;
 		this.symmetric = symmetric;
@@ -98,10 +97,9 @@ public class ExtractVCCAlgorithm {
 
 			final byte[] skvcc_id = keyDerivation.KDF(lVCC_id, List.of(), KEY_DERIVATION_BYTES_LENGTH);
 
-			final byte[] VCC_id_plaintext = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce,
-					Collections.emptyList());
+			final byte[] VCC_id_bytes = symmetric.getPlaintextSymmetric(skvcc_id, ctVCC_id_ciphertext, ctVCC_id_nonce, List.of());
 
-			final String VCC_id = byteArrayToString(VCC_id_plaintext);
+			final String VCC_id = byteArrayToString(VCC_id_bytes);
 
 			return new ExtractVCCOutput(VCC_id);
 		}

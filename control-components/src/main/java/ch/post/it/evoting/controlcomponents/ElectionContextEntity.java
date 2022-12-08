@@ -30,15 +30,6 @@ public class ElectionContextEntity {
 	@JoinColumn(name = "ELECTION_EVENT_FK_ID")
 	private ElectionEventEntity electionEventEntity;
 
-	private byte[] combinedControlComponentPublicKeys;
-
-	private byte[] electoralBoardPublicKey;
-	private byte[] electoralBoardSchnorrProofs;
-
-	private byte[] electionPublicKey;
-
-	private byte[] choiceReturnCodesEncryptionPublicKey;
-
 	private LocalDateTime startTime;
 
 	private LocalDateTime finishTime;
@@ -51,16 +42,9 @@ public class ElectionContextEntity {
 
 	}
 
-	private ElectionContextEntity(final ElectionEventEntity electionEventEntity, final byte[] combinedControlComponentPublicKeys,
-			final byte[] electoralBoardPublicKey, final byte[] electoralBoardSchnorrProofs, final byte[] electionPublicKey,
-			final byte[] choiceReturnCodesEncryptionPublicKey, final LocalDateTime startTime, final LocalDateTime finishTime) {
+	private ElectionContextEntity(final ElectionEventEntity electionEventEntity, final LocalDateTime startTime, final LocalDateTime finishTime) {
 
 		this.electionEventEntity = checkNotNull(electionEventEntity);
-		this.combinedControlComponentPublicKeys = checkNotNull(combinedControlComponentPublicKeys);
-		this.electoralBoardPublicKey = checkNotNull(electoralBoardPublicKey);
-		this.electoralBoardSchnorrProofs = checkNotNull(electoralBoardSchnorrProofs);
-		this.electionPublicKey = checkNotNull(electionPublicKey);
-		this.choiceReturnCodesEncryptionPublicKey = checkNotNull(choiceReturnCodesEncryptionPublicKey);
 
 		checkNotNull(startTime);
 		checkNotNull(finishTime);
@@ -68,25 +52,6 @@ public class ElectionContextEntity {
 
 		this.startTime = startTime;
 		this.finishTime = finishTime;
-	}
-
-	public byte[] getCombinedControlComponentPublicKeys() {
-		return combinedControlComponentPublicKeys;
-	}
-
-	public byte[] getElectoralBoardPublicKey() {
-		return electoralBoardPublicKey;
-	}
-	public byte[] getElectoralBoardSchnorrProofs() {
-		return electoralBoardSchnorrProofs;
-	}
-
-	public byte[] getElectionPublicKey() {
-		return electionPublicKey;
-	}
-
-	public byte[] getChoiceReturnCodesEncryptionPublicKey() {
-		return choiceReturnCodesEncryptionPublicKey;
 	}
 
 	public LocalDateTime getStartTime() {
@@ -104,11 +69,6 @@ public class ElectionContextEntity {
 	public static class Builder {
 
 		private ElectionEventEntity electionEventEntity;
-		private byte[] combinedControlComponentPublicKeys;
-		private byte[] electoralBoardPublicKey;
-		private byte[] electoralBoardSchnorrProofs;
-		private byte[] electionPublicKey;
-		private byte[] choiceReturnCodesEncryptionPublicKey;
 		private LocalDateTime startTime;
 		private LocalDateTime finishTime;
 
@@ -118,36 +78,6 @@ public class ElectionContextEntity {
 
 		public Builder setElectionEventEntity(final ElectionEventEntity electionEventEntity) {
 			this.electionEventEntity = checkNotNull(electionEventEntity);
-			return this;
-		}
-
-		public Builder setCombinedControlComponentPublicKey(final byte[] combinedControlComponentPublicKeys) {
-			checkNotNull(combinedControlComponentPublicKeys);
-			this.combinedControlComponentPublicKeys = combinedControlComponentPublicKeys;
-			return this;
-		}
-
-		public Builder setElectoralBoardPublicKey(final byte[] electoralBoardPublicKey) {
-			checkNotNull(electoralBoardPublicKey);
-			this.electoralBoardPublicKey = electoralBoardPublicKey;
-			return this;
-		}
-
-		public Builder setElectoralBoardSchnorrProofs(final byte[] electoralBoardSchnorrProofs) {
-			checkNotNull(electoralBoardSchnorrProofs);
-			this.electoralBoardSchnorrProofs = electoralBoardSchnorrProofs;
-			return this;
-		}
-
-		public Builder setElectionPublicKey(final byte[] electionPublicKey) {
-			checkNotNull(electionPublicKey);
-			this.electionPublicKey = electionPublicKey;
-			return this;
-		}
-
-		public Builder setChoiceReturnCodesEncryptionPublicKey(final byte[] choiceReturnCodesEncryptionPublicKey) {
-			checkNotNull(choiceReturnCodesEncryptionPublicKey);
-			this.choiceReturnCodesEncryptionPublicKey = choiceReturnCodesEncryptionPublicKey;
 			return this;
 		}
 
@@ -164,8 +94,7 @@ public class ElectionContextEntity {
 		}
 
 		public ElectionContextEntity build() {
-			return new ElectionContextEntity(electionEventEntity, combinedControlComponentPublicKeys, electoralBoardPublicKey,
-					electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesEncryptionPublicKey, startTime, finishTime);
+			return new ElectionContextEntity(electionEventEntity, startTime, finishTime);
 		}
 	}
 }

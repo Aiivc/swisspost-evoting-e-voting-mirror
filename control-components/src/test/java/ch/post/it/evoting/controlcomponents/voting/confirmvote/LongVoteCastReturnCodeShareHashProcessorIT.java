@@ -164,11 +164,6 @@ class LongVoteCastReturnCodeShareHashProcessorIT extends VotingIntegrationTestBa
 		final LocalDateTime now = LocalDateTime.now();
 		final ElectionContextEntity electionContextEntity = new ElectionContextEntity.Builder()
 				.setElectionEventEntity(savedElectionEventEntity)
-				.setCombinedControlComponentPublicKey(new byte[] {})
-				.setElectoralBoardPublicKey(new byte[] {})
-				.setElectoralBoardSchnorrProofs(new byte[] {})
-				.setElectionPublicKey(new byte[] {})
-				.setChoiceReturnCodesEncryptionPublicKey(new byte[] {})
 				.setStartTime(now.minusHours(1))
 				.setFinishTime(now.plusHours(1))
 				.build();

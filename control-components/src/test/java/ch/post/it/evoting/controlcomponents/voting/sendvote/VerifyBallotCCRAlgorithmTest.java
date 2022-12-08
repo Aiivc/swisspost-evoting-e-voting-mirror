@@ -37,6 +37,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationPro
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.PlaintextEqualityProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
+/**
+ * Tests of VerifyBallotCCRAlgorithm.
+ */
 @DisplayName("VerifyBallotCCRService")
 class VerifyBallotCCRAlgorithmTest extends TestGroupSetup {
 

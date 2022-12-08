@@ -11,64 +11,47 @@
     <div
         class="alert alert-danger"
         role="alert"
-        *ngIf="
-        errorStream.error && !errorStream.loading && !errorStream.error.badKey
-      "
+        *ngIf="errorStream.error && !errorStream.loading && !errorStream.error.badKey"
     >
-      <swp-backenderror id="backend_error" [error]="errorStream.error">
-      </swp-backenderror>
+      <swp-backenderror id="backend_error" [error]="errorStream.error"></swp-backenderror>
     </div>
 
-    <div
-        *ngIf="cancelProcessService.cancelState === CancelState.CANCEL_VOTE"
-        class="alert alert-success"
-        role="alert"
-    >
-      <swp-icon name="check2"></swp-icon>
-      {{ 'startvoting.cancel' | translate }}
-    </div>
+    <ng-container [ngSwitch]="cancelProcessService.cancelState">
+      <ng-template #cancellationMessage let-contentKey="contentKey" let-messageId="messageId">
+        <p
+            [id]="messageId"
+            class="alert alert-success d-flex align-items-center gap-3"
+            role="alert"
+        >
+          <swp-icon name="check-lg"></swp-icon>
+          <span [innerHTML]="contentKey | translate"></span>
+        </p>
+      </ng-template>
 
-    <ng-container
-        *ngIf="cancelProcessService.cancelState === CancelState.LEAVE_PROCESS"
-    >
-      <div
-          id="leaveMessage_dob"
-          *ngIf="identification === Identification.DATE_OF_BIRTH"
-          class="alert alert-success"
-          role="alert"
-      >
-        <swp-icon name="check2"></swp-icon>
-        {{ 'startvoting.leave.dob' | translate }}
-      </div>
+      <ng-container
+          *ngSwitchCase="CancelState.CANCEL_VOTE"
+          [ngTemplateOutletContext]="{ messageId: 'cancelMessage', contentKey: 'startvoting.cancel' }"
+          [ngTemplateOutlet]="cancellationMessage"
+      ></ng-container>
 
-      <div
-          id="leaveMessage_yob"
-          *ngIf="identification === Identification.YEAR_OF_BIRTH"
-          class="alert alert-success"
-          role="alert"
-      >
-        <swp-icon name="check2"></swp-icon>
-        {{ 'startvoting.leave.yob' | translate }}
-      </div>
+      <ng-container *ngSwitchCase="CancelState.LEAVE_PROCESS">
+        <ng-container
+            *ngIf="identification"
+            [ngTemplateOutletContext]="{ messageId: 'leaveMessage', contentKey: 'startvoting.leave.' + identification }"
+            [ngTemplateOutlet]="cancellationMessage"
+        ></ng-container>
+      </ng-container>
+
+      <ng-container
+          *ngSwitchCase="CancelState.QUIT"
+          [ngTemplateOutletContext]="{ messageId: 'quitMessage', contentKey: 'startvoting.quittedsuccessfully' }"
+          [ngTemplateOutlet]="cancellationMessage"
+      ></ng-container>
     </ng-container>
-
-    <div
-        id="quitMessage"
-        *ngIf="cancelProcessService.cancelState === CancelState.QUIT"
-        class="alert alert-success"
-        role="alert"
-    >
-      <p [innerHTML]="'startvoting.quittedsuccessfully' | translate"></p>
-    </div>
 
     <h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>
     <p id="enterIdentificationCodeMessage" class="mt-3">
-      <span *ngIf="identification === Identification.DATE_OF_BIRTH">{{
-        'startvoting.enterinitializationcode.dob' | translate
-        }}</span>
-      <span *ngIf="identification === Identification.YEAR_OF_BIRTH">{{
-        'startvoting.enterinitializationcode.yob' | translate
-        }}</span>
+      <span *ngIf="identification">{{ ('startvoting.enterinitializationcode.' + identification) | translate }}</span>
       <span>{{ 'startvoting.browserinstructions' | translate }}</span>
     </p>
 
@@ -84,22 +67,18 @@
       <div class="card">
         <div class="card-header">
           <label for="initializationCode" class="card-title gap-3 h4">
-            <swp-icon
-                [label]="'startvoting.key.shape' | translate"
-                class="voting-card-symbol"
-                name="voting-card-triangle"
-            ></swp-icon>
+            <swp-icon class="voting-card-symbol" name="voting-card-triangle"></swp-icon>
             <span>{{ 'startvoting.key.label' | translate }}</span>
           </label>
-          <a
-              id="show-faq-link"
+          <button
               (click)="showFAQ()"
-              [routerLink]=""
               class="btn btn-link"
+              id="show-faq-link"
+              type="button"
           >
             <swp-icon name="question-circle"></swp-icon>
             <span>{{ 'startvoting.key.help' | translate }}</span>
-          </a>
+          </button>
         </div>
         <div class="card-body">
           <swp-clearable-input buttonLabel="startvoting.key.clear">
@@ -112,27 +91,24 @@
                 aria-describedby="initializationCode-charcaseinfo initializationCode-required initializationCode-invalid"
                 formControlName="initializationCode"
                 [inputMask]="initializationCodeMask"
-                [class.is-invalid]="
-                initializationCode.invalid && startVotingForm.submitted
-              "
+                [class.is-invalid]="initializationCode.invalid && startVotingForm.submitted"
+                required
             />
           </swp-clearable-input>
 
           <p class="mt-2 mb-0 small">
             <em id="initializationCode-charcaseinfo">{{
-              'startvoting.key.charcaseinfo' | translate
+                'startvoting.key.charcaseinfo' | translate
               }}</em>
           </p>
 
-          <div
+          <p
               id="initializationCode-required"
               class="alert alert-warning mt-3"
               *ngIf="initializationCode?.invalid && startVotingForm.submitted"
           >
-            {{
-            'startvoting.key.required' | translate: placeholders.currentValue
-            }}
-          </div>
+            {{ 'startvoting.key.required' | translate: placeholders.currentValue }}
+          </p>
 
           <ng-container
               *ngIf="
@@ -141,14 +117,12 @@
               $any(errorStream.error).badKey === true
             "
           >
-            <div
+            <p
                 id="initializationCode-invalid"
                 class="alert alert-danger mt-3"
             >
-              {{
-              'startvoting.key.invalid' | translate: placeholders.currentValue
-              }}
-            </div>
+              {{ 'startvoting.key.invalid' | translate: placeholders.currentValue }}
+            </p>
           </ng-container>
         </div>
       </div>

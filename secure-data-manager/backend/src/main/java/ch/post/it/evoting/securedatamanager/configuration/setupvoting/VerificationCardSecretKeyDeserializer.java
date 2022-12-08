@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
@@ -28,12 +29,12 @@ public class VerificationCardSecretKeyDeserializer extends JsonDeserializer<Veri
 		final String verificationCardSetId = mapper.readValue(node.get("verificationCardSetId").toString(), String.class);
 		final String verificationCardId = mapper.readValue(node.get("verificationCardId").toString(), String.class);
 		final JsonNode encryptionGroupNode = node.get("gqGroup");
-		final GqGroup gqGroup = mapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
 		final ElGamalMultiRecipientPrivateKey privateKey = mapper.reader()
-				.withAttribute("group", gqGroup)
+				.withAttribute("group", encryptionGroup)
 				.readValue(node.get("privateKey"), ElGamalMultiRecipientPrivateKey.class);
 
-		return new VerificationCardSecretKey(electionEventId, verificationCardSetId, verificationCardId, privateKey, gqGroup);
+		return new VerificationCardSecretKey(electionEventId, verificationCardSetId, verificationCardId, privateKey, encryptionGroup);
 	}
 }

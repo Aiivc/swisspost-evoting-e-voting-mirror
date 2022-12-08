@@ -43,6 +43,10 @@ export class CandidateSelectorComponent implements OnInit {
     return this.candidate.id === this.candidatesUserData[this.candidateIndex]?.candidateId;
   }
 
+  get isCumulMessageShown() {
+    return !this.candidate.isBlank && (this.isCumulAllowed && this.candidateCumul > 0);
+  }
+
   ngOnInit() {
     this.isAliasSelected = this.selectedAlias;
     this.candidateCumul = this.candidatesUserData.filter(({candidateId}) => {

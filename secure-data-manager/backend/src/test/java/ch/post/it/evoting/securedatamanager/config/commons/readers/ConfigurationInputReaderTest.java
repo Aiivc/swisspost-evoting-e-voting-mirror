@@ -31,7 +31,7 @@ class ConfigurationInputReaderTest {
 		final InputStream inputStream = getClass().getClassLoader().getResourceAsStream("commons_keys_config.json");
 		final ConfigurationInput configurationInput = assertDoesNotThrow(() -> configurationInputReader.fromStreamToJava(inputStream));
 
-		assertEquals("privatekey", configurationInput.getBallotBox().getAlias().get("privateKey"));
+		assertEquals("codessk", configurationInput.getVotingCardSet().getAlias().get("secretKey"));
 	}
 
 	@Test

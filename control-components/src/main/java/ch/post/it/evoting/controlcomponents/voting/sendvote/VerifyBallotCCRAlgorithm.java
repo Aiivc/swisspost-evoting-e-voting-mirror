@@ -43,6 +43,9 @@ public class VerifyBallotCCRAlgorithm {
 
 	/**
 	 * Checks the voting client's encrypted vote by verifying the zero-knowledge proofs.
+	 * <p>
+	 * By contract the context ids are verified prior to calling this method.
+	 * </p>
 	 *
 	 * @param context the {@link VerifyBallotCCRContext} containing necessary ids and group.
 	 * @param input   the {@link VerifyBallotCCRInput} containing all needed inputs. Non-null.
@@ -111,7 +114,7 @@ public class VerifyBallotCCRAlgorithm {
 				EL_pk.stream().map(EL_pk_i -> integerToString(EL_pk_i.getValue())),
 				E1.getPhis().stream().map(Phi_1_i -> integerToString(Phi_1_i.getValue())),
 				Stream.of("EncodedVotingOptions"),
-				p_tilde.stream().map(p_tilde_i -> integerToString(p_tilde_i.getValue())),
+				p_tilde.stream().map(p_i_tilde -> integerToString(p_i_tilde.getValue())),
 				Stream.of("VotingOptions"),
 				v_tilde.stream()
 

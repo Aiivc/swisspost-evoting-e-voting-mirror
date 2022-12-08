@@ -9,6 +9,7 @@ import static java.nio.file.Files.delete;
 import static java.nio.file.Files.newBufferedReader;
 import static java.text.MessageFormat.format;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
@@ -31,6 +32,7 @@ import javax.ws.rs.HeaderParam;
 import javax.ws.rs.POST;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 import javax.ws.rs.core.Response.Status;
 
@@ -43,6 +45,7 @@ import com.fasterxml.jackson.databind.MappingIterator;
 
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 import ch.post.it.evoting.cryptolib.certificates.utils.PemUtils;
+import ch.post.it.evoting.domain.configuration.VoterInformationDataPayload;
 import ch.post.it.evoting.domain.csv.CsvObjectReader;
 import ch.post.it.evoting.domain.election.model.certificate.CertificateEntity;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationException;
@@ -73,6 +76,9 @@ import jakarta.validation.constraints.NotNull;
 public class VoterInformationDataResource {
 
 	private static final String RESOURCE_NAME = "voterinformationdata";
+
+	static final String SAVE_VOTER_INFORMATION_DATA_PATH = "tenant/{tenantId}/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/adminboard/{adminBoardId}";
+
 	private static final String QUERY_PARAMETER_TENANT_ID = "tenantId";
 	private static final String QUERY_PARAMETER_ELECTION_EVENT_ID = "electionEventId";
 	private static final String QUERY_PARAMETER_VOTING_CARD_SET_ID = "votingCardSetId";
@@ -114,14 +120,14 @@ public class VoterInformationDataResource {
 	}
 
 	/**
-	 * Save a set of voter information data given the tenant, the election event id and the voting
-	 * card set identifier.
+	 * Save a set of voter information data given the tenant, the election event id and the voting card set identifier.
 	 *
-	 * @param tenantId        - the tenant identifier.
-	 * @param electionEventId - the election event identifier.
-	 * @param votingCardSetId - the voting card set identifier.
-	 * @param data            - the voter informations data.
-	 * @param request         - the http servlet request.
+	 * @param tenantId                    - the tenant identifier.
+	 * @param electionEventId             - the election event identifier.
+	 * @param votingCardSetId             - the voting card set identifier.
+	 * @param adminBoardId                - the credentials data.
+	 * @param voterInformationDataPayload - the voter information payload.
+	 * @param request                     - the http servlet request.
 	 * @return Returns status 200 on success.
 	 * @throws ApplicationException if the input parameters are not valid.
 	 * @throws IOException
@@ -129,11 +135,11 @@ public class VoterInformationDataResource {
 	 * @throws JsonParseException
 	 */
 	@POST
-	@javax.ws.rs.Path("tenant/{tenantId}/electionevent/{electionEventId}/votingcardset/{votingCardSetId}/adminboard/{adminBoardId}")
-	@Consumes("text/csv")
+	@javax.ws.rs.Path(SAVE_VOTER_INFORMATION_DATA_PATH)
+	@Consumes(MediaType.APPLICATION_JSON)
 	public Response saveVoterInformationData(
 			@HeaderParam(Constants.PARAMETER_X_REQUEST_ID)
-					String trackingId,
+			String trackingId,
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
 			final String tenantId,
 			@PathParam(QUERY_PARAMETER_ELECTION_EVENT_ID)
@@ -143,7 +149,7 @@ public class VoterInformationDataResource {
 			@PathParam(QUERY_PARAMETER_ADMIN_BOARD_ID)
 			final String adminBoardId,
 			@NotNull
-			final InputStream data,
+			final VoterInformationDataPayload voterInformationDataPayload,
 			@Context
 			final HttpServletRequest request) throws ApplicationException, IOException {
 
@@ -154,7 +160,7 @@ public class VoterInformationDataResource {
 				electionEventId, tenantId);
 		validateParameters(tenantId, electionEventId, votingCardSetId, adminBoardId);
 
-		Path file = createTemporaryFile(data);
+		final Path file = createTemporaryFile(new ByteArrayInputStream(voterInformationDataPayload.content()));
 		try {
 			if (verifyAndRemoveSignature(adminBoardId, file)) {
 				saveVoterInformationData(tenantId, file);

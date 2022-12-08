@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptolib.commons.configuration.Provider;
 
+/**
+ * Tests of SymmetricCipherAlgorithmAndSpec.
+ */
 class SymmetricCipherAlgorithmAndSpecTest {
 
 	private static final int GCM_AUTHENTICATION_TAG_BIT_LENGTH = 128;

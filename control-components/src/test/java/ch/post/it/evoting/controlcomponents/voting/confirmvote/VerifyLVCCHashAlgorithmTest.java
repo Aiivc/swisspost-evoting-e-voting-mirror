@@ -32,6 +32,9 @@ import ch.post.it.evoting.cryptoprimitives.math.Random;
 import ch.post.it.evoting.cryptoprimitives.math.RandomFactory;
 import ch.post.it.evoting.cryptoprimitives.test.tools.data.GroupTestData;
 
+/**
+ * Tests of VerifyLVCCHashAlgorithm.
+ */
 @DisplayName("VerifyLVCCHashServiceTest calling")
 class VerifyLVCCHashAlgorithmTest {
 

@@ -6,13 +6,13 @@ package ch.post.it.evoting.votingserver.commons.domain.model.platform;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.mock;
 
 import java.security.KeyPair;
 import java.util.Calendar;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mockito;
 
 import ch.post.it.evoting.cryptolib.api.asymmetric.AsymmetricServiceAPI;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
@@ -58,7 +58,7 @@ class PlatformInstallationDataHandlerTest {
 	private final CertificateValidationService certificateValidationService = new CertificateValidationServiceImpl();
 
 	@SuppressWarnings("unchecked")
-	protected BaseRepository<PlatformCAEntity, Long> repository = Mockito.mock(BaseRepository.class);
+	protected BaseRepository<PlatformCAEntity, Long> repository = mock(BaseRepository.class);
 
 	@BeforeAll
 	static void setUp() throws GeneralCryptoLibException {

@@ -2,7 +2,7 @@
   (c) Copyright 2022 Swiss Post Ltd.
 -->
 <div class="modal-header">
-  <h4 class="modal-title">{{ 'common.help' | translate }}</h4>
+  <h1 class="h4 modal-title">{{ 'common.help' | translate }}</h1>
   <button
       type="button"
       class="btn-close"
@@ -13,11 +13,7 @@
 
 <div class="modal-body">
   <ngb-accordion [activeIds]="activeFAQSection ?? ''" [closeOthers]="true">
-    <ngb-panel [id]="FAQSection.HowToStart">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.howtostart.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel [id]="FAQSection.HowToStart" [title]="'faq.howtostart.title' | translate">
       <ng-template ngbPanelContent>
         <div [ngSwitch]="identificationMethod" id="{{ FAQSection.HowToStart }}-content" class="faq-content">
           <p *ngSwitchCase="Identification.YEAR_OF_BIRTH">
@@ -33,11 +29,10 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIsVotingCard">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.whatisvotingcard.title' | translate: placeholders.currentValue }}</h5>
-      </ng-template>
-
+    <ngb-panel
+            [id]="FAQSection.WhatIsVotingCard"
+            [title]="'faq.whatisvotingcard.title' | translate: placeholders.currentValue"
+    >
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsVotingCard }}-content" class="faq-content">
           <p>{{ 'faq.whatisvotingcard.p1' | translate: placeholders.currentValue }}</p>
@@ -52,11 +47,7 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIsInitializationCode">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.whatisinitializationcode.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel [id]="FAQSection.WhatIsInitializationCode" [title]="'faq.whatisinitializationcode.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsInitializationCode }}-content" class="faq-content">
           <p>{{ 'faq.whatisinitializationcode.p1' | translate: placeholders.currentValue }}</p>
@@ -64,50 +55,37 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.HowToMakeAChoice">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.howtomakeachoice.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel [id]="FAQSection.HowToMakeAChoice" [title]="'faq.howtomakeachoice.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.HowToMakeAChoice }}-content" class="faq-content">
-          <p>{{ 'faq.howtomakeachoice.p1' | translate }}</p>
-          <p>{{ 'faq.howtomakeachoice.p2' | translate }}</p>
+          <p *swpParagraphs="'faq.howtomakeachoice'; paragraphKey as paragraph">
+            {{ paragraph | translate }}
+          </p>
         </div>
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.CanIChangeSelection">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.canichangeselection.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel [id]="FAQSection.CanIChangeSelection" [title]="'faq.canichangeselection.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.CanIChangeSelection }}-content" class="faq-content">
-          <p>{{ 'faq.canichangeselection.p1' | translate }}</p>
+          <p *swpParagraphs="'faq.canichangeselection'; paragraphKey as paragraph">
+            {{ paragraph | translate }}
+          </p>
         </div>
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatAreChoiceCodes">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.whatarechoicecodes.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel [id]="FAQSection.WhatAreChoiceCodes" [title]="'faq.whatarechoicecodes.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatAreChoiceCodes }}-content" class="faq-content">
-          <p>{{ 'faq.whatarechoicecodes.p1' | translate: placeholders.currentValue }}</p>
-          <p>{{ 'faq.whatarechoicecodes.p2' | translate: placeholders.currentValue }}</p>
-          <p>{{ 'faq.whatarechoicecodes.p3' | translate }}</p>
+          <p *swpParagraphs="'faq.whatarechoicecodes'; paragraphKey as paragraph">
+            {{ paragraph | translate: placeholders.currentValue }}
+          </p>
         </div>
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIsBallotCastingKey">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.whatisballotcastingkey.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel [id]="FAQSection.WhatIsBallotCastingKey" [title]="'faq.whatisballotcastingkey.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsBallotCastingKey }}-content" class="faq-content">
           <p>{{ 'faq.whatisballotcastingkey.p1' | translate: placeholders.currentValue }}</p>
@@ -116,11 +94,10 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIsVoteCastReturnCode">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.whatisvotecastreturncode.title' | translate: placeholders.currentValue }}</h5>
-      </ng-template>
-
+    <ngb-panel
+            [id]="FAQSection.WhatIsVoteCastReturnCode"
+            [title]="'faq.whatisvotecastreturncode.title' | translate: placeholders.currentValue"
+    >
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsVoteCastReturnCode }}-content" class="faq-content">
           <p>{{ 'faq.whatisvotecastreturncode.p1' | translate: placeholders.currentValue }}</p>
@@ -128,54 +105,45 @@
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIfCodesDoNotMatch">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.whatifcodesdonotmatch.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel [id]="FAQSection.WhatIfCodesDoNotMatch" [title]="'faq.whatifcodesdonotmatch.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIfCodesDoNotMatch }}-content" class="faq-content">
-          <p>{{ 'faq.whatifcodesdonotmatch.p1' | translate: placeholders.currentValue }}</p>
+          <p *swpParagraphs="'faq.whatifcodesdonotmatch'; paragraphKey as paragraph">
+            {{ paragraph | translate: placeholders.currentValue }}
+          </p>
         </div>
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.WhatIsDifferenceSealAndCast">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.whatisdifferencesealandcast.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel
+            [id]="FAQSection.WhatIsDifferenceSealAndCast"
+            [title]="'faq.whatisdifferencesealandcast.title' | translate"
+    >
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.WhatIsDifferenceSealAndCast }}-content" class="faq-content">
-          <p>{{ 'faq.whatisdifferencesealandcast.p1' | translate }}</p>
+          <p *swpParagraphs="'faq.whatisdifferencesealandcast'; paragraphKey as paragraph">
+            {{ paragraph | translate }}
+          </p>
         </div>
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.CanILeaveAnytime">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.canileaveanytime.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel [id]="FAQSection.CanILeaveAnytime" [title]="'faq.canileaveanytime.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.CanILeaveAnytime }}-content" class="faq-content">
-          {{ 'faq.canileaveanytime.p1' | translate }}
+          <p *swpParagraphs="'faq.canileaveanytime'; paragraphKey as paragraph">
+            {{ paragraph | translate }}
+          </p>
         </div>
       </ng-template>
     </ngb-panel>
 
-    <ngb-panel [id]="FAQSection.HowToUseWriteIns">
-      <ng-template ngbPanelTitle>
-        <h5 class="m-0">{{ 'faq.howtousewritins.title' | translate }}</h5>
-      </ng-template>
-
+    <ngb-panel [id]="FAQSection.HowToUseWriteIns" [title]="'faq.howtousewritins.title' | translate">
       <ng-template ngbPanelContent>
         <div id="{{ FAQSection.HowToUseWriteIns }}-content" class="faq-content">
           <p>{{ 'faq.howtousewritins.p1' | translate }}</p>
-          <p>
-            <span>{{ 'faq.howtousewritins.p2' | translate }}</span>
-            <span>{{ 'faq.howtousewritins.p3' | translate }}</span>
-          </p>
+          <p>{{ 'faq.howtousewritins.p2' | translate }}</p>
+          <p>{{ 'faq.howtousewritins.p3' | translate }}</p>
           <p>{{ 'faq.howtousewritins.p4' | translate }}</p>
           <ul>
             <li>{{ 'faq.howtousewritins.p4.item1' | translate }}</li>

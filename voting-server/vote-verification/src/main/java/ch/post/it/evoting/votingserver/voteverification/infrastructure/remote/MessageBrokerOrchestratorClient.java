@@ -8,6 +8,7 @@ import java.util.List;
 import javax.ws.rs.core.MediaType;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.domain.voting.confirmvote.ControlComponentlVCCSharePayload;
 import ch.post.it.evoting.domain.voting.confirmvote.VotingServerConfirmPayload;
 import ch.post.it.evoting.domain.voting.sendvote.CombinedControlComponentPartialDecryptPayload;
@@ -103,4 +104,18 @@ public interface MessageBrokerOrchestratorClient {
 			@Body
 			final ElectionEventContextPayload electionEventContextPayload);
 
+	/**
+	 * Requests the Control Components to save the setup component public keys.
+	 *
+	 * @param electionEventId             the election event id.
+	 * @param setupComponentPublicKeysPayload the payload with the setup component public keys.
+	 * @return the list of ElectionContextResponsePayload (one per control component)
+	 */
+	@POST("api/v1/configuration/setupkeys/electionevent/{electionEventId}")
+	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<Void> uploadSetupComponentPublicKeys(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Body
+			final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload);
 }

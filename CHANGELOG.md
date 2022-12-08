@@ -1,13 +1,46 @@
 # Changelog
 
-## Release 1.1
+## Release 1.2
 
-Release 1.1 fixes the following known issues and incorporates feedback from the Federal Chancellery's mandated experts. We want to thank the experts
-for their high-quality, constructive remarks:
+Release 1.2 includes some feedback from the Federal Chancellery's mandated experts and other experts of the community. 
+We want to thank the experts for their high-quality, constructive remarks:
 
 * Vanessa Teague (Thinking Cybersecurity), Olivier Pereira (Université catholique Louvain), Thomas Edmund Haines (Australian National University)
 * Aleksander Essex (Western University Canada)
 * Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis (Bern University of Applied Sciences)
+
+Release 1.2 includes the following functionalities and improvements:
+
+* Implemented a systematic validation of the identifiers (electionEventId, verificationCardSetId, ballotBoxId, verificationCardId) prior to invoking the algorithms (feedback from Vanessa Teague, Olivier Pereira, and Thomas
+  Haines).
+* Ensured in the setup component that the control components' code shares match the expected content and order (feedback from Vanessa Teague, Olivier Pereira, and Thomas
+Haines).
+* Simplified the QuadraticResidueToWriteIn algorithm (feedback from Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Improved context and input validation in the SetupTallyEB algorithm (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, Eric Dubuis, Vanessa Teague, Olivier Pereira, and Thomas Haines).
+* Explicitly defined the PRNG by committing the java.security properties files (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Improved the alignment of the ExtractCRC and ExtractVCC algorithms (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Improved the immutability of objects in the GetMixnetInitialCiphertexts algorithm (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Removed unnecessary output objects in the MixDecOnlineOutput class (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Aligned the implementation of the GetElectionEventParameters algorithm (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Optimized the Argon2id parameters (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Minor alignment and validation improvements in various algorithms (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Implemented various web accessibility improvements in the voter portal.
+* Fixed the zip-slip vulnerability (corresponds to [GitLab issue #8](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/8)).
+* Fixed bugs in edge cases for generating the tally files.
+* Separated the election event context into a cryptographic setup component public keys object and a domain-specific election event context.
+* Optimized the performance in various operations using parallelization and caching.
+* Improved the handling of large election events by implementing chunked transfer-encoding.
+* Removed record-breaking characters before logging an exception in the voting server.
+* Added a new participant "CANTON" to the direct trust keystores for verifying the signature of files that precede the e-voting system.
+* Streamlined the handling of timezones in databases.
+* Added missing Javadoc (feedback from Rolf Haenni, Reto Koenig, Philipp Locher, and Eric Dubuis).
+* Updated dependencies and third-party libraries.
+
+---
+
+## Release 1.1
+
+Release 1.1 includes some feedback from the Federal Chancellery's mandated experts (see above)
 
 Release 1.1 includes the following functionalities and improvements:
 

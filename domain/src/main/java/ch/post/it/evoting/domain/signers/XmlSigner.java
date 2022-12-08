@@ -9,9 +9,11 @@ import java.security.SignatureException;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 
+import javax.xml.XMLConstants;
 import javax.xml.bind.JAXBContext;
 import javax.xml.bind.JAXBException;
 import javax.xml.bind.Unmarshaller;
+import javax.xml.validation.Schema;
 import javax.xml.validation.SchemaFactory;
 
 import org.xml.sax.SAXException;
@@ -49,13 +51,26 @@ public abstract class XmlSigner<T> {
 		this.schema = schema;
 	}
 
-	protected T load(final Path path) throws JAXBException, SAXException {
+	protected T load(final Path path) throws JAXBException {
 		final JAXBContext jaxbContext = JAXBContext.newInstance(this.clazz);
-		Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
+		final Unmarshaller unmarshaller = jaxbContext.createUnmarshaller();
 		if (this.schema != null) {
-			unmarshaller.setSchema(SchemaFactory.newDefaultInstance().newSchema(this.schema));
+			unmarshaller.setSchema(loadSchema(this.schema));
 		}
 		return (T) unmarshaller.unmarshal(path.toFile());
+	}
+
+	private Schema loadSchema(final URL schemaUrl) {
+		final SchemaFactory schemaFactory = SchemaFactory.newDefaultInstance();
+		try {
+			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_DTD, "");
+			schemaFactory.setProperty(XMLConstants.ACCESS_EXTERNAL_SCHEMA, "file");
+
+			return schemaFactory.newSchema(schemaUrl);
+		} catch (final SAXException e) {
+			throw new IllegalStateException(String.format("Could not create new schema. [schemaUrl: %s]", schemaUrl), e);
+		}
+
 	}
 
 	protected void save(final Path path, final T document) throws JAXBException {
@@ -63,7 +78,7 @@ public abstract class XmlSigner<T> {
 		jaxbContext.createMarshaller().marshal(document, path.toFile());
 	}
 
-	public void sign(final Path path) throws JAXBException, SignatureException, SAXException {
+	public void sign(final Path path) throws JAXBException, SignatureException {
 
 		final T document = load(path);
 
@@ -77,7 +92,7 @@ public abstract class XmlSigner<T> {
 		save(path, document);
 	}
 
-	public boolean verify(final Path path) throws JAXBException, SignatureException, SAXException {
+	public boolean verify(final Path path) throws JAXBException, SignatureException {
 		final T document = load(path);
 
 		final Hashable hash = hashGetter.apply(document);

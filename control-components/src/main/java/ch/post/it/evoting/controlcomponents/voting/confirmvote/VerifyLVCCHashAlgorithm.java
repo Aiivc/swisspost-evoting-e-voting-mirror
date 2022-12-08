@@ -19,6 +19,9 @@ import ch.post.it.evoting.cryptoprimitives.hashing.HashableList;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
 import ch.post.it.evoting.cryptoprimitives.math.Base64;
 
+/**
+ * Implements the VerifyLVCCHash algorithm.
+ */
 @Service
 @SuppressWarnings("java:S117")
 public class VerifyLVCCHashAlgorithm {
@@ -38,6 +41,9 @@ public class VerifyLVCCHashAlgorithm {
 
 	/**
 	 * Verifies the long Vote Cast Return Code hash.
+	 * <p>
+	 * By contract the context ids are verified prior to calling this method.
+	 * </p>
 	 *
 	 * @param context the {@link LVCCContext}. Not null.
 	 * @param input   the {@link VerifyLVCCHashInput}. Not null.

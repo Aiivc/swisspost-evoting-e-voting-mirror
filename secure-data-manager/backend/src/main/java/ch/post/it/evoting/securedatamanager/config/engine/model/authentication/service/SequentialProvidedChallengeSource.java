@@ -44,7 +44,7 @@ public class SequentialProvidedChallengeSource {
 		} catch (final IOException e) {
 			LOGGER.error("Could not find provided challenge input data file: {}", providedChallengePath);
 			throw new SequentialProvidedChallengeSourceException(
-					String.format("Could not find provided challenge input data file: %s", providedChallengePath.toString()), e);
+					String.format("Could not find provided challenge input data file: %s", providedChallengePath), e);
 		}
 	}
 

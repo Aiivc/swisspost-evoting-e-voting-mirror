@@ -1,11 +1,15 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ActivatedRoute, NavigationEnd, Route, Router } from '@angular/router';
-import { Nullable } from "@swiss-post/types";
-import { Subscription } from 'rxjs';
-import { filter } from 'rxjs/operators';
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Title } from '@angular/platform-browser';
+import { ActivatedRoute, NavigationEnd, Route, Router } from '@angular/router';
+import { concatLatestFrom } from '@ngrx/effects';
+import { TranslateService } from '@ngx-translate/core';
+import { Nullable } from "@swiss-post/types";
+import { Observable, Subscription } from 'rxjs';
+import { filter, map, switchMap, tap } from 'rxjs/operators';
 import { routes } from '../app-routing.module';
 
 @Component({
@@ -15,42 +19,49 @@ import { routes } from '../app-routing.module';
 })
 export class StepperComponent implements OnInit, OnDestroy {
   steps!: Route[];
-  currentStep: Nullable<Route>;
-  progress!: { nbSteps: number, currStep: number };
-  routerEventsSubscription!: Subscription;
+  currentStep$: Observable<Nullable<Route>>;
+  stepNameSubscription!: Subscription;
 
   constructor(
     private readonly router: Router,
     private readonly activatedRoute: ActivatedRoute,
+    private readonly translate: TranslateService,
+    private readonly titleService: Title
   ) {
-    this.steps = routes.filter(this.getStepName);
+    this.steps = routes.filter(this.getStepKey);
+
+    this.currentStep$ = this.router.events.pipe(
+      filter(routerEvent => routerEvent instanceof NavigationEnd),
+      map(() => this.activatedRoute.snapshot.firstChild?.routeConfig),
+      tap(() => this.setFirstFocus())
+    );
   }
 
   ngOnInit() {
-    this.routerEventsSubscription = this.router.events
-      .pipe(filter(routerEvent => routerEvent instanceof NavigationEnd))
-      .subscribe(() => {
-        this.currentStep = this.activatedRoute.snapshot.firstChild?.routeConfig;
-        this.progress = {nbSteps: this.steps.length, currStep: this.steps.findIndex(this.isCurrentStep) + 1};
-
-        window.requestAnimationFrame(() => {
-          const stepper = document.querySelector<HTMLElement>('#voting-progress-stepper [aria-current="step"]');
-          if (stepper) {
-            stepper.focus();
-          }
-        })
-      });
+    this.stepNameSubscription = this.currentStep$.pipe(
+      map(currentStep => this.getStepKey(currentStep)),
+      switchMap(currentStepKey => this.translate.stream(currentStepKey ?? '')),
+      concatLatestFrom(() => this.translate.get('common.pageTitle')),
+    ).subscribe(([stepName, pageTitle]) => {
+      this.titleService.setTitle(pageTitle + (stepName ? ` - ${stepName}` : ''));
+    });
   }
 
   ngOnDestroy() {
-    this.routerEventsSubscription.unsubscribe();
+    this.stepNameSubscription.unsubscribe();
   }
 
-  getStepName(route: Nullable<Route>): string | undefined {
-    return route?.data?.stepName;
+  getStepKey(route: Nullable<Route>): string | undefined {
+    return route?.data?.stepKey;
   }
 
-  private readonly isCurrentStep = (route: Nullable<Route>): boolean => {
-    return this.getStepName(route) === this.getStepName(this.currentStep);
+  private setFirstFocus(): void {
+    window.requestAnimationFrame(() => {
+      const stepper = document.querySelector<HTMLElement>('#voting-progress-stepper [aria-current="step"]');
+
+      if (stepper) {
+        stepper.focus();
+      }
+    });
   }
 }

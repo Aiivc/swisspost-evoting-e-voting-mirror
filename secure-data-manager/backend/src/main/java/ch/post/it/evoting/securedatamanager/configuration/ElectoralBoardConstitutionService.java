@@ -29,12 +29,14 @@ import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.math.ZqGroup;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBAlgorithm;
+import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBContext;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBInput;
 import ch.post.it.evoting.securedatamanager.configuration.setuptally.SetupTallyEBOutput;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.GenVerCardSetKeysAlgorithm;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadGenerationService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
+import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
 import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
@@ -47,10 +49,12 @@ public class ElectoralBoardConstitutionService {
 	private final SetupTallyEBAlgorithm setupTallyEBAlgorithm;
 	private final ElectoralBoardPersistenceService electoralBoardPersistenceService;
 	private final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService;
+	private final ElectionEventService electionEventService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final BallotBoxRepository ballotBoxRepository;
 	private final BallotConfigService ballotConfigService;
 	private final PrimesMappingTableService primesMappingTableService;
+	private final EncryptionParametersConfigService encryptionParametersConfigService;
 
 	public ElectoralBoardConstitutionService(
 			final ControlComponentPublicKeysConfigService controlComponentPublicKeysConfigService,
@@ -58,19 +62,23 @@ public class ElectoralBoardConstitutionService {
 			final SetupTallyEBAlgorithm setupTallyEBAlgorithm,
 			final ElectoralBoardPersistenceService electoralBoardPersistenceService,
 			final SetupComponentVerificationCardKeystoresPayloadGenerationService setupComponentVerificationCardKeystoresPayloadGenerationService,
+			final ElectionEventService electionEventService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final BallotBoxRepository ballotBoxRepository,
 			final BallotConfigService ballotConfigService,
-			final PrimesMappingTableService primesMappingTableService) {
+			final PrimesMappingTableService primesMappingTableService,
+			final EncryptionParametersConfigService encryptionParametersConfigService) {
 		this.controlComponentPublicKeysConfigService = controlComponentPublicKeysConfigService;
 		this.genVerCardSetKeysAlgorithm = genVerCardSetKeysAlgorithm;
 		this.setupTallyEBAlgorithm = setupTallyEBAlgorithm;
 		this.electoralBoardPersistenceService = electoralBoardPersistenceService;
 		this.setupComponentVerificationCardKeystoresPayloadGenerationService = setupComponentVerificationCardKeystoresPayloadGenerationService;
+		this.electionEventService = electionEventService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.ballotBoxRepository = ballotBoxRepository;
 		this.ballotConfigService = ballotConfigService;
 		this.primesMappingTableService = primesMappingTableService;
+		this.encryptionParametersConfigService = encryptionParametersConfigService;
 	}
 
 	/**
@@ -87,6 +95,7 @@ public class ElectoralBoardConstitutionService {
 			final List<byte[]> electoralBoardMembersHashes) {
 		validateUUID(electionEventId);
 		checkNotNull(electoralBoardMembersPasswords);
+		checkArgument(electionEventService.exists(electionEventId));
 		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
 		final List<char[]> passwords = electoralBoardMembersPasswords.stream().parallel().map(char[]::clone).toList();
 		passwords.stream().parallel().forEach(Preconditions::checkNotNull);
@@ -140,11 +149,14 @@ public class ElectoralBoardConstitutionService {
 				.max()
 				.orElseThrow(IllegalArgumentException::new);
 
+		final GqGroup encryptionGroup = encryptionParametersConfigService.loadEncryptionGroup(electionEventId);
+		final SetupTallyEBContext setupTallyEBContext = new SetupTallyEBContext(encryptionGroup, electionEventId);
+		final SetupTallyEBInput setupTallyEBInput = new SetupTallyEBInput(ccmElectionPublicKeys, ccmjSchnorrProofs, maximumNumberOfWriteIns,
+				passwords);
+
 		LOGGER.debug("Performing Setup Tally EB algorithm... [electionEventId: {}]", electionEventId);
 
-		final SetupTallyEBOutput setupTallyEBOutput =
-				setupTallyEBAlgorithm.setupTallyEB(
-						new SetupTallyEBInput(ccmElectionPublicKeys, ccmjSchnorrProofs, maximumNumberOfWriteIns, passwords), electionEventId);
+		final SetupTallyEBOutput setupTallyEBOutput = setupTallyEBAlgorithm.setupTallyEB(setupTallyEBContext, setupTallyEBInput);
 
 		LOGGER.debug("Setup Tally EB algorithm successfully performed. [electionEventId: {}]", electionEventId);
 
@@ -165,7 +177,6 @@ public class ElectoralBoardConstitutionService {
 		LOGGER.info("Successfully generated and persisted setup component verification card keystores payloads. [electionEventId: {}]",
 				electionEventId);
 	}
-
 
 	/**
 	 * Builds the list of {@link VerificationCardSetContext} for the given election event id.

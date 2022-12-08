@@ -13,7 +13,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import ch.post.it.evoting.cryptolib.api.exceptions.GeneralCryptoLibException;
 
 @JsonIgnoreProperties({ "anotherTestString", "anotherTestInteger" })
-public class SerializableTestClass extends AbstractJsonSerializable {
+public final class SerializableTestClass extends AbstractJsonSerializable {
 
 	@JsonProperty("testString")
 	private final String _testString;

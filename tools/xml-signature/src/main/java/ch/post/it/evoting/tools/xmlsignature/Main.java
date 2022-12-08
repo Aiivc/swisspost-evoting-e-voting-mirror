@@ -19,14 +19,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
-import ch.post.it.evoting.domain.signers.SetupComponentConfigSigner;
+import ch.post.it.evoting.domain.signers.CantonConfigSigner;
 import ch.post.it.evoting.domain.signers.SetupComponentEvotingPrintSigner;
 import ch.post.it.evoting.domain.signers.XmlSigner;
 
 public class Main {
 
 	private enum Signers {
-		CONFIG(SetupComponentConfigSigner.class, Alias.SDM_CONFIG),
+		CONFIG(CantonConfigSigner.class, Alias.CANTON),
 		PRINT(SetupComponentEvotingPrintSigner.class, Alias.SDM_CONFIG);
 
 		private final Class<? extends XmlSigner<?>> signerClass;

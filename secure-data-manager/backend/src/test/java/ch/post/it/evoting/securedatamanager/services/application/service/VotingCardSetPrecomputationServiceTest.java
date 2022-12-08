@@ -124,6 +124,8 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 	@Mock
 	private IdleStatusService idleStatusService;
 	@Mock
+	private ElectionEventService electionEventService;
+	@Mock
 	private BallotBoxRepository ballotBoxRepository;
 	@Mock
 	private EncryptionParametersConfigService encryptionParametersConfigService;
@@ -170,6 +172,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		setUpService();
 
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
+		when(electionEventService.exists(ELECTION_EVENT_ID)).thenReturn(true);
 		when(signatureKeystoreService.generateSignature(any(), any())).thenReturn(new byte[] {});
 		doReturn(null).when(configurationEntityStatusService).update(any(), any(), any());
 
@@ -224,6 +227,7 @@ class VotingCardSetPrecomputationServiceTest extends VotingCardSetServiceTestBas
 		setStatusForVotingCardSetFromRepository(Status.SIGNED.name(), votingCardSetRepository);
 
 		when(idleStatusService.getIdLock(anyString())).thenReturn(true);
+		when(electionEventService.exists(ELECTION_EVENT_ID)).thenReturn(true);
 
 		assertThrows(InvalidStatusTransitionException.class,
 				() -> votingCardSetPrecomputationService.precompute(VOTING_CARD_SET_ID, ELECTION_EVENT_ID,

@@ -99,9 +99,16 @@ public class ProcessPlaintextsService {
 
 		final GroupVector<ElGamalMultiRecipientMessage, GqGroup> decryptedVotes = finalPayload.getVerifiablePlaintextDecryption().getDecryptedVotes();
 		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
+		final ProcessPlaintextsContext processPlaintextsContext = new ProcessPlaintextsContext(encryptionGroup, primesMappingTable);
+		final ProcessPlaintextsInput processPlaintextsInput = new ProcessPlaintextsInput.Builder()
+				.setPlaintextVotes(decryptedVotes)
+				.setWriteInVotingOptions(writeInVotingOptions)
+				.setNumberOfSelectableVotingOptions(numberOfSelectableVotingOptions)
+				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+				.build();
 
-		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(encryptionGroup,
-				primesMappingTable, decryptedVotes, writeInVotingOptions, numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne);
+		final ProcessPlaintextsAlgorithmOutput processPlaintextsAlgorithmOutput = processPlaintextsAlgorithm.processPlaintexts(processPlaintextsContext,
+				processPlaintextsInput);
 
 		final GroupVector<GroupVector<PrimeGqElement, GqGroup>, GqGroup> encodedSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_votes();
 		final List<List<String>> actualSelectedVotingOptions = processPlaintextsAlgorithmOutput.L_decodedVotes();

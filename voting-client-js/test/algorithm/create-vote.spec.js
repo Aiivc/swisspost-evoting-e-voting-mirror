@@ -14,7 +14,6 @@ const {ExponentiationProof} = require("crypto-primitives-ts/lib/cjs/zeroknowledg
 const {PlaintextEqualityProof} = require("crypto-primitives-ts/lib/cjs/zeroknowledgeproofs/plaintext_equality_proof");
 const {GroupVector} = require("crypto-primitives-ts/lib/cjs/group_vector");
 const primitivesParamsParser = require("../../src/parsers/primitives-params");
-const {PrimeGqElement} = require("crypto-primitives-ts/lib/cjs/math/prime_gq_element");
 
 describe('Create vote algorithm', function () {
   'use strict';

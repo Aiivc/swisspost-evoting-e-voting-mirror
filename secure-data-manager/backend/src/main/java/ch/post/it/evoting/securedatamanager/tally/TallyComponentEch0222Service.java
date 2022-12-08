@@ -22,15 +22,15 @@ public class TallyComponentEch0222Service {
 	private static final Logger LOGGER = LoggerFactory.getLogger(TallyComponentEch0222Service.class);
 
 	private final TallyComponentDecryptService tallyComponentDecryptService;
-	private final SetupComponentConfigTallyService setupComponentConfigTallyService;
+	private final CantonConfigTallyService cantonConfigTallyService;
 	private final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository;
 
 	public TallyComponentEch0222Service(
 			final TallyComponentDecryptService tallyComponentDecryptService,
-			final SetupComponentConfigTallyService setupComponentConfigTallyService,
+			final CantonConfigTallyService cantonConfigTallyService,
 			final TallyComponentEch0222FileRepository tallyComponentEch0222FileRepository) {
 		this.tallyComponentDecryptService = tallyComponentDecryptService;
-		this.setupComponentConfigTallyService = setupComponentConfigTallyService;
+		this.cantonConfigTallyService = cantonConfigTallyService;
 		this.tallyComponentEch0222FileRepository = tallyComponentEch0222FileRepository;
 	}
 
@@ -46,7 +46,7 @@ public class TallyComponentEch0222Service {
 
 		LOGGER.debug("Generating tally component eCH-0222 file... [electionEventId: {}]", electionEventId);
 
-		final Configuration configuration = setupComponentConfigTallyService.load(electionEventId);
+		final Configuration configuration = cantonConfigTallyService.load(electionEventId);
 		final Results results = tallyComponentDecryptService.load(electionEventId, configuration.getContest().getContestIdentification());
 
 		final Delivery delivery = RawDataDeliveryMapper.createECH0222(electionEventId, configuration, results);

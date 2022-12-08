@@ -31,16 +31,16 @@ Since the source code's publication in 2019, we improved the source code in the 
 
 To improve code quality, we focus on the following tools:
 
-| Tool        | Focus                 |
-|-------------|-----------------------|
-| [SonarQube](https://www.sonarqube.org/)  | Code quality and code security      |
-| [JFrog X-Ray](https://jfrog.com/xray/) | Common vulnerabilities and exposures (CVE) analysis, Open-source software (OSS) license compliance | |
+| Tool                                    | Focus                                                                                              |
+|-----------------------------------------|----------------------------------------------------------------------------------------------------|
+| [SonarQube](https://www.sonarqube.org/) | Code quality and code security                                                                     |
+| [JFrog X-Ray](https://jfrog.com/xray/)  | Common vulnerabilities and exposures (CVE) analysis, Open-source software (OSS) license compliance | |
 
 ### SonarQube Analysis
 
 We parametrize SonarQube with the built-in Sonar way quality profile. The SonarQube analysis of the evoting code reveals 0 bugs and 0 vulnerabilities.
 Moreover, we manually reviewed the security hotspots and identified no security issues. While we significantly reduced the number from the source code
-of 2019, we still have >400 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are
+of 2019, we still have 421 code smells in the code. [Code smells](https://docs.sonarqube.org/latest/user-guide/concepts/) are
 maintainability-related issues that might increase the likelihood of errors in future code changes but do not directly impact the code's security and
 robustness. An example would be a method that contains too many if/else statements, therefore has a high cognitive complexity, hence is difficult to
 maintain. We plan to fix code smells continuously in future versions of the e-voting solution.
@@ -49,16 +49,16 @@ maintain. We plan to fix code smells continuously in future versions of the e-vo
 
 ### JFrog X-Ray Analysis
 
-At the time of writing (October 2022), the published source code contains no directly dependent Java component with known vulnerabilities.
+At the time of writing (December 2022), the published source code contains no directly dependent Java component with known vulnerabilities.
 However, the Secure Data Manager Frontend uses AngularJS, which contains a known vulnerability (see [GitLab issue #7](https://gitlab.com/swisspost-evoting/e-voting/e-voting/-/issues/7)). 
 Based on our analysis, the vulnerability cannot be exploited in the Swiss Post Voting System. 
 We will migrate the Secure Data Manager frontend from AngularJS to Angular (see known issues), making the issue obsolete.
 
 ## Known Issues
 
-Release 1.1 contains the following known issues:
+Release 1.2 contains the following known issues:
 
-* Support advanced validations in the VoterPortal for write-ins.
+* The Voter Portal does not support a stricter Content-Security-Policy (CSP) header after the Angular migration.
 * The Secure Data Manager frontend is built using AngularJS. We will migrate this component from AngularJS to Angular.
 
 ## Changelog
@@ -69,6 +69,7 @@ An overview of all major changes within the published releases is available [her
 
 We plan the following work for future releases.
 
+* Implement a voter authentication protocol between the voting client and the voting server based on a detailed pseudo-code specification.
 * The voting server is *untrusted*: we distributed many functionalities to the mutually independent control components in the current protocol.
   However, for historical reasons, the voting server still performs additional validations not strictly necessary from the protocol point of view.
   Moreover, the voting server uses the JavaEE framework, while the other parts of the solution use SpringBoot. To improve maintainability, we want to

@@ -91,7 +91,7 @@ public class VotingCardGenerationJobExecutionContext {
 		setExecutionContextValue(Constants.NUMBER_VOTING_CARDS, value);
 	}
 
-	private <R extends Object> R getExecutionContextValue(final String key) {
+	private <R> R getExecutionContextValue(final String key) {
 		return (R) executionContext.get(key);
 	}
 

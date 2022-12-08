@@ -5,9 +5,12 @@ package ch.post.it.evoting.votingserver.voteverification.service;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkNotNull;
+import static com.google.common.base.Preconditions.checkState;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.time.LocalDateTime;
+import java.util.function.Supplier;
 
 import javax.ejb.Stateless;
 import javax.inject.Inject;
@@ -17,13 +20,17 @@ import org.slf4j.LoggerFactory;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.common.annotations.VisibleForTesting;
 
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.domain.configuration.VerificationCardKeystore;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
+import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.content.SetupComponentVerificationCardKeystoreRepository;
+import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextEntity;
+import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
 
 /**
  * Saves the setup component verification card keystores.
@@ -35,12 +42,18 @@ public class SetupComponentVerificationCardKeystoreService {
 
 	private final ObjectMapper objectMapper;
 	private final SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository;
+	private final ElectionEventContextService electionEventContextService;
+	private final ElectionEventService electionEventService;
 
 	@Inject
 	public SetupComponentVerificationCardKeystoreService(final ObjectMapper objectMapper,
-			final SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository) {
+			final SetupComponentVerificationCardKeystoreRepository setupComponentVerificationCardKeystoreRepository,
+			final ElectionEventContextService electionEventContextService,
+			final ElectionEventService electionEventService) {
 		this.objectMapper = objectMapper;
 		this.setupComponentVerificationCardKeystoreRepository = setupComponentVerificationCardKeystoreRepository;
+		this.electionEventContextService = electionEventContextService;
+		this.electionEventService = electionEventService;
 	}
 
 	/**
@@ -98,13 +111,39 @@ public class SetupComponentVerificationCardKeystoreService {
 	 * @return the verification card keystore.
 	 * @throws NullPointerException      if any input is null.
 	 * @throws FailedValidationException if any input is not a valid UUID.
+	 * @throws IllegalStateException     if the related election event is closed.
 	 */
 	public VerificationCardKeystore loadVerificationCardKeystore(final String electionEventId, final String verificationCardSetId,
 			final String verificationCardId) {
+		return loadVerificationCardKeystore(electionEventId, verificationCardSetId, verificationCardId, LocalDateTime::now);
+	}
 
+	@VisibleForTesting
+	protected VerificationCardKeystore loadVerificationCardKeystore(final String electionEventId, final String verificationCardSetId,
+			final String verificationCardId, final Supplier<LocalDateTime> now) {
 		validateUUID(electionEventId);
 		validateUUID(verificationCardSetId);
 		validateUUID(verificationCardId);
+
+		try {
+			final ElectionEventEntity electionEventEntity = electionEventService.retrieveElectionEventEntity(electionEventId);
+			final ElectionEventContextEntity electionEventContext = electionEventContextService.getElectionEventContextEntity(electionEventEntity);
+
+			final LocalDateTime electionStartTime = electionEventContext.getStartTime();
+			final LocalDateTime electionEndTime = electionEventContext.getFinishTime();
+			final LocalDateTime currentTime = now.get();
+
+			final boolean afterElectionStart = currentTime.isAfter(electionStartTime) || currentTime.isEqual(electionStartTime);
+			final boolean beforeElectionEnd = currentTime.isBefore(electionEndTime) || currentTime.isEqual(electionEndTime);
+
+			checkState(afterElectionStart && beforeElectionEnd,
+					"Cannot load verification card keystore outside the opened election time window. [electionEventId: %s, verificationCardId: %s, "
+							+ "startTime: %s, finishTime: %s]",
+					electionEventId, verificationCardSetId, electionStartTime, electionEndTime);
+
+		} catch (ResourceNotFoundException e) {
+			throw new IllegalStateException("Fail to retrieve the context.");
+		}
 
 		final SetupComponentVerificationCardKeystoreEntity entity = setupComponentVerificationCardKeystoreRepository.find(verificationCardId);
 

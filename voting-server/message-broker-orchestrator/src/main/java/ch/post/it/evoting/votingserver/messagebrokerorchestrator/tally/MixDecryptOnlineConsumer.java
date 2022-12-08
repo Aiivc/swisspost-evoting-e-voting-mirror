@@ -77,9 +77,9 @@ public class MixDecryptOnlineConsumer {
 		}
 	}
 
-	private void sendNextRequest(String correlationId, String electionEventId, String ballotBoxId, int nodeId) {
+	private void sendNextRequest(final String correlationId, final String electionEventId, final String ballotBoxId, final int nodeId) {
 		final int nextNodeId = nodeId + 1;
-		final List<ControlComponentShufflePayload> shufflePayloads = mixnetPayloadService.getControlComponentShufflePayloads(electionEventId,
+		final List<ControlComponentShufflePayload> shufflePayloads = mixnetPayloadService.getControlComponentShufflePayloadsOrderByNodeId(electionEventId,
 				ballotBoxId);
 		producer.send(electionEventId, ballotBoxId, correlationId, nextNodeId, shufflePayloads);
 		LOGGER.info("Sent next request to node {} [electionEventId:{}, ballotBoxId:{}, correlationId:{}]", nextNodeId, electionEventId,

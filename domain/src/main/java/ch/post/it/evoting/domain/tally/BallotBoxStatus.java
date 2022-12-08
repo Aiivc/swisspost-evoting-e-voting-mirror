@@ -14,5 +14,5 @@ public enum BallotBoxStatus {
 	MIXING_ERROR,
 	DOWNLOADED,
 	DECRYPTING,
-	DECRYPTED;
+	DECRYPTED
 }

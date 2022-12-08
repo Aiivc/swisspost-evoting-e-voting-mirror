@@ -28,15 +28,12 @@ describe('HeaderComponent', () => {
   let fixture: ComponentFixture<HeaderComponent>;
 
   const defaultLanguage: Language = RandomItem(environment.availableLanguages);
-  const translations = environment.availableLanguages.reduce((mockTranslations, language) => {
-    return {...mockTranslations, [language.id]: {'common.pageTitle': `Page title in ${language.label}`}};
-  }, {});
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [
         TranslateTestingModule
-          .withTranslations(translations)
+          .withTranslations({})
           .withDefaultLanguage(defaultLanguage.id)
       ],
       declarations: [HeaderComponent, MockComponent(IconComponent)],
@@ -73,14 +70,12 @@ describe('HeaderComponent', () => {
   describe('languages', () => {
     let store: MockStore;
     let translate: TranslateService;
-    let title: Title;
     let langageOptions: DebugElement[];
     let newLanguage: Language;
 
     beforeEach(() => {
       store = TestBed.inject(MockStore);
       translate = TestBed.inject(TranslateService);
-      title = TestBed.inject(Title);
 
       langageOptions = fixture.debugElement.queryAll(By.css('.language-selector > li'));
 
@@ -157,14 +152,6 @@ describe('HeaderComponent', () => {
         setConfigLanguage(newLanguage);
 
         expect(document.documentElement.lang).toBe(newLanguage.id);
-      });
-
-      it('should update the document title', () => {
-        const setTitleSpy = jest.spyOn(title, 'setTitle');
-
-        setConfigLanguage(newLanguage);
-
-        expect(setTitleSpy).toHaveBeenNthCalledWith(1, translate.instant('common.pageTitle'));
       });
     });
   });

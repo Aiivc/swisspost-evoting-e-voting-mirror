@@ -29,9 +29,11 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
 import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.TallyComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -46,6 +48,7 @@ import ch.post.it.evoting.domain.configuration.SetupComponentTallyDataPayload;
 import ch.post.it.evoting.domain.tally.BallotBoxStatus;
 import ch.post.it.evoting.securedatamanager.SetupComponentTallyDataPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.CheckedIllegalStateException;
 import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
@@ -63,6 +66,7 @@ public class MixOfflineFacade {
 	private final BallotBoxService ballotBoxService;
 	private final BallotTallyService ballotTallyService;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final MixDecOfflineService mixDecOfflineService;
 	private final ProcessPlaintextsService processPlaintextsService;
 	private final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService;
@@ -74,6 +78,7 @@ public class MixOfflineFacade {
 	MixOfflineFacade(final BallotBoxService ballotBoxService,
 			final BallotTallyService ballotTallyService,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final MixDecOfflineService mixDecOfflineService,
 			final ProcessPlaintextsService processPlaintextsService,
 			final SetupComponentTallyDataPayloadService setupComponentTallyDataPayloadService,
@@ -84,6 +89,7 @@ public class MixOfflineFacade {
 		this.ballotBoxService = ballotBoxService;
 		this.ballotTallyService = ballotTallyService;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.mixDecOfflineService = mixDecOfflineService;
 		this.processPlaintextsService = processPlaintextsService;
 		this.setupComponentTallyDataPayloadService = setupComponentTallyDataPayloadService;
@@ -118,6 +124,9 @@ public class MixOfflineFacade {
 				.filter(vcsContext -> vcsContext.ballotBoxId().equals(ballotBoxId))
 				.collect(MoreCollectors.onlyElement());
 
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = loadSetupComponentPublicKeysPayload(electionEventId);
+		final SetupComponentPublicKeys setupComponentPublicKeys = setupComponentPublicKeysPayload.getSetupComponentPublicKeys();
+
 		final Ballot ballot = ballotTallyService.getBallot(electionEventId, ballotId);
 		final CombinedCorrectnessInformation combinedCorrectnessInformation = new CombinedCorrectnessInformation(ballot);
 		final int numberOfSelectableVotingOptions = combinedCorrectnessInformation.getTotalNumberOfSelections();
@@ -129,7 +138,7 @@ public class MixOfflineFacade {
 				verificationCardSetId);
 
 		final ControlComponentShufflePayload lastNodePayload = verifyMixOfflineService.verifyMixDecrypt(electionEventId, ballotId, ballotBoxId,
-				numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, electionEventContext, setupComponentTallyDataPayload);
+				numberOfSelectableVotingOptions, numberOfAllowedWriteInsPlusOne, electionEventContext, setupComponentPublicKeys, setupComponentTallyDataPayload);
 
 		ballotBoxService.updateBallotBoxStatus(ballotBoxId, BallotBoxStatus.DECRYPTING);
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotId: {}, ballotBoxId: {}]", electionEventId, ballotId, ballotBoxId);
@@ -213,7 +222,7 @@ public class MixOfflineFacade {
 
 		checkState(signature != null, "The signature of the election event context payload is null. [electionEventId: %s]", electionEventId);
 
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
 
 		final boolean isSignatureValid;
 		try {
@@ -229,6 +238,31 @@ public class MixOfflineFacade {
 					String.format("[electionEventId: %s]", electionEventId));
 		}
 		return electionEventContextPayload;
+	}
+
+	private SetupComponentPublicKeysPayload loadSetupComponentPublicKeysPayload(final String electionEventId) {
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadService.load(electionEventId);
+
+		final CryptoPrimitivesSignature signature = setupComponentPublicKeysPayload.getSignature();
+
+		checkState(signature != null, "The signature of the setup component public keys payload is null. [electionEventId: %s]", electionEventId);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+
+		final boolean isSignatureValid;
+		try {
+			isSignatureValid = signatureKeystoreServiceSdmTally.verifySignature(Alias.SDM_CONFIG, setupComponentPublicKeysPayload,
+					additionalContextData, signature.signatureContents());
+		} catch (final SignatureException e) {
+			throw new IllegalStateException(
+					String.format("Could not verify the signature of the setup component public keys. [electionEventId: %s]", electionEventId));
+		}
+
+		if (!isSignatureValid) {
+			throw new InvalidPayloadSignatureException(SetupComponentPublicKeysPayload.class,
+					String.format("[electionEventId: %s]", electionEventId));
+		}
+		return setupComponentPublicKeysPayload;
 	}
 
 	private SetupComponentTallyDataPayload loadSetupComponentTallyDataPayload(final String electionEventId, final String verificationCardSetId) {

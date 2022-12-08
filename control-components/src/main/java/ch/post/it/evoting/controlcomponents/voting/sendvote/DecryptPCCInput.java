@@ -219,9 +219,9 @@ public class DecryptPCCInput {
 			// Requires
 			final int delta_hat = encryptedVote.size();
 			final int psi = exponentiatedGammaElements.size();
-			checkArgument(delta_hat <= psi,
-					"numberOfAllowedWriteInsPlusOne must be smaller or equal to numberOfSelectableVotingOptions. [numberOfAllowedWriteInsPlusOne: %s, numberOfSelectableVotingOptions: %s]",
-					delta_hat, psi);
+			checkArgument(delta_hat <= psi + 1,
+					"numberOfAllowedWriteInsPlusOne must be smaller or equal to numberOfSelectableVotingOptions + 1. [numberOfAllowedWriteInsPlusOne: %s, numberOfSelectableVotingOptions + 1: %s]",
+					delta_hat, psi + 1);
 
 			final int phi = otherCcrChoiceReturnCodesEncryptionKeys.getElementSize();
 			checkArgument(psi <= phi,

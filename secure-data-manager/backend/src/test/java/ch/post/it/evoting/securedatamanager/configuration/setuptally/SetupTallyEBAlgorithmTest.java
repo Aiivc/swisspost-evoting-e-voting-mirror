@@ -7,6 +7,7 @@ import static ch.post.it.evoting.cryptoprimitives.domain.VotingOptionsConstants.
 import static ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair.genKeyPair;
 import static ch.post.it.evoting.cryptoprimitives.math.GroupVector.toGroupVector;
 import static ch.post.it.evoting.cryptoprimitives.utils.Conversions.integerToString;
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -25,6 +26,9 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 
+import com.google.common.base.Throwables;
+
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
@@ -44,6 +48,9 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProofFactory;
 
+/**
+ * Tests of SetupTallyEBAlgorithm.
+ */
 @DisplayName("A SetupTallyEBAlgorithm calling setupTallyEB with")
 class SetupTallyEBAlgorithmTest {
 
@@ -102,14 +109,15 @@ class SetupTallyEBAlgorithmTest {
 	@DisplayName("a valid SetupTallyEBInput does not throw any Exception.")
 	void validParamDoesNotThrow() {
 
+		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID);
 		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
 				passwords);
 
-		assertDoesNotThrow(() -> setupTallyEBAlgorithm.setupTallyEB(input, ELECTION_EVENT_ID));
+		assertDoesNotThrow(() -> setupTallyEBAlgorithm.setupTallyEB(context, input));
 	}
 
 	@Test
-	@DisplayName("a invalid SetupTallyEBInput throws IllegalStateException")
+	@DisplayName("an invalid SetupTallyEBInput throws IllegalStateException")
 	void invalidParamThrowIllegalStateException() {
 
 		final GroupVector<SchnorrProof, ZqGroup> invalidSchnorrProof = generateSchnorrProofs("8bh8257gc32142bb8ee0ed1bb70f362g", 55,
@@ -119,12 +127,13 @@ class SetupTallyEBAlgorithmTest {
 				schnorrProofs.get(1),
 				schnorrProofs.get(2), invalidSchnorrProof);
 
+		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID);
 		final SetupTallyEBInput input =
 				new SetupTallyEBInput(ccmElectionPublicKeys, invalidSchnorrProofs,
 						MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, passwords);
 
 		final IllegalStateException illegalStateException = assertThrows(IllegalStateException.class,
-				() -> setupTallyEBAlgorithm.setupTallyEB(input, ELECTION_EVENT_ID));
+				() -> setupTallyEBAlgorithm.setupTallyEB(context, input));
 
 		Assertions.assertEquals(illegalStateException.getMessage(), String.format(
 				"Schnorr proofs verification failed. [electionEventId: %s, verifSch_1: %s, verifSch_2: %s, verifSch_3: %s, verifSch_4: %s]",
@@ -134,10 +143,11 @@ class SetupTallyEBAlgorithmTest {
 	@Test
 	@DisplayName("a valid SetupTallyEBInput returns a non-null SetupTallyEBOutput with expected content.")
 	void nonNullOutput() {
+		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID);
 		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
 				passwords);
 
-		final SetupTallyEBOutput output = assertDoesNotThrow(() -> setupTallyEBAlgorithm.setupTallyEB(input, ELECTION_EVENT_ID));
+		final SetupTallyEBOutput output = assertDoesNotThrow(() -> setupTallyEBAlgorithm.setupTallyEB(context, input));
 		final ElGamalMultiRecipientPublicKey electionPublicKey = output.getElectionPublicKey();
 		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = output.getElectoralBoardPublicKey();
 
@@ -148,9 +158,30 @@ class SetupTallyEBAlgorithmTest {
 	}
 
 	@Test
-	@DisplayName("a null SetupTallyEBInput throws a NullPointerException.")
+	@DisplayName("non-matching groups throws an IllegalArgumentException.")
+	void crossGroupChecksFailures() {
+		final SetupTallyEBContext context = new SetupTallyEBContext(GroupTestData.getGqGroup(), ELECTION_EVENT_ID);
+
+		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+				passwords);
+
+		final IllegalArgumentException illegalArgumentException =
+				assertThrows(IllegalArgumentException.class, () -> setupTallyEBAlgorithm.setupTallyEB(context, input));
+
+		final String errorMessage = "The group of the CCM election public keys must be equal to the context group.";
+		assertEquals(errorMessage, Throwables.getRootCause(illegalArgumentException).getMessage());
+	}
+
+	@Test
+	@DisplayName("a null parameter throws a NullPointerException.")
 	void nullParamThrowsANullPointer() {
-		assertThrows(NullPointerException.class, () -> setupTallyEBAlgorithm.setupTallyEB(null, ELECTION_EVENT_ID));
+		final SetupTallyEBContext context = new SetupTallyEBContext(gqGroup, ELECTION_EVENT_ID);
+		final SetupTallyEBInput input = new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS,
+				passwords);
+		assertAll(
+				() -> assertThrows(NullPointerException.class, () -> setupTallyEBAlgorithm.setupTallyEB(context, null)),
+				() -> assertThrows(NullPointerException.class, () -> setupTallyEBAlgorithm.setupTallyEB(null, input))
+		);
 	}
 
 	private static GroupVector<SchnorrProof, ZqGroup> generateSchnorrProofs(final String electionEventId, final int nodeId,
@@ -250,6 +281,27 @@ class SetupTallyEBAlgorithmTest {
 
 			assertThrows(IllegalArgumentException.class,
 					() -> new SetupTallyEBInput(ccmElectionPublicKeys, schnorrProofs, MAX_WRITE_INS_IN_ALL_VERIFICATION_CARD_SETS, nonValidK));
+		}
+	}
+
+	@Nested
+	@DisplayName("a SetupTallyEBContext built with")
+	@TestInstance(TestInstance.Lifecycle.PER_CLASS)
+	class SetupTallyEBContextTest {
+
+		@Test
+		@DisplayName("a null parameter throws a NullPointerException.")
+		void nullParameterThrowsANullPointer() {
+			assertAll(
+					() -> assertThrows(NullPointerException.class, () -> new SetupTallyEBContext(null, ELECTION_EVENT_ID)),
+					() -> assertThrows(NullPointerException.class, () -> new SetupTallyEBContext(gqGroup, null))
+			);
+		}
+
+		@Test
+		@DisplayName("a non-valid UUID election event id throws a FailedValidationException.")
+		void nonValidUUIDThrows() {
+			assertThrows(FailedValidationException.class, () -> new SetupTallyEBContext(gqGroup, "electionEventId"));
 		}
 	}
 }

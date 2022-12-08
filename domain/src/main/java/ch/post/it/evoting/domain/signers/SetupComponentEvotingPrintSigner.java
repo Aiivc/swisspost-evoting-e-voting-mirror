@@ -19,6 +19,6 @@ public class SetupComponentEvotingPrintSigner extends XmlSigner<VotingCardList> 
 				print -> ChannelSecurityContextData.setupComponentEvotingPrint(),
 				Alias.SDM_CONFIG,
 				VotingCardList.class,
-				SetupComponentConfigSigner.class.getResource(XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD));
+				SetupComponentEvotingPrintSigner.class.getResource(XsdConstants.SETUP_COMPONENT_EVOTING_PRINT_XSD));
 	}
 }

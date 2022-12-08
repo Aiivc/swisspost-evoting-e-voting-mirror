@@ -20,17 +20,4 @@ public record VotingClientPublicKeys(GqGroup encryptionParameters, ElGamalMultiR
 		checkNotNull(choiceReturnCodesEncryptionPublicKey);
 	}
 
-	@Override
-	public boolean equals(Object o) {
-		if (this == o) {
-			return true;
-		}
-		if (o == null || getClass() != o.getClass()) {
-			return false;
-		}
-		VotingClientPublicKeys that = (VotingClientPublicKeys) o;
-		return encryptionParameters.equals(that.encryptionParameters) && electionPublicKey.equals(that.electionPublicKey)
-				&& choiceReturnCodesEncryptionPublicKey.equals(that.choiceReturnCodesEncryptionPublicKey);
-	}
-
 }

@@ -22,12 +22,8 @@ import ch.post.it.evoting.cryptoprimitives.domain.mixnet.EncryptionParametersPay
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
-import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.hashing.Hashable;
 import ch.post.it.evoting.cryptoprimitives.hashing.HashableString;
-import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
-import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
-import ch.post.it.evoting.cryptoprimitives.math.PrimeGqElement;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystoreFactory;
 
@@ -39,11 +35,11 @@ public final class EncryptionParametersAndPrimesGenerator {
 
 	private static final int OMEGA_DEFAULT = 1200; // Max. number of voting options (see system-specification section 3.4.1)
 
-	private final ElGamal elGamal;
+	private final GetElectionEventEncryptionParametersAlgorithm getElectionEventEncryptionParametersAlgorithm;
 	private int omega = OMEGA_DEFAULT;
 
-	public EncryptionParametersAndPrimesGenerator(final ElGamal elGamal) {
-		this.elGamal = elGamal;
+	public EncryptionParametersAndPrimesGenerator(final GetElectionEventEncryptionParametersAlgorithm getElectionEventEncryptionParametersAlgorithm) {
+		this.getElectionEventEncryptionParametersAlgorithm = getElectionEventEncryptionParametersAlgorithm;
 	}
 
 	@VisibleForTesting
@@ -66,12 +62,11 @@ public final class EncryptionParametersAndPrimesGenerator {
 		checkNotNull(keystorePasswordLocationConfigPath);
 
 		final String seed = readSeedFromFile(seedPath);
-		final GqGroup encryptionParameters = elGamal.getEncryptionParameters(seed);
+		final GetElectionEventEncryptionParametersOutput electionEventEncryptionParameters = getElectionEventEncryptionParametersAlgorithm.getElectionEventEncryptionParameters(
+				omega, seed);
 
-		final GroupVector<PrimeGqElement, GqGroup> smallPrimes =
-				PrimeGqElement.PrimeGqElementFactory.getSmallPrimeGroupMembers(encryptionParameters, omega);
-
-		final EncryptionParametersPayload payload = new EncryptionParametersPayload(encryptionParameters, seed, smallPrimes);
+		final EncryptionParametersPayload payload = new EncryptionParametersPayload(electionEventEncryptionParameters.encryptionGroup(), seed,
+				electionEventEncryptionParameters.smallPrimes());
 
 		// Signing of the payload (temporary signature, the final signature will be set by the SDM when imported)
 		final CryptoPrimitivesSignature signature =

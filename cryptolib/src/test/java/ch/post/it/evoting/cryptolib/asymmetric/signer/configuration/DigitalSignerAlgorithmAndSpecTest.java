@@ -8,6 +8,9 @@ import org.junit.jupiter.api.Test;
 
 import ch.post.it.evoting.cryptolib.commons.configuration.Provider;
 
+/**
+ * Tests of DigitalSignerAlgorithmAndSpec.
+ */
 class DigitalSignerAlgorithmAndSpecTest {
 
 	private static final int PADDING_SALT_BIT_LENGTH = 32;

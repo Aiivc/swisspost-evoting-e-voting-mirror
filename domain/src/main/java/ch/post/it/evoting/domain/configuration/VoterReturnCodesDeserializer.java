@@ -13,6 +13,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 
@@ -28,15 +29,15 @@ public class VoterReturnCodesDeserializer extends JsonDeserializer<VoterReturnCo
 		final String verificationCardId = mapper.readValue(node.get("verificationCardId").toString(), String.class);
 		final String voteCastReturnCode = mapper.readValue(node.get("voteCastReturnCode").toString(), String.class);
 
-		final JsonNode groupNode = node.get("encryptionGroup");
-		final GqGroup gqGroup = mapper.readValue(groupNode.toString(), GqGroup.class);
+		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
 		final GroupVector<ChoiceReturnCodeToEncodedVotingOptionEntry, GqGroup> choiceReturnCodesToEncodedVotingOptions =
 				GroupVector.from(List.of(mapper.reader()
-						.withAttribute("group", gqGroup)
+						.withAttribute("group", encryptionGroup)
 						.readValue(node.get("choiceReturnCodesToEncodedVotingOptions").toString(),
 								ChoiceReturnCodeToEncodedVotingOptionEntry[].class)));
 
-		return new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions, gqGroup);
+		return new VoterReturnCodes(verificationCardId, voteCastReturnCode, choiceReturnCodesToEncodedVotingOptions, encryptionGroup);
 	}
 }

@@ -68,7 +68,7 @@ public final class JsonConstants {
 
 	public static final String VERIFICATION_CARD_SET_ID = "verificationCardSetId";
 
-	public static final String ELECTORAL_AUTHORITY_ID = "electoralAuthorityId";
+	public static final String DEFAULT_TITLE = "defaultTitle";
 
 	public static final String ALIAS = "alias";
 
@@ -91,8 +91,6 @@ public final class JsonConstants {
 	public static final String DATE_TO = "dateTo";
 
 	public static final String DATE_FROM = "dateFrom";
-
-	public static final String CERTIFICATES_VALIDITY_PERIOD = "certificatesValidityPeriod";
 
 	public static final String SIGNED_OBJECT = "signedObject";
 

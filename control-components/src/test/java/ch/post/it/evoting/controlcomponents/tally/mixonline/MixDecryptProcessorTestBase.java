@@ -22,6 +22,7 @@ import com.google.common.collect.Streams;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
 import ch.post.it.evoting.controlcomponents.ElectionEventEntity;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
+import ch.post.it.evoting.controlcomponents.SetupComponentPublicKeysService;
 import ch.post.it.evoting.controlcomponents.TestDatabaseCleanUpService;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
@@ -31,6 +32,7 @@ import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPubli
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
 import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTableEntry;
+import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamal;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalFactory;
@@ -56,6 +58,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 	protected static String ballotBoxIdToMix;
 	private static ElGamalGenerator elGamalGenerator;
 	private static ElectionEventContext electionEventContext;
+	private static SetupComponentPublicKeys setupComponentPublicKeys;
 
 	private static List<ElGamalMultiRecipientKeyPair> ccmjElectionKeyPairs;
 
@@ -69,6 +72,8 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 			final ElectionEventService electionEventService,
 			@Autowired
 			final ElectionContextService electionContextService,
+			@Autowired
+			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			@Autowired
 			final VerificationCardSetService verificationCardSetService) {
 
@@ -86,6 +91,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 
 		// Save election context
 		electionContextService.save(electionEventContext);
+		setupComponentPublicKeysService.save(electionEventId, setupComponentPublicKeys);
 
 		ballotBoxIdToMix = verificationCardSetContexts.get(0).ballotBoxId();
 	}
@@ -107,8 +113,8 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 				.mapToObj(nodeId -> ElGamalMultiRecipientKeyPair.genKeyPair(gqGroup, l, RANDOM_SERVICE))
 				.toList();
 
-		electionEventContext = createElectionEventContext(electionEventId, 5, 2);
-
+		electionEventContext = createElectionEventContext(electionEventId, 5, l);
+		setupComponentPublicKeys = createSetupComponentPublicKeys(l);
 	}
 
 	private static ElectionEventContext createElectionEventContext(final String electionEventId, final int verificationCardSetContextNbr,
@@ -126,6 +132,14 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 				})
 				.limit(verificationCardSetContextNbr)
 				.toList();
+
+		final LocalDateTime startTime = LocalDateTime.now();
+		final LocalDateTime finishTime = startTime.plusWeeks(1);
+
+		return new ElectionEventContext(electionEventId, verificationCardSetContexts, startTime, finishTime);
+	}
+
+	private static SetupComponentPublicKeys createSetupComponentPublicKeys(final int l) {
 
 		final List<ControlComponentPublicKeys> combinedControlComponentPublicKeys = new ArrayList<>();
 
@@ -148,11 +162,7 @@ public class MixDecryptProcessorTestBase extends VotingIntegrationTestBase {
 
 		final ElGamalMultiRecipientPublicKey electionPublicKey = elGamal.combinePublicKeys(ccmEBElectionPublicKeys);
 
-		final LocalDateTime startTime = LocalDateTime.now();
-		final LocalDateTime finishTime = startTime.plusWeeks(1);
-
-		return new ElectionEventContext(electionEventId, verificationCardSetContexts, combinedControlComponentPublicKeys, electoralBoardPublicKey,
-				electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesPublicKey, startTime, finishTime);
+		return new SetupComponentPublicKeys(combinedControlComponentPublicKeys, electoralBoardPublicKey, electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesPublicKey);
 	}
 
 	private static ControlComponentPublicKeys generateCombinedControlComponentPublicKeys(final int nodeId, final int l) {

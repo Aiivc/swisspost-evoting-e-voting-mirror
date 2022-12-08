@@ -18,6 +18,7 @@ import ch.post.it.evoting.cryptolib.certificates.bean.extensions.AbstractCertifi
 import ch.post.it.evoting.cryptolib.certificates.bean.extensions.BasicConstraintsExtension;
 import ch.post.it.evoting.cryptolib.certificates.bean.extensions.CertificateKeyUsage;
 import ch.post.it.evoting.cryptolib.certificates.bean.extensions.CertificateKeyUsageExtension;
+import ch.post.it.evoting.cryptolib.certificates.bean.extensions.ExtensionType;
 
 /**
  * Helper class to add extensions to certificates. It does not implement the Builder pattern.
@@ -80,23 +81,15 @@ class ExtensionBuilder {
 	public void addExtension(final AbstractCertificateExtension extension) {
 
 		try {
-			switch (extension.getExtensionType()) {
-			case BASIC_CONSTRAINTS:
+			final ExtensionType extensionType = extension.getExtensionType();
+			if (extensionType.equals(ExtensionType.BASIC_CONSTRAINTS)) {
 				final BasicConstraintsExtension basicConstraintsExtension = (BasicConstraintsExtension) extension;
-
 				certificateBuilder.addExtension(Extension.basicConstraints, extension.isCritical(),
 						new BasicConstraints(basicConstraintsExtension.isCertificateAuthority()));
-
-				break;
-			case KEY_USAGE:
+			} else if (extensionType.equals(ExtensionType.KEY_USAGE)) {
 				final CertificateKeyUsageExtension keyUsageExtension = (CertificateKeyUsageExtension) extension;
-
 				certificateBuilder.addExtension(Extension.keyUsage, extension.isCritical(),
 						new KeyUsage(generateKeyUsageMask(keyUsageExtension.getKeyUsages())));
-
-				break;
-			default:
-				break;
 			}
 		} catch (final CertIOException e) {
 			throw new CryptoLibException(ADD_CERTIFICATE_EXTENSION_ERROR_MESSAGE, e);

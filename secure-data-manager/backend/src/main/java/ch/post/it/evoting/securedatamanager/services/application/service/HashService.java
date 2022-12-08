@@ -39,7 +39,7 @@ public class HashService {
 		try (final InputStream fileIn = new FileInputStream(filePath.toString())) {
 			return Base64.getEncoder().encodeToString(primitivesService.getHash(fileIn));
 		} catch (final IOException | GeneralCryptoLibException e) {
-			throw new HashServiceException("Error computing the hash of " + filePath.toString(), e);
+			throw new HashServiceException("Error computing the hash of " + filePath, e);
 		}
 	}
 

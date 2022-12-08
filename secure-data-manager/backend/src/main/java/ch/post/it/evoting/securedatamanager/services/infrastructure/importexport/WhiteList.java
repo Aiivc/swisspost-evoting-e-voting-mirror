@@ -45,6 +45,7 @@ class WhiteList {
 				/*election root*/
 				createEntry(electionEventDirectory + "controlComponentPublicKeysPayload\\.[1-4]{1}\\.json"),
 				createEntry(electionEventDirectory + "electionEventContextPayload\\.json"),
+				createEntry(electionEventDirectory + "setupComponentPublicKeysPayload\\.json"),
 
 				/*customer directory*/
 				createEntry(customer + "input/configuration-anonymized\\.xml"),

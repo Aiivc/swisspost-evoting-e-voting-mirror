@@ -15,6 +15,7 @@ import javax.ws.rs.POST;
 import javax.ws.rs.Path;
 import javax.ws.rs.PathParam;
 import javax.ws.rs.core.Context;
+import javax.ws.rs.core.MediaType;
 import javax.ws.rs.core.Response;
 
 import org.slf4j.Logger;
@@ -64,7 +65,7 @@ public class VoterInformationDataResource {
 
 	@POST
 	@Path(SAVE_VOTER_INFORMATION_DATA)
-	@Consumes("text/csv")
+	@Consumes(MediaType.APPLICATION_JSON)
 	public Response saveVoterInformationData(
 			@PathParam(QUERY_PARAMETER_TENANT_ID)
 			final String tenantId,
@@ -75,13 +76,13 @@ public class VoterInformationDataResource {
 			@PathParam(QUERY_PARAMETER_ADMIN_BOARD_ID)
 			final String adminBoardId,
 			@NotNull
-			final InputStream info,
+			final InputStream voterInformationDataPayload,
 			@Context
 			final HttpServletRequest request) {
 		String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		String trackingId = trackIdGenerator.generate();
 
-		RequestBody body = new InputStreamTypedOutput("text/csv", info);
+		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, voterInformationDataPayload);
 
 		try (ResponseBody responseBody = RetrofitConsumer.processResponse(voterMaterialAdminClient
 				.saveVoterInformationData(VOTER_INFORMATION_DATA_PATH, tenantId, electionEventId, votingCardSetId, adminBoardId, xForwardedFor,

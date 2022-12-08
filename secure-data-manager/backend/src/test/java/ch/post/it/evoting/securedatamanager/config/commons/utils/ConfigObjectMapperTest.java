@@ -58,14 +58,12 @@ class ConfigObjectMapperTest {
 	private AuthenticationVoterData createDummyAuthenticationVoterDataContents() {
 
 		String electionRootCA = "test";
-		String authoritiesCA = "test";
 		String servicesCA = "test";
 		String credentialsCA = "test";
 		String authTokenSignerCert = "test";
 
 		AuthenticationVoterData originalAuthenticationContents = new AuthenticationVoterData();
 		originalAuthenticationContents.setElectionRootCA(electionRootCA);
-		originalAuthenticationContents.setAuthoritiesCA(authoritiesCA);
 		originalAuthenticationContents.setServicesCA(servicesCA);
 		originalAuthenticationContents.setCredentialsCA(credentialsCA);
 		originalAuthenticationContents.setAuthenticationTokenSignerCert(authTokenSignerCert);
@@ -77,7 +75,6 @@ class ConfigObjectMapperTest {
 			final AuthenticationVoterData returnedAuthenticationContents) {
 
 		assertEquals(originalAuthenticationContents.getElectionRootCA(), returnedAuthenticationContents.getElectionRootCA());
-		assertEquals(originalAuthenticationContents.getAuthoritiesCA(), returnedAuthenticationContents.getAuthoritiesCA());
 		assertEquals(originalAuthenticationContents.getServicesCA(), returnedAuthenticationContents.getServicesCA());
 		assertEquals(originalAuthenticationContents.getCredentialsCA(), returnedAuthenticationContents.getCredentialsCA());
 		assertEquals(originalAuthenticationContents.getAuthenticationTokenSignerCert(),

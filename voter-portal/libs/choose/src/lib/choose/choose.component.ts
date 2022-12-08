@@ -60,9 +60,8 @@ export class ChooseComponent implements OnInit, OnDestroy {
   }
 
   review() {
-    if (!this.ballotFormGroup.valid) {
-      const firstInvalid =
-        document.querySelector<HTMLInputElement>('input.ng-invalid');
+    if (this.ballotFormGroup.invalid) {
+      const firstInvalid = document.querySelector<HTMLInputElement>('input.ng-invalid');
       if (firstInvalid) {
         firstInvalid.focus();
       }

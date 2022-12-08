@@ -2,7 +2,7 @@
   (c) Copyright 2022 Swiss Post Ltd.
 -->
 <div class="modal-header">
-  <h4 class="modal-title">{{ 'listselection.title' | translate }}</h4>
+  <h1 class="h4 modal-title">{{ 'listselection.title' | translate }}</h1>
   <button
       type="button"
       class="btn-close"
@@ -12,10 +12,13 @@
 </div>
 
 <div class="modal-body">
-  <form class="mb-3" (submit)="searchTerm.setValue(searchTermInput.value)">
-    <label role="heading" aria-level="5" class="form-label" for="list-search--term">
-      {{ 'listselection.namefilter.label' | translate }}
-    </label>
+  <form aria-controls="resultCount" class="mb-3" (submit)="searchTerm.setValue(searchTermInput.value)">
+    <h2 class="no-styling">
+      <label class="form-label" for="list-search--term">
+        {{ 'listselection.namefilter.label' | translate }}
+      </label>
+    </h2>
+
     <div class="input-group">
       <swp-clearable-input buttonLabel="listselection.namefilter.clear">
         <input
@@ -35,7 +38,7 @@
     </div>
   </form>
 
-  <p class="small fst-italic">
+  <p aria-live="polite" class="small fst-italic" id="resultCount">
     <!-- no search -->
     <ng-container *ngIf="!searchTerm.value && lists.length === 1">
       {{ 'listselection.searchresults.nosearch.singular' | translate: searchResultsArgs }}
@@ -58,9 +61,9 @@
     </ng-container>
   </p>
 
-  <h5 class="visually-hidden">
+  <h2 class="visually-hidden">
     {{ (searchTerm.value ? 'listselection.searchresults.title' : 'listselection.searchresults.title.nosearch') | translate }}
-  </h5>
+  </h2>
 
   <ul class="list-group list-group-flush">
     <li class="list-group-item" *ngFor="let list of filteredLists">

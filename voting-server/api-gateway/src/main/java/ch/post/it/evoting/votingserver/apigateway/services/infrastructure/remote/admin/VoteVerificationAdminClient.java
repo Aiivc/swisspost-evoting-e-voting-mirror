@@ -55,8 +55,24 @@ public interface VoteVerificationAdminClient {
 			@Header(Constants.PARAMETER_X_REQUEST_ID)
 			final String trackingId);
 
-	@POST("api/v1/configuration/setupcomponentverificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@POST("api/v1/configuration/setupkeys/electionevent/{electionEventId}")
 	@Headers("Accept:" + MediaType.APPLICATION_JSON)
+	Call<Void> uploadSetupComponentPublicKeys(
+			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
+			final String electionEventId,
+			@Body
+			final RequestBody setupComponentPublicKeysPayload,
+			@Header(RestClientInterceptor.HEADER_ORIGINATOR)
+			final String originator,
+			@Header(RestClientInterceptor.HEADER_SIGNATURE)
+			final String signature,
+			@Header(Constants.PARAMETER_X_FORWARDED_FOR)
+			final String xForwardedFor,
+			@Header(Constants.PARAMETER_X_REQUEST_ID)
+			final String trackingId);
+
+	@POST("api/v1/configuration/setupcomponentverificationcardkeystores/electionevent/{electionEventId}/verificationcardset/{verificationCardSetId}")
+	@Headers({ "Accept:" + MediaType.APPLICATION_JSON, "Transfer-Encoding:chunked" })
 	Call<Void> uploadSetupComponentVerificationCardKeystores(
 			@Path(Constants.PARAMETER_VALUE_ELECTION_EVENT_ID)
 			final String electionEventId,

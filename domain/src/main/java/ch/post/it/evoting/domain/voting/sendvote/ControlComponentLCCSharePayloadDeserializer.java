@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
+import ch.post.it.evoting.cryptoprimitives.domain.mapper.EncryptionGroupUtils;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
 import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 
@@ -24,13 +25,13 @@ public class ControlComponentLCCSharePayloadDeserializer extends JsonDeserialize
 
 		final JsonNode node = mapper.readTree(parser);
 		final JsonNode encryptionGroupNode = node.get("encryptionGroup");
-		final GqGroup gqGroup = mapper.readValue(encryptionGroupNode.toString(), GqGroup.class);
+		final GqGroup encryptionGroup = EncryptionGroupUtils.getEncryptionGroup(mapper, encryptionGroupNode);
 
-		final LongChoiceReturnCodesShare payload = mapper.reader().withAttribute("group", gqGroup)
+		final LongChoiceReturnCodesShare payload = mapper.reader().withAttribute("group", encryptionGroup)
 				.readValue(node.get("longChoiceReturnCodesShare"), LongChoiceReturnCodesShare.class);
 
 		final CryptoPrimitivesSignature signature = mapper.readValue(node.get("signature").toString(), CryptoPrimitivesSignature.class);
 
-		return new ControlComponentLCCSharePayload(gqGroup, payload, signature);
+		return new ControlComponentLCCSharePayload(encryptionGroup, payload, signature);
 	}
 }

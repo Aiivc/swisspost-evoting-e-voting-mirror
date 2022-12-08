@@ -240,15 +240,7 @@ public class AdminBoardService {
 
 		final String member = getMemberFromRepository(administrationAuthority, shareNumber);
 		LOGGER.info("Writing share for share number {} and member '{}'", shareNumber, member);
-		String label;
-		try {
-			label = hashService.getHashValueForMember(member);
-		} catch (final HashServiceException e) {
-			throw new AdminBoardServiceException("Failed to get hash value for admin board member", e);
-		}
-		if (label.length() > Constants.SMART_CARD_LABEL_MAX_LENGTH) {
-			label = label.substring(0, Constants.SMART_CARD_LABEL_MAX_LENGTH);
-		}
+		final String label = getLabel(member);
 
 		createSharesHandlerRSA.writeShareAndSelfSign(shareNumber, label, puk, pin, createAdminBoardCertificate);
 
@@ -301,20 +293,6 @@ public class AdminBoardService {
 			throw new IllegalStateException("Failed to extract the tenant keys.", e);
 		}
 		return new PrivateKeyEntry(key, chain);
-	}
-
-	/**
-	 * Gets an administration board's certificate, and its corresponding tenant certificate.
-	 *
-	 * @param adminBoardId the identifier of the administration board
-	 * @return the admin board certificate chain, wit the admin board certificate as the first certificate
-	 * @throws CertificateManagementException if the certificate chain could not be loaded
-	 */
-	public X509Certificate[] getCertificateChain(final String adminBoardId) throws CertificateManagementException {
-		final X509Certificate adminBoardCertificate = getAdminBoardCertificate(adminBoardId);
-		final X509Certificate tenantCACertificate = tenantCAService.load();
-
-		return new X509Certificate[] { adminBoardCertificate, tenantCACertificate };
 	}
 
 	/**
@@ -553,15 +531,7 @@ public class AdminBoardService {
 		LOGGER.info("Reading share of admin board {} and member {}...", adminBoardId, member);
 
 		LOGGER.info("Checking that the smartcard corresponds to member {}...", member);
-		String label;
-		try {
-			label = hashService.getHashValueForMember(member);
-		} catch (final HashServiceException e) {
-			throw new AdminBoardServiceException("Failed to get hash value for admin board member", e);
-		}
-		if (label.length() > Constants.SMART_CARD_LABEL_MAX_LENGTH) {
-			label = label.substring(0, Constants.SMART_CARD_LABEL_MAX_LENGTH);
-		}
+		final String label = getLabel(member);
 		if (!statelessReadSharesHandler.getSmartcardLabel(label).equals(label)) {
 			throw new AdminBoardServiceException("The smartcard introduced does not correspond to the selected member: " + member);
 		}
@@ -666,5 +636,18 @@ public class AdminBoardService {
 		} catch (final GeneralCryptoLibException | IOException e) {
 			throw new AdminBoardServiceException("An error occurred while loading the administration board public key", e);
 		}
+	}
+
+	private String getLabel(final String member) {
+		String label;
+		try {
+			label = hashService.getHashValueForMember(member);
+		} catch (final HashServiceException e) {
+			throw new AdminBoardServiceException("Failed to get hash value for admin board member", e);
+		}
+		if (label.length() > Constants.SMART_CARD_LABEL_MAX_LENGTH) {
+			label = label.substring(0, Constants.SMART_CARD_LABEL_MAX_LENGTH);
+		}
+		return label;
 	}
 }

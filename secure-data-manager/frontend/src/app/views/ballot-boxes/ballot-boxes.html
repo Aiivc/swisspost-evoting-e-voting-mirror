@@ -60,7 +60,7 @@
 					   id="generate_tally_files"
 					   ng-attr-title="{{getTextTallyFilesGeneration()}}"
 					   ng-click="generateTallyFiles()"
-					   ng-disabled="!areAllBallotBoxesReadyForTallyFilesGeneration()"
+					   ng-disabled="!areSomeBallotBoxesReadyForTallyFilesGeneration()"
 					   ng-if="tableFilter === 'DECRYPTED'">
 				<md-icon aria-label="{{'Tally files generation' | translate}}" md-svg-src="assets/icons/ic_file_download_24px.svg"></md-icon>
 				<span class="hide-xs" translate>Tally files generation</span>
@@ -82,7 +82,9 @@
 		<tr>
 			<td class="table-batchselector">
 				<md-checkbox aria-label="{{'Checkbox'|translate}}" class="md-datatable-theme md-primary" data-ng-model="selectAll"
-							 ng-change="onSelectAll(selectAll)" ng-disabled="filteredRows.length === 0"></md-checkbox>
+							 ng-change="onSelectAll(selectAll)"
+							 ng-disabled="filteredRows.length === 0"
+							 ng-hide="tableFilter === 'DECRYPTED'"></md-checkbox>
 			</td>
 			<th class="grow-2" scope="col">
 				<span class="no-wrap" title="{{'Title'|translate}}" translate>Title</span>
@@ -106,7 +108,8 @@
 			<td class="table-batchselector">
 				<md-checkbox aria-label="{{'Select' | translate}}" class="md-datatable-theme md-primary"
 							 ng-change="updateSelectAll(ballotBox.selected)"
-							 ng-model="ballotBox.selected"></md-checkbox>
+							 ng-model="ballotBox.selected"
+							 ng-hide="tableFilter === 'DECRYPTED'"></md-checkbox>
 			</td>
 			<td class="grow-2">{{ballotBox.defaultTitle}}</td>
 			<td>{{ballotBox.alias}}</td>

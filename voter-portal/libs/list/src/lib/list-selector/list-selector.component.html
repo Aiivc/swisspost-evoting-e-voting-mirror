@@ -5,7 +5,8 @@
   <div class="col">
     <swp-list-details
         [list]="list"
-        [headingLevel]="6"
+        [headingLevel]="3"
+        [headingDisplayLevel]="6"
     ></swp-list-details>
 
     <button
@@ -15,10 +16,7 @@
         [attr.aria-expanded]="!areDetailsCollapsed"
     >
       <swp-icon [name]="areDetailsCollapsed ? 'chevron-down' : 'chevron-up'"></swp-icon>
-      <span aria-hidden="true">{{ 'listselection.listresult.details' | translate }}</span>
-      <span class="visually-hidden">
-          {{ 'listselection.listresult.details.screenreader' | translate }} {{list.details?.listType_attribute1}}
-        </span>
+      <span>{{ 'listselection.listresult.details' | translate }}</span>
     </button>
   </div>
 
@@ -38,7 +36,7 @@
 </div>
 
 <div #collapse="ngbCollapse" [(ngbCollapse)]="areDetailsCollapsed">
-  <div class="border mt-2 py-2 px-3">
+  <div class="card card-body">
     <ul class="list-unstyled m-0">
       <li *ngFor="let candidate of candidates">
         {{candidate.details.candidateType_attribute1}}

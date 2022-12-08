@@ -45,7 +45,7 @@ class VotingClientPublicKeysRepositoryImplTest {
 	private final String TENANT_ID = "100";
 	private final String ELECTION_EVENT_ID = "641741bb1de24df1825513e7e66c94f5";
 	private final String VERIFICATION_CARD_SET_ID = "6770ace8b4f040e8adfb3753e058657a";
-	private final String ELECTION_CONTEXT_PATH = "electioncontext";
+	private final String SETUP_COMPONENT_PUBLIC_KEYS_PATH = "setupkeys";
 
 	@Mock
 	private TrackIdInstance trackId;
@@ -89,7 +89,7 @@ class VotingClientPublicKeysRepositoryImplTest {
 		when(callMock.execute()).thenReturn(Response.success(expected));
 
 		when(verificationClient
-				.getVotingClientPublicKeys(TRACK_ID, ELECTION_CONTEXT_PATH, TENANT_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID))
+				.getVotingClientPublicKeys(TRACK_ID, SETUP_COMPONENT_PUBLIC_KEYS_PATH, TENANT_ID, ELECTION_EVENT_ID))
 				.thenReturn(callMock);
 
 		final VotingClientPublicKeysData votingClientPublicKeys = rut.findByTenantElectionEventVerificationCardSetId(TENANT_ID, ELECTION_EVENT_ID,
@@ -100,7 +100,7 @@ class VotingClientPublicKeysRepositoryImplTest {
 	@Test
 	void testFindVotingClientPublicKeysUnsuccessful() throws ResourceNotFoundException {
 		when(verificationClient
-				.getVotingClientPublicKeys(TRACK_ID, ELECTION_CONTEXT_PATH, TENANT_ID, ELECTION_EVENT_ID, VERIFICATION_CARD_SET_ID))
+				.getVotingClientPublicKeys(TRACK_ID, SETUP_COMPONENT_PUBLIC_KEYS_PATH, TENANT_ID, ELECTION_EVENT_ID))
 				.thenThrow(ResourceNotFoundException.class);
 
 		assertThrows(ResourceNotFoundException.class,

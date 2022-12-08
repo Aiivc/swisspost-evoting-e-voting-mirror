@@ -101,8 +101,7 @@ public class MixnetPayloadService {
 		}
 
 		final List<ShufflePayloadEntity> shufflePayloadEntities =
-				shufflePayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId).stream()
-						.sorted(Comparator.comparingInt(ShufflePayloadEntity::getNodeId))
+				shufflePayloadRepository.findByElectionEventIdAndBallotBoxIdOrderByNodeId(electionEventId, ballotBoxId).stream()
 						.toList();
 
 		if (shufflePayloadEntities.size() != 4) {
@@ -114,11 +113,11 @@ public class MixnetPayloadService {
 	}
 
 	@Transactional
-	public List<ControlComponentShufflePayload> getControlComponentShufflePayloads(final String electionEventId, final String ballotBoxId) {
+	public List<ControlComponentShufflePayload> getControlComponentShufflePayloadsOrderByNodeId(final String electionEventId, final String ballotBoxId) {
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
 
-		return shufflePayloadRepository.findByElectionEventIdAndBallotBoxId(electionEventId, ballotBoxId)
+		return shufflePayloadRepository.findByElectionEventIdAndBallotBoxIdOrderByNodeId(electionEventId, ballotBoxId)
 				.stream()
 				.map(ShufflePayloadEntity::getShufflePayload)
 				.map(bytes -> {

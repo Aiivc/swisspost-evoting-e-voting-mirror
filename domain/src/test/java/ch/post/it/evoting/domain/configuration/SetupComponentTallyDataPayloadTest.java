@@ -40,7 +40,7 @@ class SetupComponentTallyDataPayloadTest {
 		// Create payload.
 		final String electionEventId = random.genRandomBase16String(32).toLowerCase();
 		final String verificationCardSetId = random.genRandomBase16String(32).toLowerCase();
-		final String ballotBoxAlias = random.genRandomBase16String(32).toLowerCase();
+		final String ballotBoxDefaultTitle = random.genRandomBase16String(32).toLowerCase();
 		final GqGroup encryptionGroup = SerializationUtils.getGqGroup();
 		final List<String> verificationCardIds = List.of(
 				random.genRandomBase16String(32).toLowerCase(),
@@ -51,7 +51,7 @@ class SetupComponentTallyDataPayloadTest {
 				SerializationUtils.getPublicKey(),
 				SerializationUtils.getPublicKey());
 
-		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, ballotBoxAlias, encryptionGroup,
+		setupComponentTallyDataPayload = new SetupComponentTallyDataPayload(electionEventId, verificationCardSetId, ballotBoxDefaultTitle, encryptionGroup,
 				verificationCardIds, verificationCardPublicKeys);
 
 		final byte[] payloadHash = hash.recursiveHash(setupComponentTallyDataPayload);
@@ -63,7 +63,7 @@ class SetupComponentTallyDataPayloadTest {
 		rootNode = mapper.createObjectNode();
 		rootNode.set("electionEventId", mapper.readTree(mapper.writeValueAsString(electionEventId)));
 		rootNode.set("verificationCardSetId", mapper.readTree(mapper.writeValueAsString(verificationCardSetId)));
-		rootNode.set("ballotBoxAlias", mapper.readTree(mapper.writeValueAsString(ballotBoxAlias)));
+		rootNode.set("ballotBoxDefaultTitle", mapper.readTree(mapper.writeValueAsString(ballotBoxDefaultTitle)));
 		rootNode.set("encryptionGroup", mapper.readTree(mapper.writeValueAsString(encryptionGroup)));
 		rootNode.set("verificationCardIds", mapper.readTree(mapper.writeValueAsString(verificationCardIds)));
 		rootNode.set("verificationCardPublicKeys", mapper.readTree(mapper.writeValueAsString(verificationCardPublicKeys)));

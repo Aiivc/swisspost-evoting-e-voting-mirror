@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.securedatamanager.tally.mixoffline;
 
-import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
 
@@ -14,12 +13,12 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.stream.IntStream;
+import java.util.stream.Stream;
 
 import org.springframework.stereotype.Service;
 
-import com.google.common.base.Preconditions;
+import com.google.common.collect.Streams;
 
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientKeyPair;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientMessage;
@@ -39,7 +38,6 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.DecryptionProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
-import ch.post.it.evoting.securedatamanager.ElectoralBoardPasswordValidation;
 import ch.post.it.evoting.securedatamanager.services.application.service.BallotBoxService;
 
 /**
@@ -67,54 +65,44 @@ public class MixDecOfflineAlgorithm {
 	/**
 	 * Shuffles (and re-encrypts) the votes and performs the final decryption.
 	 *
-	 * @param electionEventId                ee, the election event identifier. Must be non-null and a valid UUID.
-	 * @param ballotBoxId                    bb, the ballot box identifier. Must be non-null and a valid UUID.
-	 * @param numberOfAllowedWriteInsPlusOne delta_hat. Must be strictly positive.
-	 * @param partiallyDecryptedVotes        c<sub>dec,4</sub>, a vector of ciphertexts. Must be non-null.
-	 * @param electoralBoardMembersPasswords (PW<sub>0</sub>, ... , PW<sub>k-1</sub>), the passwords of k electoral board members. Must be non-null.
-	 * @return the result of the computations containing a verifiable shuffle and a verifiable plaintext decryption.
-	 * @throws NullPointerException      if any of the inputs is null.
-	 * @throws FailedValidationException if any of the IDs is not a valid UUID.
-	 * @throws IllegalArgumentException  if
-	 *                                   <ul>
-	 *                                       <li>there are less than 2 votes.</li>
-	 *                                       <li>the partially encrypted votes do not have exactly number of allowed write-ins + 1 elements</li>
-	 *                                       <li>the partially encrypted votes have more elements than the electoral board keys</li>
-	 *                                       <li>the passwords of the electoral board members are not valid.</li>
-	 *                                       <li>there is less than 2 electoral board members.</li>
-	 *                                   </ul>
+	 * @param context the context data
+	 * @param input   the input data
+	 * @throws NullPointerException     if the context or the input is null.
+	 * @throws IllegalArgumentException if
+	 *                                  <ul>
+	 *                                      <li>there are less than 2 votes.</li>
+	 *                                      <li>the partially encrypted votes do not have exactly number of allowed write-ins + 1 elements</li>
+	 *                                      <li>the partially encrypted votes have more elements than the electoral board keys</li>
+	 *                                      <li>there is less than 2 electoral board members.</li>
+	 *                                  </ul>
 	 */
 	@SuppressWarnings("java:S117")
-	public MixDecOfflineOutput mixDecOffline(final String electionEventId, final String ballotBoxId, final int numberOfAllowedWriteInsPlusOne,
-			final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> partiallyDecryptedVotes, final List<char[]> electoralBoardMembersPasswords) {
-		validateUUID(electionEventId);
-		validateUUID(ballotBoxId);
-		checkArgument(numberOfAllowedWriteInsPlusOne > 0, "The number of allowed write-ins + 1 must be strictly greater than 0. [delta_hat: %s]",
-				numberOfAllowedWriteInsPlusOne);
-		checkNotNull(partiallyDecryptedVotes);
-		checkNotNull(electoralBoardMembersPasswords);
+	public MixDecOfflineOutput mixDecOffline(final MixDecOfflineContext context, final MixDecOfflineInput input) {
+		checkNotNull(context);
+		checkNotNull(input);
 
-		electoralBoardMembersPasswords.forEach(Preconditions::checkNotNull);
-		final List<char[]> passwords = electoralBoardMembersPasswords.stream().map(char[]::clone).toList();
-		passwords.forEach(ElectoralBoardPasswordValidation::validate);
+		// Cross-group checks
+		checkArgument(context.getEncryptionGroup().equals(input.partiallyDecryptedVotes().getGroup()), "Context and input must have the same group.");
+
+		final List<char[]> passwords = input.electoralBoardMembersPasswords().stream().map(char[]::clone).toList();
 
 		// Context
-		final GqGroup group = partiallyDecryptedVotes.getGroup();
+		final GqGroup group = context.getEncryptionGroup();
 		final BigInteger q = group.getQ();
-		final String ee = electionEventId;
-		final String bb = ballotBoxId;
-		final int delta_hat = numberOfAllowedWriteInsPlusOne;
+		final String ee = context.getElectionEventId();
+		final String bb = context.getBallotBoxId();
+		final int delta_hat = context.getNumberOfAllowedWriteInsPlusOne();
 
 		// Input
-		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = partiallyDecryptedVotes;
-		final HashableList PW = passwords.stream()
+		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> c_dec_4 = input.partiallyDecryptedVotes();
+		final List<HashableByteArray> PW = passwords.stream()
 				.map(PW_i -> HashableByteArray.from(StandardCharsets.UTF_8.encode(CharBuffer.wrap(PW_i)).array()))
-				.collect(HashableList.toHashableList());
+				.toList();
 
 		// Requires
 		final int N_c_hat = c_dec_4.size();
 		final int l = c_dec_4.getElementSize();
-		final int k = PW.toHashableForm().size();
+		final int k = PW.size();
 		checkArgument(N_c_hat >= 2, "There must be at least 2 partially decrypted votes. [N_c_hat: %s]", N_c_hat);
 		checkArgument(l == delta_hat,
 				"The number of elements in the partially decrypted votes must correspond to the number of allowed write-ins + 1. [l: %s, delta_hat: %s]",
@@ -127,8 +115,8 @@ public class MixDecOfflineAlgorithm {
 		final List<ZqElement> EB_sk_elements = new ArrayList<>();
 		for (int i = 0; i < delta_hat; i++) {
 			final ZqElement EB_sk_i = hash.recursiveHashToZq(q,
-					(HashableList.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(electionEventId),
-							HashableBigInteger.from(BigInteger.valueOf(i)), PW)));
+					Streams.concat(Stream.of(HashableString.from("ElectoralBoardSecretKey"), HashableString.from(ee),
+							HashableBigInteger.from(BigInteger.valueOf(i))), PW.stream()).collect(HashableList.toHashableList()));
 			EB_sk_elements.add(EB_sk_i);
 			// EB_pk is computed during the generation of the key pair (EB_pk, EB_sk).
 		}
@@ -150,10 +138,10 @@ public class MixDecOfflineAlgorithm {
 				}).collect(GroupVector.toGroupVector());
 
 		// Corresponds to L_bb,Tally = L_bb,Tally ∪ bb.
-		ballotBoxService.setDecrypted(ballotBoxId);
+		ballotBoxService.setDecrypted(bb);
 
 		// Wipe the passwords after usage
-		PW.toHashableForm().forEach(PW_i -> Arrays.fill((byte[]) PW_i.toHashableForm(), (byte) 0));
+		PW.forEach(PW_i -> Arrays.fill(PW_i.toHashableForm(), (byte) 0));
 		passwords.forEach(PW_i -> Arrays.fill(PW_i, '0'));
 
 		return new MixDecOfflineOutput(c_mix_5_pi_mix_5, m, pi_dec_5);

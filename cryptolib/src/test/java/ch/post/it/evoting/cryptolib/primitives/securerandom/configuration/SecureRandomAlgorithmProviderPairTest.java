@@ -12,6 +12,9 @@ import org.junit.jupiter.api.Test;
 import ch.post.it.evoting.cryptolib.commons.configuration.Provider;
 import ch.post.it.evoting.cryptolib.commons.system.OperatingSystem;
 
+/**
+ * Tests of SecureRandomAlgorithmProviderPair.
+ */
 class SecureRandomAlgorithmProviderPairTest {
 
 	@Test

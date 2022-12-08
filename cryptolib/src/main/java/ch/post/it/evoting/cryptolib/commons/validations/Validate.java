@@ -157,7 +157,7 @@ public final class Validate {
 
 		for (final Object element : objectArrayArg) {
 			if (element == null) {
-				throw new GeneralCryptoLibException(label + " contains one or more null elements.");
+				throw new GeneralCryptoLibException(label + ONE_OR_MORE_NULL_ELEMENTS);
 			}
 		}
 	}
@@ -179,7 +179,7 @@ public final class Validate {
 
 		for (final Object element : collectionArg) {
 			if (element == null) {
-				throw new GeneralCryptoLibException(label + " contains one or more null elements.");
+				throw new GeneralCryptoLibException(label + ONE_OR_MORE_NULL_ELEMENTS);
 			}
 		}
 	}

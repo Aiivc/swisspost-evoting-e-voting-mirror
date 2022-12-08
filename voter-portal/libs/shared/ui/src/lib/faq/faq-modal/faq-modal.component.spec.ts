@@ -7,8 +7,9 @@ import {NgbAccordionModule, NgbActiveModal, NgbModal} from '@ng-bootstrap/ng-boo
 import {ConfigurationService} from '@swiss-post/shared/configuration';
 import {RandomKey} from '@swiss-post/shared/testing';
 import {FAQSection, Identification, IVoterPortalConfig} from '@swiss-post/types';
-import {MockProvider} from 'ng-mocks';
+import { MockDirective, MockProvider } from 'ng-mocks';
 import {TranslateTestingModule} from 'ngx-translate-testing';
+import { ParagraphsDirective } from '../../paragraphs/paragraphs.directive';
 import {PlaceholderService} from '../../placeholder/placeholder.service';
 
 import {FAQModalComponent} from './faq-modal.component';
@@ -29,7 +30,10 @@ describe('FAQModalComponent', () => {
     };
 
     await TestBed.configureTestingModule({
-      declarations: [FAQModalComponent],
+      declarations: [
+          FAQModalComponent,
+          MockDirective(ParagraphsDirective)
+      ],
       imports: [
         TranslateTestingModule.withTranslations({}),
         NgbAccordionModule,

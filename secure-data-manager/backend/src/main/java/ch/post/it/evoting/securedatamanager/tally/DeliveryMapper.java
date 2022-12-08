@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -121,11 +122,12 @@ public interface DeliveryMapper {
 	ElectionDescriptionInformationType.ElectionDescriptionInfo mapToElectionGroupDescription(
 			final ElectionDescriptionInfo electionDescriptionInfo);
 
-	default Delivery map(final String electionEventId, final Configuration configuration, final Results results) {
+	default Delivery map(final String electionEventId, final Configuration configuration, final Results results,
+			final List<AuthorizationType> authorizationTypes) {
 
 		return new Delivery()
 				.withDeliveryHeader(mapToDeliveryHeader(electionEventId))
-				.withResultDelivery(mapToResultDelivery(configuration, results));
+				.withResultDelivery(mapToResultDelivery(configuration, results, authorizationTypes));
 	}
 
 	private static HeaderType mapToDeliveryHeader(final String electionEventId) {
@@ -150,12 +152,13 @@ public interface DeliveryMapper {
 				.withTestDeliveryFlag(false);
 	}
 
-	private EventResultDelivery mapToResultDelivery(final Configuration configuration, final Results results) {
+	private EventResultDelivery mapToResultDelivery(final Configuration configuration, final Results results,
+			final List<AuthorizationType> authorizationTypes) {
 
 		return new EventResultDelivery()
 				.withReportingBody(mapToReportingBodyType())
 				.withContestInformation(mapToContestInformation(configuration.getContest()))
-				.withCountingCircleResults(mapToCountingCircleResultsTypes(configuration, results));
+				.withCountingCircleResults(mapToCountingCircleResultsTypes(configuration, results, authorizationTypes));
 	}
 
 	private ReportingBodyType mapToReportingBodyType() {
@@ -172,21 +175,28 @@ public interface DeliveryMapper {
 				.withCreationDateTime(creationDateTime);
 	}
 
-	private List<CountingCircleResultsType> mapToCountingCircleResultsTypes(final Configuration configuration, final Results results) {
+	private List<CountingCircleResultsType> mapToCountingCircleResultsTypes(final Configuration configuration, final Results results,
+			final List<AuthorizationType> authorizationTypes) {
 
-		return configuration.getAuthorizations().getAuthorization().stream()
+		record CountingCircleTypeRecord(String id, String name) {
+		}
+
+		return authorizationTypes.stream()
+				.sorted(Comparator.comparing(AuthorizationType::getAuthorizationName))
 				.map(AuthorizationType::getAuthorizationObject)
 				.flatMap(Collection::stream)
 				.map(AuthorizationObjectType::getCountingCircle)
+				.map(countingCircleType -> new CountingCircleTypeRecord(countingCircleType.getId(), countingCircleType.getName()))
 				.distinct()
-				.map(countingCircleType -> new CountingCircleType()
-						.withCountingCircleId(countingCircleType.getId())
-						.withCountingCircleName(countingCircleType.getName()))
+				.map(countingCircleTypeRecord -> new CountingCircleType()
+						.withCountingCircleId(countingCircleTypeRecord.id())
+						.withCountingCircleName(countingCircleTypeRecord.name()))
 				.map(countingCircleType -> new CountingCircleResultsType()
 						.withCountingCircle(countingCircleType)
 						.withVotingCardsInformation(mapToVotingCardsInformationType(countingCircleType.getCountingCircleId(), results))
-						.withVoteResults(mapToVoteResults(configuration, results, countingCircleType.getCountingCircleId()))
-						.withElectionGroupResults(mapToElectionGroupResultsType(configuration, results, countingCircleType.getCountingCircleId()))
+						.withVoteResults(mapToVoteResults(configuration, results, countingCircleType.getCountingCircleId(), authorizationTypes))
+						.withElectionGroupResults(
+								mapToElectionGroupResultsType(configuration, results, countingCircleType.getCountingCircleId(), authorizationTypes))
 				)
 				.toList();
 	}
@@ -204,7 +214,7 @@ public interface DeliveryMapper {
 						.flatMap(Collection::stream)
 						.map(ch.post.it.evoting.domain.xmlns.evotingdecrypt.VoteType::getBallot)
 						.mapToLong(Collection::size)
-						.sum());
+						.reduce(0, Math::addExact));
 
 		return new VotingCardsInformationType()
 				.withCountOfReceivedValidVotingCardsTotal(countOfReceivedValidVotingCardsTotal)
@@ -212,9 +222,8 @@ public interface DeliveryMapper {
 	}
 
 	private List<VoteResultType> mapToVoteResults(final Configuration configuration, final Results results,
-			final String countingCircleIdentification) {
+			final String countingCircleIdentification, final List<AuthorizationType> authorizationTypes) {
 
-		final List<AuthorizationType> authorizationTypes = configuration.getAuthorizations().getAuthorization();
 		final List<VoteInformationType> voteInformationTypes = configuration.getContest().getVoteInformation();
 		final RegisterType registerType = configuration.getRegister();
 
@@ -239,9 +248,8 @@ public interface DeliveryMapper {
 	}
 
 	private List<ElectionGroupResultsType> mapToElectionGroupResultsType(final Configuration configuration, final Results results,
-			final String countingCircleIdentification) {
+			final String countingCircleIdentification, final List<AuthorizationType> authorizationTypes) {
 
-		final List<AuthorizationType> authorizationTypes = configuration.getAuthorizations().getAuthorization();
 		final RegisterType registerType = configuration.getRegister();
 		final List<ElectionInformationType> electionInformationTypes = configuration.getContest().getElectionInformation();
 
@@ -250,8 +258,7 @@ public interface DeliveryMapper {
 				.filter(electionType -> isDomainOfInfluenceInCountingCircle(electionType.getDomainOfInfluence(), countingCircleIdentification,
 						authorizationTypes))
 				.map(electionType -> mapToElectionGroupResultsType(results, countingCircleIdentification, electionInformationTypes,
-						authorizationTypes, registerType,
-						electionType))
+						authorizationTypes, registerType, electionType))
 				.toList();
 	}
 
@@ -369,7 +376,7 @@ public interface DeliveryMapper {
 						.filter(ballotElectionTypeExtended -> ballotElectionTypeExtended.isChangedBallot
 								&& !ballotElectionTypeExtended.isWithPartyAffiliation)
 						.mapToLong(BallotElectionTypeExtended::emptyVotes)
-						.sum()));
+						.reduce(0, Math::addExact)));
 	}
 
 	private ResultDetailType getCountOfChangedBallotsWithoutPartyAffiliation(final List<BallotElectionTypeExtended> ballotElectionTypesExtended) {
@@ -520,7 +527,7 @@ public interface DeliveryMapper {
 						ballotElectionTypesExtended.stream()
 								.filter(ballotElectionTypeExtended -> listIdentification.equals(ballotElectionTypeExtended.chosenListIdentification))
 								.mapToLong(BallotElectionTypeExtended::emptyVotes)
-								.sum()));
+								.reduce(0, Math::addExact)));
 	}
 
 	private ResultDetailType getCountOfCandidateVotes(final String listIdentification,
@@ -531,7 +538,7 @@ public interface DeliveryMapper {
 						ballotElectionTypesExtended.stream()
 								.filter(ballotElectionTypeExtended -> listIdentification.equals(ballotElectionTypeExtended.chosenListIdentification))
 								.mapToLong(BallotElectionTypeExtended::numberOfCandidatesFromChosenList)
-								.sum()));
+								.reduce(0, Math::addExact)));
 	}
 
 	private ResultDetailType getCountOfChangedBallots(final String listIdentification,
@@ -659,9 +666,9 @@ public interface DeliveryMapper {
 																.equals(chosenCandidateListIdentification))
 												.toList())
 										.mapToLong(Collection::size)
-										.sum()
+										.reduce(0, Math::addExact)
 				)
-				.sum());
+				.reduce(0, Math::addExact));
 	}
 
 	private List<CandidateListResultType> mapToCandidateListResultsForProportional(final String candidateIdentification,
@@ -897,6 +904,7 @@ public interface DeliveryMapper {
 
 		for (final ch.post.it.evoting.domain.xmlns.evotingconfig.TieBreakQuestionType tieBreakQuestionType : variantBallotType.getTieBreakQuestion()) {
 			final TiebreakAnswerType emptyAnswerType = tieBreakQuestionType.getAnswer().stream()
+					.filter(a -> Objects.nonNull(a.isHiddenAnswer()))
 					.filter(TiebreakAnswerType::isHiddenAnswer)
 					.collect(MoreCollectors.onlyElement());
 
@@ -904,12 +912,17 @@ public interface DeliveryMapper {
 				return BLANK_STR;
 			}
 
-			for (final TiebreakAnswerType tiebreakAnswerType : tieBreakQuestionType.getAnswer()) {
+			final List<TiebreakAnswerType> nonBlankTieBreakAnswerTypes = tieBreakQuestionType.getAnswer().stream()
+					.filter(a -> Objects.isNull(a.isHiddenAnswer()) || !a.isHiddenAnswer())
+					.toList();
+
+			for (final TiebreakAnswerType tiebreakAnswerType : nonBlankTieBreakAnswerTypes) {
 				final String questionIdentification = tiebreakAnswerType.getStandardQuestionReference();
+				final String answerIdentification = tiebreakAnswerType.getAnswerIdentification();
 
 				checkState(questionIdentification != null, "The question identification cannot be null.");
 
-				if (answer.equals(questionIdentification)) {
+				if (answer.equals(answerIdentification)) {
 					return questionIdentification;
 				}
 			}
@@ -1006,6 +1019,7 @@ public interface DeliveryMapper {
 				.map(tieBreakQuestion -> {
 
 					final TiebreakAnswerType emptyAnswerType = tieBreakQuestion.getAnswer().stream()
+							.filter(a -> Objects.nonNull(a.isHiddenAnswer()))
 							.filter(TiebreakAnswerType::isHiddenAnswer)
 							.collect(MoreCollectors.onlyElement());
 
@@ -1032,6 +1046,7 @@ public interface DeliveryMapper {
 			final List<String> answersIdentifications) {
 
 		return tieBreakQuestionType.getAnswer().stream()
+				.filter(a -> Objects.isNull(a.isHiddenAnswer()) || !a.isHiddenAnswer())
 				.map(tiebreakAnswerType -> {
 
 					final String questionIdentification = tiebreakAnswerType.getStandardQuestionReference();

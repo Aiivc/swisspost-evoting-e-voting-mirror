@@ -52,6 +52,9 @@ import ch.post.it.evoting.cryptoprimitives.utils.KeyDerivationFactory;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ExponentiationProof;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.ZeroKnowledgeProof;
 
+/**
+ * Tests of CreateLCCShareAlgorithm.
+ */
 @DisplayName("CreateLCCShareAlgorithm")
 class CreateLCCShareAlgorithmTest extends TestGroupSetup {
 

@@ -3,12 +3,10 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.ws.application.operation;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
@@ -31,7 +29,6 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
@@ -42,7 +39,6 @@ import ch.post.it.evoting.votingserver.commons.beans.exceptions.ApplicationExcep
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
 import ch.post.it.evoting.votingserver.commons.tracking.TrackIdInstance;
-import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.voteverification.service.ElectionEventContextService;
 import ch.post.it.evoting.votingserver.voteverification.service.ElectionEventService;
 
@@ -122,49 +118,5 @@ class ElectionEventContextResourceTest {
 						mockServletRequest));
 		assertEquals(String.format("Signature of payload %s is invalid. [electionEventId: %s]", ElectionEventContextPayload.class.getSimpleName(),
 				electionEventId), exception.getMessage());
-	}
-
-	@Test
-	@DisplayName("retrieve voting client public keys with valid parameters")
-	void retrieveVotingClientPublicKeysHappyPath() throws ResourceNotFoundException, ApplicationException, IOException {
-		final ElectionEventContext electionEventContext = electionEventContextPayload.getElectionEventContext();
-		final VotingClientPublicKeys votingClientPublicKeys = new VotingClientPublicKeys(electionEventContextPayload.getEncryptionGroup(),
-				electionEventContext.electionPublicKey(), electionEventContext.choiceReturnCodesEncryptionPublicKey());
-
-		final String expected = DomainObjectMapper.getNewInstance().writeValueAsString(votingClientPublicKeys);
-
-		when(electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId)).thenReturn(
-				votingClientPublicKeys);
-
-		final Response response = electionEventContextResource.getVotingClientPublicKeys(trackingId, tenantId, electionEventId,
-				verificationCardSetId, mockServletRequest);
-
-		verify(electionEventContextService, times(1)).getVotingClientPublicKeys(anyString(), anyString(), anyString());
-
-		assertNotNull(response);
-		assertEquals(expected, response.getEntity());
-		assertEquals(200, response.getStatus());
-	}
-
-	@Test
-	@DisplayName("retrieve voting client public keys with invalid parameters throws")
-	void retrieveVotingClientPublicKeysInvalidParametersThrows() {
-		assertAll(
-				() -> assertThrows(ApplicationException.class,
-						() -> electionEventContextResource.getVotingClientPublicKeys(trackingId, null, electionEventId, verificationCardSetId,
-								mockServletRequest)),
-				() -> assertThrows(ApplicationException.class,
-						() -> electionEventContextResource.getVotingClientPublicKeys(trackingId, tenantId, null, verificationCardSetId,
-								mockServletRequest)),
-				() -> assertThrows(ApplicationException.class,
-						() -> electionEventContextResource.getVotingClientPublicKeys(trackingId, tenantId, "invalid electionEventId",
-								verificationCardSetId, mockServletRequest)),
-				() -> assertThrows(ApplicationException.class,
-						() -> electionEventContextResource.getVotingClientPublicKeys(trackingId, tenantId, electionEventId, null,
-								mockServletRequest)),
-				() -> assertThrows(ApplicationException.class,
-						() -> electionEventContextResource.getVotingClientPublicKeys(trackingId, tenantId, electionEventId,
-								"invalid verificationCardSetId", mockServletRequest))
-		);
 	}
 }

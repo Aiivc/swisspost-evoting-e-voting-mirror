@@ -64,7 +64,7 @@ public class CSVVerifier {
 		if (csvFilePath == null) {
 			throw new IOException("Error to validate CSV file path. The given file path cannot be null.");
 		} else if (!csvFilePath.toFile().exists()) {
-			throw new IOException("Error to validate CSV file path. The given file path " + csvFilePath.toString() + ", should exist.");
+			throw new IOException("Error to validate CSV file path. The given file path " + csvFilePath + ", should exist.");
 		}
 	}
 }

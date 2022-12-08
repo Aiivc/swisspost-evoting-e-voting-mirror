@@ -1,8 +1,10 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
+import { Identification } from './identification';
+
 export interface IVoterPortalConfig {
-  identification: string;
+  identification: Identification;
   contestsCapabilities: IContestsCapabilities;
   platformRootCA: string;
   translatePlaceholders?: ITranslatePlaceholders;

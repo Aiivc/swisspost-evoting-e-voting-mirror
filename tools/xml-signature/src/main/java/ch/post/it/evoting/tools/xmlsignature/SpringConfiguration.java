@@ -39,6 +39,6 @@ public class SpringConfiguration {
 			@Qualifier("keystoreRepository")
 			final KeystoreRepository repository) throws IOException {
 		return SignatureKeystoreFactory.createSignatureKeystore(repository.getKeyStore(), "PKCS12", repository.getKeystorePassword(),
-				keystore -> KeyStoreValidator.validateKeyStore(keystore, signingAlias), signingAlias != null ? signingAlias : Alias.SDM_CONFIG);
+				keystore -> KeyStoreValidator.validateKeyStore(keystore, signingAlias), signingAlias != null ? signingAlias : Alias.CANTON);
 	}
 }

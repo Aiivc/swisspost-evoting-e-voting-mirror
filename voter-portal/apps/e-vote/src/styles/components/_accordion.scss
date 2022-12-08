@@ -1,0 +1,19 @@
+/*
+ * (c) Copyright 2022 Swiss Post Ltd.
+ */
+@use "styles/bootstrap-overrides" as app;
+@use "apps/e-vote/src/styles/mixins/outline";
+@use "apps/e-vote/src/styles/functions/forced-colors";
+
+.accordion-button {
+  &:focus-visible {
+    @include outline.inner;
+  }
+
+  @media (forced-colors: active) {
+    --bs-accordion-active-color: Highlight;
+    --bs-accordion-transition: none;
+    --bs-accordion-btn-icon: #{forced-colors.button-text(app.$accordion-button-icon, app.$accordion-icon-color)};
+    --bs-accordion-btn-active-icon: #{forced-colors.highlight(app.$accordion-button-active-icon, app.$accordion-icon-active-color)};
+  }
+}

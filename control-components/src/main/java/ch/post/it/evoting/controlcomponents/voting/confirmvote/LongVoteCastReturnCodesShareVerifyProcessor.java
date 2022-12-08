@@ -41,6 +41,7 @@ import ch.post.it.evoting.commandmessaging.Context;
 import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommand;
 import ch.post.it.evoting.controlcomponents.ExactlyOnceCommandExecutor;
+import ch.post.it.evoting.controlcomponents.IdentifierValidator;
 import ch.post.it.evoting.controlcomponents.Messages;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetEntity;
 import ch.post.it.evoting.controlcomponents.VerificationCardSetService;
@@ -75,6 +76,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 	private final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService;
 	private final Hash hash;
 	private final VerificationCardSetService verificationCardSetService;
+	private final IdentifierValidator identifierValidator;
 	private String responseQueue;
 
 	@Value("${nodeID}")
@@ -89,7 +91,8 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 			final ElectionEventService electionEventService,
 			final LongVoteCastReturnCodesShareService longVoteCastReturnCodesShareService,
 			final Hash hash,
-			final VerificationCardSetService verificationCardSetService) {
+			final VerificationCardSetService verificationCardSetService,
+			final IdentifierValidator identifierValidator) {
 		this.objectMapper = objectMapper;
 		this.rabbitTemplate = rabbitTemplate;
 		this.exactlyOnceCommandExecutor = exactlyOnceCommandExecutor;
@@ -99,6 +102,7 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		this.longVoteCastReturnCodesShareService = longVoteCastReturnCodesShareService;
 		this.hash = hash;
 		this.verificationCardSetService = verificationCardSetService;
+		this.identifierValidator = identifierValidator;
 	}
 
 	@PostConstruct
@@ -128,6 +132,8 @@ public class LongVoteCastReturnCodesShareVerifyProcessor {
 		verifyPayloadsConsistency(controlComponenthlVCCPayloads);
 
 		final ContextIds contextIds = controlComponenthlVCCPayloads.get(0).getConfirmationKey().contextIds();
+
+		identifierValidator.validateContextIds(contextIds);
 		final String electionEventId = contextIds.electionEventId();
 		final String verificationCardId = contextIds.verificationCardId();
 		final String verificationCardSetId = contextIds.verificationCardSetId();

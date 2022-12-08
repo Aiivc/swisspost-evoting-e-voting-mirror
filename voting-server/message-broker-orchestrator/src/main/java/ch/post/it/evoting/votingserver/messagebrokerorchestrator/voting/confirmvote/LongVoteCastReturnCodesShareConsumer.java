@@ -31,7 +31,7 @@ public class LongVoteCastReturnCodesShareConsumer {
 	private final CommandFacade commandFacade;
 	private final ObjectMapper objectMapper;
 	private final AggregatorService aggregatorService;
-	private Hash hash;
+	private final Hash hash;
 
 	public LongVoteCastReturnCodesShareConsumer(CommandFacade commandFacade, ObjectMapper objectMapper, AggregatorService aggregatorService,
 			Hash hash) {

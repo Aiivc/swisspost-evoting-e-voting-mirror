@@ -4,23 +4,20 @@
 <nav class="navbar navbar-expand navbar-light bg-accent">
   <div class="container justify-content-end gap-3">
     <div class="navbar-nav">
-      <a
+      <button
           (click)="showFAQ()"
-          [routerLink]=""
           class="btn nav-link navbar__button"
           id="mainHelpButton"
-          tabindex="0"
           type="button"
       >
         <swp-icon name="question-circle"></swp-icon>
         <span>{{ 'common.help' | translate }}</span>
-      </a>
+      </button>
     </div>
 
     <ul
         *ngIf="currentLang$ | async as currentLang"
         class="navbar-nav language-selector"
-        role="group"
         [attr.aria-label]="'common.appLanguage' | translate"
     >
       <li *ngFor="let lang of availableLanguages" class="nav-item">

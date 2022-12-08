@@ -82,9 +82,9 @@ public class AdminBoardUploadService {
 	private PathResolver pathResolver;
 
 	@Value("${CR_URL}")
-	private String apiGateWayURL;
+	private String certificateRegistryURL;
 
-	@Value("${voting.portal.enabled:true}")
+	@Value("${voting.portal.enabled}")
 	private boolean isVotingPortalEnabled;
 
 	@Value("${tenantID}")
@@ -94,6 +94,8 @@ public class AdminBoardUploadService {
 	 * Uploads admin board certificates of all adminBoards pending to synchronize
 	 */
 	public void uploadSynchronizableAdminBoards(final String electionEventId, final PrivateKey requestSigningKey) {
+
+		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
 
 		// query ballot boxes to process
 		final JsonArray adminBoards = getAdminBoardDataToUpload(electionEventId);
@@ -163,12 +165,10 @@ public class AdminBoardUploadService {
 	 */
 	private void uploadCertificate(final String adminBoardId, final String tenantId, final String content, final String certName, final PrivateKey requestSigningKey) {
 
-		checkState(isVotingPortalEnabled, "The voting-portal connection is not enabled.");
-
 		LOGGER.info("Trying to upload Certificate...");
 
 		final Retrofit restAdapter = RestClientService.getInstance()
-				.getRestClientWithInterceptorAndJacksonConverter(apiGateWayURL, requestSigningKey, "SECURE_DATA_MANAGER");
+				.getRestClientWithInterceptorAndJacksonConverter(certificateRegistryURL, requestSigningKey, "SECURE_DATA_MANAGER");
 
 		final CertificateRegistryClient crClient = restAdapter.create(CertificateRegistryClient.class);
 
@@ -208,7 +208,7 @@ public class AdminBoardUploadService {
 	private boolean checkAdminBoardCertificateIsEmpty(final String tenantId, final String name) {
 
 		boolean result = Boolean.TRUE;
-		final WebTarget target = ClientBuilder.newClient().target(apiGateWayURL + ENDPOINT_ADMIN_BOARD_CONTENTS_GET);
+		final WebTarget target = ClientBuilder.newClient().target(certificateRegistryURL + ENDPOINT_ADMIN_BOARD_CONTENTS_GET);
 
 		final Response response = target.resolveTemplate(TENANT_ID_PARAM, tenantId).resolveTemplate(CERTIFICATE_NAME_PARAM, name)
 				.request(MediaType.APPLICATION_JSON).get();

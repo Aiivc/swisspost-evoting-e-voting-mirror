@@ -68,10 +68,10 @@ public class ValidationResource {
 	/**
 	 * Validates a vote by applying the configured rules for a tenant, election event and ballot.
 	 *
-	 * @param electionEventId - election event identifier
+	 * @param trackingId      - the track id to be used for logging purposes.
 	 * @param tenantId        - tenant identifier
+	 * @param electionEventId - election event identifier
 	 * @param vote            - the vote to be validated.
-	 * @param trackId         - the track id to be used for logging purposes.
 	 * @param request         - the http servlet request.
 	 * @return if the validation is successfully performed, returns a response with HTTP status code
 	 * 200. If the validation fails, returns a response with HTTP status code 422 with a

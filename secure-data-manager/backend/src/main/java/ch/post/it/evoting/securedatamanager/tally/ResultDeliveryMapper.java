@@ -8,6 +8,7 @@ import static com.google.common.base.Preconditions.checkNotNull;
 
 import java.math.BigInteger;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +47,7 @@ import ch.post.it.evoting.domain.xmlns.evotingdecrypt.Results;
 /**
  * Maps to {@link Results}.
  */
-public class ResultDeliveryMapper {
+public final class ResultDeliveryMapper {
 
 	private ResultDeliveryMapper() {
 		// static usage only.
@@ -55,41 +56,39 @@ public class ResultDeliveryMapper {
 	/**
 	 * Returns the tally component decrypt output.
 	 *
-	 * @param configuration                                     the configuration of the event.
-	 * @param authorizationAliasToTallyComponentVotesPayloadMap a map with the authorization alias as key, and the related tally component votes
-	 *                                                          payload as value.
+	 * @param configuration                                 the configuration of the event.
+	 * @param authorizationsToTallyComponentVotesPayloadMap a map with the authorization as key, and the related tally component votes payload as
+	 *                                                      value.
 	 * @return the results built with the inputs.
 	 * @throws NullPointerException     if any input is null.
-	 * @throws IllegalArgumentException if the input map does not contain exactly one entry per authorization.
+	 * @throws IllegalArgumentException if the input map contains a non-existing entry of the configuration of the event.
 	 */
 	public static Results toResults(final Configuration configuration,
-			final Map<String, TallyComponentVotesPayload> authorizationAliasToTallyComponentVotesPayloadMap) {
+			final Map<AuthorizationType, TallyComponentVotesPayload> authorizationsToTallyComponentVotesPayloadMap) {
 
 		checkNotNull(configuration);
-		checkNotNull(authorizationAliasToTallyComponentVotesPayloadMap);
+		checkNotNull(authorizationsToTallyComponentVotesPayloadMap);
 
-		final List<AuthorizationType> authorizations = configuration.getAuthorizations().getAuthorization();
+		final List<String> allAuthorizationIdentifications = configuration.getAuthorizations().getAuthorization().stream().parallel()
+				.map(AuthorizationType::getAuthorizationIdentification)
+				.toList();
 
-		checkArgument(authorizations.size() == authorizationAliasToTallyComponentVotesPayloadMap.size(),
-				"There must be exactly the same number of authorizations as tally component votes payload mappings.");
-
-		checkArgument(authorizations.stream()
-				.allMatch(authorizationType -> {
-					final String authorizationAlias = authorizationType.getAuthorizationAlias();
-
-					return authorizationAliasToTallyComponentVotesPayloadMap.get(authorizationAlias) != null;
-				}), "There must be an existing tally component votes payload mapping for each authorization.");
+		checkArgument(authorizationsToTallyComponentVotesPayloadMap.entrySet().stream().parallel()
+						.allMatch(entry -> allAuthorizationIdentifications.contains(entry.getKey().getAuthorizationIdentification())),
+				"There must be an existing matching authorization in the configuration for each tally component votes payload.");
 
 		final ContestType contest = configuration.getContest();
 		final String contestIdentification = contest.getContestIdentification();
-		final int castBallots = authorizationAliasToTallyComponentVotesPayloadMap.values().stream()
+		final int castBallots = authorizationsToTallyComponentVotesPayloadMap.values().stream()
+				.parallel()
 				.map(TallyComponentVotesPayload::getVotes)
 				.mapToInt(List::size)
-				.sum();
+				.reduce(0, Math::addExact);
 
-		final List<BallotBoxType> ballotBoxes = authorizations.stream()
-				.map(authorizationType -> toBallotBoxType(authorizationType, contest,
-						authorizationAliasToTallyComponentVotesPayloadMap.get(authorizationType.getAuthorizationAlias())))
+		final List<BallotBoxType> ballotBoxes = authorizationsToTallyComponentVotesPayloadMap.entrySet().stream()
+				.parallel()
+				.sorted(Comparator.comparing(entry -> entry.getKey().getAuthorizationName()))
+				.map(entry -> toBallotBoxType(entry.getKey(), contest, entry.getValue()))
 				.toList();
 
 		final Results results = new Results();
@@ -183,7 +182,8 @@ public class ResultDeliveryMapper {
 
 		int currentWriteInIndex = 0;
 		for (final String answer : listOfActualSelectedVotingOptionsPerVoter) {
-			final AnswerAdditionalInformation answerAdditionalInformation = getAnswerAdditionalInformation(contestType, domainOfInfluencesOfBallotBox, answer);
+			final AnswerAdditionalInformation answerAdditionalInformation = getAnswerAdditionalInformation(contestType, domainOfInfluencesOfBallotBox,
+					answer);
 
 			switch (answerAdditionalInformation.type) {
 			case VOTE_IDENTIFICATION -> {

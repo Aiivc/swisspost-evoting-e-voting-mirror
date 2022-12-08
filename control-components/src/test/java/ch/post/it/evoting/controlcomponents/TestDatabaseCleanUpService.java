@@ -17,6 +17,9 @@ public class TestDatabaseCleanUpService {
 	private ElectionContextRepository electionContextRepository;
 
 	@Autowired
+	private SetupComponentPublicKeysRepository setupComponentPublicKeysRepository;
+
+	@Autowired
 	private CcrjReturnCodesKeysRepository ccrjReturnCodesKeysRepository;
 
 	@Autowired
@@ -52,6 +55,7 @@ public class TestDatabaseCleanUpService {
 		verificationCardSetRepository.deleteAll();
 		ccrjReturnCodesKeysRepository.deleteAll();
 		ccmjElectionKeysRepository.deleteAll();
+		setupComponentPublicKeysRepository.deleteAll();
 		electionContextRepository.deleteAll();
 		electionEventRepository.deleteAll();
 	}

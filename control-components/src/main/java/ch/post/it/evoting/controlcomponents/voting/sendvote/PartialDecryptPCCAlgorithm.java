@@ -44,6 +44,9 @@ public class PartialDecryptPCCAlgorithm {
 
 	/**
 	 * Strips the partial Choice Return Codes' encryption layer.
+	 * <p>
+	 * By contract the context ids are verified prior to calling this method.
+	 * </p>
 	 *
 	 * @param context the {@link DecryptPCCContext} containing necessary ids and group.
 	 * @param input   the {@link PartialDecryptPCCInput} containing all needed inputs. Non-null.

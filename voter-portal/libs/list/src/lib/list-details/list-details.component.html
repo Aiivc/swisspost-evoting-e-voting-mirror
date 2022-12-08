@@ -2,7 +2,7 @@
   (c) Copyright 2022 Swiss Post Ltd.
 -->
 <p
-    class="list--name m-0"
+    class="list--name mb-1 fw-normal"
     [ngClass]="headingClass"
     [attr.role]="headingLevel ? 'heading' : null"
     [attr.aria-level]="headingLevel"
@@ -14,6 +14,6 @@
   </span>
 </p>
 
-<ul *ngIf="showAllDetails && listDetails.length" class="list--details list-unstyled text-muted mt-1 mb-0">
+<ul *ngIf="showAllDetails && listDetails.length" class="list--details list-unstyled text-dark text-opacity-75 mb-0">
   <li *ngFor="let detail of listDetails">{{ detail }}</li>
 </ul>

@@ -19,13 +19,12 @@ import org.springframework.stereotype.Service;
 
 import com.google.common.base.Preconditions;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.Ballot;
-import ch.post.it.evoting.cryptoprimitives.domain.election.CombinedCorrectnessInformation;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ControlComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
-import ch.post.it.evoting.cryptoprimitives.domain.election.PrimesMappingTable;
+import ch.post.it.evoting.cryptoprimitives.domain.election.SetupComponentPublicKeys;
 import ch.post.it.evoting.cryptoprimitives.domain.election.VerificationCardSetContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.returncodes.SignedPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.Alias;
 import ch.post.it.evoting.cryptoprimitives.domain.signature.CryptoPrimitivesSignature;
@@ -40,11 +39,7 @@ import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.SchnorrProof;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
 import ch.post.it.evoting.domain.configuration.ElectoralBoardHashesPayload;
 import ch.post.it.evoting.securedatamanager.ElectoralBoardHashesPayloadService;
-import ch.post.it.evoting.securedatamanager.configuration.setupvoting.BallotConfigService;
-import ch.post.it.evoting.securedatamanager.services.application.exception.ResourceNotFoundException;
 import ch.post.it.evoting.securedatamanager.services.application.service.ElectionEventService;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.ballotbox.BallotBoxRepository;
-import ch.post.it.evoting.securedatamanager.services.infrastructure.votingcardset.VotingCardSetRepository;
 
 @Service
 @ConditionalOnProperty("role.isConfig")
@@ -53,17 +48,20 @@ public class ElectoralBoardPersistenceService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(ElectoralBoardPersistenceService.class);
 
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final ElectionEventService electionEventService;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig;
 	private final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService;
 
 	public ElectoralBoardPersistenceService(
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final ElectionEventService electionEventService,
 			@Qualifier("keystoreServiceSdmConfig")
 			final SignatureKeystore<Alias> signatureKeystoreServiceSdmConfig,
 			final ElectoralBoardHashesPayloadService electoralBoardHashesPayloadService) {
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.electionEventService = electionEventService;
 		this.signatureKeystoreServiceSdmConfig = signatureKeystoreServiceSdmConfig;
 		this.electoralBoardHashesPayloadService = electoralBoardHashesPayloadService;
@@ -106,12 +104,17 @@ public class ElectoralBoardPersistenceService {
 		final LocalDateTime startTime = electionEventService.getDateFrom(electionEventId);
 		final LocalDateTime finishTime = electionEventService.getDateTo(electionEventId);
 
-		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, verificationCardSetContexts,
-				controlComponentPublicKeys, electoralBoardPublicKey, electoralBoardSchnorrProofs, electionPublicKey,
-				choiceReturnCodesEncryptionPublicKey, startTime, finishTime);
+		final ElectionEventContext electionEventContext = new ElectionEventContext(electionEventId, verificationCardSetContexts, startTime,
+				finishTime);
 		final ElectionEventContextPayload electionEventContextPayload = createElectionEventContextPayload(electionPublicKey.getGroup(),
 				electionEventContext);
 		electionEventContextPayloadService.save(electionEventContextPayload);
+
+		final SetupComponentPublicKeys setupComponentPublicKeys = new SetupComponentPublicKeys(controlComponentPublicKeys, electoralBoardPublicKey,
+				electoralBoardSchnorrProofs, electionPublicKey, choiceReturnCodesEncryptionPublicKey);
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = createSetupComponentPublicKeysPayload(electionPublicKey.getGroup(),
+				electionEventId, setupComponentPublicKeys);
+		setupComponentPublicKeysPayloadService.save(setupComponentPublicKeysPayload);
 
 		LOGGER.info("Election event context payload successfully persisted. [electionEventId: {}]", electionEventId);
 	}
@@ -131,13 +134,27 @@ public class ElectoralBoardPersistenceService {
 		final String electionEventId = electionEventContext.electionEventId();
 		final ElectionEventContextPayload electionEventContextPayload = new ElectionEventContextPayload(group, electionEventContext);
 
-		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+		final Hashable additionalContextData = ChannelSecurityContextData.electionEventContext(electionEventId);
 
 		final CryptoPrimitivesSignature electionEventContextPayloadSignature = getPayloadSignature(electionEventContextPayload,
 				additionalContextData);
 		electionEventContextPayload.setSignature(electionEventContextPayloadSignature);
 
 		return electionEventContextPayload;
+	}
+
+	private SetupComponentPublicKeysPayload createSetupComponentPublicKeysPayload(final GqGroup group, final String electionEventId,
+			final SetupComponentPublicKeys setupComponentPublicKeys) {
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = new SetupComponentPublicKeysPayload(group, electionEventId,
+				setupComponentPublicKeys);
+
+		final Hashable additionalContextData = ChannelSecurityContextData.setupComponentPublicKeys(electionEventId);
+
+		final CryptoPrimitivesSignature electionEventContextPayloadSignature = getPayloadSignature(setupComponentPublicKeysPayload,
+				additionalContextData);
+		setupComponentPublicKeysPayload.setSignature(electionEventContextPayloadSignature);
+
+		return setupComponentPublicKeysPayload;
 	}
 
 	private CryptoPrimitivesSignature getPayloadSignature(final SignedPayload payload, final Hashable additionalContextData) {

@@ -72,7 +72,6 @@ public class ElectionEventDataGeneratorService {
 	private final String servicesCaCertificateProperties;
 	private final String electionCaCertificateProperties;
 	private final String credentialsCaCertificateProperties;
-	private final String authoritiesCaCertificateProperties;
 	private final String authTokenSignerCertificateProperties;
 
 	public ElectionEventDataGeneratorService(final ElectionEventRepository electionEventRepository, final PathResolver pathResolver,
@@ -88,8 +87,6 @@ public class ElectionEventDataGeneratorService {
 			final String electionCaCertificateProperties,
 			@Value("${credentials.ca.certificate.properties}")
 			final String credentialsCaCertificateProperties,
-			@Value("${authorities.ca.certificate.properties}")
-			final String authoritiesCaCertificateProperties,
 			@Value("${auth.token.signer.certificate.properties}")
 			final String authTokenSignerCertificateProperties) {
 		this.electionEventRepository = electionEventRepository;
@@ -103,7 +100,6 @@ public class ElectionEventDataGeneratorService {
 		this.servicesCaCertificateProperties = servicesCaCertificateProperties;
 		this.electionCaCertificateProperties = electionCaCertificateProperties;
 		this.credentialsCaCertificateProperties = credentialsCaCertificateProperties;
-		this.authoritiesCaCertificateProperties = authoritiesCaCertificateProperties;
 		this.authTokenSignerCertificateProperties = authTokenSignerCertificateProperties;
 	}
 
@@ -225,7 +221,6 @@ public class ElectionEventDataGeneratorService {
 		LOGGER.info(" {}", servicesCaCertificateProperties);
 		LOGGER.info(" {}", electionCaCertificateProperties);
 		LOGGER.info(" {}", credentialsCaCertificateProperties);
-		LOGGER.info(" {}", authoritiesCaCertificateProperties);
 		LOGGER.info(" {}", authTokenSignerCertificateProperties);
 
 		final CreateElectionEventCertificatePropertiesContainer createElectionEventCertificateProperties = new CreateElectionEventCertificatePropertiesContainer();
@@ -233,13 +228,11 @@ public class ElectionEventDataGeneratorService {
 		final Properties loadedServicesCaCertificatePropertiesAsString = getCertificateParameters(servicesCaCertificateProperties);
 		final Properties loadedElectionCaCertificatePropertiesAsString = getCertificateParameters(electionCaCertificateProperties);
 		final Properties loadedCredentialsCaCertificatePropertiesAsString = getCertificateParameters(credentialsCaCertificateProperties);
-		final Properties loadedAuthoritiesCaCertificatePropertiesAsString = getCertificateParameters(authoritiesCaCertificateProperties);
 
 		final Properties loadedAuthTokenSignerCertificatePropertiesAsString = getCertificateParameters(authTokenSignerCertificateProperties);
 
 		final Map<String, Properties> configProperties = new HashMap<>();
 		configProperties.put("electioneventca", loadedElectionCaCertificatePropertiesAsString);
-		configProperties.put("authoritiesca", loadedAuthoritiesCaCertificatePropertiesAsString);
 		configProperties.put("servicesca", loadedServicesCaCertificatePropertiesAsString);
 		configProperties.put("credentialsca", loadedCredentialsCaCertificatePropertiesAsString);
 

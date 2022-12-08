@@ -9,9 +9,10 @@ import {
 } from '@angular/core/testing';
 import {RouterTestingModule} from '@angular/router/testing';
 import {MockStore, provideMockStore} from '@ngrx/store/testing';
+import { ParagraphsDirective } from '../../../../shared/ui/src/lib/paragraphs/paragraphs.directive';
 import {ReviewComponent} from './review.component';
 import {TranslateTestingModule} from 'ngx-translate-testing';
-import {MockComponent, MockProvider} from 'ng-mocks';
+import { MockComponent, MockDirective, MockProvider } from 'ng-mocks';
 import {ReviewContestContainerComponent} from '../review-contest-container/review-contest-container.component';
 import '@angular/localize/init';
 import {IconComponent} from '@swiss-post/shared/icons';
@@ -80,6 +81,7 @@ describe('ReviewComponent', () => {
         MockComponent(ReviewContestContainerComponent),
         MockComponent(IconComponent),
         MockComponent(BackendErrorComponent),
+        MockDirective(ParagraphsDirective)
       ],
       imports: [
         RouterTestingModule.withRoutes([

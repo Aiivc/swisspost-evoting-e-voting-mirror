@@ -11,22 +11,9 @@ import java.util.Properties;
 public class CreateVotingCardSetCertificatePropertiesContainer {
 
 	/**
-	 * Properties needed for the creation of the Verification Card Set certificate.
-	 */
-	private Properties verificationCardSetCertificateProperties;
-
-	/**
 	 * Properties needed for the creation of the Credential Authentication certificate.
 	 */
 	private Properties credentialAuthCertificateProperties;
-
-	public Properties getVerificationCardSetCertificateProperties() {
-		return verificationCardSetCertificateProperties;
-	}
-
-	public void setVerificationCardSetCertificateProperties(final Properties verificationCardSetCertificateProperties) {
-		this.verificationCardSetCertificateProperties = verificationCardSetCertificateProperties;
-	}
 
 	public Properties getCredentialAuthCertificateProperties() {
 		return credentialAuthCertificateProperties;

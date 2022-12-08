@@ -26,6 +26,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
+import ch.post.it.evoting.cryptoprimitives.domain.mixnet.SetupComponentPublicKeysPayload;
 import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.InvalidPayloadSignatureException;
 import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
@@ -33,6 +34,7 @@ import ch.post.it.evoting.securedatamanager.commons.Constants;
 import ch.post.it.evoting.securedatamanager.commons.PathResolver;
 import ch.post.it.evoting.securedatamanager.config.commons.utils.JsonUtils;
 import ch.post.it.evoting.securedatamanager.configuration.ElectionEventContextPayloadService;
+import ch.post.it.evoting.securedatamanager.configuration.SetupComponentPublicKeysPayloadService;
 import ch.post.it.evoting.securedatamanager.configuration.setupvoting.SetupComponentVerificationCardKeystoresPayloadService;
 import ch.post.it.evoting.securedatamanager.services.application.exception.DatabaseException;
 import ch.post.it.evoting.securedatamanager.services.domain.model.status.Status;
@@ -59,6 +61,7 @@ public class ElectoralAuthoritiesUploadService {
 	private final PathResolver pathResolver;
 	private final ElectionEventRepository electionEventRepository;
 	private final ElectionEventContextPayloadService electionEventContextPayloadService;
+	private final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService;
 	private final VotingCardSetRepository votingCardSetRepository;
 	private final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService;
 
@@ -67,6 +70,7 @@ public class ElectoralAuthoritiesUploadService {
 			final PathResolver pathResolver,
 			final ElectionEventRepository electionEventRepository,
 			final ElectionEventContextPayloadService electionEventContextPayloadService,
+			final SetupComponentPublicKeysPayloadService setupComponentPublicKeysPayloadService,
 			final VotingCardSetRepository votingCardSetRepository,
 			final SetupComponentVerificationCardKeystoresPayloadService setupComponentVerificationCardKeystoresPayloadService) {
 		this.electoralAuthorityRepository = electoralAuthorityRepository;
@@ -74,6 +78,7 @@ public class ElectoralAuthoritiesUploadService {
 		this.pathResolver = pathResolver;
 		this.electionEventRepository = electionEventRepository;
 		this.electionEventContextPayloadService = electionEventContextPayloadService;
+		this.setupComponentPublicKeysPayloadService = setupComponentPublicKeysPayloadService;
 		this.votingCardSetRepository = votingCardSetRepository;
 		this.setupComponentVerificationCardKeystoresPayloadService = setupComponentVerificationCardKeystoresPayloadService;
 	}
@@ -133,6 +138,7 @@ public class ElectoralAuthoritiesUploadService {
 			}
 
 			uploadElectionEventContextData(electionEventId);
+			uploadSetupComponentPublicKeysData(electionEventId);
 			uploadSetupComponentVerificationCardKeystoresPayloads(electionEventId);
 		}
 
@@ -187,6 +193,26 @@ public class ElectoralAuthoritiesUploadService {
 		checkState(isUploaded, "Request for uploading election event context failed. [electionEventId: %s]", electionEventId);
 
 		LOGGER.info("Successfully uploaded election event context payload. [electionEventId: {}]", electionEventId);
+	}
+
+	/**
+	 * Uploads the setup component public keys payload to the vote verification.
+	 *
+	 * @param electionEventId the election event id.
+	 * @throws IllegalStateException            if an error occurred while verifying the signature of the setup component public keys payload or the
+	 *                                          request for uploading the setup component public keys failed.
+	 * @throws InvalidPayloadSignatureException if the signature of the setup component public keys payload is invalid.
+	 */
+	private void uploadSetupComponentPublicKeysData(final String electionEventId) {
+
+		LOGGER.info("Uploading setup component public keys payload... [electionEventId: {}]", electionEventId);
+
+		final SetupComponentPublicKeysPayload setupComponentPublicKeysPayload = setupComponentPublicKeysPayloadService.load(electionEventId);
+
+		final boolean isUploaded = electoralAuthorityUploadRepository.uploadSetupComponentPublicKeysData(setupComponentPublicKeysPayload);
+		checkState(isUploaded, "Request for uploading setup component public keys failed. [electionEventId: %s]", electionEventId);
+
+		LOGGER.info("Successfully uploaded setup component public keys payload. [electionEventId: {}]", electionEventId);
 	}
 
 	private boolean uploadAuthenticationContextData(final String electionEventId, final String adminBoardId) throws IOException {

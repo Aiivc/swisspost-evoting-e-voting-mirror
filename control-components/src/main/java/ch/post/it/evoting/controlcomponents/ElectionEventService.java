@@ -33,6 +33,13 @@ public class ElectionEventService {
 	}
 
 	@Transactional
+	public boolean exists(final String electionEventId) {
+		validateUUID(electionEventId);
+
+		return electionEventRepository.existsByElectionEventId(electionEventId);
+	}
+
+	@Transactional
 	public ElectionEventEntity getElectionEventEntity(final String electionEventId) {
 		validateUUID(electionEventId);
 

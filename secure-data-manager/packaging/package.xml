@@ -11,32 +11,42 @@
 		<!-- electron executable -->
 		<fileSet>
 			<directory>${project.build.directory}/install/win64</directory>
-			<outputDirectory>win64</outputDirectory>
+			<outputDirectory/>
 		</fileSet>
 		<!-- sdm & sdmConfig folder -->
 		<fileSet>
 			<directory>${project.build.directory}/install/sdm</directory>
-			<outputDirectory>win64/sdm</outputDirectory>
+			<outputDirectory>sdm</outputDirectory>
 		</fileSet>
 		<fileSet>
 			<directory>${project.build.directory}/install/langs</directory>
-			<outputDirectory>win64/sdm/langs</outputDirectory>
+			<outputDirectory>sdm/langs</outputDirectory>
 		</fileSet>
 		<fileSet>
 			<directory>${project.build.directory}/install/unpackedConfigEngine/properties</directory>
 			<excludes>
 				<exclude>springConfig*</exclude>
 			</excludes>
-			<outputDirectory>win64/sdm/sdmConfig/certificateProperties</outputDirectory>
+			<outputDirectory>sdm/sdmConfig/certificateProperties</outputDirectory>
 		</fileSet>
 		<!-- OpenJDK jre -->
 		<fileSet>
 			<directory>${project.build.directory}/install/OpenJDK-win64</directory>
-			<outputDirectory>win64</outputDirectory>
+			<excludes>
+				<exclude>${openjdk-jre.version}/conf/security/java.security</exclude>
+			</excludes>
+			<outputDirectory/>
+		</fileSet>
+		<fileSet>
+			<directory>${project.basedir}/../../security/windows</directory>
+			<includes>
+				<include>java.security</include>
+			</includes>
+			<outputDirectory>${openjdk-jre.version}/conf/security</outputDirectory>
 		</fileSet>
 		<fileSet>
 			<directory>${project.basedir}/resources</directory>
-			<outputDirectory>win64</outputDirectory>
+			<outputDirectory/>
 			<includes>
 				<include>application.properties</include>
 			</includes>
@@ -51,7 +61,7 @@
 		</fileSet>
 		<fileSet>
 			<directory>${project.basedir}/resources</directory>
-			<outputDirectory>win64</outputDirectory>
+			<outputDirectory/>
 			<filtered>true</filtered>
 			<includes>
 				<include>backend-server.bat</include>

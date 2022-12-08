@@ -112,6 +112,11 @@ public class ElectionEventRepository extends AbstractEntityRepository {
 		return JsonUtils.getJsonObject(getElectionEventJson(electionEventId)).getString(JsonConstants.DATE_TO);
 	}
 
+	public boolean exists(final String electionEventId) {
+		validateUUID(electionEventId);
+		return listIds().contains(electionEventId);
+	}
+
 	private String getElectionEventJson(final String electionEventId) {
 		final String electionEventJson = find(electionEventId);
 		if (electionEventJson == null) {

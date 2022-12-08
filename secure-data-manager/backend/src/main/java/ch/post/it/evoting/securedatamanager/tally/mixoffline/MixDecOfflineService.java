@@ -32,6 +32,8 @@ import ch.post.it.evoting.cryptoprimitives.math.GqGroup;
 import ch.post.it.evoting.cryptoprimitives.math.GroupVector;
 import ch.post.it.evoting.cryptoprimitives.signing.SignatureKeystore;
 import ch.post.it.evoting.domain.ChannelSecurityContextData;
+import ch.post.it.evoting.securedatamanager.services.application.service.IdentifierValidationService;
+import ch.post.it.evoting.securedatamanager.tally.EncryptionParametersTallyService;
 
 /**
  * Handles the mixing and decryption step of the offline mixing.
@@ -43,16 +45,22 @@ public class MixDecOfflineService {
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecOfflineService.class);
 
 	private final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository;
+	private final EncryptionParametersTallyService encryptionParametersTallyService;
 	private final MixDecOfflineAlgorithm mixDecOfflineAlgorithm;
 	private final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally;
+	private final IdentifierValidationService identifierValidationService;
 
 	public MixDecOfflineService(final TallyComponentShufflePayloadFileRepository tallyComponentShufflePayloadFileRepository,
+			final EncryptionParametersTallyService encryptionParametersTallyService,
 			final MixDecOfflineAlgorithm mixDecOfflineAlgorithm,
 			@Qualifier("keystoreServiceSdmTally")
-			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally) {
+			final SignatureKeystore<Alias> signatureKeystoreServiceSdmTally,
+			final IdentifierValidationService identifierValidationService) {
 		this.tallyComponentShufflePayloadFileRepository = tallyComponentShufflePayloadFileRepository;
+		this.encryptionParametersTallyService = encryptionParametersTallyService;
 		this.mixDecOfflineAlgorithm = mixDecOfflineAlgorithm;
 		this.signatureKeystoreServiceSdmTally = signatureKeystoreServiceSdmTally;
+		this.identifierValidationService = identifierValidationService;
 	}
 
 	/**
@@ -74,6 +82,8 @@ public class MixDecOfflineService {
 		validateUUID(electionEventId);
 		validateUUID(ballotId);
 		validateUUID(ballotBoxId);
+		identifierValidationService.validateBallotBoxRelatedIds(electionEventId, ballotBoxId);
+		identifierValidationService.validateBallotId(ballotId, ballotBoxId);
 		checkNotNull(lastNodePayload);
 		checkArgument(numberOfAllowedWriteInsPlusOne >= 1, "The number of allowed write-ins + 1 must be at least 1.");
 
@@ -85,13 +95,20 @@ public class MixDecOfflineService {
 		electoralBoardMembersPasswords.forEach(pw -> Arrays.fill(pw, '0'));
 
 		LOGGER.info("Mixing and decrypting. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
-		final GqGroup encryptionGroup = lastNodePayload.getEncryptionGroup();
+		final GqGroup encryptionGroup = encryptionParametersTallyService.loadEncryptionGroup(electionEventId);
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> ciphertexts = lastNodePayload.getVerifiableDecryptions().getCiphertexts();
+
+		final MixDecOfflineContext mixDecOfflineContext = new MixDecOfflineContext.Builder()
+				.setEncryptionGroup(encryptionGroup)
+				.setElectionEventId(electionEventId)
+				.setBallotBoxId(ballotBoxId)
+				.setNumberOfAllowedWriteInsPlusOne(numberOfAllowedWriteInsPlusOne)
+				.build();
+		final MixDecOfflineInput mixDecOfflineInput = new MixDecOfflineInput(ciphertexts, passwords);
 
 		final Instant start = Instant.now();
 
-		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm.mixDecOffline(electionEventId, ballotBoxId,
-				numberOfAllowedWriteInsPlusOne, ciphertexts, passwords);
+		final MixDecOfflineOutput mixDecOfflineOutput = mixDecOfflineAlgorithm.mixDecOffline(mixDecOfflineContext, mixDecOfflineInput);
 		LOGGER.info("Ballot box mixed and decrypted. [electionEventId: {}, ballotId: {}, ballotBoxId: {}, duration: {}]", electionEventId, ballotId,
 				ballotBoxId, Duration.between(start, Instant.now()));
 

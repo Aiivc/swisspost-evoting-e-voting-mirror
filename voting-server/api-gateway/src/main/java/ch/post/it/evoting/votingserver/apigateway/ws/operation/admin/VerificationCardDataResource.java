@@ -5,7 +5,7 @@ package ch.post.it.evoting.votingserver.apigateway.ws.operation.admin;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 
-import java.io.InputStream;
+import java.io.UncheckedIOException;
 
 import javax.ejb.Stateless;
 import javax.ejb.TransactionAttribute;
@@ -26,10 +26,14 @@ import javax.ws.rs.core.Response;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import ch.post.it.evoting.domain.configuration.SetupComponentVerificationCardKeystoresPayload;
 import ch.post.it.evoting.votingserver.apigateway.services.infrastructure.remote.admin.VoteVerificationAdminClient;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactory;
 import ch.post.it.evoting.votingserver.apigateway.ws.proxy.XForwardedForFactoryImpl;
-import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.InputStreamTypedOutput;
+import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.ChunkedRequestBodyCreator;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RestClientInterceptor;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitConsumer;
 import ch.post.it.evoting.votingserver.commons.infrastructure.remote.client.RetrofitException;
@@ -52,13 +56,15 @@ public class VerificationCardDataResource {
 
 	private final TrackIdGenerator trackIdGenerator;
 	private final VoteVerificationAdminClient voteVerificationAdminClient;
+	private final ObjectMapper objectMapper;
 	private final XForwardedForFactory xForwardedForFactory = XForwardedForFactoryImpl.getInstance();
 
 	@Inject
 	VerificationCardDataResource(final TrackIdGenerator trackIdGenerator,
-			final VoteVerificationAdminClient voteVerificationAdminClient) {
+			final VoteVerificationAdminClient voteVerificationAdminClient, final ObjectMapper objectMapper) {
 		this.trackIdGenerator = trackIdGenerator;
 		this.voteVerificationAdminClient = voteVerificationAdminClient;
+		this.objectMapper = objectMapper;
 	}
 
 	@POST
@@ -71,7 +77,7 @@ public class VerificationCardDataResource {
 			@PathParam(QUERY_PARAMETER_VERIFICATION_CARD_SET_ID)
 			final String verificationCardSetId,
 			@NotNull
-			final InputStream setupComponentVerificationCardKeystoresPayload,
+			final SetupComponentVerificationCardKeystoresPayload setupComponentVerificationCardKeystoresPayload,
 			@HeaderParam(RestClientInterceptor.HEADER_ORIGINATOR)
 			final String originator,
 			@HeaderParam(RestClientInterceptor.HEADER_SIGNATURE)
@@ -84,7 +90,16 @@ public class VerificationCardDataResource {
 
 		final String xForwardedFor = xForwardedForFactory.newXForwardedFor(request);
 		final String trackingId = trackIdGenerator.generate();
-		final RequestBody body = new InputStreamTypedOutput(MediaType.APPLICATION_JSON, setupComponentVerificationCardKeystoresPayload);
+
+		final RequestBody body;
+		try {
+			body = ChunkedRequestBodyCreator.forJsonPayload(objectMapper.writeValueAsBytes(setupComponentVerificationCardKeystoresPayload));
+		} catch (final JsonProcessingException e) {
+			throw new UncheckedIOException(
+					String.format(
+							"Failed to serialize SetupComponentVerificationCardKeystoresPayload. [electionEventId: %s, verificationCardSetId: %s]",
+							electionEventId, verificationCardSetId), e);
+		}
 
 		try {
 			RetrofitConsumer.processResponse(

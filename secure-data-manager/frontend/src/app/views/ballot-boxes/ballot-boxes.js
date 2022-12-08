@@ -791,9 +791,9 @@ export default angular
 			return check ? selectBallotBoxText : '';
 		};
 
-		$scope.getTextTallyFilesGeneration= function () {
+		$scope.getTextTallyFilesGeneration = function () {
 			const text = gettextCatalog.getString(TALLY_FILES_GENERATION_BUTTON_MSG_ID);
-			const check = $scope.areAllBallotBoxesReadyForTallyFilesGeneration();
+			const check = $scope.areSomeBallotBoxesReadyForTallyFilesGeneration();
 			return check ? '' : text;
 		};
 
@@ -820,21 +820,17 @@ export default angular
 			return val === 'true' ? ballotBoxTestDesc : ballotBoxRegularDesc;
 		};
 
-		$scope.areAllBallotBoxesReadyForTallyFilesGeneration = function () {
+		$scope.areSomeBallotBoxesReadyForTallyFilesGeneration = function () {
 			const isDecryptedAndSynchronized = (box) => box.status === 'DECRYPTED' && box.synchronized === 'true';
 			if ($scope.ballotBoxes) {
-				return $scope.ballotBoxes.result.every(isDecryptedAndSynchronized)
+				return $scope.ballotBoxes.result.some(isDecryptedAndSynchronized);
 			}
 			return false;
 		};
 
 		$scope.generateTallyFiles = function () {
-			$mdToast.show(
-				toastCustom.topCenter(
-					gettextCatalog.getString(TALLY_FILES_GENERATION_STARTED_MSG_ID),
-					'success',
-				),
-			);
+
+			$mdToast.show(toastCustom.topCenter(gettextCatalog.getString(TALLY_FILES_GENERATION_STARTED_MSG_ID), 'success'));
 
 			const url =
 				endpoints.host() +
@@ -844,21 +840,15 @@ export default angular
 			$http
 				.post(url)
 				.then(function () {
-					$mdToast.show(
-						toastCustom.topCenter(
-							gettextCatalog.getString(TALLY_FILES_GENERATED_MSG_ID),
-							'success',
-						),
-					);
+					$mdToast.show(toastCustom.topCenter(gettextCatalog.getString(TALLY_FILES_GENERATED_MSG_ID), 'success'));
 				})
 				.catch(function (e) {
 					$mdToast.show(
 						toastCustom.topCenter(
 							`${gettextCatalog.getString(TALLY_FILES_MSG_ID)}: 
 							${gettextCatalog.getString(CONTACT_SUPPORT_MSG_ID)}. ${gettextCatalog.getString(ERROR_CODE_MSG_ID)}: 
-							${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`
-							, 'error'
-						),
+							${e.data.error}, ${gettextCatalog.getString(ErrorsDict(e.data.error))}`, 'error'
+						)
 					);
 				});
 		}

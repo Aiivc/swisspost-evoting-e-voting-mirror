@@ -35,8 +35,7 @@ public class RestClientConnectionManager {
 	private static final Logger LOGGER = LoggerFactory.getLogger(RestClientConnectionManager.class);
 	private static final KeystorePasswordsReaderFactory KEYSTORE_PASSWORDS_READER_FACTORY = new KeystorePasswordsReaderFactory();
 	private static final KeystoreReader KEYSTORE_READER = new KeystoreReaderFactory().getInstance();
-	private static final OkHttpClient okHttpClient = null;
-	private static final OkHttpClient okHttpClientWithInterceptor = null;
+
 	private static RestClientConnectionManager instance = null;
 
 	private RestClientConnectionManager() {
@@ -63,11 +62,11 @@ public class RestClientConnectionManager {
 	 * @return a HTTP Rest Client for making rest calls to a server.
 	 */
 	public Retrofit getRestClient(String url) {
-		return createRestClient(url, false, okHttpClient, null, null, false);
+		return createRestClient(url, false, null, null, false);
 	}
 
 	public Retrofit getRestClientWithJacksonConverter(String url) {
-		return createRestClient(url, false, okHttpClient, null, null, true);
+		return createRestClient(url, false, null, null, true);
 	}
 
 	/**
@@ -82,7 +81,7 @@ public class RestClientConnectionManager {
 	 * @return a HTTP Rest Client for making rest calls to a server.
 	 */
 	public Retrofit getRestClientWithInterceptor(final String url, final PrivateKey privateKey, NodeIdentifier nodeIdentifier) {
-		return createRestClient(url, true, okHttpClientWithInterceptor, privateKey, nodeIdentifier, false);
+		return createRestClient(url, true, privateKey, nodeIdentifier, false);
 	}
 
 	/**
@@ -99,7 +98,7 @@ public class RestClientConnectionManager {
 	 */
 	public Retrofit getRestClientWithInterceptorAndJacksonConverter(final String url, final PrivateKey privateKey,
 			final NodeIdentifier nodeIdentifier) {
-		return createRestClient(url, true, okHttpClientWithInterceptor, privateKey, nodeIdentifier, true);
+		return createRestClient(url, true, privateKey, nodeIdentifier, true);
 	}
 
 	/**
@@ -118,20 +117,17 @@ public class RestClientConnectionManager {
 		return this.getRestClientWithInterceptor(url, privateKey, nodeIdentifier);
 	}
 
-	private Retrofit createRestClient(String url, boolean withInterceptor, OkHttpClient client, PrivateKey privateKey, NodeIdentifier nodeIdentifier,
+	private Retrofit createRestClient(String url, boolean withInterceptor, PrivateKey privateKey, NodeIdentifier nodeIdentifier,
 			final boolean useJacksonConverter) {
 
 		// Check if the client is already created, if not, then initialize it.
-		OkHttpClient restClient = client;
 
-		if (restClient == null) {
-			LOGGER.debug("A new RestClient has been created.");
-			restClient = new OkHttpClient();
+		LOGGER.debug("A new RestClient has been created.");
+		OkHttpClient restClient = new OkHttpClient();
 
-			if (withInterceptor) {
-				LOGGER.debug("A signature will be included in all requests header.");
-				restClient = new OkHttpClient.Builder().addInterceptor(new RestClientInterceptor(privateKey, nodeIdentifier)).build();
-			}
+		if (withInterceptor) {
+			LOGGER.debug("A signature will be included in all requests header.");
+			restClient = new OkHttpClient.Builder().addInterceptor(new RestClientInterceptor(privateKey, nodeIdentifier)).build();
 		}
 
 		LOGGER.debug("A non SSL RestClient has been served.");

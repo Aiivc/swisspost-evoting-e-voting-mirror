@@ -53,8 +53,6 @@ public final class Constants {
 
 	public static final String CONFIG_FILE_NAME_AUTH_VOTER_DATA = "authenticationVoterData.json";
 
-	public static final String CONFIG_FILE_NAME_AUTHORITIESCA_PEM = "authoritiesca.pem";
-
 	public static final String CONFIG_FILE_NAME_BALLOT_JSON = "ballot.json";
 
 	public static final String CONFIG_FILE_NAME_ELECTION_INFORMATION_DOWNLOADED_BALLOT_BOX = "downloadedBallotBox.csv";
@@ -80,6 +78,8 @@ public final class Constants {
 	public static final String CONFIG_FILE_NAME_PREFIX_CONTROL_COMPONENT_PUBLIC_KEYS_PAYLOAD = "controlComponentPublicKeysPayload.";
 
 	public static final String CONFIG_FILE_NAME_ELECTION_EVENT_CONTEXT_PAYLOAD = "electionEventContextPayload.json";
+
+	public static final String CONFIG_FILE_NAME_SETUP_COMPONENT_PUBLIC_KEYS_PAYLOAD = "setupComponentPublicKeysPayload.json";
 
 	public static final String CONFIG_SETUP_COMPONENT_ELECTORAL_BOARD_HASHES_PAYLOAD = "setupComponentElectoralBoardHashesPayload.json";
 
@@ -236,8 +236,6 @@ public final class Constants {
 	public static final String CONFIGURATION_ADMINBOARD_CA_JSON_TAG = "adminboard";
 
 	public static final String CONFIGURATION_AUTH_TOKEN_SIGNER_JSON_TAG = "authTokenSigner";
-
-	public static final String CONFIGURATION_AUTHORITIES_CA_JSON_TAG = "authoritiesca";
 
 	public static final String CONFIGURATION_BALLOTBOX_JSON_TAG = "ballotBox";
 

@@ -2,19 +2,14 @@
   (c) Copyright 2022 Swiss Post Ltd.
 -->
 <div class="container">
-  <div
+  <p
       id="message-vote-casted"
       class="alert alert-success my-5 d-flex align-items-center gap-3"
       role="alert"
   >
-    <swp-icon name="check2"></swp-icon>
-    <span *ngIf="(voteCastedInPreviousSession$ | async) === false">{{
-      'confirm.main.thx' | translate
-      }}</span>
-    <span *ngIf="(voteCastedInPreviousSession$ | async) === true">{{
-      'confirm.main.votecasted' | translate
-      }}</span>
-  </div>
+    <swp-icon name="check-lg"></swp-icon>
+    {{ ((voteCastedInPreviousSession$ | async) ? 'confirm.main.votecasted' : 'confirm.main.thx') | translate }}
+  </p>
 
   <h1 class="mt-5">{{ 'confirm.main.votecast' | translate }}</h1>
 
@@ -25,22 +20,18 @@
   <div class="card my-5">
     <div class="card-header">
       <div class="card-title gap-3 h4">
-        <swp-icon
-            [label]="'confirm.main.finalizationcode.shape' | translate"
-            class="voting-card-symbol"
-            name="voting-card-star"
-        ></swp-icon>
+        <swp-icon class="voting-card-symbol" name="voting-card-star"></swp-icon>
         <span>{{ 'confirm.main.finalizationcode' | translate }}</span>
       </div>
-      <a
-          id="show-faq-vcrt-link"
+      <button
           (click)="showFAQ(FAQSection.WhatIsVoteCastReturnCode)"
-          [routerLink]=""
           class="btn btn-link"
+          id="show-faq-vcrt-link"
+          type="button"
       >
         <swp-icon name="question-circle"></swp-icon>
         <span>{{ 'confirm.main.finalizationcode.help' | translate }}</span>
-      </a>
+      </button>
     </div>
 
     <div class="card-body">
@@ -56,21 +47,21 @@
 
   <p>
     <span>{{
-      'confirm.main.dogeneratedcodesmatch'
-        | translate: placeholders.currentValue
+        'confirm.main.dogeneratedcodesmatch'
+                | translate: placeholders.currentValue
       }}</span>
 
     <br/>
 
-    <a
-        id="show-faq-codes-do-not-match-link"
+    <button
         (click)="showFAQ(FAQSection.WhatIfCodesDoNotMatch)"
-        [routerLink]=""
         class="btn btn-link aligned-with-text"
+        id="show-faq-codes-do-not-match-link"
+        type="button"
     >
       <swp-icon name="question-circle"></swp-icon>
       <span>{{ 'confirm.main.help.codesdonotmatch' | translate }}</span>
-    </a>
+    </button>
   </p>
 
   <p>{{ 'confirm.main.process.completed' | translate }}</p>

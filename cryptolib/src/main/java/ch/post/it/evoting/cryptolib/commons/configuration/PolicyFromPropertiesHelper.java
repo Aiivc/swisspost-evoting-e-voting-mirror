@@ -65,10 +65,6 @@ public class PolicyFromPropertiesHelper {
 	 * 5. Try to find the resource in the system class loader.
 	 */
 	private static URL findProperties(final String path) {
-		if (path == null) {
-			throw new CryptoLibException("Path is null.");
-		}
-
 		try {
 			return new URL(path);
 		} catch (final MalformedURLException e) {

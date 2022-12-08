@@ -6,7 +6,7 @@
 	<parent>
 		<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 		<artifactId>commons</artifactId>
-		<version>1.1.2.0</version>
+		<version>1.2.0.0</version>
 	</parent>
 
 	<groupId>ch.post.it.evoting.votingserver.commons.lib</groupId>
@@ -43,6 +43,7 @@
 			<groupId>ch.post.it.evoting.votingserver.commons</groupId>
 			<artifactId>commons-infrastructure</artifactId>
 		</dependency>
+
 	</dependencies>
 
 	<build>

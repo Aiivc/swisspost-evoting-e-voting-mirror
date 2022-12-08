@@ -3,9 +3,7 @@
  */
 package ch.post.it.evoting.votingserver.voteverification.service;
 
-import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
@@ -14,25 +12,21 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.net.URL;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import ch.post.it.evoting.cryptoprimitives.domain.election.ElectionEventContext;
 import ch.post.it.evoting.cryptoprimitives.domain.mapper.DomainObjectMapper;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ElectionEventContextPayload;
-import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.domain.SecurityLevelTestingOnly;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.DuplicateEntryException;
 import ch.post.it.evoting.votingserver.commons.beans.exceptions.ResourceNotFoundException;
-import ch.post.it.evoting.votingserver.voteverification.domain.common.VotingClientPublicKeys;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextEntity;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventContextRepository;
 import ch.post.it.evoting.votingserver.voteverification.domain.model.electioncontext.ElectionEventEntity;
@@ -47,15 +41,12 @@ class ElectionEventContextServiceTest {
 
 	private static final ObjectMapper OBJECT_MAPPER = mock(ObjectMapper.class);
 	private static final ElectionEventContextRepository ELECTION_EVENT_CONTEXT_REPOSITORY = mock(ElectionEventContextRepository.class);
-	private static final ElectionEventService ENCRYPTION_PARAMETERS_SERVICE = mock(ElectionEventService.class);
+	private static final ElectionEventService ELECTION_EVENT_SERVICE = mock(ElectionEventService.class);
 	private static final MessageBrokerOrchestratorClient MESSAGE_BROKER_ORCHESTRATOR_CLIENT = mock(MessageBrokerOrchestratorClient.class);
 
 	private static ElectionEventContextService electionEventContextService;
 	private static ElectionEventContextPayload electionEventContextPayload;
-	private static ElectionEventContext electionEventContext;
-	private static String tenantId;
 	private static String electionEventId;
-	private static String verificationCardSetId;
 	private static ElectionEventEntity electionEventEntity;
 
 	@BeforeAll
@@ -64,22 +55,16 @@ class ElectionEventContextServiceTest {
 		final URL electionContextPayloadUrl = ElectionEventContextServiceTest.class.getResource(
 				"/electionEventContextServiceTest/election-event-context-payload.json");
 		electionEventContextPayload = mapper.readValue(electionContextPayloadUrl, ElectionEventContextPayload.class);
-		electionEventContext = electionEventContextPayload.getElectionEventContext();
 		electionEventId = electionEventContextPayload.getElectionEventContext().electionEventId();
-		tenantId = "100";
-		verificationCardSetId = electionEventContext.verificationCardSetContexts().get(0).verificationCardSetId();
-		electionEventContextService = new ElectionEventContextService(mapper, ELECTION_EVENT_CONTEXT_REPOSITORY, ENCRYPTION_PARAMETERS_SERVICE,
+		electionEventContextService = new ElectionEventContextService(ELECTION_EVENT_CONTEXT_REPOSITORY, ELECTION_EVENT_SERVICE,
 				MESSAGE_BROKER_ORCHESTRATOR_CLIENT);
 
 		final byte[] encryptionGroupBytes = mapper.writeValueAsBytes(electionEventContextPayload.getEncryptionGroup());
 		electionEventEntity = new ElectionEventEntity(electionEventId, encryptionGroupBytes);
-		final byte[] electionPublicKey = mapper.writeValueAsBytes(electionEventContext.electionPublicKey());
-		final byte[] ccrEncryptionPublicKey = mapper.writeValueAsBytes(electionEventContext.choiceReturnCodesEncryptionPublicKey());
-		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, new byte[] {},
-				new byte[] {}, new byte[] {}, electionPublicKey, ccrEncryptionPublicKey, LocalDateTime.now(), LocalDateTime.now());
-		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(electionEventContextEntity);
+		final ElectionEventContextEntity electionEventContextEntity = new ElectionEventContextEntity(electionEventEntity, LocalDateTime.now(), LocalDateTime.now());
+		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenReturn(Optional.of(electionEventContextEntity));
 
-		when(ENCRYPTION_PARAMETERS_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
+		when(ELECTION_EVENT_SERVICE.retrieveElectionEventEntity(electionEventId)).thenReturn(electionEventEntity);
 	}
 
 	@Test
@@ -96,17 +81,6 @@ class ElectionEventContextServiceTest {
 	}
 
 	@Test
-	@DisplayName("Failed serialization of an election event context throws UncheckedIOException")
-	void savingElectionEventContextFailedToSerializeThrows() throws JsonProcessingException {
-		electionEventContextService = new ElectionEventContextService(OBJECT_MAPPER, ELECTION_EVENT_CONTEXT_REPOSITORY, ENCRYPTION_PARAMETERS_SERVICE,
-				MESSAGE_BROKER_ORCHESTRATOR_CLIENT);
-		when(OBJECT_MAPPER.writeValueAsBytes(any())).thenThrow(JsonProcessingException.class);
-		final UncheckedIOException exception = assertThrows(UncheckedIOException.class,
-				() -> electionEventContextService.saveElectionEventContext(electionEventContextPayload));
-		assertEquals("Failed to serialize election event context.", exception.getMessage());
-	}
-
-	@Test
 	@DisplayName("Saving a valid election event context does not throw")
 	void savingValidElectionEventContextDoesNotThrow() throws IOException, DuplicateEntryException {
 		@SuppressWarnings("unchecked")
@@ -118,46 +92,5 @@ class ElectionEventContextServiceTest {
 
 		verify(ELECTION_EVENT_CONTEXT_REPOSITORY, times(1)).save(any());
 		verify(MESSAGE_BROKER_ORCHESTRATOR_CLIENT, times(1)).uploadElectionEventContext(any(), any());
-	}
-
-	@Test
-	@DisplayName("Retrieving the voting client public keys with invalid IDs throws")
-	void retrievingInvalidIdsThrows() {
-		assertAll(
-				() -> assertThrows(NullPointerException.class,
-						() -> electionEventContextService.getVotingClientPublicKeys(null, electionEventId, verificationCardSetId)),
-				() -> assertThrows(NullPointerException.class,
-						() -> electionEventContextService.getVotingClientPublicKeys(tenantId, null, verificationCardSetId)),
-				() -> assertThrows(FailedValidationException.class,
-						() -> electionEventContextService.getVotingClientPublicKeys(tenantId, "invalid electionEventId", verificationCardSetId)),
-				() -> assertThrows(NullPointerException.class,
-						() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, null)),
-				() -> assertThrows(FailedValidationException.class,
-						() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, "invalid verificationCardSetId"))
-		);
-	}
-
-	@Test
-	@DisplayName("Retrieving not saved election event context throws")
-	void retrievingNotSavedElectionEventContextThrows() throws ResourceNotFoundException {
-		when(ELECTION_EVENT_CONTEXT_REPOSITORY.findByElectionEvent(electionEventEntity)).thenThrow(ResourceNotFoundException.class);
-		assertThrows(ResourceNotFoundException.class,
-				() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId));
-	}
-
-	@Test
-	@DisplayName("Retrieving the voting client public keys for a saved election event context does not throw")
-	void retrievingSavedElectionEventContextDoesNotThrow() throws ResourceNotFoundException {
-		final VotingClientPublicKeys expected = new VotingClientPublicKeys(electionEventContextPayload.getEncryptionGroup(),
-				electionEventContext.electionPublicKey(), electionEventContext.choiceReturnCodesEncryptionPublicKey());
-
-		final VotingClientPublicKeys result;
-		result = assertDoesNotThrow(
-				() -> electionEventContextService.getVotingClientPublicKeys(tenantId, electionEventId, verificationCardSetId));
-		verify(ELECTION_EVENT_CONTEXT_REPOSITORY, times(1)).findByElectionEvent(any());
-		assertEquals(expected.encryptionParameters(), result.encryptionParameters());
-		assertEquals(expected.electionPublicKey().getKeyElements(), result.electionPublicKey().getKeyElements());
-		assertEquals(expected.choiceReturnCodesEncryptionPublicKey().getKeyElements(),
-				result.choiceReturnCodesEncryptionPublicKey().getKeyElements());
 	}
 }

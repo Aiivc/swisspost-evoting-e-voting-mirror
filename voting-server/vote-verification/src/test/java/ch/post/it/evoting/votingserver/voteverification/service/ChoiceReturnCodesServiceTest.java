@@ -181,6 +181,6 @@ class ChoiceReturnCodesServiceTest {
 		for (int i = 0; i < psi; i++) {
 			shortChoiceReturnCodes.add("1234");
 		}
-		return new ExtractCRCOutput(shortChoiceReturnCodes, psi);
+		return new ExtractCRCOutput(shortChoiceReturnCodes);
 	}
 }

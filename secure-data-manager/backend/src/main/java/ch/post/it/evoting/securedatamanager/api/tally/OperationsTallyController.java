@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import ch.post.it.evoting.cryptoprimitives.domain.validations.FailedValidationException;
 import ch.post.it.evoting.securedatamanager.tally.TallyComponentFilesService;
 
 import io.swagger.annotations.Api;
@@ -34,7 +35,9 @@ public class OperationsTallyController {
 	/**
 	 * Generates the tally files.
 	 *
-	 * @param electionEventId the election event id.
+	 * @param electionEventId the election event id. Must be non-null and a valid UUID.
+	 * @throws NullPointerException      if the election event id is null.
+	 * @throws FailedValidationException if the election event id is not a valid UUID.
 	 */
 	@PostMapping(value = "/electionevent/{electionEventId}/tally-files/generate")
 	@ApiOperation(value = "Generate tally files", notes = "Service to generate the tally files.")

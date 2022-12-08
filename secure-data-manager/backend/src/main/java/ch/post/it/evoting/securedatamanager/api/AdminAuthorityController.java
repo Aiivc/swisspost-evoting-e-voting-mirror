@@ -179,7 +179,7 @@ public class AdminAuthorityController {
 	 * Executes the read share action, and returns the serialized share in Base64 encoded format.
 	 */
 	@PostMapping(value = "/{adminBoardId}/read/{shareNumber}")
-	@ApiOperation(value = "Read share", notes = "Service to read a share and returns it serialized.", response = ReadShareOutputData.class)
+	@ApiOperation(value = "Read share", notes = "Service to read a share and return it serialized.", response = ReadShareOutputData.class)
 	public ResponseEntity<ReadShareOutputData> readShare(
 			@ApiParam(value = "String", required = true)
 			@PathVariable

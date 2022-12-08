@@ -34,7 +34,7 @@ public class SetupComponentEvotingPrintService {
 	private final VoterPrintingDataService voterPrintingDataService;
 	private final PrimesMappingTableService primesMappingTableService;
 	private final VotingCardSetConfigService votingCardSetConfigService;
-	private final SetupComponentConfigConfigService setupComponentConfigConfigService;
+	private final CantonConfigConfigService cantonConfigConfigService;
 	private final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository;
 
 	public SetupComponentEvotingPrintService(
@@ -43,14 +43,14 @@ public class SetupComponentEvotingPrintService {
 			final VoterPrintingDataService voterPrintingDataService,
 			final PrimesMappingTableService primesMappingTableService,
 			final VotingCardSetConfigService votingCardSetConfigService,
-			final SetupComponentConfigConfigService setupComponentConfigConfigService,
+			final CantonConfigConfigService cantonConfigConfigService,
 			final SetupComponentEvotingPrintFileRepository setupComponentEvotingPrintFileRepository) {
 		this.ballotBoxService = ballotBoxService;
 		this.ballotConfigService = ballotConfigService;
 		this.voterPrintingDataService = voterPrintingDataService;
 		this.primesMappingTableService = primesMappingTableService;
 		this.votingCardSetConfigService = votingCardSetConfigService;
-		this.setupComponentConfigConfigService = setupComponentConfigConfigService;
+		this.cantonConfigConfigService = cantonConfigConfigService;
 		this.setupComponentEvotingPrintFileRepository = setupComponentEvotingPrintFileRepository;
 	}
 
@@ -67,7 +67,7 @@ public class SetupComponentEvotingPrintService {
 		LOGGER.info("Generating setup component evoting print... [electionEventId: {}]", electionEventId);
 
 		// Gathering all data to generate evoting print file
-		final Configuration configuration = setupComponentConfigConfigService.load(electionEventId);
+		final Configuration configuration = cantonConfigConfigService.load(electionEventId);
 		final Map<String, VoterPrintingData> voterPrintingDataMap = voterPrintingDataService.loadAll(electionEventId);
 		final Map<String, PrimesMappingTable> primesMappingTableMap = primesMappingTableService.loadAll(electionEventId);
 		final List<String> verificationCardSetIds = new ArrayList<>(primesMappingTableMap.keySet());

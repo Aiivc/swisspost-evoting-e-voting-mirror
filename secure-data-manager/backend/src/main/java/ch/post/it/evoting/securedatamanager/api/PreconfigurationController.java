@@ -7,7 +7,6 @@ import java.io.IOException;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -30,16 +29,23 @@ public class PreconfigurationController {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(PreconfigurationController.class);
 
-	// The election event repository
-	@Autowired
-	private PreconfigurationRepository preconfigurationRepository;
+	private final PreconfigurationRepository preconfigurationRepository;
+	private final String configFile;
+	private final boolean isAdminPortalEnabled;
 
-	// The configuration of contests / elections
-	@Value("${elections.config.filename}")
-	private String configFile;
+	public PreconfigurationController(
+			final PreconfigurationRepository preconfigurationRepository,
 
-	@Value("${admin.portal.enabled}")
-	private boolean isAdminPortalEnabled;
+			@Value("${elections.config.filename}")
+			final String configFile,
+
+			@Value("${admin.portal.enabled}")
+			final boolean isAdminPortalEnabled) {
+
+		this.preconfigurationRepository = preconfigurationRepository;
+		this.configFile = configFile;
+		this.isAdminPortalEnabled = isAdminPortalEnabled;
+	}
 
 	@PostMapping(produces = "application/json")
 	@ResponseStatus(value = HttpStatus.CREATED)
@@ -48,7 +54,7 @@ public class PreconfigurationController {
 
 		String result = null;
 		if (!isAdminPortalEnabled) {
-			LOGGER.info("The application is configured to not have connectivity to Admin Portal, check if this is the expected behavior");
+			LOGGER.info("The application is configured to not have connectivity to the Admin Portal, check if this is the expected behavior.");
 		}
 		// call to end point to download data from administration portal
 		else if (preconfigurationRepository.download(configFile)) {

@@ -57,7 +57,7 @@ class HashServiceTest {
 	void testHashFileDoesNotExistThrowException() {
 		final Path wrongPath = Paths.get("wrongPath");
 		final HashServiceException exception = assertThrows(HashServiceException.class, () -> hashService.getB64FileHash(wrongPath));
-		assertEquals("Error computing the hash of " + wrongPath.toString(), exception.getMessage());
+		assertEquals("Error computing the hash of " + wrongPath, exception.getMessage());
 	}
 
 	@Test

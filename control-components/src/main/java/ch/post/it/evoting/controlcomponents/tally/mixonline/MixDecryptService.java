@@ -3,7 +3,6 @@
  */
 package ch.post.it.evoting.controlcomponents.tally.mixonline;
 
-import static ch.post.it.evoting.controlcomponents.tally.mixonline.VerifyMixDecOnlineAlgorithm.VerifyMixDecOnlineContext;
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.base.Preconditions.checkNotNull;
@@ -28,7 +27,9 @@ import com.google.common.annotations.VisibleForTesting;
 import ch.post.it.evoting.controlcomponents.CcmjElectionKeysService;
 import ch.post.it.evoting.controlcomponents.ElectionContextEntity;
 import ch.post.it.evoting.controlcomponents.ElectionContextService;
+import ch.post.it.evoting.controlcomponents.ElectionEventService;
 import ch.post.it.evoting.controlcomponents.EncryptedVerifiableVoteService;
+import ch.post.it.evoting.controlcomponents.SetupComponentPublicKeysService;
 import ch.post.it.evoting.cryptoprimitives.domain.mixnet.ControlComponentShufflePayload;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientCiphertext;
 import ch.post.it.evoting.cryptoprimitives.elgamal.ElGamalMultiRecipientPrivateKey;
@@ -39,6 +40,8 @@ import ch.post.it.evoting.cryptoprimitives.mixnet.VerifiableShuffle;
 import ch.post.it.evoting.cryptoprimitives.zeroknowledgeproofs.VerifiableDecryptions;
 import ch.post.it.evoting.domain.EncryptedVerifiableVote;
 import ch.post.it.evoting.domain.tally.ControlComponentBallotBoxPayload;
+import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsContext;
+import ch.post.it.evoting.domain.tally.GetMixnetInitialCiphertextsInput;
 import ch.post.it.evoting.domain.tally.VerifyMixDecInput;
 
 @Service
@@ -46,8 +49,10 @@ class MixDecryptService {
 
 	private static final Logger LOGGER = LoggerFactory.getLogger(MixDecryptService.class);
 
+	private final ElectionEventService electionEventService;
 	private final BallotBoxService ballotBoxService;
 	private final ElectionContextService electionContextService;
+	private final SetupComponentPublicKeysService setupComponentPublicKeysService;
 	private final MixDecOnlineAlgorithm mixDecOnlineAlgorithm;
 	private final CcmjElectionKeysService ccmjElectionKeysService;
 	private final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm;
@@ -58,15 +63,19 @@ class MixDecryptService {
 	private int nodeId;
 
 	MixDecryptService(
+			final ElectionEventService electionEventService,
 			final BallotBoxService ballotBoxService,
 			final ElectionContextService electionContextService,
+			final SetupComponentPublicKeysService setupComponentPublicKeysService,
 			final MixDecOnlineAlgorithm mixDecOnlineAlgorithm,
 			final CcmjElectionKeysService ccmjElectionKeysService,
 			final VerifyMixDecOnlineAlgorithm verifyMixDecOnlineAlgorithm,
 			final GetMixnetInitialCiphertextsAlgorithm getMixnetInitialCiphertextsAlgorithm,
 			final EncryptedVerifiableVoteService encryptedVerifiableVoteService) {
+		this.electionEventService = electionEventService;
 		this.ballotBoxService = ballotBoxService;
 		this.electionContextService = electionContextService;
+		this.setupComponentPublicKeysService = setupComponentPublicKeysService;
 		this.mixDecOnlineAlgorithm = mixDecOnlineAlgorithm;
 		this.ccmjElectionKeysService = ccmjElectionKeysService;
 		this.verifyMixDecOnlineAlgorithm = verifyMixDecOnlineAlgorithm;
@@ -77,28 +86,34 @@ class MixDecryptService {
 	@Transactional
 	public MixDecryptServiceOutput performMixDecrypt(final String electionEventId, final String ballotBoxId,
 			final List<ControlComponentShufflePayload> controlComponentShufflePayloads) {
-
 		validateUUID(electionEventId);
 		validateUUID(ballotBoxId);
+		validateIdsCorrectness(electionEventId, ballotBoxId);
 		final List<ControlComponentShufflePayload> controlComponentShufflePayloadsCopy = List.copyOf(checkNotNull(controlComponentShufflePayloads));
+		final GqGroup encryptionGroup = electionEventService.getEncryptionGroup(electionEventId);
 
-		validateConsistency(electionEventId, ballotBoxId, controlComponentShufflePayloadsCopy);
+		validateConsistency(encryptionGroup, electionEventId, ballotBoxId, controlComponentShufflePayloadsCopy);
 
 		final BallotBoxEntity ballotBoxEntity = ballotBoxService.getBallotBox(ballotBoxId);
 		final int numberOfWriteInsPlusOne = ballotBoxEntity.getNumberOfWriteInsPlusOne();
 		final String verificationCardSetId = ballotBoxEntity.getVerificationCardSetEntity().getVerificationCardSetId();
-		final ElGamalMultiRecipientPublicKey electionPublicKey = electionContextService.getElectionPublicKey(electionEventId);
 		final List<EncryptedVerifiableVote> confirmedVotes = encryptedVerifiableVoteService.getConfirmedVotes(verificationCardSetId);
-
 		final Map<String, ElGamalMultiRecipientCiphertext> confirmedEncryptedVotes = confirmedVotes.stream()
 				.collect(Collectors.toMap(encryptedVerifiableVote -> encryptedVerifiableVote.contextIds().verificationCardId(),
 						EncryptedVerifiableVote::encryptedVote));
+		final ElGamalMultiRecipientPublicKey electionPublicKey = setupComponentPublicKeysService.getElectionPublicKey(electionEventId);
+
+		final GetMixnetInitialCiphertextsContext getMixnetInitialCiphertextsContext = new GetMixnetInitialCiphertextsContext(encryptionGroup,
+				electionEventId, ballotBoxId);
+		final GetMixnetInitialCiphertextsInput getMixnetInitialCiphertextsInput = new GetMixnetInitialCiphertextsInput(numberOfWriteInsPlusOne,
+				confirmedEncryptedVotes, electionPublicKey);
+
 		final GroupVector<ElGamalMultiRecipientCiphertext, GqGroup> initialCiphertexts = getMixnetInitialCiphertextsAlgorithm.getMixnetInitialCiphertexts(
-				numberOfWriteInsPlusOne, confirmedEncryptedVotes, electionPublicKey);
+				getMixnetInitialCiphertextsContext, getMixnetInitialCiphertextsInput);
 		LOGGER.info("Mixnet initial ciphertexts retrieved. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = electionContextService.getElectoralBoardPublicKey(electionEventId);
-		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = electionContextService.getCcmElectionPublicKeys(
+		final ElGamalMultiRecipientPublicKey electoralBoardPublicKey = setupComponentPublicKeysService.getElectoralBoardPublicKey(electionEventId);
+		final GroupVector<ElGamalMultiRecipientPublicKey, GqGroup> ccmElectionPublicKeys = setupComponentPublicKeysService.getCcmElectionPublicKeys(
 				electionEventId);
 		final List<VerifiableDecryptions> precedingVerifiableDecryptions = controlComponentShufflePayloadsCopy.stream()
 				.map(ControlComponentShufflePayload::getVerifiableDecryptions)
@@ -106,8 +121,8 @@ class MixDecryptService {
 
 		// The first node has nothing to verify.
 		if (nodeId != 1) {
-			final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(nodeId, electionEventId, ballotBoxId,
-					numberOfWriteInsPlusOne);
+			final VerifyMixDecOnlineContext verifyMixDecOnlineContext = new VerifyMixDecOnlineContext(encryptionGroup, nodeId, electionEventId,
+					ballotBoxId, numberOfWriteInsPlusOne);
 
 			final List<VerifiableShuffle> precedingVerifiableShuffledVotes = controlComponentShufflePayloadsCopy.stream()
 					.map(ControlComponentShufflePayload::getVerifiableShuffle)
@@ -125,6 +140,7 @@ class MixDecryptService {
 		}
 
 		final MixDecOnlineContext mixDecOnlineContext = new MixDecOnlineContext.Builder()
+				.setEncryptionGroup(encryptionGroup)
 				.setElectionEventId(electionEventId)
 				.setBallotBoxId(ballotBoxId)
 				.setNumberOfAllowedWriteInsPlusOne(numberOfWriteInsPlusOne)
@@ -146,7 +162,6 @@ class MixDecryptService {
 		final MixDecOnlineOutput mixDecOnlineOutput = mixDecOnlineAlgorithm.mixDecOnline(mixDecOnlineContext, mixDecOnlineInput);
 		LOGGER.info("Ballot box successfully mixed. [electionEventId: {}, ballotBoxId: {}]", electionEventId, ballotBoxId);
 
-		final GqGroup encryptionGroup = electionPublicKey.getGroup();
 		final VerifiableDecryptions verifiableDecryptions = mixDecOnlineOutput.verifiableDecryptions();
 		final VerifiableShuffle verifiableShuffle = mixDecOnlineOutput.verifiableShuffle();
 		final ControlComponentShufflePayload controlComponentShufflePayload = new ControlComponentShufflePayload(
@@ -160,19 +175,25 @@ class MixDecryptService {
 		return new MixDecryptServiceOutput(controlComponentBallotBoxPayload, controlComponentShufflePayload);
 	}
 
-	private void validateConsistency(final String electionEventId, final String ballotBoxId,
+	private void validateConsistency(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId,
 			final List<ControlComponentShufflePayload> shufflePayloads) {
-		validateShufflePayload(electionEventId, ballotBoxId, shufflePayloads);
+		validateShufflePayload(encryptionGroup, electionEventId, ballotBoxId, shufflePayloads);
 		validateMixIsAllowed(electionEventId, ballotBoxId, LocalDateTime::now);
 	}
 
+	private void validateIdsCorrectness(final String electionEventId, final String ballotBoxId) {
+		checkArgument(electionEventService.exists(electionEventId), "The given election event ID does not exist. [electionEventId: %s]",
+				electionEventId);
+		checkArgument(ballotBoxService.existsForElectionEventId(ballotBoxId, electionEventId),
+				"The given ballot box ID does not exist for the given election event ID. [ballotBoxId: %s, electionEventId: %s]", ballotBoxId,
+				electionEventId);
+	}
+
 	@VisibleForTesting
-	void validateShufflePayload(final String electionEventId, final String ballotBoxId,
+	void validateShufflePayload(final GqGroup encryptionGroup, final String electionEventId, final String ballotBoxId,
 			final List<ControlComponentShufflePayload> shufflePayloads) {
 		checkArgument(shufflePayloads.size() == nodeId - 1,
 				"There must be exactly the expected number of shuffle payloads. [expected: %s, actual: %s]", nodeId - 1, shufflePayloads.size());
-
-		final GqGroup expectedGqGroup = electionContextService.getElectionPublicKey(electionEventId).getGroup();
 
 		shufflePayloads.forEach(payload -> {
 			checkState(electionEventId.equals(payload.getElectionEventId()),
@@ -181,8 +202,8 @@ class MixDecryptService {
 			checkState(ballotBoxId.equals(payload.getBallotBoxId()),
 					"Ballot box ID must be identical in shuffle payload. [expected: %s, actual: %s]", ballotBoxId,
 					payload.getBallotBoxId());
-			checkState(expectedGqGroup.equals(payload.getEncryptionGroup()),
-					"Gq groups must be identical in shuffle payload. [expected: %s, actual: %s]", expectedGqGroup,
+			checkState(encryptionGroup.equals(payload.getEncryptionGroup()),
+					"Gq groups must be identical in shuffle payload. [expected: %s, actual: %s]", encryptionGroup,
 					payload.getEncryptionGroup());
 		});
 

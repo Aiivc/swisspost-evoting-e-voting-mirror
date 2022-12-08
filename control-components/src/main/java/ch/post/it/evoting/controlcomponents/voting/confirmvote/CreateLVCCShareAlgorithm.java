@@ -56,6 +56,9 @@ public class CreateLVCCShareAlgorithm {
 
 	/**
 	 * Generates the long Vote Cast Return Code shares.
+	 * <p>
+	 * By contract the context ids are verified prior to calling this method.
+	 * </p>
 	 *
 	 * @param context the control component context, wrapping the election event id, verification card set id and control component id. Not null.
 	 * @param input   the {@link CreateLVCCShareInput}. Not null.
@@ -93,7 +96,9 @@ public class CreateLVCCShareAlgorithm {
 		// Require.
 		// Ensure vc_id ∈ L_sentVotes,j.
 		checkArgument(verificationCardStateService.isSentVote(vc_id),
-				String.format("The CCR_j cannot create the LVCC Share since it did not compute the long Choice Return Code shares for the verification card. [vc_id: %s]", vc_id));
+				String.format(
+						"The CCR_j cannot create the LVCC Share since it did not compute the long Choice Return Code shares for the verification card. [vc_id: %s]",
+						vc_id));
 		// Ensure vc_id ∉ L_confirmedVotes,j
 		checkArgument(verificationCardStateService.isNotConfirmedVote(vc_id),
 				String.format("The CCR_j already confirmed the vote for this verification card. [vc_id: %s]", vc_id));

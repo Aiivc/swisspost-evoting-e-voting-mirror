@@ -2,7 +2,7 @@
   (c) Copyright 2022 Swiss Post Ltd.
 -->
 <p
-    class="candidate--title mb-0 d-flex align-items-center justify-content-between pe-md-4 pe-lg-5"
+    class="candidate--title d-flex align-items-center justify-content-between pe-md-4 pe-lg-5 mb-0"
     [ngClass]="headingClass"
     [attr.role]="headingLevel ? 'heading' : null"
     [attr.aria-level]="headingLevel"
@@ -24,7 +24,7 @@
 
 <p
     *ngIf="showAllDetails && candidate?.details?.candidateType_attribute2"
-    class="candidate--details text-muted mt-1 mb-0"
+    class="candidate--details text-dark text-opacity-75 mb-0"
 >
   {{ candidate?.details?.candidateType_attribute2 }}
 </p>

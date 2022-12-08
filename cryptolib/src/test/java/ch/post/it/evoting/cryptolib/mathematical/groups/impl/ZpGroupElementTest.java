@@ -29,16 +29,14 @@ import ch.post.it.evoting.cryptolib.commons.serialization.BigIntegerSerializer;
 
 class ZpGroupElementTest {
 
-	private static BigInteger q;
-	private static BigInteger p;
 	private static BigInteger g;
 	private static ZpSubgroup groupG2Q11;
 
 	@BeforeAll
 	static void setUp() throws GeneralCryptoLibException {
 
-		q = new BigInteger("11");
-		p = new BigInteger("23");
+		final BigInteger q = new BigInteger("11");
+		final BigInteger p = new BigInteger("23");
 		g = new BigInteger("2");
 
 		groupG2Q11 = new ZpSubgroup(g, p, q);

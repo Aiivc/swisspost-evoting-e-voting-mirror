@@ -4,7 +4,6 @@
 package ch.post.it.evoting.securedatamanager.configuration.setupvoting;
 
 import static ch.post.it.evoting.cryptoprimitives.domain.validations.Validations.validateUUID;
-import static com.google.common.base.Preconditions.checkArgument;
 
 import java.util.List;
 
@@ -38,11 +37,6 @@ public class NodeContributionsResponsesService {
 	 * @param electionEventId       the node contributions responses' election event id.
 	 * @param verificationCardSetId the node contributions responses' verification card set id.
 	 * @return all node contributions responses {@code electionEventId} and {@code verificationCardSetId}.
-	 * @throws IllegalArgumentException  if
-	 *                                   <ul>
-	 *                                       <li>Election event is not consistent.</li>
-	 *                                       <li>Verification card set is not consistent.</li>
-	 *                                   </ul>
 	 * @throws FailedValidationException if {@code electionEventId} or {@code verificationCardSetId} is invalid.
 	 */
 	public List<List<ControlComponentCodeSharesPayload>> load(final String electionEventId,
@@ -52,20 +46,7 @@ public class NodeContributionsResponsesService {
 
 		LOGGER.info("Loading all the node contributions. [electionEventId: {}, verificationCardSetId: {}]", electionEventId, verificationCardSetId);
 
-		final List<List<ControlComponentCodeSharesPayload>> nodeContributionsResponses = nodeContributionsResponsesFileRepository.findAllOrderByChunkId(
-				electionEventId, verificationCardSetId);
-
-		for (final List<ControlComponentCodeSharesPayload> nodeContributionsResponse : nodeContributionsResponses) {
-			for (final ControlComponentCodeSharesPayload payload : nodeContributionsResponse) {
-				checkArgument(electionEventId.equals(payload.getElectionEventId()),
-						String.format("Election event is not consistent. [expected: %s, actual: %s]", electionEventId, payload.getElectionEventId()));
-				checkArgument(verificationCardSetId.equals(payload.getVerificationCardSetId()),
-						String.format("Verification card set is not consistent. [expected: %s, actual: %s]", verificationCardSetId,
-								payload.getVerificationCardSetId()));
-			}
-		}
-
-		return nodeContributionsResponses;
+		return nodeContributionsResponsesFileRepository.findAllOrderByChunkId(electionEventId, verificationCardSetId);
 	}
 
 }

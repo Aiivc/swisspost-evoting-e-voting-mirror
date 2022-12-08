@@ -76,7 +76,7 @@ public class VotersSerializationDestProvider {
 
 		} catch (final IOException e) {
 			throw new CreateVotingCardSetException(
-					String.format("Exception while trying to read from the directory %s", voteVerificationOnlinePath.toAbsolutePath().toString()), e);
+					String.format("Exception while trying to read from the directory %s", voteVerificationOnlinePath.toAbsolutePath()), e);
 		}
 
 		return returnList;

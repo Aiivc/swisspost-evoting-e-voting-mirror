@@ -90,10 +90,15 @@ public class BallotBoxService {
 	}
 
 	@Transactional
-	public boolean exists(final String ballotBoxId) {
+	public boolean existsForElectionEventId(final String ballotBoxId, final String electionEventId) {
 		validateUUID(ballotBoxId);
+		validateUUID(electionEventId);
 
-		return ballotBoxRepository.existsByBallotBoxId(ballotBoxId);
+		if (!ballotBoxRepository.existsByBallotBoxId(ballotBoxId)) {
+			return false;
+		}
+		final String ballotBoxElectionEventId = getBallotBox(ballotBoxId).getVerificationCardSetEntity().getElectionEventEntity().getElectionEventId();
+		return electionEventId.equals(ballotBoxElectionEventId);
 	}
 
 	@Transactional

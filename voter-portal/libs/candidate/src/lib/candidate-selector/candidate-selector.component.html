@@ -14,15 +14,16 @@
 
 <div class="row flex-column gap-2 flex-sm-row gap-sm-0">
   <div class="col">
-    <h6 *ngIf="candidate.isWriteIn; else candidateDetails">
+    <h3 class="h6" *ngIf="candidate.isWriteIn; else candidateDetails">
       {{ 'candidateselection.candidateresult.writeInPosition' | translate }}
-    </h6>
+    </h3>
 
     <ng-template #candidateDetails>
       <swp-candidate-details
           *ngIf="!candidate.isWriteIn"
           [candidate]="candidate"
-          [headingLevel]="6"
+          [headingLevel]="3"
+          [headingDisplayLevel]="6"
           [showAllDetails]="true"
       ></swp-candidate-details>
     </ng-template>
@@ -38,6 +39,7 @@
         (click)="selectCandidate()"
         *ngIf="!isSelectedOnCurrentPosition && !isAliasSelected && ((!isCandidateSelected) || (isCumulAllowed && candidateCumul < candidateMaxAllowedCumul))"
         [disabled]="isSelectedOnCurrentPosition"
+        [attr.aria-describedby]="isCumulMessageShown ? 'candidate-cumul-message' : undefined"
         class="btn btn-outline-dark w-100"
         type="button"
     >
@@ -80,6 +82,7 @@
     -->
     <button
         *ngIf="isSelectedOnCurrentPosition || (!isCumulAllowed && isCandidateSelected) || (candidateCumul === candidateMaxAllowedCumul)"
+        [attr.aria-describedby]="isCumulMessageShown ? 'candidate-cumul-message' : undefined"
         class="btn btn-outline-dark w-100"
         disabled
         type="button"
@@ -92,14 +95,16 @@
     -->
     <button
         *ngIf="isAliasSelected"
+        [attr.aria-describedby]="isCumulMessageShown ? 'candidate-cumul-message' : undefined"
         class="btn btn-outline-dark w-100"
         disabled
         type="button"
     >{{ 'candidateselection.candidateresult.selectedinanotherlist' | translate }}</button>
 
     <!-- show only if the candidate has some cumul -->
-    <div
-        *ngIf="!candidate.isBlank && (isCumulAllowed && candidateCumul > 0)"
+    <p
+        *ngIf="isCumulMessageShown"
+        id="candidate-cumul-message"
         class="small text-muted text-center fst-italic mb-0 mt-1"
     >
 
@@ -118,6 +123,6 @@
         {{ 'candidateselection.candidateresult.maximumcumulreached' | translate }} ({{ candidateMaxAllowedCumul }})
       </ng-container>
 
-    </div>
+    </p>
   </div>
 </div>

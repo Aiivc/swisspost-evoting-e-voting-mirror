@@ -68,7 +68,7 @@ export class StartVotingComponent implements OnInit {
 
   start(): void {
     if (this.voterForm.invalid) {
-      this.voterForm.reset();
+      this.resetInvalidControls();
       const firstInvalid = document.querySelector<HTMLInputElement>('input.ng-invalid');
       if (firstInvalid) {
         firstInvalid.focus();
@@ -99,5 +99,11 @@ export class StartVotingComponent implements OnInit {
 
   showFAQ(): void {
     this.faqService.showFAQ(FAQSection.WhatIsInitializationCode);
+  }
+
+  private resetInvalidControls() {
+    Object.values(this.voterForm.controls)
+      .filter(control => control.invalid)
+      .forEach(control => control.reset());
   }
 }

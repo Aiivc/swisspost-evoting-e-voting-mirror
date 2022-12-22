@@ -5,7 +5,7 @@
   <p>
     <ng-container *ngIf="electionContest.candidatesQuestion?.hasWriteIns; else noWriteIns">
       <span>{{ 'listandcandidates.instructions.writeins.supported' | translate }}</span>
-      <br>
+      <br/>
       <button
           (click)="showWriteInsFAQ()"
           class="btn btn-link aligned-with-text"

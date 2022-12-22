@@ -1,12 +1,12 @@
 /*
  * (c) Copyright 2022 Swiss Post Ltd.
  */
-import {Component, Input, OnInit} from '@angular/core';
-import {NgbActiveModal} from '@ng-bootstrap/ng-bootstrap';
-import {environment} from '@swiss-post/backend';
-import {IProgressData, IProgressStep} from '@swiss-post/types';
-import {combineLatest, merge, Observable, timer} from 'rxjs';
-import {delay, filter, take, takeUntil} from 'rxjs/operators';
+import { Component, Input, OnInit } from '@angular/core';
+import { NgbActiveModal } from '@ng-bootstrap/ng-bootstrap';
+import { environment } from '@swiss-post/backend';
+import { IProgressData, IProgressStep } from '@swiss-post/types';
+import { combineLatest, interval, merge, Observable, timer } from 'rxjs';
+import { delay, filter, map, startWith, take, takeUntil, withLatestFrom } from 'rxjs/operators';
 
 @Component({
   selector: 'swp-progress',
@@ -19,10 +19,12 @@ export class ProgressModalComponent implements IProgressData, OnInit {
   @Input() waitingTimeBeforeTitleChanges!: number;
   @Input() steps!: IProgressStep[];
   @Input() error!: Observable<boolean>;
-  timeIsUp = false;
+  estimatedProgress = 0;
+  progressIsSlow = false;
 
-  constructor(public activeModal: NgbActiveModal) {
-  }
+  constructor(
+    public readonly activeModal: NgbActiveModal,
+  ) {}
 
   ngOnInit() {
     const allStepCompleted$ = combineLatest(
@@ -31,20 +33,40 @@ export class ProgressModalComponent implements IProgressData, OnInit {
 
     const errorOccurred$ = this.error.pipe(filter((isError) => isError));
 
-    const progressResult$ = merge(allStepCompleted$, errorOccurred$).pipe(
-      take(1)
-    );
+    const progressStopped$ = merge(allStepCompleted$, errorOccurred$).pipe(take(1));
 
-    progressResult$
-      .pipe(delay(environment.progressOverlayCloseDelay)) // wait 1s before closing the modal in order to let the user read
+    progressStopped$
+      .pipe(delay(environment.progressOverlayCloseDelay)) // wait before closing the modal in order to let the user read
       .subscribe(() => {
         this.activeModal.dismiss('Closing progress dialog');
       });
 
     timer(this.waitingTimeBeforeTitleChanges)
-      .pipe(takeUntil(progressResult$)) // cancel the timer if the progress result occurs before its end
+      .pipe(takeUntil(progressStopped$))
       .subscribe(() => {
-        this.timeIsUp = true;
+        this.progressIsSlow = true;
       });
+
+    const progressSection = 100 / this.steps.length;
+    const confirmedProgress$ = merge(...this.steps.map((step, i) => step.isDone.pipe(
+      filter(isDone => isDone),
+      map(() => i + 1),
+      startWith(0),
+      map(completedStepCount => completedStepCount * progressSection)
+    )));
+
+    confirmedProgress$.pipe(
+      takeUntil(progressStopped$)
+    ).subscribe(confirmedProgress => {
+      this.estimatedProgress = confirmedProgress;
+    });
+
+    interval(500).pipe(
+      withLatestFrom(confirmedProgress$),
+      filter(([_time, confirmedProgress]) => this.estimatedProgress < confirmedProgress + progressSection),
+      takeUntil(progressStopped$)
+    ).subscribe(() => {
+      this.estimatedProgress++;
+    });
   }
 }

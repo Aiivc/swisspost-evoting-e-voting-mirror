@@ -52,6 +52,7 @@
     <h1 class="mt-5">{{ 'startvoting.title' | translate }}</h1>
     <p id="enterIdentificationCodeMessage" class="mt-3">
       <span *ngIf="identification">{{ ('startvoting.enterinitializationcode.' + identification) | translate }}</span>
+      <br/>
       <span>{{ 'startvoting.browserinstructions' | translate }}</span>
     </p>
 

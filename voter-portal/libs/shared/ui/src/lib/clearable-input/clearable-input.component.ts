@@ -31,6 +31,8 @@ export class ClearableInputComponent implements AfterViewInit, OnDestroy {
     setTimeout(() => {
       this.clearableInput = formControls[0];
       this.inputSizeObserver.observe(this.clearableInput);
+      this.clearableInput.addEventListener('change', () => this.adaptButtonToInput());
+      this.clearableInput.addEventListener('input', () => this.adaptButtonToInput());
 
       this.updateButtonVisibility();
       this.clearableInput.oninput = () => this.updateButtonVisibility();
